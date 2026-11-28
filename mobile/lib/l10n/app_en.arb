@@ -7871,6 +7871,14 @@
   "@members_soleOwner": {
     "description": "Web en.json \"members.soleOwner\"."
   },
+  "more_about": "About",
+  "@more_about": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.about\")."
+  },
+  "more_appVersion": "This app",
+  "@more_appVersion": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.appVersion\")."
+  },
   "more_changeServer": "Change server",
   "@more_changeServer": {
     "description": "Mobile only (l10n/mobile.en.json \"more.changeServer\")."
@@ -7891,6 +7899,10 @@
   "more_server": "Server",
   "@more_server": {
     "description": "Mobile only (l10n/mobile.en.json \"more.server\")."
+  },
+  "more_serverVersion": "Your server",
+  "@more_serverVersion": {
+    "description": "Mobile only (l10n/mobile.en.json \"more.serverVersion\")."
   },
   "more_signOutHeading": "Sign out?",
   "@more_signOutHeading": {

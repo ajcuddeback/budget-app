@@ -352,5 +352,33 @@ app_version() {
   printf '%s' "${v:-unknown}" | tr -c 'A-Za-z0-9._' '_'
 }
 
+# build_version — what a build of this checkout reports: VERSION exactly at its tag v<VERSION>,
+# else VERSION+<short commit>, and VERSION alone with no git. Empty with no VERSION file.
+build_version() {
+  local v head
+  v=$(tr -cd '0-9A-Za-z.-' 2>/dev/null < VERSION || true)
+  [ -n "$v" ] || return 0
+  head=$(git rev-parse --verify --quiet HEAD 2>/dev/null || true)
+  if [ -n "$head" ] \
+     && [ "$(git rev-parse --verify --quiet "refs/tags/v$v^{commit}" 2>/dev/null || true)" != "$head" ]; then
+    v="$v+$(git rev-parse --short HEAD)"
+  fi
+  printf '%s' "$v"
+}
+
+# release_notes <old-version> — the sections of CHANGELOG.md (on stdin) above the one for
+# <old-version>, empty ones left out. All of them when <old-version> is empty.
+release_notes() {
+  awk -v old="## [$1]" '
+    /^## / { if (old != "## []" && index($0, old) == 1) exit
+             section = 1; head = $0; gap = 0; next }
+    !section { next }
+    !NF { gap = 1; next }
+    { if (head != "") { print ""; print head; head = ""; gap = 1 }
+      if (gap) print ""
+      gap = 0; print }
+  '
+}
+
 # print_help <script> — the comment block at the top of a script, up to its first code line.
 print_help() { sed -n '2,/^[^#]/{/^#/!q;s/^# \{0,1\}//;p;}' "$1"; }

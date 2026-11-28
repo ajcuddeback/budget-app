@@ -203,7 +203,9 @@ The one new API route. Public, so the app can identify a server before anyone si
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
 the five most-used destinations — **Transactions, Check-in, Bills, Accounts, More** — and *More*
 lists the rest in the web's order: Debt plan, Goals, Envelopes, Categories, Insights, Import,
-Household, Devices, Preferences, and Admin for an instance administrator.
+Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's
+version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
+from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 
 | Area | Feature doc | Notes for mobile |
 |---|---|---|

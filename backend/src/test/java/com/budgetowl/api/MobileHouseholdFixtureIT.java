@@ -58,6 +58,9 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
     private static final String ISSUER = "https://id.example.org";
     private static final String CLIENT_ID = "budget-owl-example";
 
+    /** What the demo server says it runs: a build between releases. */
+    private static final String DEMO_SERVER_VERSION = "0.2.0+1a2b3c4";
+
     /** Made up for this fixture, and named so nobody mistakes it for one that works anywhere. */
     private static final String CLIENT_SECRET_PLACEHOLDER = "placeholder-oidc-client-secret";
 
@@ -256,7 +259,12 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
                 record.render("household, preferences and admin — MobileHouseholdFixtureIT")
                         .replaceAll(
                                 "\"(setupCompletedAt|oidcOwnerLoginAt)\"(\\s*):(\\s*)\"[^\"]+\"",
-                                "\"$1\"$2:$3\"" + DemoFixtureIT.DEMO_TODAY + "\"");
+                                "\"$1\"$2:$3\"" + DemoFixtureIT.DEMO_TODAY + "\"")
+                        // The release this build reports changes with every bump of VERSION; the
+                        // phone's tests need one that holds still, in the between-releases form.
+                        .replaceAll(
+                                "\"version\"(\\s*):(\\s*)\"[^\"]+\"",
+                                "\"version\"$1:$2\"" + DEMO_SERVER_VERSION + "\"");
         DemoFixtureIT.compareOrWrite(
                 DemoFixtureIT.canonicaliseMobile(document, stable),
                 DemoFixtureIT.MOBILE_FIXTURES.resolve("household.generated.json"),

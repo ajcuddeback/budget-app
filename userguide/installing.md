@@ -566,7 +566,8 @@ of links across the top. It appears only for the account that completed **Set up
 it covers three things:
 
 - **This instance** — the version running, when the server was set up, who looks after it, and how
-  many accounts exist.
+  many accounts exist. A version such as `0.2.0+1a2b3c4` is a build from between two releases:
+  0.2.0 plus later changes, up to commit `1a2b3c4`.
 - **Signing in** — whether anyone may create an account, whether people sign in with an email
   address and a password, and whether they can sign in through a provider you already run.
 - **Accounts** — everybody who can sign in. Read-only: suspending or removing an account is not
@@ -627,6 +628,10 @@ restoring that backup.**
 
    Keep those three lines until you are sure the new version is working.
 
+   When the upgrade brought something new, it also prints what changed since the version you
+   had, from `CHANGELOG.md` in your copy of the code. Read its **Upgrading** part: it says if you
+   need to do anything, such as upgrading the server before you install a new phone app.
+
 2. Open Budget Owl and check that your data is there.
 
 To move to a particular version rather than the newest, add `--ref` and the version's name, for
@@ -635,7 +640,7 @@ example `--ref v0.2.0`. If you would rather do each step yourself, this is what 
 ```bash
 deploy/backup.sh --out /mnt/backups/budgetowl --label pre-upgrade
 git pull --ff-only
-docker compose build --pull
+docker compose build --pull     # Admin then shows the version without the commit
 docker compose pull db
 docker compose up -d
 docker compose ps --format '{{.Service}}   {{.Status}}'    # wait for api (healthy)

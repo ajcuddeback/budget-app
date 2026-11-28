@@ -137,7 +137,9 @@ refuses teaches people to ignore refusals.
 Three blocks:
 
 1. **This instance** — version, when setup completed, who the administrator is, how many accounts
-   exist. The "is my server alright" block.
+   exist. The "is my server alright" block. The version is `budgetowl.version`, written into the
+   jar at build time: the repository's `VERSION`, plus `+<short commit>` for a Docker build that is
+   not exactly at the tag `v<VERSION>` (docs/guides/releasing.md).
 2. **Signing in** — registration open or closed; password login; OIDC configuration. The lockout
    rule is stated here, beside the switch it governs.
 3. **Accounts** — who can sign in, their status and when they joined. Read-only in this slice.

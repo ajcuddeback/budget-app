@@ -8785,6 +8785,18 @@ abstract class AppLocalizations {
   /// **'You are the only owner. Make someone else an owner before you can leave.'**
   String get members_soleOwner;
 
+  /// Mobile only (l10n/mobile.en.json "more.about").
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get more_about;
+
+  /// Mobile only (l10n/mobile.en.json "more.appVersion").
+  ///
+  /// In en, this message translates to:
+  /// **'This app'**
+  String get more_appVersion;
+
   /// Mobile only (l10n/mobile.en.json "more.changeServer").
   ///
   /// In en, this message translates to:
@@ -8808,6 +8820,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Server'**
   String get more_server;
+
+  /// Mobile only (l10n/mobile.en.json "more.serverVersion").
+  ///
+  /// In en, this message translates to:
+  /// **'Your server'**
+  String get more_serverVersion;
 
   /// Mobile only (l10n/mobile.en.json "more.signOutHeading").
   ///

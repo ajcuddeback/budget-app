@@ -9,7 +9,17 @@ WORKDIR /build
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 COPY src ./src
-RUN mvn -B -q package -DskipTests
+# What the app reports as its version: <VERSION>+<commit> between releases, as deploy/upgrade.sh
+# passes it. Empty means the release in pom.xml alone. It reaches Maven's command line, so it is
+# held to the characters a version has.
+ARG BUILD_VERSION=""
+RUN if [ -n "$BUILD_VERSION" ]; then \
+      printf '%s' "$BUILD_VERSION" | grep -Eqx '[0-9A-Za-z.+-]{1,64}' \
+        || { echo "BUILD_VERSION is not a version: $BUILD_VERSION" >&2; exit 1; }; \
+      mvn -B -q package -DskipTests "-Dbudgetowl.version=$BUILD_VERSION"; \
+    else \
+      mvn -B -q package -DskipTests; \
+    fi
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 

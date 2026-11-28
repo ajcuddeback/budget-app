@@ -32,6 +32,7 @@ Read the doc, then read only the code you are about to change.
 | Check how the UI actually looks         | `docs/guides/ui-validation.md`                                     |
 | Write docs for the people using the app | `docs/guides/user-docs.md`, `userguide/STYLE.md`                   |
 | Commit, branch, or open a PR            | `docs/guides/git-style.md`                                         |
+| Bump the version or cut a release       | `docs/guides/releasing.md`                                         |
 | Understand a domain term                | `docs/domain/model.md`, `docs/memory/glossary.md`                  |
 | Wonder what the old app did             | `docs/domain/legacy-app.md` (the code is gone)                     |
 | Wonder "why is it like this?"           | `docs/adr/` (index in `docs/adr/README.md`)                        |
@@ -115,6 +116,7 @@ than digging through git history.
 - **Prefer the specialists.** `spring-api`, `angular-ui`, `persistence`, `security-auditor`,
   `test-author`, `docs-curator`, `ui-validator`, `user-docs`, `flutter-ui`. Use `security-auditor` on anything touching auth, money
   movement, or user data boundaries — including your own work.
+- Every change merged to main adds a line under CHANGELOG.md's Unreleased.
 - **Ask when the security answer is unclear.** Guessing at a security control is worse than
   a question.
 

@@ -55,7 +55,7 @@ public class AdminService {
             AdministratorAccess administrators,
             InstanceSettingsRepository settings,
             UserAccountRepository users,
-            @Value("${budgetowl.version:unknown}") String version) {
+            @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
         this.users = users;
