@@ -3481,6 +3481,31 @@
   "@debt_chartHeading": {
     "description": "Web en.json \"debt.chartHeading\"."
   },
+  "debt_clears_atPayment": "{month} at {amount} a month",
+  "@debt_clears_atPayment": {
+    "description": "Web en.json \"debt.clears.atPayment\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_clears_basisMinimums": "on minimums",
+  "@debt_clears_basisMinimums": {
+    "description": "Web en.json \"debt.clears.basisMinimums\"."
+  },
+  "debt_clears_basisPayment": "at {amount} a month",
+  "@debt_clears_basisPayment": {
+    "description": "Web en.json \"debt.clears.basisPayment\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "debt_clears_never": "Does not clear — the payment is under the interest",
   "@debt_clears_never": {
     "description": "Web en.json \"debt.clears.never\"."
@@ -3492,6 +3517,15 @@
   "debt_clears_on": "Clears {month}",
   "@debt_clears_on": {
     "description": "Web en.json \"debt.clears.on\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_clears_onMinimums": "{month} on minimums",
+  "@debt_clears_onMinimums": {
+    "description": "Web en.json \"debt.clears.onMinimums\".",
     "placeholders": {
       "month": {
         "type": "String"
@@ -4127,6 +4161,14 @@
   "@debt_orderCustom": {
     "description": "Web en.json \"debt.orderCustom\"."
   },
+  "debt_ownDatesNote": "No monthly amount is set yet, so each debt is dated on its own payment. Set one with Change the monthly amount, at the top of the page, to see your plan’s dates.",
+  "@debt_ownDatesNote": {
+    "description": "Web en.json \"debt.ownDatesNote\"."
+  },
+  "debt_ownDatesNoteReadOnly": "No monthly amount is set yet, so each debt is dated on its own payment.",
+  "@debt_ownDatesNoteReadOnly": {
+    "description": "Web en.json \"debt.ownDatesNoteReadOnly\"."
+  },
   "debt_paying_clearsIt": "{amount} — all that is left to clear it",
   "@debt_paying_clearsIt": {
     "description": "Web en.json \"debt.paying.clearsIt\".",
@@ -4308,6 +4350,15 @@
         "type": "String"
       },
       "original": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_progressShort": "{percent}% paid",
+  "@debt_progressShort": {
+    "description": "Web en.json \"debt.progressShort\".",
+    "placeholders": {
+      "percent": {
         "type": "String"
       }
     }

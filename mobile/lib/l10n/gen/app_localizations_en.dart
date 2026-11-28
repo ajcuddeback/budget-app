@@ -2318,6 +2318,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_chartHeading => 'Balance to zero';
 
   @override
+  String debt_clears_atPayment(String month, String amount) {
+    return '$month at $amount a month';
+  }
+
+  @override
+  String get debt_clears_basisMinimums => 'on minimums';
+
+  @override
+  String debt_clears_basisPayment(String amount) {
+    return 'at $amount a month';
+  }
+
+  @override
   String get debt_clears_never => 'Does not clear — the payment is under the interest';
 
   @override
@@ -2326,6 +2339,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_clears_on(String month) {
     return 'Clears $month';
+  }
+
+  @override
+  String debt_clears_onMinimums(String month) {
+    return '$month on minimums';
   }
 
   @override
@@ -2740,6 +2758,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_orderCustom => 'In the order you chose.';
 
   @override
+  String get debt_ownDatesNote =>
+      'No monthly amount is set yet, so each debt is dated on its own payment. Set one with Change the monthly amount, at the top of the page, to see your plan’s dates.';
+
+  @override
+  String get debt_ownDatesNoteReadOnly =>
+      'No monthly amount is set yet, so each debt is dated on its own payment.';
+
+  @override
   String debt_paying_clearsIt(String amount) {
     return '$amount — all that is left to clear it';
   }
@@ -2839,6 +2865,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_progress(String paid, String percent, String original) {
     return '$paid paid off · $percent% of $original';
+  }
+
+  @override
+  String debt_progressShort(String percent) {
+    return '$percent% paid';
   }
 
   @override

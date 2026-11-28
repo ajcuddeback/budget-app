@@ -3932,6 +3932,24 @@ abstract class AppLocalizations {
   /// **'Balance to zero'**
   String get debt_chartHeading;
 
+  /// Web en.json "debt.clears.atPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'{month} at {amount} a month'**
+  String debt_clears_atPayment(String month, String amount);
+
+  /// Web en.json "debt.clears.basisMinimums".
+  ///
+  /// In en, this message translates to:
+  /// **'on minimums'**
+  String get debt_clears_basisMinimums;
+
+  /// Web en.json "debt.clears.basisPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'at {amount} a month'**
+  String debt_clears_basisPayment(String amount);
+
   /// Web en.json "debt.clears.never".
   ///
   /// In en, this message translates to:
@@ -3949,6 +3967,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clears {month}'**
   String debt_clears_on(String month);
+
+  /// Web en.json "debt.clears.onMinimums".
+  ///
+  /// In en, this message translates to:
+  /// **'{month} on minimums'**
+  String debt_clears_onMinimums(String month);
 
   /// Web en.json "debt.clears.unknown".
   ///
@@ -4628,6 +4652,18 @@ abstract class AppLocalizations {
   /// **'In the order you chose.'**
   String get debt_orderCustom;
 
+  /// Web en.json "debt.ownDatesNote".
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly amount is set yet, so each debt is dated on its own payment. Set one with Change the monthly amount, at the top of the page, to see your plan’s dates.'**
+  String get debt_ownDatesNote;
+
+  /// Web en.json "debt.ownDatesNoteReadOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly amount is set yet, so each debt is dated on its own payment.'**
+  String get debt_ownDatesNoteReadOnly;
+
   /// Web en.json "debt.paying.clearsIt".
   ///
   /// In en, this message translates to:
@@ -4771,6 +4807,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{paid} paid off · {percent}% of {original}'**
   String debt_progress(String paid, String percent, String original);
+
+  /// Web en.json "debt.progressShort".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% paid'**
+  String debt_progressShort(String percent);
 
   /// Web en.json "debt.provenance.AUTO_MATCHED".
   ///
