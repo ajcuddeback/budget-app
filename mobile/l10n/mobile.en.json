@@ -66,6 +66,9 @@
   "more.changeServerMessage": "You'll be signed out of {host}, and everything Budget Owl keeps on this phone is erased. Your household's data stays on the server.",
   "more.signOutHeading": "Sign out?",
   "more.signOutMessage": "Everything Budget Owl keeps on this phone is erased. Your household's data stays on the server.",
+  "more.about": "About",
+  "more.appVersion": "This app",
+  "more.serverVersion": "Your server",
 
   "offline.write": "You're offline — this needs a connection",
   "offline.versionUnconfirmed": "Changes are off until the server confirms it runs a version this app works with. Refresh to check again.",

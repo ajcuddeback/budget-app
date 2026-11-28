@@ -107,7 +107,10 @@ log "Code: $old_rev -> $new_rev"
 # 3. Images. Budget Owl's images are built here from the checkout; they are not published to a
 #    registry yet. --pull fetches patched base images (postgres, nginx, the JRE) as it goes.
 if [ "$build" -eq 1 ]; then
-  log "Building..."
+  # The version the app will report: VERSION, plus the commit when this is not a tagged release.
+  BUDGET_OWL_BUILD_VERSION=$(build_version)
+  export BUDGET_OWL_BUILD_VERSION
+  log "Building ${BUDGET_OWL_BUILD_VERSION:-this checkout}..."
   dc build --pull >&2 || { log "The build failed. Nothing is running the new version."; rollback_help; exit 1; }
 fi
 dc pull "$DB_SERVICE" >&2 || log "warning: could not pull a newer database image; keeping the one you have"
@@ -118,6 +121,19 @@ dc up -d >&2
 log "Waiting for the app to become healthy (migrations run now)..."
 if wait_healthy "$API_SERVICE" 300; then
   log "Upgraded: $old_rev (schema ${old_schema:-none}) -> $new_rev (schema $(schema_version ""))."
+  # What changed for the person running it: the CHANGELOG sections newer than the version they
+  # had. Nothing when the code, or its CHANGELOG, did not change.
+  if [ "$old_rev" != unknown ] && [ "$old_rev" != "$new_rev" ] && [ -f CHANGELOG.md ] \
+     && ! git diff --quiet "$old_rev" HEAD -- CHANGELOG.md 2>/dev/null; then
+    old_version=$(git show "$old_rev:VERSION" 2>/dev/null | tr -cd '0-9A-Za-z.-' || true)
+    notes=$(release_notes "$old_version" < CHANGELOG.md)
+    if [ -n "$notes" ]; then
+      log ""
+      log "What changed since ${old_version:-the version you had} (from CHANGELOG.md):"
+      log "$notes"
+      log ""
+    fi
+  fi
   log "Pre-upgrade backup: $backup"
   rollback_help
 else

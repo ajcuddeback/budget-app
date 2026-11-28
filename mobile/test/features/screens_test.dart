@@ -523,6 +523,7 @@ void main() {
         'Devices',
         'Preferences',
         'Admin',
+        'About',
       ];
       final ys = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
       expect(ys, [...ys]..sort());

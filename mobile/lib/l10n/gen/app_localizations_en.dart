@@ -5269,6 +5269,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are the only owner. Make someone else an owner before you can leave.';
 
   @override
+  String get more_about => 'About';
+
+  @override
+  String get more_appVersion => 'This app';
+
+  @override
   String get more_changeServer => 'Change server';
 
   @override
@@ -5281,6 +5287,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more_server => 'Server';
+
+  @override
+  String get more_serverVersion => 'Your server';
 
   @override
   String get more_signOutHeading => 'Sign out?';

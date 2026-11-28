@@ -88,6 +88,24 @@ else
   pass "no webfont CDN references outside design/canvas/"
 fi
 
+# VERSION is the release. The backend, the web app and the phone each keep a copy where their own
+# tooling reads it, and a copy that disagrees ships a build that names the wrong release.
+release=$(tr -d '[:space:]' 2>/dev/null < VERSION || true)
+# shellcheck disable=SC2016 # sed's own $ (last line, end of line), not the shell's
+version_copies=(
+  "backend/pom.xml=$(sed -n '/<\/parent>/,${s:^  <version>\(.*\)</version>$:\1:p;}' backend/pom.xml | head -1)"
+  "frontend/package.json=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' frontend/package.json)"
+  "mobile/pubspec.yaml=$(sed -n 's/^version: \([^+]*\)+[0-9][0-9]*$/\1/p' mobile/pubspec.yaml)"
+  "mobile/lib/core/config/app_version.dart=$(sed -n "s/^const appVersion = '\(.*\)';$/\1/p" mobile/lib/core/config/app_version.dart)"
+)
+version_bad=0
+for copy in "${version_copies[@]}"; do
+  if [ -z "$release" ] || [ "${copy#*=}" != "$release" ]; then
+    fail "${copy%%=*} says '${copy#*=}', VERSION says '$release'"; version_bad=1
+  fi
+done
+[ "$version_bad" -eq 0 ] && pass "every copy of the version matches VERSION ($release)"
+
 # ---------------------------------------------------------------- backend
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "backend" ]; then
   section "Backend (Java / Spring Boot)"

@@ -2,6 +2,9 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -41,6 +44,16 @@ class AdminIT extends ApiTestBase {
         // Three accounts were invited into this household; the console counts who can sign in.
         assertThat(instance.numberField("accountCount")).isEqualTo(3);
         assertThat(instance.stringField("setupCompletedAt")).isNotBlank();
+    }
+
+    @Test
+    void the_instance_reports_the_release_in_the_repository_version_file() throws IOException {
+        Household household = seedHousehold();
+        String release = Files.readString(Path.of("..", "VERSION")).strip();
+
+        ApiResponse instance = household.owner().get("/api/admin/instance");
+
+        assertThat(instance.stringField("version")).isEqualTo(release);
     }
 
     @Test

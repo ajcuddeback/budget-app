@@ -48,5 +48,6 @@ next session. Ten seconds in `memory/gotchas.md` saves that forever.
   [API](guides/api-style.md) · [Database](guides/database-style.md) ·
   [Testing](guides/testing-style.md) · [Git & review](guides/git-style.md) ·
   [Flutter](guides/flutter-style.md) ·
-  [UI validation](guides/ui-validation.md) · [User docs](guides/user-docs.md)
+  [UI validation](guides/ui-validation.md) · [User docs](guides/user-docs.md) ·
+  [Releasing](guides/releasing.md)
 - [Roadmap](roadmap.md)

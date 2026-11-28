@@ -261,6 +261,9 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- About: this app's version, and the server's for its administrator
+  Scenario('about', bothThemes, (tester, v) => openFromMore(tester, v, 'About')),
+
   // ---- Who sees Admin
   Scenario('more-non-admin-owner', bothThemes, (tester, v) async {
     final phone = await signedInPhone(

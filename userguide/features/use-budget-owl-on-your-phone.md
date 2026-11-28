@@ -49,7 +49,9 @@ The exact words differ a little between phone makers. When you're done, you can 
 this source** off again: search your phone's **Settings** for **Install unknown apps**.
 
 **Updates arrive the same way:** a new file from the person who runs your server. Open it and
-select **Update**. You stay signed in.
+select **Update**. You stay signed in. To see which version you have, select **More**, then
+**About**. If you look after the server, it shows the server's version there too; upgrade the
+server before you install a new version of the app.
 
 ### On iPhone
 

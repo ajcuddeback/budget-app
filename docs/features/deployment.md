@@ -279,11 +279,18 @@ the script, so neither command can reach the real instance.
 26. Refuses a checkout with local changes to tracked files. `--ref` must look like a branch, tag
     or commit name: `^[A-Za-z0-9][A-Za-z0-9._/-]*$`, with no `..`. It reaches git only after
     `--end-of-options`, and is resolved to a commit before checkout.
-27. `git pull --ff-only` (or `--ref`, or `--no-pull`), then `docker compose build --pull`, then
+27. `git pull --ff-only` (or `--ref`, or `--no-pull`), then `docker compose build --pull` with
+    `BUDGET_OWL_BUILD_VERSION` set by `build_version` (lib.sh): `VERSION` exactly at the tag
+    `v<VERSION>`, else `VERSION+<short commit>`, and `VERSION` alone with no git. Compose passes it
+    to the api image as the `BUILD_VERSION` build argument; without it the image reports the
+    release in `pom.xml`, which must equal `VERSION`. Then
     `docker compose pull db`. **Images are built locally today**; none are published, so
     `docker compose pull` fails for api and web. `--no-build` uses images already present.
 28. `docker compose up -d`, then wait up to 300 s for the api to be healthy. Flyway runs every new
     migration as the api starts, and the api is healthy only after all of them succeed.
+    Once healthy it prints the sections of `CHANGELOG.md` above the one for the version it
+    upgraded from (all of them when that checkout had no `VERSION`), leaving out empty ones;
+    nothing when the commit, or `CHANGELOG.md`, did not change.
 29. **It never rolls back by itself.** It prints the exact commands: previous commit, build, and
     `restore.sh --replace <pre-upgrade backup>`, with `--age-identity` when that backup is `.age`.
 
