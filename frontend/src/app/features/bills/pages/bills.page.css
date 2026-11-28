@@ -147,7 +147,8 @@
   border-inline-start: 1px solid var(--color-divider);
 }
 
-.occurrence {
+.occurrence,
+.paycheck {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -155,7 +156,8 @@
   padding-block: var(--space-2);
 }
 
-.occurrence + .occurrence {
+.occurrence + .occurrence,
+.paycheck + .paycheck {
   border-block-start: 1px solid var(--color-divider);
 }
 
@@ -201,6 +203,11 @@
 
 .occurrence-actions {
   margin-inline-start: auto;
+}
+
+/* A source's paychecks sit under its row, the full width of it. */
+.paychecks {
+  flex-basis: 100%;
 }
 
 @media (max-width: 40rem) {

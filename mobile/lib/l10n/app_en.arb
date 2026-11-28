@@ -803,9 +803,86 @@
   "@bills_income_emptyBody": {
     "description": "Web en.json \"bills.income.emptyBody\"."
   },
+  "bills_income_endDate": "Last day it counts",
+  "@bills_income_endDate": {
+    "description": "Web en.json \"bills.income.endDate\"."
+  },
+  "bills_income_endDateHint": "Usually the date of the last paycheck.",
+  "@bills_income_endDateHint": {
+    "description": "Web en.json \"bills.income.endDateHint\"."
+  },
+  "bills_income_endedOn": "Counts until {date}",
+  "@bills_income_endedOn": {
+    "description": "Web en.json \"bills.income.endedOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_income_fromDate": "From a date",
+  "@bills_income_fromDate": {
+    "description": "Web en.json \"bills.income.fromDate\"."
+  },
+  "bills_income_fromNext": "From the next paycheck",
+  "@bills_income_fromNext": {
+    "description": "Web en.json \"bills.income.fromNext\"."
+  },
+  "bills_income_fromWhen": "From when?",
+  "@bills_income_fromWhen": {
+    "description": "Web en.json \"bills.income.fromWhen\"."
+  },
+  "bills_income_fromWhenHint": "Paychecks before it keep the pay they had.",
+  "@bills_income_fromWhenHint": {
+    "description": "Web en.json \"bills.income.fromWhenHint\"."
+  },
   "bills_income_heading": "Income",
   "@bills_income_heading": {
     "description": "Web en.json \"bills.income.heading\"."
+  },
+  "bills_income_hourlyRate": "Take-home per hour",
+  "@bills_income_hourlyRate": {
+    "description": "Web en.json \"bills.income.hourlyRate\"."
+  },
+  "bills_income_hourlyRateHint": "What lands in the account for an hour's work, after tax and deductions, in {currency}.",
+  "@bills_income_hourlyRateHint": {
+    "description": "Web en.json \"bills.income.hourlyRateHint\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_income_hourlyTerms": "{rate} an hour · {min}–{max} hours a week",
+  "@bills_income_hourlyTerms": {
+    "description": "Web en.json \"bills.income.hourlyTerms\".",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_income_hours": "Hours per week",
+  "@bills_income_hours": {
+    "description": "Web en.json \"bills.income.hours\"."
+  },
+  "bills_income_hoursHint": "The plan counts the fewest hours until a paycheck arrives, then what really arrived.",
+  "@bills_income_hoursHint": {
+    "description": "Web en.json \"bills.income.hoursHint\"."
+  },
+  "bills_income_maxHours": "Most",
+  "@bills_income_maxHours": {
+    "description": "Web en.json \"bills.income.maxHours\"."
+  },
+  "bills_income_minHours": "Fewest",
+  "@bills_income_minHours": {
+    "description": "Web en.json \"bills.income.minHours\"."
   },
   "bills_income_name": "Name",
   "@bills_income_name": {
@@ -818,6 +895,79 @@
   "bills_income_noAccount": "No account",
   "@bills_income_noAccount": {
     "description": "Web en.json \"bills.income.noAccount\"."
+  },
+  "bills_income_payKind": "How it is paid",
+  "@bills_income_payKind": {
+    "description": "Web en.json \"bills.income.payKind\"."
+  },
+  "bills_income_payKind_FIXED": "A fixed amount",
+  "@bills_income_payKind_FIXED": {
+    "description": "Web en.json \"bills.income.payKind.FIXED\"."
+  },
+  "bills_income_payKind_HOURLY": "Hourly",
+  "@bills_income_payKind_HOURLY": {
+    "description": "Web en.json \"bills.income.payKind.HOURLY\"."
+  },
+  "bills_income_plannedLabel": "Planned",
+  "@bills_income_plannedLabel": {
+    "description": "Web en.json \"bills.income.plannedLabel\"."
+  },
+  "bills_income_plannedTag": "Planned",
+  "@bills_income_plannedTag": {
+    "description": "Web en.json \"bills.income.plannedTag\"."
+  },
+  "bills_income_range": "{low} to {high}",
+  "@bills_income_range": {
+    "description": "Web en.json \"bills.income.range\".",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_income_receive": "Received",
+  "@bills_income_receive": {
+    "description": "Web en.json \"bills.income.receive\"."
+  },
+  "bills_income_receiveTitle": "{name} on {date}",
+  "@bills_income_receiveTitle": {
+    "description": "Web en.json \"bills.income.receiveTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_income_receivedAmount": "Amount that arrived",
+  "@bills_income_receivedAmount": {
+    "description": "Web en.json \"bills.income.receivedAmount\"."
+  },
+  "bills_income_receivedAmountHint": "Filled in with the plan. Change it to what really landed, in {currency}; it replaces the plan for this paycheck.",
+  "@bills_income_receivedAmountHint": {
+    "description": "Web en.json \"bills.income.receivedAmountHint\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_income_receivedDone": "Paycheck marked received.",
+  "@bills_income_receivedDone": {
+    "description": "Web en.json \"bills.income.receivedDone\"."
+  },
+  "bills_income_receivedLabel": "Received",
+  "@bills_income_receivedLabel": {
+    "description": "Web en.json \"bills.income.receivedLabel\"."
+  },
+  "bills_income_receivedTag": "Received",
+  "@bills_income_receivedTag": {
+    "description": "Web en.json \"bills.income.receivedTag\"."
   },
   "bills_income_restored": "Income source restored.",
   "@bills_income_restored": {
@@ -832,7 +982,7 @@
       }
     }
   },
-  "bills_income_retireMessage": "It stops counting towards what is expected in new months. You can restore it at any time.",
+  "bills_income_retireMessage": "Choose the last day it counts. Paychecks on or before it still count, so past months keep what came in; later months count nothing. You can restore it at any time.",
   "@bills_income_retireMessage": {
     "description": "Web en.json \"bills.income.retireMessage\"."
   },
@@ -848,9 +998,34 @@
   "@bills_income_schedule": {
     "description": "Web en.json \"bills.income.schedule\"."
   },
+  "bills_income_startDate": "First paid on (optional)",
+  "@bills_income_startDate": {
+    "description": "Web en.json \"bills.income.startDate\"."
+  },
+  "bills_income_startDateHint": "No paycheck before this date counts. Leave it empty if it has always been paid.",
+  "@bills_income_startDateHint": {
+    "description": "Web en.json \"bills.income.startDateHint\"."
+  },
+  "bills_income_startsOn": "Paid from {date}",
+  "@bills_income_startsOn": {
+    "description": "Web en.json \"bills.income.startsOn\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_income_total": "Expected this month",
   "@bills_income_total": {
     "description": "Web en.json \"bills.income.total\"."
+  },
+  "bills_income_undo": "Undo",
+  "@bills_income_undo": {
+    "description": "Web en.json \"bills.income.undo\"."
+  },
+  "bills_income_undone": "Paycheck back to the plan.",
+  "@bills_income_undone": {
+    "description": "Web en.json \"bills.income.undone\"."
   },
   "bills_income_updated": "Income source saved.",
   "@bills_income_updated": {

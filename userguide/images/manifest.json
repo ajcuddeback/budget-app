@@ -255,9 +255,9 @@
     "name": "add-your-income--arrivals",
     "file": "userguide/images/add-your-income--arrivals.png",
     "guide": "add-your-income",
-    "caption": "The Weekend work income source, showing how many arrivals the month has and what that comes to.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "caption": "The Weekend work income source with a row per paycheck: one received, one still planned with a Received button.",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -265,8 +265,26 @@
     "file": "userguide/images/add-your-income--form.png",
     "guide": "add-your-income",
     "caption": "The Add an income source window with a name, an amount each time, when it arrives and the account it lands in.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-income--from-when",
+    "file": "userguide/images/add-your-income--from-when.png",
+    "guide": "add-your-income",
+    "caption": "The Edit income source window after changing the amount, asking From when? with a date chosen.",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-income--hourly",
+    "file": "userguide/images/add-your-income--hourly.png",
+    "guide": "add-your-income",
+    "caption": "The Add an income source window set to Hourly, with take-home per hour and the fewest and most hours a week.",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -274,8 +292,35 @@
     "file": "userguide/images/add-your-income--income-block.png",
     "guide": "add-your-income",
     "caption": "The Income card: what is expected this month, each source, and the Add an income source button.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-income--received",
+    "file": "userguide/images/add-your-income--received.png",
+    "guide": "add-your-income",
+    "caption": "The window that marks a paycheck received, with what really arrived typed over the plan.",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-income--received-row",
+    "file": "userguide/images/add-your-income--received-row.png",
+    "guide": "add-your-income",
+    "caption": "The received paycheck showing the plan and what arrived, with an Undo button.",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-your-income--retire",
+    "file": "userguide/images/add-your-income--retire.png",
+    "guide": "add-your-income",
+    "caption": "The Retire window, asking for the last day the income source counts.",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -283,8 +328,8 @@
     "file": "userguide/images/add-your-income--retired.png",
     "guide": "add-your-income",
     "caption": "The Retired income sources list, with a Restore button beside the one that is retired.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {

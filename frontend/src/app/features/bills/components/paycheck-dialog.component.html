@@ -1,0 +1,44 @@
+<dialog appModal class="dialog" aria-labelledby="paycheck-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="paycheck-title">
+      {{
+        'bills.income.receiveTitle'
+          | t: { name: source().name, date: (paycheck().payDate | dateOnly) }
+      }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    <div class="field">
+      <label for="paycheck-amount">{{ 'bills.income.receivedAmount' | t }}</label>
+      <!-- type="text" with inputmode="decimal": a number input hands back a double (ADR-0006). -->
+      <input
+        id="paycheck-amount"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="receivedAmount"
+        aria-describedby="paycheck-amount-hint paycheck-amount-error"
+        [attr.aria-invalid]="
+          form.controls.receivedAmount.invalid && form.controls.receivedAmount.touched
+            ? 'true'
+            : null
+        "
+      />
+      <p class="field-hint" id="paycheck-amount-hint">
+        {{ 'bills.income.receivedAmountHint' | t: { currency: source().currency } }}
+      </p>
+      <app-field-error [control]="form.controls.receivedAmount" errorId="paycheck-amount-error" />
+    </div>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'bills.income.receive') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

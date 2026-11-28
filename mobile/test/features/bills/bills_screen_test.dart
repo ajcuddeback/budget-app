@@ -251,11 +251,21 @@ void main() {
       await p.tapTooltip('Actions for Tutoring');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount each time'), '65');
+      await tester.pumpAndSettle();
+      expect(find.text('From the next paycheck'), findsOneWidget);
       await p.tap('Save');
       expect(p.server.state, 'income-edited');
 
+      // A pay change asks from when, and the next paycheck is the default.
+      expect(find.text('From the next paycheck'), findsNothing);
+
       await p.tapTooltip('Actions for Child benefit');
       await p.tap('Retire');
+      // Retiring asks for the last day it counts: here, the 1st, before its paycheck on the 7th.
+      await tapVisible(tester, find.text('Last day it counts'));
+      await tester.tap(find.text('1').last);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Retire'));
       expect(p.server.state, 'income-retired');
 
@@ -273,6 +283,40 @@ void main() {
         'PATCH /api/income/inc-0003',
         'DELETE /api/income/inc-0004',
       ]);
+    });
+  });
+
+  group('paychecks', () {
+    testWidgets('each paycheck is a row; Received asks what arrived, Undo puts the plan back', (
+      tester,
+    ) async {
+      final p = await bills(tester, state: 'unmapped');
+
+      // The salary lands on the 14th and the 28th: a row each, both planned.
+      expect(find.text('Planned'), findsWidgets);
+      await tapVisible(
+        tester,
+        below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+      );
+      expect(find.text('Amount that arrived'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Amount that arrived'), '1812.40');
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Received').last);
+      expect(p.server.state, 'paycheck-received');
+      expect(find.text('Paycheck marked received.'), findsOneWidget);
+
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Undo'));
+      expect(p.server.state, 'paycheck-undone');
+      expect(p.writes, [
+        'PUT /api/income/inc-0001/paychecks/2026-08-14',
+        'DELETE /api/income/inc-0001/paychecks/2026-08-14',
+      ]);
+    });
+
+    testWidgets('a viewer sees every paycheck and can receive none', (tester) async {
+      await bills(tester, state: 'viewer', who: 'viewer');
+
+      expect(find.text('Planned'), findsWidgets);
+      expect(find.widgetWithText(FilledButton, 'Received'), findsNothing);
     });
   });
 

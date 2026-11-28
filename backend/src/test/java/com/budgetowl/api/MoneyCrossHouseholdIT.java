@@ -313,6 +313,39 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
         assertThat(us.patch("/api/income/" + theirs.income(), "{\"version\":0}").status())
                 .isEqualTo(404);
         assertThat(us.delete("/api/income/" + theirs.income()).status()).isEqualTo(404);
+        assertThat(
+                        us.put("/api/income/" + theirs.income() + "/paychecks/2099-03-28", "{}")
+                                .status())
+                .isEqualTo(404);
+        assertThat(us.delete("/api/income/" + theirs.income() + "/paychecks/2099-03-28").status())
+                .isEqualTo(404);
+    }
+
+    @Test
+    void cannotRecordOneOfOurPaychecksAgainstOneOfTheirDeposits() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/income",
+                                """
+                                {"name":"Salary","amount":"2400.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":28}}
+                                """);
+        String ours = created.stringField("id");
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .put(
+                                "/api/income/" + ours + "/paychecks/2099-03-28",
+                                "{\"transactionId\":\"" + theirs.transaction() + "\"}");
+
+        assertThat(refused.status()).isEqualTo(404);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM income_receipts", Long.class))
+                .isZero();
     }
 
     @Test
@@ -1051,6 +1084,14 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
                                     income,
                                     household,
                                     THEIR_INCOME);
+                            jdbc.update(
+                                    """
+                                    INSERT INTO income_terms (id, household_id, income_source_id,
+                                                              pay_kind, amount)
+                                    VALUES (gen_random_uuid(), ?, ?, 'FIXED', 8888.0000)
+                                    """,
+                                    household,
+                                    income);
                             jdbc.update(
                                     """
                                     INSERT INTO envelopes (id, household_id, name, period, amount)

@@ -364,6 +364,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
    * person who just did it. Per page, so nothing leaks between tests.
    */
   const recordedOccurrences = new Map<string, Record<string, unknown>>();
+  /** What this run has marked received, keyed `incomeSourceId|payDate`, for the same reason. */
+  const recordedPaychecks = new Map<string, Record<string, unknown> | null>();
   let session: MockSession = options.session ?? 'owner';
   let setupComplete = !options.freshInstance;
 
@@ -1093,10 +1095,33 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/income') {
       const all = url.searchParams.get('includeInactive') === 'true';
       const period = url.searchParams.get('period') ?? '2026-08';
-      const rows = (all ? DEMO_INCOME : DEMO_INCOME_ACTIVE).map((source) => ({
-        ...source,
-        dates: source.active ? datesIn(source.schedule, period) : [],
-      }));
+      const rows = (all ? DEMO_INCOME : DEMO_INCOME_ACTIVE).map((source) => {
+        const dates = source.active ? datesIn(source.schedule, period) : [];
+        return {
+          ...source,
+          dates,
+          // A paycheck the run marked received (or undid) wins; otherwise the fixture's own row
+          // for that date, or the plan figure.
+          paychecks: dates.map((payDate) => {
+            const key = `${source.id}|${payDate}`;
+            const recorded = recordedPaychecks.get(key);
+            const fixture = source.paychecks.find((one) => one.payDate === payDate);
+            const planned = {
+              incomeSourceId: source.id,
+              payDate,
+              plannedAmount: source.amount,
+              receivedAmount: null,
+              currency: 'USD',
+              transactionId: null,
+              received: false,
+            };
+            if (recordedPaychecks.has(key)) {
+              return recorded ?? planned;
+            }
+            return fixture ?? planned;
+          }),
+        };
+      });
       return json(route, 200, {
         content: rows,
         total: DEMO_PERIOD_SUMMARY.income,
@@ -1115,6 +1140,28 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         expectedForPeriod: '0.0000',
         version: 0,
       });
+    }
+    const paycheckRoute = /^\/api\/income\/([^/]+)\/paychecks\/([^/]+)$/.exec(url.pathname);
+    if (paycheckRoute) {
+      const [, sourceId, payDate] = paycheckRoute;
+      const key = `${sourceId}|${payDate}`;
+      if (method === 'DELETE') {
+        // Undo: the paycheck counts its plan figure again.
+        recordedPaychecks.set(key, null);
+        return route.fulfill({ status: 204 });
+      }
+      const source = DEMO_INCOME.find((one) => one.id === sourceId) ?? DEMO_INCOME[0];
+      const written = {
+        incomeSourceId: sourceId,
+        payDate,
+        plannedAmount: source.amount,
+        receivedAmount: field('receivedAmount') ?? source.amount,
+        currency: 'USD',
+        transactionId: field('transactionId') ?? null,
+        received: true,
+      };
+      recordedPaychecks.set(key, written);
+      return json(route, 200, written);
     }
     const incomeRoute = /^\/api\/income\/([^/]+)$/.exec(url.pathname);
     if (incomeRoute) {

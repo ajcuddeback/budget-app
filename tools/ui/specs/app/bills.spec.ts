@@ -46,6 +46,10 @@ async function beShort(page: import('@playwright/test').Page): Promise<void> {
           {
             ...DEMO_INCOME[0],
             amount: DEMO_PERIOD_SUMMARY_SHORT.income,
+            paychecks: DEMO_INCOME[0].paychecks.map((one) => ({
+              ...one,
+              plannedAmount: DEMO_PERIOD_SUMMARY_SHORT.income,
+            })),
             expectedForPeriod: DEMO_PERIOD_SUMMARY_SHORT.income,
           },
         ],
@@ -60,6 +64,14 @@ async function beShort(page: import('@playwright/test').Page): Promise<void> {
 const billNamed = (page: import('@playwright/test').Page, name: string) =>
   page
     .getByRole('region', { name: 'Your bills' })
+    .getByRole('listitem')
+    .filter({ hasText: name })
+    .first();
+
+/** One income source's row, by name. */
+const incomeNamed = (page: import('@playwright/test').Page, name: string) =>
+  page
+    .getByRole('region', { name: 'Income' })
     .getByRole('listitem')
     .filter({ hasText: name })
     .first();
@@ -214,6 +226,111 @@ test.describe('bills and income, as an owner', () => {
     ui.noErrors();
   });
 
+  test('marks a paycheck received with what arrived, and can undo it', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner' });
+    await page.goto('/bills');
+
+    const salary = incomeNamed(page, 'Salary');
+    const paycheck = salary.locator('.paycheck').first();
+    await paycheck.getByRole('button', { name: 'Received' }).click();
+
+    // Pre-filled with the plan figure: the number somebody is confirming or correcting.
+    const dialog = page.getByRole('dialog');
+    const amount = dialog.getByLabel('Amount that arrived');
+    await expect(amount).toHaveValue('3200');
+    await amount.fill('3150.00');
+    await ui.shot('bills-paycheck-received-dialog');
+    expect(await ui.a11y('the received dialog')).toBe(0);
+    await dialog.getByRole('button', { name: 'Received' }).click();
+
+    await expect
+      .poll(() => calls.some((call) => call.method === 'PUT' && call.path.includes('/paychecks/')))
+      .toBe(true);
+    const put = calls.find((call) => call.method === 'PUT')!;
+    expect(put.path).toMatch(/\/api\/income\/inc-0001\/paychecks\/\d{4}-\d{2}-28$/);
+    expect(put.body).toEqual({ receivedAmount: '3150.00' });
+
+    // What arrived, beside the plan it replaced, with the way back.
+    await expect(paycheck).toContainText('$3,150.00');
+    await expect(paycheck).toContainText('$3,200.00');
+    await expect(paycheck.getByRole('button', { name: 'Undo' })).toBeVisible();
+    await ui.shot('bills-paycheck-received');
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('takes hourly pay as a take-home rate and a range of hours', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner' });
+    await page.goto('/bills');
+
+    await page.getByRole('button', { name: 'Add an income source' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Hourly').check();
+    await dialog.getByLabel('Name').fill('Weekend shifts');
+    await dialog.getByLabel('Take-home per hour').fill('18.50');
+    await dialog.getByLabel('Fewest').fill('20');
+    await dialog.getByLabel('Most').fill('40');
+    await dialog.getByLabel('How often').selectOption('WEEKLY');
+    await dialog.getByLabel('Day of the week').selectOption('FRIDAY');
+    await ui.shot('bills-income-hourly-dialog');
+    expect(await ui.a11y('the income dialog, hourly')).toBe(0);
+    await dialog.getByRole('button', { name: 'Save' }).click();
+
+    await expect.poll(() => calls.some((call) => call.method === 'POST')).toBe(true);
+    const post = calls.find((call) => call.method === 'POST' && call.path === '/api/income')!;
+    expect(post.body).toMatchObject({
+      payKind: 'HOURLY',
+      hourlyRate: '18.50',
+      minHours: '20',
+      maxHours: '40',
+    });
+    expect(post.body).not.toHaveProperty('amount');
+    ui.noErrors();
+  });
+
+  test('asks from when a change to pay applies', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner' });
+    await page.goto('/bills');
+
+    await incomeNamed(page, 'Salary').getByRole('button', { name: 'Edit' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).not.toContainText('From when?');
+    await dialog.getByLabel('Amount each time').fill('3400');
+    await expect(dialog).toContainText('From when?');
+    await dialog.getByLabel('From a date').check();
+    await dialog.locator('#income-effective-from').fill('2026-09-01');
+    await ui.shot('bills-income-from-when');
+    expect(await ui.a11y('the income dialog, from when')).toBe(0);
+    await dialog.getByRole('button', { name: 'Save' }).click();
+
+    await expect.poll(() => calls.some((call) => call.method === 'PATCH')).toBe(true);
+    expect(calls.find((call) => call.method === 'PATCH')!.body).toMatchObject({
+      payKind: 'FIXED',
+      amount: '3400',
+      effectiveFrom: '2026-09-01',
+    });
+    ui.noErrors();
+  });
+
+  test('retires a source with the last day it counts', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner' });
+    await page.goto('/bills');
+
+    await incomeNamed(page, 'Weekend work').getByRole('button', { name: 'Retire' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Last day it counts').fill('2026-08-21');
+    await ui.shot('bills-income-retire');
+    expect(await ui.a11y('the retire dialog')).toBe(0);
+    await dialog.getByRole('button', { name: 'Retire' }).click();
+
+    await expect.poll(() => calls.some((call) => call.method === 'PATCH')).toBe(true);
+    expect(calls.find((call) => call.method === 'PATCH')!.body).toMatchObject({
+      active: false,
+      endDate: '2026-08-21',
+    });
+    ui.noErrors();
+  });
+
   test('links to the envelopes screen rather than rebuilding it', async ({ page, ui }) => {
     await page.goto('/bills');
 
@@ -290,6 +407,18 @@ test.describe('bills and income, in the dark theme', () => {
     await ui.shot('bills-overview-dark');
     expect(await ui.a11y('bills and income, dark')).toBe(0);
     await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('shows paychecks and the hourly form in the dark', async ({ page, ui }) => {
+    await page.goto('/bills');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(incomeNamed(page, 'Salary').locator('.paycheck')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Add an income source' }).first().click();
+    await page.getByRole('dialog').getByLabel('Hourly').check();
+    await ui.shot('bills-income-hourly-dialog-dark');
+    expect(await ui.a11y('the hourly income dialog, dark')).toBe(0);
     ui.noErrors();
   });
 

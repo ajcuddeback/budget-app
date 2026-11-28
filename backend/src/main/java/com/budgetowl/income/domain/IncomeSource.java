@@ -18,7 +18,9 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Currency;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,10 +32,13 @@ import org.hibernate.type.SqlTypes;
 /**
  * Money arriving on a schedule.
  *
- * <p><b>Income projects no occurrences.</b> Nobody ticks their salary off; they notice it arrived.
- * The period summary counts how many times a source falls in the month and multiplies — which is
- * why a fortnightly wage is worth more in a five-Friday month, and why that is not a rounding error
- * to be smoothed away.
+ * <p><b>It projects paychecks</b> (ADR-0044): one per date its schedule implies, within its start
+ * date and, once retired, its end date. What each pays is its {@link IncomeTerms} in effect on the
+ * date, and a paycheck marked received counts what arrived instead. A fortnightly wage is worth
+ * more in a three-payday month, and that is not a rounding error to be smoothed away.
+ *
+ * <p>{@code amount} is the plan paycheck under the latest terms, kept for a client that reads
+ * nothing else. Nothing here computes a period from it.
  */
 @Entity
 @Table(name = "income_sources")
@@ -91,6 +96,13 @@ public class IncomeSource implements HouseholdOwned {
 
     @Column(name = "active", nullable = false)
     private boolean active = true;
+
+    @Column(name = "start_date")
+    private LocalDate startDate;
+
+    /** Null on a retired source means it counts in no period. */
+    @Column(name = "end_date")
+    private LocalDate endDate;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -163,6 +175,30 @@ public class IncomeSource implements HouseholdOwned {
         return active;
     }
 
+    /** The first day a paycheck can fall on; empty when it has always been paid. */
+    public Optional<LocalDate> startDate() {
+        return Optional.ofNullable(startDate);
+    }
+
+    /** The last day a paycheck of a retired source can fall on. */
+    public Optional<LocalDate> endDate() {
+        return Optional.ofNullable(endDate);
+    }
+
+    /**
+     * The paychecks the schedule puts in {@code period}, within the start and end dates. A source
+     * retired with no end date projects none.
+     */
+    public List<LocalDate> payDatesIn(YearMonth period) {
+        if (!active && endDate == null) {
+            return List.of();
+        }
+        return recurrence().datesIn(period).stream()
+                .filter(date -> startDate == null || !date.isBefore(startDate))
+                .filter(date -> endDate == null || !date.isAfter(endDate))
+                .toList();
+    }
+
     public Instant createdAt() {
         return createdAt;
     }
@@ -209,11 +245,31 @@ public class IncomeSource implements HouseholdOwned {
         this.accountId = newAccountId;
     }
 
-    public void deactivate() {
-        this.active = false;
+    /**
+     * @param newStartDate null for "always paid"
+     */
+    public void startsOn(LocalDate newStartDate) {
+        requireOrdered(newStartDate, endDate);
+        this.startDate = newStartDate;
     }
 
+    /** Retired: paychecks on or before {@code lastDay} still count. */
+    public void retire(LocalDate lastDay) {
+        Objects.requireNonNull(lastDay, "endDate");
+        requireOrdered(startDate, lastDay);
+        this.active = false;
+        this.endDate = lastDay;
+    }
+
+    /** Restored: it pays on its schedule again, with no end. */
     public void activate() {
         this.active = true;
+        this.endDate = null;
+    }
+
+    private static void requireOrdered(LocalDate start, LocalDate end) {
+        if (start != null && end != null && end.isBefore(start)) {
+            throw new IllegalArgumentException("an end date cannot be before the start date");
+        }
     }
 }

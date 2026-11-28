@@ -1261,12 +1261,25 @@ export const DEMO_BILLS = [
 
 export const DEMO_BILLS_ACTIVE = DEMO_BILLS.filter((bill) => bill.active);
 
+/** One paycheck, in the shape `PaycheckResponse` sends. */
+function paycheck(incomeSourceId: string, payDate: string, planned: string) {
+  return {
+    incomeSourceId,
+    payDate,
+    plannedAmount: planned,
+    receivedAmount: null,
+    currency: 'USD',
+    transactionId: null,
+    received: false,
+  };
+}
+
 /**
  * The household's income sources, in the shape `IncomeResponse` sends.
  *
  * `inc-0002` is **fortnightly**, arriving on the 7th and the 21st of August — two arrivals, where
- * another month holds three. The figure is the month counted, not a monthly average, and `dates`
- * is what the screen shows to explain the total.
+ * another month holds three. The figure is the month counted, not a monthly average, and each
+ * paycheck is a row of its own (ADR-0044), planned until somebody marks it received.
  */
 export const DEMO_INCOME = [
   {
@@ -1274,12 +1287,20 @@ export const DEMO_INCOME = [
     name: 'Salary',
     amount: '3200.0000',
     currency: 'USD',
+    payKind: 'FIXED',
+    hourlyRate: null,
+    minHours: null,
+    maxHours: null,
+    maxAmount: null,
     schedule: { kind: 'MONTHLY', dayOfMonth: 28, month: null, dayOfWeek: null, anchorDate: null },
     accountId: 'acc-0001',
     accountName: 'Everyday Checking',
     sourceOfTruth: 'MANUAL_ESTIMATE',
     active: true,
+    startDate: null,
+    endDate: null,
     dates: ['2026-08-28'],
+    paychecks: [paycheck('inc-0001', '2026-08-28', '3200.0000')],
     expectedForPeriod: '3200.0000',
     createdAt: '2026-07-01T09:00:00Z',
     updatedAt: '2026-07-01T09:00:00Z',
@@ -1290,6 +1311,11 @@ export const DEMO_INCOME = [
     name: 'Weekend work',
     amount: '220.0000',
     currency: 'USD',
+    payKind: 'FIXED',
+    hourlyRate: null,
+    minHours: null,
+    maxHours: null,
+    maxAmount: null,
     schedule: {
       kind: 'FORTNIGHTLY',
       dayOfMonth: null,
@@ -1301,7 +1327,13 @@ export const DEMO_INCOME = [
     accountName: null,
     sourceOfTruth: 'MANUAL_ESTIMATE',
     active: true,
+    startDate: null,
+    endDate: null,
     dates: ['2026-08-07', '2026-08-21'],
+    paychecks: [
+      paycheck('inc-0002', '2026-08-07', '220.0000'),
+      paycheck('inc-0002', '2026-08-21', '220.0000'),
+    ],
     expectedForPeriod: '440.0000',
     createdAt: '2026-07-01T09:00:00Z',
     updatedAt: '2026-07-01T09:00:00Z',
@@ -1312,12 +1344,21 @@ export const DEMO_INCOME = [
     name: 'Old retainer',
     amount: '500.0000',
     currency: 'USD',
+    payKind: 'FIXED',
+    hourlyRate: null,
+    minHours: null,
+    maxHours: null,
+    maxAmount: null,
     schedule: { kind: 'MONTHLY', dayOfMonth: 15, month: null, dayOfWeek: null, anchorDate: null },
     accountId: null,
     accountName: null,
     sourceOfTruth: 'MANUAL_ESTIMATE',
     active: false,
+    // Retired before end dates existed, so it counts in no month (ADR-0044).
+    startDate: null,
+    endDate: null,
     dates: [],
+    paychecks: [],
     expectedForPeriod: '0.0000',
     createdAt: '2026-04-01T09:00:00Z',
     updatedAt: '2026-06-30T09:00:00Z',

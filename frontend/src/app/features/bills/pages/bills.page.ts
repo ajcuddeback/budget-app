@@ -6,7 +6,7 @@ import { AuthService } from '../../../core/auth.service';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
-import { sameAmount } from '../../../core/money';
+import { sameAmount, trimAmount } from '../../../core/money';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { currentPeriod, shiftPeriod } from '../../../core/period';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
@@ -19,7 +19,9 @@ import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import { BillDialogComponent } from '../components/bill-dialog.component';
 import { IncomeDialogComponent } from '../components/income-dialog.component';
+import { PaycheckDialogComponent } from '../components/paycheck-dialog.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
+import { RetireIncomeComponent } from '../components/retire-income.component';
 import {
   BillFormValue,
   IncomeFormValue,
@@ -36,6 +38,7 @@ import {
   Bill,
   BillOccurrence,
   IncomeSource,
+  Paycheck,
   PeriodSummary,
   isNegative,
   occurrenceStatusKey,
@@ -56,6 +59,12 @@ interface IncomeTarget {
   source: IncomeSource | null;
 }
 
+/** Which paycheck the "received" sheet is about. */
+interface PaycheckTarget {
+  source: IncomeSource;
+  paycheck: Paycheck;
+}
+
 /** Which occurrence the payment sheet is about. A `null` occurrence is an irregular bill's new one. */
 interface PaymentTarget {
   bill: Bill;
@@ -65,7 +74,7 @@ interface PaymentTarget {
 type PendingAction =
   | { kind: 'retireBill' | 'deleteBill'; bill: Bill }
   | { kind: 'forget'; bill: Bill; occurrence: BillOccurrence }
-  | { kind: 'retireIncome' | 'deleteIncome'; source: IncomeSource };
+  | { kind: 'deleteIncome'; source: IncomeSource };
 
 /**
  * Bills & Income — the predictable half of a household's money.
@@ -105,7 +114,9 @@ type PendingAction =
     ConfirmDialogComponent,
     BillDialogComponent,
     IncomeDialogComponent,
+    PaycheckDialogComponent,
     RecordPaymentComponent,
+    RetireIncomeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bills.page.html',
@@ -166,6 +177,8 @@ export class BillsPage {
   protected readonly billDialog = signal<BillTarget | null>(null);
   protected readonly incomeDialog = signal<IncomeTarget | null>(null);
   protected readonly paymentDialog = signal<PaymentTarget | null>(null);
+  protected readonly paycheckDialog = signal<PaycheckTarget | null>(null);
+  protected readonly retireDialog = signal<IncomeSource | null>(null);
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
 
@@ -210,13 +223,6 @@ export class BillsPage {
           message: this.i18n.t('bills.forgetMessage'),
           action: this.i18n.t('bills.forget'),
           tone: 'destructive' as const,
-        };
-      case 'retireIncome':
-        return {
-          heading: this.i18n.t('bills.income.retireHeading', { name: action.source.name }),
-          message: this.i18n.t('bills.income.retireMessage'),
-          action: this.i18n.t('bills.retire'),
-          tone: 'ordinary' as const,
         };
       case 'deleteIncome':
         return {
@@ -446,7 +452,7 @@ export class BillsPage {
         await firstValueFrom(this.income.create(buildIncomeCreate(form)));
         this.notice.set('bills.income.created');
       } else {
-        const patch = buildIncomePatch(target.source, form);
+        const patch = buildIncomePatch(target.source, form, this.today());
         if (patchIsEmpty(patch)) {
           this.closeIncomeDialog();
           return;
@@ -455,6 +461,75 @@ export class BillsPage {
         this.notice.set('bills.income.updated');
       }
       this.incomeDialog.set(null);
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  /** "Received": asks what arrived, pre-filled with the plan figure (ADR-0044). */
+  protected openReceive(source: IncomeSource, paycheck: Paycheck): void {
+    this.resetDialogState();
+    this.paycheckDialog.set({ source, paycheck });
+  }
+
+  protected closeReceive(): void {
+    this.paycheckDialog.set(null);
+    this.resetDialogState();
+  }
+
+  protected async submitReceive(receivedAmount: string): Promise<void> {
+    const target = this.paycheckDialog();
+    if (!target) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(
+        this.income.receive(target.source.id, target.paycheck.payDate, { receivedAmount }),
+      );
+      this.notice.set('bills.income.receivedDone');
+      this.paycheckDialog.set(null);
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  /** Undo is reversible by tapping Received again, so it is not asked about first. */
+  protected undoPaycheck(source: IncomeSource, paycheck: Paycheck): void {
+    void this.run(
+      paycheckId(paycheck),
+      source.name,
+      () => this.income.undo(source.id, paycheck.payDate),
+      'bills.income.undone',
+    );
+  }
+
+  protected closeRetire(): void {
+    this.retireDialog.set(null);
+    this.resetDialogState();
+  }
+
+  /** Retiring keeps the paychecks on or before the end date. */
+  protected async submitRetire(endDate: string): Promise<void> {
+    const source = this.retireDialog();
+    if (!source) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(
+        this.income.update(source.id, { version: source.version, active: false, endDate }),
+      );
+      this.notice.set('bills.income.retired');
+      this.retireDialog.set(null);
       await this.reload();
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
@@ -478,7 +553,8 @@ export class BillsPage {
   }
 
   protected askToRetireIncome(source: IncomeSource): void {
-    this.pending.set({ kind: 'retireIncome', source });
+    this.resetDialogState();
+    this.retireDialog.set(source);
   }
 
   protected askToDeleteIncome(source: IncomeSource): void {
@@ -518,18 +594,6 @@ export class BillsPage {
           action.bill.name,
           () => this.bills.forget(action.bill.id, action.occurrence.dueDate),
           'bills.forgotten',
-        );
-        break;
-      case 'retireIncome':
-        await this.run(
-          action.source.id,
-          action.source.name,
-          () =>
-            this.income.update(action.source.id, {
-              version: action.source.version,
-              active: false,
-            }),
-          'bills.income.retired',
         );
         break;
       case 'deleteIncome':
@@ -615,6 +679,21 @@ export class BillsPage {
   /** The id a row's in-flight state is keyed on. An occurrence has no id, so its date serves. */
   protected readonly rowId = occurrenceId;
 
+  protected readonly paycheckRowId = paycheckId;
+
+  /** Hours as the server sent them, without trailing zeros: "37.50" reads as "37.5". */
+  protected hours(value: string | null): string {
+    return value === null ? '' : trimAmount(value);
+  }
+
+  /** A received paycheck shows its plan too only when they differ, as a paid bill does. */
+  protected receivedDiffers(paycheck: Paycheck): boolean {
+    return (
+      paycheck.receivedAmount !== null &&
+      !sameAmount(paycheck.receivedAmount, paycheck.plannedAmount)
+    );
+  }
+
   /**
    * Which sentence an occurrence's figures get.
    *
@@ -666,6 +745,11 @@ export class BillsPage {
     this.actionError.set(null);
     this.actionErrorSubject.set(null);
   }
+}
+
+/** A paycheck is identified by its source and pay date, as an occurrence is (ADR-0044). */
+function paycheckId(paycheck: Paycheck): string {
+  return `${paycheck.incomeSourceId}:${paycheck.payDate}`;
 }
 
 /** An occurrence is identified by its bill and its due date — it usually has no row at all. */

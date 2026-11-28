@@ -320,11 +320,61 @@ test('@doc adding an income source on the bills page', async ({ page, doc }) => 
   );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
+  await page.getByRole('button', { name: 'Add an income source' }).click();
+  await dialog.getByLabel('Hourly').check();
+  await dialog.getByLabel('Name').fill('Weekend shifts');
+  await dialog.getByLabel('Take-home per hour').fill('18.50');
+  await dialog.getByLabel('Fewest').fill('20');
+  await dialog.getByLabel('Most').fill('40');
+  await doc.capture(
+    'hourly',
+    'The Add an income source window set to Hourly, with take-home per hour and the fewest and most hours a week.',
+    { step: 4 },
+  );
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  const weekend = page.locator('.row').filter({ hasText: 'Weekend work' }).first();
   await doc.capture(
     'arrivals',
-    'The Weekend work income source, showing how many arrivals the month has and what that comes to.',
-    { focus: page.locator('.row').filter({ hasText: 'Weekend work' }).first() },
+    'The Weekend work income source with a row per paycheck: one received, one still planned with a Received button.',
+    { focus: weekend },
   );
+
+  await weekend.locator('.paycheck').nth(1).getByRole('button', { name: 'Received' }).click();
+  await page.getByRole('dialog').getByLabel('Amount that arrived').fill('236.40');
+  await doc.capture(
+    'received',
+    'The window that marks a paycheck received, with what really arrived typed over the plan.',
+  );
+  await page.getByRole('dialog').getByRole('button', { name: 'Received' }).click();
+  await doc.capture(
+    'received-row',
+    'The received paycheck showing the plan and what arrived, with an Undo button.',
+    { focus: weekend },
+  );
+
+  await page
+    .locator('.row')
+    .filter({ hasText: 'Salary' })
+    .first()
+    .getByRole('button', { name: 'Edit' })
+    .click();
+  const edit = page.getByRole('dialog');
+  await edit.getByLabel('Amount each time').fill('3400');
+  await edit.getByLabel('From a date').check();
+  await edit.locator('#income-effective-from').fill('2026-09-01');
+  await doc.capture(
+    'from-when',
+    'The Edit income source window after changing the amount, asking From when? with a date chosen.',
+  );
+  await edit.getByRole('button', { name: 'Cancel' }).click();
+
+  await weekend.getByRole('button', { name: 'Retire' }).click();
+  await doc.capture(
+    'retire',
+    'The Retire window, asking for the last day the income source counts.',
+  );
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
 
   await doc.capture(
     'retired',

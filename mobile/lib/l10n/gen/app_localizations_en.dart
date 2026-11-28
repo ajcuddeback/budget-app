@@ -624,7 +624,56 @@ class AppLocalizationsEn extends AppLocalizations {
       'An income source is money arriving on a schedule — a salary, a pension, a regular payment from a tenant. Add one and this page can say what is left once the predictable things are accounted for.';
 
   @override
+  String get bills_income_endDate => 'Last day it counts';
+
+  @override
+  String get bills_income_endDateHint => 'Usually the date of the last paycheck.';
+
+  @override
+  String bills_income_endedOn(String date) {
+    return 'Counts until $date';
+  }
+
+  @override
+  String get bills_income_fromDate => 'From a date';
+
+  @override
+  String get bills_income_fromNext => 'From the next paycheck';
+
+  @override
+  String get bills_income_fromWhen => 'From when?';
+
+  @override
+  String get bills_income_fromWhenHint => 'Paychecks before it keep the pay they had.';
+
+  @override
   String get bills_income_heading => 'Income';
+
+  @override
+  String get bills_income_hourlyRate => 'Take-home per hour';
+
+  @override
+  String bills_income_hourlyRateHint(String currency) {
+    return 'What lands in the account for an hour\'s work, after tax and deductions, in $currency.';
+  }
+
+  @override
+  String bills_income_hourlyTerms(String rate, String min, String max) {
+    return '$rate an hour · $min–$max hours a week';
+  }
+
+  @override
+  String get bills_income_hours => 'Hours per week';
+
+  @override
+  String get bills_income_hoursHint =>
+      'The plan counts the fewest hours until a paycheck arrives, then what really arrived.';
+
+  @override
+  String get bills_income_maxHours => 'Most';
+
+  @override
+  String get bills_income_minHours => 'Fewest';
 
   @override
   String get bills_income_name => 'Name';
@@ -636,6 +685,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_noAccount => 'No account';
 
   @override
+  String get bills_income_payKind => 'How it is paid';
+
+  @override
+  String get bills_income_payKind_FIXED => 'A fixed amount';
+
+  @override
+  String get bills_income_payKind_HOURLY => 'Hourly';
+
+  @override
+  String get bills_income_plannedLabel => 'Planned';
+
+  @override
+  String get bills_income_plannedTag => 'Planned';
+
+  @override
+  String bills_income_range(String low, String high) {
+    return '$low to $high';
+  }
+
+  @override
+  String get bills_income_receive => 'Received';
+
+  @override
+  String bills_income_receiveTitle(String name, String date) {
+    return '$name on $date';
+  }
+
+  @override
+  String get bills_income_receivedAmount => 'Amount that arrived';
+
+  @override
+  String bills_income_receivedAmountHint(String currency) {
+    return 'Filled in with the plan. Change it to what really landed, in $currency; it replaces the plan for this paycheck.';
+  }
+
+  @override
+  String get bills_income_receivedDone => 'Paycheck marked received.';
+
+  @override
+  String get bills_income_receivedLabel => 'Received';
+
+  @override
+  String get bills_income_receivedTag => 'Received';
+
+  @override
   String get bills_income_restored => 'Income source restored.';
 
   @override
@@ -645,7 +739,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_income_retireMessage =>
-      'It stops counting towards what is expected in new months. You can restore it at any time.';
+      'Choose the last day it counts. Paychecks on or before it still count, so past months keep what came in; later months count nothing. You can restore it at any time.';
 
   @override
   String get bills_income_retired => 'Income source retired.';
@@ -657,7 +751,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_schedule => 'When it arrives';
 
   @override
+  String get bills_income_startDate => 'First paid on (optional)';
+
+  @override
+  String get bills_income_startDateHint =>
+      'No paycheck before this date counts. Leave it empty if it has always been paid.';
+
+  @override
+  String bills_income_startsOn(String date) {
+    return 'Paid from $date';
+  }
+
+  @override
   String get bills_income_total => 'Expected this month';
+
+  @override
+  String get bills_income_undo => 'Undo';
+
+  @override
+  String get bills_income_undone => 'Paycheck back to the plan.';
 
   @override
   String get bills_income_updated => 'Income source saved.';

@@ -4,6 +4,8 @@ import {
   CreateBillRequest,
   CreateIncomeRequest,
   IncomeSource,
+  PayKind,
+  PayTermsRequest,
   RecordStatusRequest,
   UpdateBillRequest,
   UpdateIncomeRequest,
@@ -44,10 +46,22 @@ export interface BillFormValue {
   schedule: ScheduleFormValue;
 }
 
-/** What the income dialog holds. `accountId` of `''` means no account named. */
+/**
+ * What the income dialog holds. `accountId` and `startDate` of `''` mean none.
+ *
+ * Only the pay kind's own figures are sent: `amount` for `FIXED`, the rate and hours for `HOURLY`.
+ * `changeFrom` answers "from when?" for changed pay — `next` is the next paycheck, i.e. today.
+ */
 export interface IncomeFormValue {
   name: string;
+  payKind: PayKind;
   amount: string;
+  hourlyRate: string;
+  minHours: string;
+  maxHours: string;
+  startDate: string;
+  changeFrom: 'next' | 'date';
+  effectiveFrom: string;
   accountId: string;
   schedule: ScheduleFormValue;
 }
@@ -206,21 +220,57 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
   return patch;
 }
 
+/** The pay terms the form describes, with only the kind's own fields. */
+export function buildPayTerms(form: IncomeFormValue): PayTermsRequest {
+  if (form.payKind === 'HOURLY') {
+    return {
+      payKind: 'HOURLY',
+      hourlyRate: form.hourlyRate.trim(),
+      minHours: form.minHours.trim(),
+      maxHours: form.maxHours.trim(),
+    };
+  }
+  return { payKind: 'FIXED', amount: form.amount.trim() };
+}
+
+/** Whether the form's pay differs from the terms the source showed — the "from when?" question. */
+export function payTermsChanged(original: IncomeSource, form: IncomeFormValue): boolean {
+  if (form.payKind !== original.payKind) {
+    return true;
+  }
+  if (form.payKind === 'FIXED') {
+    return !sameAmount(form.amount.trim(), original.amount);
+  }
+  return (
+    !sameAmount(form.hourlyRate.trim(), original.hourlyRate ?? '') ||
+    !sameAmount(form.minHours.trim(), original.minHours ?? '') ||
+    !sameAmount(form.maxHours.trim(), original.maxHours ?? '')
+  );
+}
+
 export function buildIncomeCreate(form: IncomeFormValue): CreateIncomeRequest {
   const request: CreateIncomeRequest = {
     name: form.name.trim(),
-    amount: form.amount.trim(),
+    ...buildPayTerms(form),
     schedule: buildScheduleRequest(form.schedule),
   };
   if (form.accountId !== '') {
     request.accountId = form.accountId;
   }
+  if (form.startDate !== '') {
+    request.startDate = form.startDate;
+  }
   return request;
 }
 
+/**
+ * @param today `YYYY-MM-DD` in the viewer's calendar: "from the next paycheck" is from today, and
+ *   the server would otherwise use its own (UTC) date
+ */
 export function buildIncomePatch(
   original: IncomeSource,
   form: IncomeFormValue,
+  today: string,
 ): UpdateIncomeRequest {
   const patch: UpdateIncomeRequest = { version: original.version };
 
@@ -229,9 +279,15 @@ export function buildIncomePatch(
     patch.name = name;
   }
 
-  const amount = form.amount.trim();
-  if (!sameAmount(amount, original.amount)) {
-    patch.amount = amount;
+  // Terms move wholesale, dated: each paycheck uses the terms in effect on its pay date.
+  if (payTermsChanged(original, form)) {
+    Object.assign(patch, buildPayTerms(form));
+    patch.effectiveFrom = form.changeFrom === 'date' ? form.effectiveFrom : today;
+  }
+
+  const start = form.startDate === '' ? null : form.startDate;
+  if (start !== original.startDate) {
+    patch.startDate = start;
   }
 
   const schedule = buildScheduleRequest(form.schedule);

@@ -126,4 +126,18 @@ final List<Scenario> scenarios = [
     await tapText(tester, 'Edit');
     return phone;
   }),
+
+  Scenario('income-add-hourly', bothThemes, (tester, v) async {
+    final phone = await billsPhone(tester, v);
+    await scrollTo(tester, 'Income');
+    await tapText(tester, 'Add an income source');
+    await tapText(tester, 'Hourly');
+    return phone;
+  }),
+
+  Scenario('bills-paycheck-received', bothThemes, (tester, v) async {
+    final phone = await billsPhone(tester, v, state: 'paycheck-received');
+    await scrollTo(tester, 'Salary');
+    return phone;
+  }),
 ];

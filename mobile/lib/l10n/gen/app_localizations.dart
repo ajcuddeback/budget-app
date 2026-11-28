@@ -1178,11 +1178,95 @@ abstract class AppLocalizations {
   /// **'An income source is money arriving on a schedule — a salary, a pension, a regular payment from a tenant. Add one and this page can say what is left once the predictable things are accounted for.'**
   String get bills_income_emptyBody;
 
+  /// Web en.json "bills.income.endDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Last day it counts'**
+  String get bills_income_endDate;
+
+  /// Web en.json "bills.income.endDateHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Usually the date of the last paycheck.'**
+  String get bills_income_endDateHint;
+
+  /// Web en.json "bills.income.endedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Counts until {date}'**
+  String bills_income_endedOn(String date);
+
+  /// Web en.json "bills.income.fromDate".
+  ///
+  /// In en, this message translates to:
+  /// **'From a date'**
+  String get bills_income_fromDate;
+
+  /// Web en.json "bills.income.fromNext".
+  ///
+  /// In en, this message translates to:
+  /// **'From the next paycheck'**
+  String get bills_income_fromNext;
+
+  /// Web en.json "bills.income.fromWhen".
+  ///
+  /// In en, this message translates to:
+  /// **'From when?'**
+  String get bills_income_fromWhen;
+
+  /// Web en.json "bills.income.fromWhenHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Paychecks before it keep the pay they had.'**
+  String get bills_income_fromWhenHint;
+
   /// Web en.json "bills.income.heading".
   ///
   /// In en, this message translates to:
   /// **'Income'**
   String get bills_income_heading;
+
+  /// Web en.json "bills.income.hourlyRate".
+  ///
+  /// In en, this message translates to:
+  /// **'Take-home per hour'**
+  String get bills_income_hourlyRate;
+
+  /// Web en.json "bills.income.hourlyRateHint".
+  ///
+  /// In en, this message translates to:
+  /// **'What lands in the account for an hour\'s work, after tax and deductions, in {currency}.'**
+  String bills_income_hourlyRateHint(String currency);
+
+  /// Web en.json "bills.income.hourlyTerms".
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} an hour · {min}–{max} hours a week'**
+  String bills_income_hourlyTerms(String rate, String min, String max);
+
+  /// Web en.json "bills.income.hours".
+  ///
+  /// In en, this message translates to:
+  /// **'Hours per week'**
+  String get bills_income_hours;
+
+  /// Web en.json "bills.income.hoursHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan counts the fewest hours until a paycheck arrives, then what really arrived.'**
+  String get bills_income_hoursHint;
+
+  /// Web en.json "bills.income.maxHours".
+  ///
+  /// In en, this message translates to:
+  /// **'Most'**
+  String get bills_income_maxHours;
+
+  /// Web en.json "bills.income.minHours".
+  ///
+  /// In en, this message translates to:
+  /// **'Fewest'**
+  String get bills_income_minHours;
 
   /// Web en.json "bills.income.name".
   ///
@@ -1202,6 +1286,84 @@ abstract class AppLocalizations {
   /// **'No account'**
   String get bills_income_noAccount;
 
+  /// Web en.json "bills.income.payKind".
+  ///
+  /// In en, this message translates to:
+  /// **'How it is paid'**
+  String get bills_income_payKind;
+
+  /// Web en.json "bills.income.payKind.FIXED".
+  ///
+  /// In en, this message translates to:
+  /// **'A fixed amount'**
+  String get bills_income_payKind_FIXED;
+
+  /// Web en.json "bills.income.payKind.HOURLY".
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly'**
+  String get bills_income_payKind_HOURLY;
+
+  /// Web en.json "bills.income.plannedLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get bills_income_plannedLabel;
+
+  /// Web en.json "bills.income.plannedTag".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get bills_income_plannedTag;
+
+  /// Web en.json "bills.income.range".
+  ///
+  /// In en, this message translates to:
+  /// **'{low} to {high}'**
+  String bills_income_range(String low, String high);
+
+  /// Web en.json "bills.income.receive".
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get bills_income_receive;
+
+  /// Web en.json "bills.income.receiveTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} on {date}'**
+  String bills_income_receiveTitle(String name, String date);
+
+  /// Web en.json "bills.income.receivedAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount that arrived'**
+  String get bills_income_receivedAmount;
+
+  /// Web en.json "bills.income.receivedAmountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in with the plan. Change it to what really landed, in {currency}; it replaces the plan for this paycheck.'**
+  String bills_income_receivedAmountHint(String currency);
+
+  /// Web en.json "bills.income.receivedDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Paycheck marked received.'**
+  String get bills_income_receivedDone;
+
+  /// Web en.json "bills.income.receivedLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get bills_income_receivedLabel;
+
+  /// Web en.json "bills.income.receivedTag".
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get bills_income_receivedTag;
+
   /// Web en.json "bills.income.restored".
   ///
   /// In en, this message translates to:
@@ -1217,7 +1379,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.income.retireMessage".
   ///
   /// In en, this message translates to:
-  /// **'It stops counting towards what is expected in new months. You can restore it at any time.'**
+  /// **'Choose the last day it counts. Paychecks on or before it still count, so past months keep what came in; later months count nothing. You can restore it at any time.'**
   String get bills_income_retireMessage;
 
   /// Web en.json "bills.income.retired".
@@ -1238,11 +1400,41 @@ abstract class AppLocalizations {
   /// **'When it arrives'**
   String get bills_income_schedule;
 
+  /// Web en.json "bills.income.startDate".
+  ///
+  /// In en, this message translates to:
+  /// **'First paid on (optional)'**
+  String get bills_income_startDate;
+
+  /// Web en.json "bills.income.startDateHint".
+  ///
+  /// In en, this message translates to:
+  /// **'No paycheck before this date counts. Leave it empty if it has always been paid.'**
+  String get bills_income_startDateHint;
+
+  /// Web en.json "bills.income.startsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {date}'**
+  String bills_income_startsOn(String date);
+
   /// Web en.json "bills.income.total".
   ///
   /// In en, this message translates to:
   /// **'Expected this month'**
   String get bills_income_total;
+
+  /// Web en.json "bills.income.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get bills_income_undo;
+
+  /// Web en.json "bills.income.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'Paycheck back to the plan.'**
+  String get bills_income_undone;
 
   /// Web en.json "bills.income.updated".
   ///
