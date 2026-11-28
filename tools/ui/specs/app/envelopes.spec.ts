@@ -82,6 +82,26 @@ test.describe('envelopes, as an owner', () => {
     ui.noErrors();
   });
 
+  test('the envelope and log-spend dialogs open again after Escape', async ({ page, ui }) => {
+    await page.goto('/envelopes');
+    const openers = [
+      page.getByRole('button', { name: 'Add an envelope' }),
+      page.locator('.envelope').filter({ hasText: 'Groceries' }).getByRole('button', { name: 'Log spend' }),
+    ];
+
+    for (const opener of openers) {
+      await opener.click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+
+      await opener.click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+    }
+    ui.noErrors();
+  });
+
   test('says where every row of the log came from', async ({ page, ui }) => {
     await page.goto('/envelopes');
 
