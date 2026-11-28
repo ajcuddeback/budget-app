@@ -194,6 +194,24 @@ test.describe('the ledger, as an owner', () => {
   });
 });
 
+test.describe('the ledger, in the dark theme', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner' });
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+  });
+
+  test('the rows, the amounts and the needs-a-category marks stay legible', async ({ page, ui }) => {
+    await page.goto('/transactions');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('.ledger').getByText('Greenfield Market').first()).toBeVisible();
+
+    await ui.shot('transactions-ledger-dark');
+    expect(await ui.a11y('ledger in dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});
+
 test.describe('the ledger, as a viewer', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'viewer' });
