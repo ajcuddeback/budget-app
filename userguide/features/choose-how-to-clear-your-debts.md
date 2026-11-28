@@ -167,8 +167,12 @@ itself:
   on purpose. When rung 1 goes, its minimum _and_ the extra roll down to rung 2, which is why each
   one clears faster than the one before it suggests.
 
-**Balance** says when it was last confirmed. **Progress** is only shown for a debt you told Budget
-Owl what it started at. **Open** takes you to that debt's terms and payments.
+**Balance** says when it was last confirmed. **Progress** is a bar and how much you've paid, such as
+**42.1% paid**, and is only shown for a debt you told Budget Owl what it started at. **Open** takes
+you to that debt's terms and payments, where the full amounts are.
+
+On a narrower screen, such as a tablet held upright or a phone, the same debts are shown as a list
+of cards, one per rung, with the same figures.
 
 ## Counted once, not twice
 
@@ -199,6 +203,12 @@ Only an **Owner** or **Member** can change the order.
 Your monthly amount is less than your minimums add up to, and the page says so. There's no order to
 build out of that, so Budget Owl shows no dates rather than invented ones. Nothing here is a
 judgement — the page works again the moment the amount covers the minimums.
+
+**"Every debt says on minimums."**
+No monthly amount is set yet, so the plan has nothing to put in order. Each debt is dated on its own
+payment instead — its minimum, or the payment you entered for it. Select **Change the monthly
+amount** at the top of the page and enter what you put towards debt each month. The dates then come
+from your plan.
 
 **"One debt says it doesn't clear."**
 Its payment is smaller than the interest that balance builds up each month, so the balance grows.

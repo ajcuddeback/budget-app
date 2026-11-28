@@ -8,7 +8,13 @@ import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { addAmounts, compareAmounts, sameAmount, trimAmount } from '../../../core/money';
+import {
+  addAmounts,
+  amountFraction,
+  compareAmounts,
+  sameAmount,
+  trimAmount,
+} from '../../../core/money';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import {
@@ -66,9 +72,20 @@ interface DebtRowView {
   readonly rung: number | null;
   readonly rate: Said;
   readonly rateSolved: boolean;
+  /** The ladder's sentence: *"Clears January 2028"*, *"April 2030 on minimums"*, or why not. */
   readonly clears: Said;
+  /**
+   * The table's cell, when there is a month: the month alone under the column's own "Clears", and
+   * what it assumes on a line beneath. `null` when there is no month and the sentence is the cell.
+   */
+  readonly clearsCell: { readonly month: string; readonly basis: Said | null } | null;
+  /** The plan gave this debt no date, so the row is dated on the debt's own payment. */
+  readonly clearsOnOwn: boolean;
   readonly paying: Said;
+  /** *"42% paid"*; the full figures are on the detail page. */
   readonly progress: Said | null;
+  /** How much of the bar is filled, as a percentage — geometry, never money. */
+  readonly progressFill: number;
   readonly balanceNote: Said;
   readonly balanceEstimated: boolean;
   readonly debt: Debt;
@@ -101,6 +118,8 @@ interface GroupView {
   readonly comparison: Said | null;
   readonly belowMinimums: Said | null;
   readonly rows: readonly DebtRowView[];
+  /** Whether any row is dated on its own payment, which the list then has to explain. */
+  readonly ownDates: boolean;
 }
 
 /**
@@ -134,8 +153,9 @@ const WHAT_IF_STEP = '50';
  * - **A `VIEWER` sees every figure and has no control at all** — not disabled-looking, absent.
  *
  * Nothing here does arithmetic on money except the what-if's `+50`, which is `core/money.ts`'s
- * exact `bigint` path and goes to a projection that stores nothing. Every figure on screen is a
- * string the server computed (ADR-0006).
+ * exact `bigint` path and goes to a projection that stores nothing, and the width of a progress
+ * bar, which is a ratio drawn and never stated. Every figure on screen is a string the server
+ * computed (ADR-0006).
  */
 @Component({
   selector: 'app-debt-plan-page',
@@ -742,6 +762,7 @@ export class DebtPlanPage {
           }
         : null,
       rows,
+      ownDates: rows.some((row) => row.clearsOnOwn),
     };
   }
 
@@ -945,7 +966,9 @@ export class DebtPlanPage {
    * household's fixtures it reads 2034 for a student loan the plan clears in 2029. Putting that in
    * a column headed "Clears", on a page headlined "debt-free April 2029", tells somebody their
    * plan does something it does not do. The at-minimum date is a real figure and belongs on the
-   * detail page's chart, under a label that says what it is.
+   * detail page's chart, under a label that says what it is — and here only when the plan has
+   * **no** date for the debt, labelled *"on minimums"*, because then there is no plan for it to
+   * contradict and *"No date yet"* tells the household nothing.
    */
   private rowOf(
     debt: Debt,
@@ -971,10 +994,17 @@ export class DebtPlanPage {
       // Only beside a rate there actually is. "Rate not available — Solved" is a contradiction:
       // the tag means "this figure was worked out", and there is no figure.
       rateSolved: debt.aprSource === 'SOLVED' && debt.apr !== null,
-      clears: rung
+      ...(rung
         ? // The plan's own answer for this debt, with the plan's reason when there is no date.
-          this.clearsOf(rung.payoffMonth, planReason ?? debt.projectionReason)
-        : { key: 'debt.clears.unknown' },
+          {
+            clears: this.clearsOf(rung.payoffMonth, planReason ?? debt.projectionReason),
+            clearsCell:
+              rung.payoffMonth === null
+                ? null
+                : { month: this.i18n.formatMonth(rung.payoffMonth), basis: null },
+          }
+        : this.ownClearsOf(debt)),
+      clearsOnOwn: rung === null,
       paying: rung
         ? this.payingOf(rung.minimum, rung.extra, rung.monthlyAmount, debt.currency, rung.rung)
         : {
@@ -982,6 +1012,7 @@ export class DebtPlanPage {
             params: { amount: this.money(debt.minimumPayment, debt.currency) },
           },
       progress: this.progressOf(debt),
+      progressFill: this.progressFillOf(debt),
       balanceNote: this.balanceNoteOf(debt),
       balanceEstimated: debt.balanceSource === 'ESTIMATED' || debt.balanceStale,
       debt,
@@ -1013,6 +1044,37 @@ export class DebtPlanPage {
     return reason === 'plan-below-minimums'
       ? { key: 'debt.clears.noPlan' }
       : { key: 'debt.clears.unknown' };
+  }
+
+  /**
+   * When a debt the plan has not dated clears **on its own payment** — the server's
+   * `DebtResponse.payoffMonth`, never a figure worked out here.
+   *
+   * Without a plan the server pays each debt its minimum, so that is what the date is called. A
+   * payment the household entered is named with its amount instead: calling it "on minimums"
+   * would describe a payment they are not making. With no payment at all, a `payoffMonth` is the
+   * one the household entered and nothing projected, so it is not offered as a projection.
+   */
+  private ownClearsOf(debt: Debt): Pick<DebtRowView, 'clears' | 'clearsCell'> {
+    const month = debt.payoffMonth;
+    if (debt.projectionReason === 'never-clears') {
+      return { clears: { key: 'debt.clears.never' }, clearsCell: null };
+    }
+    if (month === null || debt.payment === null) {
+      return { clears: { key: 'debt.clears.unknown' }, clearsCell: null };
+    }
+    const said = this.i18n.formatMonth(month);
+    if (sameAmount(debt.payment, debt.minimumPayment)) {
+      return {
+        clears: { key: 'debt.clears.onMinimums', params: { month: said } },
+        clearsCell: { month: said, basis: { key: 'debt.clears.basisMinimums' } },
+      };
+    }
+    const amount = this.money(debt.payment, debt.currency);
+    return {
+      clears: { key: 'debt.clears.atPayment', params: { month: said, amount } },
+      clearsCell: { month: said, basis: { key: 'debt.clears.basisPayment', params: { amount } } },
+    };
   }
 
   /**
@@ -1051,23 +1113,31 @@ export class DebtPlanPage {
     };
   }
 
-  /** *"$4,470 paid off · 42% of $10,650"* — **absent** when there is no original balance. */
+  /**
+   * *"42% paid"* — **absent** when there is no original balance. The amounts behind it are on the
+   * detail page; in a list row they made the cell three times the width of the figure it explains.
+   */
   private progressOf(debt: Debt): Said | null {
-    if (
-      debt.progressPercent === null ||
-      debt.paidOffSoFar === null ||
-      debt.originalBalance === null
-    ) {
+    if (debt.progressPercent === null || debt.originalBalance === null) {
       return null;
     }
     return {
-      key: 'debt.progress',
-      params: {
-        paid: this.money(debt.paidOffSoFar, debt.currency),
-        percent: this.i18n.formatRate(debt.progressPercent),
-        original: this.money(debt.originalBalance, debt.currency),
-      },
+      key: 'debt.progressShort',
+      params: { percent: this.i18n.formatRate(debt.progressPercent) },
     };
+  }
+
+  /**
+   * The bar beside it: the one place on this page an amount becomes a `number`, as a ratio
+   * computed in exact `bigint` minor units (`core/money.ts#amountFraction`). Clamped to the bar;
+   * the percentage beside it is the server's figure either way.
+   */
+  private progressFillOf(debt: Debt): number {
+    if (debt.paidOffSoFar === null || debt.originalBalance === null) {
+      return 0;
+    }
+    const fraction = amountFraction(debt.paidOffSoFar, debt.originalBalance);
+    return fraction === null || fraction <= 0 ? 0 : Math.min(fraction, 1) * 100;
   }
 
   /**

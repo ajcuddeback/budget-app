@@ -123,26 +123,51 @@
 /* ---- the two structures ------------------------------------------------------------------ */
 
 /*
- * The same debts, twice: a table on desktop and the ladder on a phone (decision 5). Hidden with
- * `display: none` rather than `visibility` or an off-screen class, deliberately — a screen reader
- * skips `display: none` entirely, so only one of the two is ever in the accessibility tree and
- * nobody hears the ladder read out after the table.
+ * The same debts, twice: a table where it fits and the ladder where it does not (decision 5).
+ * Hidden with `display: none` rather than `visibility` or an off-screen class, deliberately — a
+ * screen reader skips `display: none` entirely, so only one of the two is ever in the
+ * accessibility tree and nobody hears the ladder read out after the table.
  *
- * 48rem is the width at which eight columns of figures stop fitting without a scroll, which is
- * the question the breakpoint is actually about.
+ * A container query on the card, not a media query on the viewport: the question is whether eight
+ * columns fit the card, and the card is capped by the page's column at every desktop width. The
+ * threshold is the table's own width with no short value wrapped; below it the ladder is what
+ * reads, at a tablet width as much as on a phone.
  */
-.only-narrow {
+.debt-list {
+  container: debt-list / inline-size;
+}
+
+.only-wide {
   display: none;
 }
 
-@media (max-width: 48rem) {
+/* 53rem: the table's min-content width with Move up / Move down in it was measured at 839px. The
+   page's 60rem column leaves the card 854px, so a desktop gets the table at every width. */
+@container debt-list (min-width: 53rem) {
   .only-wide {
-    display: none;
+    display: block;
   }
 
   .only-narrow {
-    display: block;
+    display: none;
   }
+}
+
+/* A bar and "42% paid": the full figures are the detail page's. The bar is aria-hidden, and the
+   words beside it are its accessible equivalent. */
+.progress-bar {
+  display: block;
+  block-size: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-goal-track);
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-2);
 }
 
 .table-scroll {
@@ -196,6 +221,35 @@
 }
 
 /*
+ * Short values hold one line: "Confirmed Aug 20, 2026", "42% paid", "January 2028", "on
+ * minimums". Each of them wrapped to two or three lines when every cell shared the width evenly.
+ * What is left to wrap is sentences — an estimate's note, "Does not clear", the paying rule — and
+ * the cells that carry them keep enough width that a sentence wraps into lines rather than words.
+ */
+.debt-table .progress,
+.debt-table .clears-month,
+.debt-table td .row-sub {
+  white-space: nowrap;
+}
+
+.debt-table .clears-month {
+  display: block;
+}
+
+.debt-table .balance .row-sub.is-estimated {
+  white-space: normal;
+  min-inline-size: 9rem;
+}
+
+.debt-table .paying {
+  min-inline-size: 10rem;
+}
+
+.debt-table .progress .progress-bar {
+  margin-block: var(--space-2) var(--space-1);
+}
+
+/*
  * The name column needs room, and needs ordinary word breaks.
  *
  * `.row-title` and `.row-sub` are shared classes that break anywhere, which is right in a list
@@ -226,6 +280,8 @@
   margin-block-start: var(--space-1);
 }
 
+/* On a div inside the cell, not on the cell: `display: flex` on a <td> takes it out of the table's
+   layout, and its bottom border stopped lining up with the rest of the row. */
 .debt-table .row-actions {
   flex-direction: column;
   align-items: flex-start;
@@ -293,6 +349,16 @@
 .rung-paying {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.rung-card .progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rung-card .progress-bar {
+  inline-size: 6rem;
 }
 
 .rung-card .row-actions {
