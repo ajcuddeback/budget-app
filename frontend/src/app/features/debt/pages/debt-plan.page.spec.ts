@@ -596,6 +596,87 @@ describe('DebtPlanPage', () => {
     expect(text(fixture)).toContain('Does not clear');
   });
 
+  describe('with no monthly amount set', () => {
+    // No plan row: the plan answers with nothing ranked, and each debt comes back dated on its own
+    // payment — its minimum, unless the household entered one.
+    const none = (strategy: StrategyProjection['strategy']): StrategyProjection =>
+      projectionOf(strategy, {
+        debtFreeMonth: null,
+        firstWinMonth: null,
+        totalInterest: null,
+        reason: 'plan-below-minimums',
+        rungs: [],
+        series: [],
+      });
+    const unset = planOf({
+      monthlyAmount: '0.0000',
+      currencies: [
+        groupOf({
+          monthlyAmount: '0.0000',
+          surplus: '0.0000',
+          belowMinimums: true,
+          selected: none('AVALANCHE'),
+          avalanche: none('AVALANCHE'),
+          snowball: none('SNOWBALL'),
+        }),
+      ],
+    });
+    const onMinimum: Debt = { ...CAR, payment: '342.0000', payoffMonth: '2030-03' };
+    const entered: Debt = { ...CARD, payment: '445.0000', paymentSource: 'ENTERED' };
+    const underwater: Debt = {
+      ...STUDENT,
+      payment: '118.0000',
+      payoffMonth: null,
+      projectionReason: 'never-clears',
+    };
+    const debts = [entered, onMinimum, underwater];
+
+    it('dates each debt on its own payment, says which payment, and never "No date yet"', async () => {
+      const fixture = await render({ plan: unset, debts, list: listOf(debts) });
+      const root = fixture.nativeElement as HTMLElement;
+
+      const shown = text(fixture);
+      expect(shown).not.toContain('No date yet');
+      // The ladder's sentences: the server's own payoffMonth, named for the payment behind it.
+      expect(shown).toContain('March 2030 on minimums');
+      expect(shown).toContain('April 2027 at £445.00 a month');
+      expect(shown).toContain('Does not clear');
+      // The table's cells: the month under the column's own "Clears", the basis beneath it.
+      const cells = Array.from(root.querySelectorAll('.debt-table tbody tr')).map((row) => {
+        const cell = row.querySelectorAll('td')[4];
+        const parts = cell?.children.length ? Array.from(cell.children) : [cell];
+        return parts.map((part) => part?.textContent?.trim() ?? '').join(' ');
+      });
+      expect(cells).toEqual([
+        'April 2027 at £445.00 a month',
+        'March 2030 on minimums',
+        'Does not clear — the payment is under the interest',
+      ]);
+    });
+
+    it('points once to where the monthly amount is set', async () => {
+      const fixture = await render({ plan: unset, debts, list: listOf(debts) });
+
+      const shown = text(fixture);
+      expect(shown.match(/No monthly amount is set yet/g)).toHaveLength(1);
+      expect(shown).toContain('Set one with Change the monthly amount');
+    });
+
+    it('tells a VIEWER why, without pointing at a control they do not have', async () => {
+      const fixture = await render({ role: 'VIEWER', plan: unset, debts, list: listOf(debts) });
+
+      const shown = text(fixture);
+      expect(shown).toContain('each debt is dated on its own payment');
+      expect(shown).not.toContain('Change the monthly amount');
+    });
+
+    it('says nothing about it once the plan dates every debt', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).not.toContain('No monthly amount is set yet');
+    });
+  });
+
   it('says the two lines are one rather than drawing a stroke nobody can see', async () => {
     // Avalanche and snowball over three real debts stay within a fraction of a pixel of each
     // other. The chart decides on the geometry; the page supplies the words, because the chart
@@ -640,9 +721,22 @@ describe('DebtPlanPage', () => {
     const fixture = await render();
 
     const shown = text(fixture);
-    expect(shown).toContain('£4,470.00 paid off');
+    expect(shown).toContain('41.972% paid');
     expect(shown).toContain('No starting balance recorded');
-    expect(shown).not.toContain('0% of');
+    expect(shown).not.toContain('0% paid');
+  });
+
+  it('keeps progress to a bar and a percentage, leaving the amounts to the detail page', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    // The figures that made the cell three times the width of the figure it explains.
+    expect(text(fixture)).not.toContain('£4,470.00 paid off');
+    expect(text(fixture)).not.toContain('of £10,650.00');
+    // 4,470 of 10,650, in exact minor units, is the bar's width; the words carry the figure.
+    const fill = root.querySelector<HTMLElement>('.debt-table .progress-fill');
+    expect(fill?.style.inlineSize).toMatch(/^41\.97\d*%$/);
+    expect(fill?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
   it('says plainly when the monthly amount cannot meet the minimums, and draws no line', async () => {

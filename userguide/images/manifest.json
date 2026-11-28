@@ -94,8 +94,8 @@
     "file": "userguide/images/add-a-debt--add-button.png",
     "guide": "add-a-debt",
     "caption": "The Your debts card with the Add a debt button beside its heading.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -103,8 +103,8 @@
     "file": "userguide/images/add-a-debt--balance.png",
     "guide": "add-a-debt",
     "caption": "Balance now filled in with 1240.00 and the date that balance was true set, with the hint that it comes off the statement.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -112,8 +112,8 @@
     "file": "userguide/images/add-a-debt--bill-link.png",
     "guide": "add-a-debt",
     "caption": "The bill that pays its minimum, set to Car payment, with the note that saying which bill means the minimum is counted once.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -139,8 +139,8 @@
     "file": "userguide/images/add-a-debt--form-top.png",
     "guide": "add-a-debt",
     "caption": "The Add a debt window: What you call it, Kind, Who you owe it to, Balance now and the date that balance was true.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -148,8 +148,8 @@
     "file": "userguide/images/add-a-debt--rate-and-minimum.png",
     "guide": "add-a-debt",
     "caption": "Annual rate set to 29.9 and Minimum payment set to 45, each with its hint underneath.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -607,8 +607,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--debts.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table: rung, debt, balance, rate, progress, when it clears and what it is paying, with Open and Edit terms on each row.",
-    "capturedAt": "2026-11-27",
-    "commit": "a5f669e",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -670,8 +670,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table after moving Car loan up: Car loan on rung 1 with the extra, Visa on rung 2, and new dates.",
-    "capturedAt": "2026-11-27",
-    "commit": "a5f669e",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -697,8 +697,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moves.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table with Move up and Move down on each row, Move up on Car loan circled.",
-    "capturedAt": "2026-11-27",
-    "commit": "a5f669e",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -706,8 +706,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--page.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page: the monthly commitment, the order of attack, the balance-to-zero chart, the two orders compared, and the table of debts.",
-    "capturedAt": "2026-11-27",
-    "commit": "a5f669e",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -724,8 +724,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--viewer.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page for someone whose role is Viewer: every figure and every date, and nothing to click.",
-    "capturedAt": "2026-11-27",
-    "commit": "a5f669e",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {
@@ -733,8 +733,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--viewer-own-order.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table as a viewer when the household uses its own order: the order in a sentence, and no Move up or Move down.",
-    "capturedAt": "2026-11-27",
-    "commit": "a5f669e",
+    "capturedAt": "2026-11-28",
+    "commit": "39c6675",
     "viewport": "1280x720"
   },
   {

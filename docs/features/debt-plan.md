@@ -781,10 +781,18 @@ does not re-derive them:
 - **The strategy control is a group of buttons carrying `aria-pressed`, not ARIA tabs.** They are
   not tabs over panels — pressing one *saves* a choice to the server and changes every date on the
   page — and tab semantics without tabpanels is a lie a screen reader acts on.
-- **Both structures are rendered and one is hidden with `display: none`** at a 48rem breakpoint,
-  which is the width at which the table's columns stop fitting. `display: none` rather than an
-  off-screen class so only one is ever in the accessibility tree: nobody hears the ladder read out
-  after the table.
+- **Both structures are rendered and one is hidden with `display: none`**, by a container query on
+  the *Your debts* card at 53rem — the table's own width with no short value wrapped. The card is
+  capped by the page's 60rem column, so a desktop gets the table and anything narrower (a tablet
+  held upright, a phone) gets the ladder. `display: none` rather than an off-screen class so only
+  one is ever in the accessibility tree: nobody hears the ladder read out after the table.
+- **Progress is a bar and *"42.1% paid"*** in both structures; the amounts behind it are the detail
+  page's. In the table the Clears cell is the month alone, under the column's own heading.
+- **A debt the plan has not dated** — no monthly amount is set, so nothing is ranked — shows the
+  server's `DebtResponse.payoffMonth` labelled with the payment behind it (*"March 2030 on
+  minimums"*, or *"at $445.00 a month"* for an entered payment), never *"No date yet"*, and the card
+  carries one line pointing to **Change the monthly amount**. Once the plan dates a debt, only the
+  plan's date is shown.
 - **The chart is a shared component** (`shared/components/line-chart.component.ts`): inline SVG,
   no library and no CDN, drawing any number of labelled series plus an optional marker, so the
   detail page's *Balance over time* reuses it. It **plots what it is given and never resamples** —
