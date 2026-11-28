@@ -60,7 +60,7 @@
 }
 
 .incoming {
-  color: var(--color-accent-700);
+  color: var(--color-accent-text);
 }
 
 .row-secondary {
@@ -74,7 +74,7 @@
 
 .needs-category {
   /* Marked up as well as coloured, so it survives a greyscale print and a colour-blind reader. */
-  color: var(--color-accent-2-700);
+  color: var(--color-accent-2-text);
   font-weight: 600;
 }
 

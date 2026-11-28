@@ -110,6 +110,20 @@ test.describe('categories, as an owner', () => {
     ui.noErrors();
   });
 
+  test('the category dialog opens again after Escape', async ({ page, ui }) => {
+    await page.goto('/categories');
+    const opener = page.getByRole('button', { name: 'Add a category' });
+
+    await opener.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await opener.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    ui.noErrors();
+  });
+
   test('explains that an existing category cannot change its kind', async ({ page, ui }) => {
     await page.goto('/categories');
 

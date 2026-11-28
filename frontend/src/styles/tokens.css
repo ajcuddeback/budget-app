@@ -25,6 +25,9 @@
      steps away from it: deeper on a light ground, lighter on a dark one. A fixed ramp step was
      right in one theme only: accent-800 on the dark theme's hover tint is 1.2:1. */
   --color-accent-text-hover: var(--color-accent-800);
+  /* The secondary accent as text, by the same rule as --color-accent-text: a deep step on a light
+     ground, a light one on a dark ground. accent-2-700 on the dark card is 2.5:1. */
+  --color-accent-2-text: var(--color-accent-2-700);
   --color-muted: var(--color-neutral-700);
 
   /* Solid-fill action colour and the text on it. The design system's own .btn-primary puts the
@@ -36,7 +39,7 @@
   --color-primary-active: var(--color-accent-900);
   --color-on-primary: var(--color-neutral-100);
 
-  /* A goal's progress-bar track (slice 11). A ROLE composed of existing tokens, not a new colour:
+  /* The track under a progress bar — a goal's, and an envelope's meter. A ROLE composed of existing tokens, not a new colour:
      the canvas draws it in neutral-300 on a light ground, and no token carries a track on a dark
      one, so dark mode uses the divider tint, which already steps for that ground. Settle it in the
      design project and re-extract (design/README.md, Known gaps). */
@@ -116,6 +119,7 @@
   --color-divider: color-mix(in srgb, #f2e8da 16%, transparent);
   --color-accent-text: var(--color-accent-300);
   --color-accent-text-hover: var(--color-accent-200);
+  --color-accent-2-text: var(--color-accent-2-300);
   --color-muted: var(--color-neutral-400);
   --color-primary: var(--color-accent-400);
   --color-primary-hover: var(--color-accent-300);
@@ -135,6 +139,7 @@
     --color-divider: color-mix(in srgb, #f2e8da 16%, transparent);
     --color-accent-text: var(--color-accent-300);
     --color-accent-text-hover: var(--color-accent-200);
+    --color-accent-2-text: var(--color-accent-2-300);
     --color-muted: var(--color-neutral-400);
     --color-primary: var(--color-accent-400);
     --color-primary-hover: var(--color-accent-300);
