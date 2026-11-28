@@ -201,6 +201,23 @@ void main() {
     ]);
   });
 
+  testWidgets("tapping an envelope's name opens its actions; Log spend stays its own", (
+    tester,
+  ) async {
+    final (server, _) = await open(tester, state: 'envelope-added');
+
+    await tapVisible(tester, find.text('Groceries').first);
+    expect(find.text('Actions for Groceries'), findsOneWidget);
+    expect(find.text('Archive'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await settle(tester);
+
+    await tapVisible(tester, find.widgetWithText(FilledButton, l.envelopes_logSpend).first);
+    expect(find.text('Actions for Groceries'), findsNothing);
+    expect(field(l.envelopes_payee), findsOneWidget, reason: 'the spend sheet opened instead');
+    expect(writes(server), isEmpty);
+  });
+
   group('roles', () {
     testWidgets('a VIEWER reads every figure and log, and is offered nothing', (tester) async {
       await open(tester, state: 'envelopes-viewer', who: 'viewer');

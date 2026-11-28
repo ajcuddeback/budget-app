@@ -520,17 +520,22 @@ class _EnvelopeCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (stacked)
-                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [naming, headline])
-              else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: naming),
-                    const SizedBox(width: SpaceTokens.s2),
-                    headline,
-                  ],
-                ),
+              ActionsHeading(
+                onActions: canWrite ? onActions : null,
+                child: stacked
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [naming, headline],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: naming),
+                          const SizedBox(width: SpaceTokens.s2),
+                          headline,
+                        ],
+                      ),
+              ),
               const SizedBox(height: SpaceTokens.s2),
               // Presentational only; the running total beneath says the real figures.
               Semantics(

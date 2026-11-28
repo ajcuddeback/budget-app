@@ -21,6 +21,7 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
     show canWriteNowFrom;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/snapshots.dart';
+import 'package:budget_owl/shared/widgets/grouped_row.dart' show ActionsHeading;
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -1174,7 +1175,8 @@ class _Subheading extends StatelessWidget {
 }
 
 /// A row: a title and its sub-lines at the start, a figure and its note at the end, and the
-/// row's actions. Past large text the figure moves under the title instead of squeezing it.
+/// row's actions, opened from the ⋮ or from the heading itself. Past large text the figure moves
+/// under the title instead of squeezing it.
 class _Row extends StatelessWidget {
   const _Row({
     required this.title,
@@ -1218,13 +1220,23 @@ class _Row extends StatelessWidget {
         if (note != null) Text(note!, style: text.labelSmall?.copyWith(color: c.muted)),
       ],
     );
+    final open = busy ? null : onActions;
     final actions = onActions == null
         ? null
-        : IconButton(
-            tooltip: actionsLabel,
-            icon: const Icon(Icons.more_vert),
-            onPressed: busy ? null : onActions,
-          );
+        : IconButton(tooltip: actionsLabel, icon: const Icon(Icons.more_vert), onPressed: open);
+    final heading = ActionsHeading(
+      onActions: open,
+      child: stacked
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [naming, figures])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: naming),
+                const SizedBox(width: SpaceTokens.s2),
+                figures,
+              ],
+            ),
+    );
     return Opacity(
       opacity: busy ? 0.6 : 1,
       child: Padding(
@@ -1232,25 +1244,13 @@ class _Row extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (stacked) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: naming),
-                  ?actions,
-                ],
-              ),
-              figures,
-            ] else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: naming),
-                  const SizedBox(width: SpaceTokens.s2),
-                  figures,
-                  ?actions,
-                ],
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: heading),
+                ?actions,
+              ],
+            ),
             if (trailing.isNotEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),

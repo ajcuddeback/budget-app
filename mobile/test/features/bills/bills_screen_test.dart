@@ -233,6 +233,85 @@ void main() {
     });
   });
 
+  group('the heading', () {
+    testWidgets("tapping a bill's or an income source's name opens its actions", (tester) async {
+      final p = await bills(tester);
+
+      await tapVisible(tester, find.text('Phone').first);
+      expect(find.text('Actions for Phone'), findsOneWidget);
+      expect(find.text('Retire'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await settle(tester);
+
+      await tapVisible(tester, find.text('Salary').first);
+      expect(find.text('Actions for Salary'), findsOneWidget);
+      expect(p.writes, isEmpty);
+    });
+
+    testWidgets("an occurrence's and a paycheck's buttons stay their own", (tester) async {
+      final p = await bills(tester);
+
+      await correct(tester, 'Internet');
+      expect(find.text('Actions for Internet'), findsNothing);
+      expect(find.text('Skip'), findsOneWidget, reason: 'the correction sheet opened instead');
+      await tester.tapAt(const Offset(10, 10));
+      await settle(tester);
+
+      await tapVisible(
+        tester,
+        below(tester, find.widgetWithText(FilledButton, 'Received'), 'Salary'),
+      );
+      expect(find.text('Actions for Salary'), findsNothing);
+      expect(find.text('Amount that arrived'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await settle(tester);
+
+      await tapVisible(tester, below(tester, find.text('Mark paid'), 'Electricity'));
+      expect(find.text('Actions for Electricity'), findsNothing);
+      expect(p.writes, ['PUT /api/bills/bil-0003/occurrences/2026-08-18']);
+    });
+
+    testWidgets('reads as one button that says it opens actions, the ⋮ after it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await bills(tester);
+
+      await revealIn(tester, find.text('Phone').first);
+      expect(
+        tester.getSemantics(find.text('Phone').first),
+        isSemantics(isButton: true, hasTapAction: true, onTapHint: 'open actions'),
+      );
+      expect(
+        tester.getSemantics(find.byTooltip('Actions for Phone')),
+        isSemantics(isButton: true, tooltip: 'Actions for Phone'),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('VoiceOver hears the hint after the label', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await bills(tester);
+
+      await revealIn(tester, find.text('Phone').first);
+      expect(
+        tester.getSemantics(find.text('Phone').first),
+        isSemantics(isButton: true, hasTapAction: true, hint: 'Double tap for actions'),
+      );
+      semantics.dispose();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('a VIEWER’s heading is not a button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await bills(tester, state: 'viewer', who: 'viewer');
+
+      await revealIn(tester, find.text('Phone').first);
+      expect(tester.getSemantics(find.text('Phone').first), isNot(isSemantics(hasTapAction: true)));
+      await tester.tap(find.text('Phone').first);
+      await settle(tester);
+      expect(find.text('Actions for Phone'), findsNothing);
+      semantics.dispose();
+    });
+  });
+
   group('income', () {
     testWidgets('add, edit, retire, restore and delete', (tester) async {
       final p = await bills(tester, state: 'bill-deleted');

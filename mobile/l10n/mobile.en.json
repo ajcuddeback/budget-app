@@ -87,6 +87,8 @@
   "transactions.filterButton": "Filter",
   "transactions.searchPlaceholder": "Search payees and notes",
   "transactions.actionsFor": "Actions for {name}",
+  "transactions.actionsHint": "Double tap for actions",
+  "transactions.actionsTapHint": "open actions",
   "transactions.chooseCategory": "Choose a category",
   "transactions.noteHint": "Optional.",
   "transactions.readOnlyRow": "Your role in this household can read transactions but not change them.",

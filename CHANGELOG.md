@@ -11,6 +11,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **On the phone, select a bill's, income source's or envelope's name for its actions.** Edit,
+  Retire, Archive and Delete open from the name as well as from the small ⋮. (#34)
+
 ## [0.2.0] - 2026-11-28
 
 ### What's new

@@ -8411,6 +8411,14 @@
       }
     }
   },
+  "transactions_actionsHint": "Double tap for actions",
+  "@transactions_actionsHint": {
+    "description": "Mobile only (l10n/mobile.en.json \"transactions.actionsHint\")."
+  },
+  "transactions_actionsTapHint": "open actions",
+  "@transactions_actionsTapHint": {
+    "description": "Mobile only (l10n/mobile.en.json \"transactions.actionsTapHint\")."
+  },
   "transactions_add": "Record a transaction",
   "@transactions_add": {
     "description": "Web en.json \"transactions.add\"."

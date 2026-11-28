@@ -1584,6 +1584,8 @@ String? lookupMessage(
     'transactions.account' => l.transactions_account,
     'transactions.accountFixedHint' => l.transactions_accountFixedHint,
     'transactions.actionsFor' => l.transactions_actionsFor(a('name')),
+    'transactions.actionsHint' => l.transactions_actionsHint,
+    'transactions.actionsTapHint' => l.transactions_actionsTapHint,
     'transactions.add' => l.transactions_add,
     'transactions.addFirst' => l.transactions_addFirst,
     'transactions.addTitle' => l.transactions_addTitle,

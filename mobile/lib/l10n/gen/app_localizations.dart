@@ -9511,6 +9511,18 @@ abstract class AppLocalizations {
   /// **'Actions for {name}'**
   String transactions_actionsFor(String name);
 
+  /// Mobile only (l10n/mobile.en.json "transactions.actionsHint").
+  ///
+  /// In en, this message translates to:
+  /// **'Double tap for actions'**
+  String get transactions_actionsHint;
+
+  /// Mobile only (l10n/mobile.en.json "transactions.actionsTapHint").
+  ///
+  /// In en, this message translates to:
+  /// **'open actions'**
+  String get transactions_actionsTapHint;
+
   /// Web en.json "transactions.add".
   ///
   /// In en, this message translates to:

@@ -5669,6 +5669,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactions_actionsHint => 'Double tap for actions';
+
+  @override
+  String get transactions_actionsTapHint => 'open actions';
+
+  @override
   String get transactions_add => 'Record a transaction';
 
   @override
