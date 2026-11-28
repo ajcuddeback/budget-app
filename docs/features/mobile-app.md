@@ -931,7 +931,7 @@ Built to the web's behaviour, screen by screen, from `bills-and-income.md`, `deb
   counted; *Mark paid* one tap; *Correct this* opens Mark paid / Paid a different amount… / Skip /
   Mark as due / Forget; mappings with *Unmap*; retired bills with Restore and Delete), *Owed*
   (links to the debt plan) and *Envelopes*. Row actions (Edit, Record a payment for an irregular
-  bill, Retire, Delete) sit behind a ⋮ sheet. Sheets: add/edit bill (the schedule editor shows
+  bill, Retire, Delete) open in a sheet from the row's header or its ⋮. Sheets: add/edit bill (the schedule editor shows
   only the kind's own parameters), add/edit income source, record a payment.
 - **Debt plan** (More). Monthly amount with an inline edit, Avalanche / Snowball / *Your own
   order*, the *Balance to zero* chart, the two strategy cards side by side with the comparison
@@ -970,7 +970,7 @@ that lost a race.
 | Where | The web | What was built | Why |
 | ----- | ------- | -------------- | --- |
 | Debt ladder | A table on desktop, cards on narrow screens | **Cards only** | The phone is the narrow layout |
-| Row actions | Buttons on each row | **A ⋮ sheet** per bill / source; occurrence corrections behind *Correct this* | Five buttons per weekly bill do not fit a phone row; *Mark paid* stays one tap |
+| Row actions | Buttons on each row | **A sheet** per bill / source / envelope, opened by tapping its header or the ⋮; occurrence corrections behind *Correct this* | Five buttons per weekly bill do not fit a phone row; *Mark paid* stays one tap |
 | Currency field | A list of currencies | A **typed three-letter code**, optional, offered only when no account sets it | `intl` has no list of currency names to offer; the server validates the code |
 | Debt edit, balance | The form shows balance and date, and the `PATCH` ignores them | **Read-only on edit**, with *"the balance is never worked out…"* | A field that silently does nothing is a lie; the balance moves only through *Confirm the balance* |
 | Goal links | *"Open →"*, *"← All goals"* | Mobile strings **`goals.openTrail`** *"Open ›"*, **`goals.openNamed`** *"Open {name}"* (its accessible name), **`goals.backToAll`** | The bundled Figtree has no U+2192/U+2190 (it drew as a box), as in phase 1 |
