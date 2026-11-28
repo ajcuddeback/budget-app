@@ -1,0 +1,55 @@
+# Changelog
+
+What changed in each version of Budget Owl, newest first, for the person who runs it. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version numbers follow
+[Semantic Versioning](https://semver.org/). `deploy/upgrade.sh` prints the sections that are new
+to you after an upgrade.
+
+Admin → This instance shows the version your server runs. A number such as `0.2.0+1a2b3c4` means
+a build from between two releases: version 0.2.0 plus the changes made since, up to commit
+`1a2b3c4`.
+
+## [Unreleased]
+
+## [0.2.0] - 2026-11-28
+
+### What's new
+
+- **Income keeps its history.** A raise or a pay cut now applies from the date you choose ("From
+  when?"), so the months before it keep the pay you really had. Retiring an income source asks for
+  its last day, and it keeps counting in the months it was paid. (#21)
+- **Pay that varies.** An income source can be hourly: your take-home rate and the fewest and most
+  hours you work a week. Plans use the low end, so they never count on overtime. (#20)
+- **Each paycheck has its own row.** Mark a paycheck as received when it lands, with the deposit if
+  you have one, or undo it. A month's income is what arrived plus what is still to come.
+- **Admin shows the version** your server runs, and the phone shows its own under More → About.
+  After an upgrade, `deploy/upgrade.sh` prints what changed. (#32)
+- **The owl.** Budget Owl has its own icon on your phone's home screen and in your browser tab.
+- The guide for running Budget Owl on Proxmox is rewritten around what one person does, from making
+  the VM to moving backups off it.
+
+### Fixed
+
+- Pressing Escape on the category, envelope or log-spend dialog no longer stops it from opening
+  again until you reload the page. (#14)
+- Transactions and envelope meters are readable in the dark theme. (#15)
+- A phone screen no longer stays on "loading" when the app cannot save what it just fetched. (#16)
+- "I paid it" records the day it is where you are, not on the server's clock, so a bill paid on the
+  morning of the 1st no longer lands in the month before. (#17)
+- Dates no longer show a day early in the Americas: a bill due on the 1st says the 1st. (#25)
+- The debt plan's table of debts is readable, and a debt the plan has not ranked yet shows when it
+  would be paid off on its own payment instead of "No date yet". (#26)
+- Edit forms show amounts as you entered them, `4270`, not `4270.0000`. (#27)
+- When a pay change is refused (for example, new dates that would leave a received paycheck
+  outside them), both apps say what the problem is and what to do.
+
+### Upgrading
+
+- Run `deploy/upgrade.sh` as usual. It backs up first. When the new version starts it adds the
+  income history to your database; every income source you already have keeps its amount, as fixed
+  pay with no start date.
+- **Upgrade the server before you install the new phone app.** The new app sends things an older
+  server does not understand. The older phone app keeps working with the new server.
+- The new phone app installs over the old one.
+- This upgrade runs the previous `deploy/upgrade.sh`, so it does not print these notes, and Admin
+  shows `0.2.0` without a commit. Upgrades from here on do both.

@@ -13,6 +13,7 @@ import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
@@ -182,6 +183,14 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onAdd: () =>
                       _openSheet(IncomeSheet(accounts: accounts, currency: data.summary.currency)),
                   onActions: (source) => _incomeActions(source, accounts, data.summary.currency),
+                  onReceive: (source, paycheck) =>
+                      _openSheet(ReceivePaycheckSheet(source: source, paycheck: paycheck)),
+                  onUndo: (source, paycheck) => _run(
+                    _paycheckId(paycheck),
+                    source.name,
+                    () => ref.read(billsWriterProvider).undoReceipt(source.id, paycheck.payDate),
+                    l.bills_income_undone,
+                  ),
                   onRestore: (source) => _run(
                     source.id,
                     source.name,
@@ -200,9 +209,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onMarkPaid: (bill, o) => _run(
                     _rowId(o),
                     bill.name,
-                    () => ref
-                        .read(billsWriterProvider)
-                        .record(bill.id, o.dueDate, statusBody(OccurrenceStatus.paid)),
+                    () => ref.read(billsWriterProvider).markPaid(bill.id, o.dueDate),
                     l.bills_markedPaid,
                   ),
                   onCorrect: _correct,
@@ -247,7 +254,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         await _run(
           _rowId(occurrence),
           bill.name,
-          () => writer.record(bill.id, occurrence.dueDate, statusBody(OccurrenceStatus.paid)),
+          () => writer.markPaid(bill.id, occurrence.dueDate),
           l.bills_markedPaid,
         );
       case _Correction.otherAmount:
@@ -356,21 +363,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
       case _BillAction.edit:
         await _openSheet(IncomeSheet(source: source, accounts: accounts, currency: currency));
       case _BillAction.retire:
-        if (_offline()) return;
-        final confirmed = await confirmAction(
-          context,
-          heading: l.bills_income_retireHeading(source.name),
-          message: l.bills_income_retireMessage,
-          action: l.bills_retire,
-        );
-        if (confirmed) {
-          await _run(
-            source.id,
-            source.name,
-            () => writer.setIncomeActive(source, active: false),
-            l.bills_income_retired,
-          );
-        }
+        // Asks for the last day it counts: its paychecks up to then keep counting (ADR-0044).
+        await _openSheet(RetireIncomeSheet(source: source));
       case _BillAction.delete:
         if (_offline()) return;
         final confirmed = await confirmAction(
@@ -393,6 +387,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     }
   }
 }
+
+/// A paycheck is identified by its source and pay date, as an occurrence is (ADR-0044).
+String _paycheckId(Paycheck paycheck) => '${paycheck.incomeSourceId}:${paycheck.payDate.iso}';
 
 /// "Electricity — That needs a connection": which row a failure was about, as the web says it.
 String _subjected(String? subject, String message) =>
@@ -501,7 +498,7 @@ class _LeftCard extends StatelessWidget {
   }
 }
 
-/// 2. Income: each source, what arrives each time, the month's figure and how many arrivals.
+/// 2. Income: each source, what arrives each time, the month's figure, and one row per paycheck.
 class _IncomeCard extends StatelessWidget {
   const _IncomeCard({
     required this.income,
@@ -509,6 +506,8 @@ class _IncomeCard extends StatelessWidget {
     required this.busy,
     required this.onAdd,
     required this.onActions,
+    required this.onReceive,
+    required this.onUndo,
     required this.onRestore,
   });
 
@@ -517,7 +516,21 @@ class _IncomeCard extends StatelessWidget {
   final String? busy;
   final VoidCallback onAdd;
   final void Function(IncomeSource source) onActions;
+  final void Function(IncomeSource source, Paycheck paycheck) onReceive;
+  final void Function(IncomeSource source, Paycheck paycheck) onUndo;
   final void Function(IncomeSource source) onRestore;
+
+  List<Widget> _paychecks(IncomeSource source) => [
+    for (final paycheck in source.paychecks)
+      _PaycheckRow(
+        source: source,
+        paycheck: paycheck,
+        canWrite: canWrite,
+        busy: busy == _paycheckId(paycheck),
+        onReceive: () => onReceive(source, paycheck),
+        onUndo: () => onUndo(source, paycheck),
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -548,7 +561,7 @@ class _IncomeCard extends StatelessWidget {
             strong: true,
             figure: AmountText(Money.fromWire(income.total, income.currency)),
           ),
-          for (final source in active)
+          for (final source in active) ...[
             _Row(
               title: source.name,
               busy: busy == source.id,
@@ -559,25 +572,37 @@ class _IncomeCard extends StatelessWidget {
                   l.bills_income_arrivalsOne
                 else
                   l.bills_income_arrivals(numbers.format(source.dates.length)),
+                if (source.hourly)
+                  l.bills_income_hourlyTerms(
+                    context.money(Money.fromWire(source.hourlyRate!, source.currency)),
+                    trimAmount(source.minHours!),
+                    trimAmount(source.maxHours!),
+                  ),
+                if (source.startDate != null)
+                  l.bills_income_startsOn(context.date(source.startDate!)),
                 ?source.accountName,
                 context.message(source.truthKey),
               ],
               figure: AmountText(Money.fromWire(source.expectedForPeriod, source.currency)),
-              note:
-                  '${l.bills_income_eachLabel} '
-                  '${context.money(Money.fromWire(source.amount, source.currency))}',
+              note: '${l.bills_income_eachLabel} ${_each(context, source)}',
               onActions: canWrite ? () => onActions(source) : null,
               actionsLabel: l.transactions_actionsFor(source.name),
             ),
+            ..._paychecks(source),
+          ],
         ],
         if (retired.isNotEmpty) ...[
           _Subheading(l.bills_income_retiredHeading),
-          for (final source in retired)
+          for (final source in retired) ...[
             _Row(
               title: source.name,
               muted: true,
               busy: busy == source.id,
-              lines: [scheduleSaid(l, source.schedule, locale)],
+              lines: [
+                scheduleSaid(l, source.schedule, locale),
+                // Its paychecks up to here still count, so a past month reads as it was.
+                if (source.endDate != null) l.bills_income_endedOn(context.date(source.endDate!)),
+              ],
               figure: AmountText(Money.fromWire(source.amount, source.currency)),
               trailing: canWrite
                   ? [
@@ -588,8 +613,103 @@ class _IncomeCard extends StatelessWidget {
                     ]
                   : const [],
             ),
+            ..._paychecks(source),
+          ],
         ],
       ],
+    );
+  }
+}
+
+/// What arrives each time: one figure, or a range low end first for hourly pay.
+String _each(BuildContext context, IncomeSource source) {
+  final low = context.money(Money.fromWire(source.amount, source.currency));
+  final high = source.maxAmount;
+  return high == null
+      ? low
+      : context.l10n.bills_income_range(low, context.money(Money.fromWire(high, source.currency)));
+}
+
+/// One paycheck: its date, Planned or Received, its figures, and Received or Undo (ADR-0044).
+class _PaycheckRow extends StatelessWidget {
+  const _PaycheckRow({
+    required this.source,
+    required this.paycheck,
+    required this.canWrite,
+    required this.busy,
+    required this.onReceive,
+    required this.onUndo,
+  });
+
+  final IncomeSource source;
+  final Paycheck paycheck;
+  final bool canWrite;
+  final bool busy;
+  final VoidCallback onReceive;
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final c = context.colors;
+    final p = paycheck;
+    Money money(String wire) => Money.fromWire(wire, source.currency);
+    return Opacity(
+      opacity: busy ? 0.6 : 1,
+      child: Container(
+        margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+        padding: const EdgeInsetsDirectional.all(SpaceTokens.s3),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(RadiusTokens.sm),
+          border: BorderDirectional(start: BorderSide(color: c.divider, width: 4)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s1,
+              children: [
+                Text(context.date(p.payDate), style: text.titleSmall),
+                if (p.showsBothFigures)
+                  Wrap(
+                    spacing: SpaceTokens.s3,
+                    children: [
+                      _Pair(label: l.bills_income_plannedLabel, figure: money(p.plannedAmount)),
+                      _Pair(label: l.bills_income_receivedLabel, figure: money(p.receivedAmount!)),
+                    ],
+                  )
+                else
+                  AmountText(money(p.receivedAmount ?? p.plannedAmount)),
+              ],
+            ),
+            const SizedBox(height: SpaceTokens.s1),
+            Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s1,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Tag(p.received ? l.bills_income_receivedTag : l.bills_income_plannedTag),
+                if (canWrite)
+                  if (p.received)
+                    OutlinedButton(
+                      onPressed: busy ? null : onUndo,
+                      child: Text(l.bills_income_undo),
+                    )
+                  else
+                    FilledButton(
+                      onPressed: busy ? null : onReceive,
+                      child: Text(l.bills_income_receive),
+                    ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -3,11 +3,14 @@ package com.budgetowl.income.web;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.schedule.web.ScheduleRequest;
 import com.budgetowl.income.domain.IncomeSource;
+import com.budgetowl.income.domain.PayKind;
+import com.budgetowl.income.service.PayTermsText;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -28,13 +31,38 @@ public final class IncomeRequests {
 
     private static final String NOT_BLANK = ".*\\S.*";
 
+    /** A take-home rate per hour: bounded well above any wage, so rate × hours cannot overflow. */
+    private static final String RATE = "^\\d{1,6}(\\.\\d{1,4})?$";
+
+    private static final String RATE_MESSAGE =
+            "must be a decimal under 1,000,000 with at most 4 decimal places";
+
+    /** Hours per week; the 0–168 range is checked in the service. */
+    private static final String HOURS = "^\\d{1,3}(\\.\\d{1,2})?$";
+
+    private static final String HOURS_MESSAGE =
+            "must be a number of hours with at most 2 decimal places";
+
     private IncomeRequests() {}
 
+    /**
+     * @param payKind {@code FIXED} (the default, and all an older client sends) with {@code
+     *     amount}, or {@code HOURLY} with {@code hourlyRate}, {@code minHours} and {@code maxHours}
+     */
     public record CreateIncomeRequest(
             @NotBlank @Size(max = IncomeSource.NAME_MAX_LENGTH) String name,
-            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
+            PayKind payKind,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
+            @Pattern(regexp = RATE, message = RATE_MESSAGE) String hourlyRate,
+            @Pattern(regexp = HOURS, message = HOURS_MESSAGE) String minHours,
+            @Pattern(regexp = HOURS, message = HOURS_MESSAGE) String maxHours,
             @NotNull @Valid ScheduleRequest schedule,
-            UUID accountId) {
+            UUID accountId,
+            LocalDate startDate) {
+
+        public PayTermsText terms() {
+            return new PayTermsText(payKind, amount, hourlyRate, minHours, maxHours);
+        }
 
         /** Redacted — see the class Javadoc. */
         @Override
@@ -45,15 +73,35 @@ public final class IncomeRequests {
         }
     }
 
-    /** A partial update. A class with setters, for the reason {@code BillRequests} gives. */
+    /**
+     * A partial update. A class with setters, for the reason {@code BillRequests} gives.
+     *
+     * <p>Pay terms move wholesale: {@code payKind} with its own fields, or {@code amount} alone for
+     * a fixed amount (what an older client sends). {@code effectiveFrom} says from which pay date;
+     * without it, today. {@code endDate} goes with {@code active: false}; without it, today. {@code
+     * today} is the device's own date, which "today" means when it is sent ({@code HouseholdDay}).
+     */
     public static final class UpdateIncomeRequest {
 
         @Size(max = IncomeSource.NAME_MAX_LENGTH)
         @Pattern(regexp = NOT_BLANK, flags = Pattern.Flag.DOTALL, message = "must not be blank")
         private String name;
 
+        private PayKind payKind;
+
         @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
         private String amount;
+
+        @Pattern(regexp = RATE, message = RATE_MESSAGE)
+        private String hourlyRate;
+
+        @Pattern(regexp = HOURS, message = HOURS_MESSAGE)
+        private String minHours;
+
+        @Pattern(regexp = HOURS, message = HOURS_MESSAGE)
+        private String maxHours;
+
+        private LocalDate effectiveFrom;
 
         @Valid private ScheduleRequest schedule;
 
@@ -61,7 +109,15 @@ public final class IncomeRequests {
 
         private boolean accountMentioned;
 
+        private LocalDate startDate;
+
+        private boolean startDateMentioned;
+
         private Boolean active;
+
+        private LocalDate endDate;
+
+        private LocalDate today;
 
         @NotNull private Long version;
 
@@ -73,6 +129,36 @@ public final class IncomeRequests {
             this.amount = amount;
         }
 
+        public void setPayKind(PayKind payKind) {
+            this.payKind = payKind;
+        }
+
+        public void setHourlyRate(String hourlyRate) {
+            this.hourlyRate = hourlyRate;
+        }
+
+        public void setMinHours(String minHours) {
+            this.minHours = minHours;
+        }
+
+        public void setMaxHours(String maxHours) {
+            this.maxHours = maxHours;
+        }
+
+        public void setEffectiveFrom(LocalDate effectiveFrom) {
+            this.effectiveFrom = effectiveFrom;
+        }
+
+        /** Called by Jackson only when the property is present, as {@link #setAccountId} is. */
+        public void setStartDate(LocalDate startDate) {
+            this.startDate = startDate;
+            this.startDateMentioned = true;
+        }
+
+        public void setEndDate(LocalDate endDate) {
+            this.endDate = endDate;
+        }
+
         public void setSchedule(ScheduleRequest schedule) {
             this.schedule = schedule;
         }
@@ -81,6 +167,10 @@ public final class IncomeRequests {
         public void setAccountId(UUID accountId) {
             this.accountId = accountId;
             this.accountMentioned = true;
+        }
+
+        public void setToday(LocalDate today) {
+            this.today = today;
         }
 
         public void setActive(Boolean active) {
@@ -95,8 +185,28 @@ public final class IncomeRequests {
             return name;
         }
 
-        public String amount() {
-            return amount;
+        /** The new terms, or null when none of their fields was sent. */
+        public PayTermsText terms() {
+            if (payKind == null
+                    && amount == null
+                    && hourlyRate == null
+                    && minHours == null
+                    && maxHours == null) {
+                return null;
+            }
+            return new PayTermsText(payKind, amount, hourlyRate, minHours, maxHours);
+        }
+
+        public LocalDate effectiveFrom() {
+            return effectiveFrom;
+        }
+
+        public Change<LocalDate> startDateChange() {
+            return Change.of(startDate, startDateMentioned);
+        }
+
+        public LocalDate endDate() {
+            return endDate;
         }
 
         public ScheduleRequest schedule() {
@@ -105,6 +215,10 @@ public final class IncomeRequests {
 
         public Boolean active() {
             return active;
+        }
+
+        public LocalDate today() {
+            return today;
         }
 
         public Long version() {
@@ -119,6 +233,24 @@ public final class IncomeRequests {
         @Override
         public String toString() {
             return "UpdateIncomeRequest[version=" + version + "]";
+        }
+    }
+
+    /**
+     * Marks a paycheck received. No version, for the reason {@code StatusRecord} gives: it is a
+     * statement about the world, and the same statement twice is the same statement.
+     *
+     * @param receivedAmount what arrived; absent means the plan figure
+     * @param transactionId the deposit it arrived as, optionally
+     */
+    public record ReceivePaycheckRequest(
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String receivedAmount,
+            UUID transactionId) {
+
+        /** Redacted — see the class Javadoc. */
+        @Override
+        public String toString() {
+            return "ReceivePaycheckRequest[linked=" + (transactionId != null) + "]";
         }
     }
 }

@@ -3,8 +3,9 @@
 An income source is money arriving on a schedule — a salary, a pension, a regular payment from a
 tenant. Add one and Budget Owl can say what's left once the predictable things are accounted for.
 
-Like a bill, an income source is a **plan**. It doesn't create a transaction and nobody ticks it
-off: you notice your pay arrived, you don't record that it did.
+Like a bill, an income source is a **plan**. It doesn't create a transaction. Each paycheck is
+listed under it, and when one lands you can mark it **Received** with what really arrived — so
+past months show what came in, not what you expected.
 
 ## Before you start
 
@@ -25,10 +26,17 @@ off: you notice your pay arrived, you don't record that it did.
 
    What you'd call it out loud — "Salary", "Pension".
 
-4. Enter the **Amount each time**.
+4. Choose **How it is paid**, and fill in the pay.
 
-   This is what arrives **on each date**, not what you get in a month. Budget Owl works the
-   month's total out from the schedule.
+   - **A fixed amount**: enter the **Amount each time**. This is what arrives **on each date**,
+     not what you get in a month. Budget Owl works the month's total out from the schedule.
+   - **Hourly**: enter your **Take-home per hour** — what lands in the account for an hour's work,
+     after tax and deductions — and the **Fewest** and **Most** hours you usually work in a week.
+
+   ![The Add an income source window set to Hourly, with 18.50 take-home per hour and 20 to 40 hours a week.](../images/add-your-income--hourly.png)
+
+   For hourly pay, the plan counts the **fewest** hours until a paycheck arrives. That way the
+   month never looks better than your quietest week.
 
 5. Choose **How often** it arrives.
 
@@ -36,34 +44,65 @@ off: you notice your pay arrived, you don't record that it did.
    boxes underneath change to match what you picked:
    [the five kinds of schedule](add-a-bill.md#the-five-kinds-of-schedule).
 
-6. Choose the **Account it lands in** if you want to.
+6. Enter **First paid on** if it starts later. Optional — leave it empty if it has always been
+   paid. No paycheck before that date counts.
+
+7. Choose the **Account it lands in** if you want to.
 
    Optional, and it only labels the income source. Nothing is added to the account's balance — a
    plan isn't a payment.
 
-7. Select **Save**.
+8. Select **Save**.
 
    The window closes and your income source appears in the list, with what it comes to this
    month. **Expected this month**, above the list, is every source added together.
 
 ## What you'll see
 
-![The Weekend work source: every other Friday counting from Aug 7 2026, 2 arrivals this month, $440.00, each time $220.00.](../images/add-your-income--arrivals.png)
+![The Weekend work source: every other Friday, 2 arrivals this month, $440.00, each time $220.00, with a Planned row for each paycheck and a Received button on each.](../images/add-your-income--arrivals.png)
 
-Each source tells you four things: when it arrives, **how many arrivals the month has**, what the
-month comes to, and what arrives **each time**.
+Each source tells you when it arrives, **how many arrivals the month has**, what the month comes
+to, and what arrives **each time** — a range, like "$370.00 to $740.00", for hourly pay. Under it
+is **one row per paycheck**, each marked **Planned** until you say it arrived.
 
 That arrivals line is the point of listing income this way. Something arriving every other Friday
 lands twice in most months and three times in some, and that's $220.00 more to work with in the
 months that have three — the real month, not an average spread flat. **Your estimate** underneath
 is a reminder that the figure is the one you typed, not one Budget Owl worked out from your bank.
 
+## Mark a paycheck received
+
+1. Select **Received** on the paycheck's row.
+
+2. Check the **Amount that arrived**. It starts as the plan; type over it with what really landed.
+
+   ![The window titled Weekend work on its pay date, with 236.40 in Amount that arrived.](../images/add-your-income--received.png)
+
+3. Select **Received**.
+
+The row now shows both figures, and the month counts what arrived instead of the plan.
+
+![A Weekend work paycheck tagged Received, showing Planned $220.00 and Received $236.40, with an Undo button.](../images/add-your-income--received-row.png)
+
+Got it wrong? Select **Undo** and the paycheck goes back to the plan.
+
 ## Changing your mind
 
-Select **Edit** to change a name, an amount, a schedule or the account.
+Select **Edit** to change a name, the pay, a schedule or the account.
 
-**Retire** a source that's ended. It moves to **Retired income sources** at the foot of the card,
-stops counting towards what's expected in new months, and can be brought back with **Restore**.
+When you change the pay, Budget Owl asks **From when?** — **From the next paycheck**, or **From a
+date** you choose. Paychecks before then keep the pay they had, so a raise in January doesn't
+change December.
+
+![The Edit income source window with 3400 in Amount each time and From when? set to From a date, 09/01/2026.](../images/add-your-income--from-when.png)
+
+**Retire** a source that's ended. Budget Owl asks for the **Last day it counts** — usually the
+date of the last paycheck.
+
+![The Retire Weekend work? window, with a Last day it counts date and a Retire button.](../images/add-your-income--retire.png)
+
+Paychecks on or before that day still count, so past months keep what came in. The source moves
+to **Retired income sources** at the foot of the card and can be brought back with **Restore**.
 
 ![The Retired income sources list showing Old retainer at $500.00, with a Restore button.](../images/add-your-income--retired.png)
 
@@ -81,11 +120,20 @@ month has. Check the arrivals line under the name.
 It needs one. Give it a date the money really arrived on, and Budget Owl counts outwards from it.
 
 **My income arrived but nothing changed.**
-Nothing is supposed to. An income source is what you expect; what actually arrived is a
-[transaction](record-a-transaction.md). Budget Owl keeps them apart on purpose.
+Mark the paycheck **Received** to count what arrived. Your account balance comes from your
+[transactions](record-a-transaction.md), not from income sources — Budget Owl keeps them apart on
+purpose.
 
-**There's no Add an income source button.**
-Your role is **Viewer**. Ask an owner or a member of your household to add it.
+**My hourly pay counts less than I usually earn.**
+The plan counts your **Fewest** hours until each paycheck arrives. Mark it **Received** with the
+real amount and the month catches up.
+
+**I retired a source long ago and its old months show nothing.**
+A source retired before end dates existed counts in no month, as it did then. Restore it and
+retire it again with the right **Last day it counts**.
+
+**There's no Add an income source or Received button.**
+Your role is **Viewer**. Ask an owner or a member of your household.
 
 ## Related
 

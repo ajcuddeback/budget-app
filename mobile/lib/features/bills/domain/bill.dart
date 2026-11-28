@@ -310,8 +310,42 @@ final class BillsPage {
   List<Bill> get retired => content.where((b) => !b.active).toList();
 }
 
-/// One income source, with what it is worth in the month asked about. Income projects no
-/// occurrences: what a month has is `dates`, and a fortnightly wage lands two or three times.
+/// One paycheck of a source in the month: a projected row, like a bill occurrence (ADR-0044).
+/// Marked received, it carries what really arrived, which replaces the plan for that paycheck.
+final class Paycheck {
+  const Paycheck({
+    required this.incomeSourceId,
+    required this.payDate,
+    required this.plannedAmount,
+    required this.received,
+    this.receivedAmount,
+  });
+
+  factory Paycheck.fromJson(JsonMap json) => Paycheck(
+    incomeSourceId: json.string('incomeSourceId'),
+    payDate: CalendarDate.parse(json.string('payDate')),
+    plannedAmount: json.amount('plannedAmount'),
+    receivedAmount: json.amountOrNull('receivedAmount'),
+    received: json.boolean('received'),
+  );
+
+  final String incomeSourceId;
+
+  /// The paycheck's identity, and the date its `PUT` and `DELETE` address.
+  final CalendarDate payDate;
+
+  /// The plan figure under the terms in effect on [payDate]: the low end for hourly pay.
+  final String plannedAmount;
+  final String? receivedAmount;
+  final bool received;
+
+  /// Both figures are worth showing only when what arrived differs from the plan.
+  bool get showsBothFigures =>
+      receivedAmount != null && !sameAmount(receivedAmount!, plannedAmount);
+}
+
+/// One income source, with what it is worth in the month asked about: one [Paycheck] per date
+/// the schedule implies — a fortnightly wage lands two or three times (ADR-0044).
 final class IncomeSource {
   const IncomeSource({
     required this.id,
@@ -324,32 +358,77 @@ final class IncomeSource {
     required this.dates,
     required this.expectedForPeriod,
     required this.version,
+    this.payKind = 'FIXED',
+    this.hourlyRate,
+    this.minHours,
+    this.maxHours,
+    this.maxAmount,
+    this.startDate,
+    this.endDate,
+    this.paychecks = const [],
     this.accountId,
     this.accountName,
   });
 
-  factory IncomeSource.fromJson(JsonMap json) => IncomeSource(
-    id: json.string('id'),
-    name: json.string('name'),
-    amount: json.amount('amount'),
-    currency: json.string('currency'),
-    schedule: Schedule.fromJson(json.object('schedule')),
-    accountId: json.stringOrNull('accountId'),
-    accountName: json.stringOrNull('accountName'),
-    sourceOfTruth: json.string('sourceOfTruth'),
-    active: json.boolean('active'),
-    dates: [for (final d in json.strings('dates')) CalendarDate.parse(d)],
-    expectedForPeriod: json.amount('expectedForPeriod'),
-    version: json.integer('version'),
-  );
+  /// The pay fields are read leniently: a server from before them sends none, and the source is
+  /// then a fixed amount with no paycheck rows.
+  factory IncomeSource.fromJson(JsonMap json) {
+    final start = json.stringOrNull('startDate');
+    final end = json.stringOrNull('endDate');
+    return IncomeSource(
+      id: json.string('id'),
+      name: json.string('name'),
+      amount: json.amount('amount'),
+      currency: json.string('currency'),
+      payKind: json.stringOrNull('payKind') ?? 'FIXED',
+      hourlyRate: json.amountOrNull('hourlyRate'),
+      minHours: json.amountOrNull('minHours'),
+      maxHours: json.amountOrNull('maxHours'),
+      maxAmount: json.amountOrNull('maxAmount'),
+      schedule: Schedule.fromJson(json.object('schedule')),
+      accountId: json.stringOrNull('accountId'),
+      accountName: json.stringOrNull('accountName'),
+      sourceOfTruth: json.string('sourceOfTruth'),
+      active: json.boolean('active'),
+      startDate: start == null ? null : CalendarDate.parse(start),
+      endDate: end == null ? null : CalendarDate.parse(end),
+      dates: [for (final d in json.strings('dates')) CalendarDate.parse(d)],
+      paychecks: json['paychecks'] == null
+          ? const []
+          : [for (final p in json.objects('paychecks')) Paycheck.fromJson(p)],
+      expectedForPeriod: json.amount('expectedForPeriod'),
+      version: json.integer('version'),
+    );
+  }
 
   final String id;
   final String name;
 
-  /// What arrives each time — not the month's total, which is [expectedForPeriod].
+  /// One paycheck's plan figure — the low end for hourly pay. Not the month's total, which is
+  /// [expectedForPeriod].
   final String amount;
   final String currency;
+
+  /// `FIXED` or `HOURLY`.
+  final String payKind;
+
+  /// Take-home per hour; with [minHours] and [maxHours], null unless hourly.
+  final String? hourlyRate;
+  final String? minHours;
+  final String? maxHours;
+
+  /// The high-end paycheck of hourly pay.
+  final String? maxAmount;
+
+  /// No paycheck before it.
+  final CalendarDate? startDate;
+
+  /// A retired source's last day: its paychecks on or before it still count.
+  final CalendarDate? endDate;
+  final List<Paycheck> paychecks;
   final Schedule schedule;
+
+  bool get hourly => payKind == 'HOURLY';
   final String? accountId;
   final String? accountName;
   final String sourceOfTruth;

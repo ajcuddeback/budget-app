@@ -161,7 +161,7 @@ describe('buildTransferPatch', () => {
     );
 
     // Only the amount moved. Sending the date or the note would rewrite the incoming leg's.
-    expect(patch).toEqual({ version: 2, amount: '250.0000' });
+    expect(patch).toEqual({ version: 2, amount: '250' });
     expect(patch).not.toHaveProperty('date');
     expect(patch).not.toHaveProperty('note');
   });
@@ -243,7 +243,7 @@ describe('transferPatchIsEmpty', () => {
 describe('transferFormValue', () => {
   it('leaves the second figure empty within one currency, so nothing can send it', () => {
     expect(transferFormValue(SAME).amountReceived).toBe('');
-    expect(transferFormValue(CROSS).amountReceived).toBe('232.4000');
+    expect(transferFormValue(CROSS).amountReceived).toBe('232.4');
   });
 });
 

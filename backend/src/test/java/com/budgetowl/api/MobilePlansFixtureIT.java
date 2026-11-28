@@ -138,7 +138,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 phones.viewer(),
                 "PUT",
                 occurrence(plans, "bil-0003", "2026-08-18"),
-                "{\"status\":\"PAID\"}");
+                "{\"status\":\"PAID\",\"today\":\"" + TODAY + "\"}");
 
         String bills = "/api/bills/";
         record.in("plans");
@@ -150,7 +150,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "paid",
                 "PUT",
                 occurrence(plans, "bil-0003", "2026-08-18"),
-                "{\"status\":\"PAID\"}");
+                "{\"status\":\"PAID\",\"today\":\"" + TODAY + "\"}");
         billsStep(
                 record,
                 owner,
@@ -250,7 +250,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                         "POST",
                         "/api/income",
                         """
-                        {"name":"Tutoring","amount":"60",
+                        {"name":"Tutoring","payKind":"FIXED","amount":"60",
                          "schedule":{"kind":"WEEKLY","dayOfWeek":"SATURDAY"}}
                         """);
         UUID tutor = id(tutoring);
@@ -264,7 +264,8 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 income + tutor,
                 "{\"version\":"
                         + version(owner, income + tutor + "?period=" + PERIOD)
-                        + ",\"amount\":\"65\"}");
+                        + ",\"payKind\":\"FIXED\",\"amount\":\"65\","
+                        + "\"effectiveFrom\":\"2026-08-20\"}");
         long benefit = version(owner, income + plans.id("inc-0002") + "?period=" + PERIOD);
         billsStep(
                 record,
@@ -273,7 +274,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "income-retired",
                 "PATCH",
                 income + plans.id("inc-0002"),
-                "{\"version\":" + benefit + ",\"active\":false}");
+                "{\"version\":" + benefit + ",\"active\":false,\"endDate\":\"2026-08-01\"}");
         long freelance = version(owner, income + plans.id("inc-0003") + "?period=" + PERIOD);
         billsStep(
                 record,
@@ -293,6 +294,17 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "DELETE",
                 "/api/charge-rules/" + plans.id("rul-0001"),
                 null);
+        // A paycheck marked received for what really arrived, and the receipt undone (ADR-0044).
+        String paycheck = income + plans.id("inc-0001") + "/paychecks/2026-08-14";
+        billsStep(
+                record,
+                owner,
+                "unmapped",
+                "paycheck-received",
+                "PUT",
+                paycheck,
+                "{\"receivedAmount\":\"1812.40\"}");
+        billsStep(record, owner, "paycheck-received", "paycheck-undone", "DELETE", paycheck, null);
 
         // A phone still holding the phone bill as "plans" read it: somebody else's edit got there
         // first, so its PATCH is the 409 a stale version gets.
@@ -1032,7 +1044,14 @@ class MobilePlansFixtureIT extends ApiTestBase {
         name.accept("inc-0001", salary);
         name.accept("inc-0002", benefit);
         name.accept("inc-0003", freelance);
-        retire(owner, "/api/income/" + freelance + "?period=" + PERIOD, "/api/income/" + freelance);
+        // Retired before the month, so August counts none of it (ADR-0044: an end date keeps the
+        // paychecks on or before it).
+        ok(
+                owner.patch(
+                        "/api/income/" + freelance,
+                        "{\"version\":"
+                                + version(owner, "/api/income/" + freelance + "?period=" + PERIOD)
+                                + ",\"active\":false,\"endDate\":\"2026-07-31\"}"));
 
         // The internet's mapping. Charge rules are written only by completing a check-in
         // (ADR-0041) and there is no route that creates one, so this one row is put in directly,

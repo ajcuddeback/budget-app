@@ -95,6 +95,8 @@ management:
 
 # Everything below is ours. No secrets here: these are shapes and durations, not credentials.
 budgetowl:
+  # Filled in by Maven at build time (pom.xml, budgetowl.version), so the jar knows its version.
+  version: "@budgetowl.version@"
   security:
     # BCrypt via DelegatingPasswordEncoder, strength >= 12 (security-model.md). Configurable only
     # so the test suite can run a cheap factor; a deployment has no reason to lower it.

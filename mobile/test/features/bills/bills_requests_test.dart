@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,11 +29,18 @@ void main() {
   );
 
   group('occurrences', () {
-    test('Mark paid, Skip and Mark as due send the status alone, with no version', () {
+    test("Mark paid sends the phone's own date, and no amount, paid date or version", () {
       expect(
-        statusBody(OccurrenceStatus.paid),
+        markPaidBody(CalendarDate.parse('2026-08-20')),
         recorded.sent('plans', 'PUT', '/api/bills/bil-0003/occurrences/2026-08-18'),
       );
+      expect(markPaidBody(CalendarDate.parse('2026-09-01')), {
+        'status': 'PAID',
+        'today': '2026-09-01',
+      });
+    });
+
+    test('Skip and Mark as due send the status alone, with no version', () {
       expect(
         statusBody(OccurrenceStatus.skipped),
         recorded.sent('paid-other', 'PUT', '/api/bills/bil-0004/occurrences/2026-08-25'),
@@ -174,7 +182,7 @@ void main() {
       expect(body, recorded.sent('bill-deleted', 'POST', '/api/income'));
     });
 
-    test('an edit sends the version and only the amount', () {
+    test('a pay change sends the version and the terms, from the next paycheck: today', () {
       final tutoring = income('income-added', 'inc-0004');
       final patch = incomePatch(
         tutoring,
@@ -184,13 +192,64 @@ void main() {
           schedule: ScheduleForm.of(tutoring.schedule),
           accountId: tutoring.accountId,
         ),
+        CalendarDate(2026, 8, 20),
       );
       expect(patch, recorded.sent('income-added', 'PATCH', '/api/income/inc-0004'));
     });
 
-    test('retiring and restoring', () {
+    test('a pay change from a chosen date carries that date', () {
+      final tutoring = income('income-added', 'inc-0004');
+      final patch = incomePatch(
+        tutoring,
+        IncomeForm(
+          name: tutoring.name,
+          amount: '65',
+          effectiveFrom: CalendarDate(2026, 9, 1),
+          schedule: ScheduleForm.of(tutoring.schedule),
+          accountId: tutoring.accountId,
+        ),
+        CalendarDate(2026, 8, 20),
+      );
+      expect(patch['effectiveFrom'], '2026-09-01');
+    });
+
+    test('hourly pay is the rate and hours alone, and 20 hours is 20.00 hours', () {
+      final tutoring = income('income-added', 'inc-0004');
+      final form = IncomeForm(
+        name: tutoring.name,
+        amount: '60',
+        hourly: true,
+        hourlyRate: '18.50',
+        minHours: '20',
+        maxHours: '40',
+        schedule: ScheduleForm.of(tutoring.schedule),
+      );
+      expect(payTermsBody(form), {
+        'payKind': 'HOURLY',
+        'hourlyRate': '18.50',
+        'minHours': '20',
+        'maxHours': '40',
+      });
+      final hourly = IncomeSource.fromJson({
+        ...recorded.answer('income-added', incomePath).objects('content').last,
+        'payKind': 'HOURLY',
+        'hourlyRate': '18.5000',
+        'minHours': '20.00',
+        'maxHours': '40.00',
+      });
+      expect(payTermsChanged(hourly, form), isFalse);
+    });
+
+    test('marking a paycheck received sends what arrived and no version', () {
       expect(
-        activePatch(income('income-edited', 'inc-0002').version, active: false),
+        receiveBody('1812.40'),
+        recorded.sent('unmapped', 'PUT', '/api/income/inc-0001/paychecks/2026-08-14'),
+      );
+    });
+
+    test('retiring with its last day, and restoring', () {
+      expect(
+        retireIncomePatch(income('income-edited', 'inc-0002').version, CalendarDate(2026, 8, 1)),
         recorded.sent('income-edited', 'PATCH', '/api/income/inc-0002'),
       );
       expect(

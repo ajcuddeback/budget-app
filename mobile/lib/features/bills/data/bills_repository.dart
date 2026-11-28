@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
@@ -118,10 +119,17 @@ final class BillsWriter {
 
   static String _income(String id) => '/api/income/${Uri.encodeComponent(id)}';
 
+  static String _paycheck(String sourceId, CalendarDate payDate) =>
+      '${_income(sourceId)}/paychecks/${Uri.encodeComponent(payDate.iso)}';
+
   /// Records a status against one occurrence, addressed by **its own due date** — keying on the
   /// month would cap a weekly bill at one settled payment out of four or five.
   Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) =>
       _write('PUT', _occurrence(billId, dueDate), body);
+
+  /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap.
+  Future<void> markPaid(String billId, CalendarDate dueDate) =>
+      record(billId, dueDate, markPaidBody(CalendarDate.of(_ref.read(clockProvider)())));
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>
@@ -146,8 +154,8 @@ final class BillsWriter {
   Future<void> createIncome(IncomeForm form) =>
       _write('POST', '/api/income', createIncomeBody(form));
 
-  Future<bool> updateIncome(IncomeSource original, IncomeForm form) async {
-    final patch = incomePatch(original, form);
+  Future<bool> updateIncome(IncomeSource original, IncomeForm form, CalendarDate today) async {
+    final patch = incomePatch(original, form, today);
     if (patchIsEmpty(patch)) return false;
     await _write('PATCH', _income(original.id), patch);
     return true;
@@ -156,7 +164,18 @@ final class BillsWriter {
   Future<void> setIncomeActive(IncomeSource source, {required bool active}) =>
       _write('PATCH', _income(source.id), activePatch(source.version, active: active));
 
+  Future<void> retireIncome(IncomeSource source, CalendarDate endDate) =>
+      _write('PATCH', _income(source.id), retireIncomePatch(source.version, endDate));
+
   Future<void> deleteIncome(IncomeSource source) => _write('DELETE', _income(source.id));
+
+  /// Marks one paycheck received with what arrived, addressed by its pay date (ADR-0044).
+  Future<void> receive(String sourceId, CalendarDate payDate, String receivedAmount) =>
+      _write('PUT', _paycheck(sourceId, payDate), receiveBody(receivedAmount));
+
+  /// Undo: the paycheck counts its plan figure again.
+  Future<void> undoReceipt(String sourceId, CalendarDate payDate) =>
+      _write('DELETE', _paycheck(sourceId, payDate));
 
   /// Removes a mapping a weekly check-in remembered. What was recorded stays recorded.
   Future<void> unmap(BillMapping mapping) =>

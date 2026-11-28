@@ -49,6 +49,10 @@ services:
     image: ghcr.io/ajcuddeback/budget-owl-api:${BUDGET_OWL_VERSION:-latest}
     build:
       context: ./backend
+      args:
+        # The version the app reports. deploy/upgrade.sh sets it from VERSION and the commit; a
+        # plain `docker compose build` without it reports the release in VERSION alone.
+        BUILD_VERSION: ${BUDGET_OWL_BUILD_VERSION:-}
     restart: unless-stopped
     depends_on:
       db:

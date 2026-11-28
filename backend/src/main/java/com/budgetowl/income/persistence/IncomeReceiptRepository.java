@@ -1,0 +1,74 @@
+package com.budgetowl.income.persistence;
+
+import com.budgetowl.income.domain.IncomeReceipt;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+/**
+ * Paychecks somebody marked received. Far fewer rows than paychecks: one with no row counts its
+ * plan figure (ADR-0044), so an empty month is a month nobody recorded, not one without income.
+ */
+public interface IncomeReceiptRepository extends Repository<IncomeReceipt, UUID> {
+
+    IncomeReceipt saveAndFlush(IncomeReceipt receipt);
+
+    void delete(IncomeReceipt receipt);
+
+    /** Every receipt dated within the range, for every source at once — no N+1 on the page. */
+    @Query(
+            """
+            select r from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.payDate between :from and :to
+            order by r.payDate asc, r.id asc
+            """)
+    List<IncomeReceipt> findBetween(
+            @Param("householdId") UUID householdId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    @Query(
+            """
+            select r from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+              and r.payDate = :payDate
+            """)
+    Optional<IncomeReceipt> findOne(
+            @Param("householdId") UUID householdId,
+            @Param("sourceId") UUID sourceId,
+            @Param("payDate") LocalDate payDate);
+
+    @Query(
+            """
+            select count(r) from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+            """)
+    long countForSource(@Param("householdId") UUID householdId, @Param("sourceId") UUID sourceId);
+
+    /** The source's first received pay date, if anything was received. */
+    @Query(
+            """
+            select min(r.payDate) from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+            """)
+    Optional<LocalDate> earliestPayDate(
+            @Param("householdId") UUID householdId, @Param("sourceId") UUID sourceId);
+
+    /** The source's last received pay date, if anything was received. */
+    @Query(
+            """
+            select max(r.payDate) from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+            """)
+    Optional<LocalDate> latestPayDate(
+            @Param("householdId") UUID householdId, @Param("sourceId") UUID sourceId);
+}

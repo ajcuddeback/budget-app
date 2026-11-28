@@ -4,7 +4,8 @@
 - **Status:** Shipped. **Amended by slice 10** — `left` lost a fourth term — and **by slice 11**,
   which took a fifth, the goals; see [What is left to spend](#what-is-left-to-spend)
 - **Depends on:** categories (4), transactions (5), envelopes (6)
-- **Related:** ADR-0025 (bills are occurrences), ADR-0032 (occurrences are projected), ADR-0006,
+- **Related:** ADR-0025 (bills are occurrences), ADR-0032 (occurrences are projected), ADR-0044
+  (income projects paychecks, terms are effective-dated), ADR-0006,
   `debt-plan.md` (slice 10) and `goals.md` (slice 11), which each changed this page's headline
   figure
 - **Designs:** `design/canvas/` — the Bills & Income page, bills and income blocks with envelopes
@@ -183,12 +184,29 @@ never becomes indistinguishable from one the app inferred, which is the whole re
 
 ### Income is a plan too
 
-An `IncomeSource` is money arriving on a schedule: a name, an amount, a schedule, and the account
-it lands in. It carries a `sourceOfTruth` of `MANUAL_ESTIMATE` — `AUTO`, derived from history,
-needs reporting (slice 13) and is not built.
+ADR-0044. An `IncomeSource` is money arriving on a schedule: a name, its **pay terms**, a schedule,
+an optional start date, and the account it lands in. It carries a `sourceOfTruth` of
+`MANUAL_ESTIMATE` — `AUTO`, derived from history, needs reporting (slice 13) and is not built.
 
-Income does **not** project occurrences. Nobody ticks their salary off; they notice it arrived.
-The page sums the active sources that fall in the period and uses that as the expected figure.
+- **Pay terms are fixed or hourly.** `FIXED` is an amount per paycheck. `HOURLY` is a take-home
+  rate per hour and usual hours per week as a range (`minHours`–`maxHours`, 0–168, the most above
+  zero). An hourly paycheck is `rate × hours × weeks per paycheck`: 1 for weekly, 2 for
+  fortnightly, 52⁄12 for monthly, 52 for yearly, rounded to the currency's minor unit.
+- **The plan counts an hourly paycheck at the low end** (`minHours`) until it arrives.
+- **Terms are effective-dated.** Changing them says from when (by default the next paycheck, i.e.
+  today); each paycheck uses the terms in effect on its pay date. A change from a date replaces
+  any terms that started on or after it. Name, schedule and account are not dated: changing the
+  schedule re-projects past paychecks nobody recorded, as it does for a bill (ADR-0032).
+- **Income projects paychecks**, as a bill projects occurrences (ADR-0032): one per date the
+  schedule implies, within the start date and, once retired, the end date. Nothing is written
+  until a paycheck is marked **received** with what really arrived — pre-filled with the plan
+  figure, optionally linked to the deposit transaction. **Undo** forgets it.
+- **A period's income is received amounts plus the plan figure of every paycheck not yet
+  received.** So a past month shows what came in.
+- **Retiring takes an end date** (today when none is sent); the source keeps its paychecks on or
+  before it. Restoring clears it. A source retired with no end date counts in no period.
+- **A received paycheck stays inside the source's dates.** An end date before one, or a start date
+  after one, is a `409 income-receipt-outside-dates` naming its `payDate`: undo it first.
 
 ## Data model
 
@@ -198,13 +216,17 @@ The page sums the active sources that fall in the period and uses that as the ex
   `amountVaries`, `tolerance`, `active`.
 - `bill_occurrences`: `(billId, dueDate)` unique, `period` as a month label, `expectedAmount`,
   `status`, `actualAmount`, `paidDate`, `transactionId`, `statusSource`.
-- `income_sources`: `name`, `amount`, `schedule` + parameters, `accountId` (nullable),
-  `sourceOfTruth`, `active`.
+- `income_sources`: `name`, `schedule` + parameters, `accountId` (nullable), `sourceOfTruth`,
+  `active`, `startDate`, `endDate` (`V21__income_terms_and_receipts.sql`). `amount` mirrors the
+  latest terms' plan paycheck, for an older client.
+- `income_terms`: per source, `effectiveFrom` (null for the first, which has always applied) and
+  `FIXED` `amount` or `HOURLY` `hourlyRate`, `minHours`, `maxHours`.
+- `income_receipts`: `(incomeSourceId, payDate)` unique, `receivedAmount`, `transactionId`.
 
 Scoping is declarative throughout, as in slices 5 and 6: every foreign key is composite on
 `(id, household_id)`.
 
-A transaction attached to an occurrence is unique across occurrences — the same purchase cannot
+A transaction attached to an occurrence or a receipt is unique across them — the same purchase cannot
 settle two bills, for the reason ADR-0031 gives about envelope entries.
 
 ## API
@@ -215,7 +237,9 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `POST` · `PATCH` · `DELETE`         | `/api/bills[/{id}]`                  |                                               |
 | `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status. Idempotent; creates the row  |
 | `DELETE`                            | `/api/bills/{id}/occurrences/{date}` | Back to projected — forget what was recorded  |
-| `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 |                                               |
+| `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
+| `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row    |
+| `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure                |
 | `GET`                               | `/api/periods/{period}/summary`      | Income, bills, envelopes, debts and what is left |
 
 `PUT` rather than `POST` for an occurrence: the URL is valid before anything exists at it, and
@@ -227,7 +251,25 @@ cannot exist. The exception is an `IRREGULAR` bill, which projects nothing by de
 recording against a date is what brings the occurrence into being.
 
 A retired bill refuses new records (`bill-inactive`) and keeps the ones it has. It is retired, not
-erased.
+erased. A paycheck follows the same date rule, so a retired source still takes a receipt for a
+paycheck on or before its end date.
+
+An income source's response keeps `amount` (the plan paycheck under the terms in effect at the
+period's end; the low end for an hourly one), `dates` and `expectedForPeriod` (the period's
+income from that source, receipts included), and adds `payKind`, `hourlyRate`, `minHours`,
+`maxHours`, `maxAmount` (the high-end paycheck), `startDate`, `endDate` and `paychecks`. A
+`PATCH` sends terms wholesale: `payKind` with its own fields, or `amount` alone for a fixed
+amount, as an older client does. `amount` alone against hourly terms (in effect from the change, or
+dated after it) is a `409 income-pay-kind-required`, because that client cannot see them. Changing
+only the terms still moves the source's `version`.
+
+A `PAID` record without a `paidDate` is dated "today", and the server's clock is UTC: east of UTC,
+the morning of the 1st is still the last day of the month before on the server. So the record takes
+an optional `today`, the client's own date, which is what "today" means when it is sent. It must be
+today somewhere on Earth (UTC−12 to UTC+14) or it is a `400 validation-failed` naming `today`;
+without it the server's date is used. The weekly check-in's completion and an income `PATCH` (the
+day an undated pay change or retirement takes effect) take the same field, and all go through
+`HouseholdDay`.
 
 ## UI
 
@@ -243,11 +285,17 @@ picker (previous / next) that every block follows at once:
    headline cannot disagree with them. **It is rendered negative when it is negative** — never
    clamped — and a negative figure is coloured with `--color-accent-text`, because the olive
    accent reads as success.
-2. **Income** — sources and the expected total. A source shows what arrives each time, the
-   month's figure, and **how many arrivals the month has**: a fortnightly wage lands two or three
-   times, and that is the month the household has rather than a figure averaged flat.
+2. **Income** — sources and the month's total. A source shows what arrives each time (a range for
+   hourly pay), the month's figure, and **one row per paycheck**: a fortnightly wage lands two or
+   three times, and that is the month the household has rather than a figure averaged flat. Each
+   row shows its date and plan figure with **Received**, which asks for the amount pre-filled
+   with the plan figure; a received row shows what arrived, labelled, with **Undo**. The income
+   dialog chooses **Fixed amount** or **Hourly** ("Take-home per hour", "Hours per week" from–to),
+   takes an optional start date, and, when the pay changes, asks **from when** — the next
+   paycheck, or a date. **Retire** asks for the last day it counts.
 3. **Bills** — each bill with **one row per occurrence**, and each row its own due date, status
-   and one-tap **Mark paid** (`PUT` to that row's date, no amount and no date in the body). A
+   and one-tap **Mark paid** (`PUT` to that row's date with the device's own `today`, and no
+   amount or `paidDate`, so it is recorded on the household's today — see the API section). A
    weekly bill is four or five rows; a bill with no occurrence this month is still listed and
    says why. **Mark paid is the only control in the open**, and only on a row that is actually
    `DUE`: a weekly bill is five rows a month, and five buttons on each buries the one anybody
@@ -291,8 +339,8 @@ from the same table the editor reads, because sending a parameter a kind has no 
 box is ticked, and a patch sends both or neither.
 
 A `VIEWER` sees every figure, both totals, every occurrence row, and no write control at all.
-Retiring a bill or a source is `PATCH active: false` and is offered as **Retire** with
-**Restore** beside the retired list; deleting is separate, destructive, and says what it keeps.
+Retiring a bill or a source is `PATCH active: false` (a source with its `endDate`) and is offered
+as **Retire** with **Restore** beside the retired list; deleting is separate, destructive, and says what it keeps.
 
 ## Security considerations
 
@@ -300,6 +348,9 @@ Retiring a bill or a source is `PATCH active: false` and is offered as **Retire*
 - A `VIEWER` reads everything and marks nothing paid.
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
+- Every date an income request carries (`startDate`, `effectiveFrom`, `endDate`, the `{payDate}`
+  path) and a bill occurrence's `{date}` path fall in 1900–9999, or are a `400` naming the field
+  (`dueDate` for the occurrence).
 
 ## Out of scope
 
@@ -320,14 +371,22 @@ Retiring a bill or a source is `PATCH active: false` and is offered as **Retire*
   than a rule, which is what it is for, but not which person — so a household of two cannot tell
   who ticked a bill off. The column does not exist yet; nothing is lost by adding it later.
 - An occurrence cannot yet be attached to a transaction by hand. The column exists and the
-  uniqueness rule is enforced; the UI for choosing the transaction arrives with matching.
+  uniqueness rule is enforced; the UI for choosing the transaction arrives with matching. A
+  paycheck's `PUT` takes a `transactionId` (this household's, money in, one paycheck per deposit),
+  but neither client offers choosing one yet.
+- An `IRREGULAR` income source projects no paychecks, so it takes no receipts.
 
 ## Testing notes
 
 - `BillIT` — projection across all five schedules, the clamped month end, overdue derivation,
   idempotent `PUT`, and that a projected period and an untouched one read identically.
+- `BillPaidDateIT` — at 23:00 UTC on Aug 31, a mark-paid sent with `today` Sep 1 is paid on Sep 1,
+  one without `today` on Aug 31, and a `today` nobody on Earth is living in is a `400` naming it.
 - `BillProjectionTest` — the schedule arithmetic as a unit, including February and leap years.
-- `IncomeIT`, `PeriodSummaryIT` — the figure the page leads with.
+- `IncomeIT`, `PeriodSummaryIT` — the figure the page leads with. `IncomePaycheckIT` — dated
+  terms, the low-end plan, receipts overriding it, retiring with an end date, and the older
+  client's requests. `IncomeChangeDayIT` — `today` on a pay change and a retirement.
+  `IncomeTermsTest` — the paycheck arithmetic.
 - `DebtPeriodSummaryIT` (slice 10) — the fourth term: the counted-once arithmetic on the designs'
   own 185 / 342 / 118, that `left` subtracts 303 and **not** 645, and that deleting the linked bill
   makes it 645. `PeriodSummaryIT`'s own cases stay green because a household with no debts has a

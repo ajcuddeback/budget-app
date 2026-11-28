@@ -1,9 +1,11 @@
 package com.budgetowl.income.web;
 
 import com.budgetowl.common.schedule.web.ScheduleResponse;
+import com.budgetowl.income.domain.PayKind;
 import com.budgetowl.income.domain.SourceOfTruth;
 import com.budgetowl.income.service.IncomeForPeriod;
 import com.budgetowl.income.service.IncomeView;
+import com.budgetowl.income.service.PaycheckView;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -18,21 +20,37 @@ public final class IncomeResponses {
     /**
      * One income source, with what it is worth in the month asked about.
      *
+     * @param amount one paycheck's plan figure under the terms in effect at the month's end — the
+     *     low end for hourly pay, so a client that reads nothing else shows a sensible figure
+     * @param maxAmount the high-end paycheck of hourly terms; null for a fixed amount
+     * @param hourlyRate take-home per hour; with {@code minHours} and {@code maxHours}, null unless
+     *     {@code payKind} is {@code HOURLY}
+     * @param endDate set on a source retired with one: its paychecks up to it still count
      * @param dates when it arrives that month — <b>three for a fortnightly wage in some months</b>,
      *     which is the month the household actually has and not a figure to be averaged flat
-     * @param expectedForPeriod {@code amount} times the number of arrivals
+     * @param paychecks one per date, with its plan figure and what was marked received
+     * @param expectedForPeriod what the month counts from this source: received amounts, and the
+     *     plan for the rest
      */
     public record IncomeResponse(
             UUID id,
             String name,
             BigDecimal amount,
             String currency,
+            PayKind payKind,
+            BigDecimal hourlyRate,
+            BigDecimal minHours,
+            BigDecimal maxHours,
+            BigDecimal maxAmount,
             ScheduleResponse schedule,
             UUID accountId,
             String accountName,
             SourceOfTruth sourceOfTruth,
             boolean active,
+            LocalDate startDate,
+            LocalDate endDate,
             List<LocalDate> dates,
+            List<PaycheckResponse> paychecks,
             BigDecimal expectedForPeriod,
             Instant createdAt,
             Instant updatedAt,
@@ -50,16 +68,57 @@ public final class IncomeResponses {
                     view.name(),
                     view.amount().amount(),
                     view.amount().currency().getCurrencyCode(),
+                    view.payKind(),
+                    view.hourlyRate() == null ? null : view.hourlyRate().amount(),
+                    view.minHours(),
+                    view.maxHours(),
+                    view.maxAmount() == null ? null : view.maxAmount().amount(),
                     ScheduleResponse.of(view.recurrence()),
                     view.accountId(),
                     view.accountName(),
                     view.sourceOfTruth(),
                     view.active(),
+                    view.startDate(),
+                    view.endDate(),
                     view.dates(),
+                    view.paychecks().stream().map(PaycheckResponse::of).toList(),
                     view.expectedForPeriod().amount(),
                     view.createdAt(),
                     view.updatedAt(),
                     view.version());
+        }
+    }
+
+    /**
+     * One paycheck.
+     *
+     * @param plannedAmount the plan figure under the terms in effect on {@code payDate}
+     * @param receivedAmount what arrived, once {@code received}; null before
+     */
+    public record PaycheckResponse(
+            UUID incomeSourceId,
+            LocalDate payDate,
+            BigDecimal plannedAmount,
+            BigDecimal receivedAmount,
+            String currency,
+            UUID transactionId,
+            boolean received) {
+
+        /** Redacted: a generated one would put somebody's pay into any log line. */
+        @Override
+        public String toString() {
+            return "PaycheckResponse[payDate=" + payDate + ", received=" + received + "]";
+        }
+
+        static PaycheckResponse of(PaycheckView view) {
+            return new PaycheckResponse(
+                    view.incomeSourceId(),
+                    view.payDate(),
+                    view.plannedAmount().amount(),
+                    view.receivedAmount() == null ? null : view.receivedAmount().amount(),
+                    view.plannedAmount().currency().getCurrencyCode(),
+                    view.transactionId(),
+                    view.received());
         }
     }
 

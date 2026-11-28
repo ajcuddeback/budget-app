@@ -166,6 +166,10 @@ The one new API route. Public, so the app can identify a server before anyone si
 
 - Every screen reads through a repository that returns the **last cached copy first**, then
   refreshes from the API; the cached copy is replaced only by a successful response.
+- A fresh response is shown **before** it is cached, and caching it is best effort: a cache that
+  cannot be written (sealed by a sign-out, a full disk) is logged by error type only and changes
+  nothing on screen. A response the client cannot decode, whatever the decode throws, is an
+  "unexpected answer" error. A refresh always ends: never left loading.
 - The cache is a Drift (SQLite) database **encrypted with SQLCipher**, keyed by 32 random bytes
   generated on first sign-in and held in secure storage beside the token. It is excluded from
   backups (Android `allowBackup="false"` and `dataExtractionRules`; iOS
@@ -199,7 +203,9 @@ The one new API route. Public, so the app can identify a server before anyone si
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
 the five most-used destinations — **Transactions, Check-in, Bills, Accounts, More** — and *More*
 lists the rest in the web's order: Debt plan, Goals, Envelopes, Categories, Insights, Import,
-Household, Devices, Preferences, and Admin for an instance administrator.
+Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's
+version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
+from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 
 | Area | Feature doc | Notes for mobile |
 |---|---|---|
@@ -617,14 +623,13 @@ through (now opaque).
 
 - **Settle before the first public mobile release: a newer phone against an older server.** The
   API version (`InstanceMetaService`) is still 1, but request shapes have grown since: the payment
-  preview's `paidDate` (ADR-0043) and the check-in completion's `today`. The server refuses
-  unknown JSON fields, so a phone updated from a store would get a 400 on every check-in
-  completion and every payment preview against a server not yet upgraded. The version check at
-  connect would pass, because neither side moved. This is harmless today: every phone build so far
-  was built from the same commit as the server it talks to. Before a store release, either bump
-  the API version and the phone's minimum whenever a request shape grows, or send new fields only
-  to servers that report the version that knows them. Recorded from the round-4 audit of
-  ADR-0043's follow-ups.
+  preview's `paidDate` (ADR-0043), the check-in completion's `today`, and a bill's one-tap mark
+  paid `today`. The server refuses unknown JSON fields, so a phone newer than its server gets a
+  400 on every check-in completion, payment preview and Mark paid. The version check at connect
+  passes, because neither side moved. Until that is fixed, **upgrade the server before installing
+  a new phone build** (CLAUDE.md #11). Before a store release, either bump the API version and the
+  phone's minimum whenever a request shape grows, or send new fields only to servers that report
+  the version that knows them.
 - **No per-server pin on iOS.** `dart:io` on iOS evaluates the server's certificate against the
   system trust store, which includes every profile the person has given full trust — an
   MDM-installed inspection CA too. Pinning (`PhoneTrustAdapter`) and the "Trusted through" and

@@ -133,6 +133,20 @@ public enum ErrorCode {
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 
     /**
+     * A start or end date that would leave a received paycheck outside the source's dates. The
+     * receipt would pair with another pay date and the month would count one paycheck too few.
+     * {@code params.payDate} is the receipt's date and {@code params.field} the date refused.
+     */
+    INCOME_RECEIPT_OUTSIDE_DATES(
+            "income-receipt-outside-dates", 409, "A received paycheck falls outside these dates"),
+
+    /**
+     * An {@code amount} with no {@code payKind} against hourly pay: an app that predates hourly pay
+     * would replace the hourly terms with a fixed amount without knowing they were there.
+     */
+    INCOME_PAY_KIND_REQUIRED("income-pay-kind-required", 409, "Update the app to change this pay"),
+
+    /**
      * A transfer is a pair and is changed as one (ADR-0033). Editing or deleting a single leg would
      * leave money that left one account and arrived nowhere, or — worse, because nothing downstream
      * would notice — a same-currency pair whose two halves no longer agree.

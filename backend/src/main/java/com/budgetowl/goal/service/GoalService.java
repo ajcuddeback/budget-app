@@ -3,6 +3,7 @@ package com.budgetowl.goal.service;
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.common.AmountText;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -104,14 +105,6 @@ public class GoalService {
      * step a month of real time; this is the backstop if that ever stops being true.
      */
     public static final int MAXIMUM_PLAN_STEPS_PER_GOAL = 240;
-
-    /**
-     * The window a target month must fall in. Not a product rule: a year outside it is a request
-     * with no meaning in it, and an unbounded one reaches the database's date range.
-     */
-    private static final int EARLIEST_YEAR = 1900;
-
-    private static final int LATEST_YEAR = 9999;
 
     private static final Logger log = LoggerFactory.getLogger(GoalService.class);
 
@@ -276,7 +269,7 @@ public class GoalService {
                                 currency,
                                 AmountText.Sign.POSITIVE,
                                 "targetAmount"));
-        goal.aimFor(withinRange(requested.targetMonth(), "targetMonth"));
+        goal.aimFor(CalendarRange.within(requested.targetMonth(), "targetMonth"));
         if (requested.startingAmount() != null) {
             goal.startFrom(
                     amount(
@@ -328,7 +321,7 @@ public class GoalService {
             }
             case Change.Cleared<YearMonth> ignored -> goal.aimFor(null);
             case Change.SetTo<YearMonth> month ->
-                    goal.aimFor(withinRange(month.value(), "targetMonth"));
+                    goal.aimFor(CalendarRange.within(month.value(), "targetMonth"));
         }
         switch (changes.accountId()) {
             case Change.Unchanged<UUID> ignored -> {
@@ -401,7 +394,7 @@ public class GoalService {
         Goal goal = require(goalId, household.id());
         requireCurrentVersion(goal.version(), version, "goal");
         requireNotArchived(goal);
-        withinRange(fromPeriod, "fromPeriod");
+        CalendarRange.within(fromPeriod, "fromPeriod");
         if (fromPeriod.isBefore(currentPeriod())) {
             throw new InvalidRequestException(
                     ErrorCode.GOAL_PLAN_PERIOD_PAST,
@@ -632,7 +625,8 @@ public class GoalService {
                 switch (requested.targetMonth()) {
                     case Change.Unchanged<YearMonth> ignored -> ledger.targetMonth();
                     case Change.Cleared<YearMonth> ignored -> null;
-                    case Change.SetTo<YearMonth> set -> withinRange(set.value(), "targetMonth");
+                    case Change.SetTo<YearMonth> set ->
+                            CalendarRange.within(set.value(), "targetMonth");
                 };
         List<PlanStep> plan =
                 requested.monthlyAmount() == null
@@ -702,7 +696,7 @@ public class GoalService {
                                 AmountText.Sign.POSITIVE,
                                 "targetAmount"),
                         start,
-                        withinRange(draft.targetMonth(), "targetMonth"),
+                        CalendarRange.within(draft.targetMonth(), "targetMonth"),
                         plan,
                         Map.of());
         return new DraftView(currency, GoalProjection.figures(ledger, currentPeriod()));
@@ -924,18 +918,7 @@ public class GoalService {
         if (date.isAfter(LocalDate.now(clock).plusDays(1))) {
             throw invalid("a contribution cannot be dated in the future", "date");
         }
-        if (date.getYear() < EARLIEST_YEAR) {
-            throw invalid("a contribution's date is out of range", "date");
-        }
-        return date;
-    }
-
-    private static YearMonth withinRange(YearMonth month, String field) {
-        if (month != null && (month.getYear() < EARLIEST_YEAR || month.getYear() > LATEST_YEAR)) {
-            throw invalid(
-                    "a month must be between " + EARLIEST_YEAR + " and " + LATEST_YEAR, field);
-        }
-        return month;
+        return CalendarRange.within(date, "date");
     }
 
     private YearMonth currentPeriod() {

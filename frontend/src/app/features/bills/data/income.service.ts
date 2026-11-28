@@ -1,22 +1,28 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateIncomeRequest, IncomeList, IncomeSource, UpdateIncomeRequest } from './bills.models';
+import {
+  CreateIncomeRequest,
+  IncomeList,
+  IncomeSource,
+  Paycheck,
+  ReceivePaycheckRequest,
+  UpdateIncomeRequest,
+} from './bills.models';
 
 const BASE = '/api/income';
 
 /**
- * The household's income sources.
+ * The household's income sources and their paychecks.
  *
- * No household id in any path or body (ADR-0017), and **no occurrences anywhere**: nobody ticks
- * their salary off. A month's expected income is the schedule counted and multiplied, by the
- * server.
+ * No household id in any path or body (ADR-0017). A paycheck is addressed by its pay date, as a
+ * bill occurrence is by its due date (ADR-0044): the month's income is worked out by the server.
  */
 @Injectable({ providedIn: 'root' })
 export class IncomeService {
   private readonly http = inject(HttpClient);
 
-  /** @param period `YYYY-MM`. Each source comes back with what it is worth that month. */
+  /** @param period `YYYY-MM`. Each source comes back with that month's paychecks. */
   list(period: string, includeInactive = true): Observable<IncomeList> {
     return this.http.get<IncomeList>(BASE, { params: { period, includeInactive } });
   }
@@ -35,5 +41,19 @@ export class IncomeService {
 
   remove(id: string): Observable<void> {
     return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  /** `PUT`, so marking the same paycheck received twice is the same request twice. */
+  receive(id: string, payDate: string, request: ReceivePaycheckRequest): Observable<Paycheck> {
+    return this.http.put<Paycheck>(this.paycheck(id, payDate), request);
+  }
+
+  /** Undo: the paycheck counts its plan figure again. */
+  undo(id: string, payDate: string): Observable<void> {
+    return this.http.delete<void>(this.paycheck(id, payDate));
+  }
+
+  private paycheck(id: string, payDate: string): string {
+    return `${BASE}/${encodeURIComponent(id)}/paychecks/${encodeURIComponent(payDate)}`;
   }
 }

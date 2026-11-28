@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/config/app_version.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/routing/router.dart';
@@ -36,11 +37,29 @@ void main() {
       expect(find.text('Admin'), findsOneWidget);
     });
 
+    testWidgets("More → About names this app's version, and the server's for the administrator", (
+      tester,
+    ) async {
+      await signInAs(tester, 'owner');
+      await tapVisible(tester, find.text('More').last);
+      await tapVisible(tester, find.text('About'));
+
+      expect(find.text('This app'), findsOneWidget);
+      expect(find.text(appVersion), findsOneWidget);
+      expect(find.text('Your server'), findsOneWidget);
+      expect(find.text('0.2.0+1a2b3c4'), findsOneWidget);
+    });
+
     testWidgets('a household OWNER who is not the administrator is not offered it', (tester) async {
-      await signInAs(tester, 'member', state: 'grace-owner');
+      final server = await signInAs(tester, 'member', state: 'grace-owner');
       await tapVisible(tester, find.text('More').last);
       expect(find.text('Household'), findsOneWidget);
       expect(find.text('Admin'), findsNothing);
+      // Nor the server's version, which only the administrator's API carries.
+      await tapVisible(tester, find.text('About'));
+      expect(find.text(appVersion), findsOneWidget);
+      expect(find.text('Your server'), findsNothing);
+      expect(server.served.where((s) => s.contains('/api/admin/')), isEmpty);
     });
 
     testWidgets('a deep link to the console takes anybody else back to More, unread', (
@@ -92,7 +111,7 @@ void main() {
     ) async {
       final (server, _) = await openConsole(tester);
 
-      expect(find.text('unknown'), findsOneWidget);
+      expect(find.text('0.2.0+1a2b3c4'), findsOneWidget);
       expect(find.text('ada@example.com'), findsWidgets);
       expect(find.text('3'), findsOneWidget);
       expect(find.textContaining('anybody who can reach this server'), findsOneWidget);

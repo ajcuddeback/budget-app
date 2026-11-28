@@ -74,6 +74,20 @@ test.describe('the debt plan, as an owner', () => {
     // The counted-once rule, which is the whole reason a minimum is not asked for twice.
     await expect(page.getByText(/counted once in Bills & income/i)).toBeVisible();
 
+    // The table on a desktop, the ladder on a phone — and the table no wider than its card: one
+    // that scrolls sideways is one nobody reads the right-hand end of.
+    const list = page.getByRole('region', { name: 'Your debts' });
+    const table = list.getByRole('table');
+    if ((page.viewportSize()?.width ?? 0) >= 1024) {
+      await expect(table).toBeVisible();
+      const [card, drawn] = await Promise.all([list.boundingBox(), table.boundingBox()]);
+      expect(drawn?.width ?? Infinity).toBeLessThanOrEqual(card?.width ?? 0);
+      await expect(table).toContainText('42.1% paid');
+    } else {
+      await expect(table).toBeHidden();
+      await expect(list.getByRole('heading', { level: 3, name: 'Visa' })).toBeVisible();
+    }
+
     await ui.shot('debt-plan-overview');
     expect(await ui.a11y('the debt plan, populated')).toBe(0);
     await ui.noOverflow();

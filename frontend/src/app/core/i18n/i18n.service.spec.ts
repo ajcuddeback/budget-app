@@ -97,6 +97,23 @@ describe('I18nService', () => {
     expect(i18n.t('nav.signOut')).toBe('Sign out');
   });
 
+  it('shows a calendar date as the date it names, whatever the reader’s time zone', async () => {
+    await i18n.use('en-US');
+    // The tests run in Node, whose Date and Intl follow TZ when it changes.
+    const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } })
+      .process.env;
+    const zone = env['TZ'];
+    try {
+      // West of UTC, midnight UTC on the 1st is still the evening of the 31st.
+      env['TZ'] = 'America/Chicago';
+      expect(i18n.formatDate('2026-11-01')).toBe('Nov 1, 2026');
+      env['TZ'] = 'Pacific/Kiritimati';
+      expect(i18n.formatDate('2026-11-01')).toBe('Nov 1, 2026');
+    } finally {
+      env['TZ'] = zone;
+    }
+  });
+
   it('formats dates, currency names and locale names through Intl', async () => {
     await i18n.use('en-US');
 

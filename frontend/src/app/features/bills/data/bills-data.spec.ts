@@ -11,6 +11,8 @@ import {
   buildBillPatch,
   buildIncomeCreate,
   buildIncomePatch,
+  buildMarkPaidRecord,
+  payTermsChanged,
   buildPaidRecord,
   buildScheduleRequest,
   clearUnusedParameters,
@@ -74,17 +76,37 @@ const OCCURRENCE: BillOccurrence = {
   version: null,
 };
 
+const TODAY = '2026-08-20';
+
 const SALARY: IncomeSource = {
   id: 'i1',
   name: 'Salary',
   amount: '2400.0000',
   currency: 'GBP',
+  payKind: 'FIXED',
+  hourlyRate: null,
+  minHours: null,
+  maxHours: null,
+  maxAmount: null,
   schedule: MONTHLY,
   accountId: 'a1',
   accountName: 'Everyday',
   sourceOfTruth: 'MANUAL_ESTIMATE',
   active: true,
+  startDate: null,
+  endDate: null,
   dates: ['2026-08-15'],
+  paychecks: [
+    {
+      incomeSourceId: 'i1',
+      payDate: '2026-08-15',
+      plannedAmount: '2400.0000',
+      receivedAmount: null,
+      currency: 'GBP',
+      transactionId: null,
+      received: false,
+    },
+  ],
   expectedForPeriod: '2400.0000',
   createdAt: '2026-08-01T09:00:00Z',
   updatedAt: '2026-08-01T09:00:00Z',
@@ -112,7 +134,14 @@ const billForm = (overrides: Partial<BillFormValue> = {}): BillFormValue => ({
 
 const incomeForm = (overrides: Partial<IncomeFormValue> = {}): IncomeFormValue => ({
   name: 'Salary',
+  payKind: 'FIXED',
   amount: '2400',
+  hourlyRate: '',
+  minHours: '',
+  maxHours: '',
+  startDate: '',
+  changeFrom: 'next',
+  effectiveFrom: '',
   accountId: 'a1',
   schedule: schedule(),
   ...overrides,
@@ -355,6 +384,7 @@ describe('buildIncomeCreate and buildIncomePatch', () => {
   it('sends what arrives each time, as a string', () => {
     expect(buildIncomeCreate(incomeForm())).toEqual({
       name: 'Salary',
+      payKind: 'FIXED',
       amount: '2400',
       schedule: { kind: 'MONTHLY', dayOfMonth: 15 },
       accountId: 'a1',
@@ -366,15 +396,68 @@ describe('buildIncomeCreate and buildIncomePatch', () => {
   });
 
   it('clears the account with an explicit null and leaves it alone otherwise', () => {
-    expect(buildIncomePatch(SALARY, incomeForm({ accountId: '' })).accountId).toBeNull();
-    expect(patchIsEmpty(buildIncomePatch(SALARY, incomeForm()))).toBe(true);
+    expect(buildIncomePatch(SALARY, incomeForm({ accountId: '' }), TODAY).accountId).toBeNull();
+    expect(patchIsEmpty(buildIncomePatch(SALARY, incomeForm(), TODAY))).toBe(true);
   });
 
-  it('carries the version so a concurrent edit is a 409 and not a silent loss', () => {
-    expect(buildIncomePatch(SALARY, incomeForm({ amount: '2500' }))).toEqual({
+  it('dates a pay change from the next paycheck, which is today, unless a date is chosen', () => {
+    expect(buildIncomePatch(SALARY, incomeForm({ amount: '2500' }), TODAY)).toEqual({
       version: 2,
+      payKind: 'FIXED',
       amount: '2500',
+      effectiveFrom: TODAY,
     });
+    expect(
+      buildIncomePatch(
+        SALARY,
+        incomeForm({ amount: '2500', changeFrom: 'date', effectiveFrom: '2027-01-01' }),
+        TODAY,
+      ).effectiveFrom,
+    ).toBe('2027-01-01');
+  });
+
+  it('sends hourly pay as the rate and hours alone, with no amount', () => {
+    const hourly = incomeForm({
+      payKind: 'HOURLY',
+      amount: '2400',
+      hourlyRate: '18.50',
+      minHours: '20',
+      maxHours: '40',
+    });
+    const { name, schedule: sent, ...terms } = buildIncomeCreate(hourly);
+    expect(name).toBe('Salary');
+    expect(sent).toEqual({ kind: 'MONTHLY', dayOfMonth: 15 });
+    expect(terms).toEqual({
+      payKind: 'HOURLY',
+      hourlyRate: '18.50',
+      minHours: '20',
+      maxHours: '40',
+      accountId: 'a1',
+    });
+  });
+
+  it('reads 20 hours and 20.00 hours as the same pay, so nothing is re-dated', () => {
+    const hourly: IncomeSource = {
+      ...SALARY,
+      payKind: 'HOURLY',
+      hourlyRate: '18.5000',
+      minHours: '20.00',
+      maxHours: '40.00',
+    };
+    const form = incomeForm({
+      payKind: 'HOURLY',
+      hourlyRate: '18.5',
+      minHours: '20',
+      maxHours: '40',
+    });
+    expect(payTermsChanged(hourly, form)).toBe(false);
+    expect(payTermsChanged(hourly, { ...form, maxHours: '38' })).toBe(true);
+  });
+
+  it('sends a start date, and clears it with an explicit null', () => {
+    expect(buildIncomeCreate(incomeForm({ startDate: '2026-09-01' })).startDate).toBe('2026-09-01');
+    const started: IncomeSource = { ...SALARY, startDate: '2026-09-01' };
+    expect(buildIncomePatch(started, incomeForm(), TODAY).startDate).toBeNull();
   });
 });
 
@@ -388,6 +471,16 @@ describe('buildPaidRecord', () => {
   it('omits what was left blank rather than sending an empty figure', () => {
     expect(buildPaidRecord({ dueDate: '2026-08-15', actualAmount: '', paidDate: '' })).toEqual({
       status: 'PAID',
+    });
+  });
+});
+
+describe('buildMarkPaidRecord', () => {
+  it("sends the device's own date, which is the 1st on the morning of the 1st", () => {
+    // 07:30 on Sep 1 in the viewer's calendar: east of UTC the server is still on Aug 31.
+    expect(buildMarkPaidRecord(new Date(2026, 8, 1, 7, 30))).toEqual({
+      status: 'PAID',
+      today: '2026-09-01',
     });
   });
 });
@@ -529,7 +622,12 @@ describe('IncomeService and PeriodSummaryService', () => {
 
   it('creates, patches and deletes an income source', () => {
     income
-      .create({ name: 'Salary', amount: '2400', schedule: { kind: 'MONTHLY', dayOfMonth: 15 } })
+      .create({
+        name: 'Salary',
+        payKind: 'FIXED',
+        amount: '2400',
+        schedule: { kind: 'MONTHLY', dayOfMonth: 15 },
+      })
       .subscribe();
     const created = http.expectOne('/api/income');
     expect(created.request.method).toBe('POST');
@@ -544,6 +642,16 @@ describe('IncomeService and PeriodSummaryService', () => {
     const removed = http.expectOne('/api/income/i1');
     expect(removed.request.method).toBe('DELETE');
     removed.flush(null);
+  });
+
+  it('marks a paycheck received with a PUT to its date, and undoes it with a DELETE', () => {
+    income.receive('i1', '2026-08-15', { receivedAmount: '2390.00' }).subscribe();
+    const put = http.expectOne('/api/income/i1/paychecks/2026-08-15');
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual({ receivedAmount: '2390.00' });
+
+    income.undo('i1', '2026-08-15').subscribe();
+    expect(http.expectOne('/api/income/i1/paychecks/2026-08-15').request.method).toBe('DELETE');
   });
 
   it('asks for one income source with the month it wants the dates of', () => {

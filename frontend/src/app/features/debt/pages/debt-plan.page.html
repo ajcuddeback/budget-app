@@ -232,10 +232,13 @@
           }
         </section>
 
-        <!-- 6. Your debts. The same data in two structures: a table on desktop, the ladder on a
-                phone (decision 5). Only one is in the accessibility tree at a time — the other is
-                display:none, which screen readers skip. -->
-        <section class="card" [attr.aria-labelledby]="'debt-list-' + group.currency + '-heading'">
+        <!-- 6. Your debts. The same data in two structures: a table where the card is wide enough
+                for it, the ladder where it is not (decision 5). Only one is in the accessibility
+                tree at a time — the other is display:none, which screen readers skip. -->
+        <section
+          class="card debt-list"
+          [attr.aria-labelledby]="'debt-list-' + group.currency + '-heading'"
+        >
           <div class="cluster section-head">
             <h2 class="card-title" [id]="'debt-list-' + group.currency + '-heading'">
               {{ 'debt.listHeading' | t }}
@@ -253,6 +256,11 @@
               {{ 'debt.arrangeHint' | t }}
             }
           </p>
+          @if (group.ownDates) {
+            <p class="card-note">
+              {{ (canWrite() ? 'debt.ownDatesNote' : 'debt.ownDatesNoteReadOnly') | t }}
+            </p>
+          }
 
           <div class="table-scroll only-wide">
             <table class="debt-table">
@@ -283,7 +291,7 @@
                       <span class="row-title">{{ row.name }}</span>
                       <span class="row-sub">{{ row.naming.key | t: row.naming.params }}</span>
                     </th>
-                    <td class="numeric">
+                    <td class="numeric balance">
                       <span class="figure-main">{{ row.balance | money: row.currency }}</span>
                       <span class="row-sub" [class.is-estimated]="row.balanceEstimated">{{
                         row.balanceNote.key | t: row.balanceNote.params
@@ -295,56 +303,76 @@
                         <span class="tag">{{ 'debt.source.SOLVED' | t }}</span>
                       }
                     </td>
-                    <td>
+                    <td class="progress">
                       @if (row.progress; as said) {
+                        <span class="progress-bar" aria-hidden="true">
+                          <span
+                            class="progress-fill"
+                            [style.inline-size.%]="row.progressFill"
+                          ></span>
+                        </span>
                         {{ said.key | t: said.params }}
                       } @else {
-                        <span class="row-sub">{{ 'debt.noProgress' | t }}</span>
+                        <!-- A dash, with the words for a screen reader: the sentence held the
+                             column at its own width on every row. The detail page says it in full. -->
+                        <span class="row-sub" aria-hidden="true">—</span>
+                        <span class="visually-hidden">{{ 'debt.noProgress' | t }}</span>
                       }
                     </td>
-                    <td>{{ row.clears.key | t: row.clears.params }}</td>
-                    <td>{{ row.paying.key | t: row.paying.params }}</td>
-                    <td class="row-actions">
-                      <a class="link" [routerLink]="['/debt-plan', row.id]">
-                        {{ 'debt.open' | t }}
-                      </a>
-                      @if (canWrite()) {
-                        <button
-                          type="button"
-                          class="btn btn-ghost btn-small"
-                          (click)="openEdit(row.debt)"
-                        >
-                          {{ 'debt.editTerms' | t }}
-                        </button>
+                    <td>
+                      @if (row.clearsCell; as cell) {
+                        <span class="clears-month">{{ cell.month }}</span>
+                        @if (cell.basis; as basis) {
+                          <span class="row-sub">{{ basis.key | t: basis.params }}</span>
+                        }
+                      } @else {
+                        {{ row.clears.key | t: row.clears.params }}
                       }
-                      <!-- Buttons, not drag and drop: a drag handle is unreachable from a
+                    </td>
+                    <td class="paying">{{ row.paying.key | t: row.paying.params }}</td>
+                    <td>
+                      <div class="row-actions">
+                        <a class="link" [routerLink]="['/debt-plan', row.id]">
+                          {{ 'debt.open' | t }}
+                        </a>
+                        @if (canWrite()) {
+                          <button
+                            type="button"
+                            class="btn btn-ghost btn-small"
+                            (click)="openEdit(row.debt)"
+                          >
+                            {{ 'debt.editTerms' | t }}
+                          </button>
+                        }
+                        <!-- Buttons, not drag and drop: a drag handle is unreachable from a
                            keyboard by default, and the order decides every date on this page.
                            The accessible name carries the debt as well as the direction, and
                            contains the visible label so the two agree (WCAG 2.5.3). -->
-                      @if (arranging()) {
-                        @if (row.canMoveUp) {
-                          <button
-                            type="button"
-                            class="btn btn-ghost btn-small"
-                            [disabled]="savingStrategy()"
-                            [attr.aria-label]="'debt.moveUpNamed' | t: { name: row.name }"
-                            (click)="move(group.currency, row.id, -1)"
-                          >
-                            {{ 'debt.moveUp' | t }}
-                          </button>
+                        @if (arranging()) {
+                          @if (row.canMoveUp) {
+                            <button
+                              type="button"
+                              class="btn btn-ghost btn-small"
+                              [disabled]="savingStrategy()"
+                              [attr.aria-label]="'debt.moveUpNamed' | t: { name: row.name }"
+                              (click)="move(group.currency, row.id, -1)"
+                            >
+                              {{ 'debt.moveUp' | t }}
+                            </button>
+                          }
+                          @if (row.canMoveDown) {
+                            <button
+                              type="button"
+                              class="btn btn-ghost btn-small"
+                              [disabled]="savingStrategy()"
+                              [attr.aria-label]="'debt.moveDownNamed' | t: { name: row.name }"
+                              (click)="move(group.currency, row.id, 1)"
+                            >
+                              {{ 'debt.moveDown' | t }}
+                            </button>
+                          }
                         }
-                        @if (row.canMoveDown) {
-                          <button
-                            type="button"
-                            class="btn btn-ghost btn-small"
-                            [disabled]="savingStrategy()"
-                            [attr.aria-label]="'debt.moveDownNamed' | t: { name: row.name }"
-                            (click)="move(group.currency, row.id, 1)"
-                          >
-                            {{ 'debt.moveDown' | t }}
-                          </button>
-                        }
-                      }
+                      </div>
                     </td>
                   </tr>
                 }
@@ -375,7 +403,12 @@
                 <p class="rung-paying">{{ row.paying.key | t: row.paying.params }}</p>
                 <p class="row-sub">{{ row.clears.key | t: row.clears.params }}</p>
                 @if (row.progress; as said) {
-                  <p class="row-sub">{{ said.key | t: said.params }}</p>
+                  <p class="row-sub progress">
+                    <span class="progress-bar" aria-hidden="true">
+                      <span class="progress-fill" [style.inline-size.%]="row.progressFill"></span>
+                    </span>
+                    {{ said.key | t: said.params }}
+                  </p>
                 }
                 <p class="row-actions">
                   <a class="link" [routerLink]="['/debt-plan', row.id]">{{ 'debt.open' | t }}</a>

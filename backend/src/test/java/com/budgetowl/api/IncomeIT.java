@@ -369,7 +369,9 @@ class IncomeIT extends ApiTestBase {
                         """),
                 new Endpoint("GET", "/api/income/{id}?period=2099-03", null),
                 new Endpoint("PATCH", "/api/income/{id}", "{\"version\":0,\"name\":\"Renamed\"}"),
-                new Endpoint("DELETE", "/api/income/{id}", null));
+                new Endpoint("DELETE", "/api/income/{id}", null),
+                new Endpoint("PUT", "/api/income/{id}/paychecks/2099-03-28", "{}"),
+                new Endpoint("DELETE", "/api/income/{id}/paychecks/2099-03-28", null));
     }
 
     static List<Endpoint> everyWrite() {

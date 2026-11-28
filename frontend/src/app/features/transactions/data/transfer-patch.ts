@@ -1,4 +1,4 @@
-import { sameAmount } from '../../../core/money';
+import { sameAmount, trimAmount } from '../../../core/money';
 import { CreateTransferRequest, Transfer, UpdateTransferRequest } from './transfer.models';
 
 /**
@@ -137,10 +137,10 @@ export function transferFormValue(transfer: Transfer): TransferFormValue {
     fromAccountId: transfer.fromAccountId,
     toAccountId: transfer.toAccountId,
     date: transfer.fromDate,
-    amount: transfer.sent,
+    amount: trimAmount(transfer.sent),
     // Empty within one currency: the field is off screen, and filling it would send a figure the
     // server refuses.
-    amountReceived: transfer.crossCurrency ? transfer.received : '',
+    amountReceived: transfer.crossCurrency ? trimAmount(transfer.received) : '',
     note: transfer.fromNote ?? '',
   };
 }

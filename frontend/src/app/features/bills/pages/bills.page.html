@@ -156,6 +156,22 @@
                 <span class="row-sub">
                   {{ arrivalsKey(source) | t: { count: source.dates.length } }}
                 </span>
+                @if (source.payKind === 'HOURLY') {
+                  <span class="row-sub">{{
+                    'bills.income.hourlyTerms'
+                      | t
+                        : {
+                            rate: (source.hourlyRate | money: source.currency),
+                            min: hours(source.minHours),
+                            max: hours(source.maxHours),
+                          }
+                  }}</span>
+                }
+                @if (source.startDate) {
+                  <span class="row-sub">{{
+                    'bills.income.startsOn' | t: { date: (source.startDate | dateOnly) }
+                  }}</span>
+                }
                 @if (source.accountName) {
                   <span class="row-sub">{{ source.accountName }}</span>
                 }
@@ -168,7 +184,19 @@
                 }}</span>
                 <span class="figure-note">
                   <span class="pair-label">{{ 'bills.income.eachLabel' | t }}</span>
-                  {{ source.amount | money: source.currency }}
+                  @if (source.maxAmount) {
+                    <!-- A range, low end first: the plan counts the low end until it arrives. -->
+                    {{
+                      'bills.income.range'
+                        | t
+                          : {
+                              low: (source.amount | money: source.currency),
+                              high: (source.maxAmount | money: source.currency),
+                            }
+                    }}
+                  } @else {
+                    {{ source.amount | money: source.currency }}
+                  }
                 </span>
               </span>
 
@@ -200,6 +228,69 @@
                   </button>
                 </span>
               }
+              @if (source.paychecks.length > 0) {
+                <!-- One row per paycheck, like a bill's occurrences (ADR-0044). A received one
+                     counts what arrived; the rest count the plan, the low end for hourly pay. -->
+                <ul class="occurrences paychecks">
+                  @for (paycheck of source.paychecks; track paycheck.payDate) {
+                    <li class="paycheck" [class.is-busy]="busyId() === paycheckRowId(paycheck)">
+                      <span class="occurrence-date">{{ paycheck.payDate | dateOnly }}</span>
+                      <span class="occurrence-status">
+                        <span class="tag tag-neutral">{{
+                          (paycheck.received
+                            ? 'bills.income.receivedTag'
+                            : 'bills.income.plannedTag'
+                          ) | t
+                        }}</span>
+                      </span>
+                      <span class="occurrence-figures">
+                        @if (receivedDiffers(paycheck)) {
+                          <span class="pair">
+                            <span class="pair-label">{{ 'bills.income.plannedLabel' | t }}</span>
+                            <span class="pair-amount">{{
+                              paycheck.plannedAmount | money: paycheck.currency
+                            }}</span>
+                          </span>
+                          <span class="pair">
+                            <span class="pair-label">{{ 'bills.income.receivedLabel' | t }}</span>
+                            <span class="pair-amount">{{
+                              paycheck.receivedAmount | money: paycheck.currency
+                            }}</span>
+                          </span>
+                        } @else {
+                          <span class="pair-amount">{{
+                            paycheck.receivedAmount ?? paycheck.plannedAmount
+                              | money: paycheck.currency
+                          }}</span>
+                        }
+                      </span>
+                      @if (canWrite()) {
+                        <span class="row-actions occurrence-actions">
+                          @if (paycheck.received) {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="busyId() === paycheckRowId(paycheck)"
+                              (click)="undoPaycheck(source, paycheck)"
+                            >
+                              {{ 'bills.income.undo' | t }}
+                            </button>
+                          } @else {
+                            <button
+                              type="button"
+                              class="btn btn-primary btn-small"
+                              [disabled]="busyId() === paycheckRowId(paycheck)"
+                              (click)="openReceive(source, paycheck)"
+                            >
+                              {{ 'bills.income.receive' | t }}
+                            </button>
+                          }
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
             </li>
           }
         </ul>
@@ -213,6 +304,12 @@
               <span class="row-main">
                 <span class="row-title">{{ source.name }}</span>
                 <span class="row-sub">{{ said(source.schedule) }}</span>
+                @if (source.endDate) {
+                  <!-- Its paychecks up to here still count, so a past month reads as it was. -->
+                  <span class="row-sub">{{
+                    'bills.income.endedOn' | t: { date: (source.endDate | dateOnly) }
+                  }}</span>
+                }
               </span>
               <span class="figures">
                 <span class="figure-main">{{ source.amount | money: source.currency }}</span>
@@ -228,6 +325,69 @@
                     {{ 'bills.restore' | t }}
                   </button>
                 </span>
+              }
+              @if (source.paychecks.length > 0) {
+                <!-- One row per paycheck, like a bill's occurrences (ADR-0044). A received one
+                     counts what arrived; the rest count the plan, the low end for hourly pay. -->
+                <ul class="occurrences paychecks">
+                  @for (paycheck of source.paychecks; track paycheck.payDate) {
+                    <li class="paycheck" [class.is-busy]="busyId() === paycheckRowId(paycheck)">
+                      <span class="occurrence-date">{{ paycheck.payDate | dateOnly }}</span>
+                      <span class="occurrence-status">
+                        <span class="tag tag-neutral">{{
+                          (paycheck.received
+                            ? 'bills.income.receivedTag'
+                            : 'bills.income.plannedTag'
+                          ) | t
+                        }}</span>
+                      </span>
+                      <span class="occurrence-figures">
+                        @if (receivedDiffers(paycheck)) {
+                          <span class="pair">
+                            <span class="pair-label">{{ 'bills.income.plannedLabel' | t }}</span>
+                            <span class="pair-amount">{{
+                              paycheck.plannedAmount | money: paycheck.currency
+                            }}</span>
+                          </span>
+                          <span class="pair">
+                            <span class="pair-label">{{ 'bills.income.receivedLabel' | t }}</span>
+                            <span class="pair-amount">{{
+                              paycheck.receivedAmount | money: paycheck.currency
+                            }}</span>
+                          </span>
+                        } @else {
+                          <span class="pair-amount">{{
+                            paycheck.receivedAmount ?? paycheck.plannedAmount
+                              | money: paycheck.currency
+                          }}</span>
+                        }
+                      </span>
+                      @if (canWrite()) {
+                        <span class="row-actions occurrence-actions">
+                          @if (paycheck.received) {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="busyId() === paycheckRowId(paycheck)"
+                              (click)="undoPaycheck(source, paycheck)"
+                            >
+                              {{ 'bills.income.undo' | t }}
+                            </button>
+                          } @else {
+                            <button
+                              type="button"
+                              class="btn btn-primary btn-small"
+                              [disabled]="busyId() === paycheckRowId(paycheck)"
+                              (click)="openReceive(source, paycheck)"
+                            >
+                              {{ 'bills.income.receive' | t }}
+                            </button>
+                          }
+                        </span>
+                      }
+                    </li>
+                  }
+                </ul>
               }
             </li>
           }
@@ -663,10 +823,33 @@
     [source]="target.source"
     [accounts]="accounts()"
     [currency]="currency()"
+    [today]="today()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitIncome($event)"
     (closed)="closeIncomeDialog()"
+  />
+}
+
+@if (paycheckDialog(); as target) {
+  <app-paycheck-dialog
+    [source]="target.source"
+    [paycheck]="target.paycheck"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitReceive($event)"
+    (closed)="closeReceive()"
+  />
+}
+
+@if (retireDialog(); as source) {
+  <app-retire-income
+    [source]="source"
+    [today]="today()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitRetire($event)"
+    (closed)="closeRetire()"
   />
 }
 

@@ -13,5 +13,8 @@ import java.time.LocalDate;
  * @param actualAmount what was really paid, for {@code PAID}. Null means "what was budgeted", so
  *     the common case is one tap
  * @param paidDate when, for {@code PAID}. Null means today
+ * @param today the client's own date, or null for the server's ({@code HouseholdDay}): what "today"
+ *     means when {@code paidDate} is null
  */
-public record StatusRecord(OccurrenceStatus status, String actualAmount, LocalDate paidDate) {}
+public record StatusRecord(
+        OccurrenceStatus status, String actualAmount, LocalDate paidDate, LocalDate today) {}

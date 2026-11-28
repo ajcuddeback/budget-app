@@ -10,6 +10,7 @@ import 'package:budget_owl/features/goals/presentation/goals_screen.dart';
 import 'package:budget_owl/features/household/presentation/household_screen.dart';
 import 'package:budget_owl/features/import/presentation/import_screen.dart';
 import 'package:budget_owl/features/insights/presentation/insights_screen.dart';
+import 'package:budget_owl/features/more/presentation/about_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
@@ -140,5 +141,12 @@ final List<Destination> moreEntries = [
     icon: Icons.admin_panel_settings_outlined,
     screen: (_) => const AdminScreen(),
     adminOnly: true,
+  ),
+
+  Destination(
+    path: '/more/about',
+    label: (l) => l.more_about,
+    icon: Icons.info_outline,
+    screen: (_) => const AboutScreen(),
   ),
 ];
