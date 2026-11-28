@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:budget_owl/core/cache/cache_holder.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,31 +114,42 @@ abstract class CachedResource<T> extends Notifier<Snapshot<T>> {
   }
 
   /// Asks the API again. Keeps whatever is shown while it does, and keeps it if it fails.
+  ///
+  /// Often started without being awaited, so it throws nothing: every outcome ends in a snapshot
+  /// that is not loading. What the server sent is shown **first**; caching it is best effort, as
+  /// in the session's re-read of the member. A cache that cannot be written (sealed by a sign-out
+  /// meanwhile, a full disk, anything) is logged in a debug build and costs nothing else. An answer
+  /// for a scope that has since changed is dropped, neither shown nor cached.
   Future<void> refresh() async {
     final scope = _scope;
     final api = ref.read(apiClientProvider);
     if (scope == null || api == null || !ref.mounted) return;
     state = state.refreshing();
+    final String body;
+    final T value;
     try {
-      final body = await api.getText(path, query: query);
-      final T value;
+      body = await api.getText(path, query: query);
       try {
         value = decode(decodeObject(body));
-      } on UnexpectedJson {
+      } on Object {
+        // UnexpectedJson, or anything else a decode throws (a FormatException from a date, say).
         throw const AppError.unexpected();
-      }
-      final fetchedAt = ref.read(clockProvider)().toUtc();
-      if (cacheable && scope.household != null) {
-        final cache = await ref.read(cacheHolderProvider).obtain();
-        await cache.write(cacheKey, scope.household!, body, fetchedAt);
-      }
-      if (ref.mounted && _scope == scope) {
-        state = Snapshot(data: value, fetchedAt: fetchedAt);
       }
     } on AppError catch (failure) {
       if (ref.mounted && _scope == scope) {
         state = Snapshot(data: state.data, fetchedAt: state.fetchedAt, error: failure);
       }
+      return;
+    }
+    if (!ref.mounted || _scope != scope) return;
+    final fetchedAt = ref.read(clockProvider)().toUtc();
+    state = Snapshot(data: value, fetchedAt: fetchedAt);
+    if (!cacheable || scope.household == null) return;
+    try {
+      final cache = await ref.read(cacheHolderProvider).obtain();
+      await cache.write(cacheKey, scope.household!, body, fetchedAt);
+    } on Object catch (error) {
+      debugLogFailure('caching a read', error);
     }
   }
 }
