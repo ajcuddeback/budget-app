@@ -50,9 +50,10 @@ action, so the common case stays one tap. Leaving it empty records the plan item
 
 - A spending transaction on a `CREDIT_CARD` account is a **card item**. It is **unpaid** until a
   payment into the card covers it.
-- **Pay from** on selected items records one transfer for their total and marks exactly those
-  items paid by it. **Pay the statement** (or any amount) settles unpaid items oldest first; a
-  remainder that covers part of an item leaves it unpaid with what is still owed.
+- **Pay from** opens a sheet listing the card's unpaid items. Entering an amount ticks the oldest
+  first; the person can change the ticks. Saving records one transfer and marks exactly the ticked
+  items paid by it; an amount that covers part of an item leaves it unpaid with what is still owed.
+  **Pay the whole balance** ticks every item.
 - An unpaid item shows its **age** ("unpaid 6 days"). After **more than 5 days** the phone shows
   **one** local notification for it (#23); none once paid.
 - Undo: removing a payment returns its items to unpaid. A paid item can't be deleted until its
@@ -78,17 +79,23 @@ any debt. A card not in the plan is never counted as debt.
     ADR-0044) minus bills, envelopes, goals and the debt plan's monthly amount. Unchanged rule.
   - **Unplanned so far.**
   - **Room for unplanned** — what's left minus unplanned so far, never below zero.
-  - **Over by** — when unplanned passes what's left: how much, and where it would come from, named
-    by account: savings balances, then card headroom (limit − balance), then "stays on the card".
+  - **Over by** — when unplanned passes what's left, shown **where each charge actually is**, not
+    in a fixed order:
+    - paid from a bank account: *"$140 more than planned came out of SoFi Checking"*, with the
+      option to cover it from savings;
+    - left on a card: *"$90 more than planned is on the AMEX, due Dec 15"* — a valid choice, flagged
+      only when expected income before the due date won't cover it, because that is when interest
+      starts (#31).
 - Tips (#31) are worked out from these same figures and always show their arithmetic.
 
 ## Imports and double counting
 
 Something recorded by hand ("Paid from SoFi", a card payment, a goal transfer) will also arrive in
-the next statement import. The import preview **matches** each incoming row against existing
-transactions in the same account: same amount, date within 3 days, not already matched. A match is
-shown as "already recorded" and merged by default — the imported details (bank date, payee text)
-fill in, the links stay. The person can unmatch any row. Nothing is merged silently.
+the next statement import. The import preview looks for existing transactions in the same account
+with the same amount and a date within 3 days. **It never merges on its own:** each likely match is
+shown as a question — *"Looks like the $120.00 payment to AMEX you recorded on Nov 3. Same one?"* —
+with **Same** (one record: the bank's date and payee text fill in, the links stay) and **Different,
+keep both** (for a payment that really was made twice). Rows with no likely match import as new.
 
 ## What each screen says about the others
 
@@ -122,13 +129,18 @@ fill in, the links stay. The person can unmatch any row. Nothing is merged silen
 
 Each step ships on its own, with its own migration, tests, user-guide pages and upgrade proof.
 
+## Decisions
+
+1. **Import matching** (owner, 2026-11-28): same amount within 3 days, and always asked — never
+   merged silently.
+2. **Over by** (owner, 2026-11-28): follows the account each charge was paid from; money left on a
+   card is a choice, flagged only when it can't be paid by the due date.
+
 ## Open questions for the owner
 
-1. **Import matching window** — same amount within **3 days**? Card transactions often post 1–2
-   days later; some banks take longer.
-2. **Pay the statement** — settle oldest items first (proposed), or always make you pick?
-3. **Over by** — is "savings, then card headroom" the right order, or should it name only the
-   account you'd actually use?
+1. **Pay the statement** — the payment sheet opens with the oldest unpaid items ticked up to the
+   amount, and the person can change the ticks before saving; "Pay the whole balance" ticks all.
+   (Proposed; awaiting the owner.)
 
 ## Out of scope
 
