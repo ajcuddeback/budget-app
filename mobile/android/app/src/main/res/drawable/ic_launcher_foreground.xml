@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- design/logo/budget-owl-mark.svg without its background, scaled into the adaptive icon's
+     66dp safe circle so no launcher mask clips it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.72"
+        android:scaleY="0.72"
+        android:translateX="18"
+        android:translateY="14.4">
+        <path
+            android:pathData="M17,29 L35,39 L50,33 L65,39 L83,29"
+            android:strokeColor="#F9F4ED"
+            android:strokeWidth="7"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M20,55 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 M52,55 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0"
+            android:strokeColor="#F9F4ED"
+            android:strokeWidth="7" />
+        <path
+            android:pathData="M29,55 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M61,55 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"
+            android:fillColor="#F9F4ED" />
+        <path
+            android:pathData="M45,70 L55,70 L50,79 Z"
+            android:fillColor="#F6A06B" />
+    </group>
+</vector>
