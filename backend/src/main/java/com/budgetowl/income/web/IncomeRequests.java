@@ -78,7 +78,8 @@ public final class IncomeRequests {
      *
      * <p>Pay terms move wholesale: {@code payKind} with its own fields, or {@code amount} alone for
      * a fixed amount (what an older client sends). {@code effectiveFrom} says from which pay date;
-     * without it, today. {@code endDate} goes with {@code active: false}.
+     * without it, today. {@code endDate} goes with {@code active: false}; without it, today. {@code
+     * today} is the device's own date, which "today" means when it is sent ({@code HouseholdDay}).
      */
     public static final class UpdateIncomeRequest {
 
@@ -115,6 +116,8 @@ public final class IncomeRequests {
         private Boolean active;
 
         private LocalDate endDate;
+
+        private LocalDate today;
 
         @NotNull private Long version;
 
@@ -166,6 +169,10 @@ public final class IncomeRequests {
             this.accountMentioned = true;
         }
 
+        public void setToday(LocalDate today) {
+            this.today = today;
+        }
+
         public void setActive(Boolean active) {
             this.active = active;
         }
@@ -208,6 +215,10 @@ public final class IncomeRequests {
 
         public Boolean active() {
             return active;
+        }
+
+        public LocalDate today() {
+            return today;
         }
 
         public Long version() {

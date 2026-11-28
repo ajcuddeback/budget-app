@@ -15,8 +15,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
 
 /**
- * V17's constraints, exercised against the database rather than against the service that is
- * supposed to respect them.
+ * V17's constraints, and V21's receipt-to-transaction key, which needs the same fixture, exercised
+ * against the database rather than against the service that is supposed to respect them.
  *
  * <p>A separate class from {@link SchemaConstraintsIT}, which is organised entirely around the
  * membership and login tables and carries helpers for them. Debts need a different fixture — two
@@ -398,6 +398,38 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
 
         assertThatThrownBy(() -> insertPayment(debt, household, "118.4400", otherLedgerRow, null))
                 .hasMessageContaining("fk_debt_payments_transaction");
+    }
+
+    @Test
+    void refusesAPaycheckReceiptLinkedToAnotherHouseholdsTransaction() {
+        // V21's receipt key, here for this fixture's two households and their transactions. A
+        // receipt carrying a foreign transactionId would disclose that deposit's amount and date.
+        UUID salary = UUID.randomUUID();
+        jdbc.update(
+                """
+                INSERT INTO income_sources (id, household_id, name, amount, schedule, day_of_month)
+                VALUES (?, ?, 'Salary', 2400.0000, 'MONTHLY', 12)
+                """,
+                salary,
+                household);
+        String receipt =
+                """
+                INSERT INTO income_receipts (id, household_id, income_source_id, pay_date,
+                                             received_amount, transaction_id)
+                VALUES (?, ?, ?, DATE '2026-10-12', 2400.0000, ?)
+                """;
+
+        assertThatThrownBy(
+                        () ->
+                                jdbc.update(
+                                        receipt,
+                                        UUID.randomUUID(),
+                                        household,
+                                        salary,
+                                        otherLedgerRow))
+                .hasMessageContaining("fk_income_receipts_transaction");
+        assertThatCode(() -> jdbc.update(receipt, UUID.randomUUID(), household, salary, ledgerRow))
+                .doesNotThrowAnyException();
     }
 
     @Test

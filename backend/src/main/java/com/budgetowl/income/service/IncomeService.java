@@ -3,10 +3,12 @@ package com.budgetowl.income.service;
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.common.AmountText;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -160,7 +162,7 @@ public class IncomeService {
                         requested.recurrence(),
                         currency);
         source.landsIn(requireAccountOrNull(requested.accountId(), household.id()));
-        source.startsOn(requested.startDate());
+        source.startsOn(CalendarRange.within(requested.startDate(), "startDate"));
 
         IncomeSource saved = saveDistinctly(source);
         IncomeTerms first = terms.save(parsed.from(saved, null, currency));
@@ -178,10 +180,16 @@ public class IncomeService {
     /**
      * A partial update. New terms apply from {@code effectiveFrom} (today when not sent) and
      * replace any that started on or after it; retiring keeps the paychecks up to the end date.
+     * "Today" is the household's ({@link HouseholdDay}).
+     *
+     * @throws ConflictException {@code income-pay-kind-required} for an amount with no pay kind
+     *     against hourly terms, and {@code income-receipt-outside-dates} for a start or end date
+     *     that would leave a received paycheck outside them
      */
     @Transactional
     public IncomeView update(UUID actorId, UUID sourceId, IncomeChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        LocalDate day = HouseholdDay.of(changes.today(), clock.instant(), today()).markedPaidOn();
         Household household = membership.household();
         IncomeSource source = require(sourceId, household.id());
         Currency currency = household.baseCurrency();
@@ -190,7 +198,19 @@ public class IncomeService {
 
         if (changes.terms() != null) {
             ParsedTerms parsed = parse(changes.terms(), currency);
-            LocalDate from = changes.effectiveFrom() == null ? today() : changes.effectiveFrom();
+            LocalDate from =
+                    changes.effectiveFrom() == null
+                            ? day
+                            : CalendarRange.within(changes.effectiveFrom(), "effectiveFrom");
+            if (changes.terms().kind() == null
+                    && replacesHourly(
+                            terms.findForSources(household.id(), List.of(sourceId)), from)) {
+                // An app that predates hourly pay sends an amount alone, and would turn the hourly
+                // terms into a fixed amount without knowing they were there.
+                throw new ConflictException(
+                        ErrorCode.INCOME_PAY_KIND_REQUIRED,
+                        "an amount with no payKind cannot replace hourly pay; update the app");
+            }
             if (terms.countForSource(household.id(), sourceId) >= MAXIMUM_TERMS_PER_SOURCE) {
                 throw new ConflictException(
                         ErrorCode.CONFLICT, "this income source has changed pay too many times");
@@ -219,19 +239,27 @@ public class IncomeService {
                 switch (changes.startDate()) {
                     case Change.Unchanged<LocalDate> ignored -> source.startDate().orElse(null);
                     case Change.Cleared<LocalDate> ignored -> null;
-                    case Change.SetTo<LocalDate> on -> on.value();
+                    case Change.SetTo<LocalDate> on ->
+                            CalendarRange.within(on.value(), "startDate");
                 };
+        LocalDate movedStart =
+                changes.startDate() instanceof Change.SetTo<LocalDate> ? start : null;
         // The start and end dates are checked together here, and set in an order in which the
         // entity's own check never sees one new date beside the other old one.
         if (Boolean.TRUE.equals(changes.active())) {
             if (changes.endDate() != null) {
                 throw refuse("an end date belongs to retiring a source", "endDate");
             }
+            requireReceiptsWithin(household.id(), sourceId, movedStart, null);
             source.activate();
             source.startsOn(start);
         } else if (Boolean.FALSE.equals(changes.active())) {
-            LocalDate end = changes.endDate() == null ? today() : changes.endDate();
+            LocalDate end =
+                    changes.endDate() == null
+                            ? day
+                            : CalendarRange.within(changes.endDate(), "endDate");
             requireOrdered(start, end, "endDate");
+            requireReceiptsWithin(household.id(), sourceId, movedStart, end);
             source.startsOn(null);
             source.retire(end);
             source.startsOn(start);
@@ -240,6 +268,7 @@ public class IncomeService {
                 throw refuse("send active: false with an end date", "endDate");
             }
             requireOrdered(start, source.endDate().orElse(null), "startDate");
+            requireReceiptsWithin(household.id(), sourceId, movedStart, null);
             source.startsOn(start);
         }
 
@@ -247,6 +276,12 @@ public class IncomeService {
         IncomeTerms latest =
                 IncomeTerms.latest(terms.findForSources(household.id(), List.of(sourceId)));
         source.expect(latest.paycheck(source.recurrence(), currency), currency);
+        if (changes.terms() != null) {
+            // Only terms rows may have changed: the source's version must still move, or a writer
+            // holding the old one would be let through. Here, after the last query, so it is one
+            // write and one version.
+            source.touch();
+        }
 
         IncomeSource saved = saveDistinctly(source);
         log.info(
@@ -297,6 +332,7 @@ public class IncomeService {
             String receivedAmount,
             UUID transactionId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        CalendarRange.within(payDate, "payDate");
         Household household = membership.household();
         IncomeSource source = require(sourceId, household.id());
         Currency currency = household.baseCurrency();
@@ -342,6 +378,7 @@ public class IncomeService {
     @Transactional
     public void undo(UUID actorId, UUID sourceId, LocalDate payDate) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        CalendarRange.within(payDate, "payDate");
         UUID householdId = membership.household().id();
         require(sourceId, householdId);
 
@@ -561,6 +598,50 @@ public class IncomeService {
         public String toString() {
             return "ParsedTerms[kind=" + kind + "]";
         }
+    }
+
+    /**
+     * Whether terms from {@code from} would replace hourly ones: in effect then, or dated later.
+     */
+    private static boolean replacesHourly(List<IncomeTerms> existing, LocalDate from) {
+        if (IncomeTerms.inEffectOn(existing, from).payKind() == PayKind.HOURLY) {
+            return true;
+        }
+        return existing.stream()
+                .anyMatch(
+                        row ->
+                                row.payKind() == PayKind.HOURLY
+                                        && row.effectiveFrom()
+                                                .map(start -> start.isAfter(from))
+                                                .orElse(false));
+    }
+
+    /**
+     * A receipt before {@code start} or after {@code end} would no longer be a paycheck of the
+     * source: it would pair with another pay date, and the month would count one paycheck too few.
+     *
+     * @param start the new start date, or null when it is not moving
+     * @param end the new end date, or null when it is not moving
+     */
+    private void requireReceiptsWithin(
+            UUID householdId, UUID sourceId, LocalDate start, LocalDate end) {
+        if (start != null) {
+            receipts.earliestPayDate(householdId, sourceId)
+                    .filter(first -> first.isBefore(start))
+                    .ifPresent(first -> refuseReceiptOutside(first, "startDate"));
+        }
+        if (end != null) {
+            receipts.latestPayDate(householdId, sourceId)
+                    .filter(last -> last.isAfter(end))
+                    .ifPresent(last -> refuseReceiptOutside(last, "endDate"));
+        }
+    }
+
+    private static void refuseReceiptOutside(LocalDate payDate, String field) {
+        throw new ConflictException(
+                ErrorCode.INCOME_RECEIPT_OUTSIDE_DATES,
+                "a received paycheck falls outside the source's dates; undo it first",
+                Map.of("payDate", payDate.toString(), "field", field));
     }
 
     private static void requireOrdered(LocalDate start, LocalDate end, String field) {

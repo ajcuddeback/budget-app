@@ -9,6 +9,7 @@ import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.category.domain.Category;
 import com.budgetowl.category.persistence.CategoryRepository;
 import com.budgetowl.common.AmountText;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -294,6 +295,7 @@ public class BillService {
     public OccurrenceView record(
             UUID actorId, UUID billId, LocalDate dueDate, StatusRecord recorded) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        CalendarRange.within(dueDate, "dueDate");
         // The household's today, not the server's UTC one: east of UTC, the morning of the 1st is
         // still the 31st on the server, and a one-tap payment would land in the month before.
         HouseholdDay day = HouseholdDay.of(recorded.today(), clock.instant(), today());
@@ -442,6 +444,7 @@ public class BillService {
     @Transactional
     public void forget(UUID actorId, UUID billId, LocalDate dueDate) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        CalendarRange.within(dueDate, "dueDate");
         UUID householdId = membership.household().id();
         require(billId, householdId);
 

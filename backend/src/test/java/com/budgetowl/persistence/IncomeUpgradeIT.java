@@ -2,14 +2,20 @@ package com.budgetowl.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.common.Change;
+import com.budgetowl.income.service.IncomeChanges;
 import com.budgetowl.income.service.IncomeForPeriod;
 import com.budgetowl.income.service.IncomeService;
 import com.budgetowl.income.service.IncomeView;
+import com.budgetowl.income.service.PayTermsText;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,6 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
@@ -46,6 +53,13 @@ class IncomeUpgradeIT {
     private static final UUID SALARY = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
     private static final UUID WEEKEND = UUID.fromString("00000000-0000-0000-0000-0000000000c2");
     private static final UUID RETAINER = UUID.fromString("00000000-0000-0000-0000-0000000000c3");
+
+    /** The amounts {@link #seedAsVersion20StoredIt} writes, which every paycheck must still be. */
+    private static final Map<UUID, BigDecimal> SEEDED =
+            Map.of(
+                    SALARY, new BigDecimal("3200.0000"),
+                    WEEKEND, new BigDecimal("220.0000"),
+                    RETAINER, new BigDecimal("500.0000"));
 
     static {
         POSTGRES.start();
@@ -108,17 +122,81 @@ class IncomeUpgradeIT {
                 !month.isAfter(YearMonth.of(2027, 12));
                 month = month.plusMonths(1)) {
             IncomeForPeriod found = income.list(OWNER, month, true);
+            assertThat(found.sources()).hasSize(3);
             for (IncomeView source : found.sources()) {
-                assertThat(source.expectedForPeriod())
+                assertThat(source.expectedForPeriod().amount())
                         .as(source.name() + " in " + month)
-                        .isEqualTo(source.amount().times(source.dates().size()));
+                        .isEqualByComparingTo(
+                                SEEDED.get(source.id())
+                                        .multiply(BigDecimal.valueOf(source.dates().size())));
                 assertThat(source.paychecks()).allMatch(paycheck -> !paycheck.received());
                 if (!source.active()) {
                     assertThat(source.dates()).as("retired in " + month).isEmpty();
                     assertThat(source.endDate()).isNull();
                 }
             }
+            assertThat(figure(found, "Salary")).as("Salary in " + month).isEqualTo("3200.0000");
         }
+    }
+
+    /**
+     * What a phone from before {@code V21} sends after the upgrade: an amount alone, and retiring
+     * with no end date. Rolled back, so the other cases read the seeded figures.
+     */
+    @Test
+    @Transactional
+    void anOlderClientsRaiseAndRetirementLeaveThePastAsItWas() {
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        YearMonth past = YearMonth.of(2025, 1);
+
+        income.update(
+                OWNER, SALARY, olderClient(PayTermsText.fixed("3400.00"), null, versionOf(SALARY)));
+        income.update(OWNER, WEEKEND, olderClient(null, false, versionOf(WEEKEND)));
+
+        IncomeForPeriod before = income.list(OWNER, past, true);
+        assertThat(figure(before, "Salary")).isEqualTo("3200.0000");
+        assertThat(figure(before, "Weekend work"))
+                .isEqualTo(
+                        new BigDecimal("220.0000")
+                                .multiply(BigDecimal.valueOf(paydays(before, "Weekend work")))
+                                .toPlainString());
+        IncomeForPeriod later = income.list(OWNER, YearMonth.from(today).plusYears(1), true);
+        assertThat(figure(later, "Salary")).isEqualTo("3400.0000");
+        assertThat(figure(later, "Weekend work")).isEqualTo("0.0000");
+        assertThat(
+                        later.sources().stream()
+                                .filter(source -> source.id().equals(WEEKEND))
+                                .findFirst()
+                                .orElseThrow()
+                                .endDate())
+                .isEqualTo(today);
+    }
+
+    private long versionOf(UUID source) {
+        return income.get(OWNER, source, YearMonth.of(2026, 8)).version();
+    }
+
+    private static IncomeChanges olderClient(PayTermsText terms, Boolean active, long version) {
+        return new IncomeChanges(
+                null,
+                terms,
+                null,
+                null,
+                Change.unchanged(),
+                Change.unchanged(),
+                active,
+                null,
+                null,
+                version);
+    }
+
+    private static long paydays(IncomeForPeriod period, String name) {
+        return period.sources().stream()
+                .filter(source -> source.name().equals(name))
+                .findFirst()
+                .orElseThrow()
+                .dates()
+                .size();
     }
 
     private static String figure(IncomeForPeriod period, String name) {

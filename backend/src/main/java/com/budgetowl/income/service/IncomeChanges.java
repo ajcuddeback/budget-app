@@ -15,6 +15,8 @@ import java.util.UUID;
  * @param terms new pay terms, or null for unchanged
  * @param effectiveFrom the first pay date {@code terms} apply to; null means today. Only with terms
  * @param endDate the last day a paycheck counts, with {@code active: false}; null means today
+ * @param today the client's own date, or null for the server's ({@code HouseholdDay}): what "today"
+ *     means above
  */
 public record IncomeChanges(
         String name,
@@ -25,4 +27,5 @@ public record IncomeChanges(
         Change<LocalDate> startDate,
         Boolean active,
         LocalDate endDate,
+        LocalDate today,
         long version) {}

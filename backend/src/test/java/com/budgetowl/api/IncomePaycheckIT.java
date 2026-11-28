@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -315,6 +316,155 @@ class IncomePaycheckIT extends ApiTestBase {
                 .isEqualTo(403);
         assertThat(household.viewer().get("/api/income?period=2099-03").body())
                 .contains("\"paychecks\":[");
+    }
+
+    @Test
+    void an_end_date_before_a_received_paycheck_is_refused_naming_it() {
+        Household household = seedHousehold();
+        UUID wages =
+                create(
+                        household.owner(),
+                        "\"amount\":\"500.00\"",
+                        "{\"kind\":\"FORTNIGHTLY\",\"dayOfWeek\":\"FRIDAY\","
+                                + "\"anchorDate\":\"2099-03-06\"}");
+        assertThat(
+                        household
+                                .owner()
+                                .put("/api/income/" + wages + "/paychecks/2099-03-20", "{}")
+                                .status())
+                .isEqualTo(200);
+
+        ApiResponse retired =
+                patch(household, wages, "\"active\":false,\"endDate\":\"2099-03-10\"");
+        assertThat(retired.status()).as(retired.body()).isEqualTo(409);
+        assertThat(retired.stringField("code")).isEqualTo("income-receipt-outside-dates");
+        assertThat(retired.body())
+                .contains("\"payDate\":\"2099-03-20\"")
+                .contains("\"field\":\"endDate\"");
+
+        ApiResponse started = patch(household, wages, "\"startDate\":\"2099-03-21\"");
+        assertThat(started.status()).as(started.body()).isEqualTo(409);
+        assertThat(started.body()).contains("\"field\":\"startDate\"");
+
+        JsonNode march = source(household, "2099-03");
+        assertThat(march.get("active").asBoolean()).isTrue();
+        assertThat(march.get("expectedForPeriod").asString()).isEqualTo("1000.0000");
+    }
+
+    @Test
+    void an_amount_alone_against_hourly_pay_asks_for_a_newer_app_and_changes_nothing() {
+        Household household = seedHousehold();
+        UUID wages =
+                create(
+                        household.owner(),
+                        "\"payKind\":\"HOURLY\",\"hourlyRate\":\"18.50\",\"minHours\":\"20\","
+                                + "\"maxHours\":\"40\"",
+                        WEEKLY);
+
+        ApiResponse refused = patch(household, wages, "\"amount\":\"600.00\"");
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("income-pay-kind-required");
+        assertThat(refused.stringField("title")).contains("Update the app");
+        assertThat(source(household, "2099-03").get("payKind").asString()).isEqualTo("HOURLY");
+
+        assertThat(patch(household, wages, "\"payKind\":\"FIXED\",\"amount\":\"600.00\"").status())
+                .as("a client that names the kind may still change it")
+                .isEqualTo(200);
+    }
+
+    @Test
+    void a_date_outside_1900_to_9999_is_refused_naming_its_field() {
+        Household household = seedHousehold();
+        UUID wages = create(household.owner(), "\"amount\":\"500.00\"", WEEKLY);
+        UUID rent =
+                UUID.fromString(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/bills",
+                                        "{\"name\":\"Rent\",\"expectedAmount\":\"900.00\","
+                                                + "\"schedule\":{\"kind\":\"MONTHLY\","
+                                                + "\"dayOfMonth\":1}}")
+                                .stringField("id"));
+
+        for (String date : List.of("0001-01-01", "+5874898-01-01")) {
+            assertRefused(
+                    patch(
+                            household,
+                            wages,
+                            "\"amount\":\"600.00\",\"effectiveFrom\":\"" + date + "\""),
+                    "effectiveFrom");
+            assertRefused(
+                    patch(household, wages, "\"active\":false,\"endDate\":\"" + date + "\""),
+                    "endDate");
+            assertRefused(patch(household, wages, "\"startDate\":\"" + date + "\""), "startDate");
+            assertRefused(
+                    household
+                            .owner()
+                            .post(
+                                    "/api/income",
+                                    "{\"name\":\"Later\",\"amount\":\"1.00\",\"schedule\":"
+                                            + WEEKLY
+                                            + ",\"startDate\":\""
+                                            + date
+                                            + "\"}"),
+                    "startDate");
+            assertRefused(
+                    household.owner().put("/api/income/" + wages + "/paychecks/" + date, "{}"),
+                    "payDate");
+            assertRefused(
+                    household.owner().delete("/api/income/" + wages + "/paychecks/" + date),
+                    "payDate");
+            assertRefused(
+                    household
+                            .owner()
+                            .put(
+                                    "/api/bills/" + rent + "/occurrences/" + date,
+                                    "{\"status\":\"PAID\"}"),
+                    "dueDate");
+            assertRefused(
+                    household.owner().delete("/api/bills/" + rent + "/occurrences/" + date),
+                    "dueDate");
+        }
+        assertThat(total(household, "2099-03")).isEqualTo("2000.0000");
+    }
+
+    @Test
+    void a_terms_only_change_moves_the_version_so_a_second_writer_holding_it_is_refused() {
+        Household household = seedHousehold();
+        UUID wages =
+                create(
+                        household.owner(),
+                        "\"payKind\":\"HOURLY\",\"hourlyRate\":\"18.50\",\"minHours\":\"20\","
+                                + "\"maxHours\":\"40\"",
+                        WEEKLY);
+        long read =
+                household
+                        .owner()
+                        .get("/api/income/" + wages + "?period=2099-03")
+                        .numberField("version");
+
+        // The low end is unchanged, so the row's own columns, the amount mirror included, are too.
+        ApiResponse first =
+                household
+                        .owner()
+                        .patch(
+                                "/api/income/" + wages,
+                                "{\"payKind\":\"HOURLY\",\"hourlyRate\":\"18.50\","
+                                        + "\"minHours\":\"20\",\"maxHours\":\"45\",\"version\":"
+                                        + read
+                                        + "}");
+        assertThat(first.status()).as(first.body()).isEqualTo(200);
+        assertThat(first.numberField("version")).isEqualTo(read + 1);
+
+        ApiResponse second =
+                household
+                        .member()
+                        .patch(
+                                "/api/income/" + wages,
+                                "{\"name\":\"Shifts\",\"version\":" + read + "}");
+        assertThat(second.status()).as(second.body()).isEqualTo(409);
+        assertThat(second.stringField("code")).isEqualTo("stale-version");
     }
 
     // ------------------------------------------------------------------------------- internals
