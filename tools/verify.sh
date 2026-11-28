@@ -8,6 +8,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 
 TARGET="${1:-all}"
+# Each run keeps its own step output: two runs on one machine must not show each other's logs.
+OUT=$(mktemp "${TMPDIR:-/tmp}/verify-out.XXXXXX")
+trap 'rm -f "$OUT"' EXIT
 FAILED=0
 SKIPPED=()
 
@@ -34,16 +37,16 @@ section() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 
 run() { # run <label> <command...>
   local label="$1"; shift
-  if "$@" >/tmp/verify-out.txt 2>&1; then pass "$label"
+  if "$@" >"$OUT" 2>&1; then pass "$label"
   else
     fail "$label"
     # The last 40 lines of a long suite are whatever finished last, not what failed: CI's first
     # Mobile run printed "1136 tests passed, 1 failed" under 40 lines of passing goldens. Under
     # GitHub Actions, `flutter test` and `dart test` use the github reporter, which wraps each
     # failure in a `::group::❌ <test name> (failed)` block. Print those blocks first.
-    awk '/^::group::❌/ { p = 1 } p { print } /^::endgroup::/ { p = 0 }' /tmp/verify-out.txt \
+    awk '/^::group::❌/ { p = 1 } p { print } /^::endgroup::/ { p = 0 }' "$OUT" \
       | head -200 | sed 's/^/      /'
-    sed 's/^/      /' /tmp/verify-out.txt | tail -40
+    sed 's/^/      /' "$OUT" | tail -40
   fi
 }
 
