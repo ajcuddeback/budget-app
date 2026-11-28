@@ -14,7 +14,8 @@ import java.util.Map;
  * Sydney the server is still on the 31st. A bill marked paid then, dated by the server, lands in
  * the month before: for a debt's bill, a month already booked, so its payment is all principal and
  * the new month is never charged. So the client sends its own date — with a check-in's completion,
- * and with a bill's one-tap mark-paid — and that is the day a bill is marked paid on.
+ * with a bill's one-tap mark-paid, and with an income change dated "today" — and that is the day a
+ * bill is marked paid on, and the day a pay change or retirement takes effect.
  *
  * @param markedPaidOn the day a bill marked paid is dated, and its debt payment: the client's date
  *     when it sent one, else the server's (a client that does not send the field)

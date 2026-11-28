@@ -51,4 +51,24 @@ public interface IncomeReceiptRepository extends Repository<IncomeReceipt, UUID>
               and r.incomeSourceId = :sourceId
             """)
     long countForSource(@Param("householdId") UUID householdId, @Param("sourceId") UUID sourceId);
+
+    /** The source's first received pay date, if anything was received. */
+    @Query(
+            """
+            select min(r.payDate) from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+            """)
+    Optional<LocalDate> earliestPayDate(
+            @Param("householdId") UUID householdId, @Param("sourceId") UUID sourceId);
+
+    /** The source's last received pay date, if anything was received. */
+    @Query(
+            """
+            select max(r.payDate) from IncomeReceipt r
+            where r.householdId = :householdId
+              and r.incomeSourceId = :sourceId
+            """)
+    Optional<LocalDate> latestPayDate(
+            @Param("householdId") UUID householdId, @Param("sourceId") UUID sourceId);
 }

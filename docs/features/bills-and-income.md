@@ -205,6 +205,8 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
   received.** So a past month shows what came in.
 - **Retiring takes an end date** (today when none is sent); the source keeps its paychecks on or
   before it. Restoring clears it. A source retired with no end date counts in no period.
+- **A received paycheck stays inside the source's dates.** An end date before one, or a start date
+  after one, is a `409 income-receipt-outside-dates` naming its `payDate`: undo it first.
 
 ## Data model
 
@@ -257,14 +259,17 @@ period's end; the low end for an hourly one), `dates` and `expectedForPeriod` (t
 income from that source, receipts included), and adds `payKind`, `hourlyRate`, `minHours`,
 `maxHours`, `maxAmount` (the high-end paycheck), `startDate`, `endDate` and `paychecks`. A
 `PATCH` sends terms wholesale: `payKind` with its own fields, or `amount` alone for a fixed
-amount, as an older client does.
+amount, as an older client does. `amount` alone against hourly terms (in effect from the change, or
+dated after it) is a `409 income-pay-kind-required`, because that client cannot see them. Changing
+only the terms still moves the source's `version`.
 
 A `PAID` record without a `paidDate` is dated "today", and the server's clock is UTC: east of UTC,
 the morning of the 1st is still the last day of the month before on the server. So the record takes
 an optional `today`, the client's own date, which is what "today" means when it is sent. It must be
 today somewhere on Earth (UTC−12 to UTC+14) or it is a `400 validation-failed` naming `today`;
-without it the server's date is used. The weekly check-in's completion takes the same field, and
-both go through `HouseholdDay`.
+without it the server's date is used. The weekly check-in's completion and an income `PATCH` (the
+day an undated pay change or retirement takes effect) take the same field, and all go through
+`HouseholdDay`.
 
 ## UI
 
@@ -343,6 +348,9 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - A `VIEWER` reads everything and marks nothing paid.
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
+- Every date an income request carries (`startDate`, `effectiveFrom`, `endDate`, the `{payDate}`
+  path) and a bill occurrence's `{date}` path fall in 1900–9999, or are a `400` naming the field
+  (`dueDate` for the occurrence).
 
 ## Out of scope
 
@@ -377,7 +385,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - `BillProjectionTest` — the schedule arithmetic as a unit, including February and leap years.
 - `IncomeIT`, `PeriodSummaryIT` — the figure the page leads with. `IncomePaycheckIT` — dated
   terms, the low-end plan, receipts overriding it, retiring with an end date, and the older
-  client's requests. `IncomeTermsTest` — the paycheck arithmetic.
+  client's requests. `IncomeChangeDayIT` — `today` on a pay change and a retirement.
+  `IncomeTermsTest` — the paycheck arithmetic.
 - `DebtPeriodSummaryIT` (slice 10) — the fourth term: the counted-once arithmetic on the designs'
   own 185 / 342 / 118, that `left` subtracts 303 and **not** 645, and that deleting the linked bill
   makes it 645. `PeriodSummaryIT`'s own cases stay green because a household with no debts has a

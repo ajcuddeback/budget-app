@@ -1,5 +1,6 @@
 package com.budgetowl.debt.service;
 
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
@@ -25,7 +26,7 @@ import java.util.Map;
 public final class DebtDates {
 
     /** The earliest date a payment or statement may carry. */
-    static final LocalDate EARLIEST = LocalDate.of(1900, 1, 1);
+    static final LocalDate EARLIEST = LocalDate.of(CalendarRange.EARLIEST_YEAR, 1, 1);
 
     private DebtDates() {}
 
