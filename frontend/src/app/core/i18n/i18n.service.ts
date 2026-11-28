@@ -119,7 +119,14 @@ export class I18nService {
     if (Number.isNaN(date.getTime())) {
       return '';
     }
-    return new Intl.DateTimeFormat(this.locale(), { dateStyle: 'medium' }).format(date);
+    // `new Date('2026-11-01')` is midnight UTC, which a browser west of UTC shows as the day
+    // before. A calendar date is shown in UTC so it stays the date it names; an instant is shown
+    // in the reader's own zone.
+    const calendarDate = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+    return new Intl.DateTimeFormat(this.locale(), {
+      dateStyle: 'medium',
+      ...(calendarDate ? { timeZone: 'UTC' } : {}),
+    }).format(date);
   }
 
   /**
