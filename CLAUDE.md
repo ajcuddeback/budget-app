@@ -86,7 +86,19 @@ than digging through git history.
     a px a token already carries, and never read the 465 KB canvas wholesale — the feature doc
     describes the screen. Every screen exists in **both** viewports, and dark mode is a
     requirement, not a later pass.
-11. **A user-visible feature ships with its user guide.** `userguide/` is written from the
+11. **A live instance runs on `main`; every change must upgrade it safely.** The owner runs
+    Budget Owl with real data and upgrades with `deploy/upgrade.sh` (back up, pull `main`,
+    rebuild, migrate on start). So:
+    - **Migrations are additive and keep existing rows meaning what they meant.** Backfill new
+      columns from existing data; never drop or rename a column the previous release reads in
+      the same change.
+    - **The API only grows.** New request fields are optional, and the server behaves as before
+      without them. No field is removed or renamed. A phone a release behind must keep working.
+    - **The server upgrades first.** A new phone build may rely on new fields only once the
+      server has them; say so in the PR when it does.
+    - **Prove the upgrade.** Test a migration against the demo fixture data, not only an empty
+      database, and say in the PR what an existing install sees after upgrading.
+12. **A user-visible feature ships with its user guide.** `userguide/` is written from the
     running UI, never from the feature doc — see ADR-0012. Captures render against the demo
     fixtures in `tools/ui/fixtures/demo-data.ts` and refuse any non-local target (ADR-0013).
 
