@@ -1,0 +1,50 @@
+<dialog appModal class="dialog" aria-labelledby="put-in-envelope-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="put-in-envelope-title">{{ 'transactions.putInEnvelope' | t }}</h2>
+    <p>
+      {{
+        'transactions.putInEnvelopeLede'
+          | t
+            : {
+                amount: (transaction().amount | money: transaction().currency),
+                payee: transaction().payeeName ?? transaction().accountName,
+              }
+      }}
+    </p>
+
+    <app-error-alert [error]="error()" />
+
+    @if (loading()) {
+      <p role="status">{{ 'common.loading' | t }}</p>
+    } @else if (envelopes().length === 0) {
+      <p class="field-hint">{{ 'transactions.putInEnvelopeNone' | t }}</p>
+    } @else {
+      <div class="field">
+        <label for="put-in-envelope">{{ 'transactions.envelope' | t }}</label>
+        <select
+          id="put-in-envelope"
+          class="input"
+          formControlName="envelopeId"
+          aria-describedby="put-in-envelope-error"
+        >
+          <option value="" disabled>{{ 'transactions.chooseEnvelope' | t }}</option>
+          @for (envelope of envelopes(); track envelope.id) {
+            <option [value]="envelope.id">{{ envelope.name }}</option>
+          }
+        </select>
+        <app-field-error [control]="form.controls.envelopeId" errorId="put-in-envelope-error" />
+      </div>
+    }
+
+    <div class="cluster dialog-actions">
+      @if (envelopes().length > 0) {
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ (busy() ? 'common.saving' : 'transactions.putInEnvelope') | t }}
+        </button>
+      }
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

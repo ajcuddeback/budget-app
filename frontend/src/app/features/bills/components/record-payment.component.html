@@ -47,6 +47,32 @@
       <input id="record-paid-date" class="input" type="date" formControlName="paidDate" />
     </div>
 
+    @if (linkedElsewhere()) {
+      @if (occurrence()?.paidFromAccountName; as account) {
+        <p class="field-hint">{{ 'bills.paidFromFixed' | t: { account } }}</p>
+      }
+    } @else if (accounts().length > 0) {
+      <div class="field">
+        <label for="record-paid-from">{{ 'bills.paidFrom' | t }}</label>
+        <select
+          id="record-paid-from"
+          class="input"
+          formControlName="paidFromAccountId"
+          aria-describedby="record-paid-from-hint record-paid-from-error"
+        >
+          <option value="">{{ 'moneyFlow.notFromAnAccount' | t }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+        <p class="field-hint" id="record-paid-from-hint">{{ 'bills.paidFromHint' | t }}</p>
+        <app-field-error
+          [control]="form.controls.paidFromAccountId"
+          errorId="record-paid-from-error"
+        />
+      </div>
+    }
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">
         {{ (busy() ? 'common.saving' : 'bills.recordIt') | t }}

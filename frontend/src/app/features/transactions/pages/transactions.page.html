@@ -170,6 +170,7 @@
             [canWrite]="canWrite()"
             [busyId]="busyId()"
             [showAccount]="showAccountColumn()"
+            [envelopeCurrency]="baseCurrency()"
             (editRequested)="openEdit($event)"
             (categoriseRequested)="openEdit($event)"
             (deleteRequested)="askToDelete($event)"
@@ -177,6 +178,7 @@
             (transferDeleteRequested)="askToDeleteTransfer($event)"
             (pairRequested)="openPair($event)"
             (splitRequested)="askToSplit($event)"
+            (putInEnvelopeRequested)="openPutInEnvelope($event)"
           />
 
           <div class="cluster ledger-foot">
@@ -233,11 +235,25 @@
     [defaultAccountId]="defaultAccountId()"
     [today]="today()"
     [payeeSuggestions]="payeeSuggestions()"
+    [envelopes]="dialogEnvelopes()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submit($event)"
     (payeeTyped)="suggestPayees($event)"
+    (periodChosen)="chooseDialogPeriod($event)"
     (closed)="closeDialog()"
+  />
+}
+
+@if (putTarget(); as target) {
+  <app-put-in-envelope
+    [transaction]="target"
+    [envelopes]="putEnvelopes()"
+    [loading]="putLoading()"
+    [busy]="putBusy()"
+    [error]="putError()"
+    (submitted)="putInEnvelope($event)"
+    (closed)="closePutInEnvelope()"
   />
 }
 

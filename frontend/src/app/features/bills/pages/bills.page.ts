@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -8,7 +8,8 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { sameAmount, trimAmount } from '../../../core/money';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { currentPeriod, shiftPeriod } from '../../../core/period';
+import { LastAccountService } from '../../../core/last-account.service';
+import { currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
@@ -131,12 +132,18 @@ export class BillsPage {
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly checkIns = inject(CheckInService);
+  private readonly lastAccount = inject(LastAccountService);
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
 
-  protected readonly period = signal(currentPeriod());
+  /** The month to open on: `?period=2026-08` from a transaction's bill chip, else this one. */
+  protected readonly period = signal(
+    ((asked) => (asked && isPeriod(asked) ? asked : currentPeriod()))(
+      inject(ActivatedRoute).snapshot.queryParamMap.get('period'),
+    ),
+  );
 
   private readonly allBills = signal<readonly Bill[]>([]);
   private readonly allIncome = signal<readonly IncomeSource[]>([]);
@@ -190,6 +197,17 @@ export class BillsPage {
   protected readonly pending = signal<PendingAction | null>(null);
 
   /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
+  /**
+   * What "Paid from" may name: open accounts in the household's currency, which is every bill's.
+   * An account in another currency would be refused (ADR-0022), so it is not offered.
+   */
+  protected readonly payableAccounts = computed(() =>
+    this.accounts().filter((account) => !account.archived && account.currency === this.currency()),
+  );
+  protected readonly lastPaidFrom = computed(() =>
+    this.lastAccount.pick('bill-payment', this.payableAccounts()),
+  );
+
   protected readonly today = computed(() => {
     const now = new Date();
     return `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
@@ -219,8 +237,14 @@ export class BillsPage {
       case 'forget':
         return {
           heading: this.i18n.t('bills.forgetHeading'),
-          // Forgetting is the absence of an assertion, not an assertion that it is due.
-          message: this.i18n.t('bills.forgetMessage'),
+          // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
+          // that recorded its transaction takes it with it, and the person is told first.
+          message:
+            action.occurrence.recordedTransaction && action.occurrence.paidFromAccountName
+              ? this.i18n.t('bills.forgetRecordedMessage', {
+                  account: action.occurrence.paidFromAccountName,
+                })
+              : this.i18n.t('bills.forgetMessage'),
           action: this.i18n.t('bills.forget'),
           tone: 'destructive' as const,
         };
@@ -368,7 +392,12 @@ export class BillsPage {
     await this.run(
       occurrenceId(occurrence),
       bill.name,
-      () => this.bills.record(bill.id, occurrence.dueDate, buildMarkPaidRecord()),
+      () =>
+        this.bills.record(
+          bill.id,
+          occurrence.dueDate,
+          buildMarkPaidRecord(new Date(), this.lastPaidFrom()),
+        ),
       'bills.markedPaid',
     );
   }
@@ -413,6 +442,7 @@ export class BillsPage {
       // The due date identifies the occurrence; the sheet only chooses it for an irregular bill.
       const dueDate = target.occurrence?.dueDate ?? form.dueDate;
       await firstValueFrom(this.bills.record(target.bill.id, dueDate, buildPaidRecord(form)));
+      this.lastAccount.remember('bill-payment', form.paidFromAccountId);
       this.notice.set('bills.markedPaid');
       this.paymentDialog.set(null);
       await this.reload();

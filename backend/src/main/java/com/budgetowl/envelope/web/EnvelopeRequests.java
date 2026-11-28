@@ -126,18 +126,26 @@ public final class EnvelopeRequests {
      * figure then comes from the transaction.
      *
      * @param date optional: today for a typed entry, the transaction's own date when attaching
+     * @param paidFromAccountId optional, with an amount only: "Paid with" — the same save records
+     *     the spending transaction in this account, which must be the household's, open, and in its
+     *     currency
      */
     public record CreateEntryRequest(
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
             UUID transactionId,
             LocalDate date,
             @Size(max = Payee.NAME_MAX_LENGTH) String payeeName,
-            @Size(max = EnvelopeEntry.NOTE_MAX_LENGTH) String note) {
+            @Size(max = EnvelopeEntry.NOTE_MAX_LENGTH) String note,
+            UUID paidFromAccountId) {
 
         /** Redacted — see the class Javadoc. */
         @Override
         public String toString() {
-            return "CreateEntryRequest[attaching=" + (transactionId != null) + "]";
+            return "CreateEntryRequest[attaching="
+                    + (transactionId != null)
+                    + ", paidFromAccountId="
+                    + paidFromAccountId
+                    + "]";
         }
     }
 

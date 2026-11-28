@@ -239,6 +239,12 @@ test('@doc correcting what was recorded against a bill', async ({ page, doc }) =
     'The What did you pay for Cleaner? window, with Amount paid and Date paid.',
     { step: 7 },
   );
+  await dialog.getByLabel('Paid from').selectOption({ label: 'Everyday Checking' });
+  await doc.capture(
+    'paid-from',
+    'The Paid from list in the same window, set to Everyday Checking.',
+    { highlight: dialog.getByLabel('Paid from'), step: 9 },
+  );
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   // Correct this is a <details> and stays open across the dialog, so clicking the summary again
@@ -248,6 +254,18 @@ test('@doc correcting what was recorded against a bill', async ({ page, doc }) =
     'forget-confirm',
     'The Forget what was recorded? window, explaining it is not the same as marking the bill due.',
     {},
+  );
+});
+
+test('@doc a bill paid from an account', async ({ page, doc }) => {
+  doc.guide('mark-a-bill-paid');
+
+  await page.goto('/bills');
+  const rent = bill(page, 'Rent').first();
+  await doc.capture(
+    'paid-from-row',
+    'The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.',
+    { highlight: rent.getByRole('link', { name: 'Paid from Everyday Checking' }), focus: rent },
   );
 });
 

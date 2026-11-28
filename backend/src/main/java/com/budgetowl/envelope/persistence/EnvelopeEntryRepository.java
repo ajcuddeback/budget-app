@@ -1,6 +1,8 @@
 package com.budgetowl.envelope.persistence;
 
 import com.budgetowl.envelope.domain.EnvelopeEntry;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -78,4 +80,21 @@ public interface EnvelopeEntryRepository extends Repository<EnvelopeEntry, UUID>
             """)
     Optional<EnvelopeEntry> findByTransaction(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /**
+     * The envelope each of these transactions is in, for the ledger's chips. One query per page.
+     */
+    @Query(
+            """
+            select new com.budgetowl.envelope.persistence.FiledEntry(
+                n.transactionId, n.id, e.id, e.name, e.period)
+            from EnvelopeEntry n, Envelope e
+            where n.householdId = :householdId
+              and e.householdId = :householdId
+              and e.id = n.envelopeId
+              and n.transactionId in :transactionIds
+            """)
+    List<FiledEntry> findFiled(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") Collection<UUID> transactionIds);
 }

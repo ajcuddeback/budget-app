@@ -15,6 +15,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import { Account } from '../../accounts/data/account.models';
 import { EntryFormValue } from '../data/envelope-patch';
 import { Envelope, EnvelopeEntry } from '../data/envelope.models';
 import { trimAmount } from '../../../core/money';
@@ -37,6 +38,9 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
  *   whatever it lost (ADR-0006).
  * - **Nothing but the amount is required.** No payee, no note, no date — the date defaults to
  *   today on the server. A form that demanded more would have broken the feature.
+ * - **"Paid with" opens on the account this person used last**, so logging and recording the
+ *   payment stays one save. "Not from an account" is always there and is a valid answer: cash, a
+ *   gift, a household that does not track accounts (docs/features/money-flow.md).
  */
 @Component({
   selector: 'app-quick-add',
@@ -58,6 +62,10 @@ export class QuickAddComponent {
   readonly entry = input<EnvelopeEntry | null>(null);
   /** Today, as `YYYY-MM-DD`, supplied by the page so this component has no clock of its own. */
   readonly today = input.required<string>();
+  /** The accounts "Paid with" may name: open, and in the envelope's currency. */
+  readonly accounts = input<readonly Account[]>([]);
+  /** The account to open on: the one last used here, or `''` for none. */
+  readonly defaultAccountId = input('');
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -74,6 +82,7 @@ export class QuickAddComponent {
     date: [''],
     payeeName: [''],
     note: ['', [Validators.maxLength(NOTE_MAX_LENGTH)]],
+    paidFromAccountId: [''],
   });
 
   constructor() {
@@ -86,8 +95,15 @@ export class QuickAddComponent {
               date: entry.date,
               payeeName: entry.payeeName ?? '',
               note: entry.note ?? '',
+              paidFromAccountId: '',
             }
-          : { amount: '', date: this.today(), payeeName: '', note: '' },
+          : {
+              amount: '',
+              date: this.today(),
+              payeeName: '',
+              note: '',
+              paidFromAccountId: this.defaultAccountId(),
+            },
       );
     });
 

@@ -182,12 +182,17 @@ public final class BillRequests {
      * <p>{@code today} is the device's own date, so that "today" is the household's and not the
      * server's UTC one. Optional: without it the server's date is used. It must be today somewhere
      * on Earth ({@code HouseholdDay}).
+     *
+     * <p>{@code paidFromAccountId} is optional and belongs to {@code PAID}: "Paid from" records the
+     * spending transaction in that account in the same save. Absent, whatever is already linked
+     * stays linked — an older client re-stating a payment never orphans its transaction.
      */
     public record RecordStatusRequest(
             @NotNull OccurrenceStatus status,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String actualAmount,
             LocalDate paidDate,
-            LocalDate today) {
+            LocalDate today,
+            UUID paidFromAccountId) {
 
         /** Redacted — see the class Javadoc. */
         @Override

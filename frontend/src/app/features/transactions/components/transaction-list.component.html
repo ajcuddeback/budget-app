@@ -71,6 +71,25 @@
           }
         </p>
 
+        @if (transaction.envelope || transaction.bill) {
+          <!-- What this fulfils in the plan. Each opens the page it is planned on. -->
+          <p class="cluster row-chips">
+            @if (transaction.envelope; as envelope) {
+              <a class="tag" routerLink="/envelopes" [queryParams]="{ period: envelope.period }">{{
+                'transactions.fulfilsEnvelope' | t: { name: envelope.name }
+              }}</a>
+            }
+            @if (transaction.bill; as bill) {
+              <a
+                class="tag"
+                routerLink="/bills"
+                [queryParams]="{ period: periodOf(bill.dueDate) }"
+                >{{ 'transactions.fulfilsBill' | t: { name: bill.name } }}</a
+              >
+            }
+          </p>
+        }
+
         @if (transaction.note) {
           <p class="row-note">{{ transaction.note }}</p>
         }
@@ -113,6 +132,16 @@
               <p class="row-hint">{{ 'transactions.transferPairOnly' | t }}</p>
             }
           } @else {
+            @if (canPutInEnvelope(transaction)) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busyId() === transaction.id"
+                (click)="putInEnvelopeRequested.emit(transaction)"
+              >
+                {{ 'transactions.putInEnvelope' | t }}
+              </button>
+            }
             @if (!transaction.categoryId && !transaction.transfer) {
               <button
                 type="button"

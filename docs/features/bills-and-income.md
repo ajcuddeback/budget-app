@@ -145,9 +145,11 @@ currency, because a count needs none.
 
 ### A bill is a plan, not a transaction
 
-ADR-0025. A bill never writes a `Transaction`. Marking one paid records a **plan** fact; only a
-real transaction is ever income or expense. The app is not, and must not become, the authority on
-whether money moved.
+ADR-0025, amended by ADR-0045. Marking a bill paid records a **plan** fact; only a real
+transaction is ever income or expense. It writes a transaction only when the person names the
+account it was **Paid from**: then the payment and a spending transaction (payee the bill's name,
+category the bill's) are written in one save and linked, and undoing the payment deletes it
+(`money-flow.md`, "Linked pairs"). The app never decides on its own that money moved.
 
 ### Occurrences are projected, not generated
 
@@ -215,7 +217,7 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
   `amountVaries`, `tolerance`, `active`.
 - `bill_occurrences`: `(billId, dueDate)` unique, `period` as a month label, `expectedAmount`,
-  `status`, `actualAmount`, `paidDate`, `transactionId`, `statusSource`.
+  `status`, `actualAmount`, `paidDate`, `transactionId`, `recordedTransaction`, `statusSource`.
 - `income_sources`: `name`, `schedule` + parameters, `accountId` (nullable), `sourceOfTruth`,
   `active`, `startDate`, `endDate` (`V21__income_terms_and_receipts.sql`). `amount` mirrors the
   latest terms' plan paycheck, for an older client.
@@ -235,7 +237,7 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | ----------------------------------- | ------------------------------------ | --------------------------------------------- |
 | `GET`                               | `/api/bills?period=2026-08`          | Bills with this period's projected occurrence |
 | `POST` · `PATCH` · `DELETE`         | `/api/bills[/{id}]`                  |                                               |
-| `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status. Idempotent; creates the row  |
+| `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` |
 | `DELETE`                            | `/api/bills/{id}/occurrences/{date}` | Back to projected — forget what was recorded  |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
 | `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row    |
@@ -305,7 +307,9 @@ picker (previous / next) that every block follows at once:
    as marking it due), and **Mark paid** when the row is skipped. An `IRREGULAR` bill gets
    **Record a payment**, which chooses the date, because recording against one is what brings its
    occurrence into being — and its amount field opens empty with a hint that says so, rather than
-   promising a budgeted figure it has not got.
+   promising a budgeted figure it has not got. **Paid from** in the payment sheet, and one-tap
+   **Mark paid**, use the account this person last paid a bill from; "Not from an account" is
+   always offered. A paid row says **Paid from Everyday Checking**, which opens the transaction.
 4. **Envelopes** — a summary block using `envelopesAllocated`, linking to `/envelopes`. The
    block slice 6 deliberately did not build, because this page did not exist; it is a link and a
    figure, not a second envelopes screen.
@@ -370,9 +374,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - **An occurrence does not record who settled it.** `statusSource` says a person did it rather
   than a rule, which is what it is for, but not which person — so a household of two cannot tell
   who ticked a bill off. The column does not exist yet; nothing is lost by adding it later.
-- An occurrence cannot yet be attached to a transaction by hand. The column exists and the
-  uniqueness rule is enforced; the UI for choosing the transaction arrives with matching. A
-  paycheck's `PUT` takes a `transactionId` (this household's, money in, one paycheck per deposit),
+- An occurrence cannot yet be attached to an existing transaction by hand; "Paid from" records
+  a new one. A paycheck's `PUT` takes a `transactionId` (this household's, money in, one paycheck per deposit),
   but neither client offers choosing one yet.
 - An `IRREGULAR` income source projects no paychecks, so it takes no receipts.
 

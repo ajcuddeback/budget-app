@@ -28,6 +28,35 @@
       <app-field-error [control]="form.controls.amount" errorId="entry-amount-error" />
     </div>
 
+    @if (entry(); as corrected) {
+      @if (corrected.paidFromAccountName) {
+        <!-- Said rather than offered: a transaction stays in the account it was recorded in. -->
+        <p class="field-hint">
+          {{ 'envelopes.paidFromFixed' | t: { account: corrected.paidFromAccountName } }}
+        </p>
+      }
+    } @else if (accounts().length > 0) {
+      <div class="field">
+        <label for="entry-paid-with">{{ 'envelopes.paidWith' | t }}</label>
+        <select
+          id="entry-paid-with"
+          class="input"
+          formControlName="paidFromAccountId"
+          aria-describedby="entry-paid-with-hint entry-paid-with-error"
+        >
+          <option value="">{{ 'moneyFlow.notFromAnAccount' | t }}</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </select>
+        <p class="field-hint" id="entry-paid-with-hint">{{ 'envelopes.paidWithHint' | t }}</p>
+        <app-field-error
+          [control]="form.controls.paidFromAccountId"
+          errorId="entry-paid-with-error"
+        />
+      </div>
+    }
+
     <!-- Everything below is optional. Nothing here may stand between somebody and a logged
          amount; the feature doc is explicit that this is the 81-times-a-month action. -->
     <div class="field">

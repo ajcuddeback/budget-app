@@ -15,6 +15,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import { Account } from '../../accounts/data/account.models';
 import { OccurrenceFormValue } from '../data/bill-patch';
 import { Bill, BillOccurrence } from '../data/bills.models';
 
@@ -31,6 +32,10 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
  * so recording against a date is what brings the occurrence into being (ADR-0032). For every
  * other bill the date is the row that was tapped, and is shown rather than asked for: a date the
  * schedule does not imply is a `404`.
+ *
+ * **"Paid from" records the payment in an account too**, opening on the one this payment already
+ * used, or else the one this person used last. A payment linked to a charge some other way (a
+ * check-in) keeps that charge, and says so rather than offering a choice the server would refuse.
  */
 @Component({
   selector: 'app-record-payment',
@@ -52,6 +57,10 @@ export class RecordPaymentComponent {
   readonly occurrence = input<BillOccurrence | null>(null);
   /** Today as `YYYY-MM-DD`, supplied by the page so this component has no clock of its own. */
   readonly today = input.required<string>();
+  /** The accounts "Paid from" may name: open, and in the bill's currency. */
+  readonly accounts = input<readonly Account[]>([]);
+  /** The account to open on when this payment has none: the one last used, or `''`. */
+  readonly defaultAccountId = input('');
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -60,6 +69,11 @@ export class RecordPaymentComponent {
 
   /** An irregular bill has no projected date, so the person chooses one. */
   protected readonly choosesDate = computed(() => this.occurrence() === null);
+  /** Linked to a transaction this payment did not record, so the account is not a choice here. */
+  protected readonly linkedElsewhere = computed(() => {
+    const occurrence = this.occurrence();
+    return !!occurrence?.transactionId && !occurrence.recordedTransaction;
+  });
   protected readonly titleKey = computed<MessageKey>(() =>
     this.choosesDate() ? 'bills.recordTitle' : 'bills.paidTitle',
   );
@@ -82,6 +96,7 @@ export class RecordPaymentComponent {
     dueDate: ['', [Validators.required]],
     actualAmount: ['', [Validators.required, Validators.pattern(AMOUNT)]],
     paidDate: [''],
+    paidFromAccountId: [''],
   });
 
   constructor() {
@@ -92,6 +107,11 @@ export class RecordPaymentComponent {
         // Defaulted to what was budgeted, which is the figure most people are confirming.
         actualAmount: occurrence?.actualAmount ?? occurrence?.expectedAmount ?? '',
         paidDate: occurrence?.paidDate ?? this.today(),
+        paidFromAccountId: occurrence?.recordedTransaction
+          ? (occurrence.paidFromAccountId ?? '')
+          : occurrence?.transactionId
+            ? ''
+            : this.defaultAccountId(),
       });
     });
 

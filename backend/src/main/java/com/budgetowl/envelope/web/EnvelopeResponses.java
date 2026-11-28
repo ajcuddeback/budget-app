@@ -76,6 +76,10 @@ public final class EnvelopeResponses {
      *
      * @param source shown on every row: a figure somebody typed and one taken from a transaction
      *     are different kinds of claim
+     * @param paidFromAccountId the account the linked transaction is in, or null — "Paid from SoFi
+     *     Checking", which opens {@code transactionId}
+     * @param recordedTransaction true when logging this entry wrote its transaction ("Paid with"):
+     *     deleting the entry deletes that transaction too
      */
     public record EntryResponse(
             UUID id,
@@ -88,6 +92,9 @@ public final class EnvelopeResponses {
             String note,
             EntrySource source,
             UUID transactionId,
+            UUID paidFromAccountId,
+            String paidFromAccountName,
+            boolean recordedTransaction,
             Instant createdAt,
             Instant updatedAt,
             long version) {

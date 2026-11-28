@@ -48,7 +48,7 @@ class BillOccurrenceTest {
 
         // Paid is not overdue however long ago it was due — which is why there is no OVERDUE
         // status and nothing has to be swept.
-        occurrence.markPaid(Money.of("50.00", "GBP"), DUE, null, StatusSource.MANUAL, GBP);
+        occurrence.markPaid(Money.of("50.00", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
         assertThat(occurrence.isOverdue(DUE.plusYears(1))).isFalse();
     }
 
@@ -57,10 +57,11 @@ class BillOccurrenceTest {
         BillOccurrence occurrence =
                 occurrence(bill(household(), "50.00", Recurrence.monthly(1)), "50.00");
         occurrence.markPaid(
-                Money.of("54.30", "GBP"), DUE, UUID.randomUUID(), StatusSource.MANUAL, GBP);
+                Money.of("54.30", "GBP"), DUE, UUID.randomUUID(), true, StatusSource.MANUAL, GBP);
 
         assertThat(occurrence.actualAmount()).isPresent();
         assertThat(occurrence.transactionId()).isPresent();
+        assertThat(occurrence.recordedTransaction()).isTrue();
 
         occurrence.markSkipped();
 
@@ -70,8 +71,9 @@ class BillOccurrenceTest {
         assertThat(occurrence.actualAmount()).isEmpty();
         assertThat(occurrence.paidDate()).isEmpty();
         assertThat(occurrence.transactionId()).isEmpty();
+        assertThat(occurrence.recordedTransaction()).isFalse();
 
-        occurrence.markPaid(Money.of("54.30", "GBP"), DUE, null, StatusSource.MANUAL, GBP);
+        occurrence.markPaid(Money.of("54.30", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
         occurrence.markDue();
         assertThat(occurrence.actualAmount()).isEmpty();
     }
@@ -81,7 +83,7 @@ class BillOccurrenceTest {
         BillOccurrence occurrence =
                 occurrence(bill(household(), "120.00", Recurrence.monthly(1)), "120.00");
 
-        occurrence.markPaid(Money.of("134.10", "GBP"), DUE, null, StatusSource.MANUAL, GBP);
+        occurrence.markPaid(Money.of("134.10", "GBP"), DUE, null, false, StatusSource.MANUAL, GBP);
         // Keeping both is the whole reason the column exists (ADR-0025).
         assertThat(occurrence.expectedAmount()).isEqualByComparingTo("120.00");
         assertThat(occurrence.actualAmount().orElseThrow()).isEqualByComparingTo("134.10");
@@ -93,6 +95,7 @@ class BillOccurrenceTest {
                                         Money.of("1.00", "EUR"),
                                         DUE,
                                         null,
+                                        false,
                                         StatusSource.MANUAL,
                                         GBP));
         assertThatIllegalArgumentException()
@@ -102,6 +105,7 @@ class BillOccurrenceTest {
                                         Money.of(new java.math.BigDecimal("-1.00"), GBP),
                                         DUE,
                                         null,
+                                        false,
                                         StatusSource.MANUAL,
                                         GBP));
     }

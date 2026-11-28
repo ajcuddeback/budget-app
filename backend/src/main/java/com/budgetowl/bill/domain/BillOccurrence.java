@@ -75,6 +75,13 @@ public class BillOccurrence implements HouseholdOwned {
     @Column(name = "transaction_id")
     private UUID transactionId;
 
+    /**
+     * Whether marking this paid wrote its transaction ("Paid from"). Un-paying deletes such a
+     * transaction, and never one that was merely linked.
+     */
+    @Column(name = "recorded_transaction", nullable = false)
+    private boolean recordedTransaction;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status_source", nullable = false)
     private StatusSource statusSource = StatusSource.MANUAL;
@@ -157,6 +164,11 @@ public class BillOccurrence implements HouseholdOwned {
         return Optional.ofNullable(transactionId);
     }
 
+    /** True only while the transaction it recorded is still linked. */
+    public boolean recordedTransaction() {
+        return recordedTransaction && transactionId != null;
+    }
+
     public StatusSource statusSource() {
         return statusSource;
     }
@@ -188,13 +200,15 @@ public class BillOccurrence implements HouseholdOwned {
      *
      * @param actual what was really paid — may differ from what was budgeted, and the difference is
      *     the useful number (ADR-0025)
-     * @param transactionId the transaction that settled it, or null. Nothing sets this yet: by hand
-     *     is the primary path, and matching needs a connected account (slice 16)
+     * @param transactionId the transaction that settled it, or null
+     * @param recorded whether this payment wrote that transaction ("Paid from") rather than being
+     *     linked to one that already existed
      */
     public void markPaid(
             Money actual,
             LocalDate paidOn,
             UUID transactionId,
+            boolean recorded,
             StatusSource source,
             Currency baseCurrency) {
         Objects.requireNonNull(actual, "actualAmount");
@@ -208,8 +222,18 @@ public class BillOccurrence implements HouseholdOwned {
         this.status = OccurrenceStatus.PAID;
         this.actualAmount = actual.amount();
         this.paidDate = Objects.requireNonNull(paidOn, "paidDate");
+        if (recorded && transactionId == null) {
+            throw new IllegalArgumentException("a recorded payment names its transaction");
+        }
         this.transactionId = transactionId;
+        this.recordedTransaction = recorded;
         this.statusSource = Objects.requireNonNull(source, "statusSource");
+    }
+
+    /** The linked transaction was deleted. What the household recorded stands. */
+    public void transactionRemoved() {
+        this.transactionId = null;
+        this.recordedTransaction = false;
     }
 
     /** It did not apply this period. Not the same as unpaid. */
@@ -234,6 +258,7 @@ public class BillOccurrence implements HouseholdOwned {
         this.actualAmount = null;
         this.paidDate = null;
         this.transactionId = null;
+        this.recordedTransaction = false;
         this.statusSource = StatusSource.MANUAL;
     }
 }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -26,7 +27,7 @@ import { Transaction, transactionStatusKey, transferGroupIdOf } from '../data/tr
  */
 @Component({
   selector: 'app-transaction-list',
-  imports: [TranslatePipe, MoneyPipe, DateOnlyPipe],
+  imports: [RouterLink, TranslatePipe, MoneyPipe, DateOnlyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transaction-list.component.html',
   styleUrl: './transaction-list.component.css',
@@ -38,6 +39,8 @@ export class TransactionListComponent {
   readonly busyId = input<string | null>(null);
   /** With one account in view the account column is noise, so the page can turn it off. */
   readonly showAccount = input(true);
+  /** The envelopes' currency — the household's. Only spending in it can be put in an envelope. */
+  readonly envelopeCurrency = input('');
 
   readonly editRequested = output<Transaction>();
   readonly deleteRequested = output<Transaction>();
@@ -49,6 +52,7 @@ export class TransactionListComponent {
   readonly pairRequested = output<Transaction>();
   /** "Split into two rows", on a transfer leg. The page resolves the pair and its version. */
   readonly splitRequested = output<Transaction>();
+  readonly putInEnvelopeRequested = output<Transaction>();
 
   protected readonly statusKey = transactionStatusKey;
 
@@ -69,6 +73,26 @@ export class TransactionListComponent {
   }
 
   /** An outflow. Read from the sign, which is the only place the direction is recorded. */
+  /**
+   * "Put in envelope" is offered for spending that fulfils nothing yet: not a transfer, not money
+   * arriving, not already in an envelope or paying a bill, and in the envelopes' currency. The
+   * server refuses the rest; this only keeps the button off rows where it could not work.
+   */
+  protected canPutInEnvelope(transaction: Transaction): boolean {
+    return (
+      !transaction.transfer &&
+      this.outgoing(transaction) &&
+      !transaction.envelope &&
+      !transaction.bill &&
+      transaction.currency === this.envelopeCurrency()
+    );
+  }
+
+  /** The month a bill chip opens Bills & Income on. */
+  protected periodOf(date: string): string {
+    return date.slice(0, 7);
+  }
+
   protected outgoing(transaction: Transaction): boolean {
     return transaction.amount.trimStart().startsWith('-');
   }

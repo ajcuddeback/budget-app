@@ -2,6 +2,8 @@ package com.budgetowl.bill.persistence;
 
 import com.budgetowl.bill.domain.BillOccurrence;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.Query;
@@ -36,7 +38,7 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
               and o.period = :period
             order by o.dueDate asc, o.id asc
             """)
-    java.util.List<BillOccurrence> findForPeriod(
+    List<BillOccurrence> findForPeriod(
             @Param("householdId") UUID householdId, @Param("period") LocalDate period);
 
     /**
@@ -82,4 +84,31 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             @Param("householdId") UUID householdId,
             @Param("billId") UUID billId,
             @Param("dueDate") LocalDate dueDate);
+
+    /**
+     * The occurrence each of these transactions pays, for the ledger's chips. One query per page.
+     */
+    @Query(
+            """
+            select new com.budgetowl.bill.persistence.PayingOccurrence(
+                o.transactionId, b.id, b.name, o.dueDate)
+            from BillOccurrence o, Bill b
+            where o.householdId = :householdId
+              and b.householdId = :householdId
+              and b.id = o.billId
+              and o.transactionId in :transactionIds
+            """)
+    List<PayingOccurrence> findPaying(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") Collection<UUID> transactionIds);
+
+    /** The occurrence this transaction pays, if any. */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and o.transactionId = :transactionId
+            """)
+    Optional<BillOccurrence> findByTransaction(
+            @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
 }

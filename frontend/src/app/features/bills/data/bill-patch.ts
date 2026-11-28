@@ -77,6 +77,8 @@ export interface OccurrenceFormValue {
   dueDate: string;
   actualAmount: string;
   paidDate: string;
+  /** "Paid from". `''` sends nothing, which leaves whatever is linked as it is. */
+  paidFromAccountId: string;
 }
 
 const BLANK_SCHEDULE: Omit<ScheduleFormValue, 'kind'> = {
@@ -319,6 +321,9 @@ export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest 
   if (form.paidDate !== '') {
     request.paidDate = form.paidDate;
   }
+  if (form.paidFromAccountId !== '') {
+    request.paidFromAccountId = form.paidFromAccountId;
+  }
   return request;
 }
 
@@ -327,10 +332,20 @@ export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest 
  *
  * No amount and no `paidDate` — the server defaults both — but the date the server defaults to is
  * the one sent as `today`, in the viewer's calendar, because the server's is UTC.
+ *
+ * @param paidFromAccountId the account this person last paid bills from, or `''` for none — so the
+ *     tap also records the payment in that account
  */
-export function buildMarkPaidRecord(now: Date = new Date()): RecordStatusRequest {
+export function buildMarkPaidRecord(
+  now: Date = new Date(),
+  paidFromAccountId = '',
+): RecordStatusRequest {
   const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
-  return { status: 'PAID', today };
+  const request: RecordStatusRequest = { status: 'PAID', today };
+  if (paidFromAccountId !== '') {
+    request.paidFromAccountId = paidFromAccountId;
+  }
+  return request;
 }
 
 /** Whether a patch would change anything beyond the version it has to carry. */

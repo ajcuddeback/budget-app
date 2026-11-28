@@ -88,6 +88,14 @@ export interface EnvelopeEntry {
   source: EntrySource;
   /** Null for a typed entry, and for a synced one whose transaction was later deleted. */
   transactionId: string | null;
+  /**
+   * The account the linked transaction is in — "Paid from Everyday Checking". Optional so a
+   * response from a server older than money-flow step 1 still type-checks; absent reads as none.
+   */
+  paidFromAccountId?: string | null;
+  paidFromAccountName?: string | null;
+  /** True when logging this entry wrote its transaction ("Paid with"): deleting one deletes both. */
+  recordedTransaction?: boolean;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -126,6 +134,8 @@ export interface CreateEntryRequest {
   date?: string;
   payeeName?: string;
   note?: string;
+  /** "Paid with": the same save records the spending in this account. Amount entries only. */
+  paidFromAccountId?: string;
 }
 
 export interface UpdateEntryRequest {

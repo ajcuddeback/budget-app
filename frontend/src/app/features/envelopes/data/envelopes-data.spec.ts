@@ -61,6 +61,7 @@ const entryForm = (overrides: Partial<EntryFormValue> = {}): EntryFormValue => (
   date: '2026-08-03',
   payeeName: 'Greenfield Market',
   note: 'big shop',
+  paidFromAccountId: '',
   ...overrides,
 });
 
@@ -122,6 +123,13 @@ describe('buildEntryCreate', () => {
       amount: '86.40',
     });
   });
+
+  it('names the account it was paid with, and sends nothing for "not from an account"', () => {
+    expect(buildEntryCreate(entryForm({ paidFromAccountId: 'acc-1' })).paidFromAccountId).toBe(
+      'acc-1',
+    );
+    expect('paidFromAccountId' in buildEntryCreate(entryForm())).toBe(false);
+  });
 });
 
 describe('buildEntryPatch', () => {
@@ -129,6 +137,9 @@ describe('buildEntryPatch', () => {
     const patch = buildEntryPatch(ENTRY, entryForm({ amount: '96.40' }));
 
     expect(patch).toEqual({ version: 0, amount: '96.40' });
+    expect(
+      'paidFromAccountId' in buildEntryPatch(ENTRY, entryForm({ paidFromAccountId: 'a' })),
+    ).toBe(false);
     expect('payeeName' in patch).toBe(false);
     expect('note' in patch).toBe(false);
   });

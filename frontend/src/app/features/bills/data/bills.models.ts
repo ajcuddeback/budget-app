@@ -61,6 +61,14 @@ export interface BillOccurrence {
   actualAmount: string | null;
   paidDate: string | null;
   transactionId: string | null;
+  /**
+   * The account the linked transaction is in — "Paid from Everyday Checking". Optional so a
+   * response from a server older than money-flow step 1 still type-checks; absent reads as none.
+   */
+  paidFromAccountId?: string | null;
+  paidFromAccountName?: string | null;
+  /** True when marking it paid wrote that transaction ("Paid from"): un-paying deletes it. */
+  recordedTransaction?: boolean;
   statusSource: StatusSource;
   /**
    * Whether anything is stored.
@@ -169,6 +177,8 @@ export interface RecordStatusRequest {
   actualAmount?: string;
   paidDate?: string;
   today?: string;
+  /** "Paid from": the same save records the spending in this account. `PAID` only. */
+  paidFromAccountId?: string;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */
