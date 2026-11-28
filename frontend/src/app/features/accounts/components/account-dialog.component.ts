@@ -23,6 +23,7 @@ import {
 } from '../../../shared/forms/validators';
 import { AccountFormValue } from '../data/account-patch';
 import { ACCOUNT_TYPES, Account, AccountType, accountTypeKey } from '../data/account.models';
+import { trimAmount } from '../../../core/money';
 
 /** The server's `CHECK (length(btrim(name)) BETWEEN 1 AND 80)`, mirrored for early feedback. */
 const NAME_MAX_LENGTH = 80;
@@ -114,7 +115,7 @@ export class AccountDialogComponent {
               type: account.type,
               currency: account.currency,
               // The string the server sent, unparsed. It is corrected by editing the digits.
-              openingBalance: account.openingBalance,
+              openingBalance: trimAmount(account.openingBalance),
             }
           : {
               name: '',

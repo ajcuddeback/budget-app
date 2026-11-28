@@ -28,6 +28,7 @@ import {
   scheduleValueOf,
 } from '../data/schedule-form';
 import { ScheduleFieldsComponent } from './schedule-fields.component';
+import { trimAmount } from '../../../core/money';
 
 const NAME_MAX_LENGTH = 80;
 
@@ -107,10 +108,10 @@ export class BillDialogComponent {
       this.form.reset(
         {
           name: bill?.name ?? '',
-          expectedAmount: bill?.expectedAmount ?? '',
+          expectedAmount: bill ? trimAmount(bill.expectedAmount) : '',
           categoryId: bill?.categoryId ?? '',
           amountVaries: bill?.amountVaries ?? false,
-          tolerance: bill?.tolerance ?? '',
+          tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
         },
         { emitEvent: false },
       );

@@ -17,6 +17,7 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { EntryFormValue } from '../data/envelope-patch';
 import { Envelope, EnvelopeEntry } from '../data/envelope.models';
+import { trimAmount } from '../../../core/money';
 
 /** 1–500 characters, matching the server's `ck_envelope_entries_note`. */
 const NOTE_MAX_LENGTH = 500;
@@ -81,7 +82,7 @@ export class QuickAddComponent {
       this.form.reset(
         entry
           ? {
-              amount: entry.amount,
+              amount: trimAmount(entry.amount),
               date: entry.date,
               payeeName: entry.payeeName ?? '',
               note: entry.note ?? '',

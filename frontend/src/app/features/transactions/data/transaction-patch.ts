@@ -4,6 +4,7 @@ import {
   TransactionStatus,
   UpdateTransactionRequest,
 } from './transaction.models';
+import { trimAmount } from '../../../core/money';
 
 /**
  * What the entry form holds.
@@ -43,7 +44,7 @@ export function directionOf(transaction: Transaction): 'out' | 'in' {
 
 /** The unsigned magnitude of an existing transaction, for the form's amount field. */
 export function magnitudeOf(transaction: Transaction): string {
-  return transaction.amount.trim().replace(/^[+-]/, '');
+  return trimAmount(transaction.amount.trim().replace(/^[+-]/, ''));
 }
 
 export function buildTransactionCreate(form: TransactionFormValue): CreateTransactionRequest {

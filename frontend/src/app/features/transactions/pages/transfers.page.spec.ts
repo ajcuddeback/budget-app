@@ -523,9 +523,9 @@ describe('TransactionsPage — transfers', () => {
     // Never "the rate you got": the bank's rate had its fee inside it (ADR-0022).
     expect(dialog.textContent).toContain("isn't the rate your bank gave you");
     // Both real figures are still what is being edited.
-    expect(dialog.querySelector<HTMLInputElement>('#transfer-amount')!.value).toBe('200.0000');
+    expect(dialog.querySelector<HTMLInputElement>('#transfer-amount')!.value).toBe('200');
     expect(dialog.querySelector<HTMLInputElement>('#transfer-amount-received')!.value).toBe(
-      '232.4000',
+      '232.4',
     );
   });
 

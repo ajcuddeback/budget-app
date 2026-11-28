@@ -19,6 +19,7 @@ import { Category } from '../../categories/data/category.models';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { EnvelopeFormValue } from '../data/envelope-patch';
 import { Envelope } from '../data/envelope.models';
+import { trimAmount } from '../../../core/money';
 
 const NAME_MAX_LENGTH = 60;
 
@@ -79,7 +80,7 @@ export class EnvelopeDialogComponent {
           ? {
               name: envelope.name,
               period: envelope.period,
-              amount: envelope.amount,
+              amount: trimAmount(envelope.amount),
               categoryId: envelope.categoryId ?? '',
             }
           : { name: '', period: this.period(), amount: '', categoryId: '' },

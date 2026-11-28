@@ -79,9 +79,9 @@ describe('directionOf and magnitudeOf', () => {
     expect(directionOf({ ...SHOP, amount: '1200.0000' })).toBe('in');
   });
 
-  it('gives the form an unsigned magnitude to edit', () => {
-    expect(magnitudeOf(SHOP)).toBe('42.5000');
-    expect(magnitudeOf({ ...SHOP, amount: '1200.0000' })).toBe('1200.0000');
+  it('gives the form an unsigned magnitude to edit, without the stored trailing zeros', () => {
+    expect(magnitudeOf(SHOP)).toBe('42.5');
+    expect(magnitudeOf({ ...SHOP, amount: '1200.0000' })).toBe('1200');
   });
 
   it('round-trips, so re-opening a transaction and saving it changes nothing', () => {
