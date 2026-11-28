@@ -1,6 +1,6 @@
 # Feature: Money flow
 
-- **Status:** Proposed — for the owner's review before #23, #24, #30 and #31 are built
+- **Status:** Agreed 2026-11-28 — build in the order below (#23, #24, #30, #31)
 - **Owner:** Repository owner
 - **Last updated:** 2026-11-28
 - **Related:** ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
@@ -135,12 +135,8 @@ Each step ships on its own, with its own migration, tests, user-guide pages and 
    merged silently.
 2. **Over by** (owner, 2026-11-28): follows the account each charge was paid from; money left on a
    card is a choice, flagged only when it can't be paid by the due date.
-
-## Open questions for the owner
-
-1. **Pay the statement** — the payment sheet opens with the oldest unpaid items ticked up to the
-   amount, and the person can change the ticks before saving; "Pay the whole balance" ticks all.
-   (Proposed; awaiting the owner.)
+3. **Pay from** (owner, 2026-11-28): the sheet opens with the oldest unpaid items ticked up to the
+   amount, the ticks can be changed before saving, and "Pay the whole balance" ticks every item.
 
 ## Out of scope
 
