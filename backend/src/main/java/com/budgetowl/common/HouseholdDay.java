@@ -21,13 +21,31 @@ import java.util.Map;
  * @param latest the latest date a payment may carry: the client's date, or, without one, the latest
  *     date anywhere on Earth, so a true date is never moved into the month before
  */
-public record HouseholdDay(LocalDate markedPaidOn, LocalDate latest) {
+public final class HouseholdDay {
 
     /** The zone whose date is the latest on Earth. */
     private static final ZoneOffset LATEST_ZONE = ZoneOffset.ofHours(14);
 
     /** The zone whose date is the earliest on Earth. */
     private static final ZoneOffset EARLIEST_ZONE = ZoneOffset.ofHours(-12);
+
+    private final LocalDate markedPaidOn;
+
+    private final LocalDate latest;
+
+    // Only of() makes one, so the earliest/latest check cannot be stepped around.
+    private HouseholdDay(LocalDate markedPaidOn, LocalDate latest) {
+        this.markedPaidOn = markedPaidOn;
+        this.latest = latest;
+    }
+
+    public LocalDate markedPaidOn() {
+        return markedPaidOn;
+    }
+
+    public LocalDate latest() {
+        return latest;
+    }
 
     /**
      * @param sent the client's own date, or null
