@@ -992,6 +992,8 @@ String? lookupMessage(
     'error.import-preview-stale' => l.error_import_preview_stale,
     'error.import-too-many-rows' => l.error_import_too_many_rows,
     'error.income-name-taken' => l.error_income_name_taken,
+    'error.income-pay-kind-required' => l.error_income_pay_kind_required,
+    'error.income-receipt-outside-dates' => l.error_income_receipt_outside_dates,
     'error.internal-error' => l.error_internal_error,
     'error.invitation-refused' => l.error_invitation_refused,
     'error.invitation-requires-sign-out' => l.error_invitation_requires_sign_out,

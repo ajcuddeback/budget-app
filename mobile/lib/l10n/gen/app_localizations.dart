@@ -5954,6 +5954,18 @@ abstract class AppLocalizations {
   /// **'You already have an income source with that name.'**
   String get error_income_name_taken;
 
+  /// Web en.json "error.income-pay-kind-required".
+  ///
+  /// In en, this message translates to:
+  /// **'This pay is hourly. Update the app to change it — nothing has been saved.'**
+  String get error_income_pay_kind_required;
+
+  /// Web en.json "error.income-receipt-outside-dates".
+  ///
+  /// In en, this message translates to:
+  /// **'A paycheck you marked received falls outside those dates. Undo that paycheck first, then change the dates.'**
+  String get error_income_receipt_outside_dates;
+
   /// Web en.json "error.internal-error".
   ///
   /// In en, this message translates to:

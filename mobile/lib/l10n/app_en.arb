@@ -5285,6 +5285,14 @@
   "@error_income_name_taken": {
     "description": "Web en.json \"error.income-name-taken\"."
   },
+  "error_income_pay_kind_required": "This pay is hourly. Update the app to change it — nothing has been saved.",
+  "@error_income_pay_kind_required": {
+    "description": "Web en.json \"error.income-pay-kind-required\"."
+  },
+  "error_income_receipt_outside_dates": "A paycheck you marked received falls outside those dates. Undo that paycheck first, then change the dates.",
+  "@error_income_receipt_outside_dates": {
+    "description": "Web en.json \"error.income-receipt-outside-dates\"."
+  },
   "error_internal_error": "Something went wrong on our side. Try again in a moment.",
   "@error_internal_error": {
     "description": "Web en.json \"error.internal-error\"."

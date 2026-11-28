@@ -3553,6 +3553,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_income_name_taken => 'You already have an income source with that name.';
 
   @override
+  String get error_income_pay_kind_required =>
+      'This pay is hourly. Update the app to change it — nothing has been saved.';
+
+  @override
+  String get error_income_receipt_outside_dates =>
+      'A paycheck you marked received falls outside those dates. Undo that paycheck first, then change the dates.';
+
+  @override
   String get error_internal_error => 'Something went wrong on our side. Try again in a moment.';
 
   @override
