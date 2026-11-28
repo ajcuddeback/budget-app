@@ -6,8 +6,9 @@ import java.util.List;
 /**
  * One month's income sources and what they come to.
  *
- * @param total the sum of every active source's {@code expectedForPeriod}. An <b>expectation</b>,
- *     not a record of money that arrived: only a real transaction is ever income (ADR-0025)
+ * @param total the sum of every source's {@code expectedForPeriod}: what was marked received plus
+ *     the plan for the rest. Still a plan figure — only a real transaction is ever income
+ *     (ADR-0025)
  */
 public record IncomeForPeriod(List<IncomeView> sources, Money total) {
 

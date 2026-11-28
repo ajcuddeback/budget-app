@@ -183,27 +183,61 @@ export function sourceOfTruthKey(source: string): MessageKey {
     : 'bills.truth.unknown';
 }
 
+/** How a paycheck's plan figure is worked out (ADR-0044). */
+export type PayKind = 'FIXED' | 'HOURLY';
+
+/**
+ * One paycheck of a source in the month: a projected row, like a bill occurrence. Received rows
+ * carry what really arrived, which replaces the plan figure for that paycheck.
+ */
+export interface Paycheck {
+  incomeSourceId: string;
+  /** `YYYY-MM-DD` — the paycheck's identity, and the date its `PUT` and `DELETE` address. */
+  payDate: string;
+  /** The plan figure under the terms in effect on `payDate`: the low end for hourly pay. */
+  plannedAmount: string;
+  receivedAmount: string | null;
+  currency: string;
+  transactionId: string | null;
+  received: boolean;
+}
+
 /**
  * One income source, with what it is worth in the month asked about.
  *
- * **Income projects no occurrences**: nobody ticks their salary off, they notice it arrived. What
- * a month has is `dates` — **three for a fortnightly wage in some months**, which is the month
- * the household actually has and not a figure to be averaged flat.
+ * **Income projects paychecks** (ADR-0044): one per date the schedule implies — **three for a
+ * fortnightly wage in some months**, which is the month the household actually has and not a
+ * figure to be averaged flat. Each can be marked received with what really arrived.
  */
 export interface IncomeSource {
   id: string;
   name: string;
-  /** What arrives each time. Not the month's total — see {@link expectedForPeriod}. */
+  /**
+   * One paycheck's plan figure under the terms in effect at the month's end — the low end for
+   * hourly pay. Not the month's total — see {@link expectedForPeriod}.
+   */
   amount: string;
   currency: string;
+  payKind: PayKind;
+  /** Take-home per hour; with `minHours` and `maxHours`, null unless hourly. */
+  hourlyRate: string | null;
+  minHours: string | null;
+  maxHours: string | null;
+  /** The high-end paycheck of hourly terms. */
+  maxAmount: string | null;
   schedule: Schedule;
   accountId: string | null;
   accountName: string | null;
   sourceOfTruth: SourceOfTruth;
   active: boolean;
+  /** No paycheck before it. */
+  startDate: string | null;
+  /** A retired source's last day: its paychecks on or before it still count. */
+  endDate: string | null;
   /** When it arrives this month, `YYYY-MM-DD`. */
   dates: string[];
-  /** `amount` times the number of arrivals, computed on the server. */
+  paychecks: Paycheck[];
+  /** Received amounts plus the plan for the rest, computed on the server. */
   expectedForPeriod: string;
   createdAt: string;
   updatedAt: string;
@@ -217,20 +251,39 @@ export interface IncomeList {
   currency: string;
 }
 
-export interface CreateIncomeRequest {
-  name: string;
-  amount: string;
-  schedule: ScheduleRequest;
-  accountId?: string;
+/** Pay terms travel together: `FIXED` with `amount`, or `HOURLY` with the rate and hours. */
+export interface PayTermsRequest {
+  payKind: PayKind;
+  amount?: string;
+  hourlyRate?: string;
+  minHours?: string;
+  maxHours?: string;
 }
 
-export interface UpdateIncomeRequest {
+export interface CreateIncomeRequest extends PayTermsRequest {
+  name: string;
+  schedule: ScheduleRequest;
+  accountId?: string;
+  startDate?: string;
+}
+
+export interface UpdateIncomeRequest extends Partial<PayTermsRequest> {
   version: number;
   name?: string;
-  amount?: string;
+  /** The first pay date new terms apply to. Sent only with them. */
+  effectiveFrom?: string;
   schedule?: ScheduleRequest;
   accountId?: string | null;
+  startDate?: string | null;
   active?: boolean;
+  /** With `active: false`: the last day a paycheck still counts. */
+  endDate?: string;
+}
+
+/** Marks a paycheck received. No amount means the plan figure arrived. */
+export interface ReceivePaycheckRequest {
+  receivedAmount?: string;
+  transactionId?: string;
 }
 
 /**

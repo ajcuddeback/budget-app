@@ -24,6 +24,7 @@ import {
   BillsPage,
   IncomeList,
   IncomeSource,
+  Paycheck,
   PeriodSummary,
 } from '../data/bills.models';
 import { BillsService } from '../data/bills.service';
@@ -111,11 +112,27 @@ const VET: Bill = {
   occurrences: [],
 };
 
+const paycheck = (payDate: string, overrides: Partial<Paycheck> = {}): Paycheck => ({
+  incomeSourceId: 'i1',
+  payDate,
+  plannedAmount: '1100.0000',
+  receivedAmount: null,
+  currency: 'GBP',
+  transactionId: null,
+  received: false,
+  ...overrides,
+});
+
 const SALARY: IncomeSource = {
   id: 'i1',
   name: 'Salary',
   amount: '1100.0000',
   currency: 'GBP',
+  payKind: 'FIXED',
+  hourlyRate: null,
+  minHours: null,
+  maxHours: null,
+  maxAmount: null,
   schedule: {
     kind: 'FORTNIGHTLY',
     dayOfMonth: null,
@@ -127,7 +144,10 @@ const SALARY: IncomeSource = {
   accountName: null,
   sourceOfTruth: 'MANUAL_ESTIMATE',
   active: true,
+  startDate: null,
+  endDate: null,
   dates: ['2026-08-05', '2026-08-19'],
+  paychecks: [paycheck('2026-08-05'), paycheck('2026-08-19')],
   expectedForPeriod: '2200.0000',
   createdAt: '2026-08-01T09:00:00Z',
   updatedAt: '2026-08-01T09:00:00Z',
@@ -185,6 +205,8 @@ describe('BillsPage', () => {
     create: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
+    receive: vi.fn(),
+    undo: vi.fn(),
   };
   const summaries = { get: vi.fn() };
   const categoriesService = { list: vi.fn() };
@@ -401,6 +423,84 @@ describe('BillsPage', () => {
     // The month's figure and what arrives each time are both shown, and are not the same number.
     expect(text(fixture)).toContain('£2,200.00');
     expect(text(fixture)).toContain('£1,100.00');
+  });
+
+  it('gives each paycheck a row of its own with Received, pre-filled with the plan', async () => {
+    const fixture = await render();
+    income.receive.mockReturnValue(of(paycheck('2026-08-19', { received: true })));
+
+    const rows = Array.from(root(fixture).querySelectorAll<HTMLElement>('.paycheck'));
+    expect(rows).toHaveLength(2);
+    buttonNamed(rows[1], /Received/).click();
+    await settle(fixture);
+
+    const amount = root(fixture).querySelector<HTMLInputElement>('#paycheck-amount')!;
+    expect(amount.value).toBe('1100');
+    amount.value = '1062.40';
+    amount.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    buttonNamed(root(fixture).querySelector('dialog')!, /Received/).click();
+    await settle(fixture);
+
+    // The tapped date and no other; what arrived, as a string.
+    expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-19', { receivedAmount: '1062.40' });
+  });
+
+  it('shows what arrived beside the plan, with Undo', async () => {
+    const received = {
+      ...SALARY,
+      paychecks: [
+        paycheck('2026-08-05', { received: true, receivedAmount: '1062.4000' }),
+        paycheck('2026-08-19'),
+      ],
+    };
+    const fixture = await render({ income: [received] });
+    income.undo.mockReturnValue(of(undefined));
+
+    const first = root(fixture).querySelector<HTMLElement>('.paycheck')!;
+    expect(first.textContent).toContain('£1,062.40');
+    expect(first.textContent).toContain('£1,100.00');
+    buttonNamed(first, /Undo/).click();
+    await settle(fixture);
+
+    expect(income.undo).toHaveBeenCalledWith('i1', '2026-08-05');
+  });
+
+  it('shows hourly pay as its rate, its hours and the range a paycheck falls in', async () => {
+    const hourly: IncomeSource = {
+      ...SALARY,
+      payKind: 'HOURLY',
+      amount: '740.0000',
+      maxAmount: '1480.0000',
+      hourlyRate: '18.5000',
+      minHours: '20.00',
+      maxHours: '40.00',
+    };
+    const fixture = await render({ income: [hourly] });
+
+    expect(text(fixture)).toContain('£18.50 an hour · 20–40 hours a week');
+    expect(text(fixture)).toContain('£740.00 to £1,480.00');
+  });
+
+  it('asks for the last day when retiring a source, and sends it', async () => {
+    const fixture = await render();
+    income.update.mockReturnValue(of({ ...SALARY, active: false }));
+    const section = root(fixture).querySelector<HTMLElement>('[aria-labelledby="income-heading"]')!;
+
+    buttonNamed(section, /Retire/).click();
+    await settle(fixture);
+    const date = root(fixture).querySelector<HTMLInputElement>('#retire-end-date')!;
+    date.value = '2026-08-10';
+    date.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    buttonNamed(root(fixture).querySelector('dialog')!, /Retire/).click();
+    await settle(fixture);
+
+    expect(income.update).toHaveBeenCalledWith('i1', {
+      version: 1,
+      active: false,
+      endDate: '2026-08-10',
+    });
   });
 
   it('explains what an income source is when there are none', async () => {
@@ -699,8 +799,73 @@ describe('BillsPage', () => {
 
     expect(income.create).toHaveBeenCalledWith({
       name: 'Salary',
+      payKind: 'FIXED',
       amount: '1100.50',
       schedule: { kind: 'MONTHLY', dayOfMonth: 15 },
+    });
+  });
+
+  it('adds hourly pay as a take-home rate and a range of hours', async () => {
+    const fixture = await render();
+    income.create.mockReturnValue(of(SALARY));
+
+    buttonNamed(root(fixture), /Add an income source/).click();
+    await settle(fixture);
+    const fill = (selector: string, value: string) => {
+      const field = root(fixture).querySelector<HTMLInputElement | HTMLSelectElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      field.dispatchEvent(new Event('change'));
+    };
+    root(fixture).querySelector<HTMLInputElement>('input[value="HOURLY"]')!.click();
+    await settle(fixture);
+    expect(root(fixture).querySelector('#income-amount')).toBeNull();
+    expect(text(fixture)).toContain('Take-home per hour');
+    fill('#income-name', 'Weekend shifts');
+    fill('#income-rate', '18.50');
+    fill('#income-min-hours', '20');
+    fill('#income-max-hours', '40');
+    fill('#income-day-of-month', '15');
+    await settle(fixture);
+    buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+    await settle(fixture);
+
+    expect(income.create).toHaveBeenCalledWith({
+      name: 'Weekend shifts',
+      payKind: 'HOURLY',
+      hourlyRate: '18.50',
+      minHours: '20',
+      maxHours: '40',
+      schedule: { kind: 'MONTHLY', dayOfMonth: 15 },
+    });
+  });
+
+  it('asks from when a pay change applies, and sends the date chosen', async () => {
+    const fixture = await render();
+    income.update.mockReturnValue(of(SALARY));
+
+    buttonNamed(root(fixture), /^\s*Edit\s*$/).click();
+    await settle(fixture);
+    expect(text(fixture)).not.toContain('From when?');
+    const amount = root(fixture).querySelector<HTMLInputElement>('#income-amount')!;
+    amount.value = '1150';
+    amount.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    expect(text(fixture)).toContain('From when?');
+    root(fixture).querySelector<HTMLInputElement>('input[value="date"]')!.click();
+    await settle(fixture);
+    const from = root(fixture).querySelector<HTMLInputElement>('#income-effective-from')!;
+    from.value = '2026-09-01';
+    from.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+    await settle(fixture);
+
+    expect(income.update).toHaveBeenCalledWith('i1', {
+      version: 1,
+      payKind: 'FIXED',
+      amount: '1150',
+      effectiveFrom: '2026-09-01',
     });
   });
 
@@ -817,8 +982,11 @@ describe('BillsPage', () => {
     expect(text(fixture)).toContain('£45.00');
     expect(text(fixture)).toContain('2 arrivals this month');
     expect(occurrenceRows(fixture)).toHaveLength(4);
+    expect(root(fixture).querySelectorAll('.paycheck')).toHaveLength(2);
 
     expect(buttonNamedOrNull(root(fixture), /Mark paid/)).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Received/)).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Undo/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Paid a different amount/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Skip/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Forget/)).toBeNull();

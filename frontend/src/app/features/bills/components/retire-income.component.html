@@ -1,0 +1,33 @@
+<dialog appModal class="dialog" aria-labelledby="retire-income-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="retire-income-title">
+      {{ 'bills.income.retireHeading' | t: { name: source().name } }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    <p>{{ 'bills.income.retireMessage' | t }}</p>
+
+    <div class="field">
+      <label for="retire-end-date">{{ 'bills.income.endDate' | t }}</label>
+      <input
+        id="retire-end-date"
+        class="input"
+        type="date"
+        formControlName="endDate"
+        aria-describedby="retire-end-date-hint retire-end-date-error"
+      />
+      <p class="field-hint" id="retire-end-date-hint">{{ 'bills.income.endDateHint' | t }}</p>
+      <app-field-error [control]="form.controls.endDate" errorId="retire-end-date-error" />
+    </div>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'bills.retire') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

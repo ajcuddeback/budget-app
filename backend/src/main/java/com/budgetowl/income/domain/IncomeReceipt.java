@@ -1,0 +1,126 @@
+package com.budgetowl.income.domain;
+
+import com.budgetowl.common.HouseholdOwned;
+import com.budgetowl.common.Money;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Currency;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+/**
+ * One paycheck somebody marked received, with what really arrived (ADR-0044).
+ *
+ * <p><b>A row exists only once a paycheck is received</b>, as for a bill occurrence (ADR-0032): a
+ * paycheck with no row counts its plan figure. Its identity is {@code (incomeSourceId, payDate)}.
+ *
+ * <p>A plan fact, not a transaction (ADR-0025). The deposit it names, if any, is the record of the
+ * money; this is the household saying which paycheck it was.
+ */
+@Entity
+@Table(name = "income_receipts")
+public class IncomeReceipt implements HouseholdOwned {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @Column(name = "household_id", nullable = false, updatable = false)
+    private UUID householdId;
+
+    @Column(name = "income_source_id", nullable = false, updatable = false)
+    private UUID incomeSourceId;
+
+    @Column(name = "pay_date", nullable = false, updatable = false)
+    private LocalDate payDate;
+
+    @Column(name = "received_amount", nullable = false)
+    private BigDecimal receivedAmount;
+
+    @Column(name = "transaction_id")
+    private UUID transactionId;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
+
+    /** For Hibernate and the factory. Does nothing and cannot throw. */
+    protected IncomeReceipt() {
+        // Hibernate, and of().
+    }
+
+    public static IncomeReceipt of(IncomeSource source, LocalDate payDate) {
+        Objects.requireNonNull(source, "source");
+        IncomeReceipt receipt = new IncomeReceipt();
+        receipt.householdId = source.householdId();
+        receipt.incomeSourceId = source.id();
+        receipt.payDate = Objects.requireNonNull(payDate, "payDate");
+        return receipt;
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    @Override
+    public UUID householdId() {
+        return householdId;
+    }
+
+    public UUID incomeSourceId() {
+        return incomeSourceId;
+    }
+
+    public LocalDate payDate() {
+        return payDate;
+    }
+
+    public BigDecimal receivedAmount() {
+        return receivedAmount;
+    }
+
+    public Optional<UUID> transactionId() {
+        return Optional.ofNullable(transactionId);
+    }
+
+    public long version() {
+        return version;
+    }
+
+    /**
+     * @param transactionId the deposit, or null. {@code ux_income_receipts_transaction_id} refuses
+     *     one that already records another paycheck
+     */
+    public void receive(Money amount, UUID transactionId, Currency baseCurrency) {
+        Objects.requireNonNull(amount, "receivedAmount");
+        if (!amount.currency().equals(baseCurrency)) {
+            throw new IllegalArgumentException(
+                    "income is denominated in the household's base currency");
+        }
+        if (amount.isNegative()) {
+            throw new IllegalArgumentException("a received amount cannot be negative");
+        }
+        this.receivedAmount = amount.amount();
+        this.transactionId = transactionId;
+    }
+}

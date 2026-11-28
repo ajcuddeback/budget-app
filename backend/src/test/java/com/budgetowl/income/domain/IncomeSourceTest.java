@@ -12,6 +12,7 @@ import com.budgetowl.household.domain.Household;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Currency;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -106,10 +107,41 @@ class IncomeSourceTest {
     void retiringASourceIsReversible() {
         IncomeSource source = source(household(), "2400.00", Recurrence.monthly(28));
 
-        source.deactivate();
+        source.retire(LocalDate.of(2026, 12, 31));
         assertThat(source.isActive()).isFalse();
+        assertThat(source.endDate()).contains(LocalDate.of(2026, 12, 31));
         source.activate();
         assertThat(source.isActive()).isTrue();
+        assertThat(source.endDate()).isEmpty();
+    }
+
+    @Test
+    void aRetiredSourceKeepsThePaychecksOnOrBeforeItsEndDate() {
+        IncomeSource source = source(household(), "500.00", Recurrence.weekly(DayOfWeek.FRIDAY));
+
+        source.retire(LocalDate.of(2026, 1, 16));
+
+        assertThat(source.payDatesIn(YearMonth.of(2026, 1)))
+                .containsExactly(
+                        LocalDate.of(2026, 1, 2),
+                        LocalDate.of(2026, 1, 9),
+                        LocalDate.of(2026, 1, 16));
+        assertThat(source.payDatesIn(YearMonth.of(2026, 2))).isEmpty();
+    }
+
+    @Test
+    void aSourcePaysNothingBeforeItsStartDate() {
+        IncomeSource source = source(household(), "500.00", Recurrence.weekly(DayOfWeek.FRIDAY));
+
+        source.startsOn(LocalDate.of(2026, 1, 10));
+
+        assertThat(source.payDatesIn(YearMonth.of(2026, 1)))
+                .containsExactly(
+                        LocalDate.of(2026, 1, 16),
+                        LocalDate.of(2026, 1, 23),
+                        LocalDate.of(2026, 1, 30));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> source.retire(LocalDate.of(2026, 1, 9)));
     }
 
     @Test

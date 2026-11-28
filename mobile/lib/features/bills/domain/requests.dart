@@ -150,11 +150,20 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
 }
 
 /// What the income sheet holds.
+///
+/// Only the pay kind's own figures are sent: [amount] for a fixed amount, the rate and hours for
+/// hourly pay. [effectiveFrom] answers "from when?" for changed pay; null is the next paycheck.
 final class IncomeForm {
   const IncomeForm({
     required this.name,
     required this.amount,
     required this.schedule,
+    this.hourly = false,
+    this.hourlyRate = '',
+    this.minHours = '',
+    this.maxHours = '',
+    this.startDate,
+    this.effectiveFrom,
     this.accountId,
   });
 
@@ -162,28 +171,75 @@ final class IncomeForm {
 
   /// What arrives each time; the month's total is the server's arithmetic.
   final String amount;
+  final bool hourly;
+
+  /// Take-home per hour, and usual hours per week as a range.
+  final String hourlyRate;
+  final String minHours;
+  final String maxHours;
+  final CalendarDate? startDate;
+  final CalendarDate? effectiveFrom;
   final ScheduleForm schedule;
   final String? accountId;
 }
 
+/// The pay terms, wholesale: `FIXED` with its amount, or `HOURLY` with its rate and hours.
+Map<String, Object?> payTermsBody(IncomeForm form) => form.hourly
+    ? {
+        'payKind': 'HOURLY',
+        'hourlyRate': form.hourlyRate.trim(),
+        'minHours': form.minHours.trim(),
+        'maxHours': form.maxHours.trim(),
+      }
+    : {'payKind': 'FIXED', 'amount': form.amount.trim()};
+
+/// Whether the form's pay differs from the terms the source showed — the "from when?" question.
+bool payTermsChanged(IncomeSource original, IncomeForm form) {
+  if (form.hourly != original.hourly) return true;
+  if (!form.hourly) return !sameAmount(form.amount.trim(), original.amount);
+  return !sameAmount(form.hourlyRate.trim(), original.hourlyRate ?? '') ||
+      !sameAmount(form.minHours.trim(), original.minHours ?? '') ||
+      !sameAmount(form.maxHours.trim(), original.maxHours ?? '');
+}
+
 Map<String, Object?> createIncomeBody(IncomeForm form) => {
   'name': form.name.trim(),
-  'amount': form.amount.trim(),
+  ...payTermsBody(form),
   'schedule': scheduleBody(form.schedule),
   if (form.accountId != null) 'accountId': form.accountId,
+  if (form.startDate != null) 'startDate': form.startDate!.iso,
 };
 
-Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form) {
+/// [today] is the phone's own date: "from the next paycheck" is from today, and the server would
+/// otherwise use its own (UTC) one.
+Map<String, Object?> incomePatch(IncomeSource original, IncomeForm form, CalendarDate today) {
   final patch = <String, Object?>{'version': original.version};
   final name = form.name.trim();
   if (name != original.name) patch['name'] = name;
-  final amount = form.amount.trim();
-  if (!sameAmount(amount, original.amount)) patch['amount'] = amount;
+  // Terms move wholesale and dated: each paycheck uses the terms in effect on its pay date.
+  if (payTermsChanged(original, form)) {
+    patch.addAll(payTermsBody(form));
+    patch['effectiveFrom'] = (form.effectiveFrom ?? today).iso;
+  }
+  if (form.startDate != original.startDate) patch['startDate'] = form.startDate?.iso;
   final schedule = scheduleBody(form.schedule);
   if (!sameSchedule(original.schedule, schedule)) patch['schedule'] = schedule;
   if (form.accountId != original.accountId) patch['accountId'] = form.accountId;
   return patch;
 }
+
+/// Retiring a source: paychecks on or before [endDate] still count (ADR-0044).
+Map<String, Object?> retireIncomePatch(int version, CalendarDate endDate) => {
+  'version': version,
+  'active': false,
+  'endDate': endDate.iso,
+};
+
+/// Marking a paycheck received. **No version**, as for an occurrence: the same statement twice is
+/// the same statement.
+Map<String, Object?> receiveBody(String receivedAmount) => {
+  'receivedAmount': receivedAmount.trim(),
+};
 
 /// Retiring or restoring: the version and the flag, nothing else.
 Map<String, Object?> activePatch(int version, {required bool active}) => {

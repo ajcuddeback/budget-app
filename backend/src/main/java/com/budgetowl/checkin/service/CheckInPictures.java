@@ -46,6 +46,7 @@ import com.budgetowl.debt.service.DebtView;
 import com.budgetowl.goal.service.GoalViews.GoalView;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.income.service.IncomeView;
+import com.budgetowl.income.service.PaycheckView;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -792,13 +793,17 @@ public class CheckInPictures {
             for (YearMonth month = YearMonth.from(from);
                     !month.isAfter(endMonth);
                     month = month.plusMonths(1)) {
+                // Every paycheck the month counts — a retired source's up to its end date included
+                // —
+                // at the figure Bills & Income counts it at.
                 for (IncomeView source : sources.income(actorId, month).sources()) {
-                    if (!source.active() || !source.amount().currency().equals(base)) {
+                    if (!source.amount().currency().equals(base)) {
                         continue;
                     }
-                    for (LocalDate date : source.dates()) {
+                    for (PaycheckView paycheck : source.paychecks()) {
+                        LocalDate date = paycheck.payDate();
                         if (!date.isBefore(from) && !date.isAfter(to)) {
-                            expected.add(new Expected(source, date));
+                            expected.add(new Expected(source, date, paycheck.counted()));
                         }
                     }
                 }
@@ -818,7 +823,7 @@ public class CheckInPictures {
                                     && !source.accountId().equals(row.accountId()))) {
                         continue;
                     }
-                    BigDecimal gap = row.amount().subtract(source.amount().amount()).abs();
+                    BigDecimal gap = row.amount().subtract(arrival.amount().amount()).abs();
                     if (best == null || gap.compareTo(bestGap) < 0) {
                         best = row;
                         bestGap = gap;
@@ -832,7 +837,7 @@ public class CheckInPictures {
                                 source.id(),
                                 source.name(),
                                 arrival.date(),
-                                source.amount(),
+                                arrival.amount(),
                                 best == null ? null : best.id(),
                                 best == null ? null : best.date(),
                                 best == null ? null : Money.of(best.amount(), base),
@@ -843,7 +848,7 @@ public class CheckInPictures {
                         "income",
                         source.id(),
                         arrival.date(),
-                        source.amount(),
+                        arrival.amount(),
                         best == null ? null : best.id(),
                         best == null ? null : best.version());
             }
@@ -1550,7 +1555,7 @@ public class CheckInPictures {
     /** A payee in one account: what a charge rule and a payee's history are keyed by. */
     private record PairKey(UUID payeeId, UUID accountId) {}
 
-    private record Expected(IncomeView source, LocalDate date) {}
+    private record Expected(IncomeView source, LocalDate date, Money amount) {}
 
     /** Step 4's working figures, filled in as they are derived. */
     private static final class Figures {

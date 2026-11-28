@@ -7,13 +7,25 @@ import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
+import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.schedule.Projection;
+import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.income.domain.IncomeReceipt;
 import com.budgetowl.income.domain.IncomeSource;
+import com.budgetowl.income.domain.IncomeTerms;
+import com.budgetowl.income.domain.PayKind;
+import com.budgetowl.income.persistence.IncomeReceiptRepository;
 import com.budgetowl.income.persistence.IncomeSourceRepository;
+import com.budgetowl.income.persistence.IncomeTermsRepository;
+import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -31,18 +43,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Income: money the household expects to arrive on a schedule.
+ * Income: money the household expects to arrive on a schedule, and what it says arrived.
  *
- * <p>Scoping and roles work as everywhere else. Two rules are specific to this service:
+ * <p>Scoping and roles work as everywhere else. The rules specific to this service (ADR-0044):
  *
  * <ul>
- *   <li><b>Income projects no occurrences.</b> Nobody ticks their salary off; they notice it
- *       arrived. A period's expected income is the schedule counted and multiplied, which is why a
- *       fortnightly wage is worth more in a three-payday month — and why that is the month the
- *       household actually has rather than a figure to be averaged flat.
+ *   <li><b>Income projects paychecks</b>, as a bill projects occurrences (ADR-0032). Listing a
+ *       period computes them and writes nothing; a row appears only when one is marked received.
+ *   <li><b>A paycheck uses the terms in effect on its pay date</b>, so a raise in January leaves
+ *       December alone. An hourly paycheck's plan is the low end of its hours.
+ *   <li><b>A period's income is what arrived plus the plan for the rest</b> — one figure, read by
+ *       the page, the summary's {@code left} and the weekly check-in alike.
  *   <li><b>{@code sourceOfTruth} is always {@code MANUAL_ESTIMATE}.</b> {@code AUTO}, derived from
- *       history, needs reporting (slice 13). The field exists now so a derived number and a typed
- *       one never become the same kind of claim.
+ *       history, needs reporting (slice 13).
  * </ul>
  *
  * <p><b>Nothing here logs an amount.</b> An income figure is somebody's salary.
@@ -53,40 +66,66 @@ public class IncomeService {
     /** The cap on a household's income sources. See {@code BillService.MAXIMUM_PER_HOUSEHOLD}. */
     public static final int MAXIMUM_PER_HOUSEHOLD = 200;
 
+    /**
+     * The cap on one source's terms. Each change from a date adds a row, so without a bound a
+     * caller with write access could add rows until the disk filled. A weekly raise for twenty
+     * years is still under it.
+     */
+    public static final int MAXIMUM_TERMS_PER_SOURCE = 1_000;
+
+    /** The cap on one source's receipts, for the reason {@code BillService} caps occurrences. */
+    public static final int MAXIMUM_RECEIPTS_PER_SOURCE = 5_000;
+
+    private static final BigDecimal MAX_HOURS = IncomeTerms.MAX_HOURS;
+
     private static final Logger log = LoggerFactory.getLogger(IncomeService.class);
 
     private final IncomeSourceRepository sources;
+    private final IncomeTermsRepository terms;
+    private final IncomeReceiptRepository receipts;
     private final AccountRepository accounts;
+    private final TransactionRepository transactions;
     private final MembershipService memberships;
+    private final Clock clock;
 
     public IncomeService(
             IncomeSourceRepository sources,
+            IncomeTermsRepository terms,
+            IncomeReceiptRepository receipts,
             AccountRepository accounts,
-            MembershipService memberships) {
+            TransactionRepository transactions,
+            MembershipService memberships,
+            Clock clock) {
         this.sources = sources;
+        this.terms = terms;
+        this.receipts = receipts;
         this.accounts = accounts;
+        this.transactions = transactions;
         this.memberships = memberships;
+        this.clock = clock;
     }
 
-    /** One month's income sources, each with what it is worth that month, plus the total. */
+    /**
+     * One month's income sources, each with its paychecks, plus the total.
+     *
+     * <p>A retired source is listed whenever it has a paycheck in the month, asked for or not: its
+     * paychecks count, and a total made of sources the list does not show would not add up.
+     */
     @Transactional(readOnly = true)
     public IncomeForPeriod list(UUID actorId, YearMonth period, boolean includeInactive) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
 
-        List<IncomeSource> found = sources.findAllForHousehold(household.id(), includeInactive);
-        List<IncomeView> views = views(household, found, period);
-
+        List<IncomeSource> found = sources.findAllForHousehold(household.id(), true);
+        List<IncomeView> views = new ArrayList<>();
         Money total = Money.zero(household.baseCurrency());
-        for (IncomeView view : views) {
-            // A RETIRED source is not income the household expects, even when the caller asked to
-            // see it. Counting it would overstate what there is to spend — and by an amount the
-            // size of a salary.
-            if (view.active()) {
-                total = total.plus(view.expectedForPeriod());
+        for (IncomeView view : views(household, found, period)) {
+            if (view.active() || includeInactive || !view.paychecks().isEmpty()) {
+                views.add(view);
             }
+            total = total.plus(view.expectedForPeriod());
         }
-        return new IncomeForPeriod(views, total);
+        return new IncomeForPeriod(List.copyOf(views), total);
     }
 
     @Transactional(readOnly = true)
@@ -112,25 +151,34 @@ public class IncomeService {
         }
 
         Currency currency = household.baseCurrency();
+        ParsedTerms parsed = parse(requested.terms(), currency);
         IncomeSource source =
                 IncomeSource.of(
                         household,
                         requested.name(),
-                        amount(requested.amount(), currency),
+                        parsed.paycheck(requested.recurrence(), currency),
                         requested.recurrence(),
                         currency);
         source.landsIn(requireAccountOrNull(requested.accountId(), household.id()));
+        source.startsOn(requested.startDate());
 
         IncomeSource saved = saveDistinctly(source);
+        IncomeTerms first = terms.save(parsed.from(saved, null, currency));
         log.info(
-                "income source created householdId={} incomeSourceId={} byUserId={} schedule={}",
+                "income source created householdId={} incomeSourceId={} byUserId={} schedule={}"
+                        + " payKind={}",
                 household.id(),
                 saved.id(),
                 actorId,
-                saved.recurrence().kind());
+                saved.recurrence().kind(),
+                first.payKind());
         return views(household, List.of(saved), null).getFirst();
     }
 
+    /**
+     * A partial update. New terms apply from {@code effectiveFrom} (today when not sent) and
+     * replace any that started on or after it; retiring keeps the paychecks up to the end date.
+     */
     @Transactional
     public IncomeView update(UUID actorId, UUID sourceId, IncomeChanges changes) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
@@ -140,11 +188,21 @@ public class IncomeService {
 
         requireCurrentVersion(source.version(), changes.version());
 
+        if (changes.terms() != null) {
+            ParsedTerms parsed = parse(changes.terms(), currency);
+            LocalDate from = changes.effectiveFrom() == null ? today() : changes.effectiveFrom();
+            if (terms.countForSource(household.id(), sourceId) >= MAXIMUM_TERMS_PER_SOURCE) {
+                throw new ConflictException(
+                        ErrorCode.CONFLICT, "this income source has changed pay too many times");
+            }
+            terms.deleteFrom(household.id(), sourceId, from);
+            terms.save(parsed.from(source, from, currency));
+        } else if (changes.effectiveFrom() != null) {
+            throw refuse("send the pay terms that take effect", "effectiveFrom");
+        }
+
         if (changes.name() != null) {
             source.rename(changes.name());
-        }
-        if (changes.amount() != null) {
-            source.expect(amount(changes.amount(), currency), currency);
         }
         if (changes.recurrence() != null) {
             source.rescheduleTo(changes.recurrence());
@@ -157,26 +215,54 @@ public class IncomeService {
             case Change.SetTo<UUID> into ->
                     source.landsIn(requireAccount(into.value(), household.id()).id());
         }
-        if (changes.active() != null) {
-            if (changes.active()) {
-                source.activate();
-            } else {
-                source.deactivate();
+        LocalDate start =
+                switch (changes.startDate()) {
+                    case Change.Unchanged<LocalDate> ignored -> source.startDate().orElse(null);
+                    case Change.Cleared<LocalDate> ignored -> null;
+                    case Change.SetTo<LocalDate> on -> on.value();
+                };
+        // The start and end dates are checked together here, and set in an order in which the
+        // entity's own check never sees one new date beside the other old one.
+        if (Boolean.TRUE.equals(changes.active())) {
+            if (changes.endDate() != null) {
+                throw refuse("an end date belongs to retiring a source", "endDate");
             }
+            source.activate();
+            source.startsOn(start);
+        } else if (Boolean.FALSE.equals(changes.active())) {
+            LocalDate end = changes.endDate() == null ? today() : changes.endDate();
+            requireOrdered(start, end, "endDate");
+            source.startsOn(null);
+            source.retire(end);
+            source.startsOn(start);
+        } else {
+            if (changes.endDate() != null) {
+                throw refuse("send active: false with an end date", "endDate");
+            }
+            requireOrdered(start, source.endDate().orElse(null), "startDate");
+            source.startsOn(start);
         }
+
+        // The mirror an older client reads: the latest terms' plan paycheck, on today's schedule.
+        IncomeTerms latest =
+                IncomeTerms.latest(terms.findForSources(household.id(), List.of(sourceId)));
+        source.expect(latest.paycheck(source.recurrence(), currency), currency);
 
         IncomeSource saved = saveDistinctly(source);
         log.info(
-                "income source updated householdId={} incomeSourceId={} byUserId={} active={}",
+                "income source updated householdId={} incomeSourceId={} byUserId={} active={}"
+                        + " termsChanged={}",
                 household.id(),
                 sourceId,
                 actorId,
-                saved.isActive());
+                saved.isActive(),
+                changes.terms() != null);
         return views(household, List.of(saved), null).getFirst();
     }
 
     /**
-     * Deletes a source. Nothing in the ledger changes: an income source was never a transaction.
+     * Deletes a source, its terms and its receipts. Nothing in the ledger changes: an income source
+     * was never a transaction.
      */
     @Transactional
     public void delete(UUID actorId, UUID sourceId) {
@@ -192,10 +278,90 @@ public class IncomeService {
                 actorId);
     }
 
+    // ------------------------------------------------------------------------------- paychecks
+
+    /**
+     * Marks one paycheck received — idempotent, and it creates the row (ADR-0032's write path).
+     *
+     * @param payDate a date the source projects a paycheck on, or one a receipt already exists at
+     * @param receivedAmount what arrived; null means the plan figure
+     * @param transactionId the deposit, or null. It must be this household's and money in
+     * @throws NotFoundException if the date is not a paycheck of this source
+     * @throws ConflictException {@code conflict} for a deposit that already records a paycheck
+     */
+    @Transactional
+    public PaycheckView receive(
+            UUID actorId,
+            UUID sourceId,
+            LocalDate payDate,
+            String receivedAmount,
+            UUID transactionId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        IncomeSource source = require(sourceId, household.id());
+        Currency currency = household.baseCurrency();
+
+        IncomeReceipt receipt = receipts.findOne(household.id(), sourceId, payDate).orElse(null);
+        if (receipt == null) {
+            if (!source.payDatesIn(YearMonth.from(payDate)).contains(payDate)) {
+                throw new NotFoundException("this income source has no paycheck on that date");
+            }
+            if (receipts.countForSource(household.id(), sourceId) >= MAXIMUM_RECEIPTS_PER_SOURCE) {
+                throw new ConflictException(
+                        ErrorCode.CONFLICT,
+                        "this income source already has the most receipts we allow");
+            }
+            receipt = IncomeReceipt.of(source, payDate);
+        }
+
+        Money planned = planned(source, payDate, currency);
+        Money amount =
+                receivedAmount == null
+                        // One tap: "it arrived" means "the plan figure arrived".
+                        ? planned
+                        : AmountText.parse(
+                                receivedAmount,
+                                currency,
+                                AmountText.Sign.NOT_NEGATIVE,
+                                "receivedAmount");
+        receipt.receive(amount, requireDepositOrNull(transactionId, household.id()), currency);
+
+        IncomeReceipt saved = saveReceiptDistinctly(receipt);
+        log.info(
+                "paycheck received householdId={} incomeSourceId={} payDate={} linked={}"
+                        + " byUserId={}",
+                household.id(),
+                sourceId,
+                payDate,
+                saved.transactionId().isPresent(),
+                actorId);
+        return paycheck(source, payDate, planned, saved, currency);
+    }
+
+    /** Undoes a receipt, so the paycheck counts its plan figure again. */
+    @Transactional
+    public void undo(UUID actorId, UUID sourceId, LocalDate payDate) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        require(sourceId, householdId);
+
+        IncomeReceipt receipt =
+                receipts.findOne(householdId, sourceId, payDate)
+                        .orElseThrow(
+                                () -> new NotFoundException("nothing is received for that date"));
+        receipts.delete(receipt);
+        log.info(
+                "paycheck receipt undone householdId={} incomeSourceId={} payDate={} byUserId={}",
+                householdId,
+                sourceId,
+                payDate,
+                actorId);
+    }
+
     // ------------------------------------------------------------------------------- internals
 
     /**
-     * @param period the month to count arrivals in, or null for a source on its own — see {@code
+     * @param period the month to project, or null for a source on its own — see {@code
      *     BillService.views} for why a write answers with the second kind
      */
     private List<IncomeView> views(
@@ -206,31 +372,101 @@ public class IncomeService {
         Currency currency = household.baseCurrency();
         Map<UUID, String> accountNames = accountNamesFor(household.id(), found);
 
+        Set<UUID> ids = new HashSet<>();
+        for (IncomeSource source : found) {
+            ids.add(source.id());
+        }
+        Map<UUID, List<IncomeTerms>> termsBySource = new HashMap<>();
+        for (IncomeTerms row : terms.findForSources(household.id(), ids)) {
+            termsBySource.computeIfAbsent(row.incomeSourceId(), id -> new ArrayList<>()).add(row);
+        }
+        Map<UUID, List<IncomeReceipt>> receiptsBySource = new HashMap<>();
+        if (period != null) {
+            for (IncomeReceipt row :
+                    receipts.findBetween(household.id(), period.atDay(1), period.atEndOfMonth())) {
+                receiptsBySource
+                        .computeIfAbsent(row.incomeSourceId(), id -> new ArrayList<>())
+                        .add(row);
+            }
+        }
+
         List<IncomeView> views = new ArrayList<>(found.size());
         for (IncomeSource source : found) {
-            List<LocalDate> dates =
-                    period == null ? List.of() : source.recurrence().datesIn(period);
-            Money amount = Money.of(source.amount(), currency);
-            // The whole of this feature's income arithmetic: the figure, as many times as it
-            // arrives. A fortnightly wage is worth three of itself in a three-payday month.
-            Money expected = amount.times(dates.size());
+            List<IncomeTerms> sourceTerms = termsBySource.getOrDefault(source.id(), List.of());
+            List<PaycheckView> paychecks = new ArrayList<>();
+            if (period != null) {
+                for (Projection.Slot<IncomeReceipt> slot :
+                        Projection.merge(
+                                source.payDatesIn(period),
+                                receiptsBySource.getOrDefault(source.id(), List.of()),
+                                IncomeReceipt::payDate)) {
+                    // A receipt paired with a moved pay date is reported at its own date: that is
+                    // the date the API addresses it at.
+                    LocalDate date =
+                            slot.recorded() == null ? slot.date() : slot.recorded().payDate();
+                    Money planned =
+                            IncomeTerms.inEffectOn(sourceTerms, date)
+                                    .paycheck(source.recurrence(), currency);
+                    paychecks.add(paycheck(source, date, planned, slot.recorded(), currency));
+                }
+            }
+            Money expected = Money.zero(currency);
+            List<LocalDate> dates = new ArrayList<>(paychecks.size());
+            for (PaycheckView paycheck : paychecks) {
+                expected = expected.plus(paycheck.counted());
+                dates.add(paycheck.payDate());
+            }
+
+            IncomeTerms shown =
+                    period == null
+                            ? IncomeTerms.latest(sourceTerms)
+                            : IncomeTerms.inEffectOn(sourceTerms, period.atEndOfMonth());
             views.add(
                     new IncomeView(
                             source.id(),
                             source.name(),
-                            amount,
+                            shown.paycheck(source.recurrence(), currency),
+                            shown.maxPaycheck(source.recurrence(), currency).orElse(null),
+                            shown.payKind(),
+                            shown.hourlyRate().map(rate -> Money.of(rate, currency)).orElse(null),
+                            shown.minHours().orElse(null),
+                            shown.maxHours().orElse(null),
                             source.recurrence(),
                             source.accountId().orElse(null),
                             source.accountId().map(accountNames::get).orElse(null),
                             source.sourceOfTruth(),
                             source.isActive(),
-                            dates,
+                            source.startDate().orElse(null),
+                            source.endDate().orElse(null),
+                            List.copyOf(dates),
+                            List.copyOf(paychecks),
                             expected,
                             source.createdAt(),
                             source.updatedAt(),
                             source.version()));
         }
         return views;
+    }
+
+    private Money planned(IncomeSource source, LocalDate payDate, Currency currency) {
+        return IncomeTerms.inEffectOn(
+                        terms.findForSources(source.householdId(), List.of(source.id())), payDate)
+                .paycheck(source.recurrence(), currency);
+    }
+
+    private static PaycheckView paycheck(
+            IncomeSource source,
+            LocalDate payDate,
+            Money planned,
+            IncomeReceipt receipt,
+            Currency currency) {
+        return new PaycheckView(
+                source.id(),
+                payDate,
+                planned,
+                receipt == null ? null : Money.of(receipt.receivedAmount(), currency),
+                receipt == null ? null : receipt.transactionId().orElse(null),
+                receipt != null);
     }
 
     private Map<UUID, String> accountNamesFor(UUID householdId, List<IncomeSource> found) {
@@ -248,6 +484,96 @@ public class IncomeService {
         return names;
     }
 
+    /**
+     * Terms checked field by field, so a form can put the message beside the input. The entity
+     * checks the same rules and is the control.
+     */
+    private static ParsedTerms parse(PayTermsText text, Currency currency) {
+        if (text == null) {
+            throw refuse("pay terms are required", "amount");
+        }
+        PayKind kind = text.kind() == null ? PayKind.FIXED : text.kind();
+        if (kind == PayKind.FIXED) {
+            if (text.hourlyRate() != null || text.minHours() != null || text.maxHours() != null) {
+                throw refuse("a fixed amount has no hourly terms", "hourlyRate");
+            }
+            return new ParsedTerms(
+                    kind,
+                    AmountText.parse(
+                            text.amount(), currency, AmountText.Sign.NOT_NEGATIVE, "amount"),
+                    null,
+                    null,
+                    null);
+        }
+        if (text.amount() != null) {
+            throw refuse("an hourly paycheck is worked out from its rate and hours", "amount");
+        }
+        Money rate =
+                AmountText.parse(
+                        text.hourlyRate(), currency, AmountText.Sign.NOT_NEGATIVE, "hourlyRate");
+        BigDecimal min = hours(text.minHours(), "minHours");
+        BigDecimal max = hours(text.maxHours(), "maxHours");
+        if (max.signum() == 0) {
+            throw refuse("the most hours a week must be more than zero", "maxHours");
+        }
+        if (min.compareTo(max) > 0) {
+            throw refuse("the fewest hours cannot be more than the most", "minHours");
+        }
+        return new ParsedTerms(kind, null, rate, min, max);
+    }
+
+    private static BigDecimal hours(String text, String field) {
+        if (text == null) {
+            throw refuse("hours per week are required", field);
+        }
+        BigDecimal hours;
+        try {
+            hours = new BigDecimal(text.strip());
+        } catch (NumberFormatException malformed) {
+            throw refuse("unparseable hours", field);
+        }
+        if (hours.signum() < 0
+                || hours.compareTo(MAX_HOURS) > 0
+                || hours.stripTrailingZeros().scale() > 2) {
+            throw refuse("hours per week are 0–168 with at most two decimal places", field);
+        }
+        return hours;
+    }
+
+    private record ParsedTerms(
+            PayKind kind, Money amount, Money rate, BigDecimal minHours, BigDecimal maxHours) {
+
+        /** The plan paycheck, as {@link IncomeTerms#paycheck} works it out. */
+        Money paycheck(Recurrence schedule, Currency currency) {
+            return kind == PayKind.FIXED
+                    ? amount
+                    : IncomeTerms.hourlyPaycheck(rate.amount(), minHours, schedule, currency);
+        }
+
+        IncomeTerms from(IncomeSource source, LocalDate effectiveFrom, Currency currency) {
+            return kind == PayKind.FIXED
+                    ? IncomeTerms.fixed(source, effectiveFrom, amount, currency)
+                    : IncomeTerms.hourly(source, effectiveFrom, rate, minHours, maxHours, currency);
+        }
+
+        /** Redacted: it carries somebody's pay. */
+        @Override
+        public String toString() {
+            return "ParsedTerms[kind=" + kind + "]";
+        }
+    }
+
+    private static void requireOrdered(LocalDate start, LocalDate end, String field) {
+        if (start != null && end != null && end.isBefore(start)) {
+            throw refuse("an end date cannot be before the start date", field);
+        }
+    }
+
+    private static InvalidRequestException refuse(String detail, String field) {
+        return new InvalidRequestException(
+                ErrorCode.VALIDATION_FAILED, detail, Map.of("field", field));
+    }
+
     private IncomeSource require(UUID sourceId, UUID householdId) {
         return sources.findByIdAndHouseholdId(sourceId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such income source"));
@@ -260,6 +586,21 @@ public class IncomeService {
 
     private UUID requireAccountOrNull(UUID accountId, UUID householdId) {
         return accountId == null ? null : requireAccount(accountId, householdId).id();
+    }
+
+    /** A deposit: this household's transaction, and money in. Another household's is a 404. */
+    private UUID requireDepositOrNull(UUID transactionId, UUID householdId) {
+        if (transactionId == null) {
+            return null;
+        }
+        Transaction deposit =
+                transactions
+                        .findByIdAndHouseholdId(transactionId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        if (deposit.amount().signum() <= 0) {
+            throw refuse("a paycheck is recorded against money in", "transactionId");
+        }
+        return deposit.id();
     }
 
     private static void requireCurrentVersion(long actual, long expected) {
@@ -282,6 +623,23 @@ public class IncomeService {
         }
     }
 
+    /** Two members receiving the same paycheck at once, or one deposit for two paychecks: a 409. */
+    private IncomeReceipt saveReceiptDistinctly(IncomeReceipt receipt) {
+        try {
+            return receipts.saveAndFlush(receipt);
+        } catch (DataIntegrityViolationException violation) {
+            if (mentions(violation, "ux_income_receipts_source_pay_date")) {
+                throw new ConflictException(
+                        ErrorCode.CONFLICT, "this paycheck was recorded a moment ago");
+            }
+            if (mentions(violation, "ux_income_receipts_transaction_id")) {
+                throw new ConflictException(
+                        ErrorCode.CONFLICT, "this deposit already records another paycheck");
+            }
+            throw violation;
+        }
+    }
+
     /** See {@code EnvelopeService.mentions} — matched on our own constraint name, not on text. */
     private static boolean mentions(DataIntegrityViolationException violation, String constraint) {
         for (Throwable cause = violation; cause != null; cause = cause.getCause()) {
@@ -293,7 +651,7 @@ public class IncomeService {
         return false;
     }
 
-    private static Money amount(String text, Currency currency) {
-        return AmountText.parse(text, currency, AmountText.Sign.NOT_NEGATIVE, "amount");
+    private LocalDate today() {
+        return LocalDate.now(clock);
     }
 }
