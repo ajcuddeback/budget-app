@@ -166,6 +166,10 @@ The one new API route. Public, so the app can identify a server before anyone si
 
 - Every screen reads through a repository that returns the **last cached copy first**, then
   refreshes from the API; the cached copy is replaced only by a successful response.
+- A fresh response is shown **before** it is cached, and caching it is best effort: a cache that
+  cannot be written (sealed by a sign-out, a full disk) is logged by error type only and changes
+  nothing on screen. A response the client cannot decode, whatever the decode throws, is an
+  "unexpected answer" error. A refresh always ends: never left loading.
 - The cache is a Drift (SQLite) database **encrypted with SQLCipher**, keyed by 32 random bytes
   generated on first sign-in and held in secure storage beside the token. It is excluded from
   backups (Android `allowBackup="false"` and `dataExtractionRules`; iOS
