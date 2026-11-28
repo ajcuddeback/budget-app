@@ -2,6 +2,7 @@ package com.budgetowl.bill.service;
 
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
  * What a household is recording about one occurrence.
@@ -15,6 +16,12 @@ import java.time.LocalDate;
  * @param paidDate when, for {@code PAID}. Null means today
  * @param today the client's own date, or null for the server's ({@code HouseholdDay}): what "today"
  *     means when {@code paidDate} is null
+ * @param paidFromAccountId for {@code PAID} only, and optional: "Paid from" — the same save records
+ *     the spending transaction in this account. Null leaves whatever is linked as it is
  */
 public record StatusRecord(
-        OccurrenceStatus status, String actualAmount, LocalDate paidDate, LocalDate today) {}
+        OccurrenceStatus status,
+        String actualAmount,
+        LocalDate paidDate,
+        LocalDate today,
+        UUID paidFromAccountId) {}

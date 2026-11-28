@@ -322,6 +322,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -341,6 +343,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -360,6 +364,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -379,6 +385,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -398,6 +406,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -417,6 +427,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -436,25 +448,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -474,6 +469,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -493,6 +511,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -512,6 +532,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -531,6 +553,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -550,6 +574,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -569,6 +595,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -588,6 +616,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -607,6 +637,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -626,6 +658,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -645,6 +679,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -664,6 +700,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1401,6 +1439,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1420,6 +1460,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1439,6 +1481,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1458,6 +1502,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1477,6 +1523,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1496,6 +1544,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1515,25 +1565,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1553,6 +1586,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1572,6 +1628,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1591,6 +1649,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1610,6 +1670,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1629,6 +1691,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1648,6 +1712,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1667,6 +1733,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1686,6 +1754,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1705,6 +1775,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1724,6 +1796,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1743,6 +1817,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2919,6 +2995,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2938,6 +3016,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2957,6 +3037,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2976,6 +3058,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2995,6 +3079,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3014,6 +3100,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3033,25 +3121,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3071,6 +3142,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3090,6 +3184,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3109,6 +3205,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3128,6 +3226,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3147,6 +3247,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3166,6 +3268,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3185,6 +3289,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3204,6 +3310,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3223,6 +3331,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3242,6 +3352,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3261,6 +3373,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4010,6 +4124,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4029,6 +4145,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4048,6 +4166,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4067,6 +4187,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4086,6 +4208,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4105,6 +4229,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4124,25 +4250,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4162,6 +4271,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4181,6 +4313,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4200,6 +4334,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4219,6 +4355,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4238,6 +4376,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4257,6 +4397,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4276,6 +4418,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4295,6 +4439,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4314,6 +4460,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4333,6 +4481,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4352,6 +4502,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5512,6 +5664,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5531,6 +5685,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5550,6 +5706,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5569,6 +5727,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5588,6 +5748,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5607,6 +5769,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5626,25 +5790,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5664,6 +5811,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5683,6 +5853,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5702,6 +5874,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5721,6 +5895,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5740,6 +5916,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5759,6 +5937,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5778,6 +5958,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5797,6 +5979,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5816,6 +6000,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5835,6 +6021,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5854,6 +6042,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7037,6 +7227,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7056,6 +7248,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7075,6 +7269,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7094,6 +7290,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7113,6 +7311,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7132,6 +7332,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7151,25 +7353,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7189,6 +7374,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7208,6 +7416,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7227,6 +7437,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7246,6 +7458,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7265,6 +7479,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7284,6 +7500,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7303,6 +7521,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7322,6 +7542,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7341,6 +7563,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7360,6 +7584,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7379,6 +7605,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8600,6 +8828,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8619,6 +8849,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8638,6 +8870,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8657,6 +8891,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8676,6 +8912,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8695,6 +8933,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8714,25 +8954,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8752,6 +8975,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8771,6 +9017,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8790,6 +9038,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8809,6 +9059,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8828,6 +9080,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8847,6 +9101,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8866,6 +9122,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8885,6 +9143,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8904,6 +9164,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8923,6 +9185,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8942,6 +9206,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10182,6 +10448,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10201,6 +10469,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10220,6 +10490,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10239,6 +10511,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10258,6 +10532,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10277,6 +10553,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10296,25 +10574,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10334,6 +10595,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10353,6 +10637,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10372,6 +10658,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10391,6 +10679,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10410,6 +10700,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10429,6 +10721,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10448,6 +10742,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10467,6 +10763,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10486,6 +10784,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10505,6 +10805,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10524,6 +10826,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11865,6 +12169,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11884,6 +12190,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11903,6 +12211,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11922,6 +12232,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11941,6 +12253,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11960,6 +12274,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11979,25 +12295,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12017,6 +12316,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12036,6 +12358,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12055,6 +12379,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12074,6 +12400,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12093,6 +12421,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12112,6 +12442,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12131,6 +12463,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12150,6 +12484,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12169,6 +12505,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12188,6 +12526,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12207,6 +12547,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13668,6 +14010,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13687,6 +14031,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13706,6 +14052,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13725,6 +14073,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13744,6 +14094,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13763,6 +14115,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13782,25 +14136,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13820,6 +14157,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13839,6 +14199,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13858,6 +14220,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13877,6 +14241,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13896,6 +14262,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13915,6 +14283,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13934,6 +14304,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13953,6 +14325,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13972,6 +14346,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -13991,6 +14367,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -14010,6 +14388,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15509,6 +15889,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15528,6 +15910,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15547,6 +15931,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15566,6 +15952,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15585,6 +15973,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15604,6 +15994,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15623,25 +16015,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15661,6 +16036,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15680,6 +16078,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15699,6 +16099,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15718,6 +16120,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15737,6 +16141,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15756,6 +16162,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15775,6 +16183,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15794,6 +16204,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15813,6 +16225,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15832,6 +16246,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -15851,6 +16267,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16785,6 +17203,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16804,6 +17224,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16823,6 +17245,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16842,6 +17266,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16861,6 +17287,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16880,6 +17308,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16899,25 +17329,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16937,6 +17350,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16956,6 +17392,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16975,6 +17413,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -16994,6 +17434,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -17013,6 +17455,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -17032,6 +17476,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -17051,6 +17497,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -17070,6 +17518,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -17089,6 +17539,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -17108,6 +17560,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -17127,6 +17581,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18685,6 +19141,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18704,6 +19162,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18723,6 +19183,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18742,6 +19204,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18761,6 +19225,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18780,6 +19246,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18799,25 +19267,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18837,6 +19288,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18856,6 +19330,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18875,6 +19351,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18894,6 +19372,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18913,6 +19393,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18932,6 +19414,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18951,6 +19435,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18970,6 +19456,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -18989,6 +19477,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -19008,6 +19498,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -19027,6 +19519,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -19962,6 +20456,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -19981,6 +20477,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20000,6 +20498,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20019,6 +20519,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20038,6 +20540,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20057,6 +20561,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20076,25 +20582,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20114,6 +20603,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20133,6 +20645,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20152,6 +20666,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20171,6 +20687,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20190,6 +20708,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20209,6 +20729,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20228,6 +20750,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20247,6 +20771,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20266,6 +20792,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20285,6 +20813,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -20304,6 +20834,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21258,6 +21790,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21277,6 +21811,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21296,6 +21832,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21315,6 +21853,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21334,6 +21874,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21353,6 +21895,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21372,25 +21916,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21410,6 +21937,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21429,6 +21979,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21448,6 +22000,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21467,6 +22021,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21486,6 +22042,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21505,6 +22063,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21524,6 +22084,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21543,6 +22105,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21562,6 +22126,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21581,6 +22147,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -21600,6 +22168,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -22673,8 +23243,8 @@
       "correlationId" : "fixture-correlation",
       "params" : {
         "items" : [ {
-          "reason" : "subject-changed",
-          "itemKey" : "cat.row-2026-08-20-chase-out-94.1"
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
+          "reason" : "subject-changed"
         }, {
           "reason" : "basis-changed"
         } ]
@@ -22988,6 +23558,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23007,6 +23579,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23026,6 +23600,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
@@ -23045,6 +23621,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23064,6 +23642,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23083,6 +23663,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23102,25 +23684,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23140,6 +23705,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23159,6 +23747,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23178,6 +23768,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23197,6 +23789,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23216,6 +23810,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23235,6 +23831,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23254,6 +23852,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23273,6 +23873,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23292,6 +23894,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23311,6 +23915,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -23330,6 +23936,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -24888,6 +25496,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -24907,6 +25517,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -24926,6 +25538,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
@@ -24945,6 +25559,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -24964,6 +25580,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -24983,6 +25601,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25002,25 +25622,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25040,6 +25643,29 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25059,6 +25685,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25078,6 +25706,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25097,6 +25727,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25116,6 +25748,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25135,6 +25769,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25154,6 +25790,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25173,6 +25811,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25192,6 +25832,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25211,6 +25853,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -25230,6 +25874,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26330,6 +26976,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
@@ -26349,6 +26997,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26368,6 +27018,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 2
@@ -26387,6 +27039,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26406,6 +27060,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26425,6 +27081,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
@@ -26444,25 +27102,12 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : {
+          "billId" : "bill-internet",
+          "name" : "Internet",
+          "dueDate" : "2026-08-25"
+        },
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26482,6 +27127,33 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : {
+          "billId" : "bill-gym",
+          "name" : "Gym",
+          "dueDate" : "2026-08-18"
+        },
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26501,6 +27173,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26520,6 +27194,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26539,6 +27215,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26558,6 +27236,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26577,6 +27257,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26596,6 +27278,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26615,6 +27299,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26634,6 +27320,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26653,6 +27341,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -26672,6 +27362,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27150,6 +27842,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
@@ -27169,6 +27863,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27188,6 +27884,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 2
@@ -27207,6 +27905,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27226,6 +27926,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27245,6 +27947,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
@@ -27264,25 +27968,12 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
+        "envelope" : null,
+        "bill" : {
+          "billId" : "bill-internet",
+          "name" : "Internet",
+          "dueDate" : "2026-08-25"
+        },
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27302,6 +27993,33 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : {
+          "billId" : "bill-gym",
+          "name" : "Gym",
+          "dueDate" : "2026-08-18"
+        },
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27321,6 +28039,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27340,6 +28060,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27359,6 +28081,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27378,6 +28102,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27397,6 +28123,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27416,6 +28144,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27435,6 +28165,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27454,6 +28186,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27473,6 +28207,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -27492,6 +28228,8 @@
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0

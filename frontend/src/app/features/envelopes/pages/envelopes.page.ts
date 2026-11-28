@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
@@ -6,10 +7,13 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { currentPeriod, shiftPeriod } from '../../../core/period';
+import { LastAccountService } from '../../../core/last-account.service';
+import { currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { Account } from '../../accounts/data/account.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
 import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { EnvelopeDialogComponent } from '../components/envelope-dialog.component';
@@ -58,6 +62,7 @@ type PendingAction =
 @Component({
   selector: 'app-envelopes-page',
   imports: [
+    RouterLink,
     TranslatePipe,
     MoneyPipe,
     DateOnlyPipe,
@@ -74,8 +79,12 @@ type PendingAction =
 export class EnvelopesPage {
   private readonly service = inject(EnvelopesService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly accountsService = inject(AccountsService);
+  private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
+  /** `?period=2026-08`, from a transaction's envelope chip: the month to open on. */
+  private readonly askedPeriod = inject(ActivatedRoute).snapshot.queryParamMap.get('period');
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
@@ -84,6 +93,17 @@ export class EnvelopesPage {
   protected readonly period = signal(currentPeriod());
   private readonly envelopes = signal<readonly Envelope[]>([]);
   protected readonly categories = signal<readonly Category[]>([]);
+  private readonly accounts = signal<readonly Account[]>([]);
+  /**
+   * What "Paid with" may name: open accounts in the envelope's currency. An account in another
+   * currency would be refused (ADR-0022), so it is not offered.
+   */
+  protected readonly payableAccounts = computed(() =>
+    this.accounts().filter((account) => !account.archived && account.currency === this.currency()),
+  );
+  protected readonly lastPaidWith = computed(() =>
+    this.lastAccount.pick('envelope-entry', this.payableAccounts()),
+  );
   protected readonly totals = signal<{
     allocated: string;
     spent: string;
@@ -151,9 +171,17 @@ export class EnvelopesPage {
         tone: 'destructive' as const,
       };
     }
+    const entry = action.kind === 'deleteEntry' ? action.entry : null;
     return {
       heading: this.i18n.t('envelopes.deleteEntryHeading'),
-      message: this.i18n.t('envelopes.deleteEntryMessage', { name: action.envelope.name }),
+      // Says that the transaction goes too, before a balance moves.
+      message:
+        entry?.recordedTransaction && entry.paidFromAccountName
+          ? this.i18n.t('envelopes.deleteRecordedEntryMessage', {
+              name: action.envelope.name,
+              account: entry.paidFromAccountName,
+            })
+          : this.i18n.t('envelopes.deleteEntryMessage', { name: action.envelope.name }),
       action: this.i18n.t('common.delete'),
       tone: 'destructive' as const,
     };
@@ -178,16 +206,20 @@ export class EnvelopesPage {
       // empty screen looks broken to somebody who knows they set envelopes up. So the most recent
       // month that has any wins, and the header names it plainly.
       const periods = await firstValueFrom(this.service.periods());
-      if (periods.length > 0 && !periods.includes(this.period())) {
+      if (this.askedPeriod && isPeriod(this.askedPeriod)) {
+        this.period.set(this.askedPeriod);
+      } else if (periods.length > 0 && !periods.includes(this.period())) {
         this.period.set(periods[0]);
       }
 
-      const [page, categories] = await Promise.all([
+      const [page, categories, accounts] = await Promise.all([
         firstValueFrom(this.service.list(this.period())),
         firstValueFrom(this.categoriesService.list()),
+        firstValueFrom(this.accountsService.list()),
       ]);
       this.envelopes.set(page.content);
       this.categories.set(categories.content);
+      this.accounts.set(accounts.content);
       this.totals.set({
         allocated: page.totalAllocated,
         spent: page.totalSpent,
@@ -347,6 +379,7 @@ export class EnvelopesPage {
     try {
       if (target.entry === null) {
         await firstValueFrom(this.service.logEntry(target.envelope.id, buildEntryCreate(form)));
+        this.lastAccount.remember('envelope-entry', form.paidFromAccountId);
         this.notice.set('envelopes.logged');
       } else {
         const patch = buildEntryPatch(target.entry, form);

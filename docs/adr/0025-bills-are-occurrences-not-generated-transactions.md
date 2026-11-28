@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-09-09
 - **Deciders:** Repository owner
+- **Amended by:**
+  [ADR-0045](0045-every-real-movement-is-a-transaction-and-plan-items-link-to-it.md) — "Paid from"
+  an account records the payment's transaction in the same save; un-paying deletes it
 
 ## Context
 

@@ -4,6 +4,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.UUID;
 
 /**
@@ -23,6 +24,8 @@ import java.util.UUID;
  *     guessing one would edit somebody else's pair
  * @param transfer true when this is one half of a transfer (slice 8). Reporting must not count it
  *     as income or expense
+ * @param envelope the envelope entry this transaction fills, or null — the row's chip
+ * @param bill the bill occurrence this transaction pays, or null — the row's chip
  */
 public record TransactionView(
         UUID id,
@@ -39,6 +42,15 @@ public record TransactionView(
         TransactionStatus status,
         UUID transferGroupId,
         boolean transfer,
+        EnvelopeLink envelope,
+        BillLink bill,
         Instant createdAt,
         Instant updatedAt,
-        long version) {}
+        long version) {
+
+    /** The envelope entry a transaction fills. */
+    public record EnvelopeLink(UUID envelopeId, UUID entryId, String name, YearMonth period) {}
+
+    /** The bill occurrence a transaction pays. */
+    public record BillLink(UUID billId, String name, LocalDate dueDate) {}
+}

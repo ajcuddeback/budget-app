@@ -48,6 +48,36 @@ test('@doc the ledger, and recording a transaction', async ({ page, doc }) => {
   await doc.capture('filled', 'The filled-in window: 18.40 out of Everyday Checking, Greenfield Market, Groceries.', {
     step: 7,
   });
+
+  // The envelopes are August's, so the date moves into August for the Envelope list.
+  await dialog.getByLabel('Date').fill('2026-08-20');
+  await dialog.getByLabel('Envelope').selectOption({ label: 'Groceries' });
+  await doc.capture('envelope', 'The Envelope list under Category, set to Groceries.', {
+    highlight: dialog.getByLabel('Envelope'),
+    step: 9,
+  });
+});
+
+test('@doc what a transaction pays for, and putting one in an envelope', async ({ page, doc }) => {
+  doc.guide('record-a-transaction');
+
+  await page.goto('/transactions');
+  const ledger = page.locator('.ledger');
+  await doc.capture(
+    'chips',
+    'The list: two Greenfield Market purchases marked Envelope: Groceries, the rent marked Bill: Rent, and Put in envelope on the spending that is in neither.',
+    { focus: ledger },
+  );
+
+  const kitchen = page.locator('.ledger-row').filter({ hasText: 'Corner Kitchen' });
+  await kitchen.getByRole('button', { name: 'Put in envelope' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Envelope').selectOption({ label: 'Eating Out' });
+  await doc.capture(
+    'put-in-envelope',
+    'The Put in envelope window for the Corner Kitchen purchase, with Eating Out chosen.',
+    { step: 2 },
+  );
 });
 
 test('@doc the work queue for transactions that need a category', async ({ page, doc }) => {

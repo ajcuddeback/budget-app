@@ -801,6 +801,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const account = DEMO_ACCOUNTS.find((one) => one.id === field('accountId'));
       const categoryId = field('categoryId') ?? null;
       const chosen = DEMO_CATEGORIES.find((one) => one.id === categoryId);
+      const chosenEnvelope = DEMO_ENVELOPES.find((one) => one.id === field('envelopeId'));
       return json(route, 201, {
         ...DEMO_TRANSACTIONS[0],
         id: 'txn-0099',
@@ -819,6 +820,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         note: field('note') ?? null,
         status: field('status') ?? 'CLEARED',
         transfer: false,
+        // "Envelope" on the form files it in the same save, as the server does.
+        envelope: chosenEnvelope
+          ? {
+              envelopeId: chosenEnvelope.id,
+              entryId: 'ent-0099',
+              name: chosenEnvelope.name,
+              period: chosenEnvelope.period,
+            }
+          : null,
+        bill: null,
         version: 0,
       });
     }
@@ -1049,6 +1060,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const paid = status === 'PAID';
       const tolerance = Number(bill.tolerance ?? 0);
       const actualAmount = paid ? (field('actualAmount') ?? bill.expectedAmount) : null;
+      // "Paid from" records the transaction in the same save; without it nothing is linked.
+      const paidFrom = paid
+        ? DEMO_ACCOUNTS.find((one) => one.id === field('paidFromAccountId'))
+        : undefined;
       const written = {
         billId,
         dueDate,
@@ -1056,7 +1071,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         status,
         actualAmount,
         paidDate: paid ? (field('paidDate') ?? dueDate) : null,
-        transactionId: null,
+        transactionId: paidFrom ? 'txn-0098' : null,
+        paidFromAccountId: paidFrom?.id ?? null,
+        paidFromAccountName: paidFrom?.name ?? null,
+        recordedTransaction: paidFrom !== undefined,
         statusSource: 'MANUAL',
         recorded: true,
         overdue: false,
@@ -1242,6 +1260,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return route.fulfill({ status: 204 });
       }
       if (method === 'POST') {
+        // "Paid with" records the transaction in the same save, and the entry is linked to it.
+        const paidWith = DEMO_ACCOUNTS.find((one) => one.id === field('paidFromAccountId'));
+        const attached = DEMO_TRANSACTIONS.find((one) => one.id === field('transactionId'));
+        const paidFrom = paidWith ?? DEMO_ACCOUNTS.find((one) => one.id === attached?.accountId);
         return json(route, 201, {
           ...DEMO_ENVELOPE_ENTRIES[1],
           id: 'ent-0099',
@@ -1253,9 +1275,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           payeeName: field('payeeName') ?? null,
           payeeId: field('payeeName') ? 'pay-0099' : null,
           note: field('note') ?? null,
-          // Attaching a transaction is what makes an entry SYNCED; typing one never does.
-          source: field('transactionId') ? 'SYNCED' : 'MANUAL',
-          transactionId: field('transactionId') ?? null,
+          // A linked transaction is what makes an entry SYNCED; typing one alone never does.
+          source: field('transactionId') || paidWith ? 'SYNCED' : 'MANUAL',
+          transactionId: field('transactionId') ?? (paidWith ? 'txn-0099' : null),
+          paidFromAccountId: paidFrom?.id ?? null,
+          paidFromAccountName: paidFrom?.name ?? null,
+          recordedTransaction: paidWith !== undefined,
           version: 0,
         });
       }

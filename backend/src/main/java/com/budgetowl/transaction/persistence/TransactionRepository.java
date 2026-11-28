@@ -236,4 +236,23 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             @Param("householdId") UUID householdId, @Param("transferGroupId") UUID transferGroupId);
 
     long countByHouseholdId(UUID householdId);
+
+    /**
+     * The account each of these transactions is in, for a plan item's "Paid from SoFi Checking".
+     *
+     * <p>One query for a whole log or month. Both rows are scoped on the household, so an id that
+     * is not this household's simply has no row.
+     */
+    @Query(
+            """
+            select new com.budgetowl.transaction.persistence.TransactionAccount(
+                t.id, a.id, a.name)
+            from Transaction t, Account a
+            where t.householdId = :householdId
+              and a.householdId = :householdId
+              and a.id = t.accountId
+              and t.id in :ids
+            """)
+    List<TransactionAccount> accountsOf(
+            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
 }

@@ -1,9 +1,9 @@
 # Feature: Money flow
 
-- **Status:** Agreed 2026-11-28 — build in the order below (#23, #24, #30, #31)
+- **Status:** Agreed 2026-11-28 — step 1 shipped; the rest in the order below (#23, #24, #30, #31)
 - **Owner:** Repository owner
 - **Last updated:** 2026-11-28
-- **Related:** ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
+- **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
   `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
 ## Purpose
@@ -44,7 +44,30 @@ and every plan item can show what fulfilled it.
 | **Import a statement**                                | transactions; each one that matches something already recorded is merged, not added (below)                       | as imported                                  |
 
 The **Paid with / Paid from / From / Into** field remembers the last account used per kind of
-action, so the common case stays one tap. Leaving it empty records the plan item alone.
+action, so the common case stays one tap. Leaving it empty records the plan item alone. The memory
+is **per person, on the device** (the web keeps it in the browser, under the signed-in user's id);
+it is never server state, so one member's habit is not another member's default.
+
+The account must be the household's (`404` otherwise), open (`409 account-archived`) and in the
+plan item's currency — the household's — or the save is refused with `400 validation-failed`,
+reason `currency-mismatch`. Both records are written in one database transaction, or neither is.
+
+## Linked pairs
+
+A plan item **owns** a transaction it recorded (`recorded_transaction`), and only **links** to one
+that already existed (put in an envelope, a check-in's charge).
+
+- **Envelope entry + the transaction "Paid with" recorded** are one purchase. Changing the date,
+  amount or payee on either changes both; deleting either deletes both. A transaction made into
+  money arriving is refused while it is in an envelope.
+- **Bill payment + the transaction "Paid from" recorded.** Re-stating the payment keeps the
+  transaction in step (an older phone that sends no account keeps the link); naming another
+  account moves it. **Mark as due**, **Skip** and **Forget** delete it. Deleting the transaction
+  leaves the bill paid, no longer linked.
+- **A link the plan item did not make** is never deleted by it: deleting the entry only takes the
+  transaction out of the envelope, and un-paying a bill only unlinks it. Deleting a linked
+  transaction leaves the entry and its amount, as it always has.
+- Deleting a whole envelope or bill deletes no transaction: the money was spent.
 
 ## Card items
 
@@ -99,8 +122,12 @@ keep both** (for a payment that really was made twice). Rows with no likely matc
 
 ## What each screen says about the others
 
-- Every main page opens with one line saying what it is for and how it connects ("Bills are what
-  you plan to pay. Mark one paid from an account to record the payment.").
+- Every main page opens with one line saying what it is for and how it connects:
+  - Bills: "Bills are what you plan to pay. Mark one paid from an account to record the payment."
+  - Envelopes: "Envelopes are what you've decided to spend. Log spending paid with an account to
+    record it there too."
+  - Transactions: "Transactions are what actually happened in your accounts. Put one in an
+    envelope to count it against your plan."
 - An account links to its transactions; a card shows unpaid items, limit and due day.
 - A transaction row shows chips for what it fulfils (envelope, bill, goal, debt, paycheck) and, on
   a card, Paid · account · date.

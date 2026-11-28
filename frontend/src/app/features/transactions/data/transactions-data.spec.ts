@@ -48,6 +48,7 @@ const form = (overrides: Partial<TransactionFormValue> = {}): TransactionFormVal
   categoryId: 'c3',
   note: 'weekly shop',
   status: 'CLEARED',
+  envelopeId: '',
   ...overrides,
 });
 
@@ -117,6 +118,15 @@ describe('buildTransactionCreate', () => {
       amount: '-42.50',
       status: 'CLEARED',
     });
+  });
+
+  it('files spending in the chosen envelope, and never money arriving', () => {
+    expect(buildTransactionCreate(form({ envelopeId: 'env-1' })).envelopeId).toBe('env-1');
+    // Left selected before switching direction: income is not envelope spending.
+    expect(
+      'envelopeId' in buildTransactionCreate(form({ envelopeId: 'env-1', direction: 'in' })),
+    ).toBe(false);
+    expect('envelopeId' in buildTransactionCreate(form())).toBe(false);
   });
 });
 

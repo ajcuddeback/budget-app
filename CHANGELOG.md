@@ -11,8 +11,24 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Pay once, record it everywhere.** Logging spending in an envelope can say which account it was
+  **Paid with**, and marking a bill paid can say which account it was **Paid from**: one save then
+  records the payment in that account too. Leave it as "Not from an account" and nothing changes.
+  Deleting or undoing the entry or payment removes the transaction it recorded, and never one that
+  was already there. (#23, #30)
+- **Put a transaction in an envelope** from its row, or choose an **Envelope** when you record one.
+  Each transaction shows what it pays for — "Envelope: Groceries", "Bill: Rent" — and each
+  envelope entry and paid bill shows "Paid from Everyday Checking", which opens the transaction.
+- Each account choice remembers the one you used last, for you, on this device.
 - **On the phone, select a bill's, income source's or envelope's name for its actions.** Edit,
   Retire, Archive and Delete open from the name as well as from the small ⋮. (#34)
+
+### After upgrading
+
+- Nothing you recorded changes. Existing links between envelope entries or bills and transactions
+  stay links: undoing one never deletes the transaction. An older phone keeps working as before.
 
 ## [0.2.0] - 2026-11-28
 

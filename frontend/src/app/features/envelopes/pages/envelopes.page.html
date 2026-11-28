@@ -215,6 +215,18 @@
                               <!-- Said on every row: a figure typed and one taken from a
                                    transaction are different kinds of claim. -->
                               <span class="badge">{{ sourceKey(entry.source) | t }}</span>
+                              @if (entry.transactionId && entry.paidFromAccountName) {
+                                <span class="log-sep" aria-hidden="true">·</span>
+                                <!-- Opens the transaction that recorded it, in its account. -->
+                                <a
+                                  class="link"
+                                  routerLink="/transactions"
+                                  [queryParams]="{ transaction: entry.transactionId }"
+                                  >{{
+                                    'moneyFlow.paidFrom' | t: { account: entry.paidFromAccountName }
+                                  }}</a
+                                >
+                              }
                             </span>
                             @if (entry.note) {
                               <span class="log-note">{{ entry.note }}</span>
@@ -330,6 +342,8 @@
   <app-quick-add
     [envelope]="target.envelope"
     [entry]="target.entry"
+    [accounts]="payableAccounts()"
+    [defaultAccountId]="lastPaidWith()"
     [today]="today()"
     [busy]="dialogBusy()"
     [error]="dialogError()"

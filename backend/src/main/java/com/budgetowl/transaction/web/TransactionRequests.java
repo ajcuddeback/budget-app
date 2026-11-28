@@ -53,6 +53,8 @@ public final class TransactionRequests {
      *     managing a payee list first
      * @param categoryId optional: absent is "Needs a category", a normal state and not an error
      * @param status optional, defaulting to {@code CLEARED}
+     * @param envelopeId optional: also file it in this envelope, in the same save. Money leaving an
+     *     account in the household's currency only, as for "Put in envelope"
      */
     public record CreateTransactionRequest(
             @NotNull UUID accountId,
@@ -61,7 +63,8 @@ public final class TransactionRequests {
             @Size(max = Payee.NAME_MAX_LENGTH) String payeeName,
             UUID categoryId,
             @Size(max = Transaction.NOTE_MAX_LENGTH) String note,
-            @Pattern(regexp = "PENDING|CLEARED") String status) {
+            @Pattern(regexp = "PENDING|CLEARED") String status,
+            UUID envelopeId) {
 
         /** Redacted — see the class Javadoc. */
         @Override

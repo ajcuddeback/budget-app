@@ -4,9 +4,10 @@ Each bill shows a row for every date it falls on this month, and you tick each o
 it. One button does the ordinary case, and if it didn't go the way you planned, there's a way to
 say that too.
 
-**Marking a bill paid records what you say happened.** It doesn't move money, and it doesn't
-create a transaction — Budget Owl never claims money moved on your behalf. If you want the payment
-in your records as well, [record it as a transaction](record-a-transaction.md).
+**Marking a bill paid records what you say happened.** If you say which account it was **Paid
+from**, Budget Owl records the payment in that account as well, in the same step. If you don't, it
+records the bill as paid and nothing else — Budget Owl never claims money moved without you saying
+so.
 
 ## Before you start
 
@@ -33,6 +34,9 @@ in your records as well, [record it as a transaction](record-a-transaction.md).
    **Mark paid** means the amount you budgeted, paid today. That's the ordinary case, so it's the
    only button kept out in the open.
 
+   It's paid from the account you last paid a bill from, if you've chosen one before. The first
+   time, it's paid from no account — use **Paid a different amount…** (below) to choose one.
+
 4. Check the row.
 
    ![The Nov 20 row circled, now tagged Paid and You recorded this, showing $40.00 and Paid on Nov 20, 2026.](../images/mark-a-bill-paid--marked.png)
@@ -43,6 +47,10 @@ in your records as well, [record it as a transaction](record-a-transaction.md).
    ![A banner at the top of the page reading Marked paid.](../images/mark-a-bill-paid--banner.png)
 
 ## What you'll see
+
+![The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.](../images/mark-a-bill-paid--paid-from-row.png)
+
+A row paid from an account says **Paid from** and the account. Select it to see the transaction.
 
 **You recorded this** on a row means exactly that: somebody in your household said so. Budget Owl
 never fills a row in on its own, so you can always tell a figure a person entered from one that is
@@ -71,6 +79,9 @@ Everything else lives under **Correct this**, on the row it applies to.
    - **Forget** — remove what was recorded for that date entirely. Only offered on a row somebody
      has recorded something against.
 
+   If the payment was **Paid from** an account, **Skip**, **Mark as due** and **Forget** all
+   delete the transaction it recorded, and the account gets the money back.
+
 ## Paying a different amount
 
 7. Enter what really left the account in **Amount paid**.
@@ -82,10 +93,18 @@ Everything else lives under **Correct this**, on the row it applies to.
 
 8. Change **Date paid** if it wasn't the day it was due.
 
-9. Select **Record it**.
+9. Choose the account it was **Paid from**.
 
-   The row now shows **both** figures — **Budgeted** and **Paid** — because the difference is the
-   useful part.
+   ![The Paid from list in the same window, set to Everyday Checking.](../images/mark-a-bill-paid--paid-from.png)
+
+   It starts on the account you last paid a bill from. Leave it on **Not from an account** to
+   record the bill as paid and nothing else. On a bill that's already paid from an account,
+   choosing another one moves the payment there.
+
+10. Select **Record it**.
+
+    The row now shows **both** figures — **Budgeted** and **Paid** — because the difference is the
+    useful part.
 
 ![The Phone bill row: tagged Paid, Not what was budgeted and You recorded this, showing Budgeted $120.00 and Paid $163.10.](../images/mark-a-bill-paid--surprising.png)
 
@@ -139,20 +158,20 @@ you paid it.
 An irregular bill — the vet, the dentist — has no dates of its own, so there's nothing to tick
 off. You record a payment when one happens, and that's what brings the date into being.
 
-10. Select **Record a payment** on the bill.
+11. Select **Record a payment** on the bill.
 
     ![The Vet bill, Irregular — no set date, with its Record a payment button circled.](../images/mark-a-bill-paid--irregular.png)
 
-11. Set **Date it was due**.
+12. Set **Date it was due**.
 
     ![The Record a payment for Vet window, with Date it was due, Amount paid and Date paid.](../images/mark-a-bill-paid--irregular-form.png)
 
     It starts on today. This is the date the payment is recorded against, and it decides which
     month the payment belongs to.
 
-12. Enter the **Amount paid**.
+13. Enter the **Amount paid**, and choose what it was **Paid from**.
 
-13. Select **Record it**.
+14. Select **Record it**.
 
     A row appears under the bill for that date, tagged **Paid**.
 
@@ -170,6 +189,13 @@ date nobody has touched.
 **I marked the wrong week paid.**
 Open **Correct this** on that row and select **Forget**, then tick off the right one. Each date is
 separate, so nothing else is affected.
+
+**"That account is in a different currency."**
+A bill is in your household's currency, so it can only be paid from an account in the same one.
+Choose another account, or **Not from an account**.
+
+**I deleted the transaction and the bill still says Paid.**
+That's on purpose: you still paid it. The row just no longer says which account it came from.
 
 **There's no Mark paid button anywhere.**
 Your role is **Viewer**. You can read every figure, and an owner or member records the payments.

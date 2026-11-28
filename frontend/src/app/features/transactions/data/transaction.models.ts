@@ -91,10 +91,33 @@ export interface Transaction {
    * {@link transferGroupIdOf} is the only reader, and it treats a missing one as "offer nothing".
    */
   transferGroupId: string | null;
+  /**
+   * What this transaction fulfils, for the row's chips. Optional so a response from a server older
+   * than money-flow step 1 still type-checks; absent reads as nothing.
+   */
+  envelope?: EnvelopeChip | null;
+  bill?: BillChip | null;
   createdAt: string;
   updatedAt: string;
   /** What a `PATCH` must send back, or the optimistic lock cannot work. */
   version: number;
+}
+
+/** The envelope entry a transaction fills. */
+export interface EnvelopeChip {
+  envelopeId: string;
+  entryId: string;
+  name: string;
+  /** `YYYY-MM`. */
+  period: string;
+}
+
+/** The bill occurrence a transaction pays. */
+export interface BillChip {
+  billId: string;
+  name: string;
+  /** `YYYY-MM-DD`. */
+  dueDate: string;
 }
 
 /**
@@ -141,6 +164,8 @@ export interface CreateTransactionRequest {
   categoryId?: string;
   note?: string;
   status?: TransactionStatus;
+  /** Also file it in this envelope, in the same save. Money leaving only. */
+  envelopeId?: string;
 }
 
 /**

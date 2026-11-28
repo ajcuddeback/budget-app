@@ -5,6 +5,7 @@ import com.budgetowl.transaction.service.TransactionView;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.UUID;
 
 /** Response bodies for the transaction endpoints. The entity never appears in one. */
@@ -31,6 +32,8 @@ public final class TransactionResponses {
      *     a leg on its own is a {@code 409}
      * @param transfer true for one half of a transfer; reporting must not count it as income or
      *     expense
+     * @param envelope the envelope this transaction fills, or null — the row's chip
+     * @param bill the bill occurrence this transaction pays, or null — the row's chip
      */
     public record TransactionResponse(
             UUID id,
@@ -48,6 +51,8 @@ public final class TransactionResponses {
             TransactionStatus status,
             UUID transferGroupId,
             boolean transfer,
+            EnvelopeChip envelope,
+            BillChip bill,
             Instant createdAt,
             Instant updatedAt,
             long version) {
@@ -82,9 +87,46 @@ public final class TransactionResponses {
                     transaction.status(),
                     transaction.transferGroupId(),
                     transaction.transfer(),
+                    EnvelopeChip.of(transaction.envelope()),
+                    BillChip.of(transaction.bill()),
                     transaction.createdAt(),
                     transaction.updatedAt(),
                     transaction.version());
+        }
+    }
+
+    /**
+     * The envelope entry a transaction fills.
+     *
+     * @param period the envelope's month, {@code 2026-08}
+     */
+    public record EnvelopeChip(UUID envelopeId, UUID entryId, String name, YearMonth period) {
+
+        static EnvelopeChip of(TransactionView.EnvelopeLink link) {
+            return link == null
+                    ? null
+                    : new EnvelopeChip(
+                            link.envelopeId(), link.entryId(), link.name(), link.period());
+        }
+
+        /** Redacted: an envelope's name says what somebody spends on. */
+        @Override
+        public String toString() {
+            return "EnvelopeChip[envelopeId=" + envelopeId + "]";
+        }
+    }
+
+    /** The bill occurrence a transaction pays. */
+    public record BillChip(UUID billId, String name, LocalDate dueDate) {
+
+        static BillChip of(TransactionView.BillLink link) {
+            return link == null ? null : new BillChip(link.billId(), link.name(), link.dueDate());
+        }
+
+        /** Redacted: a bill's name says what somebody pays for. */
+        @Override
+        public String toString() {
+            return "BillChip[billId=" + billId + ", dueDate=" + dueDate + "]";
         }
     }
 

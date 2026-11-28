@@ -27,54 +27,79 @@ You need an envelope. If you haven't set one up, start with
    On a phone the number keypad opens straight away. **This is the only thing you have to fill
    in.**
 
-4. Add **Who it was with** if you want to.
+4. Choose the account it was **Paid with**, if it came out of one.
+
+   ![The Paid with list under Amount, set to Everyday Checking.](../images/log-spend-in-an-envelope--paid-with.png)
+
+   Budget Owl then records the spending in that account too, in the same step, so you don't have
+   to record it again as a transaction. Leave it on **Not from an account** for cash, or if you
+   don't keep track of your accounts here.
+
+   Next time, it starts on the account you chose last. That's remembered for you, on this device
+   — nobody else in your household sees your choice.
+
+5. Add **Who it was with** if you want to.
 
    Optional, and it says so. Cash out of a machine wasn't with anyone.
 
-5. Change the **Date** if it wasn't today.
+6. Change the **Date** if it wasn't today.
 
    It starts on today.
 
-6. Select **Log it**.
+7. Select **Log it**.
 
-   The window closes and the envelope's **left** figure has already changed.
+   The window closes and the envelope's **left** figure has already changed. If you chose an
+   account, its balance has gone down by the same amount.
 
 ## Seeing what you've logged
 
-7. Select **Show entries** on an envelope.
+8. Select **Show entries** on an envelope.
 
-   ![The Groceries log: three entries, each marked either Typed or From a transaction.](../images/log-spend-in-an-envelope--log.png)
+   ![The Groceries log: three entries, each marked either Typed or From a transaction, two of them Paid from Everyday Checking.](../images/log-spend-in-an-envelope--log.png)
 
    Every entry says where it came from:
 
    - **Typed** — you entered the amount here.
-   - **From a transaction** — you attached a transaction you'd already recorded.
+   - **From a transaction** — it's linked to a transaction: one you logged with **Paid with**, or
+     one you put in the envelope from the **Transactions** screen.
+
+   An entry linked to a transaction also says **Paid from** and the account. Select it to see the
+   transaction.
 
    The difference matters: one is what you told Budget Owl, the other is tied to a real record of
    the purchase. Budget Owl never files a transaction into an envelope on its own, however
    obvious the match looks — that's your decision to make.
 
-8. Select **Edit** or **Delete** on any entry to correct it.
+9. Select **Edit** or **Delete** on any entry to correct it.
 
-   Deleting an entry gives the amount back to the envelope. If it came from a transaction, the
+   Deleting an entry gives the amount back to the envelope. If you logged it with **Paid with**,
+   the transaction it recorded is deleted too, and the account gets the money back — the window
+   tells you before you confirm. If you put an existing transaction in the envelope, the
    transaction itself is kept.
+
+   Changing the amount, date or who it was with on an entry logged with **Paid with** changes its
+   transaction too, and the other way round.
 
 ## When you go over
 
-9. An envelope you've overspent shows a **negative** figure and the word **over**.
+10. An envelope you've overspent shows a **negative** figure and the word **over**.
 
-   ![The Eating Out envelope showing -$11.20 over, with its bar full and marked.](../images/log-spend-in-an-envelope--overspent.png)
+    ![The Eating Out envelope showing -$11.20 over, with its bar full and marked.](../images/log-spend-in-an-envelope--overspent.png)
 
-   Budget Owl doesn't round this up to zero or hide it. Being £11.20 over is the thing you need to
-   know, and it stays on the screen until the month turns.
+    Budget Owl doesn't round this up to zero or hide it. Being £11.20 over is the thing you need to
+    know, and it stays on the screen until the month turns.
 
-   Going over doesn't come out of next month automatically. Each month's envelopes are a fresh
-   decision — when you set next month's up, you decide then what to do about it.
+    Going over doesn't come out of next month automatically. Each month's envelopes are a fresh
+    decision — when you set next month's up, you decide then what to do about it.
 
 ## If something doesn't work
 
 **"This envelope is archived."** You've archived it, so it's not taking new entries. Restore it
 from **Archived envelopes** at the bottom of the screen, or log the spend somewhere else.
+
+**"That account is in a different currency."** An envelope is in your household's currency, so
+it can only be paid with an account in the same one. Choose another account, or **Not from an
+account**.
 
 **"This transaction is already in an envelope."** You've already attached that purchase somewhere.
 A transaction can only be in one envelope — counting it twice would make both envelopes wrong, and

@@ -25,7 +25,12 @@ import com.budgetowl.payee.domain.Payee;
 import com.budgetowl.payee.persistence.PayeeRepository;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.NewTransaction;
+import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.TransactionService;
+import com.budgetowl.transaction.service.TransactionView;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -36,6 +41,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -67,6 +73,10 @@ import org.springframework.transaction.annotation.Transactional;
  *       resulting entry takes its figure from the transaction so the two cannot disagree.
  *   <li><b>One transaction, at most one entry, ever</b> (ADR-0031). Enforced by a unique index;
  *       this service turns the violation into a message naming the envelope that has it.
+ *   <li><b>"Paid with" is one purchase in two places</b> (ADR-0045). The entry and the spending
+ *       transaction it records are written in one save, their date, amount and payee are kept the
+ *       same, and deleting either deletes both. Deleting the whole envelope leaves its
+ *       transactions, as it always has: the money was spent.
  * </ul>
  *
  * <p><b>Nothing here logs an amount, a payee or a note.</b> Audit lines carry ids and counts.
@@ -83,6 +93,7 @@ public class EnvelopeService {
     private final PayeeRepository payees;
     private final PayeeService payeeService;
     private final TransactionRepository transactions;
+    private final TransactionService transactionService;
     private final MembershipService memberships;
     private final Clock clock;
 
@@ -94,6 +105,7 @@ public class EnvelopeService {
             PayeeRepository payees,
             PayeeService payeeService,
             TransactionRepository transactions,
+            TransactionService transactionService,
             MembershipService memberships,
             Clock clock) {
         this.envelopes = envelopes;
@@ -103,6 +115,7 @@ public class EnvelopeService {
         this.payees = payees;
         this.payeeService = payeeService;
         this.transactions = transactions;
+        this.transactionService = transactionService;
         this.memberships = memberships;
         this.clock = clock;
     }
@@ -322,17 +335,39 @@ public class EnvelopeService {
                     "give either an amount or a transaction to attach, not both and not neither",
                     Map.of("field", "amount"));
         }
+        if (attaching && requested.paidFromAccountId() != null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a transaction being put in an envelope is already in its account",
+                    Map.of("field", "paidFromAccountId"));
+        }
 
-        EnvelopeEntry entry =
-                attaching
-                        ? attach(household, envelope, requested)
-                        : EnvelopeEntry.typedInto(
-                                envelope,
-                                requested.date() == null ? today() : requested.date(),
-                                money(requested.amount(), household.baseCurrency(), true),
-                                household.baseCurrency());
+        UUID payeeId = resolvePayee(household, requested.payeeName());
+        EnvelopeEntry entry;
+        if (attaching) {
+            entry = attach(household, envelope, requested);
+        } else {
+            LocalDate date = requested.date() == null ? today() : requested.date();
+            Money spent = money(requested.amount(), household.baseCurrency(), true);
+            if (requested.paidFromAccountId() == null) {
+                entry = EnvelopeEntry.typedInto(envelope, date, spent, household.baseCurrency());
+            } else {
+                PlannedSpending spending =
+                        new PlannedSpending(
+                                requested.paidFromAccountId(),
+                                date,
+                                spent,
+                                payeeId,
+                                envelope.categoryId().orElse(null));
+                Transaction recorded =
+                        transactionService.recordSpending(household, spending, "paidFromAccountId");
+                entry =
+                        EnvelopeEntry.recordedWith(
+                                envelope, recorded.id(), date, spent, household.baseCurrency());
+            }
+        }
 
-        entry.payTo(resolvePayee(household, requested.payeeName()));
+        entry.payTo(payeeId);
         entry.annotate(requested.note());
 
         EnvelopeEntry saved = saveEntryDistinctly(entry);
@@ -380,6 +415,18 @@ public class EnvelopeService {
         }
 
         EnvelopeEntry saved = entries.saveAndFlush(entry);
+        boolean purchaseChanged =
+                changes.date() != null
+                        || changes.amount() != null
+                        || !(changes.payeeName() instanceof Change.Unchanged<String>);
+        if (saved.recordedTransaction() && purchaseChanged) {
+            transactionService.amendRecorded(
+                    household.id(),
+                    saved.transactionId().orElseThrow(),
+                    saved.date(),
+                    Money.of(saved.amount(), household.baseCurrency()),
+                    saved.payeeId().orElse(null));
+        }
         log.info(
                 "envelope entry corrected householdId={} envelopeId={} entryId={} byUserId={}",
                 household.id(),
@@ -389,7 +436,10 @@ public class EnvelopeService {
         return entryViews(household, List.of(saved)).getFirst();
     }
 
-    /** Removes one entry. The transaction it was attached to, if any, is untouched. */
+    /**
+     * Removes one entry. A transaction it recorded ("Paid with") goes with it; one it was merely
+     * attached to stays in its account, no longer in an envelope.
+     */
     @Transactional
     public void deleteEntry(UUID actorId, UUID envelopeId, UUID entryId) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
@@ -397,12 +447,35 @@ public class EnvelopeService {
         EnvelopeEntry entry = requireEntry(entryId, envelopeId, householdId);
 
         entries.delete(entry);
+        if (entry.recordedTransaction()) {
+            transactionService.deleteRecorded(householdId, entry.transactionId().orElseThrow());
+        }
         log.info(
                 "envelope entry deleted householdId={} envelopeId={} entryId={} byUserId={}",
                 householdId,
                 envelopeId,
                 entryId,
                 actorId);
+    }
+
+    /**
+     * Records a transaction and files it in this envelope, in one save — "Envelope" on the
+     * record-a-transaction form. Either both are written or neither is.
+     *
+     * <p>The entry is attached exactly as "Put in envelope" attaches an existing transaction, so
+     * the same rules refuse the same things: an archived envelope, money arriving, a foreign
+     * currency. Deleting the entry later takes the transaction out of the envelope and leaves it
+     * recorded.
+     */
+    @Transactional
+    public TransactionView recordInto(UUID actorId, UUID envelopeId, NewTransaction requested) {
+        TransactionView created = transactionService.create(actorId, requested);
+        logEntry(
+                actorId,
+                envelopeId,
+                new NewEntry(
+                        null, created.id(), null, requested.payeeName(), requested.note(), null));
+        return transactionService.get(actorId, created.id());
     }
 
     // ------------------------------------------------------------------------------- internals
@@ -689,9 +762,17 @@ public class EnvelopeService {
                 payeeNames.put(payee.id(), payee.name());
             }
         }
+        Map<UUID, TransactionAccount> paidFrom =
+                transactionService.accountsOf(
+                        household.id(),
+                        found.stream()
+                                .map(entry -> entry.transactionId().orElse(null))
+                                .filter(Objects::nonNull)
+                                .toList());
 
         List<EnvelopeEntryView> views = new ArrayList<>(found.size());
         for (EnvelopeEntry entry : found) {
+            TransactionAccount account = entry.transactionId().map(paidFrom::get).orElse(null);
             views.add(
                     new EnvelopeEntryView(
                             entry.id(),
@@ -703,6 +784,9 @@ public class EnvelopeService {
                             entry.note().orElse(null),
                             entry.source(),
                             entry.transactionId().orElse(null),
+                            account == null ? null : account.accountId(),
+                            account == null ? null : account.accountName(),
+                            entry.recordedTransaction(),
                             entry.createdAt(),
                             entry.updatedAt(),
                             entry.version()));

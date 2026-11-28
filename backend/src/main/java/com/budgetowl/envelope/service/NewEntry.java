@@ -14,6 +14,13 @@ import java.util.UUID;
  * @param amount a positive decimal STRING, or null when attaching a transaction
  * @param date null means today for a typed entry, and the transaction's own date when attaching
  * @param payeeName optional, and created on first use like a transaction's
+ * @param paidFromAccountId optional, with an amount only: "Paid with" — the same save records the
+ *     spending transaction in this account
  */
 public record NewEntry(
-        String amount, UUID transactionId, LocalDate date, String payeeName, String note) {}
+        String amount,
+        UUID transactionId,
+        LocalDate date,
+        String payeeName,
+        String note,
+        UUID paidFromAccountId) {}

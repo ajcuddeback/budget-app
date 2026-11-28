@@ -15,6 +15,8 @@ import {
   fakeAuth,
   settle,
 } from '../../../testing/helpers';
+import { Account } from '../../accounts/data/account.models';
+import { AccountsService } from '../../accounts/data/accounts.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Envelope, EnvelopeEntry, EnvelopePage } from '../data/envelope.models';
 import { EnvelopesService } from '../data/envelopes.service';
@@ -74,6 +76,31 @@ const SYNCED: EnvelopeEntry = {
   transactionId: 't1',
 };
 
+const CURRENT: Account = {
+  id: 'a1',
+  name: 'Current',
+  lastFour: null,
+  type: 'CHECKING',
+  currency: 'GBP',
+  openingBalance: '100.0000',
+  balance: '100.0000',
+  archived: false,
+  createdAt: '2026-08-01T09:00:00Z',
+  updatedAt: '2026-08-01T09:00:00Z',
+  version: 0,
+};
+
+/** Logged with "Paid with": one save wrote this entry and its transaction. */
+const PAID_WITH: EnvelopeEntry = {
+  ...ENTRY,
+  id: 'n3',
+  source: 'SYNCED',
+  transactionId: 't3',
+  paidFromAccountId: 'a1',
+  paidFromAccountName: 'Current',
+  recordedTransaction: true,
+};
+
 const page = (envelopes: readonly Envelope[]): EnvelopePage => ({
   content: [...envelopes],
   totalAllocated: '430.0000',
@@ -103,6 +130,7 @@ describe('EnvelopesPage', () => {
     removeEntry: vi.fn(),
   };
   const categoriesService = { list: vi.fn() };
+  const accountsService = { list: vi.fn() };
 
   async function render(
     options: { role?: HouseholdRole; envelopes?: readonly Envelope[] } = {},
@@ -113,6 +141,21 @@ describe('EnvelopesPage', () => {
     });
     for (const fn of Object.values(service)) fn.mockReset();
     categoriesService.list.mockReset();
+    accountsService.list.mockReset();
+    accountsService.list.mockReturnValue(
+      of({
+        // Another currency and an archived one are never offered as "Paid with".
+        content: [
+          CURRENT,
+          { ...CURRENT, id: 'a2', name: 'Dollars', currency: 'USD' },
+          { ...CURRENT, id: 'a3', name: 'Closed', archived: true },
+        ],
+        page: 0,
+        size: 200,
+        totalElements: 3,
+        totalPages: 1,
+      }),
+    );
 
     service.list.mockReturnValue(of(page(options.envelopes ?? [GROCERIES, OVERSPENT])));
     service.periods.mockReturnValue(of(['2026-08']));
@@ -131,6 +174,7 @@ describe('EnvelopesPage', () => {
         { provide: AuthService, useValue: auth },
         { provide: EnvelopesService, useValue: service },
         { provide: CategoriesService, useValue: categoriesService },
+        { provide: AccountsService, useValue: accountsService },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -220,6 +264,57 @@ describe('EnvelopesPage', () => {
     expect(service.logEntry).toHaveBeenCalledWith(
       'e1',
       expect.objectContaining({ amount: '18.40' }),
+    );
+  });
+
+  it('records the spending in the account it was paid with, and remembers it', async () => {
+    localStorage.clear();
+    const fixture = await render({ envelopes: [GROCERIES] });
+    service.logEntry.mockReturnValue(of(PAID_WITH));
+
+    buttonNamed(root(fixture), /Log spend/).click();
+    await settle(fixture);
+    const paidWith = root(fixture).querySelector<HTMLSelectElement>('#entry-paid-with')!;
+    expect(Array.from(paidWith.options).map((option) => option.text.trim())).toEqual([
+      'Not from an account',
+      'Current',
+    ]);
+    expect(paidWith.value).toBe('');
+
+    const amount = root(fixture).querySelector<HTMLInputElement>('#entry-amount')!;
+    amount.value = '18.40';
+    amount.dispatchEvent(new Event('input'));
+    paidWith.value = 'a1';
+    paidWith.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    buttonNamed(root(fixture), /Log it/).click();
+    await settle(fixture);
+
+    expect(service.logEntry).toHaveBeenCalledWith(
+      'e1',
+      expect.objectContaining({ amount: '18.40', paidFromAccountId: 'a1' }),
+    );
+    buttonNamed(root(fixture), /Log spend/).click();
+    await settle(fixture);
+    expect(root(fixture).querySelector<HTMLSelectElement>('#entry-paid-with')!.value).toBe('a1');
+  });
+
+  it('says which account paid, and that deleting the entry deletes its transaction', async () => {
+    const fixture = await render({ envelopes: [GROCERIES] });
+    service.log.mockReturnValue(
+      of({ content: [PAID_WITH], page: 0, size: 50, totalElements: 1, totalPages: 1 }),
+    );
+
+    buttonNamed(root(fixture), /Show 2 entries/).click();
+    await settle(fixture);
+    const link = root(fixture).querySelector<HTMLAnchorElement>('.log a');
+    expect(link?.textContent).toContain('Paid from Current');
+    expect(link?.getAttribute('href')).toBe('/transactions?transaction=t3');
+
+    buttonNamed(root(fixture).querySelector('.log')!, /Delete/).click();
+    await settle(fixture);
+    expect(root(fixture).querySelector('dialog')?.textContent).toContain(
+      'the transaction it recorded in Current is deleted with it',
     );
   });
 

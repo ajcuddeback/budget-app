@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.envelope.service.EnvelopeService;
 import com.budgetowl.transaction.service.LedgerFilter;
 import com.budgetowl.transaction.service.NewTransaction;
 import com.budgetowl.transaction.service.TransactionChanges;
@@ -46,9 +47,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class TransactionController {
 
     private final TransactionService transactions;
+    private final EnvelopeService envelopes;
 
-    public TransactionController(TransactionService transactions) {
+    public TransactionController(TransactionService transactions, EnvelopeService envelopes) {
         this.transactions = transactions;
+        this.envelopes = envelopes;
     }
 
     /**
@@ -96,17 +99,20 @@ public class TransactionController {
     @PostMapping
     ResponseEntity<TransactionResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateTransactionRequest body) {
+        NewTransaction requested =
+                new NewTransaction(
+                        body.accountId(),
+                        body.date(),
+                        body.amount(),
+                        body.payeeName(),
+                        body.categoryId(),
+                        body.note(),
+                        body.status());
+        // Filing it in an envelope is the envelope's rule to check, and happens in the same save.
         TransactionView created =
-                transactions.create(
-                        caller.userId(),
-                        new NewTransaction(
-                                body.accountId(),
-                                body.date(),
-                                body.amount(),
-                                body.payeeName(),
-                                body.categoryId(),
-                                body.note(),
-                                body.status()));
+                body.envelopeId() == null
+                        ? transactions.create(caller.userId(), requested)
+                        : envelopes.recordInto(caller.userId(), body.envelopeId(), requested);
         return ResponseEntity.created(URI.create("/api/transactions/" + created.id()))
                 .body(response(created));
     }
@@ -160,24 +166,6 @@ public class TransactionController {
     }
 
     private static TransactionResponse response(TransactionView transaction) {
-        return new TransactionResponse(
-                transaction.id(),
-                transaction.accountId(),
-                transaction.accountName(),
-                transaction.date(),
-                transaction.amount().amount(),
-                transaction.amount().currency().getCurrencyCode(),
-                transaction.payeeId(),
-                transaction.payeeName(),
-                transaction.categoryId(),
-                transaction.categoryName(),
-                transaction.categoryParentName(),
-                transaction.note(),
-                transaction.status(),
-                transaction.transferGroupId(),
-                transaction.transfer(),
-                transaction.createdAt(),
-                transaction.updatedAt(),
-                transaction.version());
+        return TransactionResponse.of(transaction);
     }
 }

@@ -615,6 +615,17 @@
                           <span>{{ occurrence.paidDate | dateOnly }}</span>
                         </span>
                       }
+                      @if (occurrence.transactionId && occurrence.paidFromAccountName) {
+                        <!-- Opens the transaction that paid it, in its account. -->
+                        <a
+                          class="link"
+                          routerLink="/transactions"
+                          [queryParams]="{ transaction: occurrence.transactionId }"
+                          >{{
+                            'moneyFlow.paidFrom' | t: { account: occurrence.paidFromAccountName }
+                          }}</a
+                        >
+                      }
 
                       @if (canWrite()) {
                         <span class="row-actions occurrence-actions">
@@ -857,6 +868,8 @@
   <app-record-payment
     [bill]="target.bill"
     [occurrence]="target.occurrence"
+    [accounts]="payableAccounts()"
+    [defaultAccountId]="lastPaidFrom()"
     [today]="today()"
     [busy]="dialogBusy()"
     [error]="dialogError()"

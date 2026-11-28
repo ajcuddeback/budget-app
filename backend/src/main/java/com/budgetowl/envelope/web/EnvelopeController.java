@@ -178,7 +178,8 @@ public class EnvelopeController {
                                 body.transactionId(),
                                 body.date(),
                                 body.payeeName(),
-                                body.note()));
+                                body.note(),
+                                body.paidFromAccountId()));
         return ResponseEntity.created(
                         URI.create("/api/envelopes/" + id + "/entries/" + created.id()))
                 .body(response(created));
@@ -242,6 +243,9 @@ public class EnvelopeController {
                 entry.note(),
                 entry.source(),
                 entry.transactionId(),
+                entry.paidFromAccountId(),
+                entry.paidFromAccountName(),
+                entry.recordedTransaction(),
                 entry.createdAt(),
                 entry.updatedAt(),
                 entry.version());

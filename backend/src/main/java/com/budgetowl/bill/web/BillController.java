@@ -185,7 +185,8 @@ public class BillController {
                                 body.status(),
                                 body.actualAmount(),
                                 body.paidDate(),
-                                body.today())));
+                                body.today(),
+                                body.paidFromAccountId())));
     }
 
     /**

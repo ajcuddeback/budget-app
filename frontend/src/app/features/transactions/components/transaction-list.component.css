@@ -84,6 +84,11 @@
   padding-inline: var(--space-1);
 }
 
+.row-chips {
+  margin-block: var(--space-1) 0;
+  gap: var(--space-2);
+}
+
 .row-note {
   margin-block: var(--space-1) 0;
   color: var(--color-muted);
@@ -97,10 +102,11 @@
      extra button — and with an auto width that pushed the main area about, so the amounts landed
      at a different x on every row and stopped forming a column you could scan down. */
   flex: 0 0 auto;
-  /* Wide enough for the longest set — Add a category, Edit, Delete — so that rows with fewer
-     buttons reserve the same space and every amount lands at the same x. Generous on purpose:
-     a translation with longer words should still line up rather than nudge the column. */
-  min-width: 20rem;
+  /* Wide enough for the usual set — Put in envelope, Edit, This is a transfer…, Delete — so that
+     rows with fewer buttons reserve the same space and every amount lands at the same x. A row
+     that also needs a category wraps its buttons inside this column rather than squeezing the
+     payee and amount into a sliver. */
+  width: 28rem;
   justify-content: flex-end;
 }
 
@@ -116,6 +122,7 @@
   /* The reserved width is for lining amounts up in a wide row; stacked, it would only squeeze
      the buttons. */
   .row-actions {
+    width: auto;
     min-width: 0;
     justify-content: flex-start;
   }
