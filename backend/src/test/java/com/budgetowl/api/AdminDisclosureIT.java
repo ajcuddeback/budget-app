@@ -6,6 +6,7 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.budgetowl.admin.service.AdminService;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -27,6 +28,10 @@ import org.slf4j.LoggerFactory;
  * <p>Assertions are against <b>text</b>: captured lines and serialized bodies, never types. A DTO
  * with no field for a secret proves nothing about what a validation message, a constraint violation
  * or a stack trace might produce.
+ *
+ * <p><b>And the audit line is exactly what it should be.</b> admin-console.md: "Who changed what,
+ * and when. Not the values." The line is pinned in full — actor by user id, field names only — and
+ * every gate the service has is shown to refuse without writing it.
  */
 class AdminDisclosureIT extends ApiTestBase {
 
@@ -59,6 +64,149 @@ class AdminDisclosureIT extends ApiTestBase {
 
         assertNoSecretWasLogged();
     }
+
+    // ------------------------------------------------------------------------- the audit line
+
+    @Test
+    void theAuditLineNamesTheActorByIdAndEveryRequestedFieldAndNoValue() {
+        Household household = seedHousehold();
+        String ownerId = userIdOf(OWNER_EMAIL).toString();
+        long version = household.owner().get("/api/admin/settings").numberField("version");
+        captureLogs(Level.INFO);
+
+        // Every field the PATCH accepts, so every branch of the field list is pinned at once.
+        ApiResponse changed =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                """
+                                {"registrationOpen":true,"passwordLoginEnabled":true,
+                                 "oidcEnabled":true,"oidcIssuerUri":"%s",
+                                 "oidcClientId":"budget-owl","oidcClientSecret":"%s",
+                                 "oidcProvisioningEnabled":true,"version":%d}
+                                """
+                                        .formatted(ISSUER, SECRET, version));
+        assertThat(changed.status()).isEqualTo(200);
+
+        // EXACT, so nothing else can ride along: the actor as a user id — an email is personal
+        // data and a log outlives the account — and the field names, never a value. It names what
+        // the request asked for, so passwordLoginEnabled is listed although it was already on.
+        assertThat(auditLines())
+                .containsExactly(
+                        "instance settings changed byUserId="
+                                + ownerId
+                                + " administratorId="
+                                + ownerId
+                                + " fields=registrationOpen,passwordLoginEnabled,oidcEnabled,"
+                                + "oidcIssuerUri,oidcClientId,oidcClientSecret,"
+                                + "oidcProvisioningEnabled");
+        assertThat(auditLines())
+                .noneMatch(line -> line.contains(OWNER_EMAIL))
+                .noneMatch(line -> line.contains(ISSUER))
+                .noneMatch(line -> line.contains("budget-owl"));
+    }
+
+    @Test
+    void aRefusedChangeWritesNoAuditLine() {
+        Household household = seedHousehold();
+        acceptInvitation(
+                invite(household.owner(), "second@example.com", "OWNER"),
+                "Bea",
+                "bea-example-passphrase");
+        ApiClient secondOwner = signIn("second@example.com", "bea-example-passphrase");
+        configure(household);
+        long version = household.owner().get("/api/admin/settings").numberField("version");
+        // Capture starts AFTER the setup, whose own change is legitimately audited.
+        captureLogs(Level.INFO);
+
+        // An audit trail that records a change which did not happen is wrong in the direction an
+        // audit trail must never be wrong: the operator reading it after an incident is told the
+        // login configuration moved when it did not. One refusal from each gate the service has.
+        assertRefusedWithoutAudit(
+                secondOwner.patch(
+                        "/api/admin/settings",
+                        "{\"registrationOpen\":true,\"version\":" + version + "}"),
+                403,
+                "not-instance-admin");
+        assertRefusedWithoutAudit(
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"registrationOpen\":true,\"version\":" + (version - 1) + "}"),
+                409,
+                "stale-version");
+        assertRefusedWithoutAudit(
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"oidcIssuerUri\":\"   \",\"version\":" + version + "}"),
+                400,
+                "validation-failed");
+        // Last: OIDC is configured but no OWNER has signed in through it. The registration change
+        // in the same request is applied to the entity before the lockout throws, so this is also
+        // the case where something WAS changed in memory and must leave no trace.
+        assertRefusedWithoutAudit(
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"registrationOpen\":true,\"passwordLoginEnabled\":false,"
+                                        + "\"version\":"
+                                        + version
+                                        + "}"),
+                409,
+                "password-login-locked");
+
+        // The control: the capture was live throughout, so the silence above means something.
+        household
+                .owner()
+                .patch(
+                        "/api/admin/settings",
+                        "{\"registrationOpen\":true,\"version\":" + version + "}");
+        assertThat(auditLines()).hasSize(1);
+    }
+
+    private void assertRefusedWithoutAudit(ApiResponse response, int status, String code) {
+        assertThat(response.status()).as(code).isEqualTo(status);
+        assertThat(response.stringField("code")).isEqualTo(code);
+        assertThat(auditLines()).as("no audit line after a %s refusal", code).isEmpty();
+    }
+
+    /** Only the settings audit line, formatted, from the service that writes it. */
+    private List<String> auditLines() {
+        List<ILoggingEvent> snapshot;
+        synchronized (captured.list) {
+            snapshot = new ArrayList<>(captured.list);
+        }
+        return snapshot.stream()
+                .filter(event -> event.getLoggerName().equals(AdminService.class.getName()))
+                .map(ILoggingEvent::getFormattedMessage)
+                .filter(line -> line.startsWith("instance settings changed"))
+                .toList();
+    }
+
+    private void configure(Household household) {
+        long version = household.owner().get("/api/admin/settings").numberField("version");
+        ApiResponse configured =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                """
+                                {"oidcEnabled":true,"oidcIssuerUri":"%s",
+                                 "oidcClientId":"budget-owl","oidcClientSecret":"%s",
+                                 "version":%d}
+                                """
+                                        .formatted(ISSUER, SECRET, version));
+        if (configured.status() != 200) {
+            throw new AssertionError("could not configure OIDC: " + configured.body());
+        }
+    }
+
+    // ------------------------------------------------------------------------------- internals
 
     /** Configure, read back, change something else, be refused — every path that logs. */
     private void walkThrough() {

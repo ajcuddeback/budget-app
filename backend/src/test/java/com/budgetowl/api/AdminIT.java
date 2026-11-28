@@ -3,6 +3,7 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -64,13 +65,7 @@ class AdminIT extends ApiTestBase {
     @Test
     void a_household_owner_who_is_not_the_administrator_is_refused_everywhere() {
         Household household = seedHousehold();
-        // A SECOND owner. The seeded owner is also the administrator, so pointing this at them
-        // would pass for the wrong reason and the test would prove nothing about the two axes.
-        acceptInvitation(
-                invite(household.owner(), "second@example.com", "OWNER"),
-                "Bea",
-                "bea-example-passphrase");
-        ApiClient secondOwner = signIn("second@example.com", "bea-example-passphrase");
+        ApiClient secondOwner = secondOwner(household);
 
         for (Endpoint endpoint : everyRoute()) {
             ApiResponse response = endpoint.callWith(secondOwner);
@@ -469,7 +464,175 @@ class AdminIT extends ApiTestBase {
         }
     }
 
+    // ------------------------------------------------------------- the password-login switch
+
+    @Test
+    void a_second_owner_cannot_hide_password_login_even_where_the_administrator_could() {
+        Household household = seedHousehold();
+        ApiClient secondOwner = secondOwner(household);
+        configureOidc(household, currentVersion(household));
+        proveOidcRoute();
+        Map<String, Object> before = storedSettings();
+        String hide = "{\"passwordLoginEnabled\":false,\"version\":" + currentVersion(household) + "}";
+
+        ApiResponse refused = secondOwner.patch("/api/admin/settings", hide);
+
+        // The refusal matrix above PATCHes registrationOpen only, so an administrator check that
+        // was skipped for this one field — the field that decides whether anybody can get in —
+        // would pass it. The instance is in the one state where hiding passwords is legal, so
+        // the only thing standing between this request and a 200 is the administrator check.
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(refused.stringField("code")).isEqualTo("not-instance-admin");
+        assertThat(storedSettings()).as("nothing was written").isEqualTo(before);
+        // And the identical request from the administrator succeeds, so the refusal above was
+        // about who asked, not about what was asked.
+        assertThat(household.owner().patch("/api/admin/settings", hide).status()).isEqualTo(200);
+    }
+
+    @Test
+    void a_second_owner_cannot_bring_password_login_back_either() {
+        Household household = seedHousehold();
+        // Signed in BEFORE passwords are hidden: this is the session they would already hold.
+        ApiClient secondOwner = secondOwner(household);
+        configureOidc(household, currentVersion(household));
+        proveOidcRoute();
+        hidePasswordLogin(household);
+        Map<String, Object> before = storedSettings();
+        String show = "{\"passwordLoginEnabled\":true,\"version\":" + currentVersion(household) + "}";
+
+        ApiResponse refused = secondOwner.patch("/api/admin/settings", show);
+
+        // The safe direction for the instance is still the administrator's decision: re-opening a
+        // login route the operator deliberately closed is a change to how people get in.
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(refused.stringField("code")).isEqualTo("not-instance-admin");
+        assertThat(storedSettings()).as("password login is still hidden").isEqualTo(before);
+        assertThat(household.owner().patch("/api/admin/settings", show).status()).isEqualTo(200);
+    }
+
+    @Test
+    void password_login_cannot_be_turned_off_on_an_instance_that_never_configured_a_provider() {
+        Household household = seedHousehold();
+        Map<String, Object> before = storedSettings();
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"passwordLoginEnabled\":false,\"version\":"
+                                        + currentVersion(household)
+                                        + "}");
+
+        // The fresh-install case: password login is the only route there is. Refused by the
+        // service with its own code, not left to the database to refuse as a bare conflict.
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("password-login-locked");
+        assertThat(storedSettings()).as("nothing was written").isEqualTo(before);
+    }
+
+    @Test
+    void a_login_timestamp_proves_nothing_while_no_provider_is_switched_on() {
+        Household household = seedHousehold();
+        // OIDC never configured, yet a timestamp in the row — legal under V8's lockout CHECK
+        // (only password_login_enabled = false needs oidc_enabled AND the timestamp), and what a
+        // restored backup or a future login path could leave behind. This is the ONE state where
+        // the service's isOidcEnabled() test is the deciding one: on a plain fresh install the
+        // timestamp is null as well and the other half of the condition refuses on its own.
+        proveOidcRoute();
+        Map<String, Object> before = storedSettings();
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"passwordLoginEnabled\":false,\"version\":"
+                                        + currentVersion(household)
+                                        + "}");
+
+        // Without that test the database still refuses at flush, which is why the code is
+        // asserted and not just the status: the backstop answers a bare "conflict" the console
+        // cannot explain, and the administrator learns nothing about what has to happen first.
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("password-login-locked");
+        assertThat(storedSettings()).as("nothing was written").isEqualTo(before);
+    }
+
+    @Test
+    void replacing_the_secret_and_hiding_password_login_in_one_request_is_refused_whole() {
+        Household household = seedHousehold();
+        configureOidc(household, currentVersion(household));
+        proveOidcRoute();
+        Map<String, Object> before = storedSettings();
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"oidcClientSecret\":\"a-replacement-secret\","
+                                        + "\"passwordLoginEnabled\":false,\"version\":"
+                                        + currentVersion(household)
+                                        + "}");
+
+        // The password switch is judged LAST, against the configuration the request leaves
+        // behind. A new secret is a new credential, which withdraws the proof that the old one
+        // worked — so the same request cannot then hide passwords on the strength of that proof.
+        // Judged first instead, this would succeed and leave password login hidden behind a
+        // secret nobody has ever signed in with.
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("password-login-locked");
+
+        // And it is refused WHOLE. The secret was replaced on the entity before the switch threw;
+        // that change must not survive, or a refused request would still have withdrawn the proof
+        // and swapped the credential underneath a working provider.
+        assertThat(jdbc.queryForObject(
+                        "SELECT oidc_client_secret FROM instance_settings WHERE id = 1",
+                        String.class))
+                .as("the secret change was rolled back")
+                .isEqualTo(SECRET);
+        assertThat(household.owner().get("/api/admin/settings").body())
+                .contains("\"passwordLoginEnabled\":true")
+                .contains("\"passwordLoginLocked\":false");
+        assertThat(storedSettings()).as("nothing at all was written").isEqualTo(before);
+    }
+
     // ------------------------------------------------------------------------------- internals
+
+    /**
+     * A SECOND household {@code OWNER}, signed in. The seeded owner is also the administrator, so
+     * pointing a refusal at them would pass for the wrong reason and prove nothing about the two
+     * axes (ADR-0029).
+     */
+    private ApiClient secondOwner(Household household) {
+        acceptInvitation(
+                invite(household.owner(), "second@example.com", "OWNER"),
+                "Bea",
+                "bea-example-passphrase");
+        return signIn("second@example.com", "bea-example-passphrase");
+    }
+
+    /**
+     * Stands in for an {@code OWNER} having signed in through the provider — the only thing that
+     * unlocks the password-login switch. OIDC login is not built yet (admin-console.md, known gaps).
+     */
+    private void proveOidcRoute() {
+        jdbc.update("UPDATE instance_settings SET oidc_owner_login_at = now() WHERE id = 1");
+    }
+
+    /**
+     * The whole stored row, secret included. "Settings unchanged" is asserted against this rather
+     * than the API, because the API cannot show the one column a rolled-back write most needs
+     * checking: the client secret.
+     */
+    private Map<String, Object> storedSettings() {
+        return jdbc.queryForMap("SELECT * FROM instance_settings WHERE id = 1");
+    }
+
+    private static long currentVersion(Household household) {
+        return household.owner().get("/api/admin/settings").numberField("version");
+    }
 
     /** A list rather than a sample — adding a route without adding it here is the failure mode. */
     static List<Endpoint> everyRoute() {

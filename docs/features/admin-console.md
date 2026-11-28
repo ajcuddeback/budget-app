@@ -2,7 +2,7 @@
 
 - **Status:** In progress — slice 9
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-22
+- **Last updated:** 2026-11-28
 - **Related:** ADR-0016 (self-hosted, no service we operate), ADR-0018 (two transports),
   ADR-0026 (one household per instance; the owner is the operator),
   ADR-0029 (exactly one instance administrator), ADR-0030 (the runtime cannot change the schema),
@@ -268,8 +268,24 @@ As of the frontend half of slice 9:
 - `AdminIT` — every route refuses a non-administrator including an `OWNER`; the secret never
   appears in any response; the lockout rule is refused with its own code and the console's
   explanation matches it; a `PATCH` with a stale `version` is a `409`.
+  - The password-login switch has its **own** second-`OWNER` refusals, in both directions, from a
+    state where the administrator's identical request succeeds — the route matrix PATCHes
+    `registrationOpen` only, so it cannot see an administrator check skipped for this one field.
+  - The `isOidcEnabled()` half of the lockout is tested from the one state where it decides:
+    provider off, a stale `oidc_owner_login_at` in the row (V8 permits it). On a fresh install the
+    timestamp is null too, so that state alone cannot tell whether the branch exists. Without it the
+    database still refuses, as a bare `conflict`; the test asserts `password-login-locked`.
+  - Replacing the secret and hiding password login in one `PATCH` is a `409`, and **refused
+    whole**: the stored row, secret included, is compared before and after.
+  - "Settings unchanged" is asserted against the whole stored row, not the API, because the API
+    cannot show the column a rolled-back write most needs checking.
 - `AdminDisclosureIT` — the client secret reaches no log line at `INFO` or `DEBUG`, proven by
-  leaking one and watching the test fail.
+  leaking one and watching the test fail. The audit line is pinned **exactly** — actor by user id,
+  every field name the request carried, no value — and one refusal from each gate (administrator,
+  version, validation, lockout) is shown to write no line, with a control request proving the
+  capture was live.
+- Every property above was proven by sabotage: break `AdminService`, see the named test go red,
+  restore.
 - A constraint test is **not** needed for the lockout rule: `SchemaConstraintsIT` already covers
   `ck_instance_settings_password_login_lockout`. Check before writing a second one.
 - `admin.page.spec.ts` — the secret input is empty on load and after a save and is sent only once
