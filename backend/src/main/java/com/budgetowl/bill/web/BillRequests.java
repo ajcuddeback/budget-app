@@ -178,11 +178,16 @@ public final class BillRequests {
      * <p><b>No version</b>: see {@code StatusRecord}. {@code actualAmount} and {@code paidDate}
      * belong to {@code PAID} and are both optional there — the one-tap case is "I paid it", which
      * means what was budgeted, today.
+     *
+     * <p>{@code today} is the device's own date, so that "today" is the household's and not the
+     * server's UTC one. Optional: without it the server's date is used. It must be today somewhere
+     * on Earth ({@code HouseholdDay}).
      */
     public record RecordStatusRequest(
             @NotNull OccurrenceStatus status,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String actualAmount,
-            LocalDate paidDate) {
+            LocalDate paidDate,
+            LocalDate today) {
 
         /** Redacted — see the class Javadoc. */
         @Override

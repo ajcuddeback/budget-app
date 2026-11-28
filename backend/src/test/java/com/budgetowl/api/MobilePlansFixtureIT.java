@@ -138,7 +138,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 phones.viewer(),
                 "PUT",
                 occurrence(plans, "bil-0003", "2026-08-18"),
-                "{\"status\":\"PAID\"}");
+                "{\"status\":\"PAID\",\"today\":\"" + TODAY + "\"}");
 
         String bills = "/api/bills/";
         record.in("plans");
@@ -150,7 +150,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "paid",
                 "PUT",
                 occurrence(plans, "bil-0003", "2026-08-18"),
-                "{\"status\":\"PAID\"}");
+                "{\"status\":\"PAID\",\"today\":\"" + TODAY + "\"}");
         billsStep(
                 record,
                 owner,

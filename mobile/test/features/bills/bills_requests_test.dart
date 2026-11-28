@@ -28,11 +28,18 @@ void main() {
   );
 
   group('occurrences', () {
-    test('Mark paid, Skip and Mark as due send the status alone, with no version', () {
+    test("Mark paid sends the phone's own date, and no amount, paid date or version", () {
       expect(
-        statusBody(OccurrenceStatus.paid),
+        markPaidBody(CalendarDate.parse('2026-08-20')),
         recorded.sent('plans', 'PUT', '/api/bills/bil-0003/occurrences/2026-08-18'),
       );
+      expect(markPaidBody(CalendarDate.parse('2026-09-01')), {
+        'status': 'PAID',
+        'today': '2026-09-01',
+      });
+    });
+
+    test('Skip and Mark as due send the status alone, with no version', () {
       expect(
         statusBody(OccurrenceStatus.skipped),
         recorded.sent('paid-other', 'PUT', '/api/bills/bil-0004/occurrences/2026-08-25'),

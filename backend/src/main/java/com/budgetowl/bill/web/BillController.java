@@ -181,7 +181,11 @@ public class BillController {
                         caller.userId(),
                         id,
                         dueDate,
-                        new StatusRecord(body.status(), body.actualAmount(), body.paidDate())));
+                        new StatusRecord(
+                                body.status(),
+                                body.actualAmount(),
+                                body.paidDate(),
+                                body.today())));
     }
 
     /**

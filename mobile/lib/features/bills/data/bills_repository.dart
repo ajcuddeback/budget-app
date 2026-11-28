@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
@@ -122,6 +123,10 @@ final class BillsWriter {
   /// month would cap a weekly bill at one settled payment out of four or five.
   Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) =>
       _write('PUT', _occurrence(billId, dueDate), body);
+
+  /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap.
+  Future<void> markPaid(String billId, CalendarDate dueDate) =>
+      record(billId, dueDate, markPaidBody(CalendarDate.of(_ref.read(clockProvider)())));
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>

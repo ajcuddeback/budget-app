@@ -28,6 +28,7 @@ import {
   buildBillPatch,
   buildIncomeCreate,
   buildIncomePatch,
+  buildMarkPaidRecord,
   buildPaidRecord,
   patchIsEmpty,
 } from '../data/bill-patch';
@@ -353,14 +354,15 @@ export class BillsPage {
   /**
    * The one-tap action: paid, for what was budgeted, today.
    *
-   * No amount and no date in the body — both are optional, and the server defaults them to the
-   * expected amount and today. "I paid it" is the thing somebody taps while looking at a bank app.
+   * No amount and no paid date in the body — the server defaults them to the expected amount and
+   * the device's `today`, read at the tap. "I paid it" is the thing somebody taps while looking at
+   * a bank app.
    */
   protected async markPaid(bill: Bill, occurrence: BillOccurrence): Promise<void> {
     await this.run(
       occurrenceId(occurrence),
       bill.name,
-      () => this.bills.record(bill.id, occurrence.dueDate, { status: 'PAID' }),
+      () => this.bills.record(bill.id, occurrence.dueDate, buildMarkPaidRecord()),
       'bills.markedPaid',
     );
   }

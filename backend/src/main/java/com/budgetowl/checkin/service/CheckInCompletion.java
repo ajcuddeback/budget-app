@@ -22,6 +22,7 @@ import com.budgetowl.checkin.service.Picture.Target;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.DomainException;
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.service.NewDebtPayment;
 import com.budgetowl.household.domain.Household;
