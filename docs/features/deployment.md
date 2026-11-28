@@ -183,7 +183,23 @@ backups features, not afterthoughts. This is that feature.
     the operator's own `budgetowl-restore.*` folders whose recorded process is no longer running.
     "Running" means the pid **and its start time** (field 22 of `/proc/<pid>/stat`) still match,
     so a reused pid does not keep a stale copy alive. The pid file is the first thing in a new
-    copy's folder: it is written beside the folder and renamed in whole.
+    copy's folder. It is written inside the folder under another name and renamed to `pid`, so it
+    arrives whole. Before that, for a moment, the folder has no pid file, so a folder with none
+    is **left alone while it is under 60 seconds old** (its mtime). A second restore started in
+    that moment therefore does not delete the first one's folder (round 6). Such a folder holds
+    no backup yet: the copy is made only after the pid file is in.
+
+    **The folder is checked again before anything is copied into it** (round 6). It must be the
+    operator's, mode 0700, the same inode, and must still hold this restore's own pid file. This
+    guards against a restore stalled for over a minute whose folder another restore removed and
+    someone else made again. The inode alone is not enough: a folder made again straight away can
+    get the same inode number. The copy itself goes into a `copy/` folder inside, so no backup's
+    name can land on the pid file.
+
+    Restores before round 6 wrote the pid file in `TMPDIR` itself (`.budgetowl-restore-pid.*`),
+    and one killed at that moment left it there. Those are removed by the same rules: the
+    operator's own, not a symlink, not a live process's pid and start time, and, if empty, not
+    under 60 seconds old.
 
     The signature is checked on the copy, before anything else reads it, including before
     decryption.
@@ -202,6 +218,35 @@ backups features, not afterthoughts. This is that feature.
       `backup.env` is checked the same way.
       - **Symlinks:** the path is resolved whole with `readlink -f`, so a symlinked file is judged,
         parents and all, by where it really is.
+      - **Pipes** (round 6): `--signers <(pass show budgetowl/signers)` works.
+        - **Which pipes:** only when the path **as written** is `/dev/fd/N`, `/proc/self/fd/N`
+          or `/dev/stdin`, and this process's own descriptor N is an anonymous pipe. Nothing is
+          resolved to decide this.
+        - **How it is read:** once, from that descriptor (`<&N`, never by opening the path
+          again), at most 64 KiB, into the private folder. That file is what is checked and used.
+        - **Why that is safe:** such a pipe was handed to the restore by whoever started it, so
+          it holds what the operator's command wrote. Root and the operator's own processes could
+          write to it too, and both can already change the operator's files.
+        - **What is refused:** every other pipe, with "is a pipe. A pipe cannot be checked" (not
+          as an unknown network filesystem). That covers a symlink to a pipe, another process's
+          `/proc/<pid>/fd/N`, a named FIFO, and a `backup.env` given as a pipe. The re-audit
+          showed the first draft, which resolved the path, could be handed an attacker's pipe
+          through a symlink: as root with no race, and as the operator with one.
+      - **Checked once, then read as checked** (round 6). The path is resolved once, and the
+        resolved path is the one read, so a symlink changed after the check changes nothing.
+        `backup.env` is read the same way. A trust file must be a regular file.
+      - **The path as given counts too** (round 6). Whoever controls a symlink chooses what it
+        points at, even if only among files that are root's or the operator's, so:
+        - the folders of the path **as given** must pass the same checks as those it resolves to;
+        - **every symlink on that path must itself be root's or the operator's**. A sticky `/tmp`
+          stops other users moving the operator's entries, but not choosing where their own link
+          points.
+          (Limit: only the links on the path as written are owner-checked. A link the operator's
+          own link points at is followed by `readlink -f` unchecked; giving the file's own path
+          avoids it.)
+      - **Not in the backup folder** is judged three times: on the folder named, on the folder it
+        resolves to, and on the path that is actually read. Before round 6, a symlink from
+        elsewhere into the backup folder passed.
       - **Network filesystems:** the list is `nfs*`, `cifs`, `smb*`, `fuse*`, `9p`, `ceph`,
         `glusterfs`, `afs`, `lustre`, `ocfs2`, `gfs2` and `gfs2meta`. For trust files, a type
         `stat` cannot name (`UNKNOWN (0x…)`) counts as network too.
@@ -480,9 +525,9 @@ None. Documented for the operator in `userguide/installing.md` (sections 1, 2, 5
 | T7 | **A forged backup is restored** (audit H1). Someone who can write to the share writes a dump and its checksum. age does **not** help: anyone can encrypt to the operator's public key, and age does not authenticate the sender. Round 1 claimed it did, and that was wrong | Every backup is signed by a key only the server holds (`ssh-keygen -Y`, namespace `budgetowl-backup`). Restore and test-restore copy the file **once** into a private folder (T7d), and check the signature **over that exact copy, before anything reads it, decryption included**, against the operator's allowed signers. Unsigned or badly signed is exit 6; `--allow-unsigned` warns about superuser | rules 12, 15; deploy-check (forged checksum, forged `.age`, borrowed `.sig`, other key) |
 | T7d | **The share shows one file to the check and another to the restore** (re-audit N1, HIGH). A compromised NAS, or a co-tenant during the long gap before the restore reads the file | The share is read once, into a private 0700 copy; the signature, checksum, `--list` and restore read only the copy. **Cost:** a plaintext backup's copy is plaintext on the server's own disk, beside the database; it is deleted on exit | rule 15; deploy-check swaps the file on the share once "Signature good" is logged, while the restore runs, and requires the real data back |
 | T7e | **An old signed backup renamed to tonight's name** (N2): a silent rollback | The archive's own creation time, inside the signed bytes, is printed and must be within a day of the name's date (exit 8, `--accept-date-mismatch`) | rule 19; deploy-check |
-| T7f | **The trust anchors themselves are writable** (N3, R1): whoever can edit the signers file or `backup.env` chooses what is trusted | Both must be owned by root or the operator and writable by nobody else, in folders nobody else can rearrange, and **on a local disk**, where an owner means something. The signers file must not be in the backup folder | rules 5, 15; deploy-check |
+| T7f | **The trust anchors themselves are writable** (N3, R1): whoever can edit the signers file or `backup.env` chooses what is trusted | Both must be owned by root or the operator and writable by nobody else, in folders nobody else can rearrange, and **on a local disk**, where an owner means something. The signers file must not be in the backup folder, by the path given, by where it resolves, or as read. Both are resolved once and read as checked; the folders on the given path count too, and each symlink on it must be root's or the operator's. Only the restore's own anonymous pipe is read as a pipe, from its descriptor; every other pipe is refused | rules 5, 15; deploy-check |
 | T7g | **A `.meta` passes for a dump** (R2): a renamed `.meta` + `.meta.sig` verified as a backup in round 3, because both were signed in one namespace | `.meta` is signed in `budgetowl-backup-meta`, and carries the dump's SHA-256, so it vouches for exactly one dump and can never verify as one | rules 10, 13; deploy-check |
-| T7h | **The private copy leaks or is reachable** (I1, round 5): a killed restore leaves a plaintext copy; a TMPDIR on the share, or one other local users can rearrange, defeats the point of copying | Stale copies the operator owns are removed at the next restore unless their pid and start time match a running process. A TMPDIR is refused if it is on a network filesystem, in the backup folder, or not owned by root or the operator. It is also refused if others can write to it and it is not root's and sticky, or if a folder above it fails the same checks | rule 15; deploy-check |
+| T7h | **The private copy leaks or is reachable** (I1, round 5): a killed restore leaves a plaintext copy; a TMPDIR on the share, or one other local users can rearrange, defeats the point of copying | Stale copies the operator owns are removed at the next restore unless their pid and start time match a running process. A copy whose pid file has not arrived yet is spared for 60 s. The folder is re-checked (owner, 0700, inode, its own pid file) before the copy goes in. An older version's pid file stranded beside the folders is removed too (round 6). A TMPDIR is refused if it is on a network filesystem, in the backup folder, or not owned by root or the operator. It is also refused if others can write to it and it is not root's and sticky, or if a folder above it fails the same checks | rule 15; deploy-check |
 | T7i | **The public key beside the signing key is swapped** | Rotation derives the public half from the private key (`ssh-keygen -y`). `ssh-keygen -Y sign` itself already refuses a `.pub` that does not match, so the backup stops first | rule 13; deploy-check |
 | T7b | **The signing key leaks** | It is ed25519, 0600, owned by the operator account, and refused if looser. It is outside the backup folder, and the key scan refuses it if it ever lands there. Only the public line leaves the server. Whoever holds the operator account or root holds the key: ADR-0026 territory | rules 9, 12 |
 | T7c | **A rebuilt server cannot vouch for old backups** | The operator keeps each server's allowed_signers line in the password manager and passes it with `--signers`; a file can hold several | rule 15; deploy-check (new key refuses old backup; `--signers` accepts it) |
@@ -576,6 +621,31 @@ was restored. "Caught by" is the check that went red.
 | `.pub` swapped beside the key | **not catchable**: `ssh-keygen -Y sign` refuses a mismatched `.pub` before rotation is reached | "... and a .pub swapped beside the signing key stops the backup, and rotates nothing away" proves the outcome; the `ssh-keygen -y` derivation is a second line |
 | `UNKNOWN*`, `ocfs2`, `gfs2` | not tested | no such filesystem in the sandbox; the list is code-reviewed only |
 
+**Round 6** (three notes from the final re-audit of `2b072f8`, all failing safe before; then the security-auditor's review of the fix, and its re-review):
+
+| Finding | Sabotage | Caught by |
+| ------- | -------- | --------- |
+| 1 cleanup window: a new copy with no pid file yet | the 60 s grace removed (a pid-less folder is always taken for a dead one's) | "... and so was one made moments ago whose pid file had not arrived yet", "... but not a running restore's, nor an empty one made moments ago" |
+| 1 the grace must not become a hiding place | grace made endless | "... while one that never got its pid file, made two minutes ago, was removed", "... and so was an empty one made two minutes ago", "... and the restore's private copy, and its pid file, are gone afterwards" |
+| 1 a stalled restore's folder replaced (re-audit) | the re-check after the pid file arrives removed | "a private folder replaced before the copy is refused, and nothing is copied into it (exit 1)" |
+| 1 the inode alone is not proof (found by testing) | re-check by inode, owner and mode only | the same check: `rm -rf` then `mkdir` was handed the same inode number |
+| 1 no EXIT trap until the folder is proven ours (re-audit) | trap armed straight after `mktemp -d` | "... and the folder that replaced it is left alone, not removed by this restore" |
+| 2 `--signers <(…)` | the restore's own pipe not read into the private folder | "signers given as <(cat …) are read once and accepted" (exit 6, now "is a pipe" rather than round 5's "network filesystem (unknown)"), "the signers over 64 KiB on a pipe are refused" |
+| 2 a pipe is not a file | the pipe refusal removed from `trusted_path` | "a signers file that is a named pipe is refused as a pipe", "a symlink to a pipe is not taken for one", "another process's pipe (/proc/<pid>/fd/0) is refused as a pipe". Sabotaged, the FIFO was **accepted**: "Signature good", then exit 4 |
+| 2 only the restore's OWN pipe, read from its descriptor (re-audit **High**) | the first draft put back: any path that resolves to a pipe, read by reopening the path | "a symlink to a pipe is not taken for one", "another process's pipe (/proc/<pid>/fd/0) is refused as a pipe". Sabotaged, both were **accepted** |
+| 2 64 KiB cap | cap removed | "the signers over 64 KiB on a pipe are refused (exit 6)" |
+| 2 backup folder judged by where the path resolves (re-audit) | judged by the folder named only | "a symlink from elsewhere to a signers file in the backup folder is refused (exit 6)" |
+| 2 the folders on the path as given (re-audit) | `check_parents` on the given path removed | "a symlink to a good signers file, in a folder others can rearrange, is refused (exit 6)" |
+| 2 each symlink on the path must be root's or the operator's (re-review) | owner check on symlinks removed | "a signers path through another user's symlink is refused, even to a good file (exit 6)" (root only, as the case needs `chown -h`) |
+| 2 read as checked (re-audit) | **not catchable deterministically**: a symlink swapped between check and read is a race | code-reviewed, and the auditor's flip experiment (400 tries) never read the forged file. The backup-folder check on the path as read is likewise a second line, for the same race |
+| 3 pid file left in TMPDIR | the `.budgetowl-restore-pid.*` loop pointed at nothing | "... and a pid file a killed restore left on its way in was removed", "... and so was an empty one made two minutes ago", "... and the restore's private copy, and its pid file, are gone afterwards" |
+| 3 only the operator's own | the owner check removed | "... nor another user's folder or pid file" (root only, as the case needs `chown`) |
+
+Each sabotage was a full run of `tools/deploy-check.sh`. In every run all other checks stayed
+green, and the fixes were restored byte for byte afterwards. The re-audit's High was in the first
+draft of note 2, which resolved the path to decide whether it was a pipe. Nothing the High exposed
+reached a commit.
+
 ### Things this does not protect against
 
 - **Anyone with root, the operator account, or the Proxmox host.** They can read the volume, the
@@ -596,7 +666,9 @@ was restored. "Caught by" is the check that went red.
 - **Disk space**: a restore needs room for two copies of the database until the app is healthy.
 - **gpg recipients** must be trusted in the keyring; the script does not override trust.
 - **Two restores at once** are not locked against each other. A second one finds `…_scratch` or
-  `…_previous` and either reuses the scratch name or stops at exit 7.
+  `…_previous` and either reuses the scratch name or stops at exit 7. The second no longer
+  deletes the first one's private copy in the moment before its pid file arrives: such a copy is
+  spared for 60 s (rule 15).
 
 ## Out of scope
 
@@ -631,9 +703,9 @@ was restored. "Caught by" is the check that went red.
 
 ## Testing notes
 
-**Proven in the dev container on 2026-11-28 (round 5)**: `tools/deploy-check.sh` passed 102 of 102,
-against images built from the merged branch (68 in round 2, 88 in round 3, 96 in round 4). The sabotage tables
-above list each check made to fail.
+**Proven in the dev container on 2026-11-28 (round 6)**: `tools/deploy-check.sh` passed 119 of 119,
+run as root, against images built from the merged branch (68 in round 2, 88 in round 3, 96 in
+round 4, 102 in round 5). The sabotage tables above list each check made to fail.
 
 **A flaky test, found in round 4 and fixed.** The "damaged checksum" case replaced the
 checksum's first hex digit with `0`. One time in sixteen it already was `0`, the checksum still

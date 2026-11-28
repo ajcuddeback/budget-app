@@ -447,6 +447,11 @@ If you prefer cron, this line in `crontab -e` does the same as the timer:
    nano ~/old-server.allowed_signers      # paste the budgetowl-backup namespaces=… line, save
    ```
 
+   If your password manager has a command-line tool, you can skip the file and give the line
+   straight from it, for example `--signers <(pass show budgetowl/signers)`. Restore reads it
+   once, and says `Signature good: made by a server in the signers given on /dev/fd/63.` A named
+   pipe made with `mkfifo` is refused: use a file or `<(…)`.
+
 4. Restore, with the backup's `.sig` and `.sha256` files beside it:
 
    ```bash

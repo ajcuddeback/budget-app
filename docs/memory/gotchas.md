@@ -1540,3 +1540,30 @@ To see what CI sees, run the suite against the shell:
 (expand the glob first). That reproduced this failure exactly.
 
 _Added 2026-11-28 — fixing CI on PR #7._
+
+## A path that resolves to a pipe is not your pipe, and an inode number is not a folder's identity
+
+**Symptom 1.** restore.sh's first draft of `--signers <(…)` decided "this is an anonymous pipe"
+from `[ -p "$f" ]` plus `readlink -f "$f"` matching `/proc/<pid>/fd/pipe:[N]`, then read it with
+`head "$f"`. The security-auditor showed both an attacker's symlink to `/proc/<their pid>/fd/0`
+(as root, no race) and a symlink flipped while it was read (as the operator, about 1 try in 8)
+getting the attacker's content read as the trusted signers.
+
+**Why.** `/proc/self` resolves **per process**: `[ -p ]` in bash, `readlink` in its subshell and
+`head` each see their own `self`. Each one also re-resolves the path, and a symlink can change
+between them. And `-p` with `readlink -f` accept *any* process's pipe.
+
+**What to do.** Decide from the argument **string** (`/dev/fd/N`, `/proc/self/fd/N`,
+`/dev/stdin`) plus `readlink /proc/$$/fd/N` = `pipe:[…]`, then read from the descriptor
+(`<&N`), never from the path. For a file: resolve once, check what it resolved to, and read that
+(`trusted_path` prints it). See deploy/lib.sh `own_pipe_fd` and `trusted_path`.
+
+**Symptom 2.** A check that a private folder was still "the one we made" compared `stat -c
+%d:%i` before and after. A deploy-check case that ran `rm -rf` then `mkdir` on the same path
+passed it: the new folder got the **same inode number** (overlay/ext4 hand freed inodes straight
+back).
+
+**What to do.** Prove identity with something only you put there. restore.sh also requires its
+own pid file, holding `"$$ <start time>"`, to still be inside.
+
+_Added 2026-11-28 — round 6 of the deploy/restore.sh hardening._

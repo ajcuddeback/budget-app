@@ -11,6 +11,7 @@
 #                             A safety backup of what is there now is taken first.
 #   --signers FILE            the allowed_signers line(s) of the server(s) whose backups you
 #                             trust (default: this server's own, from its signing key).
+#                             Read once, so --signers <(pass show budgetowl/signers) works too.
 #   --allow-unsigned          restore a backup with no valid signature. ONLY for a file you
 #                             know you made yourself: its contents run as the database superuser.
 #   --age-identity FILE       the age PRIVATE key that decrypts an .age backup. Read once, so
@@ -144,26 +145,68 @@ proc_start() { # proc_start <pid> — field 22 of /proc/<pid>/stat, or nothing
   stat="${stat##*) }"   # the command name, in parentheses, may itself hold spaces
   awk '{print $20}' <<<"$stat"
 }
-for old in "$tmp_real"/budgetowl-restore.*; do
-  [ -d "$old" ] && [ ! -L "$old" ] && [ "$(stat -c %u -- "$old")" = "$(id -u)" ] || continue
-  read -r old_pid old_start < "$old/pid" 2>/dev/null || { old_pid=""; old_start=""; }
-  if [[ "$old_pid" =~ ^[0-9]+$ ]] && kill -0 "$old_pid" 2>/dev/null \
-     && { [ -z "$old_start" ] || [ "$(proc_start "$old_pid")" = "$old_start" ]; }; then
-    continue   # a restore that is still running
+# A restore makes its folder, then writes its pid file inside it under another name, then renames
+# that to `pid`: for a moment the folder has no pid file. A folder like that is in use while it is
+# NEW (younger than this), not a dead restore's. It does not hold the backup yet: the copy is made
+# only once the pid file is in. (Restores before round 6 wrote the pid file in TMPDIR itself, as
+# .budgetowl-restore-pid.*; one killed at that moment left it there. Those go by the same rule.)
+NEW_SECONDS=60
+# in_use <pid-file> <entry> — whether <entry> (a private copy's folder, or an old-style pid file
+# left beside them) belongs to a restore that is still running.
+in_use() {
+  local pid start mtime
+  if [ ! -s "$1" ]; then
+    mtime=$(stat -c %Y -- "$2" 2>/dev/null) || return 0   # gone already: nothing to remove
+    [ $(( $(date +%s) - mtime )) -lt "$NEW_SECONDS" ]
+    return
   fi
+  read -r pid start < "$1" 2>/dev/null || return 1
+  [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null \
+    && { [ -z "$start" ] || [ "$(proc_start "$pid")" = "$start" ]; }
+}
+ours() { [ ! -L "$1" ] && [ "$(stat -c %u -- "$1" 2>/dev/null)" = "$(id -u)" ]; }
+for old in "$tmp_real"/budgetowl-restore.*; do
+  if [ ! -d "$old" ] || ! ours "$old" || in_use "$old/pid" "$old"; then continue; fi
   rm -rf -- "$old"
   log "Removed a private copy left behind by an earlier restore that did not finish: $old"
 done
+for old in "$tmp_real"/.budgetowl-restore-pid.*; do
+  if [ ! -f "$old" ] || ! ours "$old" || in_use "$old" "$old"; then continue; fi
+  rm -f -- "$old"
+  log "Removed a pid file left behind by an earlier restore that did not finish: $old"
+done
 private=$(mktemp -d "$tmp_real/budgetowl-restore.XXXXXXXX")
 chmod 700 -- "$private"
-# The pid file is the first thing in the folder, and arrives whole: written beside it, then
-# renamed in, so a cleanup running at the same moment never sees a folder it cannot attribute.
-pidtmp=$(mktemp "$tmp_real/.budgetowl-restore-pid.XXXXXXXX")
-printf '%s %s\n' "$$" "$(proc_start "$$")" > "$pidtmp"
-mv -- "$pidtmp" "$private/pid"
+private_id=$(stat -c '%d:%i' -- "$private")
+# Still OUR folder? Had this restore stalled a minute before its pid file arrived, another restore
+# could have taken it for a dead one's and deleted it, and someone else could have made a folder of
+# that name in /tmp. Checked before anything is written into it, and again (with its pid file)
+# before the copy goes in. Until then no EXIT trap is armed, so a folder that turns out not to be
+# ours is never removed by this restore; one of ours left empty goes by the 60 s rule above.
+private_is_ours() {
+  ours "$private" && [ "$(stat -c '%d:%i %a' -- "$private" 2>/dev/null)" = "$private_id 700" ]
+}
+not_ours() {
+  die 1 "the private folder $private changed under this restore (it was removed, or is not the one
+       made for it). Nothing was copied into it, restored, or changed. Run the restore again."
+}
+private_is_ours || not_ours
+# The pid file is the first thing in the folder, and arrives whole: written inside it under another
+# name, never through anything already there (noclobber), then renamed, so a cleanup never reads
+# half of one.
+me="$$ $(proc_start "$$")"
+( set -C; printf '%s\n' "$me" > "$private/pid.new" ) || not_ours
+mv -- "$private/pid.new" "$private/pid"
+# Ours, 0700, the same inode, AND still holding our own pid file: an inode number alone can be
+# handed straight back to a folder made again.
+if ! private_is_ours || ! ours "$private/pid" || [ "$(cat -- "$private/pid" 2>/dev/null)" != "$me" ]; then
+  not_ours
+fi
 private_cleanup() { rm -rf -- "$private"; }
 trap private_cleanup EXIT
-copy="$private/$(basename "$share_backup")"
+# The copy has a folder of its own, so no backup's name can land on the pid file (or anything else).
+mkdir -m 700 -- "$private/copy"
+copy="$private/copy/$(basename "$share_backup")"
 cp -- "$share_backup" "$copy" || die 1 "could not copy $share_backup"
 for side in .sig .sha256; do
   if [ -f "$share_backup$side" ]; then cp -- "$share_backup$side" "$copy$side"; fi
@@ -186,21 +229,42 @@ else
        Give the allowed_signers line of the server that made it: --signers FILE
        (backup.sh --print-signing-key prints it; keep it in your password manager)."
   fi
+  signers_label="$signers"
   # The signers file decides whose backups run as superuser: it must be beyond the reach of
-  # whoever can write to the backups.
-  check_trust_file "$signers" "the signers file" 6
-  signers_real="$(cd "$(dirname "$signers")" && pwd -P)/"
-  case "$signers_real" in
-    "$share_dir"/*) die 6 "the signers file ($signers) is in the backup folder. Anyone who can
+  # whoever can write to the backups. Judged by the folder the operator named AND by where that
+  # resolves to, before anything below replaces the path.
+  for where in "$(cd "$(dirname "$signers")" 2>/dev/null && pwd -P)/" \
+               "$(dirname "$(readlink -f -- "$signers" 2>/dev/null || echo /)")/"; do
+    case "$where" in
+      "$share_dir"/*) die 6 "the signers file ($signers) is in the backup folder. Anyone who can
+       write a backup there could write the list of who to trust too. Keep it somewhere else." ;;
+    esac
+  done
+  # <(…) from the password manager: read ONCE, from this process's own descriptor (never by
+  # reopening a path), into the private folder, and judged there. Only the path as written
+  # counts: /dev/fd/N, /proc/self/fd/N or /dev/stdin. A symlink to a pipe, another process's
+  # descriptor, or a named FIFO is none of these, and trusted_path refuses every pipe.
+  if fd=$(own_pipe_fd "$signers"); then
+    head -c 65537 <&"$fd" > "$private/signers.from-pipe" || die 6 "cannot read $signers"
+    [ "$(stat -c %s -- "$private/signers.from-pipe")" -le 65536 ] \
+      || die 6 "the signers given on $signers are over 64 KiB; an allowed_signers line is one line."
+    signers="$private/signers.from-pipe"
+    signers_label="the signers given on $signers_label"
+  fi
+  # From here on, the one path that was checked is the one that is read (trusted_path prints it).
+  signers=$(trusted_path "$signers" "the signers file" 6) || exit "$?"
+  # And the one that will be read is judged too, not only another resolution of the same name.
+  case "$(dirname "$signers")/" in
+    "$share_dir"/*) die 6 "the signers file ($signers_label) is in the backup folder. Anyone who can
        write a backup there could write the list of who to trust too. Keep it somewhere else." ;;
   esac
   [ -f "$backup.sig" ] || die 6 "the backup has no signature ($share_backup.sig), so there is no
        telling who made it. Nothing was restored, and nothing was changed.
        (If you made it yourself before backups were signed: --allow-unsigned.)"
   verify_signature "$backup" "$signers" || die 6 "BAD SIGNATURE: $share_backup was not signed by a
-       server in $signers, or has been changed since. Nothing was restored, and nothing
+       server in $signers_label, or has been changed since. Nothing was restored, and nothing
        was changed. A backup from another server needs that server's line: --signers FILE"
-  log "Signature good: made by a server in $signers."
+  log "Signature good: made by a server in $signers_label."
 fi
 
 # 2. The checksum. Read from the .sha256 file but compared by hash alone, so a renamed backup

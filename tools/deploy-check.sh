@@ -362,6 +362,61 @@ check "a signers file on a network filesystem is refused (exit 6)" \
        --signers "$netfs/trusted.allowed_signers" && grep -q 'is on a network filesystem' "$work/r6f.log" && echo ok)"
 check "  ... while the same file from a local disk is accepted (the stand-in, not the file, is the cause)" \
   "$(expect 4 "$work/r6g.log" deploy/restore.sh "$plain" --signers "$netfs/trusted.allowed_signers" && echo ok)"
+# A pipe: <(…) from a password manager is read once and accepted; a named FIFO, which anyone its
+# mode allows could write to, is refused for what it is (not as "network filesystem (unknown)").
+if expect 4 "$work/r6m.log" deploy/restore.sh "$plain" --signers <(cat "$server1_signers"); then
+  check "signers given as <(cat …) are read once and accepted" \
+    "$(grep -q '^Signature good: made by a server in the signers given on /dev/fd/' "$work/r6m.log" && echo ok)"
+else bad "signers given as <(cat …) are read once and accepted"; fi
+mkfifo -m 600 "$work/keys/signers.fifo"
+timeout 60 cp "$server1_signers" "$work/keys/signers.fifo" & fifo_writer=$!
+check "a signers file that is a named pipe is refused as a pipe (exit 6)" \
+  "$(expect 6 "$work/r6n.log" timeout 120 deploy/restore.sh "$plain" --signers "$work/keys/signers.fifo" \
+     && grep -q 'is a pipe. A pipe cannot be checked' "$work/r6n.log" && echo ok)"
+kill "$fifo_writer" 2>/dev/null || true; wait "$fifo_writer" 2>/dev/null || true
+rm -f "$work/keys/signers.fifo"
+# Only the path as written, naming this process's own descriptor, is read as a pipe. Each of these
+# holds the REAL signers, so taking it as a pipe would be visible as an accepted signature (exit 4).
+check "the signers over 64 KiB on a pipe are refused (exit 6)" \
+  "$(expect 6 "$work/r6o.log" deploy/restore.sh "$plain" --signers <(head -c 70000 /dev/zero) \
+     && grep -q 'over 64 KiB' "$work/r6o.log" && echo ok)"
+mkdir -m 700 "$work/links"
+ln -s /proc/self/fd/0 "$work/links/stdin.allowed_signers"
+check "a symlink to a pipe is not taken for one: refused as a pipe (exit 6)" \
+  "$(expect 6 "$work/r6p.log" deploy/restore.sh "$plain" \
+       --signers "$work/links/stdin.allowed_signers" < <(cat "$server1_signers") && grep -q 'is a pipe' "$work/r6p.log" && echo ok)"
+ln -s /proc/self/fd/0 "$work/backups/stdin.allowed_signers"
+check "  ... and one in the backup folder is refused as being there (exit 6)" \
+  "$(expect 6 "$work/r6q.log" deploy/restore.sh "$plain" \
+       --signers "$work/backups/stdin.allowed_signers" < <(cat "$server1_signers") && grep -q 'is in the backup folder' "$work/r6q.log" && echo ok)"
+rm -f "$work/backups/stdin.allowed_signers"
+# shellcheck disable=SC2217  # sleep holds the pipe open, unread: that is the point
+sleep 600 < <(cat "$server1_signers") & holder=$!
+check "another process's pipe (/proc/<pid>/fd/0) is refused as a pipe (exit 6)" \
+  "$(expect 6 "$work/r6r.log" deploy/restore.sh "$plain" --signers "/proc/$holder/fd/0" \
+     && grep -q 'is a pipe' "$work/r6r.log" && echo ok)"
+kill "$holder" 2>/dev/null || true; wait "$holder" 2>/dev/null || true
+# A symlink is judged by the folders it is IN as well as by where it points.
+ln -s "$server1_signers" "$work/open/signers/link.allowed_signers"
+check "a symlink to a good signers file, in a folder others can rearrange, is refused (exit 6)" \
+  "$(expect 6 "$work/r6s.log" deploy/restore.sh "$plain" --signers "$work/open/signers/link.allowed_signers" \
+     && grep -q 'is writable by other users' "$work/r6s.log" && echo ok)"
+cp "$server1_signers" "$work/backups/trusted.allowed_signers"
+ln -s "$work/backups/trusted.allowed_signers" "$work/links/into-share.allowed_signers"
+check "a symlink from elsewhere to a signers file in the backup folder is refused (exit 6)" \
+  "$(expect 6 "$work/r6t.log" deploy/restore.sh "$plain" --signers "$work/links/into-share.allowed_signers" \
+     && grep -q 'is in the backup folder' "$work/r6t.log" && echo ok)"
+rm -f "$work/backups/trusted.allowed_signers"
+if [ "$(id -u)" = 0 ]; then
+  # Another user's own symlink in a sticky folder (as in /tmp): they cannot move yours, but they
+  # choose where theirs points, here at a good signers file of root's.
+  mkdir -m 1777 "$work/sticky"
+  ln -s "$server1_signers" "$work/sticky/theirs.allowed_signers"
+  chown -h 65534 "$work/sticky/theirs.allowed_signers"
+  check "a signers path through another user's symlink is refused, even to a good file (exit 6)" \
+    "$(expect 6 "$work/r6v.log" deploy/restore.sh "$plain" --signers "$work/sticky/theirs.allowed_signers" \
+       && grep -q 'that belongs to another user' "$work/r6v.log" && echo ok)"
+fi
 f=$(forge metaswap)
 cp "$plain.meta" "$f"; cp "$plain.meta.sig" "$f.sig"; sha256sum "$f" > "$f.sha256"
 check "a .meta and its signature, renamed to look like a backup, are refused (exit 6)" \
@@ -376,7 +431,20 @@ check "a TMPDIR inside the backup folder is refused" \
 check "a TMPDIR others can write to (and not sticky) is refused" \
   "$(expect 1 "$work/r6k.log" env TMPDIR="$work/open" deploy/restore.sh "$plain" --replace \
      && grep -q 'TMPDIR .* is writable by other users' "$work/r6k.log" && echo ok)"
-mkdir -m 700 "$work/links"
+# The private folder is checked to be the one made for this restore before anything is copied in.
+# A `mv` that, once the pid file is in, deletes the folder and makes another of that name stands in
+# for a restore stalled a minute (so a second restore removed its folder) and someone remaking it.
+mkdir -m 700 "$work/swapbin"
+printf '#!/bin/sh\n/bin/mv "$@" || exit\ncase "$3" in */budgetowl-restore.*/pid) d=$(dirname "$3"); rm -rf "$d"; mkdir -m 700 "$d" ;; esac\n' \
+  > "$work/swapbin/mv"; chmod 700 "$work/swapbin/mv"
+check "a private folder replaced before the copy is refused, and nothing is copied into it (exit 1)" \
+  "$(expect 1 "$work/r6u.log" env PATH="$work/swapbin:$PATH" deploy/restore.sh "$plain" \
+     && grep -q 'changed under this restore' "$work/r6u.log" \
+     && ! find "$TMPDIR" -name "$pname" | grep -q . && echo ok)"
+check "  ... and the folder that replaced it is left alone, not removed by this restore" \
+  "$(remade=$(grep -o "the private folder [^ ]*/budgetowl-restore\.[A-Za-z0-9]*" "$work/r6u.log" | sed 's/^the private folder //') \
+     && [ -n "$remade" ] && [ -d "$remade" ] && echo ok)"
+rm -rf "$TMPDIR"/budgetowl-restore.*
 ln -s "$work/open/signers/trusted.allowed_signers" "$work/links/trusted.allowed_signers"
 check "a signers file reached through a symlink is judged by where it really is (exit 6)" \
   "$(expect 6 "$work/r6l.log" deploy/restore.sh "$plain" --replace --signers "$work/links/trusted.allowed_signers" \
@@ -425,6 +493,22 @@ mkdir -m 700 "$TMPDIR/budgetowl-restore.REUSED"; printf '%s 1\n' "$$" > "$TMPDIR
 # And one that really is in use: this script's pid and its real start time.
 my_start=$(stat_line=$(cat /proc/$$/stat); stat_line="${stat_line##*) }"; awk '{print $20}' <<<"$stat_line")
 mkdir -m 700 "$TMPDIR/budgetowl-restore.LIVE"; printf '%s %s\n' "$$" "$my_start" > "$TMPDIR/budgetowl-restore.LIVE/pid"
+# One a restore has only just made: mktemp -d has run, its pid file is not in yet. And one that
+# never got its pid file, made two minutes ago: its restore was killed in that moment.
+mkdir -m 700 "$TMPDIR/budgetowl-restore.NEW"
+mkdir -m 700 "$TMPDIR/budgetowl-restore.NOPID"; touch -d '-2 minutes' "$TMPDIR/budgetowl-restore.NOPID"
+# Pid files caught on their way in (written beside the folder, not yet renamed into it): a dead
+# restore's; a running one's; an empty one just made; an empty one made two minutes ago.
+pidf="$TMPDIR/.budgetowl-restore-pid"
+printf '999999999 1\n' > "$pidf.STALE"
+printf '%s %s\n' "$$" "$my_start" > "$pidf.LIVE"
+: > "$pidf.NEW"
+: > "$pidf.OLD"; touch -d '-2 minutes' "$pidf.OLD"
+if [ "$(id -u)" = 0 ]; then   # another user's, dead and old: theirs to clean up, not ours
+  mkdir -m 700 "$TMPDIR/budgetowl-restore.FOREIGN"; printf '999999999 1\n' > "$pidf.FOREIGN"
+  touch -d '-2 minutes' "$TMPDIR/budgetowl-restore.FOREIGN" "$pidf.FOREIGN"
+  chown 65534 "$TMPDIR/budgetowl-restore.FOREIGN" "$pidf.FOREIGN"
+fi
 deploy/restore.sh "$shared" --replace --safety-out "$work/plain-safety" >"$work/r9a.log" 2>&1 &
 restore_pid=$!
 for _ in $(seq 1 600); do grep -q '^Signature good' "$work/r9a.log" && break; sleep 0.1; done
@@ -445,9 +529,23 @@ check "  ... and so was one whose pid now belongs to another process (a differen
   "$([ ! -e "$TMPDIR/budgetowl-restore.REUSED" ] && echo ok)"
 check "  ... but one belonging to a running process was left alone" \
   "$([ -f "$TMPDIR/budgetowl-restore.LIVE/pid" ] && echo ok)"
-rm -rf "$TMPDIR/budgetowl-restore.LIVE"
-check "  ... and the restore's private copy is gone afterwards" \
-  "$(find "$TMPDIR" -maxdepth 1 -name 'budgetowl-restore.*' | grep -q . && echo no || echo ok)"
+check "  ... and so was one made moments ago whose pid file had not arrived yet" \
+  "$([ -d "$TMPDIR/budgetowl-restore.NEW" ] && echo ok)"
+check "  ... while one that never got its pid file, made two minutes ago, was removed" \
+  "$([ ! -e "$TMPDIR/budgetowl-restore.NOPID" ] && echo ok)"
+check "  ... and a pid file a killed restore left on its way in was removed" \
+  "$([ ! -e "$pidf.STALE" ] && grep -q 'Removed a pid file left behind' "$work/r9a.log" && echo ok)"
+check "  ... and so was an empty one made two minutes ago" "$([ ! -e "$pidf.OLD" ] && echo ok)"
+check "  ... but not a running restore's, nor an empty one made moments ago" \
+  "$([ -s "$pidf.LIVE" ] && [ -f "$pidf.NEW" ] && echo ok)"
+if [ "$(id -u)" = 0 ]; then
+  check "  ... nor another user's folder or pid file" \
+    "$([ -d "$TMPDIR/budgetowl-restore.FOREIGN" ] && [ -f "$pidf.FOREIGN" ] && echo ok)"
+fi
+rm -rf "$TMPDIR/budgetowl-restore.LIVE" "$TMPDIR/budgetowl-restore.NEW" "$TMPDIR/budgetowl-restore.FOREIGN" \
+       "$pidf.LIVE" "$pidf.NEW" "$pidf.FOREIGN"
+check "  ... and the restore's private copy, and its pid file, are gone afterwards" \
+  "$(find "$TMPDIR" -maxdepth 1 \( -name 'budgetowl-restore.*' -o -name '.budgetowl-restore-pid.*' \) | grep -q . && echo no || echo ok)"
 
 renamed=$(find "$work/forged/renamed" -name 'budgetowl-*.dump' | head -1)
 check "the renamed backup restores with --accept-date-mismatch" \

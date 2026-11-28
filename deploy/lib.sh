@@ -64,13 +64,13 @@ db_admin_sql() {
 # anchor: it must belong to root or to you, and nobody else may be able to change it.
 BACKUP_ENV_FILE="${BACKUP_ENV_FILE:-/etc/budgetowl/backup.env}"
 load_backup_env() {
-  local key value
+  local key value file
   [ -e "$BACKUP_ENV_FILE" ] || return 0
-  check_trust_file "$BACKUP_ENV_FILE" "the backup settings file" 1
+  file=$(trusted_path "$BACKUP_ENV_FILE" "the backup settings file" 1) || exit "$?"
   for key in BACKUP_DIR BACKUP_KEEP BACKUP_KEEP_WEEKLY BACKUP_KEEP_MONTHLY \
              BACKUP_AGE_RECIPIENT BACKUP_GPG_RECIPIENT BACKUP_SIGNING_KEY; do
     [ -z "${!key+set}" ] || continue
-    value=$(sed -n "s/^${key}=//p" "$BACKUP_ENV_FILE" | tail -1)
+    value=$(sed -n "s/^${key}=//p" "$file" | tail -1)
     value="${value%\"}"; value="${value#\"}"
     [ -z "$value" ] || printf -v "$key" '%s' "$value"
   done
@@ -154,17 +154,42 @@ check_parents() {
   done
 }
 
-# check_trust_file <file> <what> <exit-code> — a file that decides what is trusted (backup.env,
-# an allowed_signers file) must be root's or yours, writable by nobody else, in folders nobody
-# else can rearrange, and on a local disk: on NFS and the like a file's owner is whatever its
-# writer claimed, so an owner check there proves nothing. Otherwise whoever can write it chooses
-# which signatures a restore accepts.
-check_trust_file() {
-  local f="$1" what="$2" code="${3:-1}" t real
+# trusted_path <file> <what> <exit-code> — a file that decides what is trusted (backup.env, an
+# allowed_signers file) must be a regular file, root's or yours, writable by nobody else, in
+# folders nobody else can rearrange, and on a local disk: on NFS and the like a file's owner is
+# whatever its writer claimed, so an owner check there proves nothing. Otherwise whoever can
+# write it chooses which signatures a restore accepts.
+# Prints the path, resolved ONCE, that passed. Read that and nothing else: re-reading the path as
+# given would follow its symlinks again, maybe somewhere else by then.
+#   file=$(trusted_path "$file" "the signers file" 6) || exit "$?"
+trusted_path() {
+  local f="$1" what="$2" code="${3:-1}" t real given
   [ -r "$f" ] || die "$code" "cannot read $what ($f)"
-  # The whole path resolved, symlinks included, so a symlinked file is judged by where it
+  # A pipe has no owner, mode or folder that says who writes to it, and reads only once, so none
+  # of the checks below can mean anything. Said plainly, rather than as whatever stat makes of
+  # /proc/<pid>/fd/pipe:[…]. (restore.sh --signers reads its OWN anonymous pipe into a file first.)
+  [ ! -p "$f" ] || die "$code" "$what ($f) is a pipe. A pipe cannot be checked: nothing about it says
+       who else can write to it. Use a file."
+  # The folders of the path as GIVEN, symlinks unresolved: whoever can rearrange the folder that
+  # holds a symlink chooses what it points at, even if only among files that are yours or root's.
+  case "$f" in /*) given="$f" ;; *) given="$PWD/$f" ;; esac
+  check_parents "$given" "$what" "$code"
+  # Every symlink on that path must itself be root's or yours: a sticky /tmp stops others moving
+  # your entries, not choosing where their own link points.
+  local p="$given" link_uid
+  while [ "$p" != / ] && [ -n "$p" ]; do
+    if [ -L "$p" ]; then
+      link_uid=$(stat -c %u -- "$p")
+      [ "$link_uid" = 0 ] || [ "$link_uid" = "$(id -u)" ] || die "$code" "$what ($f) is reached through
+       a symlink, $p, that belongs to another user (uid $link_uid). They choose where it points.
+       Give the path of the file itself."
+    fi
+    p=$(dirname "$p")
+  done
+  # And the whole path resolved, symlinks included, so a symlinked file is judged by where it
   # really is, and so are the folders above it.
   real=$(readlink -f -- "$f") || die "$code" "cannot resolve $what ($f)"
+  [ -f "$real" ] || die "$code" "$what ($f) is not a regular file. Use a file."
   if t=$(on_network_fs "$real" strict); then
     die "$code" "$what ($f) is on a network filesystem ($t), where who owns a file is whatever the
        machine that wrote it said. It decides what is trusted, so keep it on this machine's own
@@ -177,6 +202,24 @@ check_trust_file() {
        It decides what is trusted. Fix it: chmod go-w $f"
   fi
   check_parents "$real" "$what" "$code"
+  printf '%s\n' "$real"
+}
+
+# own_pipe_fd <path> — prints N when <path> is, AS WRITTEN, /dev/fd/N, /proc/self/fd/N or
+# /dev/stdin (N=0), and THIS process's descriptor N is an anonymous pipe: <(…), or stdin from a
+# pipe. Read it from the descriptor (<&N), never by opening the path again. Nothing is resolved:
+# a symlink to a pipe, another process's /proc/<pid>/fd/N, or a named FIFO is not one of these.
+# Such a pipe was handed to this process by whoever started it, so it holds what the operator's
+# own command wrote. (Root and the operator's own processes could also write to it; both can
+# already change the operator's files.)
+own_pipe_fd() {
+  local n
+  if [ "$1" = /dev/stdin ]; then n=0
+  elif [[ "$1" =~ ^(/dev/fd|/proc/self/fd)/([0-9]{1,4})$ ]]; then n="${BASH_REMATCH[2]}"
+  else return 1
+  fi
+  [[ "$(readlink -- "/proc/$$/fd/$n" 2>/dev/null)" =~ ^pipe:\[[0-9]+\]$ ]] || return 1
+  printf '%s\n' "$n"
 }
 
 # name_epoch <backup name> — the UTC time in a backup's name, as seconds; nothing if the name
