@@ -200,9 +200,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onMarkPaid: (bill, o) => _run(
                     _rowId(o),
                     bill.name,
-                    () => ref
-                        .read(billsWriterProvider)
-                        .record(bill.id, o.dueDate, statusBody(OccurrenceStatus.paid)),
+                    () => ref.read(billsWriterProvider).markPaid(bill.id, o.dueDate),
                     l.bills_markedPaid,
                   ),
                   onCorrect: _correct,
@@ -247,7 +245,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         await _run(
           _rowId(occurrence),
           bill.name,
-          () => writer.record(bill.id, occurrence.dueDate, statusBody(OccurrenceStatus.paid)),
+          () => writer.markPaid(bill.id, occurrence.dueDate),
           l.bills_markedPaid,
         );
       case _Correction.otherAmount:

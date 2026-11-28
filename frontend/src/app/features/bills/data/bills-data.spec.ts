@@ -11,6 +11,7 @@ import {
   buildBillPatch,
   buildIncomeCreate,
   buildIncomePatch,
+  buildMarkPaidRecord,
   buildPaidRecord,
   buildScheduleRequest,
   clearUnusedParameters,
@@ -388,6 +389,16 @@ describe('buildPaidRecord', () => {
   it('omits what was left blank rather than sending an empty figure', () => {
     expect(buildPaidRecord({ dueDate: '2026-08-15', actualAmount: '', paidDate: '' })).toEqual({
       status: 'PAID',
+    });
+  });
+});
+
+describe('buildMarkPaidRecord', () => {
+  it("sends the device's own date, which is the 1st on the morning of the 1st", () => {
+    // 07:30 on Sep 1 in the viewer's calendar: east of UTC the server is still on Aug 31.
+    expect(buildMarkPaidRecord(new Date(2026, 8, 1, 7, 30))).toEqual({
+      status: 'PAID',
+      today: '2026-09-01',
     });
   });
 });

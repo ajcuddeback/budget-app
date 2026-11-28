@@ -1,10 +1,10 @@
 package com.budgetowl.debt.service;
 
 import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.Map;
 
 /**
@@ -27,23 +27,7 @@ public final class DebtDates {
     /** The earliest date a payment or statement may carry. */
     static final LocalDate EARLIEST = LocalDate.of(1900, 1, 1);
 
-    /** The zone whose date is the latest on Earth. */
-    private static final ZoneOffset LATEST_ZONE = ZoneOffset.ofHours(14);
-
-    /** The zone whose date is the earliest on Earth. */
-    private static final ZoneOffset EARLIEST_ZONE = ZoneOffset.ofHours(-12);
-
     private DebtDates() {}
-
-    /** Today somewhere on Earth: the latest date any household can be living in at {@code now}. */
-    public static LocalDate latestToday(Instant now) {
-        return LocalDate.ofInstant(now, LATEST_ZONE);
-    }
-
-    /** The earliest date any household can be living in at {@code now}: today in UTC−12. */
-    public static LocalDate earliestToday(Instant now) {
-        return LocalDate.ofInstant(now, EARLIEST_ZONE);
-    }
 
     /**
      * {@code date}, if a household could have meant it.
@@ -58,7 +42,7 @@ public final class DebtDates {
         if (date.isBefore(EARLIEST)) {
             throw refused("a date cannot be before 1900", field);
         }
-        if (date.isAfter(latestToday(now))) {
+        if (date.isAfter(HouseholdDay.latestToday(now))) {
             // A payment somebody intends to make is not a payment. The balance would move for a
             // month that has not happened, and the audit trail would carry a future fact.
             throw refused("a date cannot be in the future", field);

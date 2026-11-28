@@ -160,11 +160,15 @@ export interface UpdateBillRequest {
  * **No version**: the URL is valid before anything exists at it, and recording the same status
  * twice is the same request twice (ADR-0032). `actualAmount` and `paidDate` belong to `PAID` and
  * are both optional there — the one-tap case is "I paid it", which means what was budgeted.
+ *
+ * `today` is the device's own date, which is what "today" means when `paidDate` is absent. The
+ * server's clock is UTC; without it, the morning of the 1st east of UTC is the month before.
  */
 export interface RecordStatusRequest {
   status: OccurrenceStatus;
   actualAmount?: string;
   paidDate?: string;
+  today?: string;
 }
 
 /** Where an income figure came from. Only `MANUAL_ESTIMATE` is written until slice 13. */

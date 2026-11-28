@@ -184,6 +184,12 @@ test.describe('bills and income, as an owner', () => {
     // rather than hard-coded, so this asserts the mapping rather than a date in a fixture.
     const day = Number(/\b(\d{1,2})\b,/.exec(shown)?.[1] ?? /(\d{1,2})/.exec(shown)?.[1]);
     expect(recorded[0].path).toMatch(new RegExp(`/occurrences/\\d{4}-\\d{2}-0?${day}$`));
+    // "Today" is the browser's own date, read in the page: the server's clock is UTC.
+    const today = await page.evaluate(() => {
+      const now = new Date();
+      return `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
+    });
+    expect(recorded[0].body).toEqual({ status: 'PAID', today });
 
     await ui.shot('bills-marked-paid');
     ui.noErrors();

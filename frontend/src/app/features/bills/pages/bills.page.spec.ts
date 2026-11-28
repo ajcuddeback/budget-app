@@ -428,19 +428,32 @@ describe('BillsPage', () => {
 
     // The third Friday, and no other: a month is how occurrences are listed, a date is what one is.
     expect(bills.record).toHaveBeenCalledTimes(1);
-    expect(bills.record).toHaveBeenCalledWith('b2', '2026-08-21', { status: 'PAID' });
+    expect(bills.record).toHaveBeenCalledWith('b2', '2026-08-21', {
+      status: 'PAID',
+      today: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
   });
 
   it('marks a bill paid for what was budgeted, with nothing else to fill in', async () => {
     const fixture = await render();
     bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+    // The morning of the 1st in the viewer's calendar, read at the tap.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 8, 1, 7, 30));
 
-    buttonNamed(root(fixture), /Mark paid/).click();
-    await settle(fixture);
+    try {
+      buttonNamed(root(fixture), /Mark paid/).click();
+      await settle(fixture);
+    } finally {
+      vi.useRealTimers();
+    }
 
-    // No amount and no date: "I paid it" means what was budgeted, today, and the server defaults
-    // both. One tap is the whole point of the action.
-    expect(bills.record).toHaveBeenCalledWith('b1', '2026-08-15', { status: 'PAID' });
+    // No amount and no paid date: "I paid it" means what was budgeted, today — the device's today,
+    // which the server cannot know. One tap is the whole point of the action.
+    expect(bills.record).toHaveBeenCalledWith('b1', '2026-08-15', {
+      status: 'PAID',
+      today: '2026-09-01',
+    });
   });
 
   it('says an occurrence is overdue', async () => {

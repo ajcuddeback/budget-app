@@ -229,6 +229,13 @@ recording against a date is what brings the occurrence into being.
 A retired bill refuses new records (`bill-inactive`) and keeps the ones it has. It is retired, not
 erased.
 
+A `PAID` record without a `paidDate` is dated "today", and the server's clock is UTC: east of UTC,
+the morning of the 1st is still the last day of the month before on the server. So the record takes
+an optional `today`, the client's own date, which is what "today" means when it is sent. It must be
+today somewhere on Earth (UTC−12 to UTC+14) or it is a `400 validation-failed` naming `today`;
+without it the server's date is used. The weekly check-in's completion takes the same field, and
+both go through `HouseholdDay`.
+
 ## UI
 
 `/bills` — headed **Bills & income**, reached from **Bills** in the nav, with four blocks in the order the designs show them, under a month
@@ -247,7 +254,8 @@ picker (previous / next) that every block follows at once:
    month's figure, and **how many arrivals the month has**: a fortnightly wage lands two or three
    times, and that is the month the household has rather than a figure averaged flat.
 3. **Bills** — each bill with **one row per occurrence**, and each row its own due date, status
-   and one-tap **Mark paid** (`PUT` to that row's date, no amount and no date in the body). A
+   and one-tap **Mark paid** (`PUT` to that row's date with the device's own `today`, and no
+   amount or `paidDate`, so it is recorded on the household's today — see the API section). A
    weekly bill is four or five rows; a bill with no occurrence this month is still listed and
    says why. **Mark paid is the only control in the open**, and only on a row that is actually
    `DUE`: a weekly bill is five rows a month, and five buttons on each buries the one anybody
@@ -326,6 +334,8 @@ Retiring a bill or a source is `PATCH active: false` and is offered as **Retire*
 
 - `BillIT` — projection across all five schedules, the clamped month end, overdue derivation,
   idempotent `PUT`, and that a projected period and an untouched one read identically.
+- `BillPaidDateIT` — at 23:00 UTC on Aug 31, a mark-paid sent with `today` Sep 1 is paid on Sep 1,
+  one without `today` on Aug 31, and a `today` nobody on Earth is living in is a `400` naming it.
 - `BillProjectionTest` — the schedule arithmetic as a unit, including February and leap years.
 - `IncomeIT`, `PeriodSummaryIT` — the figure the page leads with.
 - `DebtPeriodSummaryIT` (slice 10) — the fourth term: the counted-once arithmetic on the designs'

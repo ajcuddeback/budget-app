@@ -266,6 +266,17 @@ export function buildPaidRecord(form: OccurrenceFormValue): RecordStatusRequest 
   return request;
 }
 
+/**
+ * The one-tap "I paid it": what was budgeted, on the device's own today.
+ *
+ * No amount and no `paidDate` — the server defaults both — but the date the server defaults to is
+ * the one sent as `today`, in the viewer's calendar, because the server's is UTC.
+ */
+export function buildMarkPaidRecord(now: Date = new Date()): RecordStatusRequest {
+  const today = `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
+  return { status: 'PAID', today };
+}
+
 /** Whether a patch would change anything beyond the version it has to carry. */
 export function patchIsEmpty(patch: { version: number }): boolean {
   return Object.keys(patch).length === 1;

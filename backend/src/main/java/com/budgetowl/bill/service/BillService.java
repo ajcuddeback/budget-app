@@ -13,6 +13,7 @@ import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
+import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
@@ -286,11 +287,16 @@ public class BillService {
      *     against a date is what brings the occurrence into being
      * @throws NotFoundException if the date is not an occurrence of this bill and cannot become one
      * @throws ConflictException {@code bill-inactive}
+     * @throws InvalidRequestException {@code validation-failed} naming {@code today}, for a date
+     *     that is not today anywhere on Earth
      */
     @Transactional
     public OccurrenceView record(
             UUID actorId, UUID billId, LocalDate dueDate, StatusRecord recorded) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        // The household's today, not the server's UTC one: east of UTC, the morning of the 1st is
+        // still the 31st on the server, and a one-tap payment would land in the month before.
+        HouseholdDay day = HouseholdDay.of(recorded.today(), clock.instant(), today());
         Household household = membership.household();
         Bill bill = require(billId, household.id());
         Currency currency = household.baseCurrency();
@@ -306,7 +312,7 @@ public class BillService {
                                     // One tap: "I paid it" means "I paid what was budgeted".
                                     ? Money.of(occurrence.expectedAmount(), currency)
                                     : amount(recorded.actualAmount(), currency),
-                            recorded.paidDate() == null ? today() : recorded.paidDate(),
+                            recorded.paidDate() == null ? day.markedPaidOn() : recorded.paidDate(),
                             null,
                             StatusSource.MANUAL,
                             currency);
