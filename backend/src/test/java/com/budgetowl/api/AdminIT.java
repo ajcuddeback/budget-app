@@ -473,7 +473,8 @@ class AdminIT extends ApiTestBase {
         assertThat(configureOidc(household, currentVersion(household)).status()).isEqualTo(200);
         proveOidcRoute();
         Map<String, Object> before = storedSettings();
-        String hide = "{\"passwordLoginEnabled\":false,\"version\":" + currentVersion(household) + "}";
+        String hide =
+                "{\"passwordLoginEnabled\":false,\"version\":" + currentVersion(household) + "}";
 
         ApiResponse refused = secondOwner.patch("/api/admin/settings", hide);
 
@@ -498,7 +499,8 @@ class AdminIT extends ApiTestBase {
         proveOidcRoute();
         hidePasswordLogin(household);
         Map<String, Object> before = storedSettings();
-        String show = "{\"passwordLoginEnabled\":true,\"version\":" + currentVersion(household) + "}";
+        String show =
+                "{\"passwordLoginEnabled\":true,\"version\":" + currentVersion(household) + "}";
 
         ApiResponse refused = secondOwner.patch("/api/admin/settings", show);
 
@@ -588,9 +590,10 @@ class AdminIT extends ApiTestBase {
         // And it is refused WHOLE. The secret was replaced on the entity before the switch threw;
         // that change must not survive, or a refused request would still have withdrawn the proof
         // and swapped the credential underneath a working provider.
-        assertThat(jdbc.queryForObject(
-                        "SELECT oidc_client_secret FROM instance_settings WHERE id = 1",
-                        String.class))
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT oidc_client_secret FROM instance_settings WHERE id = 1",
+                                String.class))
                 .as("the secret change was rolled back")
                 .isEqualTo(SECRET);
         assertThat(household.owner().get("/api/admin/settings").body())
@@ -616,7 +619,8 @@ class AdminIT extends ApiTestBase {
 
     /**
      * Stands in for an {@code OWNER} having signed in through the provider — the only thing that
-     * unlocks the password-login switch. OIDC login is not built yet (admin-console.md, known gaps).
+     * unlocks the password-login switch. OIDC login is not built yet (admin-console.md, known
+     * gaps).
      */
     private void proveOidcRoute() {
         jdbc.update("UPDATE instance_settings SET oidc_owner_login_at = now() WHERE id = 1");
