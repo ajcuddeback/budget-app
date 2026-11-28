@@ -222,6 +222,19 @@ per block, every colour, space and radius a token.
 
 As of the frontend half of slice 9:
 
+- **A database refusal at flush writes the client secret to the log at `WARN`.** Found
+  2026-11-28 by the security review of the admin tests, reproduced, **not fixed**. The service
+  does not check "provisioning needs OIDC on", so on an instance where OIDC was configured and then
+  switched off (`disableOidc` keeps the secret), `PATCH {"oidcProvisioningEnabled":true}` reaches
+  `ck_instance_settings_provisioning_requires_oidc` at `saveAndFlush`. PostgreSQL's error detail
+  carries the whole failing row (`Failing row contains (…)`), pgjdbc passes it through
+  (`logServerErrorDetail` defaults on), and `org.hibernate.orm.jdbc.error` logs it at `WARN`,
+  which is not pinned and is above the level that ships. `RedactedThrowable` protects only our own
+  handler. The caller gets an opaque `409 conflict`. Administrator-only, so a disclosure rather than an
+  escalation, and it contradicts the "never in a log line" claim under Security considerations.
+  The same path probably applies to **every** CHECK on every table, so the fix belongs at the
+  driver or logger, with the service-side `400` as a second, separate fix.
+
 - **The schema does not require a client secret, so SQL can still break the only login route.**
   `ck_instance_settings_oidc_configured` demands a non-blank issuer and client id when OIDC is on,
   and says nothing about the secret. The service refuses a missing one, so the edge holds — but

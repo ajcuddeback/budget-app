@@ -470,7 +470,7 @@ class AdminIT extends ApiTestBase {
     void a_second_owner_cannot_hide_password_login_even_where_the_administrator_could() {
         Household household = seedHousehold();
         ApiClient secondOwner = secondOwner(household);
-        configureOidc(household, currentVersion(household));
+        assertThat(configureOidc(household, currentVersion(household)).status()).isEqualTo(200);
         proveOidcRoute();
         Map<String, Object> before = storedSettings();
         String hide = "{\"passwordLoginEnabled\":false,\"version\":" + currentVersion(household) + "}";
@@ -494,7 +494,7 @@ class AdminIT extends ApiTestBase {
         Household household = seedHousehold();
         // Signed in BEFORE passwords are hidden: this is the session they would already hold.
         ApiClient secondOwner = secondOwner(household);
-        configureOidc(household, currentVersion(household));
+        assertThat(configureOidc(household, currentVersion(household)).status()).isEqualTo(200);
         proveOidcRoute();
         hidePasswordLogin(household);
         Map<String, Object> before = storedSettings();
@@ -562,7 +562,7 @@ class AdminIT extends ApiTestBase {
     @Test
     void replacing_the_secret_and_hiding_password_login_in_one_request_is_refused_whole() {
         Household household = seedHousehold();
-        configureOidc(household, currentVersion(household));
+        assertThat(configureOidc(household, currentVersion(household)).status()).isEqualTo(200);
         proveOidcRoute();
         Map<String, Object> before = storedSettings();
 
@@ -579,8 +579,9 @@ class AdminIT extends ApiTestBase {
         // The password switch is judged LAST, against the configuration the request leaves
         // behind. A new secret is a new credential, which withdraws the proof that the old one
         // worked — so the same request cannot then hide passwords on the strength of that proof.
-        // Judged first instead, this would succeed and leave password login hidden behind a
-        // secret nobody has ever signed in with.
+        // Judged first instead, the switch passes on the OLD proof, and the new secret then
+        // withdraws that proof and turns password login back on: a 200 for a request that did not
+        // do what it asked. Proven by reordering the two calls — the test goes red on the status.
         assertThat(refused.status()).isEqualTo(409);
         assertThat(refused.stringField("code")).isEqualTo("password-login-locked");
 
