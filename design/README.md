@@ -9,6 +9,9 @@ The visual source of truth for Budget Owl, exported from Claude Design.
 
 ```
 fonts/                          Self-hosted webfonts — see Fonts below
+logo/
+  budget-owl-mark.svg           The app icon: the owl on olive. Source of every icon
+  budget-owl-mark-small.svg     Heavier lines for 16–48 px (browser tab)
 canvas/
   Budget Owl.dc.html            The canvas — 26 artboards across three sections
   support.js                    Canvas runtime (needed to open the file in a browser)
@@ -21,10 +24,15 @@ canvas/
     _ds_manifest.json           Card index for the Design System pane
 ```
 
+The logo is not from the canvas, which has none; the owner picked it on 2026-11-28. Every icon
+the web app, Android and iOS ship is rendered from `logo/` by `tools/ui/make-icons.ts`, except
+Android's adaptive icon (`res/drawable/ic_launcher_foreground.xml`), which redraws the same shapes
+as a vector. Change the SVG, run the script, and redraw the vector if the shapes moved.
+
 Open `canvas/Budget Owl.dc.html` in a browser to look at the designs. The relative paths inside
 it are why the export's directory structure is preserved verbatim.
 
-**One file was renamed.** The export ships a `CLAUDE.md` describing the *design project's*
+**One file was renamed.** The export ships a `CLAUDE.md` describing the _design project's_
 conventions. A second `CLAUDE.md` inside this repository would be picked up as agent instructions
 and quietly compete with the root one, so it is here as `design-project-conventions.md`. Its
 content is unchanged, and its two rules are real requirements — see below.
@@ -32,14 +40,14 @@ content is unchanged, and its two rules are real requirements — see below.
 ## Source of truth, and what is derived
 
 This matters more than it sounds. The canvas is a 465 KB single-file HTML document; nothing should
-read it wholesale, and nothing should be *built* from it by eye twice.
+read it wholesale, and nothing should be _built_ from it by eye twice.
 
-| Artefact | Status | Who reads it |
-|---|---|---|
-| `canvas/Budget Owl.dc.html` | **Source** — visual intent | A human, in a browser. Not an agent, not wholesale |
-| `canvas/_ds/organic-…/styles.css` | **Source** — the tokens | Extracted once into the app's stylesheet in slice 1 |
-| The app's token stylesheet | Derived | Every component, via `var(--color-*)` etc. |
-| Per-screen layout notes | Derived | Written into `docs/features/<feature>.md` as each slice is built |
+| Artefact                          | Status                     | Who reads it                                                     |
+| --------------------------------- | -------------------------- | ---------------------------------------------------------------- |
+| `canvas/Budget Owl.dc.html`       | **Source** — visual intent | A human, in a browser. Not an agent, not wholesale               |
+| `canvas/_ds/organic-…/styles.css` | **Source** — the tokens    | Extracted once into the app's stylesheet in slice 1              |
+| The app's token stylesheet        | Derived                    | Every component, via `var(--color-*)` etc.                       |
+| Per-screen layout notes           | Derived                    | Written into `docs/features/<feature>.md` as each slice is built |
 
 So: a feature slice reads its **feature doc**, which describes its screens in words, and consumes
 **tokens** as CSS variables. It does not open the canvas. If a feature doc does not describe the
@@ -51,7 +59,7 @@ you need is not in the token sheet, that is a design-system question, not a lice
 ## The two rules from the design project
 
 1. **Every screen ships both viewports.** Any screen, state, dialog or action gets a mobile view
-   *and* a desktop view — same fields, same order, same numbers. The canvas holds both for all 26
+   _and_ a desktop view — same fields, same order, same numbers. The canvas holds both for all 26
    artboards; keep it that way, and note that this also feeds the Flutter app (ADR-0019).
 2. **Dark mode is first-class**, not an afterthought — warm near-black grounds (`#1a1613` /
    `#241e19` / `#2d2620`), accents stepping up to their 400 tints.
@@ -60,7 +68,7 @@ you need is not in the token sheet, that is a design-system question, not a lice
 
 These are recorded rather than fixed, because the frontend does not exist yet (slice 1).
 
-- **There is no type scale in the token sheet.** It carries font *families* and a heading weight,
+- **There is no type scale in the token sheet.** It carries font _families_ and a heading weight,
   but no size tokens — and neither does the design system's own `styles.css`, so this is not an
   extraction we got wrong. Non-negotiable #10 says type sizes come from tokens; today they cannot,
   and there are 17 hard-coded `font-size` declarations across `frontend/src/` as a result. A
@@ -81,7 +89,7 @@ These are recorded rather than fixed, because the frontend does not exist yet (s
   `latin-ext` only — no Cyrillic, Greek, Hebrew, Arabic, Devanagari, Thai or CJK. ADR-0023 asks
   for as many languages as possible, so `fonts/fonts.css` falls through to Noto and then the
   system UI font for anything they cannot draw. A Russian or Greek speaker gets a readable page
-  in a different face rather than a page of boxes, which is the right trade, but the *heading*
+  in a different face rather than a page of boxes, which is the right trade, but the _heading_
   face is Latin-only and there is no getting around that — a Cyrillic UI will not look like the
   designs. Worth deciding before launch whether that matters enough to change the display face.
 - **The design-system export is partial.** `readme.md` refers to `theme.json`, `components/*.html`,
@@ -102,7 +110,7 @@ be an unusually direct contradiction, and git history is permanent.
 
 `tools/verify.sh` fails if a spreadsheet or data file is tracked under `design/`, and
 `.gitignore` excludes the export's `uploads/` directory. Neither is a reason to relax: strip
-attachments *before* handing an export over.
+attachments _before_ handing an export over.
 
 Screens are populated with invented figures. If a design ever needs realistic data, take it from
 `tools/ui/fixtures/demo-data.ts` — the same fixtures the UI harness and the user guide render
@@ -136,7 +144,7 @@ This directory is **ours**, outside `canvas/`, so re-exporting the design projec
 
 ## Refreshing the designs
 
-There is no automatic sync. `DesignSync` is for design-*system* projects and pushes the wrong
+There is no automatic sync. `DesignSync` is for design-_system_ projects and pushes the wrong
 direction; a claude.ai/code session cannot authenticate to Claude Design at all.
 
 Export the project and replace `canvas/` wholesale, **minus any `uploads/`**, then re-read
