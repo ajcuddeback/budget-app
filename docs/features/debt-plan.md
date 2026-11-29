@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-28 (the plan stores an extra on top of the minimums)
+- **Last updated:** 2026-11-29 (a paid-off debt's minimum stays in the plan)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -286,27 +286,34 @@ Testing notes.
 - the same five figures for **the other strategy**, so the comparison card can be rendered without
   a second request;
 - a **balance-to-zero series** for the chart, one point per month per strategy;
-- with an extra, **the selected order at its minimums alone** (`minimumsOnly`), and how many
-  months sooner and how much less interest the extra makes the plan (`monthsSavedByExtra`,
-  `interestSavedByExtra`), so no screen subtracts one projection from another.
+- when it pays more than the minimums, **the selected order at its minimums alone**
+  (`minimumsOnly`), and how many months sooner and how much less interest that makes the plan
+  (`monthsSavedByExtra`, `interestSavedByExtra`), so no screen subtracts one projection from
+  another.
 
 **The what-if is computed, never stored.** *"Adding $50/mo to rung 1 moves the whole ladder up by 3
 months and saves $780 in interest"* is the plan re-run with `extraAmount + 50`. It is a `GET`
 with query parameters and it writes nothing.
 
-**The household sets an extra; the monthly amount is worked out.** The plan stores
+**The household sets an extra; the monthly amount is worked out** (ADR-0046). The plan stores
 `extraAmount`: what goes towards debt each month on top of the minimums. The monthly total is
-`Σ minimums of the active debts + extraAmount`, computed on every read, so adding a debt raises the
-total by its minimum and leaves the extra alone, and a debt paid off takes its minimum with it.
-Minimums are always paid, so no total is below them. An extra of zero plans the minimums alone, and
+`Σ minimums of the active debts + freedAmount + extraAmount`, computed on every read, so adding a
+debt raises the total by its minimum and leaves the extra alone. **A debt paid off frees its
+minimum**: `freedAmount` is the minimums of the settled, unarchived debts, it stays in the plan and
+rolls down like the extra, and the total and every later rung's date are unchanged by the payoff.
+`freedFrom` names those debts, and both clients say *"Extra $260 · plus $185 freed from Visa"*
+under the header strip. Archiving or deleting a debt frees nothing; reopening one takes its minimum
+back into the ladder. Minimums are always paid, so no total is below them. An extra of zero plans the minimums alone, and
 a household with no plan row is planned at its minimums. A debt with no minimum still gets the extra
 when it is its turn. A plan that pays nothing at all — no debt has a minimum and there is no extra —
 ranks nothing and dates each debt as `never-clears`. Another currency's group is planned at its own
 minimums, because the extra is in the base currency.
 
 `monthlyAmount` stays in every plan response as that total, for a client that predates the extra.
-Such a client may still write `monthlyAmount`: it is stored as `max(0, total − today's minimums)`.
-Sending both is `400`.
+Such a client may still write `monthlyAmount`, read by `V23`'s rule: below today's minimums the
+whole amount is the extra, otherwise the extra is `max(0, total − minimums − freedAmount)`. Sending
+both is `400`, and so is an extra whose total would not fit `numeric(19,4)`, naming the field. A
+phone on a server that predates the extra reads `monthlyAmount` as the plan and offers no extra.
 
 ### Payments
 
@@ -644,11 +651,14 @@ not null), `note`, `version`.
 
 `payoff_plans`
 : one row per household (`household_id` unique — ADR-0026). `strategy`, `extra_amount` (`V23`,
-not negative), `monthly_amount`, `version`. `monthly_amount` is the total when the row was last
-written, kept for a release that reads it and never read back. `V23` filled `extra_amount` from
-it: `monthly_amount − today's minimums` where that is not negative, so every existing plan reads as
-before, and the whole `monthly_amount` where it was below them, because such a total planned
-nothing and was the household's extra entered as a total.
+not negative), `freed_since` (nullable), `monthly_amount`, `version`. `monthly_amount` is the
+total when the row was last written, kept for a release that reads it and never read back. `V23`
+filled `extra_amount` from it: `monthly_amount − today's minimums` where that is not negative, so
+every existing plan reads as before, and the whole `monthly_amount` where it was below them,
+because such a total planned nothing and was the household's extra entered as a total. It rewrote
+`monthly_amount` as that total, and set `freed_since`: a debt paid off before it frees nothing,
+since the stored total already allowed for it. SQL cannot roll an estimate forward, so a debt only
+an estimate has cleared counted as a minimum in that backfill.
 
 `payoff_plan_snapshots`
 : `taken_at`, `strategy`, `monthly_amount` (the total, minimums plus extra), `currency`,

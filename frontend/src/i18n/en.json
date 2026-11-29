@@ -719,6 +719,8 @@
   "debt.emptyReadOnly": "You can see the plan, and only an owner or a member can add a debt.",
   "debt.add": "Add a debt",
   "debt.header": "{committed} a month committed · {strategic} of it strategic",
+  "debt.freed.one": "Extra {extra} · plus {freed} freed from {name}",
+  "debt.freed.many": "Extra {extra} · plus {freed} freed from {count} paid-off debts",
   "debt.strategyHeading": "Order of attack",
   "debt.strategyIs": "Your plan uses {name}.",
   "debt.strategyNote": "Changing this changes every date on this page. Both orders are worked out either way, so you can compare before you choose.",

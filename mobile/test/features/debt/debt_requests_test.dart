@@ -224,6 +224,33 @@ void main() {
       expect(whatIfAmount(plan('empty')), isNull, reason: 'no debt, no question');
     });
 
+    test('a debt paid off keeps its minimum in the plan, and the plan names it', () {
+      final freed = plan('freed');
+      expect(freed.freedFrom.map((d) => d.name), ['Store card']);
+      final said = freedLineOf(freed, f)!;
+      expect(said.key, 'debt.freed.one');
+      expect(said.params, {
+        'extra': f.money(freed.extraAmount, freed.currency),
+        'freed': f.money(freed.freedAmount, freed.currency),
+        'name': 'Store card',
+      });
+      expect(freedLineOf(plan('plans'), f), isNull, reason: 'nothing paid off, nothing to say');
+    });
+
+    test('a server that predates the extra still shows its plan, and offers no extra', () {
+      final older = Map<String, Object?>.of(recorded.answer('plans', '/api/debt-plan'))
+        ..remove('extraAmount')
+        ..remove('freedAmount')
+        ..remove('freedFrom');
+      final read = Plan.fromJson(older);
+      expect(read.knowsExtra, isFalse);
+      expect(read.extraAmount, read.monthlyAmount);
+      expect(read.freedFrom, isEmpty);
+      expect(read.currencies, isNotEmpty);
+      expect(whatIfAmount(read), isNull, reason: 'it would answer an extra with the plan itself');
+      expect(plan('plans').knowsExtra, isTrue);
+    });
+
     test('says what the extra buys against minimums alone, from the server', () {
       final group = plan('plans').planGroup!;
       expect(group.minimumsOnly, isNotNull);

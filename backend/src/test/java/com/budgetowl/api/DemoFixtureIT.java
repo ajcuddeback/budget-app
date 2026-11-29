@@ -279,6 +279,33 @@ class DemoFixtureIT extends ApiTestBase {
                     household.owner().get("/api/debt-plan/projection?extraAmount=310.00").body());
         }
 
+        // And after them, the Visa paid off under the avalanche order: its minimum stays in the
+        // plan, and the page says where the strategic part now comes from.
+        clock.moveTo(DEMO_TODAY.plusSeconds(++change));
+        ApiResponse avalanche =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                "{\"strategy\":\"AVALANCHE\",\"version\":"
+                                        + household
+                                                .owner()
+                                                .get("/api/debt-plan")
+                                                .numberField("version")
+                                        + "}");
+        ApiResponse paidOff =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + seeded.debts().get("deb-0001") + "/payments",
+                                "{\"paidDate\":\"2026-08-20\",\"amount\":\"6400.00\"}");
+        if (avalanche.status() != 200 || paidOff.status() != 201) {
+            throw new AssertionError("could not pay off the demo Visa: " + paidOff.body());
+        }
+        generated.put(
+                "GET /api/debt-plan VISA-PAID-OFF", household.owner().get("/api/debt-plan").body());
+        generated.put("GET /api/debts VISA-PAID-OFF", household.owner().get("/api/debts").body());
+
         String document = canonicalise(render(generated, "DEBT_API"), seeded);
 
         compareOrWrite(document, COMMITTED, REGENERATED);

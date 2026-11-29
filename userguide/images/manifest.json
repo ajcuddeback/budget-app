@@ -130,8 +130,8 @@
     "file": "userguide/images/add-a-debt--empty.png",
     "guide": "add-a-debt",
     "caption": "The Debt plan page with no debts: Nothing owed here yet, what a debt is, the note about a minimum that is already a bill, and an Add a debt button.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -625,8 +625,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card: one line per order of attack with your extra, a dotted Minimums only line beside them, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than minimums alone.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -634,8 +634,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--commitment.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The strip at the top of the page: what is committed to debt each month and how much of it is strategic, with Change the extra beside it.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -643,8 +643,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card: two cards side by side, each with its reasoning, its debt-free month, when the first debt goes and the interest along the way, then the sentence that compares them.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -652,8 +652,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--debts.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table: rung, debt, balance, rate, progress, when it clears and what it is paying, with Open and Edit terms on each row.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -661,8 +661,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--extra-amount.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Extra towards debt each month opened for editing, with the extra in a box, the hint saying it goes on top of your minimums, and Save and Cancel beside it.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -670,8 +670,17 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--footer.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The line at the foot of the page saying the minimums are each counted once in Bills and income.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "choose-how-to-clear-your-debts--freed",
+    "file": "userguide/images/choose-how-to-clear-your-debts--freed.png",
+    "guide": "choose-how-to-clear-your-debts",
+    "caption": "The strip at the top of the page once the Visa is paid off: the same monthly commitment, and under it the extra plus the minimum freed from the Visa.",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -679,8 +688,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-button.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Order of attack card with Your own order circled.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -688,8 +697,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card under Your own order before anything is moved: one line keyed to all three orders.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -697,8 +706,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-chosen.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The top of the page after choosing Your own order: the saved message and the Order of attack card with Your own order in use.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -706,8 +715,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card with a line above the two cards saying what your own order costs.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -715,8 +724,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table after moving Car loan up: Car loan on rung 1 with the extra, Visa on rung 2, and new dates.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -724,8 +733,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved-chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card after the move: your own order drawn as its own line beside avalanche and snowball.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -733,8 +742,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved-compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card after the move: the line above the cards with the new debt-free month and interest, and the two cards unchanged.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -742,8 +751,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moves.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table with Move up and Move down on each row, Move up on Car loan circled.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -751,8 +760,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--page.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page: the monthly commitment, the order of attack, the balance-to-zero chart, the two orders compared, and the table of debts.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -760,8 +769,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--strategy.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Order of attack card with Avalanche, Snowball and Your own order as three buttons, Avalanche in use.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -769,8 +778,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--viewer.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page for someone whose role is Viewer: every figure and every date, and nothing to click.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {
@@ -778,8 +787,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--viewer-own-order.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table as a viewer when the household uses its own order: the order in a sentence, and no Move up or Move down.",
-    "capturedAt": "2026-11-28",
-    "commit": "8b571da",
+    "capturedAt": "2026-11-29",
+    "commit": "8d74cd5",
     "viewport": "1280x720"
   },
   {

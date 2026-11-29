@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Currency;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -41,10 +42,11 @@ import org.hibernate.annotations.UpdateTimestamp;
  * writes it.
  *
  * <p><b>The extra is the household's figure; the total is not stored as truth.</b> What the plan
- * spends each month is the minimums of the debts it ranks plus {@code extraAmount}, worked out on
- * every read, so a minimum that changes moves the total and the extra stays what was chosen.
- * Minimums are always planned. {@code monthly_amount} is written with that total at each save so a
- * release that reads the column still reads a whole plan; nothing here reads it back.
+ * spends each month is the minimums of the debts it ranks, plus the minimums its paid-off debts
+ * freed, plus {@code extraAmount}, worked out on every read (ADR-0046). A minimum that changes
+ * moves the total and the extra stays what was chosen; a debt paid off leaves its minimum in the
+ * plan. {@code monthly_amount} is written with that total at each save so a release that reads the
+ * column still reads a whole plan; nothing here reads it back.
  */
 @Entity
 @Table(name = "payoff_plans")
@@ -67,6 +69,9 @@ public class PayoffPlan implements HouseholdOwned {
     @Column(name = "extra_amount", nullable = false)
     private BigDecimal extraAmount;
 
+    @Column(name = "freed_since", updatable = false)
+    private Instant freedSince;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -87,14 +92,15 @@ public class PayoffPlan implements HouseholdOwned {
     /**
      * A household's plan, planning its minimums and no extra until the household chooses one.
      *
-     * @param minimums the minimums the plan ranks today, for the stored total
+     * @param committed what the plan pays with no extra — the minimums it ranks and those its
+     *     paid-off debts freed — for the stored total
      */
-    public static PayoffPlan of(Household household, String strategy, Money minimums) {
+    public static PayoffPlan of(Household household, String strategy, Money committed) {
         Objects.requireNonNull(household, "household");
         PayoffPlan plan = new PayoffPlan();
         plan.householdId = household.id();
         plan.attackIn(strategy);
-        plan.commit(Money.zero(minimums.currency()), minimums);
+        plan.commit(Money.zero(committed.currency()), committed);
         return plan;
     }
 
@@ -115,6 +121,14 @@ public class PayoffPlan implements HouseholdOwned {
     /** What the household puts towards debt each month on top of the minimums. */
     public Money extraAmount(Currency currency) {
         return Money.of(extraAmount, currency);
+    }
+
+    /**
+     * A debt paid off at or after this frees its minimum into the plan; one paid off before it
+     * frees nothing, because the extra was set with it already gone. Empty: every payoff frees.
+     */
+    public Optional<Instant> freedSince() {
+        return Optional.ofNullable(freedSince);
     }
 
     public Instant createdAt() {
@@ -141,16 +155,16 @@ public class PayoffPlan implements HouseholdOwned {
      * Sets the extra, and the stored total from it.
      *
      * @param extra on top of the minimums; refused below zero, as there is no negative plan
-     * @param minimums what the plan ranks today, for {@code monthly_amount}
+     * @param committed what the plan pays with no extra, for {@code monthly_amount}
      */
-    public void commit(Money extra, Money minimums) {
+    public void commit(Money extra, Money committed) {
         Objects.requireNonNull(extra, "extraAmount");
-        Objects.requireNonNull(minimums, "minimums");
+        Objects.requireNonNull(committed, "committed");
         if (extra.isNegative()) {
             throw new IllegalArgumentException("an extra amount cannot be negative");
         }
         this.extraAmount = extra.amount();
-        this.monthlyAmount = extra.plus(minimums).amount();
+        this.monthlyAmount = extra.plus(committed).amount();
     }
 
     /** Ids and the strategy. The amounts are a statement of disposable income. */

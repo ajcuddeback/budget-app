@@ -592,6 +592,26 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "minimums",
                 "{\"version\":%d,\"extraAmount\":\"0\"}");
 
+        // The Store card paid off: its minimum stays in the plan, and the plan says where from.
+        debtStep(
+                record,
+                owner,
+                plans,
+                debts,
+                "minimums",
+                "paid-off",
+                "POST",
+                "/api/debts/" + storeCard + "/payments",
+                "{\"paidDate\":\"" + TODAY + "\",\"amount\":\"1300\"}");
+        planStep(
+                record,
+                owner,
+                plans,
+                debts,
+                "paid-off",
+                "freed",
+                "{\"version\":%d,\"extraAmount\":\"100\"}");
+
         write(record, plans, "debt");
     }
 

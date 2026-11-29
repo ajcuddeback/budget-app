@@ -3978,6 +3978,36 @@
       }
     }
   },
+  "debt_freed_many": "Extra {extra} · plus {freed} freed from {count} paid-off debts",
+  "@debt_freed_many": {
+    "description": "Web en.json \"debt.freed.many\".",
+    "placeholders": {
+      "extra": {
+        "type": "String"
+      },
+      "freed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_freed_one": "Extra {extra} · plus {freed} freed from {name}",
+  "@debt_freed_one": {
+    "description": "Web en.json \"debt.freed.one\".",
+    "placeholders": {
+      "extra": {
+        "type": "String"
+      },
+      "freed": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debt_header": "{committed} a month committed · {strategic} of it strategic",
   "@debt_header": {
     "description": "Web en.json \"debt.header\".",

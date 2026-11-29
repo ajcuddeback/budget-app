@@ -27,12 +27,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * the minimums.
  *
  * <p>Each database is migrated to {@code V21}, given a household as an instance from before {@code
- * V23} stored it, and then upgraded. The demo household (`tools/ui/fixtures/demo-data.ts`) puts
- * $905 a month against minimums of $185 + $342 + $118 = $645, so its extra is $260 and the
- * application plans exactly what it planned before. The owner's puts $100 against minimums of
- * $160.02: a total below the minimums, which was the extra entered as a total, so it becomes $100
- * on top of them. Its archived, settled and cleared debts, and one in another currency, are not
- * minimums the plan ranks and do not count.
+ * V23} stored it, and then upgraded. An instance holds one household, so each case has a database
+ * of its own. The demo household (`tools/ui/fixtures/demo-data.ts`) puts $905 a month against
+ * minimums of $185 + $342 + $118 = $645, so its extra is $260 and the application plans exactly
+ * what it planned before. The owner's case, a total below the minimums, is {@link
+ * PayoffPlanOwnerUpgradeIT}; the cases here are Flyway alone, since the backfill is the migration's
+ * and nothing else writes the column.
  */
 @SpringBootTest
 class PayoffPlanExtraUpgradeIT {
@@ -42,9 +42,9 @@ class PayoffPlanExtraUpgradeIT {
     private static final UUID DEMO_OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
     private static final UUID DEMO = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
     private static final UUID OWNER = UUID.fromString("00000000-0000-0000-0000-0000000000a2");
-    private static final UUID OWNERS = UUID.fromString("00000000-0000-0000-0000-0000000000b2");
+    private static final UUID HOUSEHOLD = UUID.fromString("00000000-0000-0000-0000-0000000000b2");
 
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
     static {
         POSTGRES.start();
@@ -85,6 +85,7 @@ class PayoffPlanExtraUpgradeIT {
                 .isEqualTo("260.0000");
         assertThat(plan.monthlyAmount().amount()).isEqualByComparingTo("905.00");
         assertThat(plan.extraAmount().amount()).isEqualByComparingTo("260.00");
+        assertThat(plan.freedAmount().amount()).isEqualByComparingTo("0");
         PlanView.CurrencyGroup group = plan.groups().get(0);
         assertThat(group.monthlyAmount().amount()).isEqualByComparingTo("905.00");
         assertThat(group.surplus().amount()).isEqualByComparingTo("260.00");
@@ -113,63 +114,153 @@ class PayoffPlanExtraUpgradeIT {
     }
 
     /**
-     * The owner's case, on a database of its own: an instance holds one household. Flyway alone,
-     * since the backfill is the migration's and nothing else writes the column.
+     * $300 against $35.02 + $125 of minimums the plan ranks. Every other debt here would move the
+     * extra by its own, different minimum if the backfill counted it.
      */
     @Test
-    void aTotalBelowTheMinimumsBecomesTheExtraOnTopOfThem() throws SQLException {
+    void aTotalAboveTheMinimumsCountsOnlyTheDebtsThePlanRanks() throws SQLException {
+        String upgraded =
+                upgraded(
+                        owner -> {
+                            twoRankedDebts(owner);
+                            UUID archived =
+                                    debt(
+                                            owner,
+                                            HOUSEHOLD,
+                                            "Old",
+                                            "CREDIT_CARD",
+                                            "USD",
+                                            "20",
+                                            "40",
+                                            "900");
+                            update(
+                                    owner,
+                                    "UPDATE debts SET archived = true WHERE id = ?",
+                                    archived);
+                            UUID settled =
+                                    debt(
+                                            owner,
+                                            HOUSEHOLD,
+                                            "Store",
+                                            "CREDIT_CARD",
+                                            "USD",
+                                            "29",
+                                            "25",
+                                            "300");
+                            update(
+                                    owner,
+                                    "UPDATE debts SET paid_off_at = now() WHERE id = ?",
+                                    settled);
+                            UUID cleared =
+                                    debt(
+                                            owner,
+                                            HOUSEHOLD,
+                                            "Phone",
+                                            "INSTALLMENT",
+                                            "USD",
+                                            "0",
+                                            "30",
+                                            "60");
+                            payment(owner, HOUSEHOLD, cleared, "60.00");
+                            debt(
+                                    owner,
+                                    HOUSEHOLD,
+                                    "Euro card",
+                                    "CREDIT_CARD",
+                                    "EUR",
+                                    "18",
+                                    "60",
+                                    "800");
+                            plan(owner, HOUSEHOLD, "300.00");
+                        });
+
+        assertThat(upgraded).isEqualTo("139.9800 300.0000 freed-since-set");
+    }
+
+    @Test
+    void aTotalEqualToTheMinimumsIsNoExtra() throws SQLException {
+        String upgraded =
+                upgraded(
+                        owner -> {
+                            twoRankedDebts(owner);
+                            plan(owner, HOUSEHOLD, "160.02");
+                        });
+
+        assertThat(upgraded).isEqualTo("0.0000 160.0200 freed-since-set");
+    }
+
+    /**
+     * A debt anchored months ago with nothing logged since. The application rolls its balance
+     * forward over those months, assuming the minimum was paid, and finds it cleared; SQL cannot,
+     * so the backfill still counts its $40 minimum. The plan's total therefore falls by $40 until
+     * the balance is confirmed — the approximation V23 documents, pinned here.
+     */
+    @Test
+    void aDebtOnlyTheEstimateHasClearedIsStillAMinimumToTheBackfill() throws SQLException {
+        String upgraded =
+                upgraded(
+                        owner -> {
+                            twoRankedDebts(owner);
+                            debt(
+                                    owner,
+                                    HOUSEHOLD,
+                                    "Store",
+                                    "CREDIT_CARD",
+                                    "USD",
+                                    "0",
+                                    "40",
+                                    "80",
+                                    TODAY.minusMonths(4));
+                            plan(owner, HOUSEHOLD, "300.00");
+                        });
+
+        assertThat(upgraded).isEqualTo("99.9800 300.0000 freed-since-set");
+    }
+
+    // ------------------------------------------------------------ plain SQL against V21
+
+    interface Seed {
+        void into(Connection owner) throws SQLException;
+    }
+
+    private static void twoRankedDebts(Connection owner) throws SQLException {
+        household(owner, OWNER, "owner@example.com", HOUSEHOLD, "Owner");
+        debt(owner, HOUSEHOLD, "Card", "CREDIT_CARD", "USD", "24.990", "35.02", "1200.00");
+        debt(owner, HOUSEHOLD, "Loan", "INSTALLMENT", "USD", "8.000", "125.00", "3000.00");
+    }
+
+    /** "extra total freed-since-set" for the one plan, after a V21 database is upgraded. */
+    private static String upgraded(Seed seed) throws SQLException {
         try (PostgreSQLContainer<?> postgres = container()) {
             postgres.start();
             migrate(postgres, "21");
             try (Connection owner = connect(postgres)) {
                 owner.setAutoCommit(false);
-                household(owner, OWNER, "owner@example.com", OWNERS, "Owner");
-                debt(owner, OWNERS, "Card", "CREDIT_CARD", "USD", "24.990", "35.02", "1200.00");
-                debt(owner, OWNERS, "Loan", "INSTALLMENT", "USD", "8.000", "125.00", "3000.00");
-                UUID archived = debt(owner, OWNERS, "Old", "CREDIT_CARD", "USD", "20", "40", "900");
-                update(owner, "UPDATE debts SET archived = true WHERE id = ?", archived);
-                UUID settled =
-                        debt(owner, OWNERS, "Store", "CREDIT_CARD", "USD", "29", "25", "300");
-                update(owner, "UPDATE debts SET paid_off_at = now() WHERE id = ?", settled);
-                UUID cleared = debt(owner, OWNERS, "Phone", "INSTALLMENT", "USD", "0", "30", "60");
-                payment(owner, OWNERS, cleared, "60.00");
-                debt(owner, OWNERS, "Euro card", "CREDIT_CARD", "EUR", "18", "60", "800");
-                plan(owner, OWNERS, "100.00");
-                snapshot(owner, OWNERS, "100.00", "2027-06-01", "0.00");
+                seed.into(owner);
                 owner.commit();
             }
             migrate(postgres, "latest");
-
-            JdbcTemplate jdbc =
-                    new JdbcTemplate(
+            return new JdbcTemplate(
                             new DriverManagerDataSource(
                                     postgres.getJdbcUrl(),
                                     postgres.getUsername(),
-                                    postgres.getPassword()));
-            assertThat(
-                            jdbc.queryForObject(
-                                    "SELECT extra_amount::text || ' ' || monthly_amount::text"
-                                            + " FROM payoff_plans",
-                                    String.class))
-                    .isEqualTo("100.0000 100.0000");
-            assertThat(
-                            jdbc.queryForObject(
-                                    "SELECT monthly_amount::text FROM payoff_plan_snapshots",
-                                    String.class))
-                    .isEqualTo("100.0000");
+                                    postgres.getPassword()))
+                    .queryForObject(
+                            "SELECT extra_amount::text || ' ' || monthly_amount::text || ' '"
+                                    + " || CASE WHEN freed_since IS NULL THEN 'no-freed-since'"
+                                    + " ELSE 'freed-since-set' END FROM payoff_plans",
+                            String.class);
         }
     }
 
-    // ------------------------------------------------------------ plain SQL against V21
-
-    private static PostgreSQLContainer<?> container() {
+    static PostgreSQLContainer<?> container() {
         return new PostgreSQLContainer<>("postgres:16-alpine")
                 .withDatabaseName("budgetowl")
                 .withUsername("budgetowl")
                 .withPassword("test-only-not-a-secret");
     }
 
-    private static void migrate(PostgreSQLContainer<?> postgres, String target) {
+    static void migrate(PostgreSQLContainer<?> postgres, String target) {
         Flyway.configure()
                 .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
                 .locations("classpath:db/migration")
@@ -178,12 +269,12 @@ class PayoffPlanExtraUpgradeIT {
                 .migrate();
     }
 
-    private static Connection connect(PostgreSQLContainer<?> postgres) throws SQLException {
+    static Connection connect(PostgreSQLContainer<?> postgres) throws SQLException {
         return DriverManager.getConnection(
                 postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
     }
 
-    private static void household(
+    static void household(
             Connection connection, UUID user, String email, UUID household, String name)
             throws SQLException {
         update(
@@ -204,7 +295,7 @@ class PayoffPlanExtraUpgradeIT {
                 user);
     }
 
-    private static UUID debt(
+    static UUID debt(
             Connection connection,
             UUID household,
             String name,
@@ -213,6 +304,20 @@ class PayoffPlanExtraUpgradeIT {
             String apr,
             String minimum,
             String balance)
+            throws SQLException {
+        return debt(connection, household, name, kind, currency, apr, minimum, balance, TODAY);
+    }
+
+    static UUID debt(
+            Connection connection,
+            UUID household,
+            String name,
+            String kind,
+            String currency,
+            String apr,
+            String minimum,
+            String balance,
+            LocalDate anchoredOn)
             throws SQLException {
         UUID id = UUID.randomUUID();
         update(
@@ -229,12 +334,12 @@ class PayoffPlanExtraUpgradeIT {
                 apr,
                 minimum,
                 balance,
-                TODAY);
+                anchoredOn);
         return id;
     }
 
     /** All principal, on the anchor date: the anchored balance it leaves is zero. */
-    private static void payment(Connection connection, UUID household, UUID debt, String amount)
+    static void payment(Connection connection, UUID household, UUID debt, String amount)
             throws SQLException {
         update(
                 connection,
@@ -249,8 +354,7 @@ class PayoffPlanExtraUpgradeIT {
                 amount);
     }
 
-    private static void plan(Connection connection, UUID household, String amount)
-            throws SQLException {
+    static void plan(Connection connection, UUID household, String amount) throws SQLException {
         update(
                 connection,
                 "INSERT INTO payoff_plans (id, household_id, strategy, monthly_amount)"
@@ -259,7 +363,7 @@ class PayoffPlanExtraUpgradeIT {
                 amount);
     }
 
-    private static void snapshot(
+    static void snapshot(
             Connection connection, UUID household, String amount, String month, String interest)
             throws SQLException {
         update(
@@ -274,8 +378,7 @@ class PayoffPlanExtraUpgradeIT {
                 interest);
     }
 
-    private static void update(Connection connection, String sql, Object... values)
-            throws SQLException {
+    static void update(Connection connection, String sql, Object... values) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             for (int i = 0; i < values.length; i++) {
                 statement.setObject(i + 1, values[i]);

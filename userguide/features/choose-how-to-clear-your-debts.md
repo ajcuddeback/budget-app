@@ -115,8 +115,16 @@ To change it:
 
    You'll see **Extra saved.**, and every date on the page moves.
 
-When you add a debt, its minimum joins the total and your extra stays as it is. When a debt is paid
-off, its minimum leaves the total.
+When you add a debt, its minimum joins the total and your extra stays as it is.
+
+When you pay a debt off, its minimum **stays in the plan**. It rolls down to the next debt with
+your extra, so the total stays the same and no other debt's date moves. The strip says where the
+money now comes from:
+
+![The strip at the top of the page once the Visa is paid off: $905.00 a month committed, $445.00 of it strategic, and under it Extra $260.00 · plus $185.00 freed from Visa.](../images/choose-how-to-clear-your-debts--freed.png)
+
+Here the Visa's $185.00 minimum joins your $260.00 extra, so **$445.00** is now strategic. If you
+archive or delete a debt instead, its minimum leaves the plan and the total drops by that much.
 
 ## What the two cards are telling you
 

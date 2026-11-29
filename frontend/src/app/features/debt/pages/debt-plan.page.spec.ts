@@ -181,6 +181,8 @@ function planOf(options: Partial<Plan> = {}): Plan {
     monthlyAmount: '905.0000',
     extraAmount: '260.0000',
     minimums: '645.0000',
+    freedAmount: '0.0000',
+    freedFrom: [],
     debtCount: 3,
     mixedCurrency: false,
     currencies: [groupOf()],
@@ -316,6 +318,31 @@ describe('DebtPlanPage', () => {
     expect(text(fixture)).toContain(
       "This plan's extra of £400.00 a month is more than the £120.00 left this month",
     );
+  });
+
+  it('names the paid-off debt whose minimum the plan kept, beside the extra', async () => {
+    const none = await render();
+    expect(text(none)).not.toContain('freed from');
+
+    const one = await render({
+      plan: planOf({
+        minimums: '460.0000',
+        freedAmount: '185.0000',
+        freedFrom: [{ debtId: 'deb-1', name: 'Visa', minimum: '185.0000' }],
+      }),
+    });
+    expect(text(one)).toContain('Extra £260.00 · plus £185.00 freed from Visa');
+
+    const two = await render({
+      plan: planOf({
+        freedAmount: '303.0000',
+        freedFrom: [
+          { debtId: 'deb-1', name: 'Visa', minimum: '185.0000' },
+          { debtId: 'deb-3', name: 'Student loan', minimum: '118.0000' },
+        ],
+      }),
+    });
+    expect(text(two)).toContain('Extra £260.00 · plus £303.00 freed from 2 paid-off debts');
   });
 
   it('shows both strategies whichever one is selected', async () => {

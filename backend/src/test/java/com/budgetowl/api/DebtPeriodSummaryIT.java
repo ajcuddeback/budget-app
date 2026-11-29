@@ -187,6 +187,60 @@ class DebtPeriodSummaryIT extends ApiTestBase {
     }
 
     @Test
+    void a_debt_its_estimate_has_cleared_is_a_minimum_neither_the_summary_nor_the_plan_counts() {
+        Household household = seedHousehold();
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+        // Anchored three months ago at two minimums' worth: the estimate has paid it off, and
+        // nobody has confirmed that, so it is not settled either.
+        household
+                .owner()
+                .post(
+                        "/api/debts",
+                        """
+                        {"name":"Store card","kind":"CREDIT_CARD","balance":"80.00",
+                         "balanceDate":"%s","apr":"0","minimumPayment":"40.00"}
+                        """
+                                .formatted(
+                                        java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+                                                .minusMonths(3)));
+
+        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse plan = household.owner().get("/api/debt-plan");
+
+        assertThat(plan.stringField("minimums")).isEqualTo("185.0000");
+        assertThat(summary.stringField("debtMinimums")).isEqualTo(plan.stringField("minimums"));
+        assertThat(summary.numberField("debtCount")).isEqualTo(plan.numberField("debtCount"));
+    }
+
+    @Test
+    void the_plans_extra_in_the_summary_carries_the_minimum_a_payoff_freed() {
+        Household household = seedHousehold();
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+        UUID store = createDebt(household.owner(), "Store card", "100.00", "0.000", "40.00", null);
+        household
+                .owner()
+                .put(
+                        "/api/debt-plan",
+                        """
+                        {"strategy":"AVALANCHE","extraAmount":"100.00","version":0}
+                        """);
+        household
+                .owner()
+                .post(
+                        "/api/debts/" + store + "/payments",
+                        """
+                        {"paidDate":"%s","amount":"100.0000"}
+                        """
+                                .formatted(java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
+
+        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+
+        // The Store card's 40 is no longer a minimum here, and the plan still spends it.
+        assertThat(summary.stringField("debtMinimums")).isEqualTo("185.0000");
+        assertThat(summary.stringField("debtPlanExtra")).isEqualTo("140.0000");
+    }
+
+    @Test
     void the_headline_agrees_with_the_debt_list_printed_beside_it() {
         Household household = seedHousehold();
         UUID carPayment = createBill(household.owner(), "Car payment", "342.00");

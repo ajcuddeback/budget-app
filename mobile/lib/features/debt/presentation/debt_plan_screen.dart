@@ -336,7 +336,8 @@ class _PlanBody extends StatelessWidget {
           title: l.debt_monthlyAmount,
           children: [
             if (group != null) Sentence(context.said(headerOf(plan, group, f))),
-            if (canWrite && !editingAmount)
+            if (freedLineOf(plan, f) case final said?) CardNote(context.said(said)),
+            if (canWrite && plan.knowsExtra && !editingAmount)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
                 child: Align(
@@ -347,7 +348,7 @@ class _PlanBody extends StatelessWidget {
                   ),
                 ),
               ),
-            if (canWrite && editingAmount)
+            if (canWrite && plan.knowsExtra && editingAmount)
               Form(
                 key: amountForm,
                 child: Column(
