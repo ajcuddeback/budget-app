@@ -59,6 +59,9 @@ class ApiExceptionHandlerTest {
                 .as("the DETAIL line of a CHECK violation contains the row that was refused")
                 .doesNotContain(REJECTED_PASSWORD);
         assertThat(everythingLogged()).contains("ck_users_password_hash_encoded");
+        // Hibernate's own SQL-error line is pinned off, so the SQLSTATE an operator used to read
+        // there has to be here instead.
+        assertThat(everythingLogged()).contains("[sqlState=23514]");
     }
 
     @Test

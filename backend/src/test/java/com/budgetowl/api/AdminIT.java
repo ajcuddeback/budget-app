@@ -289,6 +289,73 @@ class AdminIT extends ApiTestBase {
     }
 
     @Test
+    void provisioning_from_a_provider_that_is_switched_off_is_refused_by_name() {
+        Household household = seedHousehold();
+        configureOidc(
+                household, household.owner().get("/api/admin/settings").numberField("version"));
+        ApiResponse off =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"oidcEnabled\":false,\"version\":"
+                                        + household
+                                                .owner()
+                                                .get("/api/admin/settings")
+                                                .numberField("version")
+                                        + "}");
+        assertThat(off.status()).isEqualTo(200);
+        long version = off.numberField("version");
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"oidcProvisioningEnabled\":true,\"version\":" + version + "}");
+
+        // ck_instance_settings_provisioning_requires_oidc refuses this at flush, which reached the
+        // administrator as an opaque `409 conflict` — the code for "somebody else saved first",
+        // which sends them to re-read a form nobody else touched. Named here instead. (The flush
+        // also wrote the failing row, client secret and all, into the log; AdminDisclosureIT.)
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.stringField("code")).isEqualTo("validation-failed");
+        assertThat(refused.body()).contains("\"field\":\"oidcProvisioningEnabled\"");
+        assertThat(household.owner().get("/api/admin/settings").body())
+                .as("and nothing was written")
+                .contains("\"oidcProvisioningEnabled\":false")
+                .contains("\"version\":" + version);
+    }
+
+    @Test
+    void provisioning_cannot_be_asked_for_in_the_request_that_turns_the_provider_off() {
+        Household household = seedHousehold();
+        configureOidc(
+                household, household.owner().get("/api/admin/settings").numberField("version"));
+        long version = household.owner().get("/api/admin/settings").numberField("version");
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                "/api/admin/settings",
+                                "{\"oidcEnabled\":false,\"oidcProvisioningEnabled\":true,"
+                                        + "\"version\":"
+                                        + version
+                                        + "}");
+
+        // Previously a 200 that quietly dropped half the request: disableOidc() clears
+        // provisioning, so the response contradicted what was asked. A request that cannot mean
+        // what it says is refused rather than reinterpreted. Neither shipped client sends this —
+        // both send provisioning only while the form's provider switch is on.
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.body()).contains("\"field\":\"oidcProvisioningEnabled\"");
+        assertThat(household.owner().get("/api/admin/settings").body())
+                .as("the provider is still on: a refused request changes nothing")
+                .contains("\"oidcEnabled\":true");
+    }
+
+    @Test
     void changing_the_issuer_withdraws_the_evidence_that_the_old_one_worked() {
         Household household = seedHousehold();
         configureOidc(

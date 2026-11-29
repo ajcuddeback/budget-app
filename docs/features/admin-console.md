@@ -124,6 +124,11 @@ If this slice needs a column it does not have, that is a migration and an append
 | `PATCH` | `/api/admin/settings` | Partial update. Requires `version`                          |
 | `GET`   | `/api/admin/users`    | Accounts that can sign in. No financial data                |
 
+A `PATCH` that would leave the instance in a state a CHECK forbids is refused by the service with a
+`400 validation-failed` naming the field (`oidcClientId`, `oidcIssuerUri`, `oidcClientSecret`,
+`oidcProvisioningEnabled`), never left to the constraint: a constraint answers `409 conflict`, which
+reads as "somebody else saved first". The CHECKs remain the backstop.
+
 All four require the instance administrator. All four are in `AuthorizationIT`'s enumerated list
 and in the `VIEWER`/`OWNER` refusal matrix, because an authorization rule that is only in prose is
 not a rule.
@@ -204,6 +209,19 @@ per block, every colour, space and radius a token.
 
   Nothing structural protects this one the way `PasswordService` detaching the credential protects
   the password hash. That asymmetry is known and not yet closed.
+
+  **The claim was false at `INFO` until 2026-11-29**, and not through anything above. A provider
+  turned off keeps its stored secret, so `{"oidcProvisioningEnabled":true}` sent afterwards
+  reached `ck_instance_settings_provisioning_requires_oidc` at flush; PostgreSQL's `DETAIL` for a
+  CHECK is the whole failing row, and Hibernate's `org.hibernate.orm.jdbc.error` printed it at
+  `WARN` — the administrator saw only an opaque `409 conflict`. Fixed for **every** constraint on
+  every table, not this one: the driver no longer copies `DETAIL` into exception messages
+  (`logServerErrorDetail=false`), that Hibernate logger is pinned `OFF`, and the `db` container
+  logs errors `terse` (docs/memory/gotchas.md). The service now refuses the request itself, with a
+  `400` naming `oidcProvisioningEnabled`, whenever the provider will be off after it — including
+  in the same request that turns it off, which used to answer `200` and quietly drop the half it
+  could not honour. An instance that ever answered that `409` has the secret in its old logs:
+  rotate it at the provider.
 - **No financial data on any route here**, which is also what stops this becoming the one screen
   that ignores household scoping.
 - Changing `registration_open` to true opens the instance to anyone who can reach it. The console
@@ -271,7 +289,17 @@ As of the frontend half of slice 9:
   appears in any response; the lockout rule is refused with its own code and the console's
   explanation matches it; a `PATCH` with a stale `version` is a `409`.
 - `AdminDisclosureIT` — the client secret reaches no log line at `INFO` or `DEBUG`, proven by
-  leaking one and watching the test fail.
+  leaking one and watching the test fail. It also walks the journey that found the `DETAIL` leak
+  (configure, turn off, ask for provisioning) and asserts no audit line claims the refused change;
+  and it drives the same CHECK through Hibernate with the service out of the way, because once the
+  service refuses that request the journey alone can no longer prove the driver and logger fix.
+- `ConstraintViolationDisclosureIT` — the same proof on `users`, the worst row the schema has: a
+  refused plaintext password (`ck_users_password_hash_encoded`) and a duplicate address
+  (`uq_users_email`) leave no column value in an exception message or the log, Hibernate's
+  SQL-error logger stays silent, and the constraint's name still reaches `RedactedThrowable`.
+  Sabotaged half by half: each of the driver flag and the logger pin turns it red on its own.
+- `AdminIT` — provisioning from a provider that is off (or being turned off) is a `400` naming
+  `oidcProvisioningEnabled`, and writes nothing.
 - A constraint test is **not** needed for the lockout rule: `SchemaConstraintsIT` already covers
   `ck_instance_settings_password_login_lockout`. Check before writing a second one.
 - `admin.page.spec.ts` — the secret input is empty on load and after a save and is sent only once

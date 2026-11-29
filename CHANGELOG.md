@@ -11,6 +11,21 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **A value the database refused could be written to the server's log.** When a save broke one of
+  the database's own rules, the line the app logged at its normal level included the whole row
+  being saved. The one way to reach it without editing the database was in Admin: switch single
+  sign-on off, then turn on "create accounts on first sign-in". That showed a "conflict" error and
+  logged the provider's client secret. The app now leaves the row out of its log, and the database
+  container leaves it out of its own. That same request now gets an error that names the setting.
+
+### Upgrading
+
+- `docker compose up -d` (and `deploy/upgrade.sh`) restarts the database container once to pick
+  up its new logging setting. If Admin ever gave you a "conflict" error when you saved single
+  sign-on settings, assume the client secret is in your old logs and replace it at your provider.
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new

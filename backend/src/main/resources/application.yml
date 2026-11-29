@@ -4,7 +4,19 @@ spring:
   application:
     name: budget-owl
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:budgetowl}
+    # logServerErrorDetail=false keeps PostgreSQL's error DETAIL out of every SQLException message.
+    # For a CHECK that DETAIL is the ENTIRE failing row — a refused plaintext password, a bearer
+    # token's hash, an OIDC client secret — and for a unique violation it is the key (an email
+    # address). pgjdbc's default copies it into getMessage(), and from there every framework that
+    # logs an exception's message writes it out (docs/memory/gotchas.md). The parsed server error,
+    # constraint name included, is still on the PSQLException, which is all RedactedThrowable and
+    # ApiExceptionHandler read. Set here AND on the pool below: the URL is what Flyway's separate
+    # DataSource derives from (its migrations backfill real rows); the pool property survives an
+    # operator, or a test, supplying a URL of their own. ConstraintViolationDisclosureIT proves it.
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:budgetowl}?logServerErrorDetail=false
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false
     # The RUNTIME connection, and it is deliberately not the role that owns the tables (ADR-0030).
     # An owner can TRUNCATE past triggers and DROP a CONSTRAINT, which would make every CHECK in
     # the schema advisory against this very process. Flyway keeps the owner's credentials below.
@@ -184,3 +196,17 @@ logging:
     org.apache.coyote.http11.Http11InputBuffer: INFO
     org.apache.tomcat.util.http.Rfc6265CookieProcessor: INFO
     org.apache.catalina.connector.CoyoteAdapter: INFO
+    #
+    # Hibernate's SQL-error logger prints the driver's exception message at WARN — ABOVE the INFO
+    # that ships, so unlike the pins above this one leaked with no operator action at all — and the
+    # whole SQLException again at DEBUG. Until 2026-11-28 that message carried PostgreSQL's DETAIL,
+    # i.e. the failing row of any refused CHECK: an OIDC client secret through the admin console,
+    # and on users a rejected plaintext password. logServerErrorDetail=false above removes DETAIL
+    # at the source; this is the second, independent half, because the driver flag is one URL
+    # parameter an operator can override and this logger exists only to echo text we do not
+    # control. OFF rather than ERROR: Hibernate 7.4 logs nothing here at ERROR today, so ERROR
+    # buys nothing now and would admit a future ERROR-level echo. Nothing is lost —
+    # ApiExceptionHandler logs every refusal redacted, with the constraint name, the SQLState and
+    # the correlation id the client was given. AdminDisclosureIT and
+    # ConstraintViolationDisclosureIT assert this logger stays silent.
+    org.hibernate.orm.jdbc.error: "OFF"

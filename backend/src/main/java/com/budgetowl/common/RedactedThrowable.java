@@ -44,11 +44,36 @@ public final class RedactedThrowable extends RuntimeException {
                 summary.append(" <- ");
             }
         }
+        sqlState(original)
+                .ifPresent(state -> summary.append(" [sqlState=").append(state).append(']'));
         violatedConstraint(original)
                 .ifPresent(
                         constraint ->
                                 summary.append(" [constraint=").append(constraint).append(']'));
         return new RedactedThrowable(summary.toString());
+    }
+
+    /**
+     * The five-character SQLSTATE of the first SQL exception in the chain.
+     *
+     * <p>Kept for the same reason as the constraint name: it is a code from a fixed vocabulary, not
+     * data. With Hibernate's SQL-error logger pinned off (application.yml) this is the only place
+     * an operator learns that a failure was, say, {@code 42703} (a column the code expected and the
+     * schema lacks) rather than a constraint. Anything not shaped like a SQLSTATE is dropped.
+     */
+    static Optional<String> sqlState(Throwable original) {
+        for (Throwable link = original; link != null; link = link.getCause()) {
+            if (link instanceof SQLException sql) {
+                String state = sql.getSQLState();
+                return state != null && state.matches("[0-9A-Z]{5}")
+                        ? Optional.of(state)
+                        : Optional.empty();
+            }
+            if (link.getCause() == link) {
+                break;
+            }
+        }
+        return Optional.empty();
     }
 
     /**

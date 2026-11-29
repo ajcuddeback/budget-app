@@ -191,6 +191,18 @@ check "two accounts recorded ($before)" "$([ "$before" = 'Everyday Checking=2480
 role=$(pool_role)
 check "the api's pool connects as budgetowl_app, not the owner ($role)" \
   "$([ "$role" = budgetowl_app ] && echo ok)"
+# PostgreSQL's own log. A refused CHECK's DETAIL is the whole failing row, and the server writes
+# it to the db container's log unless docker-compose.yml sets log_error_verbosity=terse
+# (docs/memory/gotchas.md). Refused for real, in a temp table, so the check is not vacuous: the
+# ERROR line must be there and its DETAIL must not.
+db_query >/dev/null 2>&1 <<'SQL' || true
+CREATE TEMP TABLE deploy_check_detail (v text, ok boolean CHECK (ok));
+INSERT INTO deploy_check_detail VALUES ('the failing row', false);
+SQL
+db_log=$(docker compose logs --no-color db 2>&1)
+check "the database logs a refused CHECK without its failing row (log_error_verbosity=terse)" \
+  "$(printf '%s' "$db_log" | grep -q 'relation "deploy_check_detail" violates check constraint' \
+     && ! printf '%s' "$db_log" | grep -q 'Failing row contains' && echo ok)"
 # A browser sign-in, so there is a live web session for the backup to leave out.
 code=$(curl -sS -o /dev/null -w '%{http_code}' -b "$work/jar" -c "$work/jar" -H "X-XSRF-TOKEN: $xsrf" \
   -H 'Content-Type: application/json' \

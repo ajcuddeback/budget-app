@@ -15,6 +15,13 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    # log_error_verbosity=terse keeps the error DETAIL out of THIS container's log. For a refused
+    # CHECK, PostgreSQL's DETAIL is the whole failing row — a user's email and a rejected plaintext
+    # password, an OIDC client secret — and the server writes it here whatever the app does; the
+    # app's own role is not a superuser and cannot change this. Errors are still logged, with the
+    # constraint name and the (parameterised) statement. The api separately keeps DETAIL out of
+    # its own log (application.yml, logServerErrorDetail). tools/deploy-check.sh proves this one.
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
     environment:
       POSTGRES_DB: ${DB_NAME:-budgetowl}
       POSTGRES_USER: ${DB_USER:-budgetowl}

@@ -591,6 +591,15 @@ was restored. "Caught by" is the check that went red.
 - **The restore still runs as the superuser.** Signing decides *whose* SQL runs; it does not
   reduce *what* that SQL can do. See open question 2.
 - **The superuser password in the api container's environment** (ADR-0030 correction). Unchanged.
+- **A PostgreSQL that is not the Compose `db` service.** A refused constraint's error `DETAIL` is
+  the whole failing row, and the server writes it to its own log unless `log_error_verbosity` is
+  `terse`. The Compose service sets it (`command:` in `docker-compose.yml`, checked by
+  `tools/deploy-check.sh`). It is a superuser setting, so the app cannot set it on a server you
+  run yourself: set `log_error_verbosity = terse` in that server's `postgresql.conf`. The api's
+  own log is protected either way (docs/memory/gotchas.md).
+- **Logs written before the fix** (the first release after 0.3.0), in the api's log or the `db`
+  container's, may hold a refused row. Recreating the containers (as an upgrade does) discards
+  Docker's `json-file` logs, but a log shipper or a `journald` driver keeps its own copy.
 
 ## Edge cases
 

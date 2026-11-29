@@ -399,6 +399,43 @@ can be kept — and it is enough for both the operator reading the log and
 
 *Added 2026-09-26 — slice 2. Extended after the slice-2 security audit.*
 
+### …and it reached the log anyway, through Hibernate, at `WARN`
+
+`RedactedThrowable` covered our own log calls and nothing else. Hibernate's
+`org.hibernate.orm.jdbc.error` (`SqlExceptionHelper.logExceptions`) logs the driver's
+`getMessage()` at **`WARN`** — above the `INFO` that ships, so no operator action was needed — and
+the whole `SQLException` at `DEBUG`. Found 2026-11-28 with an OIDC client secret in the failing row
+of `ck_instance_settings_provisioning_requires_oidc`; it applied to every constraint in the table
+above, the plaintext password included. Four layers now, each tested:
+
+| Layer | Setting | Proved by |
+|---|---|---|
+| pgjdbc keeps `DETAIL` out of `getMessage()` | `logServerErrorDetail=false`, on the URL (Flyway derives from it) **and** `spring.datasource.hikari.data-source-properties` (survives a test's or an operator's own URL) | `ConstraintViolationDisclosureIT`: no row value in any message in the chain |
+| Hibernate's SQL-error logger | `org.hibernate.orm.jdbc.error: "OFF"` in `application.yml` | the same test: that logger writes nothing |
+| PostgreSQL's own log in the `db` container | `command: postgres -c log_error_verbosity=terse` in `docker-compose.yml` — the app role is not a superuser and cannot set it | `tools/deploy-check.sh`, against the real stack |
+| The service refuses what the CHECK would | e.g. `AdminService.requireProviderForProvisioning` | `AdminIT` |
+
+Things that are true and easy to get wrong:
+
+- **The flag does not cost us the constraint name.** pgjdbc still parses the full server error onto
+  the `PSQLException`; only the message string changes (`getNonSensitiveErrorMessage()`: severity
+  and `M`). `getServerErrorMessage().getConstraint()` — and `LAST_OWNER` — work as before. But
+  `getServerErrorMessage().getDetail()` **still holds the row**: never log the `ServerErrorMessage`.
+- **`M` is safe in this schema, and that is a property to keep.** Every `RAISE EXCEPTION` in the
+  migrations formats ids and counts, never names or amounts. A trigger that put a value in its
+  message would bypass the driver flag (the logger pin would still hold).
+- **ERROR and OFF are the same pin today** — Hibernate 7.4 has no `ERROR`-level message on that
+  logger. OFF so a future one cannot echo the driver. Its `ErrorCode/SQLState` `WARN` went with it,
+  which is why `RedactedThrowable` now carries `[sqlState=…]`.
+- **A service-layer fix hides the global one from the test that found it.** Once `AdminService`
+  refused the request, the API journey never reached the CHECK and stayed green with the driver
+  flag and the pin both removed. Prove a backstop by going around the service (an entity and
+  `saveAndFlush` in a `TransactionTemplate`), not through it.
+- **`log_error_verbosity=terse` still logs the `STATEMENT`.** The app binds parameters, so that is
+  `$1`-shaped; SQL an operator types by hand with literals is logged as typed.
+
+*Added 2026-11-29.*
+
 ## ArchUnit's `..persistence..` also matches `jakarta.persistence`
 
 `domain_is_plain_java` forbade `..domain..` from depending on `..persistence..`. That pattern

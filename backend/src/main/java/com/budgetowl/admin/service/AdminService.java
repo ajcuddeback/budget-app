@@ -153,6 +153,9 @@ public class AdminService {
     private static void applyOidc(InstanceSettings current, SettingsChanges changes) {
         boolean turningOff = Boolean.FALSE.equals(changes.oidcEnabled());
         if (turningOff) {
+            // disableOidc() clears provisioning, so a request that also asks for it would be
+            // answered 200 with the opposite of what it asked for.
+            requireProviderForProvisioning(false, changes.oidcProvisioningEnabled());
             current.disableOidc();
             return;
         }
@@ -200,7 +203,30 @@ public class AdminService {
         }
 
         if (changes.oidcProvisioningEnabled() != null) {
+            // Judged against the provider as this request leaves it: configureOidc above has
+            // already switched it on if the request did.
+            requireProviderForProvisioning(
+                    current.isOidcEnabled(), changes.oidcProvisioningEnabled());
             current.allowOidcProvisioning(changes.oidcProvisioningEnabled());
+        }
+    }
+
+    /**
+     * Provisioning from a provider that is switched off is refused by name.
+     *
+     * <p>{@code ck_instance_settings_provisioning_requires_oidc} would refuse it anyway, at flush —
+     * but a constraint reaches the administrator as an opaque {@code 409 conflict}, the code for
+     * "somebody else saved first", and sends them to re-read a form nobody else touched. And a
+     * turned-off provider keeps its stored secret, so that flush was also how the secret reached
+     * the log on 2026-11-28 (docs/memory/gotchas.md). The CHECK stays the backstop.
+     */
+    private static void requireProviderForProvisioning(
+            boolean oidcOnAfterRequest, Boolean provisioningRequested) {
+        if (Boolean.TRUE.equals(provisioningRequested) && !oidcOnAfterRequest) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "user provisioning needs an OIDC provider that is switched on",
+                    Map.of("field", "oidcProvisioningEnabled"));
         }
     }
 
