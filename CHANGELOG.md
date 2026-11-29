@@ -11,6 +11,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **Paychecks due on the same day keep their order in the weekly check-in.** They now read by
+  income name, so the check-in shows them the same way every time you open it.
+
 ## [0.4.0] - 2026-11-29
 
 ### What's new

@@ -557,7 +557,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
                 record.render(area)
                         .replace("backend DemoFixtureIT", "backend MobileAccountsFixtureIT")
                         .replace("-Dtest=DemoFixtureIT", "-Dit.test=MobileAccountsFixtureIT");
-        DemoFixtureIT.compareOrWriteMobile(
+        DemoFixtureIT.compareOrWrite(
                 DemoFixtureIT.canonicaliseMobile(rendered, stable),
                 DemoFixtureIT.MOBILE_FIXTURES.resolve(area + ".generated.json"),
                 Path.of("target", "mobile-" + area + ".generated.json"));

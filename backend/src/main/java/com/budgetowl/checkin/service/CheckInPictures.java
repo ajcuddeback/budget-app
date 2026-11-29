@@ -808,9 +808,7 @@ public class CheckInPictures {
                     }
                 }
             }
-            expected.sort(
-                    Comparator.comparing(Expected::date)
-                            .thenComparing(arrival -> arrival.source().id()));
+            expected.sort(Expected.ORDER);
             Set<UUID> used = new HashSet<>();
             List<IncomeLine> lines = new ArrayList<>(expected.size());
             for (Expected arrival : expected) {
@@ -1558,7 +1556,19 @@ public class CheckInPictures {
     /** A payee in one account: what a charge rule and a payee's history are keyed by. */
     private record PairKey(UUID payeeId, UUID accountId) {}
 
-    private record Expected(IncomeView source, PaycheckView paycheck) {
+    /** One paycheck the window expects, with the source it belongs to. */
+    record Expected(IncomeView source, PaycheckView paycheck) {
+
+        /**
+         * By pay date, then by source name with case ignored, then by id. Paychecks on one day read
+         * in an order a person can follow, the same on every read, and the hint's each-row-once
+         * pairing is made in that order too. The id only separates two sources with the same name.
+         */
+        static final Comparator<Expected> ORDER =
+                Comparator.comparing(Expected::date)
+                        .thenComparing(
+                                arrival -> arrival.source().name(), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(arrival -> arrival.source().id());
 
         LocalDate date() {
             return paycheck.payDate();

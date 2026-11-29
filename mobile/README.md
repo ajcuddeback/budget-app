@@ -22,8 +22,16 @@ cd mobile && flutter test test/features/screens_test.dart   # one file
 Fixtures come from the real API, never from a hand:
 
 ```bash
-mvn -f backend test -Dtest='DemoFixtureIT#the_committed_mobile*' -Dfixtures.write=true
+mvn -f backend test -Dtest='DemoFixtureIT#the_committed_mobile*,Mobile*FixtureIT' -Dfixtures.write=true
 ```
+
+`DemoFixtureIT` writes `demo` and `first-run`; each `Mobile*FixtureIT` writes its own areas
+(`bills`, `debt`, `goals`, `accounts`, …), so the command names both. Without
+`-Dfixtures.write=true` the same command is the compare the backend gate runs. Same-date rows
+that tie on the ledger's `date desc, id desc` are written in that order under their canonical ids
+(`DemoFixtureIT.orderTiesByCanonicalId`), so a regeneration with nothing changed leaves the files
+as they were. `MobileWeeklyFixtureIT` (`check-in`, `insights`) still compares same-date rows
+order-free instead.
 
 A debug build may talk to `http://localhost`, `127.0.0.1` or `10.0.2.2` (the emulator's host);
 nothing else, and a release build to none of them. There is no default server address anywhere.

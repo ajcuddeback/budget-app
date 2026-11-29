@@ -48753,11 +48753,11 @@
           "accountName" : null,
           "accountLastFour" : null
         }, {
-          "incomeSourceId" : "inc-0004",
-          "name" : "Tutoring",
+          "incomeSourceId" : "inc-0003",
+          "name" : "Freelance",
           "expectedDate" : "2026-08-15",
           "expected" : {
-            "amount" : "60.0000",
+            "amount" : "300.0000",
             "currency" : "USD"
           },
           "received" : false,
@@ -48769,11 +48769,11 @@
           "accountName" : null,
           "accountLastFour" : null
         }, {
-          "incomeSourceId" : "inc-0003",
-          "name" : "Freelance",
+          "incomeSourceId" : "inc-0004",
+          "name" : "Tutoring",
           "expectedDate" : "2026-08-15",
           "expected" : {
-            "amount" : "300.0000",
+            "amount" : "60.0000",
             "currency" : "USD"
           },
           "received" : false,
@@ -65914,17 +65914,17 @@
         "questions" : 2,
         "answeredCount" : 0,
         "items" : [ {
-          "itemKey" : "cat.gen-0006",
+          "itemKey" : "cat.gen-0008",
           "kind" : "CATEGORIZE",
           "question" : true,
-          "transactionId" : "gen-0006",
+          "transactionId" : "gen-0008",
           "transactionVersion" : 0,
           "date" : "2026-08-20",
           "amount" : {
-            "amount" : "-48.0000",
+            "amount" : "-15.9900",
             "currency" : "USD"
           },
-          "payeeName" : "Phone",
+          "payeeName" : "Streaming",
           "accountId" : "acc-0001",
           "accountName" : "Everyday Checking",
           "accountLastFour" : "4417",
@@ -65944,17 +65944,17 @@
           "preAnswer" : null,
           "answer" : null
         }, {
-          "itemKey" : "cat.gen-0008",
+          "itemKey" : "cat.gen-0006",
           "kind" : "CATEGORIZE",
           "question" : true,
-          "transactionId" : "gen-0008",
+          "transactionId" : "gen-0006",
           "transactionVersion" : 0,
           "date" : "2026-08-20",
           "amount" : {
-            "amount" : "-15.9900",
+            "amount" : "-48.0000",
             "currency" : "USD"
           },
-          "payeeName" : "Streaming",
+          "payeeName" : "Phone",
           "accountId" : "acc-0001",
           "accountName" : "Everyday Checking",
           "accountLastFour" : "4417",

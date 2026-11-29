@@ -1283,7 +1283,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
     }
 
     private static void write(MobileRecorder record, Plans plans, String area) throws IOException {
-        DemoFixtureIT.compareOrWriteMobile(
+        DemoFixtureIT.compareOrWrite(
                 DemoFixtureIT.canonicaliseMobile(
                         record.render("plans household — " + area), plans.stable()),
                 DemoFixtureIT.MOBILE_FIXTURES.resolve(area + ".generated.json"),

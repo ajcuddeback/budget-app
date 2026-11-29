@@ -1837,7 +1837,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.in("revoked");
         readTheLedger(record, owner, demo);
 
-        compareOrWriteMobile(
+        compareOrWrite(
                 canonicaliseMobile(record.render("demo household"), demo.stable()),
                 MOBILE_FIXTURES.resolve("demo.generated.json"),
                 Path.of("target", "mobile-demo.generated.json"));
@@ -1885,53 +1885,6 @@ class DemoFixtureIT extends ApiTestBase {
                                     .toLowerCase(java.util.Locale.ROOT)
                                     .replaceAll("[^a-z0-9]+", "-"));
         }
-    }
-
-    /**
-     * {@link #compareOrWrite}, insensitive to the order of rows that share a date.
-     *
-     * <p>The ledger's order among same-date rows is the order of their random ids, so it is real
-     * and arbitrary: a regeneration may flip a salary and the rent. The committed file keeps
-     * whichever real order it was written with; the comparison sorts each page's rows by date and
-     * stable id first, so a flip is not drift, while any other change — a figure, a field, a row —
-     * still fails. Writing works the same way: a regeneration that differs only by a flip leaves
-     * the committed file alone, so the goldens drawn from it do not churn.
-     */
-    static void compareOrWriteMobile(String document, Path committed, Path regenerated)
-            throws IOException {
-        if (Files.exists(committed)) {
-            JsonNode now = tieOrderFree(MobileRecorder.JSON.readTree(document));
-            JsonNode then = tieOrderFree(MobileRecorder.JSON.readTree(Files.readString(committed)));
-            if (now.equals(then)) {
-                return;
-            }
-        }
-        compareOrWrite(document, committed, regenerated);
-    }
-
-    private static JsonNode tieOrderFree(JsonNode node) {
-        if (node.isObject()) {
-            ObjectNode copy = MobileRecorder.JSON.createObjectNode();
-            for (Map.Entry<String, JsonNode> field : node.properties()) {
-                copy.set(field.getKey(), tieOrderFree(field.getValue()));
-            }
-            return copy;
-        }
-        if (node.isArray()) {
-            List<JsonNode> items = new java.util.ArrayList<>();
-            node.forEach(item -> items.add(tieOrderFree(item)));
-            if (items.stream().allMatch(item -> item.has("date") && item.has("id"))) {
-                items.sort(
-                        java.util.Comparator.comparing(
-                                        (JsonNode item) -> item.get("date").asString())
-                                .reversed()
-                                .thenComparing(item -> item.get("id").asString()));
-            }
-            ArrayNode copy = MobileRecorder.JSON.createArrayNode();
-            items.forEach(copy::add);
-            return copy;
-        }
-        return node;
     }
 
     /**
@@ -2194,7 +2147,82 @@ class DemoFixtureIT extends ApiTestBase {
         for (Map.Entry<String, String> basis : basisNames.entrySet()) {
             pinned = pinned.replace(basis.getKey(), basis.getValue());
         }
-        return canonicalise(pinned, new Fixture(Map.of(), null, stable));
+        return orderTiesByCanonicalId(canonicalise(pinned, new Fixture(Map.of(), null, stable)));
+    }
+
+    /**
+     * Same-date rows in the order the server's own {@code ORDER BY} gives them, under canonical
+     * ids.
+     *
+     * <p>The ledger sorts {@code t.date desc, t.id desc}, and so does every query the check-in's
+     * transaction items come from (CheckInLedgerRepository). The demo is seeded through the API, so
+     * ids are random UUIDs, and two rows on one date came back in either order: compare mode failed
+     * on some runs. Sorting each run of rows that tie on the server's key by its canonical id, in
+     * the server's direction ({@code desc}), is exactly what that {@code ORDER BY} returns when the
+     * ids are the canonical ones, so the file is still the server's order, only now the same on
+     * every run. Rows on different dates never move, and no other list is touched: one whose tie
+     * has a meaningful order (paychecks by source name, debt payments by when they were recorded)
+     * is ordered by the server, never here.
+     */
+    static String orderTiesByCanonicalId(String document) {
+        JsonNode root = MobileRecorder.JSON.readTree(document);
+        for (JsonNode exchange : root.get("exchanges")) {
+            String path = exchange.get("path").asString();
+            JsonNode body = exchange.get("body");
+            if (!body.isObject()) {
+                continue;
+            }
+            if (path.startsWith("/api/transactions?") && body.get("content") instanceof ArrayNode) {
+                newestIdFirstWithinTies((ArrayNode) body.get("content"), "id", List.of("date"));
+            }
+            if (path.startsWith("/api/check-ins") && body.get("steps") instanceof ArrayNode) {
+                for (JsonNode step : body.get("steps")) {
+                    if (step.get("items") instanceof ArrayNode items) {
+                        newestIdFirstWithinTies(items, "transactionId", List.of("kind", "date"));
+                    }
+                }
+            }
+        }
+        return MobileRecorder.JSON.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
+    }
+
+    /** Each run of adjacent rows equal on every {@code key} field, re-sorted by {@code id} desc. */
+    private static void newestIdFirstWithinTies(ArrayNode rows, String id, List<String> key) {
+        int start = 0;
+        while (start < rows.size()) {
+            String tie = tieKey(rows.get(start), id, key);
+            int end = start + 1;
+            while (tie != null && end < rows.size() && tie.equals(tieKey(rows.get(end), id, key))) {
+                end++;
+            }
+            List<JsonNode> run = new java.util.ArrayList<>();
+            for (int i = start; i < end; i++) {
+                run.add(rows.get(i));
+            }
+            run.sort(
+                    java.util.Comparator.comparing((JsonNode row) -> row.get(id).asString())
+                            .reversed());
+            for (int i = start; i < end; i++) {
+                rows.set(i, run.get(i - start));
+            }
+            start = end;
+        }
+    }
+
+    /** The row's sort key, or null when it has no id or a key field is missing or null. */
+    private static String tieKey(JsonNode row, String id, List<String> key) {
+        if (row.get(id) == null || !row.get(id).isString()) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder();
+        for (String field : key) {
+            JsonNode value = row.get(field);
+            if (value == null || !value.isString()) {
+                return null;
+            }
+            out.append(value.asString()).append('\u0000');
+        }
+        return out.toString();
     }
 
     /**
