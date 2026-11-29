@@ -1593,6 +1593,8 @@ class DemoFixtureIT extends ApiTestBase {
         record.in("viewer");
         readTheLedger(record, viewer, demo);
         record.send(viewer, "POST", "/api/transactions", coffee(demo));
+        // A viewer's Devices screen is their own list alone; the household's is an owner's.
+        record.send(viewer, "GET", "/api/auth/devices?page=0&size=50", null);
 
         // ---- record a coffee, then delete it.
         record.in("demo");
@@ -1737,15 +1739,42 @@ class DemoFixtureIT extends ApiTestBase {
         // Their way out is signing out, which ends their token like anybody else's.
         record.sendThen("connect", removed, "POST", "/api/auth/logout", null);
 
+        // ---- household devices: the owner sees the viewer's, and signs their phone out.
+        record.in("demo");
+        String householdDevices = "/api/households/current/devices?page=0&size=50";
+        ApiResponse everyone = record.send(owner, "GET", householdDevices, null);
+        java.util.regex.Matcher theirPhone =
+                java.util.regex.Pattern.compile("\"id\":\"(t-[0-9a-f-]{36})\",\"kind\":\"BEARER\"")
+                        .matcher(
+                                everyone.body()
+                                        .substring(
+                                                everyone.body()
+                                                        .indexOf("\"displayName\":\"Alan\"")));
+        if (!theirPhone.find()) {
+            throw new AssertionError("the viewer's phone is not on the household devices list");
+        }
+        record.sendThen(
+                "household-device-revoked",
+                owner,
+                "DELETE",
+                "/api/households/current/devices/" + theirPhone.group(1),
+                null);
+        record.in("household-device-revoked");
+        record.send(owner, "GET", householdDevices, null);
+
         // ---- devices: the phone sees itself, and signs a browser out.
         record.in("demo");
         ApiResponse devices = record.send(owner, "GET", "/api/auth/devices?page=0&size=50", null);
         java.util.regex.Matcher session =
-                java.util.regex.Pattern.compile("\"(s-[0-9a-f]{64})\"").matcher(devices.body());
+                java.util.regex.Pattern.compile("\"(s-[0-9a-f]{64})\"")
+                        .matcher(devices.body() + everyone.body());
         int sessions = 0;
         while (session.find()) {
-            record.secret(session.group(1), String.format("s-session-%04d", ++sessions));
+            if (!record.secrets.containsKey(session.group(1))) {
+                record.secret(session.group(1), String.format("s-session-%04d", ++sessions));
+            }
         }
+        session = java.util.regex.Pattern.compile("\"(s-[0-9a-f]{64})\"").matcher(devices.body());
         session.reset();
         if (!session.find()) {
             throw new AssertionError("the owner's browser session is not on the devices list");

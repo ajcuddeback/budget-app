@@ -5258,6 +5258,24 @@ abstract class AppLocalizations {
   /// **'Where you are signed in'**
   String get devices_heading;
 
+  /// Web en.json "devices.householdEmpty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else is in the household yet.'**
+  String get devices_householdEmpty;
+
+  /// Web en.json "devices.householdHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Household devices'**
+  String get devices_householdHeading;
+
+  /// Web en.json "devices.householdLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Where everyone else in the household is signed in. Sign one out and it stops working immediately. They can still sign in again with their password.'**
+  String get devices_householdLede;
+
   /// Web en.json "devices.kindApp".
   ///
   /// In en, this message translates to:

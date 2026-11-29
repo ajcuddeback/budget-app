@@ -2919,6 +2919,36 @@
       "correlationId" : "fixture-correlation"
     }
   }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/auth/devices?page=0&size=50",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "t-gen-0002",
+        "kind" : "BEARER",
+        "label" : "Phone · Android",
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "lastUsedAt" : "2026-08-20T12:00:00Z",
+        "expiresAt" : "2026-08-20T12:00:00Z",
+        "current" : true
+      }, {
+        "id" : "s-session-0003",
+        "kind" : "SESSION",
+        "label" : "Java-http-client",
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "lastUsedAt" : "2026-08-20T12:00:00Z",
+        "expiresAt" : "2026-08-20T12:00:00Z",
+        "current" : false
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 2,
+      "totalPages" : 1
+    }
+  }, {
     "state" : "demo",
     "method" : "POST",
     "path" : "/api/transactions",
@@ -13221,6 +13251,135 @@
     "status" : 204,
     "body" : null,
     "then" : "connect"
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/households/current/devices?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "memberId" : "gen-0005",
+        "displayName" : "Ada",
+        "role" : "OWNER",
+        "devices" : [ {
+          "id" : "s-session-0001",
+          "kind" : "SESSION",
+          "label" : "Java-http-client",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : false
+        }, {
+          "id" : "t-gen-0001",
+          "kind" : "BEARER",
+          "label" : "Phone · Android",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : true
+        }, {
+          "id" : "s-session-0002",
+          "kind" : "SESSION",
+          "label" : "Java-http-client",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : false
+        } ]
+      }, {
+        "memberId" : "gen-0021",
+        "displayName" : "Alan",
+        "role" : "VIEWER",
+        "devices" : [ {
+          "id" : "t-gen-0002",
+          "kind" : "BEARER",
+          "label" : "Phone · Android",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : false
+        }, {
+          "id" : "s-session-0003",
+          "kind" : "SESSION",
+          "label" : "Java-http-client",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : false
+        } ]
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 2,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "demo",
+    "method" : "DELETE",
+    "path" : "/api/households/current/devices/t-gen-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 204,
+    "body" : null,
+    "then" : "household-device-revoked"
+  }, {
+    "state" : "household-device-revoked",
+    "method" : "GET",
+    "path" : "/api/households/current/devices?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "memberId" : "gen-0005",
+        "displayName" : "Ada",
+        "role" : "OWNER",
+        "devices" : [ {
+          "id" : "s-session-0001",
+          "kind" : "SESSION",
+          "label" : "Java-http-client",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : false
+        }, {
+          "id" : "t-gen-0001",
+          "kind" : "BEARER",
+          "label" : "Phone · Android",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : true
+        }, {
+          "id" : "s-session-0002",
+          "kind" : "SESSION",
+          "label" : "Java-http-client",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : false
+        } ]
+      }, {
+        "memberId" : "gen-0021",
+        "displayName" : "Alan",
+        "role" : "VIEWER",
+        "devices" : [ {
+          "id" : "s-session-0003",
+          "kind" : "SESSION",
+          "label" : "Java-http-client",
+          "createdAt" : "2026-08-20T12:00:00Z",
+          "lastUsedAt" : "2026-08-20T12:00:00Z",
+          "expiresAt" : "2026-08-20T12:00:00Z",
+          "current" : false
+        } ]
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 2,
+      "totalPages" : 1
+    }
   }, {
     "state" : "demo",
     "method" : "GET",

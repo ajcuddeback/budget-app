@@ -10,7 +10,7 @@ test.describe('logged-in devices', () => {
         await page.goto('/devices');
 
         await expect(page.getByRole('heading', { name: 'Devices', level: 1 })).toBeVisible();
-        const rows = page.getByRole('listitem');
+        const rows = page.getByRole('region', { name: 'Where you are signed in' }).getByRole('listitem');
         await expect(rows).toHaveCount(3);
         await expect(rows.filter({ hasText: 'Chrome on Linux' })).toContainText('This device');
         await expect(rows.filter({ hasText: 'Safari on macOS' })).toHaveCount(1);
@@ -45,12 +45,51 @@ test.describe('logged-in devices', () => {
     });
 });
 
+test.describe('household devices', () => {
+    test('shows an owner every other member by name with their devices, and signs one out', async ({ page, ui }) => {
+        await mockApi(page, { session: 'owner' });
+        await page.goto('/devices');
+
+        const household = page.getByRole('region', { name: 'Household devices' });
+        await expect(household.getByRole('heading', { level: 3 })).toHaveText([/Sam Rivera\s+Member/, /Jordan Rivera\s+Viewer/]);
+        await expect(household).not.toContainText('Alex Rivera');
+        await expect(household.getByRole('listitem').filter({ hasText: 'Firefox on Windows' })).toContainText('Last used');
+        await ui.shot('devices-household');
+        expect(await ui.a11y('devices, household')).toBe(0);
+        await ui.noOverflow();
+
+        await household.getByRole('button', { name: /Sign out\s+Sam's iPhone/ }).click();
+        await expect(household.getByRole('listitem').filter({ hasText: "Sam's iPhone" })).toHaveCount(0);
+        await expect(household.getByText('That device has been signed out.')).toBeVisible();
+        await expect(page).toHaveURL(/\/devices/);
+        ui.noErrors();
+    });
+
+    for (const session of ['member', 'viewer'] as const) {
+        test(`is not shown to a ${session}`, async ({ page }) => {
+            await mockApi(page, { session });
+            await page.goto('/devices');
+            await expect(page.getByRole('region', { name: 'Where you are signed in' })).toBeVisible();
+            await expect(page.getByRole('region', { name: 'Household devices' })).toHaveCount(0);
+        });
+    }
+
+    test('fits a phone', async ({ page, ui }) => {
+        await mockApi(page, { session: 'owner' });
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/devices');
+        await expect(page.getByRole('region', { name: 'Household devices' })).toBeVisible();
+        await ui.shot('devices-household-mobile');
+        await ui.noOverflow();
+    });
+});
+
 test.describe('logged-in devices, in the dark theme', () => {
     test('stays legible', async ({ page, ui }) => {
         await mockApi(page, { session: 'owner' });
         await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
         await page.goto('/devices');
-        await expect(page.getByRole('listitem')).toHaveCount(3);
+        await expect(page.getByRole('listitem')).toHaveCount(6);
         await ui.shot('devices-dark');
         expect(await ui.a11y('devices, dark')).toBe(0);
     });

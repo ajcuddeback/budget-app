@@ -17,12 +17,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   left, bills coming up in the next two weeks, the envelopes running lowest, your accounts, goals
   and debt, each opening its own page. The weekly check-in card moves here from the top of
   Transactions. Home only reads; nothing on it changes your budget.
+- **Owners can see and sign out every member's devices**, on the web and on the phone. Devices now
+  has a **Household devices** section for an owner: each member by name with the browsers and
+  phones they are signed in on, each with **Sign out**. Members and viewers see only their own, as
+  before. Each sign-out by an owner is written to the server log. (#42)
 
 ### Upgrading
 
-- No migration and no API change. After upgrading, the web app lands on Home instead of
+- Home needs no migration and no API change. After upgrading, the web app lands on Home instead of
   Transactions; bookmarks to `/transactions` and every other page still work. The phone app is
   unchanged.
+- No migration for devices: two new owner-only endpoints. A phone a release behind keeps working
+  and simply does not show Household devices.
 
 ## [0.3.0] - 2026-11-29
 

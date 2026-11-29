@@ -194,6 +194,14 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('devices-household', everyWay, (tester, v) async {
+    final phone = await signedInPhone(tester, v);
+    await tapText(tester, 'More');
+    await tapText(tester, 'Devices');
+    await revealIn(tester, find.text('Alan'));
+    return phone;
+  }),
+
   Scenario('more', everyWay, (tester, v) async {
     final phone = await signedInPhone(tester, v);
     await tapText(tester, 'More');

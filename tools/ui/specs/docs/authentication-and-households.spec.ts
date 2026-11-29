@@ -231,15 +231,35 @@ test('@doc your signed-in devices', async ({ page, doc }) => {
     doc.guide('your-devices');
     await page.goto('/devices');
     await expect(page.getByRole('heading', { name: 'Devices', level: 1 })).toBeVisible();
-    await doc.capture('devices', 'The Devices screen listing this browser, another browser, and a phone.', { fullPage: true });
+    const mine = page.getByRole('region', { name: 'Where you are signed in' });
+    await doc.capture('devices', 'The Devices screen listing this browser, another browser, and a phone.', { focus: mine });
 
     await page.getByRole('button', { name: /Sign out\s+Safari/ }).click();
     await expect(page.getByText('That device has been signed out.')).toBeVisible();
-    await doc.capture('devices-revoked', 'The Devices screen after signing the other browser out.', { fullPage: true });
+    await doc.capture('devices-revoked', 'The Devices screen after signing the other browser out.', { focus: mine });
 
     await page.getByRole('button', { name: /Sign out here/ }).click();
     await expect(page.getByRole('dialog', { name: 'Sign out of this browser?' })).toBeVisible();
     await doc.capture('devices-confirm-current', 'The window warning that you are about to sign out of the browser you are using.');
+});
+
+test('@doc an owner signs out a household member’s device', async ({ page, doc }) => {
+    doc.guide('your-devices');
+    await page.goto('/devices');
+    const household = page.getByRole('region', { name: 'Household devices' });
+    await expect(household.getByRole('heading', { name: /Sam Rivera/ })).toBeVisible();
+    const samsPhone = household.getByRole('button', { name: /Sign out\s+Sam's iPhone/ });
+    await doc.capture('devices-household', 'The Household devices list: Sam Rivera with a browser and a phone, and Jordan Rivera with a phone.', {
+        focus: household,
+        highlight: samsPhone,
+        step: 3,
+    });
+
+    await samsPhone.click();
+    await expect(household.getByText('That device has been signed out.')).toBeVisible();
+    await doc.capture('devices-household-revoked', "Household devices after signing out Sam's iPhone: a green message, and Sam's browser left.", {
+        focus: household,
+    });
 });
 
 test('@doc your display currency and language', async ({ page, doc }) => {

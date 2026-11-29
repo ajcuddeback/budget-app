@@ -30,6 +30,42 @@
         />
       </div>
     </section>
+
+    @if (isOwner()) {
+      <section class="card" aria-labelledby="household-devices-heading">
+        <h2 class="card-title" id="household-devices-heading">
+          {{ 'devices.householdHeading' | t }}
+        </h2>
+        <div class="stack">
+          <p>{{ 'devices.householdLede' | t }}</p>
+          @if (householdError(); as failure) {
+            <app-error-alert [error]="failure" />
+          } @else {
+            <app-error-alert [error]="householdRevokeError()" />
+            @if (householdRevokedNotice()) {
+              <div class="alert alert-success" role="status">
+                <p>{{ 'devices.revoked' | t }}</p>
+              </div>
+            }
+            @for (member of others(); track member.memberId) {
+              <div class="stack">
+                <h3 class="member-heading">
+                  {{ member.displayName }}
+                  <span class="tag tag-neutral">{{ roleKey[member.role] | t }}</span>
+                </h3>
+                <app-device-list
+                  [devices]="member.devices"
+                  [busyId]="householdBusyId()"
+                  (revokeRequested)="revokeForMember(member, $event)"
+                />
+              </div>
+            } @empty {
+              <p>{{ 'devices.householdEmpty' | t }}</p>
+            }
+          }
+        </div>
+      </section>
+    }
   }
 </div>
 

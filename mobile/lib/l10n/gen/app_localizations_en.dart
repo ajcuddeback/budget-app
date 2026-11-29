@@ -3143,6 +3143,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devices_heading => 'Where you are signed in';
 
   @override
+  String get devices_householdEmpty => 'Nobody else is in the household yet.';
+
+  @override
+  String get devices_householdHeading => 'Household devices';
+
+  @override
+  String get devices_householdLede =>
+      'Where everyone else in the household is signed in. Sign one out and it stops working immediately. They can still sign in again with their password.';
+
+  @override
   String get devices_kindApp => 'Mobile app';
 
   @override

@@ -4801,6 +4801,18 @@
   "@devices_heading": {
     "description": "Web en.json \"devices.heading\"."
   },
+  "devices_householdEmpty": "Nobody else is in the household yet.",
+  "@devices_householdEmpty": {
+    "description": "Web en.json \"devices.householdEmpty\"."
+  },
+  "devices_householdHeading": "Household devices",
+  "@devices_householdHeading": {
+    "description": "Web en.json \"devices.householdHeading\"."
+  },
+  "devices_householdLede": "Where everyone else in the household is signed in. Sign one out and it stops working immediately. They can still sign in again with their password.",
+  "@devices_householdLede": {
+    "description": "Web en.json \"devices.householdLede\"."
+  },
   "devices_kindApp": "Mobile app",
   "@devices_kindApp": {
     "description": "Web en.json \"devices.kindApp\"."
