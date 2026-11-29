@@ -2644,6 +2644,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_freed_many(String extra, String freed, String count) {
+    return 'Extra $extra · plus $freed freed from $count paid-off debts';
+  }
+
+  @override
+  String debt_freed_one(String extra, String freed, String name) {
+    return 'Extra $extra · plus $freed freed from $name';
+  }
+
+  @override
   String debt_header(String committed, String strategic) {
     return '$committed a month committed · $strategic of it strategic';
   }

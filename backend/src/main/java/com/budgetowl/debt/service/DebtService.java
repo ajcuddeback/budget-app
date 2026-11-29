@@ -182,7 +182,7 @@ public class DebtService {
                 facts,
                 household.baseCurrency(),
                 billsAlreadyCounted,
-                plans.extraFor(household).orElse(null));
+                plans.extraFor(household, facts).orElse(null));
     }
 
     /**
@@ -759,7 +759,8 @@ public class DebtService {
         Money notInBills = Money.zero(base);
         int count = 0;
         for (DebtFacts debt : facts) {
-            if (debt.debt().isArchived() || debt.debt().isPaidOff()) {
+            // The plan's own test, so this summary and the plan count the same minimums.
+            if (!debt.isInThePlan()) {
                 continue;
             }
             count++;

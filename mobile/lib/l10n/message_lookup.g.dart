@@ -745,6 +745,8 @@ String? lookupMessage(
     'debt.field.servicer' => l.debt_field_servicer,
     'debt.field.servicerHint' => l.debt_field_servicerHint,
     'debt.footer' => l.debt_footer(a('minimums')),
+    'debt.freed.many' => l.debt_freed_many(a('extra'), a('freed'), a('count')),
+    'debt.freed.one' => l.debt_freed_one(a('extra'), a('freed'), a('name')),
     'debt.header' => l.debt_header(a('committed'), a('strategic')),
     'debt.headline' => l.debt_headline(a('owed'), a('month')),
     'debt.headline.noDate' => l.debt_headline_noDate(a('owed'), a('reason')),

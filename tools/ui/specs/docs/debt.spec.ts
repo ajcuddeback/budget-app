@@ -126,6 +126,34 @@ test('@doc changing what goes towards debt each month', async ({ page, doc }) =>
   );
 });
 
+test('@doc a debt paid off keeps its minimum in the plan', async ({ page, doc }) => {
+  doc.guide('choose-how-to-clear-your-debts');
+
+  // The generated household after the Visa is paid off. On the path, as above.
+  for (const [path, key] of [
+    ['/api/debt-plan', 'GET /api/debt-plan VISA-PAID-OFF'],
+    ['/api/debts', 'GET /api/debts VISA-PAID-OFF'],
+  ] as const) {
+    await page.route(
+      (url) => url.pathname === path,
+      (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(DEBT_API[key]),
+        }),
+    );
+  }
+
+  await page.goto('/debt-plan');
+  await expect(page.getByText('freed from Visa')).toBeVisible();
+  await doc.capture(
+    'freed',
+    'The strip at the top of the page once the Visa is paid off: the same monthly commitment, and under it the extra plus the minimum freed from the Visa.',
+    { focus: page.locator('.header-strip') },
+  );
+});
+
 test('@doc the debt plan with nothing in it', async ({ page, doc }) => {
   doc.guide('add-a-debt');
 

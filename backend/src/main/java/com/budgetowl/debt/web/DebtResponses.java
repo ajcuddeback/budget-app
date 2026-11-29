@@ -309,8 +309,11 @@ public final class DebtResponses {
     /**
      * The plan: the selection, the order, both projections and the comparison.
      *
-     * @param monthlyAmount the plan's total, {@code minimums + extraAmount}, worked out on read
+     * @param monthlyAmount the plan's total, {@code minimums + freedAmount + extraAmount}, worked
+     *     out on read
      * @param extraAmount what the household puts on top of its minimums each month
+     * @param freedAmount the minimums of the debts the plan has paid off, kept in it (ADR-0046)
+     * @param freedFrom the debts {@code freedAmount} came from
      */
     public record PlanResponse(
             String strategy,
@@ -318,6 +321,8 @@ public final class DebtResponses {
             BigDecimal monthlyAmount,
             BigDecimal extraAmount,
             BigDecimal minimums,
+            BigDecimal freedAmount,
+            List<FreedMinimumResponse> freedFrom,
             int debtCount,
             boolean mixedCurrency,
             List<CurrencyGroupResponse> currencies,
@@ -328,12 +333,20 @@ public final class DebtResponses {
             for (PlanView.CurrencyGroup group : plan.groups()) {
                 groups.add(CurrencyGroupResponse.of(group));
             }
+            List<FreedMinimumResponse> freedFrom = new ArrayList<>(plan.freedFrom().size());
+            for (PlanView.FreedMinimum freed : plan.freedFrom()) {
+                freedFrom.add(
+                        new FreedMinimumResponse(
+                                freed.debtId(), freed.name(), plainAmount(freed.minimum())));
+            }
             return new PlanResponse(
                     plan.strategy(),
                     plan.monthlyAmount().currency().getCurrencyCode(),
                     plainAmount(plan.monthlyAmount()),
                     plainAmount(plan.extraAmount()),
                     plainAmount(plan.minimums()),
+                    plainAmount(plan.freedAmount()),
+                    List.copyOf(freedFrom),
                     plan.debtCount(),
                     plan.isMixedCurrency(),
                     List.copyOf(groups),
@@ -344,6 +357,16 @@ public final class DebtResponses {
         @Override
         public String toString() {
             return "PlanResponse[strategy=" + strategy + ", debtCount=" + debtCount + "]";
+        }
+    }
+
+    /** A paid-off debt whose minimum the plan keeps. */
+    public record FreedMinimumResponse(UUID debtId, String name, BigDecimal minimum) {
+
+        /** Redacted — a name and an amount. */
+        @Override
+        public String toString() {
+            return "FreedMinimumResponse[debtId=" + debtId + "]";
         }
     }
 

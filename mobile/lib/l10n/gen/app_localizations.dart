@@ -4472,6 +4472,18 @@ abstract class AppLocalizations {
   /// **'Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — {minimums}'**
   String debt_footer(String minimums);
 
+  /// Web en.json "debt.freed.many".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra {extra} · plus {freed} freed from {count} paid-off debts'**
+  String debt_freed_many(String extra, String freed, String count);
+
+  /// Web en.json "debt.freed.one".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra {extra} · plus {freed} freed from {name}'**
+  String debt_freed_one(String extra, String freed, String name);
+
   /// Web en.json "debt.header".
   ///
   /// In en, this message translates to:

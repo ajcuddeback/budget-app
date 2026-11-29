@@ -118,6 +118,19 @@ Said headerOf(Plan plan, CurrencyGroup group, Formats f) => Said('debt.header', 
   'strategic': f.money(group.surplus, group.currency),
 });
 
+/// "Extra $100.00 · plus $185.00 freed from Visa" — what the strategic part is made of, once a
+/// payoff has left a minimum in the plan. Null until one has.
+Said? freedLineOf(Plan plan, Formats f) {
+  if (plan.freedFrom.isEmpty) return null;
+  final params = {
+    'extra': f.money(plan.extraAmount, plan.currency),
+    'freed': f.money(plan.freedAmount, plan.currency),
+  };
+  return plan.freedFrom.length == 1
+      ? Said('debt.freed.one', {...params, 'name': plan.freedFrom.first.name})
+      : Said('debt.freed.many', {...params, 'count': f.count(plan.freedFrom.length)});
+}
+
 /// One comparison card's figures.
 final class StrategyCard {
   const StrategyCard({
@@ -221,7 +234,8 @@ Said? whatIfSaid(Plan plan, Plan? alternative, Formats f) {
 /// The extra the what-if asks about, or null when the page asks nothing: no debt, or a figure that
 /// is not an amount.
 String? whatIfAmount(Plan plan) {
-  if (plan.planGroup == null || plan.debtCount == 0) return null;
+  // A server that predates the extra would answer with the plan itself.
+  if (plan.planGroup == null || plan.debtCount == 0 || !plan.knowsExtra) return null;
   return addForQuery(plan.extraAmount, whatIfStep);
 }
 

@@ -2,6 +2,7 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.budgetowl.debt.service.PayoffPlanService;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
@@ -31,6 +32,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class DebtIT extends ApiTestBase {
 
     private static final String TODAY = LocalDate.now(ZoneOffset.UTC).toString();
+
+    @org.springframework.beans.factory.annotation.Autowired private PayoffPlanService plans;
 
     // ----------------------------------------------------------------------- the terms solver
 
@@ -1169,8 +1172,8 @@ class DebtIT extends ApiTestBase {
         assertThat(above.stringField("extraAmount")).isEqualTo("100.0000");
         assertThat(above.stringField("monthlyAmount")).isEqualTo("627.0000");
 
-        // A total below the minimums from such a client still plans the minimums: they are always
-        // paid, and the screen it came from had no way to say "extra".
+        // A total below the minimums from such a client is the extra entered as a total, the rule
+        // V23 read stored plans by: the screen it came from had no way to say "extra".
         ApiResponse below =
                 household
                         .owner()
@@ -1181,14 +1184,159 @@ class DebtIT extends ApiTestBase {
                                 """
                                         .formatted(above.numberField("version")));
         assertThat(below.status()).isEqualTo(200);
-        assertThat(below.stringField("extraAmount")).isEqualTo("0.0000");
-        assertThat(below.stringField("monthlyAmount")).isEqualTo("527.0000");
+        assertThat(below.stringField("extraAmount")).isEqualTo("100.0000");
+        assertThat(below.stringField("monthlyAmount")).isEqualTo("627.0000");
         assertThat(below.body()).doesNotContain("plan-below-minimums");
         assertThat(below.body()).contains("\"belowMinimums\":false");
 
         ApiResponse whatIf =
                 household.owner().get("/api/debt-plan/projection?monthlyAmount=677.00");
         assertThat(whatIf.stringField("extraAmount")).isEqualTo("150.0000");
+    }
+
+    @Test
+    void a_debt_paid_off_keeps_its_minimum_in_the_plan_and_moves_no_later_date() {
+        Household household = seedHousehold();
+        UUID visa = createDebt(household.owner(), "Visa", "300.00", "22.900", "185.00", null);
+        UUID car = createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", null);
+        createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
+        household
+                .owner()
+                .put(
+                        "/api/debt-plan",
+                        """
+                        {"strategy":"AVALANCHE","extraAmount":"260.00","version":0}
+                        """);
+        var before = CanvasWeek.json(household.owner().get("/api/debt-plan"));
+        var rungsBefore = before.get("currencies").get(0).get("selected").get("rungs");
+        assertThat(rungsBefore.get(0).get("name").asString()).isEqualTo("Visa");
+        // What this month's plan gives the Visa is all that is left to clear it.
+        String clearing = rungsBefore.get(0).get("monthlyAmount").asString();
+
+        ApiResponse paid =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + visa + "/payments",
+                                """
+                                {"paidDate":"%s","amount":"%s"}
+                                """
+                                        .formatted(TODAY, clearing));
+        assertThat(paid.stringField("balanceAfter")).isEqualTo("0.0000");
+
+        var after = CanvasWeek.json(household.owner().get("/api/debt-plan"));
+        assertThat(after.get("monthlyAmount").asString()).isEqualTo("905.0000");
+        assertThat(after.get("extraAmount").asString()).isEqualTo("260.0000");
+        assertThat(after.get("minimums").asString()).isEqualTo("460.0000");
+        assertThat(after.get("freedAmount").asString()).isEqualTo("185.0000");
+        assertThat(after.get("freedFrom").get(0).get("name").asString()).isEqualTo("Visa");
+        var rungsAfter = after.get("currencies").get(0).get("selected").get("rungs");
+        assertThat(rungsAfter).hasSize(2);
+        for (int rung = 0; rung < 2; rung++) {
+            assertThat(rungsAfter.get(rung).get("name").asString())
+                    .isEqualTo(rungsBefore.get(rung + 1).get("name").asString());
+            assertThat(rungsAfter.get(rung).get("payoffMonth").asString())
+                    .as("a rung below the one paid off keeps its date")
+                    .isEqualTo(rungsBefore.get(rung + 1).get("payoffMonth").asString());
+        }
+        assertThat(after.get("currencies").get(0).get("selected").get("debtFreeMonth"))
+                .isEqualTo(before.get("currencies").get(0).get("selected").get("debtFreeMonth"));
+
+        // The check-in's what-if starts from the same plan, freed minimum and all.
+        String carBalance = household.owner().get("/api/debts/" + car).stringField("balance");
+        PayoffPlanService.OneOffPayoff whatIf =
+                plans.oneOffPayment(
+                        userIdOf(OWNER_EMAIL),
+                        car,
+                        com.budgetowl.common.Money.of(carBalance, "GBP"),
+                        false);
+        assertThat(whatIf.payoffMonthNow().toString())
+                .isEqualTo(rungsAfter.get(0).get("payoffMonth").asString());
+        assertThat(whatIf.debtFreeMonthNow().toString())
+                .isEqualTo(
+                        after.get("currencies")
+                                .get(0)
+                                .get("selected")
+                                .get("debtFreeMonth")
+                                .asString());
+
+        // A correction that reopens it takes the freed minimum back: the Visa is a rung again.
+        household.owner().delete("/api/debts/" + visa + "/payments/" + paid.stringField("id"));
+        var reopened = CanvasWeek.json(household.owner().get("/api/debt-plan"));
+        assertThat(reopened.get("freedAmount").asString()).isEqualTo("0.0000");
+        assertThat(reopened.get("freedFrom")).isEmpty();
+        assertThat(reopened.get("monthlyAmount").asString()).isEqualTo("905.0000");
+        assertThat(reopened.get("debtCount").asInt()).isEqualTo(3);
+    }
+
+    @Test
+    void archiving_a_debt_takes_its_minimum_out_of_the_plan_even_once_it_is_paid_off() {
+        Household household = seedHousehold();
+        UUID store = createDebt(household.owner(), "Store card", "100.00", "0.000", "40.00", null);
+        UUID visa = createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+        createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", null);
+        household
+                .owner()
+                .put(
+                        "/api/debt-plan",
+                        """
+                        {"strategy":"AVALANCHE","extraAmount":"100.00","version":0}
+                        """);
+        assertThat(household.owner().get("/api/debt-plan").stringField("monthlyAmount"))
+                .isEqualTo("667.0000");
+
+        household.owner().post("/api/debts/" + visa + "/archive", null);
+        assertThat(household.owner().get("/api/debt-plan").stringField("monthlyAmount"))
+                .as("the household took the Visa out of the plan, minimum and all")
+                .isEqualTo("482.0000");
+
+        household
+                .owner()
+                .post(
+                        "/api/debts/" + store + "/payments",
+                        """
+                        {"paidDate":"%s","amount":"100.0000"}
+                        """
+                                .formatted(TODAY));
+        ApiResponse settled = household.owner().get("/api/debt-plan");
+        assertThat(settled.stringField("freedAmount")).isEqualTo("40.0000");
+        assertThat(settled.stringField("monthlyAmount")).isEqualTo("482.0000");
+
+        household.owner().post("/api/debts/" + store + "/archive", null);
+        ApiResponse archived = household.owner().get("/api/debt-plan");
+        assertThat(archived.stringField("freedAmount")).isEqualTo("0.0000");
+        assertThat(archived.stringField("monthlyAmount")).isEqualTo("442.0000");
+    }
+
+    @Test
+    void an_extra_too_large_to_store_with_the_minimums_is_refused_naming_the_field() {
+        Household household = seedHousehold();
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+
+        ApiResponse extra =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                """
+                                {"extraAmount":"999999999999999.0000","version":0}
+                                """);
+        ApiResponse whatIf =
+                household.owner().get("/api/debt-plan/projection?extraAmount=999999999999999.0000");
+        ApiResponse largest =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                """
+                                {"extraAmount":"999999999999814.9999","version":0}
+                                """);
+
+        assertThat(extra.status()).isEqualTo(400);
+        assertThat(extra.body()).contains("\"field\":\"extraAmount\"");
+        assertThat(whatIf.status()).isEqualTo(400);
+        assertThat(largest.status()).isEqualTo(200);
+        assertThat(largest.stringField("monthlyAmount")).isEqualTo("999999999999999.9999");
     }
 
     @Test

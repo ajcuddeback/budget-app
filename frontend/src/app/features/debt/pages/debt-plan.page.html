@@ -51,9 +51,14 @@
               extra is editable here, because every date on this page derives from it and the
               minimums under it, and it had nowhere else to be entered. -->
       <div class="header-strip">
-        @if (header(); as said) {
-          <p class="header-figure">{{ said.key | t: said.params }}</p>
-        }
+        <div>
+          @if (header(); as said) {
+            <p class="header-figure">{{ said.key | t: said.params }}</p>
+          }
+          @if (freedLine(); as said) {
+            <p class="card-note">{{ said.key | t: said.params }}</p>
+          }
+        </div>
         @if (canWrite()) {
           @if (editingAmount()) {
             <form class="cluster amount-form" [formGroup]="amountForm" (ngSubmit)="saveAmount()">

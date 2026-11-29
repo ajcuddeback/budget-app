@@ -261,6 +261,12 @@ void main() {
       );
     });
 
+    testWidgets('names the paid-off debt whose minimum the plan kept', (tester) async {
+      await plan(tester, state: 'freed');
+
+      expect(find.textContaining('freed from Store card', skipOffstage: false), findsOneWidget);
+    });
+
     testWidgets('no extra draws no minimums-only line and claims no saving', (tester) async {
       await plan(tester, state: 'minimums');
 

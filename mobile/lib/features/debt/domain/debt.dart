@@ -515,6 +515,21 @@ final class CurrencyGroup {
   Money money(String wire) => Money.fromWire(wire, currency);
 }
 
+/// A paid-off debt whose minimum the plan keeps.
+final class FreedMinimum {
+  const FreedMinimum({required this.debtId, required this.name, required this.minimum});
+
+  factory FreedMinimum.fromJson(JsonMap json) => FreedMinimum(
+    debtId: json.string('debtId'),
+    name: json.string('name'),
+    minimum: json.amount('minimum'),
+  );
+
+  final String debtId;
+  final String name;
+  final String minimum;
+}
+
 /// The plan: the selection, the order, both projections and the comparison. Singular: there is
 /// exactly one per household (ADR-0026).
 final class Plan {
@@ -528,29 +543,54 @@ final class Plan {
     required this.mixedCurrency,
     required this.currencies,
     required this.version,
+    this.freedAmount = '0',
+    this.freedFrom = const [],
+    this.knowsExtra = true,
   });
 
-  factory Plan.fromJson(JsonMap json) => Plan(
-    strategy: json.string('strategy'),
-    currency: json.string('currency'),
-    monthlyAmount: json.amount('monthlyAmount'),
-    extraAmount: json.amount('extraAmount'),
-    minimums: json.amount('minimums'),
-    debtCount: json.integer('debtCount'),
-    mixedCurrency: json.boolean('mixedCurrency'),
-    currencies: [for (final g in json.objects('currencies')) CurrencyGroup.fromJson(g)],
-    version: json.integer('version'),
-  );
+  /// Lenient about the extra: a server a release behind sends none, and its `monthlyAmount` is the
+  /// whole plan. The plan still shows; [knowsExtra] is false, so nothing offers to set an extra
+  /// that server would not store.
+  factory Plan.fromJson(JsonMap json) {
+    final knowsExtra = json['extraAmount'] != null;
+    return Plan(
+      strategy: json.string('strategy'),
+      currency: json.string('currency'),
+      monthlyAmount: json.amount('monthlyAmount'),
+      extraAmount: json.amount(knowsExtra ? 'extraAmount' : 'monthlyAmount'),
+      minimums: json.amount('minimums'),
+      freedAmount: json.amountOrNull('freedAmount') ?? '0',
+      freedFrom: [
+        if (json['freedFrom'] != null)
+          for (final freed in json.objects('freedFrom')) FreedMinimum.fromJson(freed),
+      ],
+      knowsExtra: knowsExtra,
+      debtCount: json.integer('debtCount'),
+      mixedCurrency: json.boolean('mixedCurrency'),
+      currencies: [for (final g in json.objects('currencies')) CurrencyGroup.fromJson(g)],
+      version: json.integer('version'),
+    );
+  }
 
   final String strategy;
   final String currency;
 
-  /// The minimums plus [extraAmount], worked out by the server on every read.
+  /// The minimums, the minimums paid-off debts freed, and [extraAmount], worked out by the server
+  /// on every read.
   final String monthlyAmount;
 
   /// What the household puts towards debt each month on top of its minimums.
   final String extraAmount;
   final String minimums;
+
+  /// The minimums of the debts the plan has paid off, kept in it and rolling down (ADR-0046).
+  final String freedAmount;
+
+  /// The debts [freedAmount] came from.
+  final List<FreedMinimum> freedFrom;
+
+  /// False from a server that predates the extra: it would ignore one sent to it.
+  final bool knowsExtra;
   final int debtCount;
   final bool mixedCurrency;
 

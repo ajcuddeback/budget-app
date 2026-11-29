@@ -289,6 +289,24 @@ export class DebtPlanPage {
     };
   });
 
+  /**
+   * *"Extra $100 · plus $185 freed from Visa"* — what the strategic part is made of, once a payoff
+   * has left a minimum in the plan. Absent until one has, when the header already says it all.
+   */
+  protected readonly freedLine = computed<Said | null>(() => {
+    const plan = this.plan();
+    if (!plan || plan.freedFrom.length === 0) {
+      return null;
+    }
+    const params = {
+      extra: this.money(plan.extraAmount, plan.currency),
+      freed: this.money(plan.freedAmount, plan.currency),
+    };
+    return plan.freedFrom.length === 1
+      ? { key: 'debt.freed.one', params: { ...params, name: plan.freedFrom[0].name } }
+      : { key: 'debt.freed.many', params: { ...params, count: plan.freedFrom.length } };
+  });
+
   protected readonly mixedCurrency = computed(() => this.plan()?.mixedCurrency === true);
 
   /**

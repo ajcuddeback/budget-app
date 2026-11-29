@@ -383,16 +383,30 @@ export interface CurrencyGroup {
   interestSavedByExtra: string | null;
 }
 
+/** A paid-off debt whose minimum the plan keeps. */
+export interface FreedMinimum {
+  debtId: string;
+  name: string;
+  minimum: string;
+}
+
 /** The plan: the selection, the order, both projections and the comparison. */
 export interface Plan {
   strategy: PayoffStrategy;
   currency: string;
-  /** The total: the minimums plus `extraAmount`, worked out by the server on every read. */
+  /**
+   * The total: the minimums, plus the minimums paid-off debts freed, plus `extraAmount`, worked out
+   * by the server on every read.
+   */
   monthlyAmount: string;
   /** What the household puts towards debt each month on top of its minimums. */
   extraAmount: string;
   /** The sum of every ranked debt's minimum, in the base currency. */
   minimums: string;
+  /** The minimums of the debts the plan has paid off, kept in it and rolling down (ADR-0046). */
+  freedAmount: string;
+  /** The debts `freedAmount` came from, so the page can name them. */
+  freedFrom: FreedMinimum[];
   /** Zero is the empty state: the page says what it is for rather than charting nothing. */
   debtCount: number;
   mixedCurrency: boolean;
