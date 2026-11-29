@@ -1,3 +1,5 @@
+import { HouseholdRole } from '../../../core/auth.models';
+
 /** `SESSION` is a web browser (cookie); `BEARER` is a mobile app's token (ADR-0018). */
 export type DeviceKind = 'SESSION' | 'BEARER';
 
@@ -15,4 +17,12 @@ export interface Device {
   lastUsedAt: string | null;
   expiresAt: string | null;
   current: boolean;
+}
+
+/** One member of the household and where they are signed in. Only an `OWNER` is shown these. */
+export interface MemberDevices {
+  memberId: string;
+  displayName: string;
+  role: HouseholdRole;
+  devices: Device[];
 }

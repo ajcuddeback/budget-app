@@ -489,6 +489,36 @@ void main() {
       expect(find.text('That device has been signed out.'), findsOneWidget);
     });
 
+    testWidgets("shows an owner the other members' devices, and signs one out", (tester) async {
+      final (server, _) = await signedIn(tester);
+      await tapText(tester, 'More');
+      await tapText(tester, 'Devices');
+
+      expect(server.served, contains('GET /api/households/current/devices?page=0&size=50'));
+      await tester.scrollUntilVisible(find.text('Alan'), 200);
+      expect(find.text('HOUSEHOLD DEVICES'), findsOneWidget);
+      expect(find.text('Viewer'), findsOneWidget);
+      // The owner's own devices are the list above, not repeated under their name.
+      expect(find.text('Ada'), findsNothing);
+
+      // Own list: two browsers, then this phone ("Sign out here"). Alan's phone comes next.
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Sign out').at(2));
+
+      expect(server.served, contains('DELETE /api/households/current/devices/t-gen-0002'));
+      expect(find.text('That device has been signed out.'), findsOneWidget);
+      expect(server.state, 'household-device-revoked');
+    });
+
+    testWidgets('shows a viewer their own devices and nobody else’s', (tester) async {
+      final (server, _) = await signedIn(tester, state: 'viewer', who: 'viewer');
+      await tapText(tester, 'More');
+      await tapText(tester, 'Devices');
+
+      expect(find.text('This phone'), findsOneWidget);
+      expect(find.text('HOUSEHOLD DEVICES'), findsNothing);
+      expect(server.served.where((r) => r.contains('/api/households/current/devices')), isEmpty);
+    });
+
     testWidgets('signing this phone out revokes it and wipes it', (tester) async {
       final (server, phone) = await signedIn(tester);
       await tapText(tester, 'More');

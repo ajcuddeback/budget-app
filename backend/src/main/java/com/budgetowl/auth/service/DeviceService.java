@@ -1,5 +1,6 @@
 package com.budgetowl.auth.service;
 
+import com.budgetowl.auth.domain.AuthToken;
 import com.budgetowl.auth.domain.AuthTokenSummary;
 import com.budgetowl.auth.domain.CredentialTransport;
 import com.budgetowl.auth.persistence.AuthTokenRepository;
@@ -107,15 +108,25 @@ public class DeviceService {
      */
     @Transactional
     public void revoke(UUID userId, String deviceId) {
+        if (revokeIfHeldBy(userId, deviceId).isEmpty()) {
+            throw new NotFoundException("no such device");
+        }
+    }
+
+    /**
+     * Revokes {@code deviceId} only if {@code userId} holds it.
+     *
+     * @return the kind of credential revoked, or empty when this user holds no such device
+     */
+    @Transactional
+    public Optional<CredentialTransport> revokeIfHeldBy(UUID userId, String deviceId) {
         if (deviceId.startsWith(TOKEN_PREFIX)) {
-            revokeToken(userId, deviceId.substring(TOKEN_PREFIX.length()));
-            return;
+            return revokeToken(userId, deviceId.substring(TOKEN_PREFIX.length()));
         }
         if (deviceId.startsWith(SESSION_PREFIX)) {
-            revokeSession(userId, deviceId);
-            return;
+            return revokeSession(userId, deviceId);
         }
-        throw new NotFoundException("no such device");
+        return Optional.empty();
     }
 
     /**
@@ -132,22 +143,28 @@ public class DeviceService {
         log.info("all credentials revoked userId={}", userId);
     }
 
-    private void revokeToken(UUID userId, String rawId) {
-        UUID tokenId = parseUuid(rawId);
-        tokens.findByIdAndUserId(tokenId, userId)
-                .orElseThrow(() -> new NotFoundException("no such device"))
-                .revokeAt(clock.instant());
-        log.info("device revoked userId={} tokenId={}", userId, tokenId);
+    private Optional<CredentialTransport> revokeToken(UUID userId, String rawId) {
+        Optional<UUID> tokenId = parseUuid(rawId);
+        Optional<AuthToken> held = tokenId.flatMap(id -> tokens.findByIdAndUserId(id, userId));
+        if (held.isEmpty()) {
+            return Optional.empty();
+        }
+        held.get().revokeAt(clock.instant());
+        log.info("device revoked userId={} tokenId={}", userId, tokenId.get());
+        return Optional.of(CredentialTransport.BEARER);
     }
 
-    private void revokeSession(UUID userId, String handle) {
-        Session match =
+    private Optional<CredentialTransport> revokeSession(UUID userId, String handle) {
+        Optional<? extends Session> match =
                 sessionsOf(userId).stream()
                         .filter(session -> handle.equals(handleFor(session.getId())))
-                        .findFirst()
-                        .orElseThrow(() -> new NotFoundException("no such device"));
-        sessions.deleteById(match.getId());
+                        .findFirst();
+        if (match.isEmpty()) {
+            return Optional.empty();
+        }
+        sessions.deleteById(match.get().getId());
         log.info("device revoked userId={} kind={}", userId, CredentialTransport.SESSION);
+        return Optional.of(CredentialTransport.SESSION);
     }
 
     private List<? extends Session> sessionsOf(UUID userId) {
@@ -165,11 +182,11 @@ public class DeviceService {
                 .orElse(UNLABELLED);
     }
 
-    private static UUID parseUuid(String raw) {
+    private static Optional<UUID> parseUuid(String raw) {
         try {
-            return UUID.fromString(raw);
+            return Optional.of(UUID.fromString(raw));
         } catch (IllegalArgumentException notAUuid) {
-            throw new NotFoundException("no such device");
+            return Optional.empty();
         }
     }
 }

@@ -220,7 +220,7 @@ from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 | Categories, payee rules | categories, weekly-check-in | |
 | Insights, CSV export | reporting | Export uses the platform share sheet; the file is written to the app's temporary directory and deleted after sharing |
 | Import | file-import | File picked with the platform picker; bytes read into memory and sent, never copied into app storage |
-| Household, Devices, Preferences | authentication-and-households | Devices marks *this phone* |
+| Household, Devices, Preferences | authentication-and-households | Devices marks *this phone*; an owner also gets Household devices, read live and never cached |
 | Admin | admin-console | Shown only when the user is an instance administrator |
 
 ### Language, money and dates

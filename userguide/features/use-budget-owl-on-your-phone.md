@@ -252,6 +252,13 @@ this one is marked **This phone**.
 **Sign out here** signs this phone out and erases what the app keeps on it. **Sign out** on any
 other row signs that device out straight away.
 
+If you are an **Owner** of the household, scroll down to **Household devices**. Everyone else in
+the household is listed by name, with their role and the devices they are signed in on. **Sign out**
+on one of their rows signs that device out straight away, without asking first. They can still sign
+in again with their password.
+
+![Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.](../images/use-budget-owl-on-your-phone--household-devices.png)
+
 ### If you lose your phone
 
 1. Sign in to Budget Owl on the web, from any browser.
@@ -268,6 +275,9 @@ other row signs that device out straight away.
 **If the lost phone is offline, the copy on it stays until it next connects.** That copy is
 encrypted, and nobody can read it without unlocking the phone. Someone who can unlock it can
 read it, as they could read an open browser.
+
+If you can't get to a browser, ask an owner of your household: they can sign your phone out from
+**Household devices**.
 
 Full steps for the web: [See where you are signed in, and sign a device out](your-devices.md).
 

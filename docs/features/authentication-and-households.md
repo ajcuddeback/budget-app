@@ -80,6 +80,13 @@ recovery path that works from the host shell, because that is all the user has.
 - Every user has a **logged-in devices** view listing their own sessions and tokens, each
   individually revocable. Revoking is immediate — that is why the tokens are opaque rather than
   self-contained.
+- An **`OWNER`** also sees **Household devices**: every member of their household by name and role,
+  with each member's devices (label, kind, signed in, last used), and can sign any one of them
+  out. Same handles as the own list, so nothing shown is a credential; the lookup is confined to
+  members of the owner's verified household, so any other handle is a `404`; each sign-out is
+  logged as `member device revoked householdId= memberId= byUserId= kind=`. `MEMBER` and `VIEWER`
+  get `403 owner-only`. It ends that device only: the member can sign in again with their
+  password — to keep someone out, remove them from the household.
 - Logout invalidates server-side and is idempotent: logging out when not logged in also succeeds,
   revealing nothing.
 
@@ -222,6 +229,8 @@ constrained to an encoded form for the same reason.
 | `GET` | `/api/auth/me` | Current user + households + current role | authenticated |
 | `GET` | `/api/auth/devices` | This user's sessions and tokens | authenticated |
 | `DELETE` | `/api/auth/devices/{id}` | Revoke one | authenticated, own only |
+| `GET` | `/api/households/current/devices` | Every member's devices, by member | `OWNER` |
+| `DELETE` | `/api/households/current/devices/{id}` | Sign out one member's device | `OWNER`, this household's members only |
 | `POST` | `/api/auth/password` | Change own password | authenticated |
 | `GET` | `/api/households/current` | Current household | authenticated, member |
 | `PUT` | `/api/households/current` | Rename, set base currency | `OWNER` |
@@ -250,7 +259,7 @@ that produces a copyable link · invitation acceptance · logged-in devices · o
 
 **Mobile:** a server URL field before anything else — the instance is the user's, so this is
 step one and must handle LAN hostnames, self-signed certificates and non-standard ports
-(`../guides/flutter-style.md`). Then login and devices.
+(`../guides/flutter-style.md`). Then login and devices, with **Household devices** for an owner.
 
 ## Threat model
 
@@ -572,7 +581,7 @@ CSRF, error and i18n plumbing in `core/`.
 | `/login` | Sign in | Email + password. A fresh instance is sent to `/setup`. `?reason=expired\|created\|joined` shows a note. One sentence for every bad credential; a `429` says how long to wait. |
 | `/join/:token` | Accept an invitation | **Public.** Carries the join-time disclosure. See below. |
 | `/household` | Household settings | Owner: rename, base currency, invite, change roles, remove. Member/viewer: read-only, and may leave. The only owner is told why they cannot leave. A user with no membership sees "you are not part of a household yet" — never an error. |
-| `/devices` | Logged-in devices | Browsers (summarised as "Chrome on Linux") and phones, each revocable. Signing out the browser in use asks first. |
+| `/devices` | Logged-in devices | Browsers (summarised as "Chrome on Linux") and phones, each revocable. Signing out the browser in use asks first. An owner also gets **Household devices**: every other member under their name and role, each device revocable without a prompt (their own devices are the first list, not repeated). |
 | `/preferences` | Own preferences | Display currency and locale, via `PATCH …/members/me`. "Follow the default" is sent as `null`, which is a meaning rather than a gap. |
 
 **The disclosure is in `JoinFormComponent`'s template**, ahead of the fields and the button, as

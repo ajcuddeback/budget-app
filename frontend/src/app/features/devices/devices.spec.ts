@@ -4,8 +4,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
-import { apiError, buttonNamed, fakeAuth, FakeAuth, settle } from '../../testing/helpers';
-import { Device } from './data/device.models';
+import {
+  apiError,
+  buttonNamed,
+  fakeAuth,
+  FakeAuth,
+  OWNER,
+  OWNER_MEMBERSHIP,
+  settle,
+} from '../../testing/helpers';
+import { Device, MemberDevices } from './data/device.models';
 import { summariseUserAgent } from './data/device-label';
 import { DevicesService } from './data/devices.service';
 import { DevicesPage } from './pages/devices.page';
@@ -41,6 +49,21 @@ const PHONE: Device = {
   expiresAt: null,
   current: false,
 };
+
+const SAM_PHONE: Device = {
+  id: 't-sam-phone',
+  kind: 'BEARER',
+  label: "Sam's iPhone",
+  createdAt: '2026-09-01T10:00:00Z',
+  lastUsedAt: '2026-10-01T18:00:00Z',
+  expiresAt: null,
+  current: false,
+};
+const HOUSEHOLD: MemberDevices[] = [
+  { memberId: 'm1', displayName: 'Alex Rivera', role: 'OWNER', devices: [HERE, MAC, PHONE] },
+  { memberId: 'm2', displayName: 'Sam Rivera', role: 'MEMBER', devices: [SAM_PHONE] },
+  { memberId: 'm3', displayName: 'Jo Rivera', role: 'VIEWER', devices: [] },
+];
 
 describe('summariseUserAgent', () => {
   it.each([
@@ -97,17 +120,41 @@ describe('DevicesService', () => {
     expect(http.expectOne('/api/auth/devices/s-ab%2Fc').request.method).toBe('DELETE');
     http.verify();
   });
+
+  it("lists the household's devices and revokes a member's by encoded handle", () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const service = TestBed.inject(DevicesService);
+    let members: unknown;
+
+    service.listHousehold().subscribe((m) => (members = m));
+    http
+      .expectOne((r) => r.url === '/api/households/current/devices')
+      .flush({ content: HOUSEHOLD, page: 0, size: 200, totalElements: 3, totalPages: 1 });
+    service.revokeForMember('t-a/b').subscribe();
+
+    expect(members).toEqual(HOUSEHOLD);
+    expect(http.expectOne('/api/households/current/devices/t-a%2Fb').request.method).toBe('DELETE');
+    http.verify();
+  });
 });
 
 describe('DevicesPage', () => {
   let auth: FakeAuth;
-  const service = { list: vi.fn(), revoke: vi.fn() };
+  const service = {
+    list: vi.fn(),
+    revoke: vi.fn(),
+    listHousehold: vi.fn(),
+    revokeForMember: vi.fn(),
+  };
 
-  async function render() {
-    auth = fakeAuth();
-    service.list.mockReset();
-    service.revoke.mockReset();
+  async function render(user = OWNER, household: MemberDevices[] = [HOUSEHOLD[0]]) {
+    auth = fakeAuth(user);
+    Object.values(service).forEach((fn) => fn.mockReset());
     service.list.mockReturnValue(of([HERE, MAC, PHONE]));
+    service.listHousehold.mockReturnValue(of(household));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -226,5 +273,77 @@ describe('DevicesPage', () => {
     await settle(fixture);
 
     expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(3);
+  });
+
+  describe('household devices', () => {
+    const section = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>('[aria-labelledby=household-devices-heading]');
+
+    it("shows an owner every other member's devices, by name, and not their own again", async () => {
+      const fixture = await render(OWNER, HOUSEHOLD);
+      const household = section(fixture.nativeElement)!;
+
+      const headings = Array.from(household.querySelectorAll('h3')).map((h) =>
+        h.textContent!.trim(),
+      );
+      expect(headings).toHaveLength(2);
+      expect(headings[0]).toContain('Sam Rivera');
+      expect(headings[0]).toContain('Member');
+      expect(headings[1]).toContain('Jo Rivera');
+      expect(household.textContent).toContain("Sam's iPhone");
+      expect(household.textContent).toContain('Last used');
+      expect(household.textContent).not.toContain('Alex Rivera');
+      expect(household.textContent).not.toContain('This device');
+    });
+
+    it("signs a member's device out at once, without asking, and says so", async () => {
+      const fixture = await render(OWNER, HOUSEHOLD);
+      service.revokeForMember.mockReturnValue(of(undefined));
+
+      section(fixture.nativeElement)!.querySelector<HTMLButtonElement>('.rows button')!.click();
+      await settle(fixture);
+
+      expect(service.revokeForMember).toHaveBeenCalledWith('t-sam-phone');
+      expect(service.revoke).not.toHaveBeenCalled();
+      expect(auth.sessionEnded).not.toHaveBeenCalled();
+      const household = section(fixture.nativeElement)!;
+      expect(household.textContent).not.toContain("Sam's iPhone");
+      expect(household.textContent).toContain('That device has been signed out.');
+    });
+
+    it('explains a failed sign-out and keeps the device listed', async () => {
+      const fixture = await render(OWNER, HOUSEHOLD);
+      service.revokeForMember.mockReturnValue(throwError(() => apiError(404, 'not-found')));
+
+      section(fixture.nativeElement)!.querySelector<HTMLButtonElement>('.rows button')!.click();
+      await settle(fixture);
+
+      const household = section(fixture.nativeElement)!;
+      expect(household.querySelector('[role=alert]')!.textContent).toContain('could not be found');
+      expect(household.textContent).toContain("Sam's iPhone");
+    });
+
+    it('says so when the owner is alone in the household', async () => {
+      const fixture = await render();
+
+      expect(section(fixture.nativeElement)!.textContent).toContain(
+        'Nobody else is in the household yet.',
+      );
+    });
+
+    it.each(['MEMBER', 'VIEWER'] as const)(
+      'is neither shown to nor fetched for a %s',
+      async (role) => {
+        const fixture = await render({
+          ...OWNER,
+          instanceAdmin: false,
+          household: { ...OWNER_MEMBERSHIP, role },
+        });
+
+        expect(section(fixture.nativeElement)).toBeNull();
+        expect(service.listHousehold).not.toHaveBeenCalled();
+        expect(fixture.nativeElement.querySelectorAll('.rows > li')).toHaveLength(3);
+      },
+    );
   });
 });

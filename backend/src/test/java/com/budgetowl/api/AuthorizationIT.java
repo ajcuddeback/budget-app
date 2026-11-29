@@ -88,6 +88,8 @@ class AuthorizationIT extends ApiTestBase {
                         "/api/households/current",
                         "{\"name\":\"Home\",\"baseCurrency\":\"GBP\"}"),
                 new Endpoint("GET", "/api/households/current/members", null),
+                new Endpoint("GET", "/api/households/current/devices", null),
+                new Endpoint("DELETE", "/api/households/current/devices/t-" + any, null),
                 new Endpoint(
                         "PATCH", "/api/households/current/members/" + any, "{\"role\":\"OWNER\"}"),
                 new Endpoint(
@@ -278,7 +280,8 @@ class AuthorizationIT extends ApiTestBase {
                         "POST",
                         "/api/households/current/invitations",
                         "{\"email\":\"x@example.com\",\"role\":\"MEMBER\"}"),
-                new Endpoint("DELETE", "/api/households/current/invitations/" + any, null));
+                new Endpoint("DELETE", "/api/households/current/invitations/" + any, null),
+                new Endpoint("DELETE", "/api/households/current/devices/t-" + any, null));
     }
 
     @ParameterizedTest(name = "{0}")

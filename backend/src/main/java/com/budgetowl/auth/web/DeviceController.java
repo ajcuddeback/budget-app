@@ -69,8 +69,7 @@ public class DeviceController {
         devices.revoke(caller.userId(), id);
     }
 
-    private static String currentSessionId(
-            TransportAuthentication caller, HttpServletRequest request) {
+    static String currentSessionId(TransportAuthentication caller, HttpServletRequest request) {
         if (caller.transport() != CredentialTransport.SESSION) {
             return null;
         }
@@ -78,7 +77,7 @@ public class DeviceController {
         return session == null ? null : session.getId();
     }
 
-    private static DeviceResponse response(Device device) {
+    static DeviceResponse response(Device device) {
         return new DeviceResponse(
                 device.id(),
                 device.kind(),

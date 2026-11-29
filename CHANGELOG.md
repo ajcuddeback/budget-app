@@ -11,6 +11,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Owners can see and sign out every member's devices**, on the web and on the phone. Devices now
+  has a **Household devices** section for an owner: each member by name with the browsers and
+  phones they are signed in on, each with **Sign out**. Members and viewers see only their own, as
+  before. Each sign-out by an owner is written to the server log. (#42)
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new

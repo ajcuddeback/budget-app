@@ -12,7 +12,7 @@ someone else's computer, you can sign it out from here, and it stops working str
    **Mobile app**, when you signed in on it, and when it was last used. The one you are using now is
    marked **This device**.
 
-   ![The Devices screen listing three devices: this browser, a Safari browser on macOS, and a phone called Alex's Pixel.](../images/your-devices--devices.png)
+   ![The Where you are signed in list with three devices: this browser, a Safari browser on macOS, and a phone called Alex's Pixel.](../images/your-devices--devices.png)
 
 2. Find the device you do not recognise, or no longer have.
 
@@ -21,7 +21,7 @@ someone else's computer, you can sign it out from here, and it stops working str
    You'll see **That device has been signed out.** and the row disappears from the list. That
    device stops working straight away, and whoever is using it has to sign in again.
 
-   ![The Devices screen after signing out the Safari browser: a green message, and two devices left.](../images/your-devices--devices-revoked.png)
+   ![The Where you are signed in list after signing out the Safari browser: a green message, and two devices left.](../images/your-devices--devices-revoked.png)
 
 ## Sign out of the browser you are using
 
@@ -36,6 +36,32 @@ someone else's computer, you can sign it out from here, and it stops working str
 
    You'll see the **Sign in** screen. You can also select **Sign out** at the top right of any
    screen.
+
+## Sign out someone else in your household
+
+If you are an **Owner** of the household, you can also see where everyone else is signed in, and
+sign any of their devices out — for example, when someone loses their phone and asks you to.
+Members and viewers see only their own devices.
+
+1. Select **Devices** in the menu across the top.
+
+2. Scroll down to **Household devices**.
+
+   Each person in the household is listed by name, with their role, and under them each browser
+   or phone they are signed in on, when they signed in, and when it was last used. Your own
+   devices are not repeated here; they are in the list above.
+
+3. Select **Sign out** on the device you want to end.
+
+   ![The Household devices list: Sam Rivera with a Firefox browser and a phone called Sam's iPhone, and Jordan Rivera with a phone. The Sign out button for Sam's iPhone is highlighted.](../images/your-devices--devices-household.png)
+
+   You'll see **That device has been signed out.** and the device disappears from the list. That
+   device stops working straight away.
+
+   ![Household devices after signing out Sam's iPhone: a green message, Sam's Firefox browser and Jordan's phone left.](../images/your-devices--devices-household-revoked.png)
+
+Signing a device out does not change that person's password: they can sign in again with it. To
+stop someone using Budget Owl at all, remove them from the household on the **Household** screen.
 
 ## Things that can go wrong
 

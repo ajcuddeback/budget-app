@@ -20,3 +20,4 @@ use-budget-owl-on-your-phone offline-write preferences-offline Your preferences 
 use-budget-owl-on-your-phone more more The More tab: Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.
 use-budget-owl-on-your-phone more-server more-pinned The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.
 use-budget-owl-on-your-phone devices devices The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.
+use-budget-owl-on-your-phone household-devices devices-household Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.
