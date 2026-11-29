@@ -228,8 +228,13 @@ guide into failing builds rather than review comments:
 These run in milliseconds. When one blocks legitimate code, fix the rule deliberately — do not
 delete it, because that is how the whole layer quietly goes away.
 
-**Property-based tests — for edge cases nobody enumerated.** jqwik generates the inputs you did
-not think of. Use it wherever the interesting cases are unbounded:
+**Invariant tests — for edge cases nobody enumerated.** Write the edge cases out in a
+`@ParameterizedTest` (zero, one minor unit, `.005`, the `NUMERIC(19,4)` limits, negatives, month
+ends, leap days), then assert the same invariant over a loop of cases drawn from
+`new Random(<fixed seed>)` (`com.budgetowl.domain.Samples` draws decimals), naming the seed and the
+failing input in the assertion message so any failure reproduces. jqwik was removed 2026-11-29:
+its maintainer shipped a prompt injection aimed at AI agents; use seeded JUnit tests. Use them
+wherever the interesting cases are unbounded:
 
 - a split of *any* amount reconciles exactly to the original
 - rounding never creates or destroys value

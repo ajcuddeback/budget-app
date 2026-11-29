@@ -3,17 +3,16 @@ package com.budgetowl.common.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Combinators;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The wire format loses nothing, for amounts nobody enumerated.
+ * The wire format loses nothing, over the edge cases written out and a seeded sample of everything
+ * else {@code NUMERIC(19,4)} can hold.
  *
  * <p>{@code AccountPropertyTest} proves the same of the entity and the column. This proves it of
  * the serializer, which is the other end of the round trip the feature doc asks for: "string in,
@@ -21,39 +20,94 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class MoneyJsonPropertyTest {
 
+    private static final long SEED = 20261129L;
+    private static final int SAMPLES = 1000;
+
     private final ObjectMapper json = JsonMapper.builder().addModule(new MoneyJsonModule()).build();
 
     record Holder(BigDecimal amount) {}
 
-    /** Everything {@code NUMERIC(19,4)} can hold: 15 integer digits, 4 decimal places, signed. */
-    @Provide
-    Arbitrary<String> amounts() {
-        Arbitrary<String> integerPart =
-                Arbitraries.strings().numeric().ofMinLength(1).ofMaxLength(15);
-        Arbitrary<String> fraction = Arbitraries.strings().numeric().ofMinLength(0).ofMaxLength(4);
-        Arbitrary<String> sign = Arbitraries.of("", "-");
-        return Combinators.combine(sign, integerPart, fraction)
-                .as(
-                        (minus, whole, decimals) ->
-                                minus + whole + (decimals.isEmpty() ? "" : "." + decimals));
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "0",
+                "-0",
+                "0.0000",
+                "-0.0000",
+                "0.0001",
+                "-0.0001",
+                "0.005",
+                "0.0050",
+                "1.10",
+                "00012.3400",
+                "100000000000000",
+                "999999999999999.9999",
+                "-999999999999999.9999"
+            })
+    void readingThenWritingAnAmountChangesNoDigitAndNoScale(String text) {
+        assertRoundTrips(text, "edge case");
     }
 
-    @Property
-    void readingThenWritingAnAmountChangesNoDigitAndNoScale(@ForAll("amounts") String text) {
+    @Test
+    void readingThenWritingEverySampledAmountChangesNoDigitAndNoScale() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < SAMPLES; sample++) {
+            String text = amount(random);
+
+            assertRoundTrips(text, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {"0", "-0.0001", "0.0001", "999999999999999.9999", "-999999999999999.9999"})
+    void everyAmountIsQuotedOnTheWayOut(String text) {
+        assertQuoted(text, "edge case");
+    }
+
+    @Test
+    void everySampledAmountIsQuotedOnTheWayOut() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < SAMPLES; sample++) {
+            String text = amount(random);
+
+            assertQuoted(text, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    private void assertRoundTrips(String text, String context) {
         BigDecimal original = new BigDecimal(text);
 
         Holder read = json.readValue("{\"amount\":\"" + text + "\"}", Holder.class);
         String written = json.writeValueAsString(read);
 
-        assertThat(read.amount()).isEqualByComparingTo(original);
-        assertThat(read.amount().scale()).isEqualTo(original.scale());
-        assertThat(written).isEqualTo("{\"amount\":\"" + original.toPlainString() + "\"}");
+        assertThat(read.amount()).as("%s: %s", context, text).isEqualByComparingTo(original);
+        assertThat(read.amount().scale()).as("%s: %s", context, text).isEqualTo(original.scale());
+        assertThat(written)
+                .as("%s: %s", context, text)
+                .isEqualTo("{\"amount\":\"" + original.toPlainString() + "\"}");
     }
 
-    @Property
-    void everyAmountIsQuotedOnTheWayOut(@ForAll("amounts") String text) {
+    private void assertQuoted(String text, String context) {
         String written = json.writeValueAsString(new Holder(new BigDecimal(text)));
 
-        assertThat(written).matches("\\{\"amount\":\"-?[0-9.]+\"\\}");
+        assertThat(written).as("%s: %s", context, text).matches("\\{\"amount\":\"-?[0-9.]+\"\\}");
+    }
+
+    /** An optional minus, 1 to 15 integer digits (leading zeros allowed), 0 to 4 decimals. */
+    private static String amount(Random random) {
+        StringBuilder text = new StringBuilder(random.nextBoolean() ? "-" : "");
+        digits(random, text, random.nextInt(1, 16));
+        int decimals = random.nextInt(0, 5);
+        if (decimals > 0) {
+            digits(random, text.append('.'), decimals);
+        }
+        return text.toString();
+    }
+
+    private static void digits(Random random, StringBuilder text, int count) {
+        for (int digit = 0; digit < count; digit++) {
+            text.append((char) ('0' + random.nextInt(10)));
+        }
     }
 }
