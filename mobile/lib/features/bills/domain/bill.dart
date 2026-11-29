@@ -137,6 +137,7 @@ final class BillOccurrence {
     this.paidFromAccountId,
     this.paidFromAccountName,
     this.recordedTransaction = false,
+    this.beforeStart = false,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -157,8 +158,12 @@ final class BillOccurrence {
       paidFromAccountId: json.stringOrNull('paidFromAccountId'),
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
       recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+      beforeStart: json.booleanOr('beforeStart', fallback: false),
     );
   }
+
+  /// Recorded before the bill's start date, and kept: a start date never removes a record.
+  final bool beforeStart;
 
   final String billId;
   final CalendarDate dueDate;
@@ -252,11 +257,15 @@ final class Bill {
     this.categoryName,
     this.categoryParentName,
     this.tolerance,
+    this.startDate,
   });
 
   factory Bill.fromJson(JsonMap json) {
     final currency = json.string('currency');
+    // Absent from a server older than start dates: read as none.
+    final start = json.stringOrNull('startDate');
     return Bill(
+      startDate: start == null ? null : CalendarDate.parse(start),
       id: json.string('id'),
       name: json.string('name'),
       categoryId: json.stringOrNull('categoryId'),
@@ -294,6 +303,9 @@ final class Bill {
 
   /// A retired bill stops projecting and keeps everything already recorded.
   final bool active;
+
+  /// Nothing falls before it. A fortnightly bill's is never before its first payment.
+  final CalendarDate? startDate;
 
   /// This month's, in date order. Empty is ordinary.
   final List<BillOccurrence> occurrences;

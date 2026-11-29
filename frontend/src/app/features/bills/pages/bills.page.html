@@ -442,6 +442,11 @@
                 <div class="bill-naming">
                   <p class="row-title">{{ bill.name }}</p>
                   <p class="row-sub">{{ said(bill.schedule) }}</p>
+                  @if (bill.startDate) {
+                    <p class="row-sub">
+                      {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
+                    </p>
+                  }
                   @if (bill.categoryName) {
                     <p class="row-sub">
                       @if (bill.categoryParentName) {
@@ -568,6 +573,12 @@
                         }
                         @if (occurrence.surprising) {
                           <span class="tag">{{ 'bills.surprising' | t }}</span>
+                        }
+                        @if (occurrence.beforeStart && bill.startDate) {
+                          <!-- A start date never removes a record; it says so instead. -->
+                          <span class="tag tag-neutral">{{
+                            'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) }
+                          }}</span>
                         }
                         @if (occurrence.recorded) {
                           <!-- A figure somebody asserted is never shown as one the app inferred. -->

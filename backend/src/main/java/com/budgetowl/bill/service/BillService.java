@@ -31,6 +31,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -197,6 +198,7 @@ public class BillService {
         bill.variesBy(
                 requested.amountVaries(),
                 tolerance(requested.amountVaries(), requested.tolerance(), currency));
+        bill.startOn(startDate(requested.startDate()));
 
         Bill saved = saveDistinctly(bill);
         log.info(
@@ -229,8 +231,20 @@ public class BillService {
         if (changes.expectedAmount() != null) {
             bill.expect(amount(changes.expectedAmount(), currency), currency);
         }
-        if (changes.recurrence() != null) {
+        boolean rescheduled =
+                changes.recurrence() != null && !changes.recurrence().equals(bill.recurrence());
+        if (rescheduled) {
             bill.rescheduleTo(changes.recurrence());
+        }
+        switch (changes.startDate()) {
+            case Change.Unchanged<LocalDate> ignored -> {
+                if (rescheduled) {
+                    // A fortnightly schedule written now starts no earlier than its first payment.
+                    bill.startOn(bill.startDate().orElse(null));
+                }
+            }
+            case Change.Cleared<LocalDate> ignored -> bill.startOn(null);
+            case Change.SetTo<LocalDate> start -> bill.startOn(startDate(start.value()));
         }
         switch (changes.categoryId()) {
             case Change.Unchanged<UUID> ignored -> {
@@ -611,11 +625,42 @@ public class BillService {
     private static boolean projects(Bill bill, LocalDate dueDate) {
         // IRREGULAR projects nothing by definition, and ADR-0032 is explicit that recording
         // against a period is what creates its occurrence. Anything else would make the schedule
-        // unusable rather than merely unpredictable.
+        // unusable rather than merely unpredictable. Not before its start date, though.
         if (bill.recurrence().kind() == ScheduleKind.IRREGULAR) {
-            return true;
+            return !beforeStart(bill, dueDate);
         }
-        return bill.recurrence().datesIn(YearMonth.from(dueDate)).contains(dueDate);
+        return bill.datesIn(YearMonth.from(dueDate)).contains(dueDate);
+    }
+
+    private static boolean beforeStart(Bill bill, LocalDate date) {
+        return bill.startDate().map(date::isBefore).orElse(false);
+    }
+
+    /**
+     * The period's occurrences. A row recorded before the start date is kept on its own date and
+     * never takes the slot of an occurrence the bill is actually due on.
+     */
+    private static List<ProjectedOccurrence> occurrencesOf(
+            Bill bill, YearMonth period, List<BillOccurrence> recorded) {
+        List<BillOccurrence> early = new ArrayList<>();
+        List<BillOccurrence> rest = new ArrayList<>();
+        for (BillOccurrence row : recorded) {
+            (beforeStart(bill, row.dueDate()) ? early : rest).add(row);
+        }
+        List<ProjectedOccurrence> merged =
+                new ArrayList<>(
+                        OccurrenceProjection.merge(
+                                // A retired bill projects nothing. Its recorded rows still
+                                // appear, so a month it was genuinely paid in reads correctly.
+                                bill.isActive() ? bill.datesIn(period) : List.of(), rest));
+        if (early.isEmpty()) {
+            return merged;
+        }
+        for (BillOccurrence row : early) {
+            merged.add(new ProjectedOccurrence(row.dueDate(), row));
+        }
+        merged.sort(Comparator.comparing(ProjectedOccurrence::dueDate));
+        return merged;
     }
 
     /**
@@ -647,10 +692,9 @@ public class BillService {
             List<ProjectedOccurrence> merged =
                     period == null
                             ? List.of()
-                            : OccurrenceProjection.merge(
-                                    // A retired bill projects nothing. Its recorded rows still
-                                    // appear, so a month it was genuinely paid in reads correctly.
-                                    bill.isActive() ? bill.recurrence().datesIn(period) : List.of(),
+                            : occurrencesOf(
+                                    bill,
+                                    period,
                                     recordedByBill.getOrDefault(bill.id(), List.of()));
 
             List<OccurrenceView> occurrenceViews = new ArrayList<>(merged.size());
@@ -679,6 +723,7 @@ public class BillService {
                             bill.amountVaries(),
                             bill.tolerance().orElse(null),
                             bill.isActive(),
+                            bill.startDate().orElse(null),
                             List.copyOf(occurrenceViews),
                             bill.createdAt(),
                             bill.updatedAt(),
@@ -716,6 +761,7 @@ public class BillService {
                     false,
                     occurrence.dueDate().isBefore(today()),
                     false,
+                    false,
                     null);
         }
         Money expected = Money.of(row.expectedAmount(), currency);
@@ -736,6 +782,7 @@ public class BillService {
                 true,
                 row.isOverdue(today()),
                 surprising(bill, expected, actual),
+                beforeStart(bill, row.dueDate()),
                 row.version());
     }
 
@@ -848,6 +895,10 @@ public class BillService {
             }
         }
         return false;
+    }
+
+    private static LocalDate startDate(LocalDate date) {
+        return date == null ? null : CalendarRange.within(date, "startDate");
     }
 
     private static Money amount(String text, Currency currency) {

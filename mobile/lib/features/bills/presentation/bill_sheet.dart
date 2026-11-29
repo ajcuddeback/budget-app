@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
@@ -43,6 +44,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       : ScheduleForm.of(widget.bill!.schedule);
   late String? _categoryId = widget.bill?.categoryId;
   late bool _varies = widget.bill?.amountVaries ?? false;
+  late CalendarDate? _startDate = widget.bill?.startDate;
   AppError? _error;
   bool _busy = false;
 
@@ -64,6 +66,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       categoryId: _categoryId,
       amountVaries: _varies,
       tolerance: _varies ? _tolerance.text : '',
+      startDate: _startDate,
     );
     setState(() {
       _busy = true;
@@ -85,6 +88,37 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Widget _startField(BuildContext context) {
+    final l = context.l10n;
+    final start = _startDate;
+    return InkWell(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: (start ?? CalendarDate.of(DateTime.now())).forPicker,
+          firstDate: DateTime(1970),
+          lastDate: DateTime(2100),
+        );
+        if (picked != null) setState(() => _startDate = CalendarDate.of(picked));
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: l.bills_startsOn,
+          helperText: l.bills_startsOnHint,
+          helperMaxLines: 3,
+          suffixIcon: start == null
+              ? const Icon(Icons.calendar_today_outlined)
+              : IconButton(
+                  tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => setState(() => _startDate = null),
+                ),
+        ),
+        child: Text(start == null ? '' : context.date(start)),
+      ),
+    );
   }
 
   @override
@@ -121,8 +155,14 @@ class _BillSheetState extends ConsumerState<BillSheet> {
         ScheduleFields(
           heading: l.bills_schedule,
           value: _schedule,
+          firstPayment: true,
           onChanged: (next) => setState(() => _schedule = next),
         ),
+        // A fortnightly bill starts on its first payment, so it has no separate "Starts on".
+        if (_schedule.kind != ScheduleKind.fortnightly) ...[
+          fieldGap,
+          _startField(context),
+        ],
         fieldGap,
         DropdownButtonFormField<String?>(
           initialValue: categoryId,

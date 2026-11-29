@@ -163,6 +163,26 @@ The key is the **due date**, not the month: a weekly bill falls four or five tim
 each payment is ticked off separately. ADR-0032 also sets out how a period that was settled before
 the schedule changed is read back.
 
+### A bill starts on a date
+
+A bill has an optional **Starts on** date (`startDate`), for every cadence. It projects no
+occurrence before it, so a bill starting next month adds nothing to this month: not to the bills
+total, `left`, the check-in or Home's Coming up. An `IRREGULAR` bill refuses a new record dated
+before it (`404`, as for any date the bill cannot fall on).
+
+- **A fortnightly bill's counting-from date is its first payment**, and the forms label it
+  **First payment**. Whenever a fortnightly schedule is created or changed, or its start date is
+  sent, the start date becomes the later of the one sent and that first payment, so every other
+  Thursday counted from 24 December 2026 has nothing in November or on 10 December. On web and
+  phone the first payment also sets the weekday.
+- **A recorded occurrence is never removed by a start date.** One dated before it (paid,
+  skipped, or linked to a transaction) is still listed, counted as before, and marked
+  `beforeStart` — *"Recorded before this bill starts on 24 Dec · kept"*. It never takes the place
+  of an occurrence on or after the start date.
+- **Upgrading** (`V30`) gives existing bills no start date, except a fortnightly bill whose
+  anchor is still in the future, which takes the anchor: that is the only case whose occurrences
+  change, and they are the ones the bill was never due on.
+
 ### Planned and actual are both kept
 
 A bill carries an `expectedAmount`. An occurrence marked paid carries an `actualAmount` as well,
@@ -215,7 +235,7 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).
 
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
-  `amountVaries`, `tolerance`, `active`.
+  `amountVaries`, `tolerance`, `active`, `startDate` (nullable, `V30`).
 - `bill_occurrences`: `(billId, dueDate)` unique, `period` as a month label, `expectedAmount`,
   `status`, `actualAmount`, `paidDate`, `transactionId`, `recordedTransaction`, `statusSource`.
 - `income_sources`: `name`, `schedule` + parameters, `accountId` (nullable), `sourceOfTruth`,
@@ -353,8 +373,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
 - Every date an income request carries (`startDate`, `effectiveFrom`, `endDate`, the `{payDate}`
-  path) and a bill occurrence's `{date}` path fall in 1900–9999, or are a `400` naming the field
-  (`dueDate` for the occurrence).
+  path), a bill's `startDate` and a bill occurrence's `{date}` path fall in 1900–9999, or are a
+  `400` naming the field (`dueDate` for the occurrence).
 
 ## Out of scope
 

@@ -124,11 +124,17 @@ test('@doc adding a bill', async ({ page, doc }) => {
     { highlight: schedule, step: 5 },
   );
 
+  await doc.capture(
+    'starts-on',
+    'Starts on, under When it is due, left empty for a bill you already pay.',
+    { highlight: dialog.getByLabel('Starts on (optional)'), step: 6 },
+  );
+
   await dialog.getByLabel('How often').selectOption('FORTNIGHTLY');
-  await dialog.getByLabel('Day of the week').selectOption('FRIDAY');
+  await dialog.getByLabel('First payment').fill('2026-12-24');
   await doc.capture(
     'fortnightly',
-    'When it is due set to Every other week, showing Day of the week and a Counting from date.',
+    'When it is due set to Every other week, with First payment 24 December 2026 and Day of the week set to Thursday from it.',
     { highlight: schedule },
   );
 
@@ -144,7 +150,7 @@ test('@doc adding a bill', async ({ page, doc }) => {
   await dialog.getByLabel('The amount varies').check();
   await doc.capture('varies', 'The amount varies ticked, with a Give or take box underneath it.', {
     highlight: dialog.getByLabel('Give or take'),
-    step: 8,
+    step: 9,
   });
 });
 

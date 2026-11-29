@@ -51,7 +51,9 @@ public final class BillRequests {
              * (docs/memory/gotchas.md).
              */
             Boolean amountVaries,
-            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String tolerance) {
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String tolerance,
+            /** The first day an occurrence can fall on. Optional; checked in the service. */
+            LocalDate startDate) {
 
         /** Absent means a bill whose amount is what it says it is, which is the common case. */
         public boolean varies() {
@@ -96,8 +98,21 @@ public final class BillRequests {
         /** Retiring a bill: it stops projecting and keeps every period already recorded. */
         private Boolean active;
 
+        private LocalDate startDate;
+
+        private boolean startDateMentioned;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
+
+        public void setStartDate(LocalDate startDate) {
+            this.startDate = startDate;
+            this.startDateMentioned = true;
+        }
+
+        public Change<LocalDate> startDateChange() {
+            return Change.of(startDate, startDateMentioned);
+        }
 
         public void setName(String name) {
             this.name = name;

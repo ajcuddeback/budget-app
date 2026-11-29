@@ -618,6 +618,15 @@
   "@bills_anchorDateHint": {
     "description": "Web en.json \"bills.anchorDateHint\"."
   },
+  "bills_beforeStart": "Recorded before it starts on {date} · kept",
+  "@bills_beforeStart": {
+    "description": "Web en.json \"bills.beforeStart\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_billsCountEitherWay": "Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.",
   "@bills_billsCountEitherWay": {
     "description": "Web en.json \"bills.billsCountEitherWay\"."
@@ -727,6 +736,14 @@
   "bills_expectedLabel": "Budgeted",
   "@bills_expectedLabel": {
     "description": "Web en.json \"bills.expectedLabel\"."
+  },
+  "bills_firstPayment": "First payment",
+  "@bills_firstPayment": {
+    "description": "Web en.json \"bills.firstPayment\"."
+  },
+  "bills_firstPaymentHint": "The first date it is due. Nothing is due before it, and it repeats every other week from there.",
+  "@bills_firstPaymentHint": {
+    "description": "Web en.json \"bills.firstPaymentHint\"."
   },
   "bills_forget": "Forget",
   "@bills_forget": {
@@ -1409,6 +1426,23 @@
   "bills_source_unknown": "Recorded",
   "@bills_source_unknown": {
     "description": "Web en.json \"bills.source.unknown\"."
+  },
+  "bills_startsOn": "Starts on (optional)",
+  "@bills_startsOn": {
+    "description": "Web en.json \"bills.startsOn\"."
+  },
+  "bills_startsOnHint": "Nothing is due before this date. Leave it empty for a bill you already pay.",
+  "@bills_startsOnHint": {
+    "description": "Web en.json \"bills.startsOnHint\"."
+  },
+  "bills_startsOnLine": "Starts {date}",
+  "@bills_startsOnLine": {
+    "description": "Web en.json \"bills.startsOnLine\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "bills_status_DUE": "Due",
   "@bills_status_DUE": {

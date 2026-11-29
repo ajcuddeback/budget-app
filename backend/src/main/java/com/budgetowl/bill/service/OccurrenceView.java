@@ -20,6 +20,8 @@ import java.util.UUID;
  *     Checking"
  * @param recordedTransaction true when marking it paid wrote that transaction ("Paid from"), so
  *     un-paying deletes it
+ * @param beforeStart a recorded occurrence dated before the bill's start date: kept and counted,
+ *     because a start date never removes what somebody recorded
  * @param version null for a projected occurrence, which has no row to be stale against
  */
 public record OccurrenceView(
@@ -37,6 +39,7 @@ public record OccurrenceView(
         boolean recorded,
         boolean overdue,
         boolean surprising,
+        boolean beforeStart,
         Long version) {
 
     /** Redacted — see {@code BillView}. */

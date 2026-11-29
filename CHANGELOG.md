@@ -25,6 +25,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   under _Interest & fees_. A card can now have a credit limit, statement day, due day and APR, and
   **Add to debt plan** puts it in the plan owing what the card owes. See
   [Pay a credit card](userguide/features/pay-a-credit-card.md).
+- **A bill can start on a date**, on the web and on the phone: nothing is due before **Starts on**,
+  so a bill that starts next month adds nothing to this month's bills, what's left, the check-in
+  or Home. An every-other-week bill's date is now its **First payment**, and it is never due before
+  it. (#47)
 
 ### Upgrading
 
@@ -34,6 +38,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Purchases on a card recorded before this version are not listed as unpaid; the card's balance is
   unchanged and paying the whole balance still pays them. Debts already linked to a card keep their
   own balance. Update the server before the phone.
+- Existing bills have no start date and fall on the same dates as before, except an
+  every-other-week bill counted from a date still in the future: it now starts on that date, so
+  the weeks before it stop showing it as due. A payment you recorded before it is kept and counted,
+  and says so.
 
 ## [0.4.0] - 2026-11-29
 

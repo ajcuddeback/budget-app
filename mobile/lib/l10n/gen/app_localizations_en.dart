@@ -490,6 +490,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A date it was due. “Every other week” needs one, or it names two different sets of days.';
 
   @override
+  String bills_beforeStart(String date) {
+    return 'Recorded before it starts on $date · kept';
+  }
+
+  @override
   String get bills_billsCountEitherWay =>
       'Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.';
 
@@ -569,6 +574,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_expectedLabel => 'Budgeted';
+
+  @override
+  String get bills_firstPayment => 'First payment';
+
+  @override
+  String get bills_firstPaymentHint =>
+      'The first date it is due. Nothing is due before it, and it repeats every other week from there.';
 
   @override
   String get bills_forget => 'Forget';
@@ -1044,6 +1056,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_source_unknown => 'Recorded';
+
+  @override
+  String get bills_startsOn => 'Starts on (optional)';
+
+  @override
+  String get bills_startsOnHint =>
+      'Nothing is due before this date. Leave it empty for a bill you already pay.';
+
+  @override
+  String bills_startsOnLine(String date) {
+    return 'Starts $date';
+  }
 
   @override
   String get bills_status_DUE => 'Due';

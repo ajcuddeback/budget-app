@@ -2,6 +2,7 @@ package com.budgetowl.bill.service;
 
 import com.budgetowl.common.Change;
 import com.budgetowl.common.schedule.Recurrence;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
@@ -15,6 +16,7 @@ import java.util.UUID;
  *
  * @param active retiring a bill is an ordinary field change rather than its own endpoint: unlike
  *     archiving an account it closes nothing off, it only stops future projection
+ * @param startDate three-way: absent leaves it, null clears it
  */
 public record BillChanges(
         String name,
@@ -24,4 +26,5 @@ public record BillChanges(
         Boolean amountVaries,
         String tolerance,
         Boolean active,
+        Change<LocalDate> startDate,
         long version) {}

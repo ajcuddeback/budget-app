@@ -117,7 +117,8 @@ public class BillController {
                                 body.schedule().toRecurrence(),
                                 body.categoryId(),
                                 body.varies(),
-                                body.tolerance()));
+                                body.tolerance(),
+                                body.startDate()));
         return ResponseEntity.created(URI.create("/api/bills/" + created.id()))
                 .body(BillResponse.of(created));
     }
@@ -145,6 +146,7 @@ public class BillController {
                                 body.amountVaries(),
                                 body.tolerance(),
                                 body.active(),
+                                body.startDateChange(),
                                 body.version())));
     }
 

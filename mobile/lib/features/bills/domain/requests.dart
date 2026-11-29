@@ -106,6 +106,7 @@ final class BillForm {
     this.categoryId,
     this.amountVaries = false,
     this.tolerance = '',
+    this.startDate,
   });
 
   final String name;
@@ -116,6 +117,11 @@ final class BillForm {
 
   /// Only meaningful when [amountVaries].
   final String tolerance;
+
+  /// "Starts on". Never sent for a fortnightly bill, whose first payment is its start.
+  final CalendarDate? startDate;
+
+  bool get startsOnItsOwn => schedule.kind != ScheduleKind.fortnightly;
 }
 
 /// `POST /api/bills`. Optional fields are left out rather than sent empty; the amount varying and
@@ -126,6 +132,7 @@ Map<String, Object?> createBillBody(BillForm form) => {
   'schedule': scheduleBody(form.schedule),
   if (form.categoryId != null) 'categoryId': form.categoryId,
   if (form.amountVaries) ...{'amountVaries': true, 'tolerance': form.tolerance.trim()},
+  if (form.startsOnItsOwn && form.startDate != null) 'startDate': form.startDate!.iso,
 };
 
 /// `PATCH /api/bills/{id}`: the version and only what changed.
@@ -145,6 +152,9 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
   if (form.amountVaries != original.amountVaries || toleranceChanged) {
     patch['amountVaries'] = form.amountVaries;
     if (form.amountVaries) patch['tolerance'] = tolerance;
+  }
+  if (form.startsOnItsOwn && form.startDate != original.startDate) {
+    patch['startDate'] = form.startDate?.iso;
   }
   return patch;
 }

@@ -26,6 +26,7 @@ public final class BillResponses {
      * @param overdue derived per request, never stored
      * @param surprising whether what was paid is further from what was budgeted than the bill says
      *     is unremarkable
+     * @param beforeStart recorded before the bill's start date, and kept
      * @param version null for a projected occurrence, which has no row to be stale against
      */
     public record OccurrenceResponse(
@@ -43,6 +44,7 @@ public final class BillResponses {
             boolean recorded,
             boolean overdue,
             boolean surprising,
+            boolean beforeStart,
             Long version) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
@@ -67,6 +69,7 @@ public final class BillResponses {
                     view.recorded(),
                     view.overdue(),
                     view.surprising(),
+                    view.beforeStart(),
                     view.version());
         }
     }
@@ -89,6 +92,7 @@ public final class BillResponses {
             boolean amountVaries,
             BigDecimal tolerance,
             boolean active,
+            LocalDate startDate,
             List<OccurrenceResponse> occurrences,
             List<MappingResponse> mappings,
             Instant createdAt,
@@ -123,6 +127,7 @@ public final class BillResponses {
                     view.amountVaries(),
                     view.tolerance(),
                     view.active(),
+                    view.startDate(),
                     view.occurrences().stream().map(OccurrenceResponse::of).toList(),
                     List.copyOf(mappings),
                     view.createdAt(),

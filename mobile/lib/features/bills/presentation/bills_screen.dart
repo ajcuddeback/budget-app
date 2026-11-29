@@ -886,6 +886,7 @@ class _BillBlock extends StatelessWidget {
             busy: busy == bill.id,
             lines: [
               scheduleSaid(l, bill.schedule, locale),
+              if (bill.startDate != null) l.bills_startsOnLine(context.date(bill.startDate!)),
               if (bill.categoryName != null && bill.categoryParentName == null)
                 bill.categoryName!
               else if (bill.categoryName != null)
@@ -1058,6 +1059,9 @@ class _OccurrenceRow extends StatelessWidget {
               Tag(context.message(o.status.messageKey)),
               if (o.overdue) Tag(l.bills_overdue, strong: true),
               if (o.surprising) Tag(l.bills_surprising, strong: true),
+              // A start date never removes a record; it says so instead.
+              if (o.beforeStart && bill.startDate != null)
+                Tag(l.bills_beforeStart(context.date(bill.startDate!))),
               // A figure somebody asserted is never shown as one the app inferred.
               if (o.recorded) Tag(context.message(o.sourceKey)),
               if (skipped)

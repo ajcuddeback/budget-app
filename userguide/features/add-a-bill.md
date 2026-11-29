@@ -38,20 +38,29 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
    month, a weekly one asks for a day of the week. [The five kinds](#the-five-kinds-of-schedule)
    are below.
 
-6. Choose a **Category** if you want one.
+6. If the bill hasn't started yet, pick the date it **Starts on**.
+
+   ![Starts on, under When it is due, left empty.](../images/add-a-bill--starts-on.png)
+
+   Nothing is due before that date, so a bill that starts next month doesn't count this month —
+   not in your bills, not in what's left, not in your check-in or on Home. Leave it empty for a
+   bill you already pay. An every-other-week bill doesn't ask: its **First payment** is when it
+   starts.
+
+7. Choose a **Category** if you want one.
 
    Optional. It's there so your bills and your transactions use the same words.
 
-7. Tick **The amount varies** if it's never quite the same twice.
+8. Tick **The amount varies** if it's never quite the same twice.
 
    ![The amount varies ticked, with a Give or take box underneath it.](../images/add-a-bill--varies.png)
 
-8. Enter how far from that amount is normal, in **Give or take**.
+9. Enter how far from that amount is normal, in **Give or take**.
 
    Electricity at "about $120, give or take $22" isn't flagged at $134, and is at $300. Leave the
    box unticked and anything other than the budgeted amount is flagged.
 
-9. Select **Save**.
+10. Select **Save**.
 
    The window closes and your bill appears in **Your bills**, with a row for each date it falls on
    this month.
@@ -67,12 +76,13 @@ still listed and says **Nothing due this month.**
 **Every week** — pick the **Day of the week**. That's four or five dates in a month, and you tick
 each one off separately.
 
-**Every other week** — pick the **Day of the week** _and_ a **Counting from** date.
+**Every other week** — pick the date of the **First payment**.
 
-![When it is due set to Every other week, showing Day of the week set to Friday and an empty Counting from date.](../images/add-a-bill--fortnightly.png)
+![When it is due set to Every other week, with First payment 24 December 2026 and Day of the week set to Thursday.](../images/add-a-bill--fortnightly.png)
 
-Counting from is a date it really was due. Without it, "every other Friday" names two different
-sets of Fridays and nothing says which one is yours.
+The **Day of the week** fills in from it. The bill is due on that date and every other week after
+it, and never before it: childcare that starts on Thursday 24 December isn't due in November.
+For a bill you already pay, pick the next date it's due.
 
 **Irregular** — no set date at all.
 
@@ -90,7 +100,9 @@ it's allowed to vary.
 ![The Phone bill with Edit, Retire and Delete beside its amount, and Retire circled.](../images/add-a-bill--bill-actions.png)
 
 Changing the schedule changes which dates the bill falls on, so the rows under it change too.
-Anything you've already recorded against a date stays with that date.
+Anything you've already recorded against a date stays with that date — even a date before the bill
+now starts. That row is kept, still counts, and says **Recorded before it starts on** the date
+**· kept**.
 
 ## Retiring a bill you've stopped paying
 
@@ -123,13 +135,13 @@ If you might ever want the history, retire it instead.
 
 ## Things that can go wrong
 
-**"Counting from" won't let me save.**
-Every other week needs a date you know the bill was due on. Any one of the right Fridays will do —
-Budget Owl counts outwards from it.
+**"First payment" won't let me save.**
+Every other week needs the date it's first due. Pick it from the calendar.
 
 **The bill doesn't appear in this month.**
-Check the month at the top of the page, and check the schedule. A yearly bill, or a weekly one you
-added at the end of the month, is listed with **Nothing due this month.** rather than hidden.
+Check the month at the top of the page, and check the schedule. A yearly bill, a weekly one you
+added at the end of the month, or one that **Starts** in a later month is listed with **Nothing
+due this month.** rather than hidden.
 
 **There's no Add a bill button.**
 Your role is **Viewer**. Ask an owner or a member of your household to add it.

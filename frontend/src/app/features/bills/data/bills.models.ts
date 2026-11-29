@@ -82,6 +82,11 @@ export interface BillOccurrence {
   overdue: boolean;
   /** Paid further from what was budgeted than the bill says is unremarkable. */
   surprising: boolean;
+  /**
+   * Recorded before the bill's start date, and kept: a start date never removes a record.
+   * Optional so a response from an older server still type-checks.
+   */
+  beforeStart?: boolean;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }
@@ -102,6 +107,11 @@ export interface Bill {
   tolerance: string | null;
   /** A retired bill stops projecting and keeps every period already recorded. */
   active: boolean;
+  /**
+   * `YYYY-MM-DD`: nothing falls before it. A fortnightly bill's is never before its first
+   * payment. Optional so an older server's response still type-checks; absent reads as none.
+   */
+  startDate?: string | null;
   /** This month's, in date order. Empty is ordinary — see {@link BillOccurrence}. */
   occurrences: BillOccurrence[];
   /**
@@ -143,6 +153,7 @@ export interface CreateBillRequest {
   amountVaries?: boolean;
   /** Required when `amountVaries`, refused when not: the server will not guess either way. */
   tolerance?: string;
+  startDate?: string;
 }
 
 /**
@@ -160,6 +171,8 @@ export interface UpdateBillRequest {
   amountVaries?: boolean;
   tolerance?: string;
   active?: boolean;
+  /** Three-way, as `categoryId` is. */
+  startDate?: string | null;
 }
 
 /**

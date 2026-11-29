@@ -56,6 +56,10 @@ export class ScheduleFieldsComponent {
    */
   readonly legendKey = input<MessageKey>('bills.schedule');
 
+  /** A bill's fortnightly date is its first payment; income's is only what it counts from. */
+  readonly anchorLabelKey = input<MessageKey>('bills.anchorDate');
+  readonly anchorHintKey = input<MessageKey>('bills.anchorDateHint');
+
   protected readonly kinds = SCHEDULE_KINDS;
   protected readonly daysOfMonth = DAYS_OF_MONTH;
   protected readonly months = MONTHS_OF_YEAR;

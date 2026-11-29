@@ -32,7 +32,7 @@ import { BillsService } from './bills.service';
 import { IncomeService } from './income.service';
 import { applyScheduleKind, buildScheduleGroup } from './schedule-form';
 import { scheduleSaid } from './schedule-text';
-import { Schedule, isoWeekday, scheduleKindKey } from './schedule.models';
+import { Schedule, isoWeekday, scheduleKindKey, weekdayOf } from './schedule.models';
 import { PeriodSummaryService } from './summary.service';
 
 const MONTHLY: Schedule = {
@@ -129,6 +129,7 @@ const billForm = (overrides: Partial<BillFormValue> = {}): BillFormValue => ({
   amountVaries: false,
   tolerance: '',
   schedule: schedule(),
+  startDate: '',
   ...overrides,
 });
 
@@ -203,6 +204,15 @@ describe('clearUnusedParameters', () => {
       dayOfMonth: '6',
       month: '',
     });
+  });
+});
+
+describe('weekdayOf', () => {
+  it('names the weekday a first payment falls on', () => {
+    expect(weekdayOf('2026-12-24')).toBe('THURSDAY');
+    expect(weekdayOf('2026-11-30')).toBe('MONDAY');
+    expect(weekdayOf('2026-11-29')).toBe('SUNDAY');
+    expect(weekdayOf('')).toBeNull();
   });
 });
 
@@ -329,9 +339,33 @@ describe('buildBillCreate', () => {
     expect('tolerance' in buildBillCreate(billForm())).toBe(false);
     expect('amountVaries' in buildBillCreate(billForm())).toBe(false);
   });
+
+  it('sends a start date, and none for a fortnightly bill, which starts on its first payment', () => {
+    expect(buildBillCreate(billForm({ startDate: '2026-12-05' }))).toMatchObject({
+      startDate: '2026-12-05',
+    });
+    expect('startDate' in buildBillCreate(billForm())).toBe(false);
+    const fortnightly = billForm({
+      startDate: '2026-12-05',
+      schedule: schedule({ kind: 'FORTNIGHTLY', dayOfWeek: 'THURSDAY', anchorDate: '2026-12-24' }),
+    });
+    expect('startDate' in buildBillCreate(fortnightly)).toBe(false);
+  });
 });
 
 describe('buildBillPatch', () => {
+  it('sets and clears a start date', () => {
+    expect(buildBillPatch(RENT, billForm({ startDate: '2026-12-05' }))).toEqual({
+      version: 1,
+      startDate: '2026-12-05',
+    });
+    expect(buildBillPatch({ ...RENT, startDate: '2026-12-05' }, billForm())).toEqual({
+      version: 1,
+      startDate: null,
+    });
+    expect(patchIsEmpty(buildBillPatch({ ...RENT, startDate: null }, billForm()))).toBe(true);
+  });
+
   it('sends only what changed', () => {
     expect(buildBillPatch(RENT, billForm({ expectedAmount: '1250' }))).toEqual({
       version: 1,

@@ -27,6 +27,7 @@ import {
   resetScheduleGroup,
   scheduleValueOf,
 } from '../data/schedule-form';
+import { ScheduleKind, weekdayOf } from '../data/schedule.models';
 import { ScheduleFieldsComponent } from './schedule-fields.component';
 import { trimAmount } from '../../../core/money';
 
@@ -86,18 +87,36 @@ export class BillDialogComponent {
     amountVaries: [false],
     tolerance: [''],
     schedule: buildScheduleGroup(this.fb),
+    startDate: [''],
   });
 
   /** Whether the tolerance field is on screen. Kept in step by {@link applyVaries}. */
   private readonly variesNow = signal(false);
   protected readonly varies = this.variesNow.asReadonly();
 
+  private readonly kindNow = signal<ScheduleKind>('MONTHLY');
+  /** A fortnightly bill starts on its first payment, so it has no separate "Starts on". */
+  protected readonly showsStartDate = computed(() => this.kindNow() !== 'FORTNIGHTLY');
+
   constructor() {
     // The kind is the one control that decides which other controls exist. Subscribed before the
     // form is first filled, so an edit of a weekly bill arrives with its weekday required.
     this.form.controls.schedule.controls.kind.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe((kind) => applyScheduleKind(this.form.controls.schedule, kind));
+      .subscribe((kind) => {
+        applyScheduleKind(this.form.controls.schedule, kind);
+        this.kindNow.set(kind);
+      });
+
+    // The first payment is a date, so it already says which weekday the bill falls on. Only when
+    // the person picks one: filling the form for an edit must not change a stored schedule.
+    const schedule = this.form.controls.schedule.controls;
+    schedule.anchorDate.valueChanges.pipe(takeUntilDestroyed()).subscribe((date) => {
+      const weekday = weekdayOf(date);
+      if (weekday !== null && schedule.anchorDate.dirty && schedule.kind.value === 'FORTNIGHTLY') {
+        schedule.dayOfWeek.setValue(weekday);
+      }
+    });
 
     this.form.controls.amountVaries.valueChanges
       .pipe(takeUntilDestroyed())
@@ -112,10 +131,12 @@ export class BillDialogComponent {
           categoryId: bill?.categoryId ?? '',
           amountVaries: bill?.amountVaries ?? false,
           tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
+          startDate: bill?.startDate ?? '',
         },
         { emitEvent: false },
       );
       resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(bill?.schedule ?? null));
+      this.kindNow.set(bill?.schedule.kind ?? 'MONTHLY');
       this.applyVaries(bill?.amountVaries ?? false);
     });
 

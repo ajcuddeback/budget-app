@@ -46,7 +46,28 @@
       <app-field-error [control]="form.controls.expectedAmount" errorId="bill-amount-error" />
     </div>
 
-    <app-schedule-fields [form]="form.controls.schedule" idPrefix="bill" />
+    <app-schedule-fields
+      [form]="form.controls.schedule"
+      idPrefix="bill"
+      anchorLabelKey="bills.firstPayment"
+      anchorHintKey="bills.firstPaymentHint"
+    />
+
+    @if (showsStartDate()) {
+      <div class="field">
+        <label for="bill-start">{{ 'bills.startsOn' | t }}</label>
+        <input
+          id="bill-start"
+          class="input"
+          type="date"
+          min="1900-01-01"
+          max="9999-12-31"
+          formControlName="startDate"
+          aria-describedby="bill-start-hint"
+        />
+        <p class="field-hint" id="bill-start-hint">{{ 'bills.startsOnHint' | t }}</p>
+      </div>
+    }
 
     <div class="field">
       <label for="bill-category">{{ 'bills.category' | t }}</label>

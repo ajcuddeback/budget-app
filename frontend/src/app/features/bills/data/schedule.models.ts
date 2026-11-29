@@ -73,6 +73,20 @@ export function isoWeekday(day: DayOfWeek): number {
   return DAYS_OF_WEEK.indexOf(day) + 1;
 }
 
+/** The weekday a `YYYY-MM-DD` date falls on, or `null` for anything that is not one. */
+export function weekdayOf(date: string): DayOfWeek | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (match === null) {
+    return null;
+  }
+  const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  if (Number.isNaN(day.getTime())) {
+    return null;
+  }
+  // getUTCDay is Sunday-first; DAYS_OF_WEEK is Monday-first.
+  return DAYS_OF_WEEK[(day.getUTCDay() + 6) % 7];
+}
+
 /**
  * The parameters each kind uses — **and no others**.
  *

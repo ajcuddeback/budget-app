@@ -311,6 +311,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -334,16 +357,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -391,29 +414,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1227,6 +1227,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -1242,6 +1243,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1266,6 +1268,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -1281,6 +1284,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -1311,6 +1315,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -1326,6 +1331,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1350,6 +1356,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -1365,6 +1372,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -1389,6 +1397,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -1404,6 +1413,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1442,6 +1452,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -1457,6 +1468,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1481,6 +1493,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -1496,6 +1509,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -1526,6 +1540,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -1541,6 +1556,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1565,6 +1581,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -1580,6 +1597,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1604,6 +1622,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -1619,6 +1638,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -2941,6 +2961,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -2964,16 +3007,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -3021,29 +3064,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -3857,6 +3877,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -3872,6 +3893,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -3896,6 +3918,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -3911,6 +3934,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -3941,6 +3965,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -3956,6 +3981,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -3980,6 +4006,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -3995,6 +4022,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -4019,6 +4047,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -4034,6 +4063,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -4072,6 +4102,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -4087,6 +4118,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -4111,6 +4143,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -4126,6 +4159,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -4156,6 +4190,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -4171,6 +4206,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -4195,6 +4231,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -4210,6 +4247,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -4234,6 +4272,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -4249,6 +4288,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -6012,6 +6052,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -6035,16 +6098,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -6092,29 +6155,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -6931,6 +6971,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -6946,6 +6987,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -6970,6 +7012,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -6985,6 +7028,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -7015,6 +7059,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -7030,6 +7075,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -7054,6 +7100,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -7069,6 +7116,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -7093,6 +7141,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -7108,6 +7157,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -7146,6 +7196,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -7161,6 +7212,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -7185,6 +7237,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -7200,6 +7253,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -7230,6 +7284,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -7245,6 +7300,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -7269,6 +7325,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -7284,6 +7341,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -7308,6 +7366,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -7323,6 +7382,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -8657,6 +8717,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -8680,16 +8763,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -8737,29 +8820,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -9573,6 +9633,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -9588,6 +9649,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9612,6 +9674,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -9627,6 +9690,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -9657,6 +9721,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -9672,6 +9737,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9696,6 +9762,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -9711,6 +9778,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -9735,6 +9803,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -9750,6 +9819,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9788,6 +9858,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -9803,6 +9874,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9827,6 +9899,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -9842,6 +9915,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -9872,6 +9946,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -9887,6 +9962,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9911,6 +9987,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -9926,6 +10003,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9950,6 +10028,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -9965,6 +10044,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -11712,6 +11792,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -11735,16 +11838,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -11792,29 +11895,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -12631,6 +12711,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -12646,6 +12727,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12670,6 +12752,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -12685,6 +12768,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -12715,6 +12799,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -12730,6 +12815,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12754,6 +12840,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -12769,6 +12856,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -12793,6 +12881,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -12808,6 +12897,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12846,6 +12936,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -12861,6 +12952,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12885,6 +12977,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -12900,6 +12993,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -12930,6 +13024,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -12945,6 +13040,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12969,6 +13065,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -12984,6 +13081,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -13008,6 +13106,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -13023,6 +13122,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -14793,6 +14893,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -14816,16 +14939,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -14873,29 +14996,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -15730,6 +15830,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -15745,6 +15846,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -15769,6 +15871,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -15784,6 +15887,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -15814,6 +15918,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -15829,6 +15934,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -15853,6 +15959,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -15868,6 +15975,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -15892,6 +16000,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -15907,6 +16016,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -15945,6 +16055,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -15960,6 +16071,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -15984,6 +16096,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -15999,6 +16112,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -16029,6 +16143,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -16044,6 +16159,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16068,6 +16184,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -16083,6 +16200,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16107,6 +16225,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -16122,6 +16241,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -17484,6 +17604,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -17507,16 +17650,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -17564,29 +17707,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -18424,6 +18544,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -18439,6 +18560,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -18463,6 +18585,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -18478,6 +18601,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -18508,6 +18632,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -18523,6 +18648,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -18547,6 +18673,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -18562,6 +18689,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -18586,6 +18714,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -18601,6 +18730,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -18639,6 +18769,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -18654,6 +18785,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -18678,6 +18810,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -18693,6 +18826,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -18723,6 +18857,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -18738,6 +18873,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -18762,6 +18898,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -18777,6 +18914,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -18801,6 +18939,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -18816,6 +18955,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -20627,6 +20767,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -20650,16 +20813,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -20707,29 +20870,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -21582,6 +21722,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -21597,6 +21738,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -21621,6 +21763,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -21636,6 +21779,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -21666,6 +21810,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -21681,6 +21826,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -21705,6 +21851,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -21720,6 +21867,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -21744,6 +21892,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -21759,6 +21908,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -21797,6 +21947,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -21812,6 +21963,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -21836,6 +21988,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -21851,6 +22004,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -21881,6 +22035,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -21896,6 +22051,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -21920,6 +22076,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -21935,6 +22092,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -21959,6 +22117,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -21974,6 +22133,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23801,6 +23961,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -23824,16 +24007,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -23881,29 +24064,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -24756,6 +24916,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -24771,6 +24932,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -24795,6 +24957,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -24810,6 +24973,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -24840,6 +25004,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -24855,6 +25020,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -24879,6 +25045,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -24894,6 +25061,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -24918,6 +25086,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -24933,6 +25102,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -24971,6 +25141,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -24986,6 +25157,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -25010,6 +25182,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -25025,6 +25198,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -25055,6 +25229,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -25070,6 +25245,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -25094,6 +25270,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -25109,6 +25286,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -25133,6 +25311,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -25148,6 +25327,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27076,6 +27256,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -27099,16 +27302,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -27156,29 +27359,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -28133,6 +28313,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -28148,6 +28329,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -28172,6 +28354,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -28187,6 +28370,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -28217,6 +28401,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -28232,6 +28417,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -28256,6 +28442,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -28271,6 +28458,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -28295,6 +28483,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -28310,6 +28499,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -28348,6 +28538,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -28363,6 +28554,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -28387,6 +28579,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -28402,6 +28595,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -28432,6 +28626,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -28447,6 +28642,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -28471,6 +28667,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -28486,6 +28683,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -28510,6 +28708,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -28525,6 +28724,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -30573,6 +30773,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -30596,16 +30819,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -30653,29 +30876,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -31648,6 +31848,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -31663,6 +31864,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31687,6 +31889,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -31702,6 +31905,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -31732,6 +31936,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -31747,6 +31952,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31771,6 +31977,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -31786,6 +31993,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -31810,6 +32018,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -31825,6 +32034,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31863,6 +32073,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -31878,6 +32089,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31902,6 +32114,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -31917,6 +32130,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -31947,6 +32161,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -31962,6 +32177,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31986,6 +32202,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -32001,6 +32218,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -32025,6 +32243,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -32040,6 +32259,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34126,6 +34346,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -34149,16 +34392,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -34206,29 +34449,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -35219,6 +35439,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -35234,6 +35455,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -35258,6 +35480,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -35273,6 +35496,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -35303,6 +35527,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -35318,6 +35543,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -35342,6 +35568,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -35357,6 +35584,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -35381,6 +35609,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -35396,6 +35625,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -35434,6 +35664,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -35449,6 +35680,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -35473,6 +35705,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -35488,6 +35721,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -35518,6 +35752,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -35533,6 +35768,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -35557,6 +35793,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -35572,6 +35809,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -35596,6 +35834,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -35611,6 +35850,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -37130,6 +37370,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -37153,16 +37416,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -37210,29 +37473,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -38244,6 +38484,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -38259,6 +38500,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38283,6 +38525,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -38298,6 +38541,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -38328,6 +38572,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -38343,6 +38588,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38367,6 +38613,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -38382,6 +38629,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -38406,6 +38654,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -38421,6 +38670,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38459,6 +38709,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -38474,6 +38725,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38498,6 +38750,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -38513,6 +38766,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -38543,6 +38797,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -38558,6 +38813,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38582,6 +38838,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -38597,6 +38854,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38621,6 +38879,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -38636,6 +38895,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -40781,6 +41041,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -40804,16 +41087,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -40861,29 +41144,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -41895,6 +42155,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -41910,6 +42171,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -41934,6 +42196,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -41949,6 +42212,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -41979,6 +42243,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -41994,6 +42259,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -42018,6 +42284,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -42033,6 +42300,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -42057,6 +42325,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -42072,6 +42341,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -42110,6 +42380,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -42125,6 +42396,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -42149,6 +42421,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -42164,6 +42437,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -42194,6 +42468,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -42209,6 +42484,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -42233,6 +42509,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -42248,6 +42525,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -42272,6 +42550,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -42287,6 +42566,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -43807,6 +44087,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -43830,16 +44133,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -43887,29 +44190,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -44921,6 +45201,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -44936,6 +45217,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -44960,6 +45242,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -44975,6 +45258,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -45005,6 +45289,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -45020,6 +45305,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -45044,6 +45330,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -45059,6 +45346,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -45083,6 +45371,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -45098,6 +45387,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -45136,6 +45426,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -45151,6 +45442,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -45175,6 +45467,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -45190,6 +45483,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -45220,6 +45514,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -45235,6 +45530,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -45259,6 +45555,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -45274,6 +45571,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -45298,6 +45596,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -45313,6 +45612,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -46852,6 +47152,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -46875,16 +47198,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -46932,29 +47255,6 @@
         "categoryId" : "cat-salary",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -47754,6 +48054,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -47769,6 +48070,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -47793,6 +48095,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -47808,6 +48111,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -47838,6 +48142,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -47853,6 +48158,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -47877,6 +48183,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -47892,6 +48199,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -47916,6 +48224,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -47931,6 +48240,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -47969,6 +48279,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -47984,6 +48295,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -48008,6 +48320,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -48023,6 +48336,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -48053,6 +48367,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -48068,6 +48383,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -48092,6 +48408,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -48107,6 +48424,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -48131,6 +48449,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -48146,6 +48465,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -49817,8 +50137,8 @@
       "correlationId" : "fixture-correlation",
       "params" : {
         "items" : [ {
-          "reason" : "subject-changed",
-          "itemKey" : "cat.row-2026-08-20-chase-out-94.1"
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
+          "reason" : "subject-changed"
         }, {
           "reason" : "basis-changed"
         } ]
@@ -50121,6 +50441,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -50144,18 +50487,18 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
-        "note" : null,
+        "note" : "weekly shop",
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -50165,7 +50508,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 1
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -50212,29 +50555,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -51235,6 +51555,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -51250,6 +51571,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -51274,6 +51596,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -51289,6 +51612,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -51319,6 +51643,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -51334,6 +51659,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -51358,6 +51684,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -51373,6 +51700,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -51397,6 +51725,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -51412,6 +51741,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -51450,6 +51780,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -51465,6 +51796,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -51489,6 +51821,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -51504,6 +51837,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -51534,6 +51868,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -51549,6 +51884,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -51573,6 +51909,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -51588,6 +51925,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -51612,6 +51950,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -51627,6 +51966,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -53772,6 +54112,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -53795,18 +54158,18 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
-        "note" : null,
+        "note" : "weekly shop",
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -53816,7 +54179,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 1
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -53863,29 +54226,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -54886,6 +55226,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -54901,6 +55242,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -54925,6 +55267,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -54940,6 +55283,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -54970,6 +55314,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -54985,6 +55330,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -55009,6 +55355,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -55024,6 +55371,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -55048,6 +55396,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -55063,6 +55412,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -55101,6 +55451,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -55116,6 +55467,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -55140,6 +55492,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -55155,6 +55508,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -55185,6 +55539,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -55200,6 +55555,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -55224,6 +55580,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -55239,6 +55596,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -55263,6 +55621,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -55278,6 +55637,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -56963,6 +57323,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -56986,18 +57369,18 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
         "categoryParentName" : null,
-        "note" : null,
+        "note" : "weekly shop",
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -57007,7 +57390,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 2
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -57054,29 +57437,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -57626,6 +57986,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -57641,6 +58002,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -57665,6 +58027,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -57680,6 +58043,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ {
@@ -57710,6 +58074,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -57725,6 +58090,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ {
@@ -57755,6 +58121,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -57770,6 +58137,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -57794,6 +58162,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -57809,6 +58178,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -57847,6 +58217,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -57862,6 +58233,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -57886,6 +58258,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -57901,6 +58274,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ {
@@ -57931,6 +58305,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -57946,6 +58321,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -57976,6 +58352,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -57991,6 +58368,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -58015,6 +58393,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -58030,6 +58409,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -59091,6 +59471,29 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -59114,18 +59517,18 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
         "categoryParentName" : null,
-        "note" : null,
+        "note" : "weekly shop",
         "status" : "CLEARED",
         "transferGroupId" : null,
         "transfer" : false,
@@ -59135,7 +59538,7 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 2
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -59182,29 +59585,6 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -59754,6 +60134,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -59769,6 +60150,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -59793,6 +60175,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -59808,6 +60191,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ {
@@ -59838,6 +60222,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -59853,6 +60238,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ {
@@ -59883,6 +60269,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -59898,6 +60285,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -59922,6 +60310,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -59937,6 +60326,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -59975,6 +60365,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -59990,6 +60381,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -60014,6 +60406,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -60029,6 +60422,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ {
@@ -60059,6 +60453,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -60074,6 +60469,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -60104,6 +60500,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -60119,6 +60516,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -60143,6 +60541,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -60158,6 +60557,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],

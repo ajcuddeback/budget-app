@@ -158,6 +158,41 @@ void main() {
       expect(patch, {'version': rent.version, 'categoryId': null});
     });
 
+    test('a start date is sent, set and cleared, except for a fortnightly bill', () {
+      final start = CalendarDate.parse('2026-12-05');
+      const monthly = ScheduleForm(dayOfMonth: 5);
+      expect(
+        createBillBody(
+          BillForm(name: 'Gym', expectedAmount: '50', schedule: monthly, startDate: start),
+        )['startDate'],
+        '2026-12-05',
+      );
+      final fortnightly = createBillBody(
+        BillForm(
+          name: 'Childcare',
+          expectedAmount: '90',
+          schedule: ScheduleForm(
+            kind: ScheduleKind.fortnightly,
+            dayOfWeek: DayOfWeek.thursday,
+            anchorDate: CalendarDate.parse('2026-12-24'),
+          ),
+          startDate: start,
+        ),
+      );
+      expect(fortnightly.containsKey('startDate'), isFalse, reason: 'its first payment is its start');
+
+      final rent = bill('plans', 'bil-0001');
+      BillForm withStart(CalendarDate? date) => BillForm(
+        name: rent.name,
+        expectedAmount: rent.expectedAmount,
+        schedule: ScheduleForm.of(rent.schedule),
+        categoryId: rent.categoryId,
+        startDate: date,
+      );
+      expect(billPatch(rent, withStart(start)), {'version': rent.version, 'startDate': '2026-12-05'});
+      expect(patchIsEmpty(billPatch(rent, withStart(null))), isTrue);
+    });
+
     test('retiring and restoring send the version and the flag', () {
       expect(
         activePatch(bill('bill-edited', 'bil-0005').version, active: false),

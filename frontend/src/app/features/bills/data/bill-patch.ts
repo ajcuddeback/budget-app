@@ -44,6 +44,11 @@ export interface BillFormValue {
   /** Only meaningful when `amountVaries`; `''` otherwise. */
   tolerance: string;
   schedule: ScheduleFormValue;
+  /**
+   * "Starts on", `YYYY-MM-DD` or `''` for none. Not sent for a fortnightly bill, whose first
+   * payment is its start.
+   */
+  startDate: string;
 }
 
 /**
@@ -176,7 +181,15 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
     request.amountVaries = true;
     request.tolerance = form.tolerance.trim();
   }
+  if (startsOnItsOwn(form) && form.startDate !== '') {
+    request.startDate = form.startDate;
+  }
   return request;
+}
+
+/** Whether "Starts on" is the form's to send: a fortnightly bill starts on its first payment. */
+function startsOnItsOwn(form: BillFormValue): boolean {
+  return form.schedule.kind !== 'FORTNIGHTLY';
 }
 
 /**
@@ -217,6 +230,11 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
     if (form.amountVaries) {
       patch.tolerance = tolerance;
     }
+  }
+
+  const start = form.startDate === '' ? null : form.startDate;
+  if (startsOnItsOwn(form) && start !== (original.startDate ?? null)) {
+    patch.startDate = start;
   }
 
   return patch;

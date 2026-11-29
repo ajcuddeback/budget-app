@@ -1361,6 +1361,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1384,6 +1385,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -1399,6 +1401,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -1423,6 +1426,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -1438,6 +1442,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1462,6 +1467,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -1477,6 +1483,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -1493,6 +1500,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -1509,6 +1517,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -1525,6 +1534,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -1541,6 +1551,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1565,6 +1576,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -1580,6 +1592,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -1610,6 +1623,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -1625,6 +1639,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -1649,6 +1664,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -1664,6 +1680,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -1688,6 +1705,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1711,6 +1729,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1748,6 +1767,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1771,6 +1791,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -1786,6 +1807,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1810,6 +1832,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -1825,6 +1848,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1849,6 +1873,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -1864,6 +1889,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -1880,6 +1906,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -1896,6 +1923,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -1912,6 +1940,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -1936,6 +1965,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -1951,6 +1981,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -1981,6 +2012,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -1996,6 +2028,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -2020,6 +2053,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -2035,6 +2069,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -2059,6 +2094,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2082,6 +2118,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5211,6 +5248,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5234,6 +5272,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -5249,6 +5288,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -5273,6 +5313,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -5288,6 +5329,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -5312,6 +5354,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -5327,6 +5370,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -5343,6 +5387,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -5359,6 +5404,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -5375,6 +5421,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -5391,6 +5438,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -5415,6 +5463,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -5430,6 +5479,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -5460,6 +5510,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -5475,6 +5526,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -5499,6 +5551,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -5514,6 +5567,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -5538,6 +5592,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5561,6 +5616,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5598,6 +5654,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5621,6 +5678,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -5636,6 +5694,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -5660,6 +5719,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -5675,6 +5735,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -5699,6 +5760,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -5714,6 +5776,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -5730,6 +5793,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -5746,6 +5810,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -5762,6 +5827,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -5786,6 +5852,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -5801,6 +5868,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -5831,6 +5899,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -5846,6 +5915,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -5870,6 +5940,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -5885,6 +5956,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -5909,6 +5981,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5932,6 +6005,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -8741,6 +8815,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -8764,6 +8839,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -8779,6 +8855,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -8803,6 +8880,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -8818,6 +8896,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -8842,6 +8921,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -8857,6 +8937,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -8873,6 +8954,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -8889,6 +8971,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -8905,6 +8988,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -8921,6 +9005,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -8945,6 +9030,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -8960,6 +9046,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -8990,6 +9077,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -9005,6 +9093,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -9029,6 +9118,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -9044,6 +9134,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -9068,6 +9159,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9091,6 +9183,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9128,6 +9221,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9151,6 +9245,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -9166,6 +9261,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9190,6 +9286,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -9205,6 +9302,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9229,6 +9327,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -9244,6 +9343,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -9260,6 +9360,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -9276,6 +9377,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -9292,6 +9394,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9316,6 +9419,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -9331,6 +9435,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -9361,6 +9466,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -9376,6 +9482,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9400,6 +9507,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -9415,6 +9523,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -9439,6 +9548,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9462,6 +9572,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12269,6 +12380,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12292,6 +12404,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -12307,6 +12420,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -12331,6 +12445,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -12346,6 +12461,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12370,6 +12486,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -12385,6 +12502,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -12401,6 +12519,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -12417,6 +12536,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -12433,6 +12553,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -12449,6 +12570,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12473,6 +12595,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -12488,6 +12611,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -12518,6 +12642,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -12533,6 +12658,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -12557,6 +12683,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -12572,6 +12699,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -12596,6 +12724,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12619,6 +12748,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12656,6 +12786,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12679,6 +12810,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -12694,6 +12826,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12718,6 +12851,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -12733,6 +12867,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12757,6 +12892,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -12772,6 +12908,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -12788,6 +12925,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -12804,6 +12942,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -12820,6 +12959,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12844,6 +12984,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -12859,6 +13000,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -12889,6 +13031,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -12904,6 +13047,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12928,6 +13072,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -12943,6 +13088,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -12967,6 +13113,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12990,6 +13137,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -15886,6 +16034,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -15909,6 +16058,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -15924,6 +16074,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -15948,6 +16099,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -15963,6 +16115,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -15987,6 +16140,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -16002,6 +16156,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -16018,6 +16173,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -16034,6 +16190,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -16050,6 +16207,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -16066,6 +16224,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16090,6 +16249,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -16105,6 +16265,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -16135,6 +16296,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -16150,6 +16312,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -16174,6 +16337,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -16189,6 +16353,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -16213,6 +16378,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -16236,6 +16402,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -16273,6 +16440,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -16296,6 +16464,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -16311,6 +16480,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16335,6 +16505,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -16350,6 +16521,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16374,6 +16546,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -16389,6 +16562,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -16405,6 +16579,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -16421,6 +16596,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -16437,6 +16613,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16461,6 +16638,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -16476,6 +16654,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -16506,6 +16685,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -16521,6 +16701,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16545,6 +16726,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -16560,6 +16742,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -16584,6 +16767,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -16607,6 +16791,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19516,6 +19701,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19539,6 +19725,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -19554,6 +19741,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -19578,6 +19766,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -19593,6 +19782,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -19617,6 +19807,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -19632,6 +19823,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -19648,6 +19840,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -19664,6 +19857,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -19680,6 +19874,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -19696,6 +19891,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -19720,6 +19916,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -19735,6 +19932,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -19765,6 +19963,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -19780,6 +19979,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -19804,6 +20004,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -19819,6 +20020,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -19843,6 +20045,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19866,6 +20069,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19903,6 +20107,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19926,6 +20131,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -19941,6 +20147,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -19965,6 +20172,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -19980,6 +20188,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -20004,6 +20213,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -20019,6 +20229,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -20035,6 +20246,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -20051,6 +20263,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -20067,6 +20280,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -20091,6 +20305,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -20106,6 +20321,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -20136,6 +20352,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -20151,6 +20368,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -20175,6 +20393,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -20190,6 +20409,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -20214,6 +20434,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -20237,6 +20458,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23238,6 +23460,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23261,6 +23484,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -23276,6 +23500,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -23300,6 +23525,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -23315,6 +23541,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23339,6 +23566,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -23354,6 +23582,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -23370,6 +23599,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -23386,6 +23616,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -23402,6 +23633,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -23418,6 +23650,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23442,6 +23675,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -23457,6 +23691,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -23487,6 +23722,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -23502,6 +23738,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -23526,6 +23763,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -23541,6 +23779,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -23565,6 +23804,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23588,6 +23828,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23625,6 +23866,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23648,6 +23890,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -23663,6 +23906,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23687,6 +23931,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -23702,6 +23947,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23726,6 +23972,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -23741,6 +23988,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -23757,6 +24005,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -23773,6 +24022,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -23789,6 +24039,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23813,6 +24064,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -23828,6 +24080,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -23858,6 +24111,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -23873,6 +24127,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23897,6 +24152,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -23912,6 +24168,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -23936,6 +24193,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23959,6 +24217,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -26962,6 +27221,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -26985,6 +27245,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -27000,6 +27261,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -27024,6 +27286,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -27039,6 +27302,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27063,6 +27327,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -27078,6 +27343,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -27094,6 +27360,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -27110,6 +27377,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -27126,6 +27394,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -27142,6 +27411,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27166,6 +27436,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -27181,6 +27452,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -27211,6 +27483,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -27226,6 +27499,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -27250,6 +27524,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -27265,6 +27540,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -27289,6 +27565,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27312,6 +27589,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27349,6 +27627,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27372,6 +27651,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -27387,6 +27667,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27411,6 +27692,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -27426,6 +27708,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27450,6 +27733,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -27465,6 +27749,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -27481,6 +27766,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -27497,6 +27783,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -27513,6 +27800,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27537,6 +27825,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -27552,6 +27841,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -27582,6 +27872,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -27597,6 +27888,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27621,6 +27913,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -27636,6 +27929,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -27660,6 +27954,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27683,6 +27978,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30572,6 +30868,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30595,6 +30892,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -30610,6 +30908,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -30634,6 +30933,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -30649,6 +30949,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -30673,6 +30974,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -30688,6 +30990,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -30704,6 +31007,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -30720,6 +31024,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -30736,6 +31041,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -30752,6 +31058,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -30776,6 +31083,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -30791,6 +31099,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -30821,6 +31130,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -30836,6 +31146,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -30860,6 +31171,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -30875,6 +31187,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -30899,6 +31212,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30922,6 +31236,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30959,6 +31274,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30982,6 +31298,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -30997,6 +31314,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31021,6 +31339,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -31036,6 +31355,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31060,6 +31380,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -31075,6 +31396,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -31091,6 +31413,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -31107,6 +31430,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -31123,6 +31447,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31147,6 +31472,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -31162,6 +31488,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -31192,6 +31519,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -31207,6 +31535,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31231,6 +31560,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -31246,6 +31576,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -31270,6 +31601,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -31293,6 +31625,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34199,6 +34532,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34222,6 +34556,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -34237,6 +34572,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -34261,6 +34597,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -34276,6 +34613,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34300,6 +34638,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -34315,6 +34654,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -34331,6 +34671,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -34347,6 +34688,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -34363,6 +34705,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -34379,6 +34722,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34403,6 +34747,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -34418,6 +34763,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -34448,6 +34794,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -34463,6 +34810,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -34487,6 +34835,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -34502,6 +34851,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -34526,6 +34876,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34549,6 +34900,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34586,6 +34938,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34609,6 +34962,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -34624,6 +34978,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34648,6 +35003,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -34663,6 +35019,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34687,6 +35044,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -34702,6 +35060,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -34718,6 +35077,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -34734,6 +35094,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -34750,6 +35111,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34774,6 +35136,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -34789,6 +35152,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -34819,6 +35183,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -34834,6 +35199,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34858,6 +35224,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -34873,6 +35240,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -34897,6 +35265,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34920,6 +35289,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37826,6 +38196,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37849,6 +38220,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -37864,6 +38236,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -37888,6 +38261,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -37903,6 +38277,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -37927,6 +38302,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -37942,6 +38318,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -37958,6 +38335,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -37974,6 +38352,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -37990,6 +38369,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -38006,6 +38386,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38030,6 +38411,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -38045,6 +38427,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -38075,6 +38458,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -38090,6 +38474,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -38114,6 +38499,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -38129,6 +38515,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -38153,6 +38540,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38176,6 +38564,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38213,6 +38602,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38236,6 +38626,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -38251,6 +38642,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38275,6 +38667,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -38290,6 +38683,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38314,6 +38708,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -38329,6 +38724,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -38345,6 +38741,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -38361,6 +38758,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -38377,6 +38775,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38401,6 +38800,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -38416,6 +38816,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -38446,6 +38847,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -38461,6 +38863,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38485,6 +38888,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -38500,6 +38904,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -38524,6 +38929,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38547,6 +38953,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41424,6 +41831,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41447,6 +41855,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -41462,6 +41871,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -41486,6 +41896,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -41501,6 +41912,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -41525,6 +41937,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -41540,6 +41953,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -41556,6 +41970,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -41572,6 +41987,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -41588,6 +42004,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -41604,6 +42021,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -41628,6 +42046,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -41643,6 +42062,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -41673,6 +42093,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -41688,6 +42109,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -41712,6 +42134,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -41727,6 +42150,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -41751,6 +42175,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41774,6 +42199,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41811,6 +42237,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -41834,6 +42261,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -41849,6 +42277,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -41873,6 +42302,7 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -41888,6 +42318,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -41912,6 +42343,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -41927,6 +42359,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -41943,6 +42376,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -41959,6 +42393,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -41975,6 +42410,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -41999,6 +42435,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -42014,6 +42451,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -42044,6 +42482,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -42059,6 +42498,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -42083,6 +42523,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -42098,6 +42539,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -42122,6 +42564,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -42145,6 +42588,7 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",

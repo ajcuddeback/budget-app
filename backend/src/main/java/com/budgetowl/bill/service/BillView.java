@@ -4,6 +4,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.common.schedule.Recurrence;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,6 +14,7 @@ import java.util.UUID;
  * @param occurrences every occurrence in the period — four or five for a weekly bill, none for an
  *     irregular one or a yearly one outside its month
  * @param tolerance null unless the amount varies
+ * @param startDate the first day an occurrence can fall on, or null
  */
 public record BillView(
         UUID id,
@@ -25,6 +27,7 @@ public record BillView(
         boolean amountVaries,
         BigDecimal tolerance,
         boolean active,
+        LocalDate startDate,
         List<OccurrenceView> occurrences,
         Instant createdAt,
         Instant updatedAt,

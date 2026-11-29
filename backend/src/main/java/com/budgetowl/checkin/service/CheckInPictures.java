@@ -1,5 +1,6 @@
 package com.budgetowl.checkin.service;
 
+import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
@@ -1511,7 +1512,7 @@ public class CheckInPictures {
             YearMonth month = YearMonth.from(after);
             YearMonth last = month.plusMonths(12);
             while (dates.size() < count && !month.isAfter(last)) {
-                for (LocalDate date : bill.recurrence().datesIn(month)) {
+                for (LocalDate date : Bill.datesIn(bill.recurrence(), bill.startDate(), month)) {
                     if (date.isAfter(after) && dates.size() < count) {
                         dates.add(date);
                     }

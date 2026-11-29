@@ -950,6 +950,12 @@ abstract class AppLocalizations {
   /// **'A date it was due. “Every other week” needs one, or it names two different sets of days.'**
   String get bills_anchorDateHint;
 
+  /// Web en.json "bills.beforeStart".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded before it starts on {date} · kept'**
+  String bills_beforeStart(String date);
+
   /// Web en.json "bills.billsCountEitherWay".
   ///
   /// In en, this message translates to:
@@ -1087,6 +1093,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budgeted'**
   String get bills_expectedLabel;
+
+  /// Web en.json "bills.firstPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'First payment'**
+  String get bills_firstPayment;
+
+  /// Web en.json "bills.firstPaymentHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The first date it is due. Nothing is due before it, and it repeats every other week from there.'**
+  String get bills_firstPaymentHint;
 
   /// Web en.json "bills.forget".
   ///
@@ -1915,6 +1933,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recorded'**
   String get bills_source_unknown;
+
+  /// Web en.json "bills.startsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on (optional)'**
+  String get bills_startsOn;
+
+  /// Web en.json "bills.startsOnHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due before this date. Leave it empty for a bill you already pay.'**
+  String get bills_startsOnHint;
+
+  /// Web en.json "bills.startsOnLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String bills_startsOnLine(String date);
 
   /// Web en.json "bills.status.DUE".
   ///
