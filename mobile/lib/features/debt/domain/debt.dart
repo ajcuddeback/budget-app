@@ -27,6 +27,7 @@ enum TermSource {
 /// What the household calls a debt. A label: the arithmetic is the same for every one.
 enum DebtType {
   creditCard('CREDIT_CARD'),
+  lineOfCredit('LINE_OF_CREDIT'),
   carLoan('CAR_LOAN'),
   studentLoan('STUDENT_LOAN'),
   mortgage('MORTGAGE'),
@@ -40,8 +41,9 @@ enum DebtType {
 
   static DebtType? parse(String wire) => values.where((type) => type.wire == wire).firstOrNull;
 
-  /// The kind this type decides: a credit card revolves, every other type is an installment.
-  String get kind => this == creditCard ? 'CREDIT_CARD' : 'INSTALLMENT';
+  /// The kind this type decides: a credit card and a line of credit revolve, every other type is
+  /// an installment.
+  String get kind => this == creditCard || this == lineOfCredit ? 'CREDIT_CARD' : 'INSTALLMENT';
 
   String get messageKey => 'debt.type.$wire';
 }
@@ -139,6 +141,16 @@ final class Debt {
     this.payUrl,
     this.payAtUrl,
     this.payAtHost,
+    this.escrowPerPayment,
+    this.insurancePerPayment,
+    this.feesPerPayment,
+    this.extraPerMonth,
+    this.billPayment,
+    this.originalTermMonths,
+    this.originationCheck,
+    this.noRollOver = false,
+    this.planPayoffMonth,
+    this.rollOver,
   });
 
   factory Debt.fromJson(JsonMap json) => Debt(
@@ -186,10 +198,54 @@ final class Debt {
     archived: json.boolean('archived'),
     paymentCount: json.integer('paymentCount'),
     version: json.integer('version'),
+    // Below: absent from a server older than bill-paid debts, and the screens show what they did.
+    escrowPerPayment: json.amountOrNull('escrowPerPayment'),
+    insurancePerPayment: json.amountOrNull('insurancePerPayment'),
+    feesPerPayment: json.amountOrNull('feesPerPayment'),
+    extraPerMonth: json.amountOrNull('extraPerMonth'),
+    billPayment: switch (json.objectOrNull('billPayment')) {
+      final JsonMap bill => BillPayment.fromJson(bill),
+      null => null,
+    },
+    originalTermMonths: json.integerOrNull('originalTermMonths'),
+    originationCheck: switch (json.objectOrNull('originationCheck')) {
+      final JsonMap check => OriginationCheck.fromJson(check),
+      null => null,
+    },
+    noRollOver: json.booleanOr('noRollOver', fallback: false),
+    planPayoffMonth: json.monthOrNull('planPayoffMonth'),
+    rollOver: switch (json.objectOrNull('rollOver')) {
+      final JsonMap rollOver => RollOver.fromJson(rollOver),
+      null => null,
+    },
   );
 
   final String id;
   final String name;
+
+  /// Per payment of the linked bill, none of which reduces the balance (ADR-0047).
+  final String? escrowPerPayment;
+  final String? insurancePerPayment;
+  final String? feesPerPayment;
+
+  /// The household's own regular extra on this debt, every month.
+  final String? extraPerMonth;
+
+  /// What one payment of the linked bill is made of; null without a bill the plan can follow.
+  final BillPayment? billPayment;
+  final int? originalTermMonths;
+
+  /// The minimum against the formula for the original terms. It never replaces the minimum.
+  final OriginationCheck? originationCheck;
+
+  /// The household rolls nothing onto this debt.
+  final bool noRollOver;
+
+  /// `YYYY-MM`: when the plan clears it, beside its own [payoffMonth].
+  final String? planPayoffMonth;
+
+  /// When the plan's money starts rolling onto it.
+  final RollOver? rollOver;
 
   /// The wire kind: a newer server's kind is still a debt.
   final String kind;
@@ -259,6 +315,292 @@ final class Debt {
   bool get estimated => balanceSource == 'ESTIMATED' || balanceStale;
 }
 
+/// What one payment of the linked bill is made of (ADR-0047). Every figure is the server's.
+final class BillPayment {
+  const BillPayment({
+    required this.schedule,
+    required this.paymentsPerYear,
+    required this.billAmount,
+    required this.minimumPerPayment,
+    required this.escrow,
+    required this.insurance,
+    required this.fees,
+    required this.towardTheLoan,
+    required this.extraPerPayment,
+    required this.partsExceedBill,
+    required this.needsConfirming,
+    required this.unexplained,
+  });
+
+  factory BillPayment.fromJson(JsonMap json) => BillPayment(
+    schedule: json.string('schedule'),
+    paymentsPerYear: json.integer('paymentsPerYear'),
+    billAmount: json.amount('billAmount'),
+    minimumPerPayment: json.amount('minimumPerPayment'),
+    escrow: json.amount('escrow'),
+    insurance: json.amount('insurance'),
+    fees: json.amount('fees'),
+    towardTheLoan: json.amount('towardTheLoan'),
+    extraPerPayment: json.amount('extraPerPayment'),
+    partsExceedBill: json.boolean('partsExceedBill'),
+    needsConfirming: json.boolean('needsConfirming'),
+    unexplained: json.amount('unexplained'),
+  );
+
+  /// `MONTHLY`, `FORTNIGHTLY` or `WEEKLY`.
+  final String schedule;
+  final int paymentsPerYear;
+  final String billAmount;
+  final String minimumPerPayment;
+  final String escrow;
+  final String insurance;
+  final String fees;
+  final String towardTheLoan;
+  final String extraPerPayment;
+  final bool partsExceedBill;
+
+  /// The bill is above the minimum and nobody has said what the rest is: ask.
+  final bool needsConfirming;
+  final String unexplained;
+}
+
+/// The minimum against the annuity formula for the original terms. Never replaces it.
+final class OriginationCheck {
+  const OriginationCheck({
+    required this.originalBalance,
+    required this.apr,
+    required this.termMonths,
+    required this.formulaPayment,
+    required this.minimumPayment,
+    required this.agrees,
+  });
+
+  factory OriginationCheck.fromJson(JsonMap json) => OriginationCheck(
+    originalBalance: json.amount('originalBalance'),
+    apr: json.string('apr'),
+    termMonths: json.integer('termMonths'),
+    formulaPayment: json.amount('formulaPayment'),
+    minimumPayment: json.amount('minimumPayment'),
+    agrees: json.boolean('agrees'),
+  );
+
+  final String originalBalance;
+  final String apr;
+  final int termMonths;
+  final String formulaPayment;
+  final String minimumPayment;
+  final bool agrees;
+}
+
+/// When the plan's money starts rolling onto a debt, and how much.
+final class RollOver {
+  const RollOver({
+    required this.fromMonth,
+    required this.afterName,
+    required this.amount,
+    required this.ownPayment,
+    required this.rolledIn,
+  });
+
+  factory RollOver.fromJson(JsonMap json) => RollOver(
+    fromMonth: json.month('fromMonth'),
+    afterName: json.string('afterName'),
+    amount: json.amount('amount'),
+    ownPayment: json.amount('ownPayment'),
+    rolledIn: json.amount('rolledIn'),
+  );
+
+  final String fromMonth;
+  final String afterName;
+  final String amount;
+  final String ownPayment;
+  final String rolledIn;
+}
+
+/// From [fromMonth], [amount] a month the plan no longer needs.
+final class Returned {
+  const Returned(this.fromMonth, this.amount);
+
+  factory Returned.fromJson(JsonMap json) =>
+      Returned(json.month('fromMonth'), json.amount('amount'));
+
+  final String fromMonth;
+  final String amount;
+}
+
+/// Interest saved against each debt at its own minimum. Null figures carry a [reason].
+final class InterestSaved {
+  const InterestSaved({
+    this.baselineInterest,
+    this.planInterest,
+    this.saved,
+    this.baselinePayoffMonth,
+    this.planPayoffMonth,
+    this.monthsSooner,
+    this.reason,
+  });
+
+  factory InterestSaved.fromJson(JsonMap json) => InterestSaved(
+    baselineInterest: json.amountOrNull('baselineInterest'),
+    planInterest: json.amountOrNull('planInterest'),
+    saved: json.amountOrNull('saved'),
+    baselinePayoffMonth: json.monthOrNull('baselinePayoffMonth'),
+    planPayoffMonth: json.monthOrNull('planPayoffMonth'),
+    monthsSooner: json.integerOrNull('monthsSooner'),
+    reason: json.stringOrNull('reason'),
+  );
+
+  final String? baselineInterest;
+  final String? planInterest;
+  final String? saved;
+  final String? baselinePayoffMonth;
+  final String? planPayoffMonth;
+  final int? monthsSooner;
+  final String? reason;
+}
+
+InterestSaved? _savedOrNull(JsonMap json) => switch (json.objectOrNull('interestSaved')) {
+  final JsonMap saved => InterestSaved.fromJson(saved),
+  null => null,
+};
+
+/// Before and after: each debt at its own minimum against the plan.
+final class BeforeAfter {
+  const BeforeAfter({
+    required this.baselineBalance,
+    required this.planBalance,
+    required this.baselineInterest,
+    required this.planInterest,
+  });
+
+  factory BeforeAfter.fromJson(JsonMap json) => BeforeAfter(
+    baselineBalance: _series(json, 'baselineBalance'),
+    planBalance: _series(json, 'planBalance'),
+    baselineInterest: _series(json, 'baselineInterest'),
+    planInterest: _series(json, 'planInterest'),
+  );
+
+  final List<SeriesPoint> baselineBalance;
+  final List<SeriesPoint> planBalance;
+  final List<SeriesPoint> baselineInterest;
+  final List<SeriesPoint> planInterest;
+}
+
+BeforeAfter? _beforeAfterOrNull(JsonMap json) => switch (json.objectOrNull('beforeAfter')) {
+  final JsonMap lines => BeforeAfter.fromJson(lines),
+  null => null,
+};
+
+/// One debt type the household has, sorted soonest cleared first by the server.
+final class TypeGroup {
+  const TypeGroup({
+    required this.type,
+    required this.currency,
+    required this.debtCount,
+    required this.owed,
+    this.debtFreeMonth,
+    this.paidOffMonth,
+    this.reason,
+    this.interestSaved,
+  });
+
+  factory TypeGroup.fromJson(JsonMap json) => TypeGroup(
+    type: json.string('type'),
+    currency: json.string('currency'),
+    debtCount: json.integer('debtCount'),
+    owed: json.amount('owed'),
+    debtFreeMonth: json.monthOrNull('debtFreeMonth'),
+    paidOffMonth: json.monthOrNull('paidOffMonth'),
+    reason: json.stringOrNull('reason'),
+    interestSaved: _savedOrNull(json),
+  );
+
+  final String type;
+  final String currency;
+  final int debtCount;
+  final String owed;
+  final String? debtFreeMonth;
+  final String? paidOffMonth;
+  final String? reason;
+  final InterestSaved? interestSaved;
+}
+
+/// A debt's amortization schedule, by year. `source` is `PLAN` or `OWN`.
+final class DebtSchedule {
+  const DebtSchedule({
+    required this.source,
+    required this.currency,
+    required this.years,
+    this.payoffMonth,
+    this.totalInterest,
+    this.reason,
+  });
+
+  factory DebtSchedule.fromJson(JsonMap json) => DebtSchedule(
+    source: json.string('source'),
+    currency: json.string('currency'),
+    payoffMonth: json.monthOrNull('payoffMonth'),
+    totalInterest: json.amountOrNull('totalInterest'),
+    reason: json.stringOrNull('reason'),
+    years: [for (final y in json.objects('years')) ScheduleYear.fromJson(y)],
+  );
+
+  final String source;
+  final String currency;
+  final String? payoffMonth;
+  final String? totalInterest;
+  final String? reason;
+  final List<ScheduleYear> years;
+}
+
+final class ScheduleYear {
+  const ScheduleYear({
+    required this.year,
+    required this.paid,
+    required this.interest,
+    required this.closingBalance,
+    required this.months,
+  });
+
+  factory ScheduleYear.fromJson(JsonMap json) => ScheduleYear(
+    year: json.integer('year'),
+    paid: json.amount('paid'),
+    interest: json.amount('interest'),
+    closingBalance: json.amount('closingBalance'),
+    months: [for (final m in json.objects('months')) ScheduleMonth.fromJson(m)],
+  );
+
+  final int year;
+  final String paid;
+  final String interest;
+  final String closingBalance;
+  final List<ScheduleMonth> months;
+}
+
+final class ScheduleMonth {
+  const ScheduleMonth({
+    required this.month,
+    required this.paid,
+    required this.interest,
+    required this.principal,
+    required this.closingBalance,
+  });
+
+  factory ScheduleMonth.fromJson(JsonMap json) => ScheduleMonth(
+    month: json.month('month'),
+    paid: json.amount('paid'),
+    interest: json.amount('interest'),
+    principal: json.amount('principal'),
+    closingBalance: json.amount('closingBalance'),
+  );
+
+  final String month;
+  final String paid;
+  final String interest;
+  final String principal;
+  final String closingBalance;
+}
+
 /// Every debt, with the totals Bills & income shares. Not a page: the plan ranks every debt, and
 /// the per-household cap is what makes that safe. `owed` and the minimums are the base currency
 /// only while `debtCount` spans every currency (ADR-0022).
@@ -313,6 +655,9 @@ final class DebtDetail {
     required this.atMinimum,
     required this.seriesMonthStride,
     required this.atMinimumIsTheSameLine,
+    this.interestSaved,
+    this.beforeAfter,
+    this.knowsSchedule = false,
   });
 
   factory DebtDetail.fromJson(JsonMap json) => DebtDetail(
@@ -321,7 +666,18 @@ final class DebtDetail {
     atMinimum: _series(json, 'atMinimum'),
     seriesMonthStride: json.integer('seriesMonthStride'),
     atMinimumIsTheSameLine: json.boolean('atMinimumIsTheSameLine'),
+    interestSaved: _savedOrNull(json),
+    beforeAfter: _beforeAfterOrNull(json),
+    // The server sends the key, null or not, from the release that also serves the schedule.
+    knowsSchedule: json.containsKey('interestSaved'),
   );
+
+  /// Against the debt at its own minimum; absent from an older server.
+  final InterestSaved? interestSaved;
+  final BeforeAfter? beforeAfter;
+
+  /// False from a server a release behind, which has no schedule to ask for.
+  final bool knowsSchedule;
 
   final Debt debt;
   final List<SeriesPoint> pace;
@@ -435,19 +791,40 @@ final class Rung {
     required this.extra,
     required this.monthlyAmount,
     this.payoffMonth,
+    this.name = '',
+    this.type,
+    this.noRollOver = false,
+    this.rollOver,
   });
 
   factory Rung.fromJson(JsonMap json) => Rung(
     rung: json.integer('rung'),
     debtId: json.string('debtId'),
+    name: json.stringOrNull('name') ?? '',
     minimum: json.amount('minimum'),
     extra: json.amount('extra'),
     monthlyAmount: json.amount('monthlyAmount'),
     payoffMonth: json.monthOrNull('payoffMonth'),
+    type: json.stringOrNull('type'),
+    noRollOver: json.booleanOr('noRollOver', fallback: false),
+    rollOver: switch (json.objectOrNull('rollOver')) {
+      final JsonMap rollOver => RollOver.fromJson(rollOver),
+      null => null,
+    },
   );
 
   final int rung;
   final String debtId;
+  final String name;
+
+  /// The debt's type; absent from an older server.
+  final String? type;
+
+  /// The household rolls nothing onto this debt.
+  final bool noRollOver;
+
+  /// When the plan's money starts rolling onto it.
+  final RollOver? rollOver;
   final String minimum;
 
   /// **Negative** where a rung owes less than its minimum and clears at once (ADR-0036).
@@ -469,6 +846,7 @@ final class StrategyProjection {
     this.firstWinMonth,
     this.totalInterest,
     this.reason,
+    this.returned,
   });
 
   factory StrategyProjection.fromJson(JsonMap json) => StrategyProjection(
@@ -480,7 +858,14 @@ final class StrategyProjection {
     rungs: [for (final r in json.objects('rungs')) Rung.fromJson(r)],
     series: _series(json, 'series'),
     seriesMonthStride: json.integer('seriesMonthStride'),
+    returned: switch (json.objectOrNull('returned')) {
+      final JsonMap returned => Returned.fromJson(returned),
+      null => null,
+    },
   );
+
+  /// From when the plan no longer needs part of its money: every debt left refuses roll-over.
+  final Returned? returned;
 
   final String strategy;
   final String? debtFreeMonth;
@@ -509,6 +894,8 @@ final class CurrencyGroup {
     this.minimumsOnly,
     this.monthsSavedByExtra,
     this.interestSavedByExtra,
+    this.interestSaved,
+    this.beforeAfter,
   });
 
   factory CurrencyGroup.fromJson(JsonMap json) => CurrencyGroup(
@@ -527,7 +914,13 @@ final class CurrencyGroup {
     },
     monthsSavedByExtra: json.integerOrNull('monthsSavedByExtra'),
     interestSavedByExtra: json.amountOrNull('interestSavedByExtra'),
+    interestSaved: _savedOrNull(json),
+    beforeAfter: _beforeAfterOrNull(json),
   );
+
+  /// Against each debt at its own minimum, nothing rolling over; absent from an older server.
+  final InterestSaved? interestSaved;
+  final BeforeAfter? beforeAfter;
 
   final String currency;
   final bool planCurrency;
@@ -581,6 +974,7 @@ final class Plan {
     this.freedAmount = '0',
     this.freedFrom = const [],
     this.knowsExtra = true,
+    this.groups = const [],
   });
 
   /// Lenient about the extra: a server a release behind sends none, and its `monthlyAmount` is the
@@ -604,8 +998,15 @@ final class Plan {
       mixedCurrency: json.boolean('mixedCurrency'),
       currencies: [for (final g in json.objects('currencies')) CurrencyGroup.fromJson(g)],
       version: json.integer('version'),
+      groups: [
+        if (json['groups'] != null)
+          for (final g in json.objects('groups')) TypeGroup.fromJson(g),
+      ],
     );
   }
+
+  /// One per debt type, soonest cleared first. Empty from an older server.
+  final List<TypeGroup> groups;
 
   final String strategy;
   final String currency;

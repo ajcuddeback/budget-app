@@ -221,6 +221,71 @@
       <p class="field-hint">{{ 'debt.field.billHint' | t }}</p>
     </div>
 
+    <!-- What each payment of the bill carries that is not the loan (ADR-0047). Saving these, even
+         empty, says the rest of the bill is extra toward the loan. -->
+    @if (billNamed()) {
+      @for (part of parts; track part.control) {
+        <div class="field">
+          <label [for]="'debt-' + part.control">{{ part.label | t }}</label>
+          <input
+            [id]="'debt-' + part.control"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            [formControlName]="part.control"
+            aria-describedby="debt-split-hint"
+          />
+        </div>
+      }
+      <p class="field-hint" id="debt-split-hint">{{ 'debt.field.splitHint' | t }}</p>
+    }
+
+    <div class="field">
+      <label for="debt-extra">{{ 'debt.field.extraPerMonth' | t }}</label>
+      <input
+        id="debt-extra"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="extraPerMonth"
+        aria-describedby="debt-extra-hint"
+      />
+      <p class="field-hint" id="debt-extra-hint">{{ 'debt.field.extraPerMonthHint' | t }}</p>
+    </div>
+
+    @if (
+      form.controls.type.value !== 'CREDIT_CARD' && form.controls.type.value !== 'LINE_OF_CREDIT'
+    ) {
+      <div class="field">
+        <label for="debt-term">{{ 'debt.field.originalTerm' | t }}</label>
+        <input
+          id="debt-term"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          formControlName="originalTermMonths"
+          aria-describedby="debt-term-hint"
+        />
+        <p class="field-hint" id="debt-term-hint">{{ 'debt.field.originalTermHint' | t }}</p>
+      </div>
+    }
+
+    <div class="field">
+      <label class="checkbox" for="debt-no-roll">
+        <input
+          id="debt-no-roll"
+          type="checkbox"
+          formControlName="noRollOver"
+          aria-describedby="debt-no-roll-hint"
+        />
+        <span>{{ 'debt.field.noRollOver' | t }}</span>
+      </label>
+      <p class="field-hint" id="debt-no-roll-hint">{{ 'debt.field.noRollOverHint' | t }}</p>
+    </div>
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">
         {{ (busy() ? 'common.saving' : 'common.save') | t }}

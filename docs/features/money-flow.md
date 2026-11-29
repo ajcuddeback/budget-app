@@ -134,7 +134,7 @@ What is owed on an item is `−amount − Σ allocations`. Nothing stores "paid"
 | `GET` | `/api/accounts`, `/api/accounts/{id}` | each account adds those four (null when unset) |
 | `GET` | `/api/accounts/{id}/card` | `owed`, `creditLimit`, `utilization` (owed ÷ limit, 4 places, or null), the four terms, `unpaidTotal`, `unpaidCount`, `items` (unpaid, oldest first, at most 200: `transactionId`, `date`, `payeeName`, `note`, `charge`, `amount`, `owed`), `itemsTruncated`, `payments` (latest 20: `transferGroupId`, `date`, `amount`, `fromAccountId`, `fromAccountName`, `itemsPaid`), `debtId`. `404` for a non-card |
 | `POST` | `/api/accounts/{id}/card-payments` | `{fromAccountId, amount, date, itemIds[≤200], note?}` → `201` the payment. One transfer and its allocations, in one database transaction |
-| `POST` | `/api/accounts/{id}/card-charges` | `{kind: INTEREST \| ANNUAL_FEE, amount, date}` → `201` the transaction |
+| `POST` | `/api/accounts/{id}/card-charges` | `{kind: INTEREST \| ANNUAL_FEE, amount, date}` → `201` the transaction; any other `kind` is `400` naming it |
 | `POST` | `/api/accounts/{id}/debt` | **Add to debt plan**: `{minimumPayment, apr?}` (the card's APR when absent; one of them required) → `201` the debt |
 | `DELETE` | `/api/transfers/{id}` | unchanged; on a payment it is **Undo** |
 
@@ -154,9 +154,12 @@ item or account is a `404`, never a `403`. An `OWNER` or `MEMBER` may pay, log a
 terms, add the card to the plan and undo; a `VIEWER` sees the page and gets `403` on every write,
 under the session and the bearer transport alike, and CSRF applies to the session. A payment locks
 the card's row first, so two people paying the same items at once are serialised and the second is
-told `card-item-paid` rather than both being recorded against one item. The rules that keep a payment
+told `card-item-paid` rather than both being recorded against one item. Editing, deleting or pairing
+a row on a card takes the same lock first, so an edit racing a payment of that item waits and is
+then told `card-item-paid`, never leaving a payment larger than the item. The rules that keep a payment
 honest (same card, never over-paid, never left covering nothing) are in the database as well as the
-service. No amount, name or digit is logged; log lines carry ids. Not addressed: who made a payment
+service; the trigger holds the item and payment rows (`FOR UPDATE`) while it judges them, so a path
+that skips the service still queues. No amount, name or digit is logged; log lines carry ids. Not addressed: who made a payment
 (the same gap transfers have), and `Idempotency-Key`, which no money endpoint has yet: a retried
 **Pay from** after a timeout can record a second payment, which the person can see and undo.
 

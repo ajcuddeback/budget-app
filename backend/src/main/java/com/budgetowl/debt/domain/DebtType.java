@@ -9,6 +9,8 @@ package com.budgetowl.debt.domain;
  */
 public enum DebtType {
     CREDIT_CARD(DebtKind.CREDIT_CARD),
+    /** A line of credit or an overdraft: revolving, like a card. */
+    LINE_OF_CREDIT(DebtKind.CREDIT_CARD),
     CAR_LOAN(DebtKind.INSTALLMENT),
     STUDENT_LOAN(DebtKind.INSTALLMENT),
     MORTGAGE(DebtKind.INSTALLMENT),

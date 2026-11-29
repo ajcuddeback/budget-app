@@ -573,7 +573,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "categories",
@@ -1187,7 +1188,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "categories-viewer",
@@ -1849,7 +1851,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "category-added",
@@ -2486,7 +2489,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "subcategory-added",
@@ -3123,7 +3127,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "category-edited",
@@ -3757,7 +3762,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "category-archived",
@@ -4391,7 +4397,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "category-unarchived",
@@ -5061,7 +5068,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "category-deleted",
@@ -5717,7 +5725,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "rule-removed",

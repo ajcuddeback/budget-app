@@ -12,6 +12,7 @@ import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.debt.persistence.MonthInterestRow;
 import com.budgetowl.debt.persistence.PaymentActivity;
 import com.budgetowl.debt.persistence.PrincipalSinceAnchor;
+import com.budgetowl.household.persistence.HouseholdRepository;
 import com.budgetowl.transaction.persistence.CardLedger;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import java.math.BigDecimal;
@@ -78,6 +79,7 @@ public class DebtBalanceService {
     private final DebtRepository debts;
     private final DebtPaymentRepository payments;
     private final BillRepository bills;
+    private final HouseholdRepository households;
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final DebtTermsSolver solver;
@@ -87,6 +89,7 @@ public class DebtBalanceService {
             DebtRepository debts,
             DebtPaymentRepository payments,
             BillRepository bills,
+            HouseholdRepository households,
             AccountRepository accounts,
             TransactionRepository transactions,
             DebtTermsSolver solver,
@@ -94,6 +97,7 @@ public class DebtBalanceService {
         this.debts = debts;
         this.payments = payments;
         this.bills = bills;
+        this.households = households;
         this.accounts = accounts;
         this.transactions = transactions;
         this.solver = solver;
@@ -110,6 +114,50 @@ public class DebtBalanceService {
                 transactions.cardLedgers(card.householdId(), List.of(card.id()), today(), today());
         Money posted = orZero(rows.isEmpty() ? null : rows.getFirst().total(), card.currency());
         return card.openingBalance().plus(posted).negated();
+    }
+
+    /**
+     * What a debt pays on its own each month (ADR-0047): its minimum, or, with a linked bill that
+     * has a cadence the projection can follow, what the bill puts toward the loan on the bill's
+     * dates; and its own extra on top.
+     *
+     * <p>A bill has such a cadence when it is active, monthly, fortnightly or weekly, and in the
+     * debt's currency. A bill's amount is in the household's base currency, so a debt in another
+     * currency is paid its minimum: converting would need a rate the instance may not have
+     * (ADR-0022).
+     *
+     * @param bill the linked bill, or null
+     * @param baseCurrency the household's, which denominates every bill
+     */
+    static OwnPayments ownPayments(Debt debt, Bill bill, Currency baseCurrency) {
+        Money minimum = debt.minimumPayment();
+        Money extra = debt.extraPerMonth().orElse(Money.zero(debt.currency()));
+        if (bill == null || !bill.isActive() || !debt.currency().equals(baseCurrency)) {
+            return new OwnPayments(minimum, null, null, extra);
+        }
+        int perYear = OwnPayments.BillSplit.paymentsPerYear(bill.recurrence().kind());
+        if (perYear == 0) {
+            return new OwnPayments(minimum, null, null, extra);
+        }
+        Money zero = Money.zero(debt.currency());
+        OwnPayments.BillSplit split =
+                new OwnPayments.BillSplit(
+                        bill.recurrence().kind(),
+                        perYear,
+                        Money.of(bill.expectedAmount(), debt.currency()),
+                        OwnPayments.BillSplit.minimumPerPayment(minimum, perYear),
+                        debt.escrowPerPayment().orElse(zero),
+                        debt.insurancePerPayment().orElse(zero),
+                        debt.feesPerPayment().orElse(zero),
+                        debt.billSplitConfirmed());
+        return new OwnPayments(minimum, bill.recurrence(), split, extra);
+    }
+
+    private Currency baseCurrencyOf(UUID householdId) {
+        return households
+                .findById(householdId)
+                .orElseThrow(() -> new IllegalStateException("a debt without a household"))
+                .baseCurrency();
     }
 
     /** The clock, read once per request by whoever needs today's date. */
@@ -158,20 +206,22 @@ public class DebtBalanceService {
                 payments.monthInterestRowsForHousehold(
                         householdId, thisMonth.atDay(1), thisMonth.atEndOfMonth());
         Map<UUID, Bill> linkedBills = linkedBills(householdId, found);
+        Currency base = baseCurrencyOf(householdId);
         Map<UUID, Ledger> ledgers = ledgers(householdId, found, thisMonth);
         List<DebtFacts> facts = new ArrayList<>(found.size());
         for (Debt debt : found) {
             Ledger ledger = ledgers.get(debt.id());
             facts.add(
                     ledger != null
-                            ? factsFromLedger(debt, ledger, today)
+                            ? factsFromLedger(debt, ledger, today, base)
                             : factsFor(
                                     debt,
                                     principalPaid.get(debt.id()),
                                     activity.get(debt.id()),
                                     linkedBills.get(debt.billId().orElse(null)),
                                     thisMonthsRows,
-                                    today));
+                                    today,
+                                    base));
         }
         return List.copyOf(facts);
     }
@@ -195,7 +245,7 @@ public class DebtBalanceService {
         UUID householdId = debt.householdId();
         Ledger ledger = ledgers(householdId, List.of(debt), YearMonth.from(today())).get(debt.id());
         if (ledger != null) {
-            return factsFromLedger(debt, ledger, today());
+            return factsFromLedger(debt, ledger, today(), baseCurrencyOf(householdId));
         }
         BigDecimal principalPaid = null;
         for (PrincipalSinceAnchor rollup : payments.principalPaidSinceAnchor(householdId)) {
@@ -218,7 +268,14 @@ public class DebtBalanceService {
         List<MonthInterestRow> thisMonthsRows =
                 payments.monthInterestRows(
                         householdId, debt.id(), thisMonth.atDay(1), thisMonth.atEndOfMonth());
-        return factsFor(debt, principalPaid, activity, bill, thisMonthsRows, today);
+        return factsFor(
+                debt,
+                principalPaid,
+                activity,
+                bill,
+                thisMonthsRows,
+                today,
+                baseCurrencyOf(householdId));
     }
 
     // ------------------------------------------------------------------------------- internals
@@ -226,9 +283,11 @@ public class DebtBalanceService {
     /**
      * A card in the plan, read from its ledger (docs/features/money-flow.md, "Cards and the debt
      * plan"): owed as of today and never estimated, paid this month by what transfers into the card
-     * brought, and the month's interest booked once interest is logged on the card.
+     * brought, and the month's interest booked once interest is logged on the card. It takes no
+     * linked bill, so it pays its minimum and any extra of its own.
      */
-    private DebtFacts factsFromLedger(Debt debt, Ledger ledger, LocalDate today) {
+    private DebtFacts factsFromLedger(
+            Debt debt, Ledger ledger, LocalDate today, Currency baseCurrency) {
         YearMonth thisMonth = YearMonth.from(today);
         YearMonth firstPaymentMonth = firstPaymentMonth(null, ledger.lastPaid(), today);
         FirstMonth first =
@@ -253,7 +312,8 @@ public class DebtBalanceService {
                 thisMonth,
                 ledger.interestBooked(),
                 ledger.paidThisMonth(),
-                null);
+                null,
+                ownPayments(debt, null, baseCurrency));
     }
 
     /**
@@ -327,7 +387,8 @@ public class DebtBalanceService {
             PaymentActivity activity,
             Bill linkedBill,
             List<MonthInterestRow> thisMonthsRows,
-            LocalDate today) {
+            LocalDate today,
+            Currency baseCurrency) {
         Money anchored =
                 principalPaid == null
                         ? debt.anchorBalance()
@@ -368,7 +429,8 @@ public class DebtBalanceService {
                 paid,
                 estimate.clearedOn() == null
                         ? null
-                        : estimate.clearedOn().atStartOfDay(clock.getZone()).toInstant());
+                        : estimate.clearedOn().atStartOfDay(clock.getZone()).toInstant(),
+                ownPayments(debt, linkedBill, baseCurrency));
     }
 
     /**

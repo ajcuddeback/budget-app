@@ -125,5 +125,6 @@
   "home.comingUp.dueToday": "Due today",
   "home.comingUp.dueTomorrow": "Due tomorrow",
   "home.goals.all": "All goals ({count})",
-  "home.debt.owedAmount": "{owed} owed"
+  "home.debt.owedAmount": "{owed} owed",
+  "debt.schedule.show": "Show the schedule"
 }

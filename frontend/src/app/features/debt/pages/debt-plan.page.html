@@ -146,6 +146,27 @@
         </div>
       }
 
+      <!-- By type: each kind of debt's own debt-free month, soonest first, under the plan's
+           own. A reading of the ladder; the markers on Balance to zero carry the same months. -->
+      @if (typeGroups().length > 0) {
+        <section class="card" aria-labelledby="debt-groups-heading">
+          <h2 class="card-title" id="debt-groups-heading">{{ 'debt.groups.heading' | t }}</h2>
+          <p class="card-note">{{ 'debt.groups.note' | t }}</p>
+          <ul class="type-groups">
+            @for (type of typeGroups(); track type.id) {
+              <li class="type-group">
+                <span class="row-title">{{ type.name }}</span>
+                <span class="type-when">{{ type.when.key | t: type.when.params }}</span>
+                <span class="row-sub">{{ type.owed.key | t: type.owed.params }}</span>
+                @if (type.saved; as said) {
+                  <span class="row-sub">{{ said.key | t: said.params }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       @for (group of groups(); track group.currency) {
         <!-- 4. Balance to zero. -->
         <section class="card" [attr.aria-labelledby]="'debt-chart-' + group.currency + '-heading'">
@@ -158,7 +179,8 @@
 
           <app-line-chart
             [series]="group.series"
-            [marker]="group.marker"
+            [markers]="group.markers"
+            [markersLabel]="'debt.chart.payoffMarkers' | t"
             [assumption]="group.assumption"
             [coincidentLabel]="group.coincidentLabel"
             [unavailable]="group.unavailable"
@@ -166,10 +188,52 @@
             [chartId]="'debt-chart-' + group.currency"
           />
           <p class="headline">{{ group.headline.key | t: group.headline.params }}</p>
+          @if (group.snowballSame) {
+            <p class="card-note">{{ 'debt.chart.snowballSame' | t }}</p>
+          }
           @if (group.extraSaves; as said) {
             <p class="card-note">{{ said.key | t: said.params }}</p>
           }
+          @if (group.returned; as said) {
+            <p class="card-note">{{ said.key | t: said.params }}</p>
+          }
         </section>
+
+        <!-- Interest saved against each debt at its own minimum, with the subtraction shown, and
+             before and after as two small charts. -->
+        @if (group.saved; as saved) {
+          <section
+            class="card"
+            [attr.aria-labelledby]="'debt-saved-' + group.currency + '-heading'"
+          >
+            <h2 class="card-title" [id]="'debt-saved-' + group.currency + '-heading'">
+              {{ 'debt.saved.heading' | t }}
+            </h2>
+            @for (said of saved.lines; track $index) {
+              <p class="card-note">{{ said.key | t: said.params }}</p>
+            }
+            @if (saved.interest.length > 0) {
+              <div class="before-after">
+                <div>
+                  <h3 class="before-after-title">{{ 'debt.saved.interestChart' | t }}</h3>
+                  <app-line-chart
+                    [series]="saved.interest"
+                    [label]="'debt.saved.interestChart' | t"
+                    [chartId]="'debt-saved-interest-' + group.currency"
+                  />
+                </div>
+                <div>
+                  <h3 class="before-after-title">{{ 'debt.saved.balanceChart' | t }}</h3>
+                  <app-line-chart
+                    [series]="saved.balance"
+                    [label]="'debt.saved.balanceChart' | t"
+                    [chartId]="'debt-saved-balance-' + group.currency"
+                  />
+                </div>
+              </div>
+            }
+          </section>
+        }
 
         <!-- 5. The two comparison cards, side by side everywhere — the canvas settles that much.
                 Neither is pre-blessed beyond showing which one is selected. -->
@@ -337,7 +401,12 @@
                         {{ row.clears.key | t: row.clears.params }}
                       }
                     </td>
-                    <td class="paying">{{ row.paying.key | t: row.paying.params }}</td>
+                    <td class="paying">
+                      {{ row.paying.key | t: row.paying.params }}
+                      @if (row.rollOver; as said) {
+                        <span class="row-sub">{{ said.key | t: said.params }}</span>
+                      }
+                    </td>
                     <td>
                       <div class="row-actions">
                         <a class="link" [routerLink]="['/debt-plan', row.id]">
@@ -409,6 +478,9 @@
                   }
                 </p>
                 <p class="rung-paying">{{ row.paying.key | t: row.paying.params }}</p>
+                @if (row.rollOver; as said) {
+                  <p class="row-sub">{{ said.key | t: said.params }}</p>
+                }
                 <p class="row-sub">{{ row.clears.key | t: row.clears.params }}</p>
                 @if (row.progress; as said) {
                   <p class="row-sub progress">

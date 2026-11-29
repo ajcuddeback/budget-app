@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * The terms solver: one equation, four quantities, three degrees of freedom
@@ -173,6 +174,61 @@ public final class DebtTermsSolver {
                 return new Projection.Cleared(months, month, totalInterest);
             }
             owed = row.balanceAfter();
+        }
+        return new Projection.None(Projection.Reason.EXCEEDS_MONTH_CAP);
+    }
+
+    /**
+     * The same recurrence with a payment that varies by calendar month: a debt paid on its bill's
+     * cadence, three times in some months (ADR-0047). Interest is still charged once a month, on
+     * the opening balance.
+     *
+     * <p>A balance that is no lower after a whole year than after month 1 never clears, since the
+     * payments repeat yearly; that is {@code never-clears}, as for a constant payment that does not
+     * cover the interest. Otherwise bounded by {@link #MAX_MONTHS}.
+     *
+     * @param paymentFor the payment in a calendar month, never negative
+     */
+    public Projection project(
+            Money balance,
+            BigDecimal apr,
+            Function<YearMonth, Money> paymentFor,
+            YearMonth firstPaymentMonth,
+            FirstMonth first) {
+        Objects.requireNonNull(paymentFor, "paymentFor");
+        Objects.requireNonNull(firstPaymentMonth, "firstPaymentMonth");
+        Objects.requireNonNull(first, "first");
+        if (!balance.isPositive()) {
+            throw new IllegalArgumentException("A projection needs a positive balance");
+        }
+        if (apr.signum() < 0) {
+            throw new IllegalArgumentException("A projection needs a non-negative APR");
+        }
+        List<ProjectionMonth> months = new ArrayList<>();
+        Money owed = balance;
+        Money afterMonthOne = null;
+        Money totalInterest = Money.zero(balance.currency());
+        for (int monthNumber = 1; monthNumber <= MAX_MONTHS; monthNumber++) {
+            YearMonth month = firstPaymentMonth.plusMonths(monthNumber - 1L);
+            Money interest = interestIn(monthNumber, owed, apr, first);
+            ProjectionMonth row =
+                    ProjectionMonth.of(
+                            monthNumber,
+                            month,
+                            owed,
+                            paymentIn(monthNumber, paymentFor.apply(month), first),
+                            interest);
+            months.add(row);
+            totalInterest = totalInterest.plus(interest);
+            if (row.clearsTheDebt()) {
+                return new Projection.Cleared(months, month, totalInterest);
+            }
+            owed = row.balanceAfter();
+            if (monthNumber == 1) {
+                afterMonthOne = owed;
+            } else if (monthNumber == 13 && owed.compareTo(afterMonthOne) >= 0) {
+                return new Projection.None(Projection.Reason.NEVER_CLEARS);
+            }
         }
         return new Projection.None(Projection.Reason.EXCEEDS_MONTH_CAP);
     }

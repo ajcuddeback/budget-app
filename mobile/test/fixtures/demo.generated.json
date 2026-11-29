@@ -1483,7 +1483,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "demo",
@@ -3695,7 +3696,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "viewer",
@@ -5249,7 +5251,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "added",
@@ -6692,7 +6695,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "deleted",
@@ -8094,7 +8098,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "categorised",
@@ -9583,7 +9588,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "moved",
@@ -11077,7 +11083,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "transfer-edited",
@@ -12453,7 +12460,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "transfer-deleted",
@@ -13923,7 +13931,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "crossed",
@@ -15551,7 +15560,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "split",
@@ -17019,7 +17029,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "paired",

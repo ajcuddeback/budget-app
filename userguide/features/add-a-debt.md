@@ -29,8 +29,11 @@ bank connection.
    ![The Add a debt window with What you call it, Type and Who you owe it to filled in, and Balance now below them.](../images/add-a-debt--form-top.png)
 
    Whatever you'd say out loud — "Visa", "Car loan". **Type** starts on **Credit card**; change it
-   to **Car loan**, **Student loan**, **Mortgage**, **Personal loan** or **Medical**, or to
-   **Other loan** if none of those fit. The type shows beside the lender's name on the debt's row.
+   to **Line of credit / overdraft**, **Car loan**, **Student loan**, **Mortgage**,
+   **Personal loan** or **Medical**, or to **Other loan** if none of those fit. A credit card and a
+   line of credit are balances that can go up again; every other type is a loan you pay down. The
+   type shows beside the lender's name on the debt's row, under the name you gave it, even when
+   the two are the same.
    **Who you owe it to** is optional, and it's the lender's name off the statement. So is **Where
    to pay**: the lender's web address, starting `https://`. The debt's page then says **Pay at**
    and the site, and opens it in a new tab. A debt paid by a bill shows the bill's address if it
@@ -88,6 +91,35 @@ The new debt takes its place in the ladder straight away, and every date on the 
 again. A debt whose minimum is more than the whole plan can cover still appears — Budget Owl ranks
 it and says what it can, rather than refusing the figures you gave it.
 
+## When the bill pays more than the minimum
+
+A mortgage bill often carries more than the loan: escrow for taxes and insurance, mortgage
+insurance, fees. Until you say what the rest is, Budget Owl counts only the minimum toward the loan,
+and the debt's own page asks:
+
+![The What the bill pays card: Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?, with boxes for Escrow, Mortgage insurance and Fees, each payment, and Save what the bill pays.](../images/add-a-debt--split-question.png)
+
+1. Open the debt from **Your debts**.
+2. Under **What the bill pays**, enter what each payment carries in **Escrow, each payment**,
+   **Mortgage insurance, each payment** and **Fees, each payment**. Leave a box empty for none.
+3. Select **Save what the bill pays**.
+
+Whatever you don't name is counted as extra toward the loan. With $600.00 of escrow, the card then
+reads:
+
+![The What the bill pays card once answered: $2,100.00 payment: $1,500.00 to the loan ($153.32 extra). The rest of each payment: $600.00 escrow. Paid once a month, on the bill's date.](../images/add-a-debt--split-answered.png)
+
+A bill paid every two weeks pays 26 times a year, so two months a year have three payments, and
+the plan counts them in the months they fall.
+
+The **Loan terms** card then gives both dates, on the debt's own payment and in your plan:
+
+![The Loan terms card for the mortgage, with Gone by February 2047 on its own payment · January 2046 in your plan (roll-over from June 2032), and the line saying the formula gives $1,439.14 for $250,000.00 over 360 months at 5.625%, while your minimum is $1,346.68.](../images/add-a-debt--both-dates.png)
+
+If you entered **Original term, in months** in **Edit terms**, the card also checks your minimum
+against the usual loan formula and says when they differ. Your minimum is always what the plan
+uses.
+
 ## Changing a debt's terms later
 
 Select **Edit terms**, on the debt's row in **Your debts** or at the top of its own page. It's the
@@ -97,6 +129,15 @@ same window, with one extra box.
 
 Tick **Work the rate out for me** and Budget Owl works the rate out from your other figures and
 marks it **Solved**. Your own figure is removed. Untick it to go back to entering one yourself.
+
+The same window has a few boxes you can leave empty:
+
+- **Your own extra each month**: an amount you pay on top of this debt's minimum every month,
+  outside the plan's extra.
+- **Original term, in months**: from the loan papers, 360 for 30 years. Used only to check the
+  minimum.
+- **Don't roll money onto this debt**: the debt keeps its own payment, and money freed by other
+  debts goes to the next one instead.
 
 ## Things that can go wrong
 

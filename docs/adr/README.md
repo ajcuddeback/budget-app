@@ -71,3 +71,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0044](0044-income-projects-paychecks-and-its-terms-are-effective-dated.md) | Income projects paychecks, and its pay terms are effective-dated | Accepted      | 2026-11-28 |
 | [0045](0045-every-real-movement-is-a-transaction-and-plan-items-link-to-it.md) | Every real movement is a transaction, and plan items link to what fulfilled it | Accepted      | 2026-11-28 |
 | [0046](0046-freed-minimums-roll-down-and-the-plan-field-is-the-extra.md) | Freed minimums roll down; the plan's field is the extra | Accepted      | 2026-11-29 |
+| [0047](0047-a-linked-bill-pays-its-debt-on-its-cadence-less-its-confirmed-parts.md) | A linked bill pays its debt on its cadence, less its confirmed parts | Accepted      | 2026-11-29 |

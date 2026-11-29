@@ -37,7 +37,12 @@ public record NewDebt(
         YearMonth payoffMonth,
         UUID accountId,
         UUID billId,
-        String payUrl) {
+        String payUrl,
+        OptionalTerms optional) {
+
+    public NewDebt {
+        optional = optional == null ? OptionalTerms.none() : optional;
+    }
 
     /** Redacted: every amount in here is somebody's debt. */
     @Override

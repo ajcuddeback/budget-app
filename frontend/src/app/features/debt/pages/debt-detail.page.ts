@@ -18,7 +18,7 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
-import { compareAmounts } from '../../../core/money';
+import { compareAmounts, trimAmount } from '../../../core/money';
 import { currentPeriod } from '../../../core/period';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import {
@@ -52,13 +52,17 @@ import {
   DebtPayment,
   PaymentPreview,
   PreviewPaymentRequest,
+  Schedule,
   SeriesPoint,
   TermSource,
+  UpdateDebtRequest,
   balanceSourceKey,
   debtTypeKey,
   isPaymentPreview,
   projectionReasonKey,
   provenanceKey,
+  heldFlat,
+  savedReasonKey,
 } from '../data/debt.models';
 import { DebtsService } from '../data/debts.service';
 
@@ -66,6 +70,19 @@ import { DebtsService } from '../data/debts.service';
 interface Said {
   readonly key: MessageKey;
   readonly params?: MessageParams;
+}
+
+/** One year of the schedule, collapsed under its own totals. */
+interface ScheduleYearView {
+  readonly year: number;
+  readonly summary: Said;
+  readonly months: readonly {
+    readonly month: string;
+    readonly paid: string;
+    readonly interest: string;
+    readonly principal: string;
+    readonly owed: string;
+  }[];
 }
 
 /**
@@ -181,6 +198,290 @@ export class DebtDetailPage {
   });
 
   protected readonly debt = computed(() => this.detail()?.debt ?? null);
+
+  /** The schedule, or null from a server that predates it or a refused read. */
+  protected readonly schedule = signal<Schedule | null>(null);
+
+  /** The bill-split question's three answers, as typed. */
+  protected readonly splitEscrow = signal('');
+  protected readonly splitInsurance = signal('');
+  protected readonly splitFees = signal('');
+
+  /** *"Gone by May 2052 on its own payment · April 2035 in your plan (roll-over from Dec 2030)"*. */
+  protected readonly bothDates = computed<Said | null>(() => {
+    const debt = this.debt();
+    if (!debt?.planPayoffMonth || !debt.payoffMonth || debt.planPayoffMonth === debt.payoffMonth) {
+      return null;
+    }
+    const params = {
+      own: this.i18n.formatMonth(debt.payoffMonth),
+      plan: this.i18n.formatMonth(debt.planPayoffMonth),
+    };
+    return debt.rollOver
+      ? {
+          key: 'debt.bothDatesRollOver',
+          params: { ...params, from: this.i18n.formatMonth(debt.rollOver.fromMonth) },
+        }
+      : { key: 'debt.bothDates', params };
+  });
+
+  /** What one payment of the linked bill is made of, worded (ADR-0047). The server's figures. */
+  protected readonly split = computed<readonly Said[]>(() => {
+    const debt = this.debt();
+    const bill = debt?.billPayment;
+    if (!debt || !bill || bill.needsConfirming) {
+      return [];
+    }
+    const money = (amount: string) => this.i18n.formatMoney(amount, debt.currency);
+    const lines: Said[] = [];
+    if (bill.partsExceedBill) {
+      lines.push({ key: 'debt.split.exceeds', params: { bill: money(bill.billAmount) } });
+    } else {
+      lines.push({
+        key: 'debt.split.line',
+        params: {
+          bill: money(bill.billAmount),
+          toward: money(bill.towardTheLoan),
+          extra: money(bill.extraPerPayment),
+        },
+      });
+    }
+    const parts = [
+      ['debt.split.escrow', bill.escrow],
+      ['debt.split.insurance', bill.insurance],
+      ['debt.split.fees', bill.fees],
+    ] as const;
+    const named = parts
+      .filter(([, amount]) => !/^0(\.0+)?$/.test(amount))
+      .map(([key, amount]) => this.i18n.t(key, { amount: money(amount) }));
+    if (named.length > 0) {
+      lines.push({ key: 'debt.split.parts', params: { parts: named.join(', ') } });
+    }
+    lines.push({ key: `debt.split.cadence.${bill.schedule}` as MessageKey });
+    return lines;
+  });
+
+  /** *"Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?"* */
+  protected readonly splitQuestion = computed<Said | null>(() => {
+    const debt = this.debt();
+    const bill = debt?.billPayment;
+    if (!debt || !bill?.needsConfirming) {
+      return null;
+    }
+    const money = (amount: string) => this.i18n.formatMoney(amount, debt.currency);
+    return {
+      key: 'debt.split.ask',
+      params: {
+        bill: money(bill.billAmount),
+        unexplained: money(bill.unexplained),
+        minimum: money(bill.minimumPerPayment),
+      },
+    };
+  });
+
+  /** The minimum against the formula for the original terms; never replaces it. */
+  protected readonly origination = computed<Said | null>(() => {
+    const debt = this.debt();
+    const check = debt?.originationCheck;
+    if (!debt || !check) {
+      return null;
+    }
+    const money = (amount: string) => this.i18n.formatMoney(amount, debt.currency);
+    const params = {
+      original: money(check.originalBalance),
+      term: check.termMonths,
+      rate: trimAmount(check.apr),
+      formula: money(check.formulaPayment),
+      minimum: money(check.minimumPayment),
+    };
+    return check.agrees
+      ? { key: 'debt.origination.agrees', params }
+      : { key: 'debt.origination.differs', params };
+  });
+
+  /** Interest saved against the debt at its own minimum, with the subtraction shown. */
+  protected readonly saved = computed<readonly Said[]>(() => {
+    const debt = this.debt();
+    const saved = this.detail()?.interestSaved;
+    if (!debt || !saved) {
+      return [];
+    }
+    if (saved.reason !== null || saved.saved === null) {
+      return [{ key: savedReasonKey(saved.reason) }];
+    }
+    const money = (amount: string | null) => this.i18n.formatMoney(amount ?? '0', debt.currency);
+    const months = saved.monthsSooner ?? 0;
+    const lines: Said[] = [
+      {
+        key: 'debt.saved.baseline',
+        params: {
+          interest: money(saved.baselineInterest),
+          month: this.i18n.formatMonth(saved.baselinePayoffMonth ?? ''),
+        },
+      },
+      {
+        key: 'debt.saved.plan',
+        params: {
+          interest: money(saved.planInterest),
+          month: this.i18n.formatMonth(saved.planPayoffMonth ?? ''),
+        },
+      },
+      {
+        key:
+          months > 1
+            ? 'debt.saved.months'
+            : months === 1
+              ? 'debt.saved.oneMonth'
+              : 'debt.saved.sameMonth',
+        params: {
+          baseline: money(saved.baselineInterest),
+          plan: money(saved.planInterest),
+          saved: money(saved.saved),
+          months,
+        },
+      },
+      { key: 'debt.saved.estimate' },
+    ];
+    return lines;
+  });
+
+  /** Cumulative interest, each at its own minimum against the plan. */
+  protected readonly savedChart = computed<readonly ChartSeries[]>(() => {
+    const debt = this.debt();
+    const lines = this.detail()?.beforeAfter;
+    if (!debt || !lines) {
+      return [];
+    }
+    return [
+      this.lineFrom(
+        'saved-plan',
+        'debt.saved.linePlan',
+        heldFlat(lines.planInterest, lines.baselineInterest),
+        'selected',
+        debt,
+      ),
+      this.lineFrom(
+        'saved-base',
+        'debt.saved.lineBaseline',
+        lines.baselineInterest,
+        'baseline',
+        debt,
+      ),
+    ];
+  });
+
+  protected readonly scheduleNote = computed<Said | null>(() => {
+    const schedule = this.schedule();
+    const debt = this.debt();
+    if (!schedule || !debt) {
+      return null;
+    }
+    if (schedule.years.length === 0) {
+      return {
+        key: 'debt.schedule.none',
+        params: { reason: this.i18n.t(projectionReasonKey(schedule.reason ?? '')) },
+      };
+    }
+    return { key: schedule.source === 'PLAN' ? 'debt.schedule.notePlan' : 'debt.schedule.noteOwn' };
+  });
+
+  protected readonly scheduleTotal = computed<Said | null>(() => {
+    const schedule = this.schedule();
+    const debt = this.debt();
+    if (!schedule?.totalInterest || !schedule.payoffMonth || !debt) {
+      return null;
+    }
+    return {
+      key: 'debt.schedule.total',
+      params: {
+        interest: this.i18n.formatMoney(schedule.totalInterest, debt.currency),
+        month: this.i18n.formatMonth(schedule.payoffMonth),
+      },
+    };
+  });
+
+  protected readonly scheduleYears = computed<readonly ScheduleYearView[]>(() => {
+    const schedule = this.schedule();
+    const debt = this.debt();
+    if (!schedule || !debt) {
+      return [];
+    }
+    const money = (amount: string) => this.i18n.formatMoney(amount, debt.currency);
+    return schedule.years.map((year) => ({
+      year: year.year,
+      summary: {
+        key: 'debt.schedule.year',
+        params: {
+          year: year.year,
+          paid: money(year.paid),
+          interest: money(year.interest),
+          closing: money(year.closingBalance),
+        },
+      },
+      months: year.months.map((row) => ({
+        month: this.i18n.formatMonth(row.month),
+        paid: money(row.paid),
+        interest: money(row.interest),
+        principal: money(row.principal),
+        owed: money(row.closingBalance),
+      })),
+    }));
+  });
+
+  private lineFrom(
+    id: string,
+    nameKey: MessageKey,
+    points: readonly SeriesPoint[],
+    role: ChartSeries['role'],
+    debt: Debt,
+  ): ChartSeries {
+    const name = this.i18n.t(nameKey);
+    const plotted = points.map((point) => ({
+      month: point.month,
+      label: this.i18n.formatMonth(point.month),
+      amount: point.balance,
+    }));
+    const first = plotted[0];
+    const last = plotted[plotted.length - 1];
+    return {
+      id,
+      name,
+      role,
+      points: plotted,
+      said:
+        first && last
+          ? this.i18n.t('debt.chart.said', {
+              name,
+              from: this.i18n.formatMoney(first.amount, debt.currency),
+              fromMonth: first.label,
+              to: this.i18n.formatMoney(last.amount, debt.currency),
+              toMonth: last.label,
+            })
+          : name,
+    };
+  }
+
+  /** Answers the split question: the parts given, and whatever is left counted as extra. */
+  protected async saveSplit(): Promise<void> {
+    const debt = this.debt();
+    if (!debt) {
+      return;
+    }
+    const patch: UpdateDebtRequest = { version: debt.version, billSplitConfirmed: true };
+    const parts = [
+      ['escrowPerPayment', this.splitEscrow().trim()],
+      ['insurancePerPayment', this.splitInsurance().trim()],
+      ['feesPerPayment', this.splitFees().trim()],
+    ] as const;
+    for (const [field, value] of parts) {
+      if (value !== '') {
+        patch[field] = value;
+      }
+    }
+    await this.run(() => firstValueFrom(this.debtsService.update(debt.id, patch)), {
+      key: 'debt.updated',
+    });
+  }
 
   /** The card this debt reads its balance from, which is where it is paid; else `null`. */
   protected readonly fromCard = computed(() => {
@@ -593,6 +894,10 @@ export class DebtDetailPage {
       firstValueFrom(this.billsService.list(currentPeriod(), false)),
     ]);
     this.detail.set(detail);
+    // Its own request, and never a reason to fail the page: a server that predates it has none.
+    this.schedule.set(
+      await firstValueFrom(this.debtsService.schedule(id)).catch((): Schedule | null => null),
+    );
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);
     this.siblings.set(debts.debts);

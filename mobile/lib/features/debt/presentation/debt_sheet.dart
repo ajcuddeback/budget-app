@@ -66,7 +66,10 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   late final _original = TextEditingController(text: _initial.originalBalance);
   late final _currency = TextEditingController();
   late final _payUrl = TextEditingController(text: _initial.payUrl);
-  late DebtType _type = _initial.type;
+  late final _extra = TextEditingController(text: _initial.extraPerMonth);
+  late final _term = TextEditingController(text: _initial.originalTermMonths);
+  late bool _noRollOver = _initial.noRollOver;
+  late DebtType? _type = _initial.type;
   late CalendarDate _balanceDate = _initial.balanceDate;
   late bool _aprSolved = _initial.aprSolved;
   late String? _accountId = _initial.accountId;
@@ -76,9 +79,23 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
 
   bool get _editing => widget.debt != null;
 
+  /// A card or a line of credit: a balance that can go up again, with no term to check.
+  bool get _revolving => (_type?.kind ?? widget.debt?.kind) == 'CREDIT_CARD';
+
   @override
   void dispose() {
-    for (final c in [_name, _servicer, _balance, _apr, _minimum, _original, _currency, _payUrl]) {
+    for (final c in [
+      _name,
+      _servicer,
+      _balance,
+      _apr,
+      _minimum,
+      _original,
+      _currency,
+      _extra,
+      _term,
+      _payUrl,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -113,6 +130,10 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
       accountId: _accountId,
       billId: _billId,
       payUrl: _payUrl.text,
+      extraPerMonth: _extra.text,
+      // A revolving balance has no original term: the field is not offered, and nothing is sent.
+      originalTermMonths: _revolving ? _initial.originalTermMonths : _term.text,
+      noRollOver: _noRollOver,
     );
     setState(() {
       _busy = true;
@@ -173,6 +194,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         ),
         fieldGap,
         DropdownButtonFormField<DebtType>(
+          // Empty for a type this phone does not know: the server's stands until one is chosen.
           initialValue: _type,
           isExpanded: true,
           decoration: InputDecoration(
@@ -347,6 +369,50 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
               DropdownMenuItem<String?>(value: billId, child: const Text('')),
           ],
           onChanged: (id) => setState(() => _billId = id),
+        ),
+        fieldGap,
+        TextFormField(
+          controller: _extra,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(
+            labelText: l.debt_field_extraPerMonth,
+            helperText: l.debt_field_extraPerMonthHint,
+            helperMaxLines: 4,
+          ),
+          validator: (value) => amountProblem(context, value, required: false),
+        ),
+        if (!_revolving) ...[
+          fieldGap,
+          TextFormField(
+            controller: _term,
+            keyboardType: TextInputType.number,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l.debt_field_originalTerm,
+              helperText: l.debt_field_originalTermHint,
+              helperMaxLines: 3,
+            ),
+            validator: (value) {
+              final text = (value ?? '').trim();
+              if (text.isEmpty) return null;
+              final months = int.tryParse(text);
+              return months == null || months < 1 || months > 600
+                  ? l.debt_field_originalTermHint
+                  : null;
+            },
+          ),
+        ],
+        fieldGap,
+        CheckboxListTile(
+          value: _noRollOver,
+          contentPadding: EdgeInsetsDirectional.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(l.debt_field_noRollOver),
+          subtitle: Text(l.debt_field_noRollOverHint),
+          onChanged: (on) => setState(() => _noRollOver = on ?? false),
         ),
         fieldGap,
         FilledButton(

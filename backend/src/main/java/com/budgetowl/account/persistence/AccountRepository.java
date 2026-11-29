@@ -75,7 +75,8 @@ public interface AccountRepository extends Repository<Account, UUID> {
     /**
      * The same, holding the row until the transaction ends: <b>Pay from</b> takes the card's lock
      * before it reads what its items still owe, so two payments of one item queue rather than both
-     * paying it.
+     * paying it. Editing, deleting or pairing a row on a card takes it too, so an edit and a
+     * payment of one item queue the same way.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Account a where a.id = :id and a.householdId = :householdId")

@@ -30,6 +30,7 @@ import {
   DEMO_DEBT_DETAIL,
   DEMO_DEBT_STATE_DETAIL,
   DEMO_DEBT_PAYMENTS,
+  DEMO_DEBT_SCHEDULES,
   DEMO_GOALS,
   DEMO_GOAL_DETAIL,
   DEMO_GOAL_PLANS,
@@ -1651,6 +1652,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         },
         'application/problem+json',
       );
+    }
+    const debtSchedule = url.pathname.match(/^\/api\/debts\/([^/]+)\/schedule$/);
+    if (method === 'GET' && debtSchedule) {
+      const schedule = DEMO_DEBT_SCHEDULES[debtSchedule[1] as keyof typeof DEMO_DEBT_SCHEDULES];
+      return schedule === undefined
+        ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
+        : json(route, 200, schedule);
     }
     const debtPayments = url.pathname.match(/^\/api\/debts\/([^/]+)\/payments$/);
     if (method === 'GET' && debtPayments) {

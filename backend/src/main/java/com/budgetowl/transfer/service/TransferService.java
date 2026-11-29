@@ -17,6 +17,7 @@ import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
+import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionView;
@@ -25,6 +26,8 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -264,6 +267,7 @@ public class TransferService {
         // round cannot deadlock. EnvelopeService takes the same lock before filing a row, so the
         // envelope check below cannot be raced (slice-12 security re-audit).
         requirePresent(request.withTransactionId());
+        holdCards(householdId, List.of(transactionId, request.withTransactionId()));
         boolean otherFirst = request.withTransactionId().compareTo(transactionId) < 0;
         Transaction other =
                 otherFirst ? requireRow(request.withTransactionId(), householdId) : null;
@@ -387,6 +391,28 @@ public class TransferService {
                     ErrorCode.VALIDATION_FAILED,
                     "a transaction is required",
                     Map.of("field", "withTransactionId"));
+        }
+    }
+
+    /**
+     * The row locks of whichever of these rows' accounts are cards, in id order, taken before the
+     * rows' own. <b>Pay from</b> takes its card first and {@code V25}'s trigger then the item, so
+     * pairing in the same order queues behind a payment rather than deadlocking with it, and the
+     * guard on the item then sees what the payment paid ({@code 409 card-item-paid}). A row that is
+     * not this household's is skipped here and is the {@code 404} below.
+     */
+    private void holdCards(UUID householdId, List<UUID> transactionIds) {
+        SortedSet<UUID> accountIds = new TreeSet<>();
+        for (TransactionAccount row : transactions.accountsOf(householdId, transactionIds)) {
+            accountIds.add(row.accountId());
+        }
+        for (UUID accountId : accountIds) {
+            accounts.findByIdAndHouseholdId(accountId, householdId)
+                    .filter(Account::isCard)
+                    .ifPresent(
+                            card ->
+                                    accounts.findByIdAndHouseholdIdForUpdate(
+                                            card.id(), householdId));
         }
     }
 

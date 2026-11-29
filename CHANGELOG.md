@@ -13,10 +13,32 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
-- **Debts have a type**: credit card, car loan, student loan, mortgage, personal loan, medical or
-  other loan, on the web and on the phone. Pick it when you add a debt or edit its terms, and it
+- **Debts have a type**: credit card, line of credit / overdraft, car loan, student loan,
+  mortgage, personal loan, medical or other loan, on the web and on the phone. Pick it when you add a debt or edit its terms, and it
   shows on the debt's row. After upgrading, your cards read **Credit card** and your other debts
   **Other loan** until you change them; nothing else about them changes. (#37)
+- **The phone keeps a debt type it does not know.** Editing such a debt on an older phone no
+  longer turns it into **Other loan**; the type is sent only when you choose a new one. (#37)
+- **A debt paid by a bill follows that bill.** A fortnightly bill pays 26 times a year, so two
+  months a year have three payments. A mortgage's escrow, mortgage insurance and fees can be
+  named for each payment, and the page shows the split: *"$2,100.00 payment: $1,500.00 to the
+  loan ($153.32 extra)"*. A debt can also carry a regular extra of its own each month. Until you
+  say what a bill above the minimum pays, only the minimum counts: the debt's page asks *"Your
+  $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?"* (#46)
+- **Debts grouped by type.** The debt plan shows when each kind of debt is gone, soonest first,
+  with what is owed on it. Grouping changes no order and no payment. (#48)
+- **Interest saved, and the schedule.** The plan and each debt show the interest saved against
+  each debt paid at its own minimum, with the subtraction written out and how many months
+  sooner, and two before-and-after charts. Each debt's page has its month-by-month schedule,
+  one year at a time. A mortgage can record its original amount and term; the page says when the
+  minimum differs from what the formula gives, and still uses your minimum. All of it is an
+  estimate, and says so. (#50)
+- **Roll-over in words.** Each debt in the plan says when money starts rolling onto it and how
+  much. The comparison line is now named **No extra (freed minimums still roll)**. A debt's page
+  shows both dates: on its own payment and in your plan. A debt can be marked **Don't roll money
+  onto this debt**, and the plan says when snowball gives the same date. (#56)
+- **Payoff markers on Balance to zero**: each debt's payoff month is marked on the chart and
+  listed under it.
 - **Credit cards have a page of their own**, on the web and on the phone: what the card owes, how
   much of your limit that is, each purchase not yet paid with how long it has waited, and recent
   payments. **Pay from…** records one transfer from the account you choose and ticks off the
@@ -49,6 +71,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Upgrade the server before installing the new phone app: a new phone sends a debt's type, which
   an older server refuses. Existing cards become **Credit card** and other debts **Other loan**;
   every other figure is unchanged.
+- No debt's date moves on upgrade because of a bill. A debt whose bill is more than its minimum
+  keeps counting only the minimum until you answer the question on its page. A debt paid by a
+  fortnightly or weekly bill is now dated by that bill's payment days, so its month can move
+  by one either way for the same yearly total.
+- New phone builds read the new plan figures only from an upgraded server; an older phone keeps
+  working against the new server.
 - Purchases on a card recorded before this version are not listed as unpaid; the card's balance is
   unchanged and paying the whole balance still pays them. Debts already linked to a card keep their
   own balance. Update the server before the phone.

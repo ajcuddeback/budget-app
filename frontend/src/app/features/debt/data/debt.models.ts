@@ -34,6 +34,7 @@ export type DebtKind = 'CREDIT_CARD' | 'INSTALLMENT';
 /** What the household calls a debt. A label: the arithmetic is the same for every one. */
 export const DEBT_TYPES = [
   'CREDIT_CARD',
+  'LINE_OF_CREDIT',
   'CAR_LOAN',
   'STUDENT_LOAN',
   'MORTGAGE',
@@ -46,6 +47,7 @@ export type DebtType = (typeof DEBT_TYPES)[number];
 
 const DEBT_TYPE_KEY: Readonly<Record<DebtType, MessageKey>> = {
   CREDIT_CARD: 'debt.type.CREDIT_CARD',
+  LINE_OF_CREDIT: 'debt.type.LINE_OF_CREDIT',
   CAR_LOAN: 'debt.type.CAR_LOAN',
   STUDENT_LOAN: 'debt.type.STUDENT_LOAN',
   MORTGAGE: 'debt.type.MORTGAGE',
@@ -60,9 +62,12 @@ export function debtTypeKey(type: string): MessageKey {
     : 'debt.type.unknown';
 }
 
-/** The kind a type decides: a credit card revolves, and every other type is an installment. */
+/**
+ * The kind a type decides: a credit card and a line of credit revolve, and every other type is an
+ * installment.
+ */
 export function kindOfType(type: DebtType): DebtKind {
-  return type === 'CREDIT_CARD' ? 'CREDIT_CARD' : 'INSTALLMENT';
+  return type === 'CREDIT_CARD' || type === 'LINE_OF_CREDIT' ? 'CREDIT_CARD' : 'INSTALLMENT';
 }
 
 /**
@@ -215,6 +220,151 @@ export interface Debt {
   paidOffAt: string | null;
   paymentCount: number;
   version: number;
+  // Optional below: a server that predates them sends none, and the page shows what it did.
+  /** Per payment of the linked bill, none of which reduces the balance (ADR-0047). */
+  escrowPerPayment?: string | null;
+  insurancePerPayment?: string | null;
+  feesPerPayment?: string | null;
+  /** The household's own regular extra, every month. */
+  extraPerMonth?: string | null;
+  billSplitConfirmed?: boolean;
+  /** What one payment of the linked bill is made of; null without a cadence. */
+  billPayment?: BillPayment | null;
+  originalTermMonths?: number | null;
+  originationCheck?: OriginationCheck | null;
+  /** The household rolls nothing onto this debt. */
+  noRollOver?: boolean;
+  /** `YYYY-MM`: when the plan clears it, beside its own `payoffMonth`. */
+  planPayoffMonth?: string | null;
+  rollOver?: RollOver | null;
+}
+
+/** What one payment of the linked bill is made of (ADR-0047). Every figure is the server's. */
+export interface BillPayment {
+  schedule: 'MONTHLY' | 'FORTNIGHTLY' | 'WEEKLY';
+  paymentsPerYear: number;
+  billAmount: string;
+  minimumPerPayment: string;
+  escrow: string;
+  insurance: string;
+  fees: string;
+  towardTheLoan: string;
+  extraPerPayment: string;
+  partsExceedBill: boolean;
+  /** The bill is above the minimum and nobody has said what the rest is: ask. */
+  needsConfirming: boolean;
+  unexplained: string;
+}
+
+/** The minimum against the annuity formula for the original terms. Never replaces it. */
+export interface OriginationCheck {
+  originalBalance: string;
+  apr: string;
+  termMonths: number;
+  formulaPayment: string;
+  minimumPayment: string;
+  agrees: boolean;
+}
+
+/** When the plan's money starts rolling onto a debt. */
+export interface RollOver {
+  fromMonth: string;
+  afterDebtId: string;
+  afterName: string;
+  amount: string;
+  ownPayment: string;
+  rolledIn: string;
+}
+
+/** Interest saved against each debt at its own minimum. Null figures carry a reason. */
+export interface InterestSaved {
+  baselineInterest: string | null;
+  planInterest: string | null;
+  saved: string | null;
+  baselinePayoffMonth: string | null;
+  planPayoffMonth: string | null;
+  monthsSooner: number | null;
+  reason: string | null;
+}
+
+/** Before and after: each debt at its own minimum against the plan. */
+export interface BeforeAfter {
+  baselineBalance: SeriesPoint[];
+  planBalance: SeriesPoint[];
+  baselineInterest: SeriesPoint[];
+  planInterest: SeriesPoint[];
+  seriesMonthStride: number;
+}
+
+/**
+ * A running total held at its last figure across the months another series runs on: interest
+ * paid so far stops growing once the plan clears, it does not vanish. Only for cumulative series —
+ * a balance that ends has ended.
+ */
+export function heldFlat(total: SeriesPoint[], longer: SeriesPoint[]): SeriesPoint[] {
+  const last = total.at(-1);
+  if (last === undefined) {
+    return total;
+  }
+  return [
+    ...total,
+    ...longer
+      .filter((point) => point.month > last.month)
+      .map((point) => ({
+        month: point.month,
+        balance: last.balance,
+      })),
+  ];
+}
+
+/** Why there is no saving to show, worded; anything new reads as the plan not clearing. */
+export function savedReasonKey(reason: string | null): MessageKey {
+  return reason === 'baseline-never-clears'
+    ? 'debt.saved.reason.baseline-never-clears'
+    : 'debt.saved.reason.never-clears';
+}
+
+/** One debt type the household has, sorted soonest cleared first. */
+export interface TypeGroup {
+  type: string;
+  currency: string;
+  debtCount: number;
+  owed: string;
+  debtFreeMonth: string | null;
+  paidOffMonth: string | null;
+  reason: string | null;
+  series: SeriesPoint[];
+  seriesMonthStride: number;
+  interestSaved: InterestSaved | null;
+}
+
+/** A debt's amortization schedule, by year. */
+export interface Schedule {
+  source: 'PLAN' | 'OWN';
+  currency: string;
+  payoffMonth: string | null;
+  totalInterest: string | null;
+  totalPaid: string | null;
+  reason: string | null;
+  years: ScheduleYear[];
+}
+
+export interface ScheduleYear {
+  year: number;
+  paid: string;
+  interest: string;
+  principal: string;
+  closingBalance: string;
+  months: ScheduleMonth[];
+}
+
+export interface ScheduleMonth {
+  month: string;
+  openingBalance: string;
+  paid: string;
+  interest: string;
+  principal: string;
+  closingBalance: string;
 }
 
 /**
@@ -264,6 +414,8 @@ export interface DebtDetail {
   seriesMonthStride: number;
   /** True when paying the minimum *is* the plan, so one line is the whole story. */
   atMinimumIsTheSameLine: boolean;
+  interestSaved?: InterestSaved | null;
+  beforeAfter?: BeforeAfter | null;
 }
 
 /** One payment, with the split as it was recorded and how the row got here. */
@@ -368,6 +520,10 @@ export interface Rung {
   monthlyAmount: string;
   payoffMonth: string | null;
   totalInterest: string | null;
+  type?: string;
+  interestSaved?: InterestSaved | null;
+  noRollOver?: boolean;
+  rollOver?: RollOver | null;
 }
 
 /**
@@ -386,6 +542,8 @@ export interface StrategyProjection {
   rungs: Rung[];
   series: SeriesPoint[];
   seriesMonthStride: number;
+  /** From which month the plan no longer needs part of its money, and how much. */
+  returned?: { fromMonth: string; amount: string } | null;
 }
 
 /**
@@ -413,6 +571,8 @@ export interface CurrencyGroup {
   /** How much sooner, and cheaper, the extra clears the group. Null unless both clear. */
   monthsSavedByExtra: number | null;
   interestSavedByExtra: string | null;
+  interestSaved?: InterestSaved | null;
+  beforeAfter?: BeforeAfter | null;
 }
 
 /** A paid-off debt whose minimum the plan keeps. */
@@ -445,6 +605,8 @@ export interface Plan {
   /** One per currency, the household's base currency first. */
   currencies: CurrencyGroup[];
   version: number;
+  /** One per debt type, soonest cleared first. Absent from an older server. */
+  groups?: TypeGroup[];
 }
 
 /** A solved term set, with the one field that was derived named. */
@@ -491,6 +653,13 @@ export interface CreateDebtRequest {
   payoffMonth?: string;
   accountId?: string;
   billId?: string;
+  escrowPerPayment?: string;
+  insurancePerPayment?: string;
+  feesPerPayment?: string;
+  extraPerMonth?: string;
+  billSplitConfirmed?: boolean;
+  originalTermMonths?: number;
+  noRollOver?: boolean;
 }
 
 /**
@@ -530,6 +699,14 @@ export interface UpdateDebtRequest {
   billId?: string | null;
   /** Three-way. Only `CUSTOM` stores an order. */
   customOrder?: number | null;
+  /** Three-way, each. Sending any of the three parts confirms the bill's split. */
+  escrowPerPayment?: string | null;
+  insurancePerPayment?: string | null;
+  feesPerPayment?: string | null;
+  extraPerMonth?: string | null;
+  billSplitConfirmed?: boolean;
+  originalTermMonths?: number | null;
+  noRollOver?: boolean;
 }
 
 /** The amount a sheet is about to record, asked about before it is. */

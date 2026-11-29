@@ -411,6 +411,8 @@ class MobilePlansFixtureIT extends ApiTestBase {
         readHome(record, owner);
         readDebtPlan(record, owner);
         readDebtDetails(record, owner, plans, debts);
+        // The schedule is read when its section is opened, so once is enough.
+        record.send(owner, "GET", "/api/debts/" + plans.id("deb-0001") + "/schedule", null);
         // What the log-a-payment sheet asks before anything is recorded: the Visa at what the plan
         // gives it, and at that plus the sheet's one-tap fifty, on the date the sheet opens with:
         // which month's interest a payment carries depends on its date (ADR-0043).
@@ -611,6 +613,54 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "paid-off",
                 "freed",
                 "{\"version\":%d,\"extraAmount\":\"100\"}");
+
+        // A mortgage paid through a $2,100 bill carrying $600 of escrow (ADR-0047): asked what the
+        // rest of the bill is, then answered. Last, so every state above keeps its household.
+        UUID mortgageBill =
+                id(
+                        owner.client()
+                                .post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Mortgage payment","expectedAmount":"2100.00",
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                                        """));
+        plans.ids().put("bil-0011", mortgageBill);
+        plans.stable().put(mortgageBill, "bil-0011");
+        UUID mortgage =
+                debtId(
+                        owner.client()
+                                .post(
+                                        "/api/debts",
+                                        """
+                                        {"name":"Mortgage","kind":"INSTALLMENT","type":"MORTGAGE",
+                                         "servicer":"Rocket Mortgage","balance":"218454.93",
+                                         "balanceDate":"%s","apr":"5.625",
+                                         "minimumPayment":"1346.68","originalBalance":"250000.00",
+                                         "originalTermMonths":360,"billId":"%s"}
+                                        """
+                                                .formatted(TODAY, mortgageBill)));
+        plans.ids().put("deb-0009", mortgage);
+        plans.stable().put(mortgage, "deb-0009");
+        List<String> mortgageOnly = List.of("deb-0009");
+        record.in("mortgage");
+        readHome(record, owner);
+        readDebtPlan(record, owner);
+        readDebtDetails(record, owner, plans, mortgageOnly);
+        String mortgagePath = "/api/debts/" + mortgage;
+        debtStep(
+                record,
+                owner,
+                plans,
+                mortgageOnly,
+                "mortgage",
+                "mortgage-answered",
+                "PATCH",
+                mortgagePath,
+                "{\"version\":"
+                        + detailVersion(owner, mortgagePath)
+                        + ",\"billSplitConfirmed\":true,\"escrowPerPayment\":\"600\"}");
+        record.send(owner, "GET", mortgagePath + "/schedule", null);
 
         write(record, plans, "debt");
     }

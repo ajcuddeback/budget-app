@@ -69,7 +69,7 @@ class DebtTypeUpgradeIT {
                                     postgres.getPassword()));
             List<String> before = jdbc.queryForList(ROWS_WITHOUT_TYPE, String.class);
 
-            // V24 alone: V25 (card items) adds debts.balance_from_account, a column of its own.
+            // V24 itself: a later migration's columns are that migration's own test's business.
             migrate(postgres, "24");
 
             assertThat(jdbc.queryForList(ROWS_WITHOUT_TYPE, String.class)).isEqualTo(before);
@@ -82,6 +82,16 @@ class DebtTypeUpgradeIT {
                             "Car loan INSTALLMENT OTHER",
                             "Student loan INSTALLMENT OTHER",
                             "Visa CREDIT_CARD CREDIT_CARD");
+
+            // A card upgraded this way can be re-typed as the other revolving type, and a loan
+            // cannot: the constraint maps both revolving types to the card kind.
+            jdbc.update("UPDATE debts SET type = 'LINE_OF_CREDIT' WHERE name = 'Visa'");
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                            () ->
+                                    jdbc.update(
+                                            "UPDATE debts SET type = 'LINE_OF_CREDIT'"
+                                                    + " WHERE name = 'Car loan'"))
+                    .hasMessageContaining("ck_debts_type_kind");
         }
     }
 }

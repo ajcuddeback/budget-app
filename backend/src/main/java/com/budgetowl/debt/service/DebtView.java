@@ -72,6 +72,17 @@ public record DebtView(
         boolean archived,
         Instant paidOffAt,
         long paymentCount,
+        Money escrowPerPayment,
+        Money insurancePerPayment,
+        Money feesPerPayment,
+        Money extraPerMonth,
+        boolean billSplitConfirmed,
+        OwnPayments.BillSplit billPayment,
+        Integer originalTermMonths,
+        OriginationCheck originationCheck,
+        boolean noRollOver,
+        YearMonth planPayoffMonth,
+        PayoffProjection.RollOver rollOver,
         long version) {
 
     /**

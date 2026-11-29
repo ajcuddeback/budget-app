@@ -759,7 +759,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "card",
@@ -1618,7 +1619,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "card-viewer",
@@ -2567,7 +2569,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "card-paid",
@@ -3556,7 +3559,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "card-interest",
@@ -3732,7 +3736,18 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null,
+        "originalTermMonths" : null,
+        "originationCheck" : null,
+        "noRollOver" : false,
+        "planPayoffMonth" : "2027-06",
+        "rollOver" : null
       },
       "pace" : [ {
         "month" : "2026-12",
@@ -3791,7 +3806,131 @@
         "balance" : "0.0000"
       } ],
       "seriesMonthStride" : 1,
-      "atMinimumIsTheSameLine" : true
+      "atMinimumIsTheSameLine" : true,
+      "interestSaved" : {
+        "baselineInterest" : "20.2800",
+        "planInterest" : "20.2800",
+        "saved" : "0.0000",
+        "baselinePayoffMonth" : "2027-06",
+        "planPayoffMonth" : "2027-06",
+        "monthsSooner" : 0,
+        "reason" : null
+      },
+      "beforeAfter" : {
+        "baselineBalance" : [ {
+          "month" : "2026-11",
+          "balance" : "243.2900"
+        }, {
+          "month" : "2026-12",
+          "balance" : "212.9300"
+        }, {
+          "month" : "2027-01",
+          "balance" : "181.9900"
+        }, {
+          "month" : "2027-02",
+          "balance" : "150.4600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "118.3300"
+        }, {
+          "month" : "2027-04",
+          "balance" : "85.5900"
+        }, {
+          "month" : "2027-05",
+          "balance" : "52.2200"
+        }, {
+          "month" : "2027-06",
+          "balance" : "18.2200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "0.0000"
+        } ],
+        "planBalance" : [ {
+          "month" : "2026-11",
+          "balance" : "243.2900"
+        }, {
+          "month" : "2026-12",
+          "balance" : "212.9300"
+        }, {
+          "month" : "2027-01",
+          "balance" : "181.9900"
+        }, {
+          "month" : "2027-02",
+          "balance" : "150.4600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "118.3300"
+        }, {
+          "month" : "2027-04",
+          "balance" : "85.5900"
+        }, {
+          "month" : "2027-05",
+          "balance" : "52.2200"
+        }, {
+          "month" : "2027-06",
+          "balance" : "18.2200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "0.0000"
+        } ],
+        "baselineInterest" : [ {
+          "month" : "2026-11",
+          "balance" : "0.0000"
+        }, {
+          "month" : "2026-12",
+          "balance" : "4.6400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "8.7000"
+        }, {
+          "month" : "2027-02",
+          "balance" : "12.1700"
+        }, {
+          "month" : "2027-03",
+          "balance" : "15.0400"
+        }, {
+          "month" : "2027-04",
+          "balance" : "17.3000"
+        }, {
+          "month" : "2027-05",
+          "balance" : "18.9300"
+        }, {
+          "month" : "2027-06",
+          "balance" : "19.9300"
+        }, {
+          "month" : "2027-07",
+          "balance" : "20.2800"
+        } ],
+        "planInterest" : [ {
+          "month" : "2026-11",
+          "balance" : "0.0000"
+        }, {
+          "month" : "2026-12",
+          "balance" : "4.6400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "8.7000"
+        }, {
+          "month" : "2027-02",
+          "balance" : "12.1700"
+        }, {
+          "month" : "2027-03",
+          "balance" : "15.0400"
+        }, {
+          "month" : "2027-04",
+          "balance" : "17.3000"
+        }, {
+          "month" : "2027-05",
+          "balance" : "18.9300"
+        }, {
+          "month" : "2027-06",
+          "balance" : "19.9300"
+        }, {
+          "month" : "2027-07",
+          "balance" : "20.2800"
+        } ],
+        "seriesMonthStride" : 1
+      }
     },
     "then" : "card-in-plan"
   }, {
@@ -4650,7 +4789,19 @@
             "extra" : "0.0000",
             "monthlyAmount" : "35.0000",
             "payoffMonth" : "2027-04",
-            "totalInterest" : "20.2800"
+            "totalInterest" : "20.2800",
+            "type" : "CREDIT_CARD",
+            "interestSaved" : {
+              "baselineInterest" : "20.2800",
+              "planInterest" : "20.2800",
+              "saved" : "0.0000",
+              "baselinePayoffMonth" : "2027-04",
+              "planPayoffMonth" : "2027-04",
+              "monthsSooner" : 0,
+              "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -4683,7 +4834,8 @@
             "month" : "2027-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -4723,7 +4875,8 @@
             "month" : "2027-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -4763,13 +4916,200 @@
             "month" : "2027-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : null,
         "monthsSavedByExtra" : null,
-        "interestSavedByExtra" : null
+        "interestSavedByExtra" : null,
+        "interestSaved" : {
+          "baselineInterest" : "20.2800",
+          "planInterest" : "20.2800",
+          "saved" : "0.0000",
+          "baselinePayoffMonth" : "2027-04",
+          "planPayoffMonth" : "2027-04",
+          "monthsSooner" : 0,
+          "reason" : null
+        },
+        "beforeAfter" : {
+          "baselineBalance" : [ {
+            "month" : "2026-08",
+            "balance" : "243.2900"
+          }, {
+            "month" : "2026-09",
+            "balance" : "243.2900"
+          }, {
+            "month" : "2026-10",
+            "balance" : "212.9300"
+          }, {
+            "month" : "2026-11",
+            "balance" : "181.9900"
+          }, {
+            "month" : "2026-12",
+            "balance" : "150.4600"
+          }, {
+            "month" : "2027-01",
+            "balance" : "118.3300"
+          }, {
+            "month" : "2027-02",
+            "balance" : "85.5900"
+          }, {
+            "month" : "2027-03",
+            "balance" : "52.2200"
+          }, {
+            "month" : "2027-04",
+            "balance" : "18.2200"
+          }, {
+            "month" : "2027-05",
+            "balance" : "0.0000"
+          } ],
+          "planBalance" : [ {
+            "month" : "2026-08",
+            "balance" : "243.2900"
+          }, {
+            "month" : "2026-09",
+            "balance" : "243.2900"
+          }, {
+            "month" : "2026-10",
+            "balance" : "212.9300"
+          }, {
+            "month" : "2026-11",
+            "balance" : "181.9900"
+          }, {
+            "month" : "2026-12",
+            "balance" : "150.4600"
+          }, {
+            "month" : "2027-01",
+            "balance" : "118.3300"
+          }, {
+            "month" : "2027-02",
+            "balance" : "85.5900"
+          }, {
+            "month" : "2027-03",
+            "balance" : "52.2200"
+          }, {
+            "month" : "2027-04",
+            "balance" : "18.2200"
+          }, {
+            "month" : "2027-05",
+            "balance" : "0.0000"
+          } ],
+          "baselineInterest" : [ {
+            "month" : "2026-08",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-10",
+            "balance" : "4.6400"
+          }, {
+            "month" : "2026-11",
+            "balance" : "8.7000"
+          }, {
+            "month" : "2026-12",
+            "balance" : "12.1700"
+          }, {
+            "month" : "2027-01",
+            "balance" : "15.0400"
+          }, {
+            "month" : "2027-02",
+            "balance" : "17.3000"
+          }, {
+            "month" : "2027-03",
+            "balance" : "18.9300"
+          }, {
+            "month" : "2027-04",
+            "balance" : "19.9300"
+          }, {
+            "month" : "2027-05",
+            "balance" : "20.2800"
+          } ],
+          "planInterest" : [ {
+            "month" : "2026-08",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-10",
+            "balance" : "4.6400"
+          }, {
+            "month" : "2026-11",
+            "balance" : "8.7000"
+          }, {
+            "month" : "2026-12",
+            "balance" : "12.1700"
+          }, {
+            "month" : "2027-01",
+            "balance" : "15.0400"
+          }, {
+            "month" : "2027-02",
+            "balance" : "17.3000"
+          }, {
+            "month" : "2027-03",
+            "balance" : "18.9300"
+          }, {
+            "month" : "2027-04",
+            "balance" : "19.9300"
+          }, {
+            "month" : "2027-05",
+            "balance" : "20.2800"
+          } ],
+          "seriesMonthStride" : 1
+        }
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "243.2900",
+        "debtFreeMonth" : "2027-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "243.2900"
+        }, {
+          "month" : "2026-09",
+          "balance" : "243.2900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "212.9300"
+        }, {
+          "month" : "2026-11",
+          "balance" : "181.9900"
+        }, {
+          "month" : "2026-12",
+          "balance" : "150.4600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "118.3300"
+        }, {
+          "month" : "2027-02",
+          "balance" : "85.5900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "52.2200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "18.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1,
+        "interestSaved" : {
+          "baselineInterest" : "20.2800",
+          "planInterest" : "20.2800",
+          "saved" : "0.0000",
+          "baselinePayoffMonth" : "2027-04",
+          "planPayoffMonth" : "2027-04",
+          "monthsSooner" : 0,
+          "reason" : null
+        }
+      } ]
     }
   }, {
     "state" : "card-in-plan",
@@ -5712,7 +6052,19 @@
             "extra" : "0.0000",
             "monthlyAmount" : "35.0000",
             "payoffMonth" : "2027-06",
-            "totalInterest" : "28.3500"
+            "totalInterest" : "28.3500",
+            "type" : "CREDIT_CARD",
+            "interestSaved" : {
+              "baselineInterest" : "28.3500",
+              "planInterest" : "28.3500",
+              "saved" : "0.0000",
+              "baselinePayoffMonth" : "2027-06",
+              "planPayoffMonth" : "2027-06",
+              "monthsSooner" : 0,
+              "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -5751,7 +6103,8 @@
             "month" : "2027-07",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -5797,7 +6150,8 @@
             "month" : "2027-07",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -5843,13 +6197,230 @@
             "month" : "2027-07",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : null,
         "monthsSavedByExtra" : null,
-        "interestSavedByExtra" : null
+        "interestSavedByExtra" : null,
+        "interestSaved" : {
+          "baselineInterest" : "28.3500",
+          "planInterest" : "28.3500",
+          "saved" : "0.0000",
+          "baselinePayoffMonth" : "2027-06",
+          "planPayoffMonth" : "2027-06",
+          "monthsSooner" : 0,
+          "reason" : null
+        },
+        "beforeAfter" : {
+          "baselineBalance" : [ {
+            "month" : "2026-08",
+            "balance" : "323.2900"
+          }, {
+            "month" : "2026-09",
+            "balance" : "288.2900"
+          }, {
+            "month" : "2026-10",
+            "balance" : "258.7900"
+          }, {
+            "month" : "2026-11",
+            "balance" : "228.7300"
+          }, {
+            "month" : "2026-12",
+            "balance" : "198.0900"
+          }, {
+            "month" : "2027-01",
+            "balance" : "166.8700"
+          }, {
+            "month" : "2027-02",
+            "balance" : "135.0500"
+          }, {
+            "month" : "2027-03",
+            "balance" : "102.6300"
+          }, {
+            "month" : "2027-04",
+            "balance" : "69.5900"
+          }, {
+            "month" : "2027-05",
+            "balance" : "35.9200"
+          }, {
+            "month" : "2027-06",
+            "balance" : "1.6100"
+          }, {
+            "month" : "2027-07",
+            "balance" : "0.0000"
+          } ],
+          "planBalance" : [ {
+            "month" : "2026-08",
+            "balance" : "323.2900"
+          }, {
+            "month" : "2026-09",
+            "balance" : "288.2900"
+          }, {
+            "month" : "2026-10",
+            "balance" : "258.7900"
+          }, {
+            "month" : "2026-11",
+            "balance" : "228.7300"
+          }, {
+            "month" : "2026-12",
+            "balance" : "198.0900"
+          }, {
+            "month" : "2027-01",
+            "balance" : "166.8700"
+          }, {
+            "month" : "2027-02",
+            "balance" : "135.0500"
+          }, {
+            "month" : "2027-03",
+            "balance" : "102.6300"
+          }, {
+            "month" : "2027-04",
+            "balance" : "69.5900"
+          }, {
+            "month" : "2027-05",
+            "balance" : "35.9200"
+          }, {
+            "month" : "2027-06",
+            "balance" : "1.6100"
+          }, {
+            "month" : "2027-07",
+            "balance" : "0.0000"
+          } ],
+          "baselineInterest" : [ {
+            "month" : "2026-08",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-10",
+            "balance" : "5.5000"
+          }, {
+            "month" : "2026-11",
+            "balance" : "10.4400"
+          }, {
+            "month" : "2026-12",
+            "balance" : "14.8000"
+          }, {
+            "month" : "2027-01",
+            "balance" : "18.5800"
+          }, {
+            "month" : "2027-02",
+            "balance" : "21.7600"
+          }, {
+            "month" : "2027-03",
+            "balance" : "24.3400"
+          }, {
+            "month" : "2027-04",
+            "balance" : "26.3000"
+          }, {
+            "month" : "2027-05",
+            "balance" : "27.6300"
+          }, {
+            "month" : "2027-06",
+            "balance" : "28.3200"
+          }, {
+            "month" : "2027-07",
+            "balance" : "28.3500"
+          } ],
+          "planInterest" : [ {
+            "month" : "2026-08",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "0.0000"
+          }, {
+            "month" : "2026-10",
+            "balance" : "5.5000"
+          }, {
+            "month" : "2026-11",
+            "balance" : "10.4400"
+          }, {
+            "month" : "2026-12",
+            "balance" : "14.8000"
+          }, {
+            "month" : "2027-01",
+            "balance" : "18.5800"
+          }, {
+            "month" : "2027-02",
+            "balance" : "21.7600"
+          }, {
+            "month" : "2027-03",
+            "balance" : "24.3400"
+          }, {
+            "month" : "2027-04",
+            "balance" : "26.3000"
+          }, {
+            "month" : "2027-05",
+            "balance" : "27.6300"
+          }, {
+            "month" : "2027-06",
+            "balance" : "28.3200"
+          }, {
+            "month" : "2027-07",
+            "balance" : "28.3500"
+          } ],
+          "seriesMonthStride" : 1
+        }
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "323.2900",
+        "debtFreeMonth" : "2027-06",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "323.2900"
+        }, {
+          "month" : "2026-09",
+          "balance" : "288.2900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "258.7900"
+        }, {
+          "month" : "2026-11",
+          "balance" : "228.7300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "198.0900"
+        }, {
+          "month" : "2027-01",
+          "balance" : "166.8700"
+        }, {
+          "month" : "2027-02",
+          "balance" : "135.0500"
+        }, {
+          "month" : "2027-03",
+          "balance" : "102.6300"
+        }, {
+          "month" : "2027-04",
+          "balance" : "69.5900"
+        }, {
+          "month" : "2027-05",
+          "balance" : "35.9200"
+        }, {
+          "month" : "2027-06",
+          "balance" : "1.6100"
+        }, {
+          "month" : "2027-07",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1,
+        "interestSaved" : {
+          "baselineInterest" : "28.3500",
+          "planInterest" : "28.3500",
+          "saved" : "0.0000",
+          "baselinePayoffMonth" : "2027-06",
+          "planPayoffMonth" : "2027-06",
+          "monthsSooner" : 0,
+          "reason" : null
+        }
+      } ]
     }
   }, {
     "state" : "card-undone",

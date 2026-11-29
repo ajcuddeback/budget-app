@@ -115,17 +115,30 @@ CREATE INDEX ix_card_item_payments_household_id
 -- Both rows on one card, the item spending and the payment a transfer leg arriving, and neither
 -- covered more than once over. The service checks all of this first and locks the card while it
 -- pays; this is what stays true when something else writes a row.
+--
+-- The item and the payment are read FOR UPDATE, item first, and held to the end of the
+-- transaction. Without it, an edit of the item committing while an allocation is in flight is
+-- invisible to both sides: the edit's guard sees no allocation yet, this sees the old amount, and
+-- both commit a 100.00 allocation on what is now a 50.00 item. With it, the edit waits for this
+-- transaction and its guard then sees the allocation, or this waits for the edit and judges the
+-- amount it left. Two allocations of one item queue the same way, so the sums below are complete.
 CREATE FUNCTION card_item_payments_enforce() RETURNS trigger
     LANGUAGE plpgsql AS $$
 DECLARE
     item        transactions%ROWTYPE;
     payment     transactions%ROWTYPE;
+    item_found  boolean;
     card_type   text;
     item_paid   numeric;
     paid_by_it  numeric;
 BEGIN
-    SELECT * INTO item FROM transactions WHERE id = NEW.item_id;
-    SELECT * INTO payment FROM transactions WHERE id = NEW.payment_id;
+    SELECT * INTO item FROM transactions WHERE id = NEW.item_id FOR UPDATE;
+    item_found := FOUND;
+    SELECT * INTO payment FROM transactions WHERE id = NEW.payment_id FOR UPDATE;
+    IF NOT item_found OR NOT FOUND THEN
+        RAISE EXCEPTION 'card item payment % names a row that is not there', NEW.id
+            USING ERRCODE = '23514', CONSTRAINT = 'ck_card_item_payments_same_card';
+    END IF;
     SELECT type INTO card_type FROM accounts WHERE id = item.account_id;
 
     IF item.household_id <> NEW.household_id OR payment.household_id <> NEW.household_id

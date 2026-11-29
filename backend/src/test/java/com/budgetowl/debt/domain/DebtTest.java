@@ -344,6 +344,21 @@ class DebtTest {
     }
 
     @Test
+    void a_line_of_credit_revolves_like_a_card_and_keeps_its_type_as_one() {
+        Debt debt = visa(household());
+
+        debt.retype(DebtType.LINE_OF_CREDIT);
+        assertThat(debt.kind()).isEqualTo(DebtKind.CREDIT_CARD);
+
+        debt.reclassify(DebtKind.CREDIT_CARD);
+        assertThat(debt.type()).isEqualTo(DebtType.LINE_OF_CREDIT);
+
+        debt.reclassify(DebtKind.INSTALLMENT);
+        assertThat(debt.type()).isEqualTo(DebtType.OTHER);
+        assertThat(DebtType.of(DebtKind.CREDIT_CARD)).isEqualTo(DebtType.CREDIT_CARD);
+    }
+
+    @Test
     void a_name_is_one_to_sixty_characters() {
         Debt debt = visa(household());
 

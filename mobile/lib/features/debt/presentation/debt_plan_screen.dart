@@ -413,8 +413,27 @@ class _PlanBody extends StatelessWidget {
           Gutter(
             child: NoticeBanner(text: l.debt_mixedCurrency, icon: Icons.info_outline),
           ),
+        // By type: each kind of debt's own debt-free month, soonest first. A reading of the
+        // ladder, so it changes no order and no payment.
+        if (plan.groups.isNotEmpty)
+          PlanCard(
+            title: l.debt_groups_heading,
+            children: [
+              CardNote(l.debt_groups_note),
+              for (final row in groupsOf(plan, f)) _GroupRow(row: row),
+            ],
+          ),
         for (final g in plan.currencies) ...[
           _ChartCard(plan: plan, group: g, f: f),
+          if (savedOf(g.interestSaved, g.currency, f) case final lines when lines.isNotEmpty)
+            PlanCard(
+              title: l.debt_saved_heading,
+              children: [
+                for (final said in lines) Sentence(context.said(said)),
+                if (g.beforeAfter case final BeforeAfter lines?)
+                  ...beforeAfterCharts(context, lines, g.currency, f),
+              ],
+            ),
           _CompareCard(
             plan: plan,
             group: g,
@@ -474,6 +493,97 @@ class _PlanBody extends StatelessWidget {
   }
 }
 
+/// One kind of debt: its name and month on one line, what is owed and what it saves under them.
+class _GroupRow extends StatelessWidget {
+  const _GroupRow({required this.row});
+
+  final GroupRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: SpaceTokens.s2,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Text(context.said(row.name), style: text.titleSmall),
+              Text(context.said(row.when), style: text.titleSmall),
+            ],
+          ),
+          Text(context.said(row.owed), style: muted),
+          if (row.saves case final said?) Text(context.said(said), style: muted),
+        ],
+      ),
+    );
+  }
+}
+
+/// Interest paid so far, and what is still owed: each at its own minimum against the plan. The
+/// plan's interest is held at its last figure once the plan clears; it stops growing, it does not
+/// vanish.
+List<Widget> beforeAfterCharts(
+  BuildContext context,
+  BeforeAfter lines,
+  String currency,
+  Formats f,
+) {
+  final l = context.l10n;
+  ChartSeries series(String id, String name, List<SeriesPoint> points, {required bool baseline}) {
+    final first = points.isEmpty ? null : points.first;
+    final last = points.isEmpty ? null : points.last;
+    return ChartSeries(
+      id: id,
+      name: name,
+      compared: false,
+      baseline: baseline,
+      points: [for (final p in points) ChartPoint(p.month, p.balance)],
+      said: first == null || last == null
+          ? name
+          : l.debt_chart_said(
+              name,
+              f.money(first.balance, currency),
+              f.month(first.month),
+              f.money(last.balance, currency),
+              f.month(last.month),
+            ),
+    );
+  }
+
+  final plan = l.debt_saved_linePlan;
+  final baseline = l.debt_saved_lineBaseline;
+  return [
+    const SizedBox(height: SpaceTokens.s3),
+    Text(l.debt_saved_interestChart, style: Theme.of(context).textTheme.titleSmall),
+    MonthsLineChart(
+      label: l.debt_saved_interestChart,
+      series: [
+        series(
+          'interest-plan',
+          plan,
+          heldFlat(lines.planInterest, lines.baselineInterest),
+          baseline: false,
+        ),
+        series('interest-base', baseline, lines.baselineInterest, baseline: true),
+      ],
+    ),
+    const SizedBox(height: SpaceTokens.s3),
+    Text(l.debt_saved_balanceChart, style: Theme.of(context).textTheme.titleSmall),
+    MonthsLineChart(
+      label: l.debt_saved_balanceChart,
+      series: [
+        series('balance-plan', plan, lines.planBalance, baseline: false),
+        series('balance-base', baseline, lines.baselineBalance, baseline: true),
+      ],
+    ),
+  ];
+}
+
 /// A strategy button: pressed when it is the one in force. Not a tab: pressing one **saves** a
 /// choice and changes every date on the page.
 class _StrategyButton extends StatelessWidget {
@@ -523,6 +633,8 @@ class _ChartCard extends StatelessWidget {
         if (!line.baseline) line,
     ];
     final saves = extraSavesOf(group, f);
+    // A mark per debt replaces the single debt-free mark: the last debt's month is that month.
+    final payoffs = payoffMarkersOf(plan, group, f);
     return PlanCard(
       title: l.debt_chartHeading,
       children: [
@@ -530,7 +642,7 @@ class _ChartCard extends StatelessWidget {
         MonthsLineChart(
           label: l.debt_chartHeading,
           series: lines,
-          marker: group.selected.debtFreeMonth == null
+          marker: group.selected.debtFreeMonth == null || payoffs.isNotEmpty
               ? null
               : ChartMarker(
                   group.selected.debtFreeMonth!,
@@ -543,10 +655,14 @@ class _ChartCard extends StatelessWidget {
           coincidentLabel: orders.length > 1
               ? l.debt_chart_coincide(orders.map((s) => s.name).join(' · '))
               : '',
+          markers: [for (final (month, said) in payoffs) ChartMarker(month, context.said(said))],
+          markersLabel: l.debt_chart_payoffMarkers,
         ),
         const SizedBox(height: SpaceTokens.s2),
         Sentence(context.said(headlineOf(group, f)), style: Theme.of(context).textTheme.titleSmall),
+        if (snowballSameOf(plan, group)) CardNote(l.debt_chart_snowballSame),
         if (saves != null) CardNote(context.said(saves)),
+        if (returnedOf(group, f) case final said?) CardNote(context.said(said)),
       ],
     );
   }
@@ -812,6 +928,7 @@ class _RungCard extends StatelessWidget {
             ],
           ),
           Sentence(context.said(row.paying), style: text.bodyMedium),
+          if (row.rollOver case final said?) Sentence(context.said(said), style: muted),
           Sentence(context.said(row.clears), style: muted),
           if (row.progress != null) Sentence(context.said(row.progress!), style: muted),
           const SizedBox(height: SpaceTokens.s2),

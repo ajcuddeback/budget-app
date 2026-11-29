@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../goldens/plans_golden_helpers.dart' show below, settlePreview;
 import '../../support/harness.dart';
 import '../plans_harness.dart';
+import '../recorded.dart';
 
 /// The debt plan and a debt's page through the widget tree, against `debt.generated.json`. Each
 /// write starts in the state the fixture chain recorded it from and must leave the server where the
@@ -209,6 +210,42 @@ void main() {
       expect(p.server.state, 'estimate-corrected');
     });
 
+    testWidgets('a bill above the minimum is asked about, then answered', (tester) async {
+      final p = await plan(tester, state: 'mortgage');
+      await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+
+      expect(
+        find.text(
+          r'Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      await type(tester, 'Escrow, each payment', '600');
+      await p.tap('Save what the bill pays');
+
+      expect(p.writes, ['PATCH /api/debts/deb-0009']);
+      expect(p.server.state, 'mortgage-answered');
+      expect(
+        find.text(
+          r'$2,100.00 payment: $1,500.00 to the loan ($153.32 extra).',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the schedule is read only when it is opened', (tester) async {
+      final p = await plan(tester, state: 'mortgage-answered');
+      await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+
+      expect(p.server.served.where((s) => s.endsWith('/schedule')), isEmpty);
+      await p.tap('Show the schedule');
+
+      expect(p.server.served, contains('GET /api/debts/deb-0009/schedule'));
+      expect(find.textContaining('2026: paid ', skipOffstage: false), findsOneWidget);
+    });
+
     testWidgets('a stale balance is confirmed as it stands', (tester) async {
       final p = await detail(tester, state: 'stale-added');
 
@@ -251,14 +288,51 @@ void main() {
       expect(find.text('Extra saved.', skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('draws minimums only beside the plan and says what the extra buys', (tester) async {
+    testWidgets('draws no extra beside the plan and says what the extra buys', (tester) async {
       await plan(tester);
 
-      expect(find.text('Minimums only', skipOffstage: false), findsOneWidget);
       expect(
-        find.textContaining('less interest than minimums alone', skipOffstage: false),
+        find.text('No extra (freed minimums still roll)', skipOffstage: false),
         findsOneWidget,
       );
+      expect(
+        find.textContaining(
+          'less interest than with no extra, where freed minimums still roll',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('marks each debt’s payoff month, in the month its row clears, and lists them', (
+      tester,
+    ) async {
+      await plan(tester);
+
+      final plan0 = Plan.fromJson(Recorded('debt').answer('plans', '/api/debt-plan'));
+      for (final rung in plan0.planGroup!.selected.rungs) {
+        if (rung.payoffMonth == null) continue;
+        // The list under the chart names each rung with the month its own Clears says.
+        expect(find.textContaining('${rung.name} · ', skipOffstage: false), findsWidgets);
+      }
+      expect(find.bySemanticsLabel(RegExp('^When each debt clears')), findsOneWidget);
+    });
+
+    testWidgets('lists each type soonest first, and the interest saved with its subtraction', (
+      tester,
+    ) async {
+      await plan(tester);
+
+      expect(find.text('By type', skipOffstage: false), findsOneWidget);
+      expect(find.text('Interest: before and after', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('You save ', skipOffstage: false), findsOneWidget);
+      expect(find.textContaining(' − ', skipOffstage: false), findsWidgets);
+    });
+
+    testWidgets('says when the roll-over reaches each lower rung', (tester) async {
+      await plan(tester);
+
+      expect(find.textContaining(', when Visa clears, ', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('names the paid-off debt whose minimum the plan kept', (tester) async {
@@ -267,11 +341,11 @@ void main() {
       expect(find.textContaining('freed from Store card', skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('no extra draws no minimums-only line and claims no saving', (tester) async {
+    testWidgets('no extra draws no comparison line and claims no saving from one', (tester) async {
       await plan(tester, state: 'minimums');
 
-      expect(find.text('Minimums only', skipOffstage: false), findsNothing);
-      expect(find.textContaining('than minimums alone', skipOffstage: false), findsNothing);
+      expect(find.text('No extra (freed minimums still roll)', skipOffstage: false), findsNothing);
+      expect(find.textContaining('than with no extra', skipOffstage: false), findsNothing);
       expect(find.textContaining('Debt-free', skipOffstage: false), findsWidgets);
     });
   });

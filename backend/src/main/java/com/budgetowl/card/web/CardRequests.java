@@ -39,7 +39,11 @@ public final class CardRequests {
 
     /** <b>Log interest</b> or <b>Log the annual fee</b>: {@code INTEREST} or {@code ANNUAL_FEE}. */
     public record CardChargeRequest(
-            @NotBlank String kind,
+            @NotBlank
+                    @Pattern(
+                            regexp = "INTEREST|ANNUAL_FEE",
+                            message = "must be INTEREST or ANNUAL_FEE")
+                    String kind,
             @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
             @NotNull LocalDate date) {
 

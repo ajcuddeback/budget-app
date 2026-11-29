@@ -3933,6 +3933,33 @@
       }
     }
   },
+  "debt_bothDates": "Gone by {own} on its own payment · {plan} in your plan",
+  "@debt_bothDates": {
+    "description": "Web en.json \"debt.bothDates\".",
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_bothDatesRollOver": "Gone by {own} on its own payment · {plan} in your plan (roll-over from {from})",
+  "@debt_bothDatesRollOver": {
+    "description": "Web en.json \"debt.bothDatesRollOver\".",
+    "placeholders": {
+      "own": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
   "debt_card_debtFree": "Debt-free {month}",
   "@debt_card_debtFree": {
     "description": "Web en.json \"debt.card.debtFree\".",
@@ -3986,7 +4013,7 @@
       }
     }
   },
-  "debt_chart_assumesWithExtra": "With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. Minimums only puts {minimums}.",
+  "debt_chart_assumesWithExtra": "With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. No extra puts {minimums}, and freed minimums still roll down.",
   "@debt_chart_assumesWithExtra": {
     "description": "Web en.json \"debt.chart.assumesWithExtra\".",
     "placeholders": {
@@ -4063,7 +4090,7 @@
       }
     }
   },
-  "debt_chart_minimumsOnly": "Minimums only",
+  "debt_chart_minimumsOnly": "No extra (freed minimums still roll)",
   "@debt_chart_minimumsOnly": {
     "description": "Web en.json \"debt.chart.minimumsOnly\"."
   },
@@ -4079,6 +4106,22 @@
   "debt_chart_pace": "What you are paying",
   "@debt_chart_pace": {
     "description": "Web en.json \"debt.chart.pace\"."
+  },
+  "debt_chart_payoffMarker": "{name} · {month}",
+  "@debt_chart_payoffMarker": {
+    "description": "Web en.json \"debt.chart.payoffMarker\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_chart_payoffMarkers": "When each debt clears",
+  "@debt_chart_payoffMarkers": {
+    "description": "Web en.json \"debt.chart.payoffMarkers\"."
   },
   "debt_chart_said": "{name}: {from} in {fromMonth}, down to {to} in {toMonth}.",
   "@debt_chart_said": {
@@ -4112,6 +4155,10 @@
         "type": "String"
       }
     }
+  },
+  "debt_chart_snowballSame": "Snowball gives the same date.",
+  "@debt_chart_snowballSame": {
+    "description": "Web en.json \"debt.chart.snowballSame\"."
   },
   "debt_chart_stride": "Each point stands for {months} months.",
   "@debt_chart_stride": {
@@ -4445,7 +4492,7 @@
       }
     }
   },
-  "debt_extraSaves_months": "{months} months sooner and {interest} less interest than minimums alone.",
+  "debt_extraSaves_months": "{months} months sooner and {interest} less interest than with no extra, where freed minimums still roll.",
   "@debt_extraSaves_months": {
     "description": "Web en.json \"debt.extraSaves.months\".",
     "placeholders": {
@@ -4457,7 +4504,7 @@
       }
     }
   },
-  "debt_extraSaves_oneMonth": "A month sooner and {interest} less interest than minimums alone.",
+  "debt_extraSaves_oneMonth": "A month sooner and {interest} less interest than with no extra, where freed minimums still roll.",
   "@debt_extraSaves_oneMonth": {
     "description": "Web en.json \"debt.extraSaves.oneMonth\".",
     "placeholders": {
@@ -4466,7 +4513,7 @@
       }
     }
   },
-  "debt_extraSaves_sameMonth": "{interest} less interest than minimums alone, debt-free the same month.",
+  "debt_extraSaves_sameMonth": "{interest} less interest than with no extra, where freed minimums still roll, and debt-free the same month.",
   "@debt_extraSaves_sameMonth": {
     "description": "Web en.json \"debt.extraSaves.sameMonth\".",
     "placeholders": {
@@ -4549,6 +4596,26 @@
   "@debt_field_currencyHint": {
     "description": "Web en.json \"debt.field.currencyHint\"."
   },
+  "debt_field_escrow": "Escrow, each payment",
+  "@debt_field_escrow": {
+    "description": "Web en.json \"debt.field.escrow\"."
+  },
+  "debt_field_extraPerMonth": "Your own extra each month",
+  "@debt_field_extraPerMonth": {
+    "description": "Web en.json \"debt.field.extraPerMonth\"."
+  },
+  "debt_field_extraPerMonthHint": "Paid on top of the minimum every month, by you, outside the plan's extra. Leave empty for none.",
+  "@debt_field_extraPerMonthHint": {
+    "description": "Web en.json \"debt.field.extraPerMonthHint\"."
+  },
+  "debt_field_fees": "Fees, each payment",
+  "@debt_field_fees": {
+    "description": "Web en.json \"debt.field.fees\"."
+  },
+  "debt_field_insurance": "Mortgage insurance, each payment",
+  "@debt_field_insurance": {
+    "description": "Web en.json \"debt.field.insurance\"."
+  },
   "debt_field_minimum": "Minimum payment",
   "@debt_field_minimum": {
     "description": "Web en.json \"debt.field.minimum\"."
@@ -4573,6 +4640,14 @@
   "@debt_field_noBill": {
     "description": "Web en.json \"debt.field.noBill\"."
   },
+  "debt_field_noRollOver": "Don't roll money onto this debt",
+  "@debt_field_noRollOver": {
+    "description": "Web en.json \"debt.field.noRollOver\"."
+  },
+  "debt_field_noRollOverHint": "It is paid its own amount; money freed by other debts and your extra go to the next one.",
+  "@debt_field_noRollOverHint": {
+    "description": "Web en.json \"debt.field.noRollOverHint\"."
+  },
   "debt_field_originalBalance": "What it started at",
   "@debt_field_originalBalance": {
     "description": "Web en.json \"debt.field.originalBalance\"."
@@ -4580,6 +4655,14 @@
   "debt_field_originalBalanceHint": "Optional, and only used to show progress. Left blank, no progress figure is shown rather than a misleading 0%.",
   "@debt_field_originalBalanceHint": {
     "description": "Web en.json \"debt.field.originalBalanceHint\"."
+  },
+  "debt_field_originalTerm": "Original term, in months",
+  "@debt_field_originalTerm": {
+    "description": "Web en.json \"debt.field.originalTerm\"."
+  },
+  "debt_field_originalTermHint": "From the loan papers — 360 for 30 years. Used only to check the minimum.",
+  "@debt_field_originalTermHint": {
+    "description": "Web en.json \"debt.field.originalTermHint\"."
   },
   "debt_field_servicer": "Who you owe it to",
   "@debt_field_servicer": {
@@ -4589,11 +4672,15 @@
   "@debt_field_servicerHint": {
     "description": "Web en.json \"debt.field.servicerHint\"."
   },
+  "debt_field_splitHint": "Part of the bill that does not reduce the loan. Leave empty for none.",
+  "@debt_field_splitHint": {
+    "description": "Web en.json \"debt.field.splitHint\"."
+  },
   "debt_field_type": "Type",
   "@debt_field_type": {
     "description": "Web en.json \"debt.field.type\"."
   },
-  "debt_field_typeHint": "A credit card's balance can go up again. Every other type is a loan you pay down.",
+  "debt_field_typeHint": "A credit card's or a line of credit's balance can go up again. Every other type is a loan you pay down.",
   "@debt_field_typeHint": {
     "description": "Web en.json \"debt.field.typeHint\"."
   },
@@ -4632,6 +4719,66 @@
         "type": "String"
       },
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_groups_debtFree": "Debt-free {month}",
+  "@debt_groups_debtFree": {
+    "description": "Web en.json \"debt.groups.debtFree\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_groups_heading": "By type",
+  "@debt_groups_heading": {
+    "description": "Web en.json \"debt.groups.heading\"."
+  },
+  "debt_groups_named": "{typeValue} debts",
+  "@debt_groups_named": {
+    "description": "Web en.json \"debt.groups.named\".",
+    "placeholders": {
+      "typeValue": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_groups_never": "Not cleared on this plan",
+  "@debt_groups_never": {
+    "description": "Web en.json \"debt.groups.never\"."
+  },
+  "debt_groups_note": "When each kind of debt is gone, soonest first. Grouping changes no order and no payment.",
+  "@debt_groups_note": {
+    "description": "Web en.json \"debt.groups.note\"."
+  },
+  "debt_groups_owedMany": "{owed} across {count} debts",
+  "@debt_groups_owedMany": {
+    "description": "Web en.json \"debt.groups.owedMany\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_groups_owedOne": "{owed} on 1 debt",
+  "@debt_groups_owedOne": {
+    "description": "Web en.json \"debt.groups.owedOne\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_groups_paidOff": "Paid off {month}",
+  "@debt_groups_paidOff": {
+    "description": "Web en.json \"debt.groups.paidOff\".",
+    "placeholders": {
+      "month": {
         "type": "String"
       }
     }
@@ -4874,6 +5021,42 @@
   "debt_orderCustom": "In the order you chose.",
   "@debt_orderCustom": {
     "description": "Web en.json \"debt.orderCustom\"."
+  },
+  "debt_origination_agrees": "Your minimum matches the formula for {original} over {term} months at {rate}%.",
+  "@debt_origination_agrees": {
+    "description": "Web en.json \"debt.origination.agrees\".",
+    "placeholders": {
+      "original": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_origination_differs": "The formula gives {formula} for {original} over {term} months at {rate}%; your minimum is {minimum}. Your minimum is what the plan uses.",
+  "@debt_origination_differs": {
+    "description": "Web en.json \"debt.origination.differs\".",
+    "placeholders": {
+      "formula": {
+        "type": "String"
+      },
+      "original": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
   },
   "debt_ownDatesNoteNothingPaid": "Nothing is put towards these debts each month, so each debt is dated on its own payment. Add an extra with Change the extra, at the top of the page, to see your plan’s dates.",
   "@debt_ownDatesNoteNothingPaid": {
@@ -5130,6 +5313,43 @@
   "@debt_reason_unknown": {
     "description": "Web en.json \"debt.reason.unknown\"."
   },
+  "debt_returned": "From {month}, {amount} a month is no longer needed by the plan and stays in What's left.",
+  "@debt_returned": {
+    "description": "Web en.json \"debt.returned\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_rollOver_from": "From {month}, when {after} clears, {amount} a month goes here: its own {own} plus {rolled} freed and your extra.",
+  "@debt_rollOver_from": {
+    "description": "Web en.json \"debt.rollOver.from\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "own": {
+        "type": "String"
+      },
+      "rolled": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_rollOver_skips": "You roll nothing onto this debt: freed money and your extra go to the next one.",
+  "@debt_rollOver_skips": {
+    "description": "Web en.json \"debt.rollOver.skips\"."
+  },
   "debt_rung": "Rung {rung}",
   "@debt_rung": {
     "description": "Web en.json \"debt.rung\".",
@@ -5147,6 +5367,194 @@
         "type": "String"
       },
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_balanceChart": "Still owed",
+  "@debt_saved_balanceChart": {
+    "description": "Web en.json \"debt.saved.balanceChart\"."
+  },
+  "debt_saved_baseline": "Each debt at its own minimum, nothing rolling over: {interest} of interest, gone by {month}.",
+  "@debt_saved_baseline": {
+    "description": "Web en.json \"debt.saved.baseline\".",
+    "placeholders": {
+      "interest": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_estimate": "An estimate: interest is the balance × the rate ÷ 12, charged once a month.",
+  "@debt_saved_estimate": {
+    "description": "Web en.json \"debt.saved.estimate\"."
+  },
+  "debt_saved_groupLine": "Saves {saved} against each at its own minimum.",
+  "@debt_saved_groupLine": {
+    "description": "Web en.json \"debt.saved.groupLine\".",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_heading": "Interest: before and after",
+  "@debt_saved_heading": {
+    "description": "Web en.json \"debt.saved.heading\"."
+  },
+  "debt_saved_interestChart": "Interest paid so far",
+  "@debt_saved_interestChart": {
+    "description": "Web en.json \"debt.saved.interestChart\"."
+  },
+  "debt_saved_lineBaseline": "Each debt at its own minimum",
+  "@debt_saved_lineBaseline": {
+    "description": "Web en.json \"debt.saved.lineBaseline\"."
+  },
+  "debt_saved_linePlan": "Your plan",
+  "@debt_saved_linePlan": {
+    "description": "Web en.json \"debt.saved.linePlan\"."
+  },
+  "debt_saved_months": "You save {baseline} − {plan} = {saved}, and finish {months} months sooner.",
+  "@debt_saved_months": {
+    "description": "Web en.json \"debt.saved.months\".",
+    "placeholders": {
+      "baseline": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_oneMonth": "You save {baseline} − {plan} = {saved}, and finish a month sooner.",
+  "@debt_saved_oneMonth": {
+    "description": "Web en.json \"debt.saved.oneMonth\".",
+    "placeholders": {
+      "baseline": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_plan": "Your plan: {interest} of interest, gone by {month}.",
+  "@debt_saved_plan": {
+    "description": "Web en.json \"debt.saved.plan\".",
+    "placeholders": {
+      "interest": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_reason_baseline_never_clears": "There is no saving to show: at its own minimum, a debt here never clears.",
+  "@debt_saved_reason_baseline_never_clears": {
+    "description": "Web en.json \"debt.saved.reason.baseline-never-clears\"."
+  },
+  "debt_saved_reason_never_clears": "There is no saving to show: this plan does not clear every debt.",
+  "@debt_saved_reason_never_clears": {
+    "description": "Web en.json \"debt.saved.reason.never-clears\"."
+  },
+  "debt_saved_sameMonth": "You save {baseline} − {plan} = {saved}, finishing the same month.",
+  "@debt_saved_sameMonth": {
+    "description": "Web en.json \"debt.saved.sameMonth\".",
+    "placeholders": {
+      "baseline": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_schedule_col_interest": "Interest",
+  "@debt_schedule_col_interest": {
+    "description": "Web en.json \"debt.schedule.col.interest\"."
+  },
+  "debt_schedule_col_month": "Month",
+  "@debt_schedule_col_month": {
+    "description": "Web en.json \"debt.schedule.col.month\"."
+  },
+  "debt_schedule_col_owed": "Owed after",
+  "@debt_schedule_col_owed": {
+    "description": "Web en.json \"debt.schedule.col.owed\"."
+  },
+  "debt_schedule_col_paid": "Paid",
+  "@debt_schedule_col_paid": {
+    "description": "Web en.json \"debt.schedule.col.paid\"."
+  },
+  "debt_schedule_col_principal": "Principal",
+  "@debt_schedule_col_principal": {
+    "description": "Web en.json \"debt.schedule.col.principal\"."
+  },
+  "debt_schedule_heading": "Schedule",
+  "@debt_schedule_heading": {
+    "description": "Web en.json \"debt.schedule.heading\"."
+  },
+  "debt_schedule_none": "No schedule: {reason}.",
+  "@debt_schedule_none": {
+    "description": "Web en.json \"debt.schedule.none\".",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_schedule_noteOwn": "Month by month at what this debt pays on its own, by year. An estimate on the once-a-month interest rule.",
+  "@debt_schedule_noteOwn": {
+    "description": "Web en.json \"debt.schedule.noteOwn\"."
+  },
+  "debt_schedule_notePlan": "Month by month in your plan, by year. An estimate on the once-a-month interest rule.",
+  "@debt_schedule_notePlan": {
+    "description": "Web en.json \"debt.schedule.notePlan\"."
+  },
+  "debt_schedule_show": "Show the schedule",
+  "@debt_schedule_show": {
+    "description": "Mobile only (l10n/mobile.en.json \"debt.schedule.show\")."
+  },
+  "debt_schedule_total": "{interest} of interest in all, gone by {month}.",
+  "@debt_schedule_total": {
+    "description": "Web en.json \"debt.schedule.total\".",
+    "placeholders": {
+      "interest": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_schedule_year": "{year}: paid {paid}, of which {interest} interest — {closing} owed at the end",
+  "@debt_schedule_year": {
+    "description": "Web en.json \"debt.schedule.year\".",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      },
+      "closing": {
         "type": "String"
       }
     }
@@ -5174,6 +5582,105 @@
   "debt_source_unknown": "Source not known",
   "@debt_source_unknown": {
     "description": "Web en.json \"debt.source.unknown\"."
+  },
+  "debt_split_ask": "Your {bill} bill is {unexplained} more than the {minimum} minimum. What is the rest?",
+  "@debt_split_ask": {
+    "description": "Web en.json \"debt.split.ask\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "unexplained": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_askNote": "Until you say, the plan counts only the minimum toward the loan. Whatever you do not name here is counted as extra.",
+  "@debt_split_askNote": {
+    "description": "Web en.json \"debt.split.askNote\"."
+  },
+  "debt_split_cadence_FORTNIGHTLY": "Paid every two weeks: 26 payments a year, so two months a year have three.",
+  "@debt_split_cadence_FORTNIGHTLY": {
+    "description": "Web en.json \"debt.split.cadence.FORTNIGHTLY\"."
+  },
+  "debt_split_cadence_MONTHLY": "Paid once a month, on the bill's date.",
+  "@debt_split_cadence_MONTHLY": {
+    "description": "Web en.json \"debt.split.cadence.MONTHLY\"."
+  },
+  "debt_split_cadence_WEEKLY": "Paid every week: 52 payments a year.",
+  "@debt_split_cadence_WEEKLY": {
+    "description": "Web en.json \"debt.split.cadence.WEEKLY\"."
+  },
+  "debt_split_escrow": "{amount} escrow",
+  "@debt_split_escrow": {
+    "description": "Web en.json \"debt.split.escrow\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_exceeds": "The escrow, insurance and fees add up to more than the {bill} bill, so none of it is counted toward the loan. Check the figures.",
+  "@debt_split_exceeds": {
+    "description": "Web en.json \"debt.split.exceeds\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_fees": "{amount} fees",
+  "@debt_split_fees": {
+    "description": "Web en.json \"debt.split.fees\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_heading": "What the bill pays",
+  "@debt_split_heading": {
+    "description": "Web en.json \"debt.split.heading\"."
+  },
+  "debt_split_insurance": "{amount} mortgage insurance",
+  "@debt_split_insurance": {
+    "description": "Web en.json \"debt.split.insurance\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_line": "{bill} payment: {toward} to the loan ({extra} extra).",
+  "@debt_split_line": {
+    "description": "Web en.json \"debt.split.line\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "toward": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_parts": "The rest of each payment: {parts}.",
+  "@debt_split_parts": {
+    "description": "Web en.json \"debt.split.parts\".",
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_save": "Save what the bill pays",
+  "@debt_split_save": {
+    "description": "Web en.json \"debt.split.save\"."
   },
   "debt_strategy_AVALANCHE": "Avalanche",
   "@debt_strategy_AVALANCHE": {
@@ -5312,6 +5819,10 @@
   "debt_type_CREDIT_CARD": "Credit card",
   "@debt_type_CREDIT_CARD": {
     "description": "Web en.json \"debt.type.CREDIT_CARD\"."
+  },
+  "debt_type_LINE_OF_CREDIT": "Line of credit / overdraft",
+  "@debt_type_LINE_OF_CREDIT": {
+    "description": "Web en.json \"debt.type.LINE_OF_CREDIT\"."
   },
   "debt_type_MEDICAL": "Medical",
   "@debt_type_MEDICAL": {

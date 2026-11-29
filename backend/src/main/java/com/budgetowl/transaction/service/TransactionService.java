@@ -224,6 +224,7 @@ public class TransactionService {
         // The account cannot change, so its currency is fixed for the life of the row — which is
         // what lets an amount be re-stated without the caller naming a currency.
         Account account = requireAccount(transaction.accountId(), householdId);
+        holdIfCard(householdId, account);
 
         if (changes.date() != null) {
             transaction.on(changes.date());
@@ -333,6 +334,7 @@ public class TransactionService {
         Transaction transaction = require(transactionId, householdId);
 
         requireNotHalfOfATransfer(transaction);
+        holdIfCard(householdId, requireAccount(transaction.accountId(), householdId));
         requireNotPaidCardItem(householdId, transaction);
 
         // A purchase logged with "Paid with" is one record in two places, so it goes from both. An
@@ -563,12 +565,18 @@ public class TransactionService {
     }
 
     /**
-     * Refuses a row that is one leg of a transfer.
-     *
-     * <p>A transfer is a pair and is edited and removed as one (ADR-0033). Acting on a single leg
-     * would leave money that left one account and arrived nowhere, or a same-currency pair whose
-     * two halves disagree — and the latter is invisible to every later sum.
+     * Takes the card's row lock when the row is on a card, before anything about what paid it is
+     * read. <b>Pay from</b> takes the same lock first, so an edit or a delete of an item and a
+     * payment of it queue: whichever goes second sees what the first committed, rather than each
+     * deciding against a picture the other is about to change. {@code V25}'s trigger holds the item
+     * row as well, the backstop for any path that does not come through here.
      */
+    private void holdIfCard(UUID householdId, Account account) {
+        if (account.isCard()) {
+            accounts.findByIdAndHouseholdIdForUpdate(account.id(), householdId);
+        }
+    }
+
     /**
      * A card item a payment paid any of keeps the amount it was paid at and stays. Undoing the
      * payment is the way back. {@code V25}'s trigger and foreign key say the same for every other
@@ -582,6 +590,13 @@ public class TransactionService {
         }
     }
 
+    /**
+     * Refuses a row that is one leg of a transfer.
+     *
+     * <p>A transfer is a pair and is edited and removed as one (ADR-0033). Acting on a single leg
+     * would leave money that left one account and arrived nowhere, or a same-currency pair whose
+     * two halves disagree — and the latter is invisible to every later sum.
+     */
     private static void requireNotHalfOfATransfer(Transaction transaction) {
         if (transaction.isTransfer()) {
             throw new ConflictException(

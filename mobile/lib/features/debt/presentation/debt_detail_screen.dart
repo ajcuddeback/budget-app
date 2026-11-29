@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
@@ -16,6 +18,7 @@ import 'package:budget_owl/features/debt/domain/detail_view.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
 import 'package:budget_owl/features/debt/presentation/confirm_estimate_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
+import 'package:budget_owl/features/debt/presentation/debt_plan_screen.dart' show beforeAfterCharts;
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
@@ -266,6 +269,7 @@ class _DetailBody extends StatelessWidget {
             child: NoticeBanner(icon: Icons.error_outline, text: failure),
           ),
         _TermsCard(debt: debt, f: f),
+        if (debt.billPayment != null) _SplitCard(debt: debt, canWrite: canWrite, f: f),
         // 2. Balance now.
         PlanCard(
           title: l.debt_detail_balanceHeading,
@@ -296,6 +300,8 @@ class _DetailBody extends StatelessWidget {
           ],
         ),
         _OverTimeCard(detail: detail, f: f),
+        if (detail.interestSaved != null) _SavedCard(detail: detail, f: f),
+        if (detail.knowsSchedule) _ScheduleCard(debt: debt, f: f),
         _HistoryCard(
           debt: debt,
           payments: payments,
@@ -382,9 +388,255 @@ class _TermsCard extends StatelessWidget {
             );
           },
         ),
+        if (bothDatesOf(debt, f) case final said?) ...[
+          const SizedBox(height: SpaceTokens.s2),
+          Sentence(context.said(said), style: text.titleSmall),
+        ],
         CardNote(context.said(balanceLineOf(debt, f))),
         CardNote(l.debt_terms_balanceNeverSolved),
+        if (originationOf(debt, f) case final said?) CardNote(context.said(said)),
       ],
+    );
+  }
+}
+
+/// What the linked bill pays: the split, once answered, or the question until it is. Until the
+/// household says what the rest of a bill above the minimum is, only the minimum counts.
+class _SplitCard extends ConsumerStatefulWidget {
+  const _SplitCard({required this.debt, required this.canWrite, required this.f});
+
+  final Debt debt;
+  final bool canWrite;
+  final Formats f;
+
+  @override
+  ConsumerState<_SplitCard> createState() => _SplitCardState();
+}
+
+class _SplitCardState extends ConsumerState<_SplitCard> {
+  final _form = GlobalKey<FormState>();
+  final _escrow = TextEditingController();
+  final _insurance = TextEditingController();
+  final _fees = TextEditingController();
+  bool _busy = false;
+  AppError? _error;
+
+  @override
+  void dispose() {
+    for (final c in [_escrow, _insurance, _fees]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(debtWriterProvider)
+          .answerSplit(
+            widget.debt,
+            escrow: _escrow.text,
+            insurance: _insurance.text,
+            fees: _fees.text,
+          );
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final debt = widget.debt;
+    final f = widget.f;
+    final question = splitQuestionOf(debt, f);
+    final error = _error;
+    TextFormField field(TextEditingController controller, String label) => TextFormField(
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      autocorrect: false,
+      enableSuggestions: false,
+      decoration: InputDecoration(labelText: label),
+      validator: (value) => amountProblem(context, value, required: false),
+    );
+    return PlanCard(
+      title: l.debt_split_heading,
+      children: [
+        if (question == null)
+          for (final said in splitOf(debt, f)) Sentence(context.said(said))
+        else ...[
+          Sentence(context.said(question), style: Theme.of(context).textTheme.titleSmall),
+          CardNote(l.debt_split_askNote),
+          if (widget.canWrite)
+            Form(
+              key: _form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  fieldGap,
+                  field(_escrow, l.debt_field_escrow),
+                  fieldGap,
+                  field(_insurance, l.debt_field_insurance),
+                  fieldGap,
+                  field(_fees, l.debt_field_fees),
+                  CardNote(l.debt_field_splitHint),
+                  if (error != null)
+                    NoticeBanner(
+                      icon: Icons.error_outline,
+                      text: writeErrorText(context, ref.watch(reachabilityProvider), error),
+                    ),
+                  const SizedBox(height: SpaceTokens.s2),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FilledButton(
+                      onPressed: _busy || !canWriteNow(ref) ? null : _save,
+                      child: Text(_busy ? l.common_saving : l.debt_split_save),
+                    ),
+                  ),
+                  const OfflineNote(),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Interest saved against the debt at its own minimum, with the subtraction written out, and the
+/// interest paid so far drawn both ways.
+class _SavedCard extends StatelessWidget {
+  const _SavedCard({required this.detail, required this.f});
+
+  final DebtDetail detail;
+  final Formats f;
+
+  @override
+  Widget build(BuildContext context) {
+    final debt = detail.debt;
+    final lines = detail.beforeAfter;
+    final charts = lines == null
+        ? const <Widget>[]
+        : beforeAfterCharts(context, lines, debt.currency, f);
+    return PlanCard(
+      title: context.l10n.debt_saved_heading,
+      children: [
+        for (final said in savedOf(detail.interestSaved, debt.currency, f))
+          Sentence(context.said(said)),
+        // The interest chart alone: the balance chart above already carries the at-minimum line.
+        ...charts.take(3),
+      ],
+    );
+  }
+}
+
+/// The schedule, read when opened: one line a year, each opening to its months.
+class _ScheduleCard extends StatefulWidget {
+  const _ScheduleCard({required this.debt, required this.f});
+
+  final Debt debt;
+  final Formats f;
+
+  @override
+  State<_ScheduleCard> createState() => _ScheduleCardState();
+}
+
+class _ScheduleCardState extends State<_ScheduleCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return PlanCard(
+      title: l.debt_schedule_heading,
+      children: [
+        if (!_open)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              onPressed: () => setState(() => _open = true),
+              child: Text(l.debt_schedule_show),
+            ),
+          )
+        else
+          _ScheduleBody(debt: widget.debt, f: widget.f),
+      ],
+    );
+  }
+}
+
+class _ScheduleBody extends ConsumerWidget {
+  const _ScheduleBody({required this.debt, required this.f});
+
+  final Debt debt;
+  final Formats f;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final snapshot = ref.watch(debtScheduleProvider(debt.id));
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    return SnapshotView<DebtSchedule>(
+      snapshot: snapshot,
+      onRetry: () => unawaited(ref.read(debtScheduleProvider(debt.id).notifier).refresh()),
+      builder: (context, schedule, stale) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?stale,
+          for (final said in scheduleNotesOf(schedule, f)) CardNote(context.said(said)),
+          for (final year in schedule.years)
+            ExpansionTile(
+              tilePadding: EdgeInsetsDirectional.zero,
+              childrenPadding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s2),
+              title: Text(
+                context.said(scheduleYearOf(year, schedule.currency, f)),
+                style: text.bodyMedium,
+              ),
+              children: [
+                for (final month in year.months)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(f.month(month.month), style: text.titleSmall),
+                              Text(
+                                context.l10n.debt_history_split(
+                                  f.money(month.interest, schedule.currency),
+                                  f.money(month.principal, schedule.currency),
+                                ),
+                                style: muted,
+                              ),
+                              Text(
+                                context.l10n.debt_history_after(
+                                  f.money(month.closingBalance, schedule.currency),
+                                ),
+                                style: muted,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: SpaceTokens.s2),
+                        AmountText(Money.fromWire(month.paid, schedule.currency)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

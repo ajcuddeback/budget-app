@@ -51,10 +51,10 @@ a move, or a card you'd rather close first.
    ![The Avalanche or snowball card under Your own order: the line Your own order: debt-free April 2029, with $2,880.41 of interest along the way, above the Avalanche card at $2,880.41 and the Snowball card at $2,923.93, and a Use avalanche button at the foot.](../images/choose-how-to-clear-your-debts--own-order-compare.png)
 
    The chart draws one line and labels it **Your own order with your extra · Avalanche · Snowball**,
-   because all three are the same line until you move something. The dotted **Minimums only** line
-   keeps its own label.
+   because all three are the same line until you move something. The dotted **No extra (freed
+   minimums still roll)** line keeps its own label.
 
-   ![The Balance to zero card with one solid line, labelled Your own order with your extra · Avalanche · Snowball, a dotted Minimums only line, and the headline $26,480.00 to clear · debt-free April 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-chart.png)
+   ![The Balance to zero card with one solid line, labelled Your own order with your extra · Avalanche · Snowball, a dotted No extra line, a marker for each debt's month, and the headline $26,480.00 to clear · debt-free April 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-chart.png)
 
 2. In **Your debts**, select **Move up** or **Move down** on the debt you want to move.
 
@@ -86,11 +86,12 @@ does, and finishes a month later.
 That isn't a reason not to do it. It's what the choice costs, so you can decide whether your reason
 is worth it.
 
-![The Balance to zero card after the move: a solid line for Your own order with your extra, dashed lines for Avalanche and Snowball close together, a dotted Minimums only line, and the headline $26,480.00 to clear · debt-free May 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-moved-chart.png)
+![The Balance to zero card after the move: a solid line for Your own order with your extra, dashed lines for Avalanche and Snowball close together, a dotted No extra line, markers labelled Car loan · March 2028 and Student loan · May 2029, the list 1. Car loan · March 2028, 2. Visa · September 2028, 3. Student loan · May 2029, and the headline $26,480.00 to clear · debt-free May 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-moved-chart.png)
 
 The chart now draws your order as a solid line, with **Avalanche** and **Snowball** dashed beside it.
-The headline under the chart follows your order: **$26,480.00 to clear · debt-free May 2029 on this
-plan**.
+The markers and the list under the chart follow your order too: the car loan is now first, in
+**March 2028**. The headline under the chart follows your order: **$26,480.00 to clear · debt-free
+May 2029 on this plan**.
 
 ## The extra you put in
 
@@ -157,20 +158,56 @@ The line below is the one worth acting on: _"Adding $50.00 a month would make yo
 
 ## The chart
 
-![The Balance to zero card: a solid line, labelled Avalanche with your extra · Snowball, reaching zero in April 2029, a dotted Minimums only line reaching zero in October 2030, the headline $26,480.00 to clear · debt-free April 2029 on this plan, and the sentence 18 months sooner and $2,769.40 less interest than minimums alone.](../images/choose-how-to-clear-your-debts--chart.png)
+![The Balance to zero card: a solid line, labelled Avalanche with your extra · Snowball, reaching zero after April 2029, a dotted No extra line reaching zero in November 2030, upright markers labelled Visa · January 2028 and Student loan · April 2029, the list 1. Visa · January 2028, 2. Car loan · August 2028, 3. Student loan · April 2029, the headline $26,480.00 to clear · debt-free April 2029 on this plan, Snowball gives the same date, and 18 months sooner and $2,769.40 less interest than with no extra.](../images/choose-how-to-clear-your-debts--chart.png)
 
 **Balance to zero** draws what you owe, month by month, under each order with your extra. Here
 there's only one solid line, and the card says why: _"One line here stands for all of these orders:
 Avalanche with your extra · Snowball. Over this plan they stay closer together than the chart can
 draw."_ The cards below it still give each order its own figures.
 
-The dotted **Minimums only** line is the same order with no extra: what would happen if you paid
-only your minimums. The gap between the two lines is what your extra buys, and the sentence under
-the chart says it in figures: _"18 months sooner and $2,769.40 less interest than minimums alone."_
-With no extra there's nothing to compare, so the dotted line isn't drawn.
+The dotted **No extra (freed minimums still roll)** line is the same order with no extra: you pay
+only your minimums, and when a debt clears its minimum still moves on to the next one. The gap
+between the two lines is what your extra buys, and the sentence under the chart says it in
+figures: _"18 months sooner and $2,769.40 less interest than with no extra, where freed minimums
+still roll."_ With no extra there's nothing to compare, so the dotted line isn't drawn.
 
-The upright dotted marker is the month you're clear. The headline under the chart is the same thing
-in words: **$26,480.00 to clear · debt-free April 2029 on this plan**.
+Each upright dotted marker is the month one debt clears, labelled above the chart, such as
+**Visa · January 2028**. When the markers sit close together only every other one is labelled, so
+the labels don't run into each other. The numbered list under the chart always names every one:
+**1. Visa · January 2028, 2. Car loan · August 2028, 3. Student loan · April 2029**. Each is the
+same month as **Clears** for that debt in the table below.
+
+The headline under the chart is the plan in words: **$26,480.00 to clear · debt-free April 2029 on
+this plan**. When the other order would finish in the same month, it says so: _"Snowball gives the
+same date."_
+
+## Debts by type
+
+![The By type card: Credit card, debt-free January 2028, $6,180.00 on 1 debt; Car loan, debt-free August 2028, $10,650.00 on 1 debt; Student loan, debt-free April 2029, $9,650.00 on 1 debt; each with the interest it saves.](../images/choose-how-to-clear-your-debts--groups.png)
+
+**By type** says when each kind of debt is gone, soonest first, with what is still owed on it and
+how many debts it covers. Here each type has one debt: the credit card goes in **January 2028**, the
+car loan in **August 2028** and the student loan in **April 2029**. Grouping is only a way of reading
+the plan: it changes no order and no payment.
+
+## Interest saved
+
+![The Interest: before and after card: $6,674.69 of interest with each debt at its own minimum, gone by September 2034; $2,880.41 in your plan, gone by April 2029; the subtraction, and two charts.](../images/choose-how-to-clear-your-debts--saved.png)
+
+**Interest: before and after** compares your plan with paying each debt only its own minimum, with
+nothing rolling over from one debt to the next:
+
+- _"Each debt at its own minimum, nothing rolling over: $6,674.69 of interest, gone by September
+  2034."_
+- _"Your plan: $2,880.41 of interest, gone by April 2029."_
+- _"You save $6,674.69 − $2,880.41 = $3,794.28, and finish 65 months sooner."_
+
+The two charts show the same thing month by month: the interest paid so far, and what is still
+owed. Your plan's interest line levels off when your last debt is gone. These are estimates: the
+interest is the balance times the rate, divided by twelve, charged once a month.
+
+This is a different comparison from the dotted line on **Balance to zero**. That one still rolls
+each cleared minimum on to the next debt; this one doesn't, so the saving here is larger.
 
 ## Your debts, in order
 
@@ -184,6 +221,13 @@ itself:
 - The rungs below read **Minimum $342.00 a month until the rung above clears**. They're held steady
   on purpose. When rung 1 goes, its minimum _and_ the extra roll down to rung 2, which is why each
   one clears faster than the one before it suggests.
+- Under that, each lower rung says when the roll-over reaches it, and how much: _"From January
+  2028, when Visa clears, $787.00 a month goes here: its own $342.00 plus $445.00 freed and your
+  extra."_
+
+To keep a debt on its own payment, select **Edit terms** and tick **Don't roll money onto this
+debt**. The plan then passes it by, and its row says _"You roll nothing onto this debt: freed money
+and your extra go to the next one."_
 
 **Balance** says when it was last confirmed. **Progress** is a bar and how much you've paid, such as
 **42.1% paid**, and is only shown for a debt you told Budget Owl what it started at. **Open** takes

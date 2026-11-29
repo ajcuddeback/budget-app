@@ -124,9 +124,9 @@ to the day it went, and Budget Owl works the split out against the balance as it
 
 ## What the rest of the page tells you
 
-![The whole page for one debt: the name and lender, the rung switcher, Log a payment and Edit terms, then Loan terms, Balance now, Balance over time and Payment history.](../images/log-a-debt-payment--page.png)
+![The whole page for one debt: the name and lender, the rung switcher, Log a payment and Edit terms, then Loan terms, Balance now, Balance over time, Interest: before and after, Schedule and Payment history.](../images/log-a-debt-payment--page.png)
 
-Four cards, top to bottom, and the buttons at the top work on whichever debt you're looking at. The
+Six cards, top to bottom, and the buttons at the top work on whichever debt you're looking at. The
 row of links above them — **1 Visa**, **2 Car loan**, **3 Student loan** — steps between your debts
 in the order your plan is paying them.
 
@@ -160,6 +160,18 @@ appears if you told Budget Owl what the debt started at.
 what the difference buys: _"Paying $260.00 extra is buying you 37 months: gone by January 2028
 instead of February 2031."_ The dashed line is kinder than reality, and the card says so — a real
 card minimum falls as the balance falls, which stretches it out further still.
+
+![The Interest: before and after card for the Visa: $3,750.71 of interest at its own minimum, gone by February 2031; $1,069.36 in your plan, gone by January 2028; and the chart of interest paid so far.](../images/log-a-debt-payment--saved.png)
+
+**Interest: before and after** puts the same comparison in interest, with the subtraction written
+out: _"You save $3,750.71 − $1,069.36 = $2,681.35, and finish 37 months sooner."_ It's an estimate on
+the same rule as everything else here.
+
+![The Schedule card with 2026 open: August with nothing left to pay, then September to December at $445.00 each, with the interest, principal and what is owed after each one; 2027 and 2028 folded under their totals.](../images/log-a-debt-payment--schedule.png)
+
+**Schedule** is every month of the plan for this debt, one year at a time. Each year's line gives
+what is paid, how much of it is interest, and what is owed at the end; select it to see the months.
+The last month ends at $0.00, in the month the plan says the debt clears.
 
 ## Things that can go wrong
 

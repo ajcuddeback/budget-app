@@ -96,6 +96,23 @@ final class DebtPaymentsResource extends CachedResource<DebtPaymentPage> {
 final debtPaymentsProvider = NotifierProvider.autoDispose
     .family<DebtPaymentsResource, Snapshot<DebtPaymentPage>, String>(DebtPaymentsResource.new);
 
+/// `GET /api/debts/{id}/schedule` — month by month, by year. Read only when its section is opened:
+/// a `VIEWER` may read it, and it can run to hundreds of rows.
+final class DebtScheduleResource extends CachedResource<DebtSchedule> {
+  DebtScheduleResource(this.id);
+
+  final String id;
+
+  @override
+  String get path => '/api/debts/${Uri.encodeComponent(id)}/schedule';
+
+  @override
+  DebtSchedule decode(JsonMap json) => DebtSchedule.fromJson(json);
+}
+
+final debtScheduleProvider = NotifierProvider.autoDispose
+    .family<DebtScheduleResource, Snapshot<DebtSchedule>, String>(DebtScheduleResource.new);
+
 /// Every write the debt screens make, each sent only when the last request reached the server.
 /// **Nothing is queued**; after a success every screen re-reads. Each body is the web's.
 final class DebtWriter {
@@ -124,6 +141,20 @@ final class DebtWriter {
     await _send('PATCH', _debt(original.id), patch, bump: true);
     return patch;
   }
+
+  /// Answers what the rest of a bill above the minimum is (ADR-0047): the parts named, and
+  /// whatever is left counted as extra.
+  Future<void> answerSplit(
+    Debt debt, {
+    String escrow = '',
+    String insurance = '',
+    String fees = '',
+  }) => _send(
+    'PATCH',
+    _debt(debt.id),
+    splitAnswerBody(debt.version, escrow: escrow, insurance: insurance, fees: fees),
+    bump: true,
+  );
 
   /// Logs a payment, returning the split **the server** recorded. Writes no transaction and moves
   /// no account balance (ADR-0035).

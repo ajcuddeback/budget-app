@@ -4472,6 +4472,18 @@ abstract class AppLocalizations {
   /// **'Balance as at {date}'**
   String debt_balanceSource_unknown(String date);
 
+  /// Web en.json "debt.bothDates".
+  ///
+  /// In en, this message translates to:
+  /// **'Gone by {own} on its own payment · {plan} in your plan'**
+  String debt_bothDates(String own, String plan);
+
+  /// Web en.json "debt.bothDatesRollOver".
+  ///
+  /// In en, this message translates to:
+  /// **'Gone by {own} on its own payment · {plan} in your plan (roll-over from {from})'**
+  String debt_bothDatesRollOver(String own, String plan, String from);
+
   /// Web en.json "debt.card.debtFree".
   ///
   /// In en, this message translates to:
@@ -4517,7 +4529,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.chart.assumesWithExtra".
   ///
   /// In en, this message translates to:
-  /// **'With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. Minimums only puts {minimums}.'**
+  /// **'With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. No extra puts {minimums}, and freed minimums still roll down.'**
   String debt_chart_assumesWithExtra(String amount, String minimums, String extra);
 
   /// Web en.json "debt.chart.atMinimum".
@@ -4565,7 +4577,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.chart.minimumsOnly".
   ///
   /// In en, this message translates to:
-  /// **'Minimums only'**
+  /// **'No extra (freed minimums still roll)'**
   String get debt_chart_minimumsOnly;
 
   /// Web en.json "debt.chart.noLine".
@@ -4580,6 +4592,18 @@ abstract class AppLocalizations {
   /// **'What you are paying'**
   String get debt_chart_pace;
 
+  /// Web en.json "debt.chart.payoffMarker".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {month}'**
+  String debt_chart_payoffMarker(String name, String month);
+
+  /// Web en.json "debt.chart.payoffMarkers".
+  ///
+  /// In en, this message translates to:
+  /// **'When each debt clears'**
+  String get debt_chart_payoffMarkers;
+
   /// Web en.json "debt.chart.said".
   ///
   /// In en, this message translates to:
@@ -4591,6 +4615,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: no line, because {reason}.'**
   String debt_chart_saidNothing(String name, String reason);
+
+  /// Web en.json "debt.chart.snowballSame".
+  ///
+  /// In en, this message translates to:
+  /// **'Snowball gives the same date.'**
+  String get debt_chart_snowballSame;
 
   /// Web en.json "debt.chart.stride".
   ///
@@ -4949,19 +4979,19 @@ abstract class AppLocalizations {
   /// Web en.json "debt.extraSaves.months".
   ///
   /// In en, this message translates to:
-  /// **'{months} months sooner and {interest} less interest than minimums alone.'**
+  /// **'{months} months sooner and {interest} less interest than with no extra, where freed minimums still roll.'**
   String debt_extraSaves_months(String months, String interest);
 
   /// Web en.json "debt.extraSaves.oneMonth".
   ///
   /// In en, this message translates to:
-  /// **'A month sooner and {interest} less interest than minimums alone.'**
+  /// **'A month sooner and {interest} less interest than with no extra, where freed minimums still roll.'**
   String debt_extraSaves_oneMonth(String interest);
 
   /// Web en.json "debt.extraSaves.sameMonth".
   ///
   /// In en, this message translates to:
-  /// **'{interest} less interest than minimums alone, debt-free the same month.'**
+  /// **'{interest} less interest than with no extra, where freed minimums still roll, and debt-free the same month.'**
   String debt_extraSaves_sameMonth(String interest);
 
   /// Web en.json "debt.field.account".
@@ -5060,6 +5090,36 @@ abstract class AppLocalizations {
   /// **'Totals are worked out per currency, never converted.'**
   String get debt_field_currencyHint;
 
+  /// Web en.json "debt.field.escrow".
+  ///
+  /// In en, this message translates to:
+  /// **'Escrow, each payment'**
+  String get debt_field_escrow;
+
+  /// Web en.json "debt.field.extraPerMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Your own extra each month'**
+  String get debt_field_extraPerMonth;
+
+  /// Web en.json "debt.field.extraPerMonthHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on top of the minimum every month, by you, outside the plan\'s extra. Leave empty for none.'**
+  String get debt_field_extraPerMonthHint;
+
+  /// Web en.json "debt.field.fees".
+  ///
+  /// In en, this message translates to:
+  /// **'Fees, each payment'**
+  String get debt_field_fees;
+
+  /// Web en.json "debt.field.insurance".
+  ///
+  /// In en, this message translates to:
+  /// **'Mortgage insurance, each payment'**
+  String get debt_field_insurance;
+
   /// Web en.json "debt.field.minimum".
   ///
   /// In en, this message translates to:
@@ -5096,6 +5156,18 @@ abstract class AppLocalizations {
   /// **'No bill covers it'**
   String get debt_field_noBill;
 
+  /// Web en.json "debt.field.noRollOver".
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t roll money onto this debt'**
+  String get debt_field_noRollOver;
+
+  /// Web en.json "debt.field.noRollOverHint".
+  ///
+  /// In en, this message translates to:
+  /// **'It is paid its own amount; money freed by other debts and your extra go to the next one.'**
+  String get debt_field_noRollOverHint;
+
   /// Web en.json "debt.field.originalBalance".
   ///
   /// In en, this message translates to:
@@ -5107,6 +5179,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional, and only used to show progress. Left blank, no progress figure is shown rather than a misleading 0%.'**
   String get debt_field_originalBalanceHint;
+
+  /// Web en.json "debt.field.originalTerm".
+  ///
+  /// In en, this message translates to:
+  /// **'Original term, in months'**
+  String get debt_field_originalTerm;
+
+  /// Web en.json "debt.field.originalTermHint".
+  ///
+  /// In en, this message translates to:
+  /// **'From the loan papers — 360 for 30 years. Used only to check the minimum.'**
+  String get debt_field_originalTermHint;
 
   /// Web en.json "debt.field.servicer".
   ///
@@ -5120,6 +5204,12 @@ abstract class AppLocalizations {
   /// **'Optional. The lender or servicer on the statement.'**
   String get debt_field_servicerHint;
 
+  /// Web en.json "debt.field.splitHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the bill that does not reduce the loan. Leave empty for none.'**
+  String get debt_field_splitHint;
+
   /// Web en.json "debt.field.type".
   ///
   /// In en, this message translates to:
@@ -5129,7 +5219,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.field.typeHint".
   ///
   /// In en, this message translates to:
-  /// **'A credit card\'s balance can go up again. Every other type is a loan you pay down.'**
+  /// **'A credit card\'s or a line of credit\'s balance can go up again. Every other type is a loan you pay down.'**
   String get debt_field_typeHint;
 
   /// Web en.json "debt.footer".
@@ -5149,6 +5239,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra {extra} · plus {freed} freed from {name}'**
   String debt_freed_one(String extra, String freed, String name);
+
+  /// Web en.json "debt.groups.debtFree".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt-free {month}'**
+  String debt_groups_debtFree(String month);
+
+  /// Web en.json "debt.groups.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'By type'**
+  String get debt_groups_heading;
+
+  /// Web en.json "debt.groups.named".
+  ///
+  /// In en, this message translates to:
+  /// **'{typeValue} debts'**
+  String debt_groups_named(String typeValue);
+
+  /// Web en.json "debt.groups.never".
+  ///
+  /// In en, this message translates to:
+  /// **'Not cleared on this plan'**
+  String get debt_groups_never;
+
+  /// Web en.json "debt.groups.note".
+  ///
+  /// In en, this message translates to:
+  /// **'When each kind of debt is gone, soonest first. Grouping changes no order and no payment.'**
+  String get debt_groups_note;
+
+  /// Web en.json "debt.groups.owedMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} across {count} debts'**
+  String debt_groups_owedMany(String owed, String count);
+
+  /// Web en.json "debt.groups.owedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} on 1 debt'**
+  String debt_groups_owedOne(String owed);
+
+  /// Web en.json "debt.groups.paidOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off {month}'**
+  String debt_groups_paidOff(String month);
 
   /// Web en.json "debt.header".
   ///
@@ -5359,6 +5497,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the order you chose.'**
   String get debt_orderCustom;
+
+  /// Web en.json "debt.origination.agrees".
+  ///
+  /// In en, this message translates to:
+  /// **'Your minimum matches the formula for {original} over {term} months at {rate}%.'**
+  String debt_origination_agrees(String original, String term, String rate);
+
+  /// Web en.json "debt.origination.differs".
+  ///
+  /// In en, this message translates to:
+  /// **'The formula gives {formula} for {original} over {term} months at {rate}%; your minimum is {minimum}. Your minimum is what the plan uses.'**
+  String debt_origination_differs(
+    String formula,
+    String original,
+    String term,
+    String rate,
+    String minimum,
+  );
 
   /// Web en.json "debt.ownDatesNoteNothingPaid".
   ///
@@ -5594,6 +5750,24 @@ abstract class AppLocalizations {
   /// **'there is no projection for it'**
   String get debt_reason_unknown;
 
+  /// Web en.json "debt.returned".
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}, {amount} a month is no longer needed by the plan and stays in What\'s left.'**
+  String debt_returned(String month, String amount);
+
+  /// Web en.json "debt.rollOver.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}, when {after} clears, {amount} a month goes here: its own {own} plus {rolled} freed and your extra.'**
+  String debt_rollOver_from(String month, String after, String amount, String own, String rolled);
+
+  /// Web en.json "debt.rollOver.skips".
+  ///
+  /// In en, this message translates to:
+  /// **'You roll nothing onto this debt: freed money and your extra go to the next one.'**
+  String get debt_rollOver_skips;
+
   /// Web en.json "debt.rung".
   ///
   /// In en, this message translates to:
@@ -5605,6 +5779,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rung} {name}'**
   String debt_rungNamed(String rung, String name);
+
+  /// Web en.json "debt.saved.balanceChart".
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get debt_saved_balanceChart;
+
+  /// Web en.json "debt.saved.baseline".
+  ///
+  /// In en, this message translates to:
+  /// **'Each debt at its own minimum, nothing rolling over: {interest} of interest, gone by {month}.'**
+  String debt_saved_baseline(String interest, String month);
+
+  /// Web en.json "debt.saved.estimate".
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate: interest is the balance × the rate ÷ 12, charged once a month.'**
+  String get debt_saved_estimate;
+
+  /// Web en.json "debt.saved.groupLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Saves {saved} against each at its own minimum.'**
+  String debt_saved_groupLine(String saved);
+
+  /// Web en.json "debt.saved.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest: before and after'**
+  String get debt_saved_heading;
+
+  /// Web en.json "debt.saved.interestChart".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest paid so far'**
+  String get debt_saved_interestChart;
+
+  /// Web en.json "debt.saved.lineBaseline".
+  ///
+  /// In en, this message translates to:
+  /// **'Each debt at its own minimum'**
+  String get debt_saved_lineBaseline;
+
+  /// Web en.json "debt.saved.linePlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get debt_saved_linePlan;
+
+  /// Web en.json "debt.saved.months".
+  ///
+  /// In en, this message translates to:
+  /// **'You save {baseline} − {plan} = {saved}, and finish {months} months sooner.'**
+  String debt_saved_months(String baseline, String plan, String saved, String months);
+
+  /// Web en.json "debt.saved.oneMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'You save {baseline} − {plan} = {saved}, and finish a month sooner.'**
+  String debt_saved_oneMonth(String baseline, String plan, String saved);
+
+  /// Web en.json "debt.saved.plan".
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan: {interest} of interest, gone by {month}.'**
+  String debt_saved_plan(String interest, String month);
+
+  /// Web en.json "debt.saved.reason.baseline-never-clears".
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saving to show: at its own minimum, a debt here never clears.'**
+  String get debt_saved_reason_baseline_never_clears;
+
+  /// Web en.json "debt.saved.reason.never-clears".
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saving to show: this plan does not clear every debt.'**
+  String get debt_saved_reason_never_clears;
+
+  /// Web en.json "debt.saved.sameMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'You save {baseline} − {plan} = {saved}, finishing the same month.'**
+  String debt_saved_sameMonth(String baseline, String plan, String saved);
+
+  /// Web en.json "debt.schedule.col.interest".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get debt_schedule_col_interest;
+
+  /// Web en.json "debt.schedule.col.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get debt_schedule_col_month;
+
+  /// Web en.json "debt.schedule.col.owed".
+  ///
+  /// In en, this message translates to:
+  /// **'Owed after'**
+  String get debt_schedule_col_owed;
+
+  /// Web en.json "debt.schedule.col.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get debt_schedule_col_paid;
+
+  /// Web en.json "debt.schedule.col.principal".
+  ///
+  /// In en, this message translates to:
+  /// **'Principal'**
+  String get debt_schedule_col_principal;
+
+  /// Web en.json "debt.schedule.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get debt_schedule_heading;
+
+  /// Web en.json "debt.schedule.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule: {reason}.'**
+  String debt_schedule_none(String reason);
+
+  /// Web en.json "debt.schedule.noteOwn".
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month at what this debt pays on its own, by year. An estimate on the once-a-month interest rule.'**
+  String get debt_schedule_noteOwn;
+
+  /// Web en.json "debt.schedule.notePlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month in your plan, by year. An estimate on the once-a-month interest rule.'**
+  String get debt_schedule_notePlan;
+
+  /// Mobile only (l10n/mobile.en.json "debt.schedule.show").
+  ///
+  /// In en, this message translates to:
+  /// **'Show the schedule'**
+  String get debt_schedule_show;
+
+  /// Web en.json "debt.schedule.total".
+  ///
+  /// In en, this message translates to:
+  /// **'{interest} of interest in all, gone by {month}.'**
+  String debt_schedule_total(String interest, String month);
+
+  /// Web en.json "debt.schedule.year".
+  ///
+  /// In en, this message translates to:
+  /// **'{year}: paid {paid}, of which {interest} interest — {closing} owed at the end'**
+  String debt_schedule_year(String year, String paid, String interest, String closing);
 
   /// Web en.json "debt.selected".
   ///
@@ -5641,6 +5971,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source not known'**
   String get debt_source_unknown;
+
+  /// Web en.json "debt.split.ask".
+  ///
+  /// In en, this message translates to:
+  /// **'Your {bill} bill is {unexplained} more than the {minimum} minimum. What is the rest?'**
+  String debt_split_ask(String bill, String unexplained, String minimum);
+
+  /// Web en.json "debt.split.askNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Until you say, the plan counts only the minimum toward the loan. Whatever you do not name here is counted as extra.'**
+  String get debt_split_askNote;
+
+  /// Web en.json "debt.split.cadence.FORTNIGHTLY".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid every two weeks: 26 payments a year, so two months a year have three.'**
+  String get debt_split_cadence_FORTNIGHTLY;
+
+  /// Web en.json "debt.split.cadence.MONTHLY".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid once a month, on the bill\'s date.'**
+  String get debt_split_cadence_MONTHLY;
+
+  /// Web en.json "debt.split.cadence.WEEKLY".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid every week: 52 payments a year.'**
+  String get debt_split_cadence_WEEKLY;
+
+  /// Web en.json "debt.split.escrow".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} escrow'**
+  String debt_split_escrow(String amount);
+
+  /// Web en.json "debt.split.exceeds".
+  ///
+  /// In en, this message translates to:
+  /// **'The escrow, insurance and fees add up to more than the {bill} bill, so none of it is counted toward the loan. Check the figures.'**
+  String debt_split_exceeds(String bill);
+
+  /// Web en.json "debt.split.fees".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} fees'**
+  String debt_split_fees(String amount);
+
+  /// Web en.json "debt.split.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'What the bill pays'**
+  String get debt_split_heading;
+
+  /// Web en.json "debt.split.insurance".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} mortgage insurance'**
+  String debt_split_insurance(String amount);
+
+  /// Web en.json "debt.split.line".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} payment: {toward} to the loan ({extra} extra).'**
+  String debt_split_line(String bill, String toward, String extra);
+
+  /// Web en.json "debt.split.parts".
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of each payment: {parts}.'**
+  String debt_split_parts(String parts);
+
+  /// Web en.json "debt.split.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Save what the bill pays'**
+  String get debt_split_save;
 
   /// Web en.json "debt.strategy.AVALANCHE".
   ///
@@ -5821,6 +6229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credit card'**
   String get debt_type_CREDIT_CARD;
+
+  /// Web en.json "debt.type.LINE_OF_CREDIT".
+  ///
+  /// In en, this message translates to:
+  /// **'Line of credit / overdraft'**
+  String get debt_type_LINE_OF_CREDIT;
 
   /// Web en.json "debt.type.MEDICAL".
   ///

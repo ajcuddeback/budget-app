@@ -33,12 +33,31 @@ Future<TestPhone> detailPhone(
   return phone;
 }
 
+/// The mortgage paid through a $2,100 bill, added last in the recording.
+Future<TestPhone> mortgagePhone(WidgetTester tester, Variant v, {required String state}) async {
+  final phone = await planPhone(tester, v, state: state);
+  await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+  return phone;
+}
+
 final List<Scenario> scenarios = [
   const Scenario('debt-plan', everyWay, planPhone),
 
   Scenario('debt-plan-chart', everyWay, (tester, v) async {
     final phone = await planPhone(tester, v);
     await scrollTo(tester, 'Balance to zero');
+    return phone;
+  }),
+
+  Scenario('debt-plan-groups', bothThemes, (tester, v) async {
+    final phone = await planPhone(tester, v);
+    await scrollTo(tester, 'By type');
+    return phone;
+  }),
+
+  Scenario('debt-plan-saved', everyWay, (tester, v) async {
+    final phone = await planPhone(tester, v);
+    await scrollTo(tester, 'Interest: before and after');
     return phone;
   }),
 
@@ -139,6 +158,26 @@ final List<Scenario> scenarios = [
   Scenario('debt-detail-stale', bothThemes, (tester, v) async {
     final phone = await detailPhone(tester, v, state: 'stale-added');
     await scrollTo(tester, 'Balance now');
+    return phone;
+  }),
+
+  Scenario('debt-detail-split-question', everyWay, (tester, v) async {
+    final phone = await mortgagePhone(tester, v, state: 'mortgage');
+    await scrollTo(tester, 'What the bill pays');
+    return phone;
+  }),
+
+  Scenario('debt-detail-split-answered', bothThemes, (tester, v) async {
+    final phone = await mortgagePhone(tester, v, state: 'mortgage-answered');
+    await scrollTo(tester, 'Loan terms');
+    return phone;
+  }),
+
+  Scenario('debt-detail-schedule', bothThemes, (tester, v) async {
+    final phone = await mortgagePhone(tester, v, state: 'mortgage-answered');
+    await tapText(tester, 'Show the schedule');
+    await tapVisible(tester, find.textContaining('2026: paid').first);
+    await scrollTo(tester, 'Schedule');
     return phone;
   }),
 

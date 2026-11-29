@@ -121,7 +121,26 @@ export class DebtDialogComponent {
           looksLikePayUrl(String(control.value ?? '')) ? null : { payUrl: true },
       ],
     ],
+    escrowPerPayment: ['', [Validators.pattern(AMOUNT)]],
+    insurancePerPayment: ['', [Validators.pattern(AMOUNT)]],
+    feesPerPayment: ['', [Validators.pattern(AMOUNT)]],
+    extraPerMonth: ['', [Validators.pattern(AMOUNT)]],
+    originalTermMonths: ['', [Validators.pattern(/^([1-9]\d{0,1}|[1-5]\d{2}|600)$/)]],
+    noRollOver: [false],
   });
+
+  /** A bill is named, so what each of its payments carries can be said. */
+  protected readonly billNamed = signal(false);
+
+  /** The bill's three parts, in the order a statement lists them. */
+  protected readonly parts: readonly {
+    readonly control: 'escrowPerPayment' | 'insurancePerPayment' | 'feesPerPayment';
+    readonly label: MessageKey;
+  }[] = [
+    { control: 'escrowPerPayment', label: 'debt.field.escrow' },
+    { control: 'insurancePerPayment', label: 'debt.field.insurance' },
+    { control: 'feesPerPayment', label: 'debt.field.fees' },
+  ];
 
   private readonly releasing = signal(false);
   /** Whether the rate field is in the "let the solver have it" state. */
@@ -140,12 +159,17 @@ export class DebtDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((accountId) => this.applyAccount(accountId));
 
+    this.form.controls.billId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((billId) => this.billNamed.set(billId !== ''));
+
     effect(() => {
       const debt = this.debt();
       const value = debt === null ? newDebtForm() : debtFormFrom(debt);
       this.form.reset(value, { emitEvent: false });
       this.applyRelease(value.aprSolved);
       this.applyAccount(value.accountId);
+      this.billNamed.set(value.billId !== '');
     });
 
     effect(() => {

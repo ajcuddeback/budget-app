@@ -139,3 +139,91 @@ Said historyCountOf(List<DebtPayment> payments, Formats f) => Said('debt.history
   'logged': f.count(payments.where((p) => p.provenance == 'USER_LOGGED').length),
   'corrections': f.count(payments.where((p) => p.provenance == 'STATEMENT_CORRECTION').length),
 });
+
+/// *"Gone by May 2052 on its own payment · April 2035 in your plan (roll-over from Dec 2030)"*.
+/// Null when the debt is not in the plan or both dates are the same month.
+Said? bothDatesOf(Debt debt, Formats f) {
+  final plan = debt.planPayoffMonth;
+  final own = debt.payoffMonth;
+  if (plan == null || own == null || plan == own) return null;
+  final params = {'own': f.month(own), 'plan': f.month(plan)};
+  final rollOver = debt.rollOver;
+  return rollOver == null
+      ? Said('debt.bothDates', params)
+      : Said('debt.bothDatesRollOver', {...params, 'from': f.month(rollOver.fromMonth)});
+}
+
+/// What one payment of the linked bill is made of, worded (ADR-0047). The server's figures.
+/// Empty while the question is still open: until it is answered, only the minimum counts.
+List<Said> splitOf(Debt debt, Formats f) {
+  final bill = debt.billPayment;
+  if (bill == null || bill.needsConfirming) return const [];
+  String money(String wire) => f.money(wire, debt.currency);
+  final named = [
+    for (final (key, amount) in [
+      ('debt.split.escrow', bill.escrow),
+      ('debt.split.insurance', bill.insurance),
+      ('debt.split.fees', bill.fees),
+    ])
+      if ((signOf(amount) ?? 0) != 0) f.message(Said(key, {'amount': money(amount)})),
+  ];
+  return [
+    if (bill.partsExceedBill)
+      Said('debt.split.exceeds', {'bill': money(bill.billAmount)})
+    else
+      Said('debt.split.line', {
+        'bill': money(bill.billAmount),
+        'toward': money(bill.towardTheLoan),
+        'extra': money(bill.extraPerPayment),
+      }),
+    if (named.isNotEmpty) Said('debt.split.parts', {'parts': named.join(', ')}),
+    Said('debt.split.cadence.${bill.schedule}'),
+  ];
+}
+
+/// *"Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?"*
+Said? splitQuestionOf(Debt debt, Formats f) {
+  final bill = debt.billPayment;
+  if (bill == null || !bill.needsConfirming) return null;
+  return Said('debt.split.ask', {
+    'bill': f.money(bill.billAmount, debt.currency),
+    'unexplained': f.money(bill.unexplained, debt.currency),
+    'minimum': f.money(bill.minimumPerPayment, debt.currency),
+  });
+}
+
+/// The minimum against the formula for the original terms. It never replaces the minimum.
+Said? originationOf(Debt debt, Formats f) {
+  final check = debt.originationCheck;
+  if (check == null) return null;
+  return Said(check.agrees ? 'debt.origination.agrees' : 'debt.origination.differs', {
+    'original': f.money(check.originalBalance, debt.currency),
+    'term': f.count(check.termMonths),
+    'rate': trimAmount(check.apr),
+    'formula': f.money(check.formulaPayment, debt.currency),
+    'minimum': f.money(check.minimumPayment, debt.currency),
+  });
+}
+
+/// The schedule's note and total, or why there is none.
+List<Said> scheduleNotesOf(DebtSchedule schedule, Formats f) => [
+  if (schedule.years.isEmpty)
+    Said('debt.schedule.none', {'reason': f.message(Said(projectionReasonKey(schedule.reason)))})
+  else
+    Said(schedule.source == 'PLAN' ? 'debt.schedule.notePlan' : 'debt.schedule.noteOwn'),
+  if (schedule.totalInterest case final String interest)
+    if (schedule.payoffMonth != null)
+      Said('debt.schedule.total', {
+        'interest': f.money(interest, schedule.currency),
+        'month': f.month(schedule.payoffMonth),
+      }),
+];
+
+/// One year's line: *"2026: paid $1,780.00, of which $433.81 interest — $4,833.81 owed at the
+/// end"*.
+Said scheduleYearOf(ScheduleYear year, String currency, Formats f) => Said('debt.schedule.year', {
+  'year': '${year.year}',
+  'paid': f.money(year.paid, currency),
+  'interest': f.money(year.interest, currency),
+  'closing': f.money(year.closingBalance, currency),
+});

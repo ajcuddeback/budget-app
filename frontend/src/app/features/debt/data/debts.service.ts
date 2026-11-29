@@ -12,6 +12,7 @@ import {
   LogPaymentRequest,
   PaymentPreview,
   PreviewPaymentRequest,
+  Schedule,
   UpdateDebtRequest,
 } from './debt.models';
 
@@ -42,6 +43,11 @@ export class DebtsService {
 
   get(id: string): Observable<DebtDetail> {
     return this.http.get<DebtDetail>(`${BASE}/${encodeURIComponent(id)}`);
+  }
+
+  /** The amortization schedule, by year. A `VIEWER` may read it. */
+  schedule(id: string): Observable<Schedule> {
+    return this.http.get<Schedule>(`${BASE}/${encodeURIComponent(id)}/schedule`);
   }
 
   create(request: CreateDebtRequest): Observable<DebtDetail> {
