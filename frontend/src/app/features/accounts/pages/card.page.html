@@ -1,0 +1,235 @@
+<div class="stack">
+  <a class="link back" routerLink="/accounts">{{ 'card.back' | t }}</a>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (loadError(); as failure) {
+    <app-error-alert [error]="failure" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else if (card(); as one) {
+    <div>
+      <h1 class="page-title">
+        @if (one.lastFour; as digits) {
+          {{ 'accounts.nameWithDigits' | t: { name: one.name, digits: digits } }}
+        } @else {
+          {{ one.name }}
+        }
+      </h1>
+      <p class="page-lede">{{ 'card.lede' | t }}</p>
+    </div>
+
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">{{ said.key | t: said.params }}</div>
+    }
+    <app-error-alert [error]="pageError()" />
+
+    <!-- 1. What it owes, against its limit, and when. -->
+    <section class="card" aria-labelledby="card-figures-heading">
+      <h2 class="visually-hidden" id="card-figures-heading">{{ 'card.figures' | t }}</h2>
+      <dl class="figures">
+        <div class="figure">
+          <dt class="small muted">{{ 'card.owes' | t }}</dt>
+          <dd class="figure-value amount">{{ one.owed | money: one.currency }}</dd>
+          @if (limitSaid(); as said) {
+            <dd class="small">{{ said.key | t: said.params }}</dd>
+          }
+        </div>
+        <div class="figure">
+          <dt class="small muted">{{ 'card.unpaid' | t }}</dt>
+          <dd class="figure-value amount">{{ one.unpaidTotal | money: one.currency }}</dd>
+          <dd class="small">{{ unpaidSaid().key | t: unpaidSaid().params }}</dd>
+        </div>
+        @if (one.dueDay !== null) {
+          <div class="figure">
+            <dt class="small muted">{{ 'card.due' | t }}</dt>
+            <dd class="figure-value">{{ 'card.dayOfMonth' | t: { day: one.dueDay } }}</dd>
+            @if (one.statementDay !== null) {
+              <dd class="small">{{ 'card.statementOn' | t: { day: one.statementDay } }}</dd>
+            }
+          </div>
+        } @else if (one.statementDay !== null) {
+          <div class="figure">
+            <dt class="small muted">{{ 'card.statement' | t }}</dt>
+            <dd class="figure-value">{{ 'card.dayOfMonth' | t: { day: one.statementDay } }}</dd>
+          </div>
+        }
+        @if (one.apr !== null) {
+          <div class="figure">
+            <dt class="small muted">{{ 'accounts.apr' | t }}</dt>
+            <dd class="figure-value">{{ 'card.aprValue' | t: { apr: (one.apr | rate) } }}</dd>
+          </div>
+        }
+      </dl>
+      @if (one.creditLimit === null && canWrite()) {
+        <p class="small muted">{{ 'card.noLimit' | t }}</p>
+      }
+    </section>
+
+    @if (canWrite() && !one.archived) {
+      <div class="cluster">
+        <button type="button" class="btn btn-primary" (click)="openPay()">
+          {{ 'card.payFromAction' | t }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="openCharge('INTEREST')">
+          {{ 'card.logInterest' | t }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="openCharge('ANNUAL_FEE')">
+          {{ 'card.logFee' | t }}
+        </button>
+        @if (one.debtId === null) {
+          <button type="button" class="btn btn-secondary" (click)="openPlan()">
+            {{ 'card.addToPlan' | t }}
+          </button>
+        }
+      </div>
+    }
+    @if (one.debtId; as debtId) {
+      <p class="small">
+        <a class="link" [routerLink]="['/debt-plan', debtId]">{{ 'card.inPlan' | t }}</a>
+      </p>
+    }
+
+    <!-- 2. What is still to pay, oldest first. -->
+    <section class="card stack" aria-labelledby="card-items-heading">
+      <h2 class="card-title" id="card-items-heading">{{ 'card.itemsHeading' | t }}</h2>
+      @if (one.items.length === 0) {
+        <p class="muted">{{ 'card.nothingUnpaid' | t }}</p>
+      } @else {
+        <ul class="rows">
+          @for (item of one.items; track item.transactionId) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title">
+                  @if (item.charge === 'INTEREST') {
+                    {{ 'card.chargeInterest' | t }}
+                  } @else if (item.charge === 'ANNUAL_FEE') {
+                    {{ 'card.chargeAnnualFee' | t }}
+                  } @else {
+                    {{ item.payeeName ?? item.note ?? ('card.noPayee' | t) }}
+                  }
+                </span>
+                @let itemAge = age(item);
+                <span class="row-sub"
+                  >{{ item.date | dateOnly }} · {{ itemAge.key | t: itemAge.params }}</span
+                >
+              </div>
+              <p class="row-balance">
+                <span class="amount">{{ item.owed | money: one.currency }}</span>
+                @if (spent(item); as whole) {
+                  <span class="small muted">{{
+                    'card.partPaid' | t: { amount: (whole | money: one.currency) }
+                  }}</span>
+                }
+              </p>
+            </li>
+          }
+        </ul>
+        @if (one.itemsTruncated) {
+          <p class="small muted">{{ 'card.itemsTruncated' | t: { count: one.unpaidCount } }}</p>
+        }
+      }
+      <p class="small">
+        <a class="link" routerLink="/transactions" [queryParams]="{ accountId: one.accountId }">{{
+          'card.allTransactions' | t
+        }}</a>
+      </p>
+    </section>
+
+    <!-- 3. What paid it. Deleting a payment returns its items to unpaid. -->
+    <section class="card stack" aria-labelledby="card-payments-heading">
+      <h2 class="card-title" id="card-payments-heading">{{ 'card.paymentsHeading' | t }}</h2>
+      @if (one.payments.length === 0) {
+        <p class="muted">{{ 'card.noPayments' | t }}</p>
+      } @else {
+        <ul class="rows">
+          @for (payment of one.payments; track payment.transferGroupId) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title">{{
+                  'card.paymentFrom' | t: { account: payment.fromAccountName ?? '' }
+                }}</span>
+                <span class="row-sub"
+                  >{{ payment.date | dateOnly }} ·
+                  {{
+                    (payment.itemsPaid === 1 ? 'card.paidOneItem' : 'card.paidItems')
+                      | t: { count: payment.itemsPaid }
+                  }}</span
+                >
+              </div>
+              <p class="row-balance">
+                <span class="amount">{{ payment.amount | money: payment.currency }}</span>
+              </p>
+              @if (canWrite()) {
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    (click)="openUndo(payment)"
+                  >
+                    {{ 'card.undo' | t }}
+                    <span class="visually-hidden">{{ payment.date | dateOnly }}</span>
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>
+
+@if (paying() && card(); as one) {
+  <app-pay-card
+    [card]="one"
+    [accounts]="sources()"
+    [defaultAccountId]="defaultSource()"
+    [today]="today"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="pay($event)"
+    (closed)="close()"
+  />
+}
+
+@if (charging(); as kind) {
+  @if (card(); as one) {
+    <app-card-charge
+      [kind]="kind"
+      [cardName]="one.name"
+      [today]="today"
+      [busy]="dialogBusy()"
+      [error]="dialogError()"
+      (submitted)="charge($event)"
+      (closed)="close()"
+    />
+  }
+}
+
+@if (planning() && card(); as one) {
+  <app-add-card-to-plan
+    [card]="one"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="addToPlan($event)"
+    (closed)="close()"
+  />
+}
+
+@if (undoing(); as payment) {
+  <app-confirm-dialog
+    [heading]="'card.undoTitle' | t"
+    [message]="undoMessage(payment)"
+    [confirmLabel]="'card.undoConfirm' | t"
+    tone="destructive"
+    [busy]="dialogBusy()"
+    (confirmed)="undo()"
+    (cancelled)="close()"
+  />
+}

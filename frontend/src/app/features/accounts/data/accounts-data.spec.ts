@@ -53,6 +53,10 @@ function form(overrides: Partial<AccountFormValue> = {}): AccountFormValue {
     type: 'CREDIT_CARD',
     currency: 'GBP',
     openingBalance: '-400.0000',
+    creditLimit: '',
+    statementDay: '',
+    dueDay: '',
+    apr: '',
     ...overrides,
   };
 }
@@ -195,6 +199,39 @@ describe('buildAccountPatch', () => {
   it('carries the version it read, always', () => {
     expect(buildAccountPatch(CHASE, form()).version).toBe(3);
     expect(buildAccountPatch({ ...CHASE, version: 0 }, form()).version).toBe(0);
+  });
+});
+
+describe('card terms', () => {
+  it('sends a new card only the terms it was given, and a savings account none', () => {
+    expect(buildAccountCreate(form({ creditLimit: '5000', dueDay: '28' }))).toMatchObject({
+      creditLimit: '5000',
+      dueDay: 28,
+    });
+    expect(buildAccountCreate(form({ dueDay: '28' }))).not.toHaveProperty('apr');
+    expect(
+      buildAccountCreate(form({ type: 'SAVINGS', lastFour: '', creditLimit: '5000' })),
+    ).not.toHaveProperty('creditLimit');
+  });
+
+  it('clears an emptied term with null, sets a new one, and leaves the rest unsaid', () => {
+    const card: Account = { ...CHASE, creditLimit: '5000.0000', dueDay: 28, apr: '22.900' };
+
+    expect(
+      buildAccountPatch(
+        card,
+        form({ creditLimit: '5000', dueDay: '', apr: '22.9', statementDay: '3' }),
+      ),
+    ).toEqual({ version: 3, dueDay: null, statementDay: 3 });
+  });
+
+  it('does not send terms when a card becomes another type, which clears them on the server', () => {
+    const card: Account = { ...CHASE, creditLimit: '5000.0000' };
+
+    expect(buildAccountPatch(card, form({ type: 'CHECKING', creditLimit: '' }))).toEqual({
+      version: 3,
+      type: 'CHECKING',
+    });
   });
 });
 

@@ -1,0 +1,78 @@
+# Pay a credit card
+
+A credit card has a page of its own. It shows what the card owes, how much of your limit that is,
+and every purchase on it that hasn't been paid yet, with how long it's been waiting. When you pay
+the card, you say which account the money came from and which purchases it paid, and Budget Owl
+records the payment in both accounts in one step.
+
+**A purchase on a card is unpaid until a payment covers it.** Paying ticks it off. Paying part of
+it leaves it unpaid, showing what's still owed.
+
+## Before you start
+
+- You need a credit card account. If you haven't added one, see
+  [Add an account](add-an-account.md) and choose **Credit card** as the type. There you can also
+  give its **credit limit**, **statement day**, **payment due day** and **APR**; all are optional.
+- You need to be an **owner** or a **member** to pay, log interest or add the card to your debt
+  plan. A **viewer** sees the card's page and can't change anything on it.
+- Purchases recorded before your instance was updated to this version aren't listed as unpaid. The
+  card's balance still includes them, and **Pay the whole balance** still pays them.
+
+## Steps
+
+1. Select **Accounts** in the menu across the top, then select the card's name.
+
+   ![The Accounts screen with the Travel Card •8820 link circled.](../images/pay-a-credit-card--accounts.png)
+
+2. Read the card's page.
+
+   ![The Travel Card's page: it owes $318.44, 6% of a $5,000.00 limit; two unpaid items, City Transit unpaid 15 days and Corner Kitchen unpaid 11 days; and no payments yet.](../images/pay-a-credit-card--card.png)
+
+   - **Owes** is the card's balance, and under it how much of your limit that is.
+   - **Unpaid items** is what the purchases still waiting add up to.
+   - **Payment due** and the **APR** appear when you've given them.
+   - **Unpaid** lists each purchase, oldest first, with how many days it has waited.
+
+3. Select **Pay from…**, choose the account the money comes from, and type the amount.
+
+   ![The Pay Travel Card window with $80 typed: City Transit, $62.00, is ticked and Corner Kitchen, $41.20, is not.](../images/pay-a-credit-card--pay.png)
+
+   The oldest purchases the amount covers in full are ticked for you. You can tick or untick any
+   of them. Whatever the amount has left over goes to the oldest purchase you didn't tick. If the
+   ticked purchases come to more than the amount, Budget Owl says so and won't save until you fix
+   it.
+
+   **Pay the whole balance** types in everything the card owes and ticks every purchase.
+
+4. Select **Record payment**.
+
+   ![After paying $80: City Transit is gone from Unpaid, Corner Kitchen still owes $23.20 of $41.20, and the payment from Everyday Checking is listed with Undo.](../images/pay-a-credit-card--paid.png)
+
+   The payment is one transfer: the money leaves the account you chose and arrives on the card. In
+   **Transactions**, each purchase it paid says **Paid**, with the account and the date.
+
+## Log interest or the annual fee
+
+When your statement charges interest or the yearly fee, select **Log interest** or **Log annual
+fee** on the card's page, type the amount and the date it was charged, and select **Log it**. It's
+recorded on the card as spending under **Interest & fees**, and it's an unpaid item like any
+other.
+
+![The Log interest on Travel Card window, with 4.85 typed in.](../images/pay-a-credit-card--interest.png)
+
+## Add the card to your debt plan
+
+Select **Add to debt plan**, give the card's minimum payment, check the APR, and select **Add to
+debt plan**. From then on the plan counts what the card owes as its balance, and follows the card's
+spending and payments. You pay it from the card's page, not from the debt plan. Afterwards the card
+page links to it as **In your debt plan**.
+
+![The Add Travel Card to your debt plan window: minimum payment 35, APR 22.9.](../images/pay-a-credit-card--add-to-plan.png)
+
+## Undo a payment
+
+Under **Recent payments**, select **Undo** beside the payment and confirm. The payment is deleted
+from both accounts, and the purchases it paid are unpaid again.
+
+A purchase a payment has paid can't be deleted or have its amount changed until you undo that
+payment. Budget Owl tells you so if you try.

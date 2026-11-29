@@ -1,0 +1,35 @@
+/* Every colour, space and radius here is a design token (design/README.md). The figure's size is
+ * a literal with a reason: the token sheet carries no type scale (design/README.md, Known gaps). */
+
+.back {
+  align-self: flex-start;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.figure dd {
+  margin: 0;
+}
+
+.figure-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.row-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+}

@@ -88,7 +88,11 @@ public class AccountController {
                                 body.lastFour(),
                                 body.type(),
                                 body.currency(),
-                                body.openingBalance()));
+                                body.openingBalance(),
+                                body.creditLimit(),
+                                body.statementDay(),
+                                body.dueDay(),
+                                body.apr()));
         // The id, and nothing else. A Location carrying the digits would put a partial financial
         // identifier in every access log between here and the client (ADR-0028).
         return ResponseEntity.created(URI.create("/api/accounts/" + created.id()))
@@ -119,6 +123,10 @@ public class AccountController {
                                 body.type(),
                                 body.currency(),
                                 body.openingBalance(),
+                                body.creditLimitChange(),
+                                body.statementDayChange(),
+                                body.dueDayChange(),
+                                body.aprChange(),
                                 body.version())));
     }
 
@@ -151,6 +159,10 @@ public class AccountController {
                 account.balance().amount(),
                 account.empty(),
                 account.archived(),
+                account.cardTerms().creditLimit(),
+                account.cardTerms().statementDay(),
+                account.cardTerms().dueDay(),
+                account.cardTerms().apr(),
                 account.createdAt(),
                 account.updatedAt(),
                 account.version());

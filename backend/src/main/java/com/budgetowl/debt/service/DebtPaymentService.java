@@ -637,7 +637,15 @@ public class DebtPaymentService {
         }
     }
 
+    /**
+     * A settled debt takes no new payment, and a card in the plan takes none here at all: its
+     * payments are transfers into the card, and a debt payment row beside one would be a second
+     * record of it.
+     */
     private static void requireNotSettled(Debt debt) {
+        if (debt.isBalanceFromAccount()) {
+            throw DebtService.fromItsCard();
+        }
         if (debt.isPaidOff()) {
             throw new ConflictException(
                     ErrorCode.DEBT_PAID_OFF,

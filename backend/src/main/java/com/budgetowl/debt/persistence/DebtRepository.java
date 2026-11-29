@@ -63,4 +63,12 @@ public interface DebtRepository extends Repository<Debt, UUID> {
      * (docs/features/debt-plan.md, Security considerations).
      */
     long countByHouseholdId(UUID householdId);
+
+    /** Whether this card is already in the plan ({@code ux_debts_account_balance_from_account}). */
+    boolean existsByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
+            UUID householdId, UUID accountId);
+
+    /** The debt a card was added to the plan as, if it was. */
+    Optional<Debt> findByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
+            UUID householdId, UUID accountId);
 }

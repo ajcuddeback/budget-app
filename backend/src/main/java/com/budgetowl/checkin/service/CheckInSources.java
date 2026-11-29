@@ -101,7 +101,10 @@ public class CheckInSources {
     /** Unarchived debts, each with its rung under the selected strategy. */
     @Transactional(readOnly = true)
     public List<DebtView> debts(UUID actorId) {
-        return debts.list(actorId, false).debts();
+        // A card in the plan is paid from the card's page, never by a check-in's payment row.
+        return debts.list(actorId, false).debts().stream()
+                .filter(debt -> !debt.balanceFromAccount())
+                .toList();
     }
 
     @Transactional(readOnly = true)

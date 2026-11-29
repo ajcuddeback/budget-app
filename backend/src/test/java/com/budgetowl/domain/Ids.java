@@ -1,6 +1,7 @@
 package com.budgetowl.domain;
 
 import java.lang.reflect.Field;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
@@ -31,11 +32,16 @@ public final class Ids {
         return withField(entity, "userId", id);
     }
 
+    /** Plants a timestamp the database writes, such as {@code createdAt}. */
+    public static <T> T withInstant(T entity, String name, Instant value) {
+        return withField(entity, name, value);
+    }
+
     public static UUID idOf(Object entity) {
         return read(entity, "id");
     }
 
-    private static <T> T withField(T entity, String name, UUID value) {
+    private static <T> T withField(T entity, String name, Object value) {
         try {
             Field field = entity.getClass().getDeclaredField(name);
             field.setAccessible(true);

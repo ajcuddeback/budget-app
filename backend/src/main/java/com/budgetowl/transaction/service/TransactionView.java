@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.service;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -44,6 +45,8 @@ public record TransactionView(
         boolean transfer,
         EnvelopeLink envelope,
         BillLink bill,
+        CardItemLink cardItem,
+        CardCharge cardCharge,
         Instant createdAt,
         Instant updatedAt,
         long version) {
@@ -53,4 +56,25 @@ public record TransactionView(
 
     /** The bill occurrence a transaction pays. */
     public record BillLink(UUID billId, String name, LocalDate dueDate) {}
+
+    /**
+     * A card item's standing: what is still owed on it, and the latest payment that paid any of it.
+     * The payment fields are null while nothing has.
+     */
+    public record CardItemLink(
+            Money owed,
+            LocalDate paidOn,
+            UUID paidFromAccountId,
+            String paidFromAccountName,
+            UUID transferGroupId) {
+
+        public boolean paid() {
+            return !owed.isPositive();
+        }
+
+        @Override
+        public String toString() {
+            return "CardItemLink[transferGroupId=" + transferGroupId + "]";
+        }
+    }
 }

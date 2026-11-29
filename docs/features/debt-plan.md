@@ -1512,7 +1512,8 @@ bounded and these unbounded:
   derived from transactions, and the debt's, derived from the anchor and its payments. They are
   deliberately not reconciled: the debt's is what the lender says and the account's is what the
   household recorded. The detail page shows the comparison (*"matches my math to the cent"*) and
-  nothing automatically adjusts either.
+  nothing automatically adjusts either. A card added with **Add to debt plan** has one balance, its
+  ledger's, and is paid from the card (money-flow.md, "Cards and the debt plan").
 - **Nothing records who logged a payment or changed the strategy.** The same gap bills, transfers
   and occurrences have.
 - **Three bounds came from the threat model, not the designs**, and are recorded there rather than

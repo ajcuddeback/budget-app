@@ -46,15 +46,24 @@
       }
     </nav>
 
+    @if (fromCard(); as card) {
+      <p class="small">
+        {{ 'debt.detail.fromCard' | t }}
+        <a [routerLink]="['/accounts', card, 'card']">{{ 'debt.detail.openCard' | t }}</a>
+      </p>
+    }
+
     @if (canWrite()) {
       <div class="cluster">
-        <button type="button" class="btn btn-primary" (click)="openLog()">
-          {{ 'debt.detail.logPayment' | t }}
-        </button>
+        @if (!fromCard()) {
+          <button type="button" class="btn btn-primary" (click)="openLog()">
+            {{ 'debt.detail.logPayment' | t }}
+          </button>
+        }
         <button type="button" class="btn btn-secondary" (click)="openEdit()">
           {{ 'debt.editTerms' | t }}
         </button>
-        @if (estimated()) {
+        @if (estimated() && !fromCard()) {
           <button type="button" class="btn btn-secondary" (click)="openConfirm()">
             {{ 'debt.detail.confirmBalance' | t }}
           </button>
@@ -288,7 +297,7 @@
     <section class="card" aria-labelledby="history-heading">
       <div class="cluster section-head">
         <h2 class="card-title" id="history-heading">{{ 'debt.history.heading' | t }}</h2>
-        @if (canWrite()) {
+        @if (canWrite() && !fromCard()) {
           <button type="button" class="btn btn-primary btn-small" (click)="openLog()">
             {{ 'debt.history.add' | t }}
           </button>

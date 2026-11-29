@@ -14,6 +14,28 @@ export interface AccountFormValue {
   type: AccountType;
   currency: string;
   openingBalance: string;
+  /** A card's terms, each `''` when empty. Ignored on any other type. */
+  creditLimit: string;
+  statementDay: string;
+  dueDay: string;
+  apr: string;
+}
+
+/** The four terms as the form holds them, or `null` for each one left empty. */
+function cardTerms(form: AccountFormValue): {
+  creditLimit: string | null;
+  statementDay: number | null;
+  dueDay: number | null;
+  apr: string | null;
+} {
+  const text = (value: string) => (value.trim() === '' ? null : value.trim());
+  const day = (value: string) => (value.trim() === '' ? null : Number.parseInt(value.trim(), 10));
+  return {
+    creditLimit: text(form.creditLimit),
+    statementDay: day(form.statementDay),
+    dueDay: day(form.dueDay),
+    apr: text(form.apr),
+  };
 }
 
 export function buildAccountCreate(form: AccountFormValue): CreateAccountRequest {
@@ -26,6 +48,20 @@ export function buildAccountCreate(form: AccountFormValue): CreateAccountRequest
     type: form.type,
     currency: form.currency.toUpperCase(),
     openingBalance: form.openingBalance.trim(),
+    ...(form.type === 'CREDIT_CARD' ? givenTerms(form) : {}),
+  };
+}
+
+/** The terms a new card was given, each left out when empty. */
+function givenTerms(
+  form: AccountFormValue,
+): Pick<CreateAccountRequest, 'creditLimit' | 'statementDay' | 'dueDay' | 'apr'> {
+  const terms = cardTerms(form);
+  return {
+    ...(terms.creditLimit === null ? {} : { creditLimit: terms.creditLimit }),
+    ...(terms.statementDay === null ? {} : { statementDay: terms.statementDay }),
+    ...(terms.dueDay === null ? {} : { dueDay: terms.dueDay }),
+    ...(terms.apr === null ? {} : { apr: terms.apr }),
   };
 }
 
@@ -69,7 +105,29 @@ export function buildAccountPatch(previous: Account, form: AccountFormValue): Up
     patch.openingBalance = openingBalance;
   }
 
+  // Only a card has terms. Changing a card to another type clears them on the server, so they are
+  // not sent then; an empty box on a card that had one is a deliberate clear.
+  if (form.type === 'CREDIT_CARD') {
+    const terms = cardTerms(form);
+    if (!sameOptionalAmount(terms.creditLimit, previous.creditLimit ?? null)) {
+      patch.creditLimit = terms.creditLimit;
+    }
+    if (terms.statementDay !== (previous.statementDay ?? null)) {
+      patch.statementDay = terms.statementDay;
+    }
+    if (terms.dueDay !== (previous.dueDay ?? null)) {
+      patch.dueDay = terms.dueDay;
+    }
+    if (!sameOptionalAmount(terms.apr, previous.apr ?? null)) {
+      patch.apr = terms.apr;
+    }
+  }
+
   return patch;
+}
+
+function sameOptionalAmount(left: string | null, right: string | null): boolean {
+  return left === null || right === null ? left === right : sameAmount(left, right);
 }
 
 /** The fields a conflict can be about. `balance` is derived, so it is never one of them. */

@@ -1,0 +1,109 @@
+<dialog appModal class="dialog" aria-labelledby="pay-card-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" novalidate>
+    <h2 class="dialog-title" id="pay-card-title">
+      {{ 'card.payTitle' | t: { name: card().name } }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    <div class="field">
+      <label for="pay-card-from">{{ 'card.payFrom' | t }}</label>
+      <select
+        id="pay-card-from"
+        class="input"
+        formControlName="fromAccountId"
+        aria-describedby="pay-card-from-hint pay-card-from-error"
+      >
+        <option value="" disabled>{{ 'card.chooseAccount' | t }}</option>
+        @for (account of accounts(); track account.id) {
+          <option [value]="account.id">{{ account.name }}</option>
+        }
+      </select>
+      <p class="field-hint" id="pay-card-from-hint">{{ 'card.payFromHint' | t }}</p>
+      <app-field-error [control]="form.controls.fromAccountId" errorId="pay-card-from-error" />
+    </div>
+
+    <div class="field">
+      <label for="pay-card-amount">{{ 'card.payAmount' | t }}</label>
+      <!-- type="text" with inputmode="decimal": a number input hands back a double (ADR-0006). -->
+      <input
+        id="pay-card-amount"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        dir="ltr"
+        formControlName="amount"
+        (input)="amountTyped()"
+        aria-describedby="pay-card-amount-hint pay-card-amount-error"
+        [attr.aria-invalid]="
+          form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
+        "
+      />
+      <p class="field-hint" id="pay-card-amount-hint">
+        {{ 'card.payAmountHint' | t: { owed: (card().owed | money: card().currency) } }}
+      </p>
+      <app-field-error [control]="form.controls.amount" errorId="pay-card-amount-error" />
+      <div>
+        <button type="button" class="btn btn-secondary btn-small" (click)="payWholeBalance()">
+          {{ 'card.payWholeBalance' | t }}
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="pay-card-date">{{ 'card.payDate' | t }}</label>
+      <input
+        id="pay-card-date"
+        class="input"
+        type="date"
+        formControlName="date"
+        aria-describedby="pay-card-date-error"
+      />
+      <app-field-error [control]="form.controls.date" errorId="pay-card-date-error" />
+    </div>
+
+    @if (card().items.length > 0) {
+      <div class="stack-tight" role="group" aria-labelledby="pay-card-items">
+        <p class="field-label" id="pay-card-items">{{ 'card.payItems' | t }}</p>
+        <ul class="rows">
+          @for (item of card().items; track item.transactionId) {
+            <li class="row">
+              <label class="checkbox tick">
+                <input
+                  type="checkbox"
+                  [checked]="ticked().has(item.transactionId)"
+                  (change)="toggle(item, $any($event.target).checked)"
+                />
+                <span class="tick-text">
+                  <span class="row-title">{{ item.payeeName ?? (item.date | dateOnly) }}</span>
+                  @let itemAge = age(item);
+                  <span class="row-sub"
+                    >{{ item.date | dateOnly }} · {{ itemAge.key | t: itemAge.params }}</span
+                  >
+                </span>
+              </label>
+              <span class="amount">{{ item.owed | money: card().currency }}</span>
+            </li>
+          }
+        </ul>
+        <p class="small" aria-live="polite">
+          {{ 'card.payTicked' | t: { ticked: (tickedOwed() | money: card().currency) } }}
+        </p>
+        @if (overTicked()) {
+          <p class="field-error" role="alert">{{ 'card.payOverTicked' | t }}</p>
+        }
+      </div>
+    }
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy() || overTicked()">
+        {{ (busy() ? 'common.saving' : 'card.paySave') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>
