@@ -299,8 +299,10 @@ with query parameters and it writes nothing.
 `extraAmount`: what goes towards debt each month on top of the minimums. The monthly total is
 `Σ minimums of the active debts + freedAmount + extraAmount`, computed on every read, so adding a
 debt raises the total by its minimum and leaves the extra alone. **A debt paid off frees its
-minimum**: `freedAmount` is the minimums of the settled, unarchived debts, it stays in the plan and
-rolls down like the extra, and the total and every later rung's date are unchanged by the payoff.
+minimum**: `freedAmount` is the minimums of the unarchived debts that left the ladder by reaching
+zero — settled, or brought to zero by the balance estimate — at or after `freed_since`, while a debt
+in that currency is still ranked. It stays in the plan and rolls down like the extra, and the total
+and every later rung's date are unchanged by the payoff.
 `freedFrom` names those debts, and both clients say *"Extra $260 · plus $185 freed from Visa"*
 under the header strip. Archiving or deleting a debt frees nothing; reopening one takes its minimum
 back into the ladder. Minimums are always paid, so no total is below them. An extra of zero plans the minimums alone, and
@@ -310,8 +312,8 @@ ranks nothing and dates each debt as `never-clears`. Another currency's group is
 minimums, because the extra is in the base currency.
 
 `monthlyAmount` stays in every plan response as that total, for a client that predates the extra.
-Such a client may still write `monthlyAmount`, read by `V23`'s rule: below today's minimums the
-whole amount is the extra, otherwise the extra is `max(0, total − minimums − freedAmount)`. Sending
+Such a client may still write `monthlyAmount`, read as the extra `max(0, total − minimums −
+freedAmount)`. Sending
 both is `400`, and so is an extra whose total would not fit `numeric(19,4)`, naming the field. A
 phone on a server that predates the extra reads `monthlyAmount` as the plan and offers no extra.
 
@@ -651,14 +653,16 @@ not null), `note`, `version`.
 
 `payoff_plans`
 : one row per household (`household_id` unique — ADR-0026). `strategy`, `extra_amount` (`V23`,
-not negative), `freed_since` (nullable), `monthly_amount`, `version`. `monthly_amount` is the
+not negative), `freed_since`, `monthly_amount`, `version`. `monthly_amount` is the
 total when the row was last written, kept for a release that reads it and never read back. `V23`
 filled `extra_amount` from it: `monthly_amount − today's minimums` where that is not negative, so
 every existing plan reads as before, and the whole `monthly_amount` where it was below them,
 because such a total planned nothing and was the household's extra entered as a total. It rewrote
-`monthly_amount` as that total, and set `freed_since`: a debt paid off before it frees nothing,
-since the stored total already allowed for it. SQL cannot roll an estimate forward, so a debt only
-an estimate has cleared counted as a minimum in that backfill.
+`monthly_amount` as that total, and set `freed_since` to the upgrade: a debt paid off before it
+frees nothing, since the stored total already allowed for it. A plan created later takes its own
+creation, so a household's first plan frees no earlier payoff. SQL cannot roll an estimate forward,
+so a debt only an estimate had cleared before the upgrade counted as a minimum in that backfill, and
+that plan's total is lower by its minimum.
 
 `payoff_plan_snapshots`
 : `taken_at`, `strategy`, `monthly_amount` (the total, minimums plus extra), `currency`,
@@ -725,7 +729,7 @@ existed:
 | `PATCH` · `DELETE` | `/api/debts/{id}/payments/{paymentId}` | Correct · remove |
 | `POST` | `/api/debts/{id}/balance` | Confirm or correct the balance. Writes the anchor, and a `STATEMENT_CORRECTION` row when it disagrees with the arithmetic |
 | `GET` | `/api/debt-plan` | Strategy, amount, order, **both** projections and the comparison |
-| `PUT` | `/api/debt-plan` | Set strategy, `extraAmount`, custom order. Requires `version`. An older client's `monthlyAmount` is read as the extra above today's minimums |
+| `PUT` | `/api/debt-plan` | Set strategy, `extraAmount`, custom order. Requires `version`. An older client's `monthlyAmount` is read as the extra above today's minimums and freed minimums |
 | `GET` | `/api/debt-plan/projection?strategy=&extraAmount=` | The what-if. Writes nothing. Also takes an older client's `monthlyAmount` |
 | `POST` | `/api/debt-terms/solve` | Solve a term set without saving it, for the editor and the add form |
 
@@ -1155,9 +1159,10 @@ bounded and these unbounded:
 - **0% APR** — a real promotional and car-loan rate. Interest is zero, the recurrence still
   terminates, and nothing divides by a rate.
 - **A payment larger than the balance** — clears the debt and shows the overpayment. Not clamped.
-- **A debt reaching zero** — `paid_off_at` is set, it leaves the ladder, the debt-free month becomes
-  the latest of the *remaining* debts, and it is listed under paid-off with its full history intact.
-  Writes to it are `409 debt-paid-off` until it is reopened by a correction.
+- **A debt reaching zero** — `paid_off_at` is set once (confirming $0 again keeps it), it leaves
+  the ladder, the debt-free month becomes the latest of the *remaining* debts, and it is listed
+  under paid-off with its full history intact. Writes to it are `409 debt-paid-off` until it is
+  reopened by a correction.
 - **Deleting the bill that a debt is linked to** — the link is nulled, so that minimum starts
   counting into the Bills & Income committed figure. **The committed total therefore rises when a
   bill is deleted**, which is correct and surprising; the page says why.

@@ -20,15 +20,25 @@ slipped. On the demo plan, paying off the Visa took the total from $905 to $720.
 1. **The plan stores the extra.** The total is derived on every read: the minimums of the debts the
    plan ranks, plus the minimums its paid-off debts freed, plus the extra.
 2. **A debt that leaves the plan by being paid off frees its minimum.** The freed amount stays in
-   the plan and rolls down like the extra. Paid off means settled (`paid_off_at`). It is derived
-   from the debts, never stored, and each currency keeps its own freed minimums.
+   the plan and rolls down like the extra. Paid off means out of the ladder at zero: settled
+   (`paid_off_at`), or brought to zero by the balance estimate, which dates it to the day the
+   assumed minimums cleared it. The ladder and the freed minimums share that one test, so a debt
+   is never both, and the moment it left decides whether it frees. Settling keeps that moment: an
+   already settled debt keeps its `paid_off_at`, and confirming an estimated zero settles it on the
+   estimate's day. A debt reopened and paid off again frees from the new payoff. It is derived from the debts, never
+   stored, each currency keeps its own freed minimums, and a currency with no debt still ranked
+   frees nothing, since there is no rung for it to roll down to.
 3. **A debt that is archived or deleted frees nothing.** The household took it out of the plan.
    Reopening a paid-off debt takes its minimum back into the ladder.
 4. **The plan says what its strategic part is made of**: *"Extra $100 · plus $185 freed from
    Visa"*, on the web and on the phone.
-5. **Existing plans keep the totals they had.** Their stored totals already allowed for every debt
-   paid off before the upgrade. `payoff_plans.freed_since` is set for them, and only a payoff at or
-   after it frees a minimum. A plan created later has no cutoff.
+5. **Only a payoff after the plan was set frees a minimum.** `payoff_plans.freed_since` is the
+   cutoff. Existing plans take the upgrade, because their stored totals already allowed for every
+   debt settled before it; a plan created later takes its creation. A household with no plan row
+   frees nothing and is planned at its minimums.
+6. **An older client's total is a total.** A `monthlyAmount` written now is read as the extra
+   `max(0, total − minimums − freed)`. Only `V23` read a stored total below the minimums as the
+   extra, once, for plans saved before the extra existed.
 
 ## Alternatives considered
 
@@ -45,7 +55,12 @@ slipped. On the demo plan, paying off the Visa took the total from $905 to $720.
 would be. The figure the household typed is the figure it sees.
 
 **Bad / costs:** the total can be more than minimums plus extra, so a screen has to say why.
-`freed_since` exists only so that upgraded plans keep their totals. A household that wants a
-paid-off debt's minimum back in its budget archives the debt.
+`freed_since` exists only so that no plan frees a payoff it was not set with. A household that
+wants a paid-off debt's minimum back in its budget archives the debt.
 
-**Follow-ups:** none.
+**Known gap:** SQL cannot roll an estimate forward, so `V23` counted a debt that only the estimate
+had cleared before the upgrade as a minimum. After the upgrade that debt is neither ranked nor
+freed (it cleared before `freed_since`), and that plan's total is lower by its minimum. Raising the
+extra by that amount restores it.
+
+**Follow-ups:** decide whether the known gap is worth closing.

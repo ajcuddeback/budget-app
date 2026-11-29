@@ -31,11 +31,14 @@ class PayoffPlanTest {
     void a_new_plan_plans_its_minimums_and_no_extra() {
         Household household = household();
 
-        PayoffPlan plan = PayoffPlan.of(household, "AVALANCHE", Money.of("645.00", "GBP"));
+        Instant now = Instant.parse("2026-11-29T09:00:00Z");
+
+        PayoffPlan plan = PayoffPlan.of(household, "AVALANCHE", Money.of("645.00", "GBP"), now);
 
         assertThat(plan.householdId()).isEqualTo(household.id());
         assertThat(plan.strategy()).isEqualTo("AVALANCHE");
         assertThat(plan.extraAmount(GBP)).isEqualTo(Money.zero(GBP));
+        assertThat(plan.freedSince()).as("frees no payoff from before it").isEqualTo(now);
         assertThat(plan.id()).isNull();
         assertThat(plan.version()).isZero();
         assertThat(plan.createdAt()).isNull();
@@ -44,7 +47,7 @@ class PayoffPlanTest {
 
     @Test
     void any_extra_from_zero_up_is_accepted_and_a_negative_one_is_not() {
-        PayoffPlan plan = PayoffPlan.of(household(), "AVALANCHE", Money.zero(GBP));
+        PayoffPlan plan = PayoffPlan.of(household(), "AVALANCHE", Money.zero(GBP), Instant.EPOCH);
 
         assertThatCode(() -> plan.commit(Money.zero(GBP), Money.zero(GBP)))
                 .doesNotThrowAnyException();
@@ -57,7 +60,7 @@ class PayoffPlanTest {
 
     @Test
     void a_plan_always_has_a_strategy() {
-        PayoffPlan plan = PayoffPlan.of(household(), "AVALANCHE", Money.zero(GBP));
+        PayoffPlan plan = PayoffPlan.of(household(), "AVALANCHE", Money.zero(GBP), Instant.EPOCH);
 
         plan.attackIn("  SNOWBALL  ");
         assertThat(plan.strategy()).isEqualTo("SNOWBALL");
@@ -68,7 +71,12 @@ class PayoffPlanTest {
     @Test
     void prints_the_strategy_and_not_the_amount() {
         PayoffPlan plan =
-                Ids.withId(PayoffPlan.of(household(), "AVALANCHE", Money.of("905.00", "GBP")));
+                Ids.withId(
+                        PayoffPlan.of(
+                                household(),
+                                "AVALANCHE",
+                                Money.of("905.00", "GBP"),
+                                Instant.EPOCH));
 
         // The monthly amount is a statement of disposable income.
         assertThat(plan.toString()).contains("AVALANCHE").doesNotContain("905");

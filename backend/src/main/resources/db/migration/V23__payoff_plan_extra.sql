@@ -12,26 +12,28 @@
 --     minimums planned nothing, so the figure is the household's extra entered as a total.
 --
 -- Either way the stored total already allowed for every debt paid off so far, so freed_since is
--- set to now for existing plans: only a payoff from here on frees a minimum into them.
+-- now for existing plans: only a payoff from here on frees a minimum into them. A plan inserted
+-- later starts from its own insert, so it never frees a payoff that came before it.
 --
 -- "Today's minimums" are the ones the plan ranks: unarchived, not paid off, in the household's
 -- base currency, and still owing on the anchored balance (the anchor less the principal paid on
 -- or after its date, leaving out the statement correction that explains the anchor, as
 -- DebtPaymentRepository.principalPaidSinceAnchor does). The application also rolls a balance
--- forward over months with no payment, which SQL cannot; a debt that estimate alone has cleared
--- is counted here and not by the plan, so such a plan's total falls by that debt's minimum until
--- its balance is confirmed.
+-- forward over months with no payment, which SQL cannot; a debt that estimate alone had cleared
+-- before the upgrade is counted here as a minimum, and by the plan as neither ranked nor freed, so
+-- such a plan's total falls by that debt's minimum.
 --
 -- monthly_amount stays, rewritten here and at every save with the total, so a release that reads
 -- it reads the whole plan. Nothing in this release reads it back.
 --
 -- Migrations are APPEND-ONLY (ADR-0007). Fix a mistake here with a new migration, never an edit.
 
--- The default is for a writer that does not know the column: a release that predates it, if an
--- instance ever runs one again, inserts a plan that plans its minimums.
+-- The defaults are for a writer that does not know the columns: a release that predates them, if
+-- an instance ever runs one again, inserts a plan that plans its minimums and frees only payoffs
+-- after its insert. now() is stable, so existing rows all take this migration's instant.
 ALTER TABLE payoff_plans
     ADD COLUMN extra_amount numeric(19,4) NOT NULL DEFAULT 0,
-    ADD COLUMN freed_since timestamptz,
+    ADD COLUMN freed_since timestamptz NOT NULL DEFAULT now(),
     ADD CONSTRAINT ck_payoff_plans_extra_amount_not_negative
         CHECK (extra_amount >= 0);
 
@@ -67,8 +69,7 @@ backfill AS (
 )
 UPDATE payoff_plans plan
    SET extra_amount = backfill.extra,
-       monthly_amount = backfill.minimums + backfill.extra,
-       freed_since = now()
+       monthly_amount = backfill.minimums + backfill.extra
   FROM backfill
  WHERE backfill.id = plan.id;
 
@@ -79,8 +80,8 @@ COMMENT ON COLUMN payoff_plans.extra_amount IS
 
 COMMENT ON COLUMN payoff_plans.freed_since IS
     'A debt paid off at or after this instant frees its minimum into the plan; one paid off before '
-    'it frees nothing, because extra_amount was set with it already gone. Null: every paid-off debt '
-    'frees its minimum.';
+    'it frees nothing, because extra_amount was set with it already gone. When the row was '
+    'created, or V23 ran for a plan that existed before it.';
 
 COMMENT ON COLUMN payoff_plans.monthly_amount IS
     'The plan''s total (minimums, freed minimums and extra_amount) when the row was last written, '

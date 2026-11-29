@@ -146,8 +146,7 @@ public class PayoffPlanService {
                                 currency,
                                 monthlyAmount,
                                 extraAmount,
-                                baseMinimums(facts, currency),
-                                freedIn(plan, facts, currency))
+                                baseMinimums(facts, currency).plus(freedIn(plan, facts, currency)))
                         .orElseGet(() -> extraOf(plan, currency));
         return view(
                 household,
@@ -171,15 +170,18 @@ public class PayoffPlanService {
         Household household = membership.household();
         Currency currency = household.baseCurrency();
         List<DebtFacts> current = balances.factsFor(household.id(), false);
-        Money minimums = baseMinimums(current, currency);
         PayoffPlan existing = plans.findByHouseholdId(household.id()).orElse(null);
-        Money freed = freedIn(existing, current, currency);
+        Money committed =
+                baseMinimums(current, currency).plus(freedIn(existing, current, currency));
 
         PayoffPlan plan =
                 existing != null
                         ? existing
                         : PayoffPlan.of(
-                                household, PayoffStrategy.AVALANCHE.name(), minimums.plus(freed));
+                                household,
+                                PayoffStrategy.AVALANCHE.name(),
+                                committed,
+                                balances.now());
         requireCurrentVersion(plan.version(), changes.version());
 
         PayoffStrategy before = strategyNamed(plan.strategy());
@@ -188,14 +190,11 @@ public class PayoffPlanService {
             plan.attackIn(strategyNamed(changes.strategy()).name());
         }
         Money extra =
-                requestedExtra(
-                                currency,
-                                changes.monthlyAmount(),
-                                changes.extraAmount(),
-                                minimums,
-                                freed)
-                        .orElse(extraBefore);
-        plan.commit(extra, minimums.plus(freed));
+                requestedExtra(currency, changes.monthlyAmount(), changes.extraAmount(), committed)
+                        // Minimums can have grown since the extra was stored, so a PUT that only
+                        // changes the strategy or the order still has to fit the total it writes.
+                        .orElseGet(() -> requireStorable(extraBefore, committed, "extraAmount"));
+        plan.commit(extra, committed);
         boolean orderChanged = applyCustomOrder(household.id(), changes.customOrder());
         // Read again so the view projects the order just written.
         List<DebtFacts> facts = balances.factsFor(household.id(), false);
@@ -278,7 +277,8 @@ public class PayoffPlanService {
      * <p>For the Bills &amp; Income summary, which <b>reports it beside {@code left} and never
      * subtracts it</b> (docs/features/goals.md, decision 3): goals and the plan are not coupled by
      * arithmetic, and the only interaction is a sentence when the extra exceeds what is left. A
-     * freed minimum is in it because the summary no longer counts that debt's minimum. No
+     * freed minimum is in it because the summary no longer counts that debt's minimum, and only
+     * while a base-currency debt is still ranked to receive it, as the plan itself counts it. No
      * projection is computed, for the reason {@link #selectedStrategyFor} gives.
      *
      * @param facts the household's debts, as the caller already derived them
@@ -817,30 +817,44 @@ public class PayoffPlanService {
 
     /**
      * The paid-off debts whose minimums stay in the plan, rolling down to the next rung (ADR-0046):
-     * settled, in {@code currency}, and not archived. An archived or deleted debt was taken out of
-     * the plan and frees nothing; nor does one paid off before {@link PayoffPlan#freedSince}, which
-     * the extra was set without. Reopening a debt puts its minimum back in the ladder, and takes it
+     * out of the ladder because they reached zero ({@link DebtFacts#clearedAt}, settled or cleared
+     * by the estimate), in {@code currency}, and not archived. An archived or deleted debt was
+     * taken out of the plan and frees nothing; nor does one cleared before {@link
+     * PayoffPlan#freedSince}, which the extra was set without, nor any with no plan row, which
+     * plans its minimums alone. Reopening a debt puts its minimum back in the ladder, and takes it
      * out of this.
      */
     private static List<DebtFacts> freedBy(
             PayoffPlan plan, List<DebtFacts> facts, Currency currency) {
-        Instant since = plan == null ? null : plan.freedSince().orElse(null);
+        if (plan == null) {
+            return List.of();
+        }
         List<DebtFacts> freed = new ArrayList<>();
         for (DebtFacts debt : facts) {
-            Debt row = debt.debt();
-            Optional<Instant> paidOffAt = row.paidOffAt();
-            if (paidOffAt.isPresent()
-                    && !row.isArchived()
-                    && row.currency().equals(currency)
-                    && (since == null || !paidOffAt.get().isBefore(since))) {
+            Optional<Instant> clearedAt = debt.clearedAt();
+            if (!debt.isInThePlan()
+                    && !debt.debt().isArchived()
+                    && debt.debt().currency().equals(currency)
+                    && clearedAt.isPresent()
+                    && !clearedAt.get().isBefore(plan.freedSince())) {
                 freed.add(debt);
             }
         }
         return freed;
     }
 
+    /**
+     * What {@code currency}'s paid-off debts freed, while it still has a debt ranked to roll it
+     * down to. With none, the plan view has no group for that currency and counts nothing freed in
+     * it.
+     */
     private static Money freedIn(PayoffPlan plan, List<DebtFacts> facts, Currency currency) {
-        return minimumsOf(freedBy(plan, facts, currency), currency);
+        for (DebtFacts debt : facts) {
+            if (debt.isInThePlan() && debt.debt().currency().equals(currency)) {
+                return minimumsOf(freedBy(plan, facts, currency), currency);
+            }
+        }
+        return Money.zero(currency);
     }
 
     private static Money minimumsOf(List<DebtFacts> facts, Currency currency) {
@@ -866,27 +880,22 @@ public class PayoffPlanService {
      * The extra a request names, if it names one.
      *
      * <p>{@code extraAmount} is the figure itself. {@code monthlyAmount} is a total from a client
-     * that predates the extra, read by the rule {@code V23} used: below today's minimums it is the
-     * extra entered as a total, and becomes the extra whole; otherwise the extra is what it puts on
-     * top of the minimums and the freed minimums, or nothing. Naming both is refused rather than
-     * one silently chosen.
+     * that predates the extra, and the extra is what it puts on top of the minimums and the freed
+     * minimums, or nothing. A client that sends a total means one, so this is not {@code V23}'s
+     * reading of a stored total below the minimums. Naming both is refused rather than one silently
+     * chosen.
      *
      * <p>The total an extra makes has to fit {@code payoff_plans.monthly_amount}, so one that would
      * not is a {@code 400} naming the field rather than a failed write.
      */
     private static Optional<Money> requestedExtra(
-            Currency currency,
-            String monthlyAmount,
-            String extraAmount,
-            Money minimums,
-            Money freed) {
+            Currency currency, String monthlyAmount, String extraAmount, Money committed) {
         if (monthlyAmount != null && extraAmount != null) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
                     "send the extra or the monthly amount, not both",
                     Map.of("field", "extraAmount"));
         }
-        Money committed = minimums.plus(freed);
         if (extraAmount != null) {
             Money extra =
                     AmountText.parse(
@@ -898,10 +907,7 @@ public class PayoffPlanService {
                     AmountText.parse(
                             monthlyAmount, currency, AmountText.Sign.NOT_NEGATIVE, "monthlyAmount");
             Money above = total.minus(committed);
-            Money extra =
-                    total.compareTo(minimums) < 0
-                            ? total
-                            : above.isNegative() ? Money.zero(currency) : above;
+            Money extra = above.isNegative() ? Money.zero(currency) : above;
             return Optional.of(requireStorable(extra, committed, "monthlyAmount"));
         }
         return Optional.empty();

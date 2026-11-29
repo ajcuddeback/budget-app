@@ -14,7 +14,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Currency;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -69,7 +68,7 @@ public class PayoffPlan implements HouseholdOwned {
     @Column(name = "extra_amount", nullable = false)
     private BigDecimal extraAmount;
 
-    @Column(name = "freed_since", updatable = false)
+    @Column(name = "freed_since", nullable = false, updatable = false)
     private Instant freedSince;
 
     @CreationTimestamp
@@ -94,11 +93,15 @@ public class PayoffPlan implements HouseholdOwned {
      *
      * @param committed what the plan pays with no extra — the minimums it ranks and those its
      *     paid-off debts freed — for the stored total
+     * @param createdAt now. Only a payoff from here on frees a minimum into the plan: one before it
+     *     was not being paid when the household chose its extra
      */
-    public static PayoffPlan of(Household household, String strategy, Money committed) {
+    public static PayoffPlan of(
+            Household household, String strategy, Money committed, Instant createdAt) {
         Objects.requireNonNull(household, "household");
         PayoffPlan plan = new PayoffPlan();
         plan.householdId = household.id();
+        plan.freedSince = Objects.requireNonNull(createdAt, "createdAt");
         plan.attackIn(strategy);
         plan.commit(Money.zero(committed.currency()), committed);
         return plan;
@@ -125,10 +128,10 @@ public class PayoffPlan implements HouseholdOwned {
 
     /**
      * A debt paid off at or after this frees its minimum into the plan; one paid off before it
-     * frees nothing, because the extra was set with it already gone. Empty: every payoff frees.
+     * frees nothing, because the extra was set with it already gone.
      */
-    public Optional<Instant> freedSince() {
-        return Optional.ofNullable(freedSince);
+    public Instant freedSince() {
+        return freedSince;
     }
 
     public Instant createdAt() {

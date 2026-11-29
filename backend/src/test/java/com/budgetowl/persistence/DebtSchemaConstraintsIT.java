@@ -612,6 +612,21 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
     }
 
     @Test
+    void aPlanInsertedWithoutTheNewColumnsFreesOnlyPayoffsAfterItsInsert() {
+        // How a release that predates V23 writes a plan, if an instance ever runs one again.
+        insertPlan(household, "AVALANCHE", "560.0000");
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT extra_amount::text || ' '"
+                                        + " || (freed_since > now() - interval '1 minute')::text"
+                                        + " FROM payoff_plans WHERE household_id = ?",
+                                String.class,
+                                household))
+                .isEqualTo("0.0000 true");
+    }
+
+    @Test
     void refusesANegativeExtra() {
         assertThatThrownBy(
                         () ->

@@ -236,7 +236,10 @@ public class DebtBalanceService {
                 firstPaymentMonth,
                 thisMonth,
                 booked,
-                paid);
+                paid,
+                estimate.clearedOn() == null
+                        ? null
+                        : estimate.clearedOn().atStartOfDay(clock.getZone()).toInstant());
     }
 
     /**
@@ -313,30 +316,32 @@ public class DebtBalanceService {
                         : lastPaid;
         long months = ChronoUnit.MONTHS.between(from, today);
         if (months <= 0 || !anchored.isPositive() || debt.isPaidOff()) {
-            return new Estimate(anchored, debt.balanceSource(), from, 0, false);
+            return new Estimate(anchored, debt.balanceSource(), from, 0, false, null);
         }
         if (months > MAXIMUM_ESTIMATED_MONTHS) {
             // Reported as stale rather than estimated: the figure is the last one somebody
             // confirmed, and the screen asks for a statement instead of extrapolating a year of
             // guesses into a second one.
             return new Estimate(
-                    anchored, debt.balanceSource(), from, Math.toIntExact(months), true);
+                    anchored, debt.balanceSource(), from, Math.toIntExact(months), true, null);
         }
         // Bounded just above, so it fits an int; the loop counter and its limit are then the same
         // width (CodeQL java/comparison-with-wider-type flagged an int counter against a long).
         int monthCount = Math.toIntExact(months);
         Money balance = anchored;
         Money minimum = debt.minimumPayment();
+        LocalDate clearedOn = null;
         for (int month = 1; month <= monthCount; month++) {
             balance = balance.plus(solver.interestFor(balance, apr)).minus(minimum);
             if (!balance.isPositive()) {
                 // The assumed minimums have cleared it. Estimating past zero would invent an
                 // overpayment nobody made.
                 balance = Money.zero(debt.currency());
+                clearedOn = from.plusMonths(month);
                 break;
             }
         }
-        return new Estimate(balance, BalanceSource.ESTIMATED, today, monthCount, false);
+        return new Estimate(balance, BalanceSource.ESTIMATED, today, monthCount, false, clearedOn);
     }
 
     /**
@@ -406,6 +411,14 @@ public class DebtBalanceService {
 
     private record Rate(BigDecimal apr, TermSource source, boolean derivable) {}
 
+    /**
+     * @param clearedOn the day the assumed minimums reached zero, or null if they did not
+     */
     private record Estimate(
-            Money balance, BalanceSource source, LocalDate asOf, int months, boolean stale) {}
+            Money balance,
+            BalanceSource source,
+            LocalDate asOf,
+            int months,
+            boolean stale,
+            LocalDate clearedOn) {}
 }

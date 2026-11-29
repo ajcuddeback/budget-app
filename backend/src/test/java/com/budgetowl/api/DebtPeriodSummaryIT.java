@@ -241,6 +241,34 @@ class DebtPeriodSummaryIT extends ApiTestBase {
     }
 
     @Test
+    void with_no_debt_left_to_roll_it_down_to_the_summary_carries_no_freed_minimum() {
+        Household household = seedHousehold();
+        UUID store = createDebt(household.owner(), "Store card", "100.00", "0.000", "40.00", null);
+        household
+                .owner()
+                .put(
+                        "/api/debt-plan",
+                        """
+                        {"strategy":"AVALANCHE","extraAmount":"100.00","version":0}
+                        """);
+        household
+                .owner()
+                .post(
+                        "/api/debts/" + store + "/payments",
+                        """
+                        {"paidDate":"%s","amount":"100.0000"}
+                        """
+                                .formatted(java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
+
+        ApiResponse summary = household.owner().get("/api/periods/" + MARCH + "/summary");
+        ApiResponse plan = household.owner().get("/api/debt-plan");
+
+        assertThat(plan.stringField("freedAmount")).isEqualTo("0.0000");
+        assertThat(plan.stringField("monthlyAmount")).isEqualTo("100.0000");
+        assertThat(summary.stringField("debtPlanExtra")).isEqualTo("100.0000");
+    }
+
+    @Test
     void the_headline_agrees_with_the_debt_list_printed_beside_it() {
         Household household = seedHousehold();
         UUID carPayment = createBill(household.owner(), "Car payment", "342.00");

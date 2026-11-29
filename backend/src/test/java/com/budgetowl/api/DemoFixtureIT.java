@@ -293,6 +293,10 @@ class DemoFixtureIT extends ApiTestBase {
                                                 .get("/api/debt-plan")
                                                 .numberField("version")
                                         + "}");
+        // The plan row was created while seeding at real time, which is after the demo's today. In
+        // the demo the household set its plan before paying the Visa off, so the plan dates from
+        // then and the payoff frees its minimum.
+        jdbc.update("UPDATE payoff_plans SET freed_since = ?", java.sql.Timestamp.from(DEMO_TODAY));
         ApiResponse paidOff =
                 household
                         .owner()

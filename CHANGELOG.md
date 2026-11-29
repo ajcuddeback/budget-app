@@ -27,8 +27,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **The debt plan asks for your extra, not a total.** Enter what you put towards debt on top of
   your minimums; minimums are always paid, so there is no "less than the minimums" any more. On
   upgrade a total at or above today's minimums becomes the extra above them, so every date stays
-  where it was; a total below them is kept whole as the extra. When you pay a debt off, its
-  minimum stays in the plan and rolls down, so no other date slips: *"Extra $260 · plus $185 freed
+  where it was; a total below them is kept whole as the extra. When you pay a debt off after
+  setting your plan, its minimum stays in the plan and rolls down, so no other date slips: *"Extra $260 · plus $185 freed
   from Visa"*. Archiving or deleting a debt takes its minimum out. **Balance to zero** adds
   a dotted **Minimums only** line and says how much sooner and cheaper your extra makes it. Older
   phones keep working, and a new phone still shows the plan from an older server. (#35, #28)

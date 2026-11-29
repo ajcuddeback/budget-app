@@ -433,7 +433,8 @@ public class DebtService {
                         confirmation.balance(), currency, AmountText.Sign.NOT_NEGATIVE, "balance");
         LocalDate asOf = requireNotInTheFuture(confirmation.balanceDate(), "balanceDate");
 
-        Money derived = balances.factsFor(debt).balance();
+        DebtFacts before = balances.factsFor(debt);
+        Money derived = before.balance();
         Money difference = confirmed.minus(derived);
         if (!difference.isZero()) {
             // This writes a payment row, so it is bound by the same cap as logging one. Checked
@@ -466,7 +467,8 @@ public class DebtService {
         if (confirmed.isPositive()) {
             debt.reopen();
         } else {
-            debt.settle(balances.now());
+            // A debt the estimate had already cleared left the ladder then, not now.
+            debt.settle(before.clearedAt().orElseGet(balances::now));
         }
         Debt saved = save(debt);
         log.info(
