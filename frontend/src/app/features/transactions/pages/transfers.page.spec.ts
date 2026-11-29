@@ -309,6 +309,8 @@ describe('TransactionsPage — transfers', () => {
     fill(fixture, '#transfer-to', 'a2');
     await settle(fixture);
     expect(note()).not.toContain('card payment');
+    // Archived debts do not count, as on the phone.
+    expect(debtsService.list).toHaveBeenCalledWith(false);
   });
 
   it('keeps the plain note when the debts cannot be read', async () => {

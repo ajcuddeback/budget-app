@@ -285,6 +285,9 @@ void main() {
   group('roles and connection', () {
     testWidgets('a VIEWER sees every answer and figure, and no control', (tester) async {
       final server = await openCheckIn(tester, state: 'viewer-draft', who: 'viewer');
+      // The paycheck is shown, and marking it received is a write a VIEWER is not offered.
+      expect(find.text('Paycheck not marked received yet'), findsOneWidget);
+      expect(find.text('Mark received'), findsNothing);
       for (final next in ['Next: categorize', 'Next: bills', 'Next: next week']) {
         await tapText(tester, next);
       }

@@ -596,7 +596,7 @@ export class TransactionsPage {
    */
   private async loadDebtAccounts(): Promise<void> {
     try {
-      const list = await firstValueFrom(this.debtsService.list(true));
+      const list = await firstValueFrom(this.debtsService.list(false));
       this.debtAccountIds.set(
         new Set(list.debts.flatMap((debt) => (debt.accountId ? [debt.accountId] : []))),
       );

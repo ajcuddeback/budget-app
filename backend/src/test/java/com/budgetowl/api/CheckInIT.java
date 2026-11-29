@@ -11,6 +11,9 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -20,6 +23,8 @@ import tools.jackson.databind.JsonNode;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class CheckInIT extends CheckInTestBase {
+
+    @Autowired private PlatformTransactionManager transactionManager;
 
     // ------------------------------------------------------------------------ the canvas week
 
@@ -279,6 +284,98 @@ class CheckInIT extends CheckInTestBase {
         assertThat(amount(after.get("expected")))
                 .as("what the month counts: the receipt")
                 .isEqualTo("2580.0000");
+    }
+
+    /**
+     * The instance holds one household (ADR-0026), so the other is written straight to the tables
+     * with the singleton index dropped, as {@code ImportCrossHouseholdIT} does, and both are put
+     * back whatever happens.
+     */
+    @Test
+    void another_households_paycheck_and_its_receipt_never_reach_the_check_in() {
+        Canvas canvas = canvasWeek();
+        jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
+        UUID household = UUID.randomUUID();
+        UUID source = UUID.randomUUID();
+        UUID account = UUID.randomUUID();
+        UUID deposit = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        try {
+            // One transaction: a household is checked for an OWNER when it commits.
+            new TransactionTemplate(transactionManager)
+                    .executeWithoutResult(
+                            written ->
+                                    seedTheirPaycheck(household, owner, source, account, deposit));
+
+            ApiResponse response = ok(canvas.household().owner().get(W34), 200);
+
+            JsonNode income = step(json(response), "WHATS_NEW").get("income");
+            assertThat(income).hasSize(1);
+            assertThat(income.get(0).get("incomeSourceId").asString())
+                    .isEqualTo(canvas.id("northwind").toString());
+            assertThat(income.get(0).get("received").asBoolean()).isFalse();
+            assertThat(response.body())
+                    .doesNotContain(source.toString())
+                    .doesNotContain(deposit.toString())
+                    .doesNotContain("Hopper")
+                    .doesNotContain("9876.54");
+        } finally {
+            jdbc.update("DELETE FROM households WHERE id = ?", household);
+            jdbc.update("DELETE FROM users WHERE id = ?", owner);
+            jdbc.execute(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_households_singleton ON households"
+                            + " ((true))");
+        }
+    }
+
+    /** A second household whose August paycheck is received, with the deposit it arrived as. */
+    private void seedTheirPaycheck(
+            UUID household, UUID owner, UUID source, UUID account, UUID deposit) {
+        jdbc.update(
+                "INSERT INTO users (id, email, display_name) VALUES (?, 'grace-pay@example.com',"
+                        + " 'Grace')",
+                owner);
+        jdbc.update(
+                "INSERT INTO households (id, name, base_currency) VALUES (?, 'Hopper pay', 'GBP')",
+                household);
+        jdbc.update(
+                "INSERT INTO household_members (id, household_id, user_id, role) VALUES (?, ?, ?,"
+                        + " 'OWNER')",
+                UUID.randomUUID(),
+                household,
+                owner);
+        jdbc.update(
+                "INSERT INTO accounts (id, household_id, name, type, currency, opening_balance)"
+                        + " VALUES (?, ?, 'Hopper current', 'CHECKING', 'GBP', 0)",
+                account,
+                household);
+        jdbc.update(
+                "INSERT INTO transactions (id, household_id, account_id, date, amount)"
+                        + " VALUES (?, ?, ?, DATE '2026-08-20', 2620.0000)",
+                deposit,
+                household,
+                account);
+        jdbc.update(
+                "INSERT INTO income_sources (id, household_id, name, amount, schedule,"
+                        + " day_of_month, account_id) VALUES (?, ?, 'Hopper Labs', 2620.0000,"
+                        + " 'MONTHLY', 20, ?)",
+                source,
+                household,
+                account);
+        jdbc.update(
+                "INSERT INTO income_terms (id, household_id, income_source_id, pay_kind,"
+                        + " amount) VALUES (?, ?, ?, 'FIXED', 2620.0000)",
+                UUID.randomUUID(),
+                household,
+                source);
+        jdbc.update(
+                "INSERT INTO income_receipts (id, household_id, income_source_id, pay_date,"
+                        + " received_amount, transaction_id) VALUES (?, ?, ?, DATE"
+                        + " '2026-08-20', 9876.5400, ?)",
+                UUID.randomUUID(),
+                household,
+                source,
+                deposit);
     }
 
     @Test
