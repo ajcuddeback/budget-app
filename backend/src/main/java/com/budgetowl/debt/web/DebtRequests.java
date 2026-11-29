@@ -60,6 +60,9 @@ public final class DebtRequests {
     private static final String RATE_MESSAGE =
             "must be a percentage under 1000 with at most 3 decimal places";
 
+    /** Longer than any type's name, and short enough that a refused one is cheap to refuse. */
+    private static final int TYPE_MAX_LENGTH = 32;
+
     private DebtRequests() {}
 
     /**
@@ -75,7 +78,7 @@ public final class DebtRequests {
     public record CreateDebtRequest(
             @NotBlank @Size(max = Debt.NAME_MAX_LENGTH) String name,
             @NotBlank String kind,
-            String type,
+            @Size(max = TYPE_MAX_LENGTH) String type,
             @Size(max = Debt.SERVICER_MAX_LENGTH) String servicer,
             @Pattern(regexp = "^[A-Za-z]{3}$", message = "must be a three-letter currency code")
                     String currency,
@@ -116,6 +119,7 @@ public final class DebtRequests {
 
         private String kind;
 
+        @Size(max = TYPE_MAX_LENGTH)
         private String type;
 
         @Size(max = Debt.SERVICER_MAX_LENGTH)

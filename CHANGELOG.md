@@ -13,10 +13,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
-- **Debts have a type**: credit card, car loan, student loan, mortgage, personal loan, medical or
-  other loan, on the web and on the phone. Pick it when you add a debt or edit its terms, and it
+- **Debts have a type**: credit card, line of credit / overdraft, car loan, student loan,
+  mortgage, personal loan, medical or other loan, on the web and on the phone. Pick it when you add a debt or edit its terms, and it
   shows on the debt's row. After upgrading, your cards read **Credit card** and your other debts
   **Other loan** until you change them; nothing else about them changes. (#37)
+- **The phone keeps a debt type it does not know.** Editing such a debt on an older phone no
+  longer turns it into **Other loan**; the type is sent only when you choose a new one. (#37)
 
 ### Upgrading
 

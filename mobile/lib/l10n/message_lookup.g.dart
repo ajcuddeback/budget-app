@@ -863,6 +863,7 @@ String? lookupMessage(
     'debt.title' => l.debt_title,
     'debt.type.CAR_LOAN' => l.debt_type_CAR_LOAN,
     'debt.type.CREDIT_CARD' => l.debt_type_CREDIT_CARD,
+    'debt.type.LINE_OF_CREDIT' => l.debt_type_LINE_OF_CREDIT,
     'debt.type.MEDICAL' => l.debt_type_MEDICAL,
     'debt.type.MORTGAGE' => l.debt_type_MORTGAGE,
     'debt.type.OTHER' => l.debt_type_OTHER,

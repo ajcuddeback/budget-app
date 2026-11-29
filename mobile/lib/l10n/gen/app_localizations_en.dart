@@ -2650,7 +2650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_field_typeHint =>
-      'A credit card\'s balance can go up again. Every other type is a loan you pay down.';
+      'A credit card\'s or a line of credit\'s balance can go up again. Every other type is a loan you pay down.';
 
   @override
   String debt_footer(String minimums) {
@@ -3090,6 +3090,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_type_CREDIT_CARD => 'Credit card';
+
+  @override
+  String get debt_type_LINE_OF_CREDIT => 'Line of credit / overdraft';
 
   @override
   String get debt_type_MEDICAL => 'Medical';

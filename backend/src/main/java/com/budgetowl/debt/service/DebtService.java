@@ -1059,7 +1059,7 @@ public class DebtService {
         if (kind != null && type.kind() != kind) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
-                    "a credit card is the only revolving type",
+                    "a credit card and a line of credit are the only revolving types",
                     Map.of("field", "type"));
         }
         return type;

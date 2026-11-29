@@ -34,6 +34,7 @@ export type DebtKind = 'CREDIT_CARD' | 'INSTALLMENT';
 /** What the household calls a debt. A label: the arithmetic is the same for every one. */
 export const DEBT_TYPES = [
   'CREDIT_CARD',
+  'LINE_OF_CREDIT',
   'CAR_LOAN',
   'STUDENT_LOAN',
   'MORTGAGE',
@@ -46,6 +47,7 @@ export type DebtType = (typeof DEBT_TYPES)[number];
 
 const DEBT_TYPE_KEY: Readonly<Record<DebtType, MessageKey>> = {
   CREDIT_CARD: 'debt.type.CREDIT_CARD',
+  LINE_OF_CREDIT: 'debt.type.LINE_OF_CREDIT',
   CAR_LOAN: 'debt.type.CAR_LOAN',
   STUDENT_LOAN: 'debt.type.STUDENT_LOAN',
   MORTGAGE: 'debt.type.MORTGAGE',
@@ -60,9 +62,12 @@ export function debtTypeKey(type: string): MessageKey {
     : 'debt.type.unknown';
 }
 
-/** The kind a type decides: a credit card revolves, and every other type is an installment. */
+/**
+ * The kind a type decides: a credit card and a line of credit revolve, and every other type is an
+ * installment.
+ */
 export function kindOfType(type: DebtType): DebtKind {
-  return type === 'CREDIT_CARD' ? 'CREDIT_CARD' : 'INSTALLMENT';
+  return type === 'CREDIT_CARD' || type === 'LINE_OF_CREDIT' ? 'CREDIT_CARD' : 'INSTALLMENT';
 }
 
 /**

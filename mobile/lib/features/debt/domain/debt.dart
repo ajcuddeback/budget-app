@@ -27,6 +27,7 @@ enum TermSource {
 /// What the household calls a debt. A label: the arithmetic is the same for every one.
 enum DebtType {
   creditCard('CREDIT_CARD'),
+  lineOfCredit('LINE_OF_CREDIT'),
   carLoan('CAR_LOAN'),
   studentLoan('STUDENT_LOAN'),
   mortgage('MORTGAGE'),
@@ -40,8 +41,9 @@ enum DebtType {
 
   static DebtType? parse(String wire) => values.where((type) => type.wire == wire).firstOrNull;
 
-  /// The kind this type decides: a credit card revolves, every other type is an installment.
-  String get kind => this == creditCard ? 'CREDIT_CARD' : 'INSTALLMENT';
+  /// The kind this type decides: a credit card and a line of credit revolve, every other type is
+  /// an installment.
+  String get kind => this == creditCard || this == lineOfCredit ? 'CREDIT_CARD' : 'INSTALLMENT';
 
   String get messageKey => 'debt.type.$wire';
 }

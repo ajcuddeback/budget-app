@@ -232,6 +232,9 @@ describe('buildDebtCreate', () => {
     expect(buildDebtCreate({ ...filled, type: 'CREDIT_CARD' })).toEqual(
       expect.objectContaining({ kind: 'CREDIT_CARD', type: 'CREDIT_CARD' }),
     );
+    expect(buildDebtCreate({ ...filled, type: 'LINE_OF_CREDIT' })).toEqual(
+      expect.objectContaining({ kind: 'CREDIT_CARD', type: 'LINE_OF_CREDIT' }),
+    );
     expect(buildDebtCreate({ ...filled, type: 'OTHER' })).toEqual(
       expect.objectContaining({ kind: 'INSTALLMENT', type: 'OTHER' }),
     );

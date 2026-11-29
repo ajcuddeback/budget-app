@@ -284,7 +284,7 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
     }
 
     @Test
-    void refusesATypeOutsideTheSeven() {
+    void refusesATypeOutsideTheEight() {
         assertThatThrownBy(() -> insertDebt(aDebt().kind("INSTALLMENT").type("BOAT_LOAN")))
                 .hasMessageContaining("ck_debts_type");
     }
@@ -295,6 +295,16 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
                 .hasMessageContaining("ck_debts_type_kind");
         assertThatThrownBy(() -> insertDebt(aDebt().kind("INSTALLMENT").type("CREDIT_CARD")))
                 .hasMessageContaining("ck_debts_type_kind");
+        assertThatThrownBy(() -> insertDebt(aDebt().kind("INSTALLMENT").type("LINE_OF_CREDIT")))
+                .hasMessageContaining("ck_debts_type_kind");
+    }
+
+    @Test
+    void storesALineOfCreditAsTheRevolvingKind() {
+        insertDebt(aDebt().kind("CREDIT_CARD").type("LINE_OF_CREDIT"));
+
+        assertThat(jdbc.queryForObject("SELECT kind || ' ' || type FROM debts", String.class))
+                .isEqualTo("CREDIT_CARD LINE_OF_CREDIT");
     }
 
     @Test

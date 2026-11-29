@@ -92,6 +92,24 @@ class DebtIT extends ApiTestBase {
     }
 
     @Test
+    void a_line_of_credit_revolves_like_a_card() {
+        Household household = seedHousehold();
+
+        ApiResponse created = createOfKind(household, "Overdraft", "CREDIT_CARD", "LINE_OF_CREDIT");
+        ApiResponse asALoan = createOfKind(household, "Overdraft", "INSTALLMENT", "LINE_OF_CREDIT");
+
+        assertThat(created.status()).isEqualTo(201);
+        assertThat(created.stringField("kind")).isEqualTo("CREDIT_CARD");
+        assertThat(created.stringField("type")).isEqualTo("LINE_OF_CREDIT");
+        assertThat(asALoan.status()).isEqualTo(400);
+        assertThat(asALoan.body()).contains("\"field\":\"type\"");
+        // An older client's kind alone keeps it, because it fits.
+        UUID id = UUID.fromString(created.stringField("id"));
+        assertThat(patchKind(household, id, "CREDIT_CARD").stringField("type"))
+                .isEqualTo("LINE_OF_CREDIT");
+    }
+
+    @Test
     void a_type_of_the_other_kind_or_no_kind_at_all_is_refused_and_stores_nothing() {
         Household household = seedHousehold();
 
@@ -126,6 +144,57 @@ class DebtIT extends ApiTestBase {
         assertThat(retyped.status()).isEqualTo(200);
         assertThat(retyped.stringField("type")).isEqualTo("STUDENT_LOAN");
         assertThat(retyped.stringField("kind")).isEqualTo("INSTALLMENT");
+    }
+
+    @Test
+    void a_patch_with_an_unknown_type_or_a_type_its_kind_disagrees_with_is_refused_unechoed() {
+        Household household = seedHousehold();
+        UUID debt =
+                UUID.fromString(
+                        createOfKind(household, "Car", "INSTALLMENT", "CAR_LOAN")
+                                .stringField("id"));
+        long version = household.owner().get("/api/debts/" + debt).numberField("version");
+
+        ApiResponse unknown =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + debt,
+                                """
+                                {"type":"HOVERCRAFT_LOAN","version":%d}
+                                """
+                                        .formatted(version));
+        ApiResponse disagreeing =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + debt,
+                                """
+                                {"kind":"CREDIT_CARD","type":"MEDICAL","version":%d}
+                                """
+                                        .formatted(version));
+        ApiResponse tooLong =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + debt,
+                                """
+                                {"type":"%s","version":%d}
+                                """
+                                        .formatted("Q".repeat(33), version));
+
+        for (ApiResponse refused : List.of(unknown, disagreeing, tooLong)) {
+            assertThat(refused.status()).isEqualTo(400);
+            assertThat(refused.stringField("code")).isEqualTo("validation-failed");
+            assertThat(refused.body())
+                    .contains("\"field\":\"type\"")
+                    .doesNotContain("HOVERCRAFT")
+                    .doesNotContain("MEDICAL")
+                    .doesNotContain("QQQQ");
+        }
+        ApiResponse after = household.owner().get("/api/debts/" + debt);
+        assertThat(after.stringField("type")).isEqualTo("CAR_LOAN");
+        assertThat(after.stringField("kind")).isEqualTo("INSTALLMENT");
     }
 
     @Test

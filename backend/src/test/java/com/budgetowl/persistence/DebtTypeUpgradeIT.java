@@ -81,6 +81,16 @@ class DebtTypeUpgradeIT {
                             "Car loan INSTALLMENT OTHER",
                             "Student loan INSTALLMENT OTHER",
                             "Visa CREDIT_CARD CREDIT_CARD");
+
+            // A card upgraded this way can be re-typed as the other revolving type, and a loan
+            // cannot: the constraint maps both revolving types to the card kind.
+            jdbc.update("UPDATE debts SET type = 'LINE_OF_CREDIT' WHERE name = 'Visa'");
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                            () ->
+                                    jdbc.update(
+                                            "UPDATE debts SET type = 'LINE_OF_CREDIT'"
+                                                    + " WHERE name = 'Car loan'"))
+                    .hasMessageContaining("ck_debts_type_kind");
         }
     }
 }

@@ -95,7 +95,7 @@
     "guide": "add-a-debt",
     "caption": "The Your debts card with the Add a debt button beside its heading.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -104,7 +104,7 @@
     "guide": "add-a-debt",
     "caption": "Balance now filled in with 1240.00 and the date that balance was true set, with the hint that it comes off the statement.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -113,7 +113,7 @@
     "guide": "add-a-debt",
     "caption": "The bill that pays its minimum, set to Car payment, with the note that saying which bill means the minimum is counted once.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -122,7 +122,7 @@
     "guide": "add-a-debt",
     "caption": "The Edit terms window for a debt that already exists, with the Work the rate out for me tick box and its note above the annual rate.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -131,7 +131,7 @@
     "guide": "add-a-debt",
     "caption": "The Debt plan page with no debts: Nothing owed here yet, what a debt is, the note about a minimum that is already a bill, and an Add a debt button.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -140,7 +140,7 @@
     "guide": "add-a-debt",
     "caption": "The Add a debt window: What you call it, Type, Who you owe it to, Balance now and the date that balance was true.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -149,7 +149,7 @@
     "guide": "add-a-debt",
     "caption": "Annual rate set to 29.9 and Minimum payment set to 45, each with its hint underneath.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -626,7 +626,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card: one line per order of attack with your extra, a dotted Minimums only line beside them, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than minimums alone.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -635,7 +635,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The strip at the top of the page: what is committed to debt each month and how much of it is strategic, with Change the extra beside it.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -644,7 +644,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card: two cards side by side, each with its reasoning, its debt-free month, when the first debt goes and the interest along the way, then the sentence that compares them.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -653,7 +653,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table: rung, debt, balance, rate, progress, when it clears and what it is paying, with Open and Edit terms on each row.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -662,7 +662,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Extra towards debt each month opened for editing, with the extra in a box, the hint saying it goes on top of your minimums, and Save and Cancel beside it.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -671,7 +671,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The line at the foot of the page saying the minimums are each counted once in Bills and income.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -680,7 +680,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The strip at the top of the page once the Visa is paid off: the same monthly commitment, and under it the extra plus the minimum freed from the Visa.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -761,7 +761,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page: the monthly commitment, the order of attack, the balance-to-zero chart, the two orders compared, and the table of debts.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -770,7 +770,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Order of attack card with Avalanche, Snowball and Your own order as three buttons, Avalanche in use.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -779,7 +779,7 @@
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page for someone whose role is Viewer: every figure and every date, and nothing to click.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -797,7 +797,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for an estimated balance: the figure, the words estimated — not confirmed, and a Confirm the balance button.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -806,7 +806,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The buttons under the debt name, with Confirm the balance beside Log a payment and Edit terms.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -815,7 +815,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The same window after Correct it: What the statement says filled in, the date it was true, and the note that a disagreement is recorded as a correction.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -824,7 +824,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The foot of the Loan terms card, saying the balance is an estimate rolled forward from the figure last confirmed, with the minimum assumed paid and the interest added.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -833,7 +833,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Balance over time card with no chart, saying there is no line to draw because the payment is less than the interest the balance builds up.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -842,7 +842,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Is this still right? window: the estimate, what it assumed, what was last confirmed, and the buttons Confirm, Correct it and Cancel.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -851,7 +851,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for a balance estimated for over a year: the last confirmed figure, the words last confirmed over a year ago, and the sentence asking for a statement.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -860,7 +860,7 @@
     "guide": "confirm-what-you-owe",
     "caption": "The Time for a statement window: the last figure confirmed, how many months it has been, and the buttons underneath.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1247,7 +1247,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Balance now card: the figure, when it was confirmed, and how much has been paid off so far.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1256,7 +1256,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Payment history table: date, paid, interest, principal, balance after and how each row got here, with the compounding rule underneath.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1265,7 +1265,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The two buttons under the debt name: Log a payment and Edit terms.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1274,7 +1274,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Note box at the foot of the window, above Record it and Cancel.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1283,7 +1283,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Balance over time card: what you are paying against the at-the-minimum comparison line, with the sentence saying what the extra is buying.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1292,7 +1292,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The page for one debt: its name, the loan terms, the balance now, the balance over time and the payment history.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1301,7 +1301,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Paid from box, with the note that nothing is recorded against that account and no transaction is created.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1310,7 +1310,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The line under Amount paid giving the interest, the principal and the balance after for the amount in the box.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1337,7 +1337,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The banner after recording a payment, naming how much went on interest, how much came off the balance, and the balance now.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1346,7 +1346,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Log a payment to Visa window: Amount paid filled in with what the plan puts against it, the split that amount would record, Date paid, Paid from and Note.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -1355,7 +1355,7 @@
     "guide": "log-a-debt-payment",
     "caption": "The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Solved and From your plan tags.",
     "capturedAt": "2026-11-29",
-    "commit": "7829876",
+    "commit": "9366bfb",
     "viewport": "1280x720"
   },
   {
@@ -2355,16 +2355,6 @@
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
   {
-    "name": "use-budget-owl-on-your-phone--household-devices",
-    "file": "userguide/images/use-budget-owl-on-your-phone--household-devices.png",
-    "guide": "use-budget-owl-on-your-phone",
-    "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
-    "capturedAt": "2026-11-29",
-    "commit": "31283d4",
-    "viewport": "390x844",
-    "source": "mobile/test/goldens/png/devices-household__light.png"
-  },
-  {
     "name": "use-budget-owl-on-your-phone--home",
     "file": "userguide/images/use-budget-owl-on-your-phone--home.png",
     "guide": "use-budget-owl-on-your-phone",
@@ -2373,6 +2363,16 @@
     "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home__light.png"
+  },
+  {
+    "name": "use-budget-owl-on-your-phone--household-devices",
+    "file": "userguide/images/use-budget-owl-on-your-phone--household-devices.png",
+    "guide": "use-budget-owl-on-your-phone",
+    "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
+    "capturedAt": "2026-11-29",
+    "commit": "31283d4",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/devices-household__light.png"
   },
   {
     "name": "use-budget-owl-on-your-phone--http-refused",

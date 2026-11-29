@@ -625,16 +625,17 @@ that fact, exactly as it does for a transaction (`transactions.md`).
 
 ### Types
 
-A debt has a **type**, the name the household gives it: `CREDIT_CARD`, `CAR_LOAN`,
-`STUDENT_LOAN`, `MORTGAGE`, `PERSONAL_LOAN`, `MEDICAL` or `OTHER` (*Other loan*). The type is a
-label. The arithmetic is the same recurrence for every one, and a mortgage is an installment loan
-with one rate.
+A debt has a **type**, the name the household gives it: `CREDIT_CARD`, `LINE_OF_CREDIT` (*Line
+of credit / overdraft*), `CAR_LOAN`, `STUDENT_LOAN`, `MORTGAGE`, `PERSONAL_LOAN`, `MEDICAL` or
+`OTHER` (*Other loan*). The type is a label. The arithmetic is the same recurrence for every one,
+and a mortgage is an installment loan with one rate.
 
-The type decides `kind`: `CREDIT_CARD` is the revolving kind, and every other type is
-`INSTALLMENT`. The form asks for the type only. Both are stored and `ck_debts_type_kind` keeps
-them in agreement. `kind` stays on the wire for clients that predate `type`:
+The type decides `kind`: `CREDIT_CARD` and `LINE_OF_CREDIT` are the revolving kind
+(`CREDIT_CARD`), and every other type is `INSTALLMENT`. The form asks for the type only. Both are
+stored and `ck_debts_type_kind` keeps them in agreement. `kind` stays on the wire for clients that
+predate `type`:
 
-- A `POST` without `type` takes the kind's own: `CREDIT_CARD` for a card, `OTHER` for an
+- A `POST` without `type` takes the kind's own: `CREDIT_CARD` for a revolving debt, `OTHER` for an
   installment.
 - A `type` whose kind disagrees with the `kind` sent beside it is `400 validation-failed` naming
   `type`.
@@ -1514,6 +1515,16 @@ Decided on 2026-11-25, during implementation, and numbered after the eighth abov
     the plan's first rung…", `debt_screens_test.dart`: "fifty more is offered on the plan's first
     rung only"). Offering it on a lower rung would be the app suggesting a move that can make the
     plan worse. Any amount can still be typed for any debt.
+
+Decided by the owner on 2026-11-29, on the debt types:
+
+11. **A line of credit is its own type, and revolves.** `LINE_OF_CREDIT`, *Line of credit /
+    overdraft*, maps to the revolving kind (`CREDIT_CARD`) as a card does, so a phone a release
+    behind reads it as a card. Unreleased when decided, so `V24` itself carries it.
+12. **`MEDICAL` stays.** It is never logged, like the servicer (see Types).
+13. **A row shows the name and the type even when they read the same** (*Car loan* above *Car
+    loan · Ally*). People name debts however they like, and the type line is the one place the
+    label is always the app's own.
 
 ## Where the designs and the docs disagree
 

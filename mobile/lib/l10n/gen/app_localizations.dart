@@ -4487,7 +4487,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.field.typeHint".
   ///
   /// In en, this message translates to:
-  /// **'A credit card\'s balance can go up again. Every other type is a loan you pay down.'**
+  /// **'A credit card\'s or a line of credit\'s balance can go up again. Every other type is a loan you pay down.'**
   String get debt_field_typeHint;
 
   /// Web en.json "debt.footer".
@@ -5179,6 +5179,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credit card'**
   String get debt_type_CREDIT_CARD;
+
+  /// Web en.json "debt.type.LINE_OF_CREDIT".
+  ///
+  /// In en, this message translates to:
+  /// **'Line of credit / overdraft'**
+  String get debt_type_LINE_OF_CREDIT;
 
   /// Web en.json "debt.type.MEDICAL".
   ///

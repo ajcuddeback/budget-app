@@ -29,8 +29,11 @@ bank connection.
    ![The Add a debt window with What you call it, Type and Who you owe it to filled in, and Balance now below them.](../images/add-a-debt--form-top.png)
 
    Whatever you'd say out loud — "Visa", "Car loan". **Type** starts on **Credit card**; change it
-   to **Car loan**, **Student loan**, **Mortgage**, **Personal loan** or **Medical**, or to
-   **Other loan** if none of those fit. The type shows beside the lender's name on the debt's row.
+   to **Line of credit / overdraft**, **Car loan**, **Student loan**, **Mortgage**,
+   **Personal loan** or **Medical**, or to **Other loan** if none of those fit. A credit card and a
+   line of credit are balances that can go up again; every other type is a loan you pay down. The
+   type shows beside the lender's name on the debt's row, under the name you gave it, even when
+   the two are the same.
    **Who you owe it to** is optional, and it's the lender's name off the statement.
 
 4. Enter the balance in **Balance now**.

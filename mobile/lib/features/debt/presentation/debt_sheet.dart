@@ -64,7 +64,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   late final _minimum = TextEditingController(text: _initial.minimumPayment);
   late final _original = TextEditingController(text: _initial.originalBalance);
   late final _currency = TextEditingController();
-  late DebtType _type = _initial.type;
+  late DebtType? _type = _initial.type;
   late CalendarDate _balanceDate = _initial.balanceDate;
   late bool _aprSolved = _initial.aprSolved;
   late String? _accountId = _initial.accountId;
@@ -170,6 +170,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
         ),
         fieldGap,
         DropdownButtonFormField<DebtType>(
+          // Empty for a type this phone does not know: the server's stands until one is chosen.
           initialValue: _type,
           isExpanded: true,
           decoration: InputDecoration(

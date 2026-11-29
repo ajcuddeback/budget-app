@@ -3990,7 +3990,7 @@
   "@debt_field_type": {
     "description": "Web en.json \"debt.field.type\"."
   },
-  "debt_field_typeHint": "A credit card's balance can go up again. Every other type is a loan you pay down.",
+  "debt_field_typeHint": "A credit card's or a line of credit's balance can go up again. Every other type is a loan you pay down.",
   "@debt_field_typeHint": {
     "description": "Web en.json \"debt.field.typeHint\"."
   },
@@ -4709,6 +4709,10 @@
   "debt_type_CREDIT_CARD": "Credit card",
   "@debt_type_CREDIT_CARD": {
     "description": "Web en.json \"debt.type.CREDIT_CARD\"."
+  },
+  "debt_type_LINE_OF_CREDIT": "Line of credit / overdraft",
+  "@debt_type_LINE_OF_CREDIT": {
+    "description": "Web en.json \"debt.type.LINE_OF_CREDIT\"."
   },
   "debt_type_MEDICAL": "Medical",
   "@debt_type_MEDICAL": {

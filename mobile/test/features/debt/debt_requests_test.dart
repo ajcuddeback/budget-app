@@ -98,6 +98,43 @@ void main() {
       expect(cached.type, 'OTHER');
     });
 
+    test('a type this phone does not know is kept, not sent back as other', () {
+      final car = recorded
+          .answer('plans', debtsPath)
+          .objects('debts')
+          .firstWhere((d) => d.string('id') == 'deb-0002');
+      final boat = Debt.fromJson({...car, 'type': 'BOAT_LOAN'});
+      expect(boat.type, 'BOAT_LOAN');
+      final form = DebtForm.of(boat);
+      expect(form.type, isNull);
+      final renamed = DebtForm(
+        name: 'Sailboat',
+        type: form.type,
+        servicer: form.servicer,
+        balance: form.balance,
+        balanceDate: form.balanceDate,
+        apr: form.apr,
+        minimumPayment: form.minimumPayment,
+        originalBalance: form.originalBalance,
+        accountId: form.accountId,
+        billId: form.billId,
+      );
+      expect(debtPatch(boat, renamed), {'version': boat.version, 'name': 'Sailboat'});
+      final chosen = DebtForm(
+        name: form.name,
+        type: DebtType.personalLoan,
+        servicer: form.servicer,
+        balance: form.balance,
+        balanceDate: form.balanceDate,
+        apr: form.apr,
+        minimumPayment: form.minimumPayment,
+        originalBalance: form.originalBalance,
+        accountId: form.accountId,
+        billId: form.billId,
+      );
+      expect(debtPatch(boat, chosen), {'version': boat.version, 'type': 'PERSONAL_LOAN'});
+    });
+
     test('the form as it opens changes nothing', () {
       for (final d in debts('plans').debts) {
         expect(patchIsEmpty(debtPatch(d, DebtForm.of(d))), isTrue, reason: d.name);
