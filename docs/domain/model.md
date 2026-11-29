@@ -330,11 +330,13 @@ provenance `CHECK_IN` when surplus goes to a goal, and that counts on top of the
 None of these are stored. They are computed, and the designs make each one a headline, which
 means an off-by-one here is a product bug rather than a rounding nit.
 
-**Safe to spend** — the number the mobile home screen leads with. Money on hand, minus bills
-still due this period, minus what envelopes still hold, divided across the days remaining. The
-designs render it as both a total and a per-day rate (`$412 · ≈ $41/day`, `10 days left`), and
-show its parts underneath (`Spent $2,180 · Bills left $706 · Free $412`) — it is never a bare
-number with no way to see how it was reached.
+**What's left** — the number Home leads with, on the web and the phone, and the only "you can
+spend" figure in the product (ADR-0040). The month's `left` from `GET /api/periods/{M}/summary`:
+expected income minus the month's bills, envelope allocations, debt minimums not already in a bill,
+and goal set-asides. Negative when the month does not add up, never clamped, and shown with its
+terms on Bills & Income so it is never a bare number. The designs' balance-based *Safe to spend*
+(money on hand minus bills and envelopes, per day) is not built: it needs a "money on hand" nobody
+has defined, and would be a second figure disagreeing with this one.
 
 **Debt-free date** and **total interest** — from the `PayoffPlan` projection, per strategy.
 Shown with the delta against the previous plan ("4 months earlier"), so the projection must be

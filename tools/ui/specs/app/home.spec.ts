@@ -1,0 +1,204 @@
+import type { Page } from '@playwright/test';
+import { mockApi } from '../../helpers/mock-api.js';
+import { expect, test } from '../../helpers/ui-test.js';
+
+/**
+ * Home: `docs/features/dashboard.md`.
+ *
+ * The browser's clock is the demo instant, 20 August 2026, because the fixtures describe August
+ * and Home reads the device's own month. What it pins:
+ *
+ * - `/` lands on Home, and Home is first in the nav;
+ * - each card restates its endpoint's own figures and opens its page;
+ * - a `VIEWER` sees the same cards, and the check-in button reads **Open**;
+ * - every empty state, from a household that has set nothing up;
+ * - both themes, both viewports.
+ */
+const DEMO_NOW = new Date('2026-08-20T12:00:00Z');
+const DEMO_TODAY = '2026-08-20';
+
+async function open(page: Page): Promise<void> {
+  await page.clock.setFixedTime(DEMO_NOW);
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('August 2026 · day 20 of 31');
+}
+
+const card = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+
+const CARDS = ["What's left", 'Coming up', 'Envelopes', 'Accounts', 'Goals', 'Debt'];
+
+test.describe('home, as an owner', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner', today: DEMO_TODAY });
+  });
+
+  test('lands on Home and shows every card from the demo household', async ({ page, ui }) => {
+    await open(page);
+
+    await expect(
+      page.getByRole('navigation', { name: 'Main' }).getByRole('link').first(),
+    ).toHaveText('Home');
+    const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
+    await expect(prompt).toContainText('3 charges waiting on a category.');
+    await expect(prompt.getByRole('link', { name: 'Start now' })).toBeVisible();
+
+    // The summary's own figures, as Bills & Income shows them.
+    await expect(card(page, "What's left")).toContainText('$25.90');
+    await expect(card(page, "What's left")).toContainText('$608.00 of $2,301.10 still to pay');
+    // Overdue first, then the next two weeks, reaching into September.
+    const comingUp = card(page, 'Coming up').getByRole('listitem');
+    await expect(comingUp).toHaveCount(3);
+    await expect(comingUp.nth(0)).toContainText('Council tax');
+    await expect(comingUp.nth(0)).toContainText('Overdue');
+    await expect(comingUp.nth(1)).toContainText('Tomorrow');
+    await expect(card(page, 'Coming up').getByText('Council tax', { exact: true })).toHaveAttribute(
+      'dir',
+      'auto',
+    );
+    await expect(card(page, 'Envelopes').getByRole('listitem').first()).toContainText(
+      'Over by $11.20',
+    );
+    await expect(card(page, 'Accounts')).toContainText('$2,480.15');
+    await expect(card(page, 'Accounts')).not.toContainText(/total/i);
+    await expect(card(page, 'Goals').getByRole('link').nth(1)).toHaveAttribute(
+      'href',
+      /^\/goals\/.+/,
+    );
+    await expect(card(page, 'Debt')).toContainText('$26,480.00');
+    await expect(card(page, 'Debt')).toContainText('owed · 3 debts');
+    await expect(card(page, 'Debt')).toContainText('Debt-free April 2029');
+
+    await ui.shot('home');
+    expect(await ui.a11y('home')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('opens a card’s own page from its heading', async ({ page }) => {
+    await open(page);
+    await card(page, 'Envelopes').getByRole('link', { name: 'Envelopes', exact: true }).click();
+    await expect(page).toHaveURL(/\/envelopes$/);
+  });
+});
+
+test.describe('home, as a viewer', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'viewer', today: DEMO_TODAY });
+  });
+
+  test('sees every card, no write control, and a check-in to open', async ({ page, ui }) => {
+    await open(page);
+
+    for (const name of CARDS) {
+      await expect(card(page, name)).toBeVisible();
+    }
+    const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
+    await expect(prompt.getByRole('link', { name: 'Open' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+
+    ui.noErrors();
+  });
+});
+
+test.describe('home, in the dark theme', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner', today: DEMO_TODAY });
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+  });
+
+  test('every card stays legible', async ({ page, ui }) => {
+    await open(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(card(page, 'Debt')).toContainText('$26,480.00');
+
+    await ui.shot('home-dark');
+    expect(await ui.a11y('home, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});
+
+/** A household that has set nothing up: every read answers, and answers empty. */
+async function serveEmpty(page: Page): Promise<void> {
+  const zero = '0.0000';
+  const none = { content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 };
+  const bodies: Record<string, unknown> = {
+    '/api/bills': { content: [], total: zero, outstanding: zero, overdue: zero, currency: 'USD' },
+    '/api/envelopes': {
+      ...none,
+      size: 200,
+      totalAllocated: zero,
+      totalSpent: zero,
+      totalRemaining: zero,
+      currency: 'USD',
+    },
+    '/api/accounts': none,
+    '/api/goals': none,
+    '/api/debt-plan': {
+      strategy: 'AVALANCHE',
+      currency: 'USD',
+      monthlyAmount: zero,
+      extraAmount: zero,
+      minimums: zero,
+      freedAmount: zero,
+      freedFrom: [],
+      debtCount: 0,
+      mixedCurrency: false,
+      currencies: [],
+      version: 0,
+    },
+    '/api/periods/2026-08/summary': {
+      period: '2026-08',
+      income: zero,
+      bills: zero,
+      billsOutstanding: zero,
+      billsOverdue: zero,
+      envelopesAllocated: zero,
+      owed: zero,
+      debtCount: 0,
+      debtMinimums: zero,
+      debtMinimumsNotInBills: zero,
+      goalsSetAside: zero,
+      goalsCounted: 0,
+      debtPlanExtra: null,
+      debtPlanExtraExceedsLeft: false,
+      left: zero,
+      currency: 'USD',
+    },
+  };
+  await page.route(
+    (url) => Object.hasOwn(bodies, url.pathname),
+    (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(bodies[new URL(route.request().url()).pathname]),
+          })
+        : route.fallback(),
+  );
+}
+
+test.describe('home, for a household that has set nothing up', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner', today: DEMO_TODAY });
+    await serveEmpty(page);
+  });
+
+  test('says so in each card and hides the debt card', async ({ page, ui }) => {
+    await open(page);
+
+    await expect(card(page, "What's left")).toContainText('Nothing planned for August 2026 yet');
+    await expect(card(page, 'Coming up')).toContainText('Nothing due in the next two weeks');
+    await expect(card(page, 'Envelopes')).toContainText('No envelopes for August 2026');
+    await expect(card(page, 'Accounts')).toContainText('No accounts yet');
+    await expect(card(page, 'Goals')).toContainText('No goals yet');
+    await expect(card(page, 'Debt')).toHaveCount(0);
+
+    await ui.shot('home-empty');
+    expect(await ui.a11y('home, empty')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});

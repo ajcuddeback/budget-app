@@ -1,4 +1,12 @@
-import { currentPeriod, isPeriod, periodAsDate, shiftPeriod } from './period';
+import {
+  currentDate,
+  currentPeriod,
+  daysBetween,
+  isPeriod,
+  periodAsDate,
+  shiftDate,
+  shiftPeriod,
+} from './period';
 
 describe('period helpers', () => {
   it('reads the current month from the viewer’s own calendar', () => {
@@ -35,5 +43,15 @@ describe('period helpers', () => {
     expect(isPeriod('2026-00')).toBe(false);
     expect(isPeriod('2026-8')).toBe(false);
     expect(isPeriod('2026-08-01')).toBe(false);
+  });
+
+  it('reads today and counts days by the calendar, across month and year ends', () => {
+    expect(currentDate(new Date(2026, 7, 5, 23, 59))).toBe('2026-08-05');
+    expect(shiftDate('2026-11-29', 13)).toBe('2026-12-12');
+    expect(shiftDate('2026-12-31', 1)).toBe('2027-01-01');
+    expect(daysBetween('2026-11-29', '2026-12-02')).toBe(3);
+    expect(daysBetween('2026-08-20', '2026-08-14')).toBe(-6);
+    // The day the clocks change is still one day.
+    expect(daysBetween('2026-10-24', '2026-10-26')).toBe(2);
   });
 });

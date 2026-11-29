@@ -1,7 +1,8 @@
 # Feature: Home (dashboard)
 
-- **Status:** Agreed 2026-11-29 — first version, not built (#40). The owner delegated its shape
-  ("I'll leave it to you for the initial version and we can iterate"); this doc is the choice.
+- **Status:** Agreed 2026-11-29 — first version (#40). **Web built**; phone not built. The owner
+  delegated its shape ("I'll leave it to you for the initial version and we can iterate"); this doc
+  is the choice.
 - **Owner:** Repository owner
 - **Last updated:** 2026-11-29
 - **Related:** ADR-0040 (one "what you can spend" figure), ADR-0044, ADR-0022 (no cross-currency
@@ -24,9 +25,9 @@ exists**: it shows that page's own figures and opens it.
 - **Each card reads one existing endpoint and restates its figures, never re-derives them.** No
   card adds up another card's numbers, and no figure is summed across currencies (ADR-0022).
 - **The month is the device's own** (`YearMonth` of the device's today, as Bills & Income does).
-- **Home leads with What's left, not Safe to spend** (ADR-0040 follow-up). The balance-based *Safe to
-  spend* in the glossary and `../domain/model.md` is not built here; the change that builds Home
-  rewrites those two entries, so the product shows one "you can spend" figure.
+- **Home leads with What's left, not Safe to spend** (ADR-0040 follow-up). The glossary and
+  `../domain/model.md` name What's left as the product's one "you can spend" figure; a
+  balance-based *Safe to spend* is not built.
 - **Cards load and fail independently.** A failed read shows "Couldn't load this" with Try again in
   that card only, as the check-in prompt already fails silently without breaking the ledger.
 
@@ -37,12 +38,12 @@ Same cards, same fields, same order on every viewport (`design/README.md` rule 1
 | # | Card | Reads | Shows | Empty state | Tap opens |
 |---|---|---|---|---|---|
 | 1 | **Check-in** | `GET /api/check-ins/current` | The existing prompt: "Due Sunday. 3 charges waiting on a category." from the `CATEGORIZE` step's counts; **Start now** / **Continue** | Hidden when the week is `COMPLETED`, or on any error | `/check-in` |
-| 2 | **What's left** | `GET /api/periods/{M}/summary` | `left` as the headline, negative rendered negative; the sentence "£266.00 of £1,200.00 still to pay" from `billsOutstanding` and `bills` | Every term zero: "Nothing planned for November yet" | `/bills` |
+| 2 | **What's left** | `GET /api/periods/{M}/summary` | `left` as the headline, negative rendered negative; the sentence "£266.00 of £1,200.00 still to pay" from `billsOutstanding` and `bills`, left out when `bills` is zero | Every term zero: "Nothing planned for November yet" | `/bills` |
 | 3 | **Coming up** | `GET /api/bills?period={M}`, plus `{M+1}` when the window crosses month end | `DUE` occurrences that are `overdue` or due within today..today+13, overdue first then by date, at most 5: name, date ("In 3 days"), `expectedAmount`, an **Overdue** tag | "Nothing due in the next two weeks" | `/bills` |
 | 4 | **Envelopes** | `GET /api/envelopes?period={M}` | The 3 unarchived envelopes with least left as a share of their amount (`core/money.ts#amountFraction`; a zero amount, which it returns `null` for, sorts first; ties by name): "£42.10 left of £750.00" or "Over by £18.00"; "All envelopes (8)" | "No envelopes for November" | `/envelopes` |
-| 5 | **Accounts** | `GET /api/accounts` (open only) | Up to 6 accounts, name ·•lastFour · `balance`, in the endpoint's order, grouped by currency only when there is more than one; **no total or subtotal**; "All accounts (9)" | "No accounts yet" | `/accounts` |
+| 5 | **Accounts** | `GET /api/accounts` (open only) | Up to 6 accounts, name ·•lastFour · `balance`, in the endpoint's order, grouped by currency (in currency-code order, as Accounts does) only when the rows shown are in more than one; **no total or subtotal**; "All accounts (9)" | "No accounts yet" | `/accounts` |
 | 6 | **Goals** | `GET /api/goals` (open only, first page) | Up to 3, not-reached first, else the server's order (soonest target month): the shared goal row, "£890.00 of £3,500.00" and its bar | "No goals yet" | `/goals/{id}` per row; header to `/goals` |
-| 7 | **Debt** | `GET /api/debt-plan` | The plan currency's group: `owed`, `debtCount`, and the selected strategy's `debtFreeMonth` ("Debt free Mar 2029"); "and debts in 1 other currency" when `mixedCurrency` | Hidden when `debtCount` is 0. No `debtFreeMonth` (below minimums): owed only, "See the plan" | `/debt-plan` |
+| 7 | **Debt** | `GET /api/debt-plan` | The plan currency's group: `owed`, `debtCount`, and the selected strategy's `debtFreeMonth` ("Debt-free March 2029", the debt plan's own wording); "and debts in 1 other currency" when `mixedCurrency` | Hidden when `debtCount` is 0. No `debtFreeMonth` (below minimums): owed only, "See the plan" | `/debt-plan` |
 
 **Check-in's "needs you" items stay in the check-in.** Home shows the count the prompt already
 shows and a button into the check-in; it does not list or answer items. Answering is a versioned
@@ -51,7 +52,8 @@ check-in. The prompt **moves** from the top of Transactions to Home: it is the s
 showing it in both places would show it twice to someone who opens the app on Home.
 
 **VIEWER.** Every card and figure, identical. The check-in card's button reads **Open** (a
-`VIEWER` may read a check-in, not start one), and the empty states carry no "add" links.
+`VIEWER` may read a check-in, not start one). No empty state carries an "add" link for anyone: the
+card's heading opens its page, where adding happens.
 
 ## Endpoint decision: compose, no new endpoint
 
@@ -70,7 +72,8 @@ caller's membership, and are what the linked pages already call. **No server cha
 ## Web
 
 - **Route `/home`**, first in the nav; `/` lands there instead of `/transactions`. Header: "November
-  2026 · day 29 of 30" through the i18n date formatters.
+  2026 · day 29 of 30" through the i18n date formatters, as the page's `h1`. Each card is a
+  `section` named by its `h2`, and the heading is the link to the card's page.
 - **Desktop (from 48rem, the debt plan's breakpoint):** two columns. Left: Check-in (full width
   above both columns when shown), What's left, Coming up, Envelopes. Right: Accounts, Goals, Debt.
   **Narrow:** one column in the table's order.

@@ -21,8 +21,13 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     children: [
-      // The ledger is the screen somebody opens the app to use, so it is what '/' lands on.
-      { path: '', pathMatch: 'full', redirectTo: 'transactions' },
+      // Home answers "how is this month going, and does anything need me?", so '/' lands there.
+      { path: '', pathMatch: 'full', redirectTo: 'home' },
+      {
+        path: 'home',
+        title: 'title.home',
+        loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
+      },
       {
         path: 'transactions',
         title: 'title.transactions',

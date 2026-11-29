@@ -179,8 +179,9 @@ test.describe('the weekly check-in, as an owner', () => {
     ui.noErrors();
   });
 
-  test('puts the check-in prompt at the top of the ledger', async ({ page, ui }) => {
-    await page.goto('/transactions');
+  test('puts the check-in prompt on Home', async ({ page, ui }) => {
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+    await page.goto('/home');
     const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
     await expect(prompt).toBeVisible();
     await expect(prompt).toContainText('3 charges waiting on a category.');

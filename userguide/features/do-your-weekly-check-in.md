@@ -14,9 +14,9 @@ a goal, you still make that payment or move that money at your bank.
 
 ## Steps
 
-1. Go to **Transactions**, and select **Start now** on the **Weekly check-in** card at the top.
+1. Go to **Home**, and select **Start now** on the **Weekly check-in** card at the top.
 
-   ![The Weekly check-in card at the top of Transactions: due Sunday, 3 charges waiting on a category, with a Start now button.](../images/do-your-weekly-check-in--prompt.png)
+   ![The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.](../images/do-your-weekly-check-in--prompt.png)
 
    The card says how many charges are waiting on a category. You can also select **Check-in** in
    the menu across the top. If you've already started this week's check-in, the button says

@@ -24,8 +24,7 @@ password. If you do not have an account yet, see
 
 4. Select **Sign in**.
 
-   You land on the **Household** screen, and a menu appears across the top with **Household**,
-   **Devices** and **Preferences**.
+   You land on **Home**, and a menu appears across the top, starting with **Home**.
 
 To sign out, select **Sign out** at the top right of any screen.
 

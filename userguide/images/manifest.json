@@ -867,9 +867,9 @@
     "name": "create-your-account--setup-done",
     "file": "userguide/images/create-your-account--setup-done.png",
     "guide": "create-your-account",
-    "caption": "The Transactions screen you land on after creating your account, with nothing recorded yet.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "caption": "The Home screen you land on after creating your account.",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -877,8 +877,8 @@
     "file": "userguide/images/create-your-account--setup-filled.png",
     "guide": "create-your-account",
     "caption": "The setup form filled in.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -886,8 +886,8 @@
     "file": "userguide/images/create-your-account--setup-form.png",
     "guide": "create-your-account",
     "caption": "The Set up Budget Owl screen with an empty form.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -895,8 +895,8 @@
     "file": "userguide/images/create-your-account--setup-password-short.png",
     "guide": "create-your-account",
     "caption": "The password field asking for at least 12 characters.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -904,8 +904,8 @@
     "file": "userguide/images/do-your-weekly-check-in--bills.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -913,8 +913,8 @@
     "file": "userguide/images/do-your-weekly-check-in--categorize.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -922,8 +922,8 @@
     "file": "userguide/images/do-your-weekly-check-in--done.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -931,8 +931,8 @@
     "file": "userguide/images/do-your-weekly-check-in--finish.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Finish check-in button at the foot of Next week.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -940,8 +940,8 @@
     "file": "userguide/images/do-your-weekly-check-in--next-week.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.",
-    "capturedAt": "2026-11-27",
-    "commit": "ee37473",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -949,8 +949,8 @@
     "file": "userguide/images/do-your-weekly-check-in--not-started.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in for week 34, not started yet, with the Start check-in button.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -966,9 +966,9 @@
     "name": "do-your-weekly-check-in--prompt",
     "file": "userguide/images/do-your-weekly-check-in--prompt.png",
     "guide": "do-your-weekly-check-in",
-    "caption": "The Weekly check-in card at the top of Transactions: due Sunday, 3 charges waiting on a category, with a Start now button.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "caption": "The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -976,8 +976,8 @@
     "file": "userguide/images/do-your-weekly-check-in--whats-new.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 1, What's new: the paycheck from Northwind Systems landed as expected, and a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
@@ -2013,6 +2013,42 @@
     "caption": "The Japan goal as a viewer: every figure, the plan and the history, and no buttons to change anything.",
     "capturedAt": "2026-11-26",
     "commit": "ad98740",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-your-month-is-going--coming-up",
+    "file": "userguide/images/see-how-your-month-is-going--coming-up.png",
+    "guide": "see-how-your-month-is-going",
+    "caption": "The Coming up card: Council tax, overdue since Aug 10, 2026, then Cleaner tomorrow and in 8 days.",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-your-month-is-going--envelopes",
+    "file": "userguide/images/see-how-your-month-is-going--envelopes.png",
+    "guide": "see-how-your-month-is-going",
+    "caption": "The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-your-month-is-going--page",
+    "file": "userguide/images/see-how-your-month-is-going--page.png",
+    "guide": "see-how-your-month-is-going",
+    "caption": "Home for August 2026: the Weekly check-in card across the top, then What’s left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-how-your-month-is-going--whats-left",
+    "file": "userguide/images/see-how-your-month-is-going--whats-left.png",
+    "guide": "see-how-your-month-is-going",
+    "caption": "The What’s left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.",
+    "capturedAt": "2026-11-29",
+    "commit": "d9c41bd",
     "viewport": "1280x720"
   },
   {
