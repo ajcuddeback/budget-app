@@ -124,10 +124,12 @@ If this slice needs a column it does not have, that is a migration and an append
 | `PATCH` | `/api/admin/settings` | Partial update. Requires `version`                          |
 | `GET`   | `/api/admin/users`    | Accounts that can sign in. No financial data                |
 
-A `PATCH` that would leave the instance in a state a CHECK forbids is refused by the service with a
-`400 validation-failed` naming the field (`oidcClientId`, `oidcIssuerUri`, `oidcClientSecret`,
-`oidcProvisioningEnabled`), never left to the constraint: a constraint answers `409 conflict`, which
-reads as "somebody else saved first". The CHECKs remain the backstop.
+A `PATCH` that would leave the instance in a state a CHECK forbids is refused by the service, never
+left to the constraint: a constraint answers `409 conflict`, which reads as "somebody else saved
+first". An incomplete or contradictory OIDC configuration is a `400 validation-failed` naming the
+field (`oidcIssuerUri`, `oidcClientId`, `oidcClientSecret`, `oidcProvisioningEnabled`); hiding
+password login before another route is proven is its own `409 password-login-locked`. The CHECKs
+remain the backstop.
 
 All four require the instance administrator. All four are in `AuthorizationIT`'s enumerated list
 and in the `VIEWER`/`OWNER` refusal matrix, because an authorization rule that is only in prose is
@@ -210,7 +212,9 @@ per block, every colour, space and radius a token.
   Nothing structural protects this one the way `PasswordService` detaching the credential protects
   the password hash. That asymmetry is known and not yet closed.
 
-  **The claim was false at `INFO` until 2026-11-29**, and not through anything above. A provider
+  **The claim was false at `INFO` until 2026-11-29**, through a mechanism that was not specific to
+  this console — any refused save wrote its refused values to the log, a duplicate category or
+  envelope name being the everyday case (docs/memory/gotchas.md). Here it reached a credential. A provider
   turned off keeps its stored secret, so `{"oidcProvisioningEnabled":true}` sent afterwards
   reached `ck_instance_settings_provisioning_requires_oidc` at flush; PostgreSQL's `DETAIL` for a
   CHECK is the whole failing row, and Hibernate's `org.hibernate.orm.jdbc.error` printed it at

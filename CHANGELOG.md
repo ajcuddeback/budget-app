@@ -13,18 +13,22 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
-- **A value the database refused could be written to the server's log.** When a save broke one of
-  the database's own rules, the line the app logged at its normal level included the whole row
-  being saved. The one way to reach it without editing the database was in Admin: switch single
-  sign-on off, then turn on "create accounts on first sign-in". That showed a "conflict" error and
-  logged the provider's client secret. The app now leaves the row out of its log, and the database
-  container leaves it out of its own. That same request now gets an error that names the setting.
+- **A save the database refused could write what you typed into the server's log.** When a save
+  broke one of the database's own rules, the line the app logged at its normal level included the
+  refused values. The everyday case was a name already in use: adding a second category, envelope,
+  bill, goal or income source called "Groceries" logged "groceries" beside your household's id. The
+  worst case was in Admin: switching single sign-on off, then turning on "create accounts on first
+  sign-in", showed a "conflict" error and logged the provider's client secret. The app now leaves
+  the values out of its log, and the database container leaves them out of its own. That Admin
+  request now gets an error that names the setting.
 
 ### Upgrading
 
 - `docker compose up -d` (and `deploy/upgrade.sh`) restarts the database container once to pick
-  up its new logging setting. If Admin ever gave you a "conflict" error when you saved single
-  sign-on settings, assume the client secret is in your old logs and replace it at your provider.
+  up its new logging setting. Older logs may still hold names from your budget; upgrading discards
+  Docker's own copy, but anything that ships your logs elsewhere keeps its own. If Admin ever gave
+  you a "conflict" error when you saved single sign-on settings, assume the client secret is in
+  those old logs and replace it at your provider.
 
 ## [0.3.0] - 2026-11-29
 

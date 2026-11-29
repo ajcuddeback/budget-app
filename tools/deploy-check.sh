@@ -199,7 +199,12 @@ db_query >/dev/null 2>&1 <<'SQL' || true
 CREATE TEMP TABLE deploy_check_detail (v text, ok boolean CHECK (ok));
 INSERT INTO deploy_check_detail VALUES ('the failing row', false);
 SQL
-db_log=$(docker compose logs --no-color db 2>&1)
+# Docker's log capture is asynchronous: give the ERROR line a moment to land before judging.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  db_log=$(docker compose logs --no-color db 2>&1)
+  printf '%s' "$db_log" | grep -q 'relation "deploy_check_detail" violates' && break
+  sleep 1
+done
 check "the database logs a refused CHECK without its failing row (log_error_verbosity=terse)" \
   "$(printf '%s' "$db_log" | grep -q 'relation "deploy_check_detail" violates check constraint' \
      && ! printf '%s' "$db_log" | grep -q 'Failing row contains' && echo ok)"

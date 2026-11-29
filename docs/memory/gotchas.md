@@ -406,11 +406,14 @@ can be kept — and it is enough for both the operator reading the log and
 `getMessage()` at **`WARN`** — above the `INFO` that ships, so no operator action was needed — and
 the whole `SQLException` at `DEBUG`. Found 2026-11-28 with an OIDC client secret in the failing row
 of `ck_instance_settings_provisioning_requires_oidc`; it applied to every constraint in the table
-above, the plaintext password included. Four layers now, each tested:
+above, the plaintext password included — and it was **routine**, not exotic: every service that
+lets a unique index decide a name collision (`CategoryService.saveDistinctly` and its siblings in
+bills, envelopes, goals, income, debts, payees) logged `Key (household_id, …, lower(name))=(…,
+groceries)` on every duplicate a member typed. Four layers now, each tested:
 
 | Layer | Setting | Proved by |
 |---|---|---|
-| pgjdbc keeps `DETAIL` out of `getMessage()` | `logServerErrorDetail=false`, on the URL (Flyway derives from it) **and** `spring.datasource.hikari.data-source-properties` (survives a test's or an operator's own URL) | `ConstraintViolationDisclosureIT`: no row value in any message in the chain |
+| pgjdbc keeps `DETAIL` out of `getMessage()` | `logServerErrorDetail=false`, on the URL **and** `spring.datasource.hikari.data-source-properties`. Both are needed: Flyway's own DataSource (`DataSourceBuilder.derivedFrom`) copies the URL and credentials but not Hikari's properties, and the pool property survives a test's or an operator's own URL | `ConstraintViolationDisclosureIT` (the pool: no row value in any message in the chain); `ShippedDatasourceUrlIT` (the shipped URL, on the pool and on Flyway's connection) |
 | Hibernate's SQL-error logger | `org.hibernate.orm.jdbc.error: "OFF"` in `application.yml` | the same test: that logger writes nothing |
 | PostgreSQL's own log in the `db` container | `command: postgres -c log_error_verbosity=terse` in `docker-compose.yml` — the app role is not a superuser and cannot set it | `tools/deploy-check.sh`, against the real stack |
 | The service refuses what the CHECK would | e.g. `AdminService.requireProviderForProvisioning` | `AdminIT` |
@@ -421,6 +424,9 @@ Things that are true and easy to get wrong:
   the `PSQLException`; only the message string changes (`getNonSensitiveErrorMessage()`: severity
   and `M`). `getServerErrorMessage().getConstraint()` — and `LAST_OWNER` — work as before. But
   `getServerErrorMessage().getDetail()` **still holds the row**: never log the `ServerErrorMessage`.
+  pgjdbc itself does, at JUL `FINEST` (`QueryExecutorImpl.receiveErrorResponse`, `<=BE
+  ErrorMessage(...)`), whatever the flag says — reachable only with root or `org.postgresql` at
+  `TRACE`, the same deliberate act that already logs bind values.
 - **`M` is safe in this schema, and that is a property to keep.** Every `RAISE EXCEPTION` in the
   migrations formats ids and counts, never names or amounts. A trigger that put a value in its
   message would bypass the driver flag (the logger pin would still hold).

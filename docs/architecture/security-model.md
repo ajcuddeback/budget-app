@@ -273,7 +273,9 @@ that combination is rejected by browsers anyway and signals a misunderstanding.
   pins `org.hibernate.orm.core` and that resolver to `INFO`, with the reasoning beside them. If a
   field must not reach a log, the only thing that proves it is a test that captures the log at the
   level an operator will actually use: `CredentialDisclosureIT` and `AccountDisclosureIT` do.
-- **A refused constraint's row never reaches a log, on any table.** PostgreSQL's error `DETAIL` is
+- **A refused constraint's row reaches no log at `INFO` or `DEBUG`, on any table.** (At `TRACE`
+  pgjdbc logs the raw server error itself, alongside the bind values it already logs there — the
+  deliberate act `application.yml` documents.) PostgreSQL's error `DETAIL` is
   the whole failing row (a rejected plaintext password, a token, a client secret). The driver is
   told not to copy it into exception messages (`logServerErrorDetail=false`), Hibernate's
   `org.hibernate.orm.jdbc.error` — which logged it at `WARN`, above the shipped level — is pinned
