@@ -40,11 +40,49 @@ public record PlanView(
         List<FreedMinimum> freedFrom,
         int debtCount,
         List<CurrencyGroup> groups,
-        long version) {
+        long version,
+        List<TypeGroup> typeGroups) {
 
     public PlanView {
         freedFrom = List.copyOf(freedFrom);
         groups = List.copyOf(groups);
+        typeGroups = List.copyOf(typeGroups);
+    }
+
+    /**
+     * One debt type the household has, in one currency (docs/features/debt-plan.md, Groups by
+     * type). A reading of the one ladder: it never changes the order or a payment.
+     *
+     * @param debtCount the type's debts the plan ranks, or, for a cleared type, its paid-off ones
+     * @param debtFreeMonth the latest payoff month of its ranked debts under the selected strategy;
+     *     null when one never clears or the type is cleared
+     * @param paidOffMonth for a type with nothing left in the plan: when its last debt was paid off
+     * @param series the type's own balance-to-zero line, empty for a cleared type
+     */
+    public record TypeGroup(
+            String type,
+            String currency,
+            int debtCount,
+            Money owed,
+            YearMonth debtFreeMonth,
+            YearMonth paidOffMonth,
+            String reason,
+            List<SeriesPoint> series,
+            int seriesMonthStride) {
+
+        public TypeGroup {
+            series = List.copyOf(series);
+        }
+
+        /** The month the group is sorted by: when it is, or was, cleared. */
+        public YearMonth clearedMonth() {
+            return debtFreeMonth != null ? debtFreeMonth : paidOffMonth;
+        }
+
+        @Override
+        public String toString() {
+            return "TypeGroup[type=<redacted>, debtFreeMonth=" + debtFreeMonth + "]";
+        }
     }
 
     /** A paid-off debt whose minimum the plan keeps. */
@@ -179,7 +217,8 @@ public record PlanView(
             Money extra,
             Money monthlyAmount,
             YearMonth payoffMonth,
-            Money totalInterest) {
+            Money totalInterest,
+            String type) {
 
         /** Redacted: a rung is a name, a balance and a rate in one line. */
         @Override

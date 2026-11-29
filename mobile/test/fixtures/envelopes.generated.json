@@ -599,7 +599,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "envelopes",
@@ -1612,7 +1613,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "envelopes-viewer",
@@ -2532,7 +2534,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "entry-logged",
@@ -3450,7 +3453,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "entry-edited",
@@ -4348,7 +4352,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "entry-deleted",
@@ -5267,7 +5272,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "envelope-added",
@@ -6202,7 +6208,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "envelope-edited",
@@ -7134,7 +7141,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "envelope-archived",
@@ -8066,7 +8074,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "envelope-unarchived",
@@ -8964,7 +8973,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "envelope-deleted",
@@ -9875,7 +9885,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "money-flow",
@@ -10811,7 +10822,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "paid-with",
@@ -11843,7 +11855,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "put-in",
@@ -12885,7 +12898,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "recorded-in-envelope",

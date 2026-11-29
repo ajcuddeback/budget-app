@@ -488,7 +488,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "household",
@@ -1004,7 +1005,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "household",
@@ -1520,7 +1522,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "household",
@@ -2309,7 +2312,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "renamed",
@@ -2863,7 +2867,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "prefs-saved",
@@ -3407,7 +3412,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "grace-owner",
@@ -3990,7 +3996,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "grace-demoted",
@@ -4646,7 +4653,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "oidc-on",
@@ -5234,7 +5242,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "admin-stale",
@@ -5865,7 +5874,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "oidc-proven",
@@ -6394,7 +6404,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "proof-withdrawn",

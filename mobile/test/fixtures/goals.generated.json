@@ -475,7 +475,8 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
     }
   }, {
     "state" : "empty",
@@ -2275,7 +2276,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -2289,7 +2291,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -2303,7 +2306,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -2803,7 +2807,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "plans",
@@ -6115,7 +6387,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -6129,7 +6402,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -6143,7 +6417,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -6643,7 +6918,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "viewer",
@@ -9664,7 +10207,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -9678,7 +10222,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -9692,7 +10237,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -10192,7 +10738,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "goal-added",
@@ -13182,7 +13996,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -13196,7 +14011,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -13210,7 +14026,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -13710,7 +14527,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "goal-added",
@@ -16789,7 +17874,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -16803,7 +17889,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -16817,7 +17904,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -17317,7 +18405,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "set-aside",
@@ -20409,7 +21765,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -20423,7 +21780,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -20437,7 +21795,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -20937,7 +22296,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "taken-out",
@@ -24121,7 +25748,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -24135,7 +25763,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -24149,7 +25778,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -24649,7 +26279,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "goal-edited",
@@ -27835,7 +29733,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -27849,7 +29748,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -27863,7 +29763,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -28363,7 +30264,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "plan-changed",
@@ -31435,7 +33604,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -31449,7 +33619,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -31463,7 +33634,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -31963,7 +34135,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "contribution-removed",
@@ -35052,7 +37492,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -35066,7 +37507,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -35080,7 +37522,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -35580,7 +38023,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "archived",
@@ -38669,7 +41380,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -38683,7 +41395,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -38697,7 +41410,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -39197,7 +41911,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "unarchived",
@@ -42228,7 +45210,8 @@
             "extra" : "260.0000",
             "monthlyAmount" : "445.0000",
             "payoffMonth" : "2028-01",
-            "totalInterest" : "1069.3600"
+            "totalInterest" : "1069.3600",
+            "type" : "CREDIT_CARD"
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -42242,7 +45225,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "342.0000",
             "payoffMonth" : "2028-08",
-            "totalInterest" : "882.1800"
+            "totalInterest" : "882.1800",
+            "type" : "CAR_LOAN"
           }, {
             "rung" : 3,
             "debtId" : "deb-0003",
@@ -42256,7 +45240,8 @@
             "extra" : "0.0000",
             "monthlyAmount" : "118.0000",
             "payoffMonth" : "2029-04",
-            "totalInterest" : "928.8700"
+            "totalInterest" : "928.8700",
+            "type" : "STUDENT_LOAN"
           } ],
           "series" : [ {
             "month" : "2026-08",
@@ -42756,7 +45741,275 @@
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000"
       } ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ {
+        "type" : "CREDIT_CARD",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "6180.0000",
+        "debtFreeMonth" : "2028-01",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "6180.0000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "5852.9400"
+        }, {
+          "month" : "2026-11",
+          "balance" : "5519.6300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "5179.9600"
+        }, {
+          "month" : "2027-01",
+          "balance" : "4833.8100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "4481.0600"
+        }, {
+          "month" : "2027-03",
+          "balance" : "4121.5700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "3755.2200"
+        }, {
+          "month" : "2027-05",
+          "balance" : "3381.8800"
+        }, {
+          "month" : "2027-06",
+          "balance" : "3001.4200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "2613.7000"
+        }, {
+          "month" : "2027-08",
+          "balance" : "2218.5800"
+        }, {
+          "month" : "2027-09",
+          "balance" : "1815.9200"
+        }, {
+          "month" : "2027-10",
+          "balance" : "1405.5700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "987.3900"
+        }, {
+          "month" : "2027-12",
+          "balance" : "561.2300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "126.9400"
+        }, {
+          "month" : "2028-02",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "CAR_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "10650.0000",
+        "debtFreeMonth" : "2028-08",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "10650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "10364.8000"
+        }, {
+          "month" : "2026-10",
+          "balance" : "10078.0800"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9789.8300"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9500.0400"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9208.7100"
+        }, {
+          "month" : "2027-02",
+          "balance" : "8915.8200"
+        }, {
+          "month" : "2027-03",
+          "balance" : "8621.3700"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8325.3500"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8027.7500"
+        }, {
+          "month" : "2027-06",
+          "balance" : "7728.5600"
+        }, {
+          "month" : "2027-07",
+          "balance" : "7427.7800"
+        }, {
+          "month" : "2027-08",
+          "balance" : "7125.3900"
+        }, {
+          "month" : "2027-09",
+          "balance" : "6821.3900"
+        }, {
+          "month" : "2027-10",
+          "balance" : "6515.7700"
+        }, {
+          "month" : "2027-11",
+          "balance" : "6208.5200"
+        }, {
+          "month" : "2027-12",
+          "balance" : "5899.6300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "5589.0900"
+        }, {
+          "month" : "2028-02",
+          "balance" : "4961.2600"
+        }, {
+          "month" : "2028-03",
+          "balance" : "4200.7200"
+        }, {
+          "month" : "2028-04",
+          "balance" : "3436.1200"
+        }, {
+          "month" : "2028-05",
+          "balance" : "2667.4500"
+        }, {
+          "month" : "2028-06",
+          "balance" : "1894.6800"
+        }, {
+          "month" : "2028-07",
+          "balance" : "1117.7800"
+        }, {
+          "month" : "2028-08",
+          "balance" : "336.7400"
+        }, {
+          "month" : "2028-09",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      }, {
+        "type" : "STUDENT_LOAN",
+        "currency" : "USD",
+        "debtCount" : 1,
+        "owed" : "9650.0000",
+        "debtFreeMonth" : "2029-04",
+        "paidOffMonth" : null,
+        "reason" : null,
+        "series" : [ {
+          "month" : "2026-08",
+          "balance" : "9650.0000"
+        }, {
+          "month" : "2026-09",
+          "balance" : "9568.1900"
+        }, {
+          "month" : "2026-10",
+          "balance" : "9486.0700"
+        }, {
+          "month" : "2026-11",
+          "balance" : "9403.6400"
+        }, {
+          "month" : "2026-12",
+          "balance" : "9320.9000"
+        }, {
+          "month" : "2027-01",
+          "balance" : "9237.8500"
+        }, {
+          "month" : "2027-02",
+          "balance" : "9154.4900"
+        }, {
+          "month" : "2027-03",
+          "balance" : "9070.8200"
+        }, {
+          "month" : "2027-04",
+          "balance" : "8986.8400"
+        }, {
+          "month" : "2027-05",
+          "balance" : "8902.5400"
+        }, {
+          "month" : "2027-06",
+          "balance" : "8817.9200"
+        }, {
+          "month" : "2027-07",
+          "balance" : "8732.9900"
+        }, {
+          "month" : "2027-08",
+          "balance" : "8647.7400"
+        }, {
+          "month" : "2027-09",
+          "balance" : "8562.1700"
+        }, {
+          "month" : "2027-10",
+          "balance" : "8476.2800"
+        }, {
+          "month" : "2027-11",
+          "balance" : "8390.0700"
+        }, {
+          "month" : "2027-12",
+          "balance" : "8303.5300"
+        }, {
+          "month" : "2028-01",
+          "balance" : "8216.6700"
+        }, {
+          "month" : "2028-02",
+          "balance" : "8129.4800"
+        }, {
+          "month" : "2028-03",
+          "balance" : "8041.9700"
+        }, {
+          "month" : "2028-04",
+          "balance" : "7954.1300"
+        }, {
+          "month" : "2028-05",
+          "balance" : "7865.9600"
+        }, {
+          "month" : "2028-06",
+          "balance" : "7777.4600"
+        }, {
+          "month" : "2028-07",
+          "balance" : "7688.6300"
+        }, {
+          "month" : "2028-08",
+          "balance" : "7599.4600"
+        }, {
+          "month" : "2028-09",
+          "balance" : "7061.5000"
+        }, {
+          "month" : "2028-10",
+          "balance" : "6182.9800"
+        }, {
+          "month" : "2028-11",
+          "balance" : "5301.1700"
+        }, {
+          "month" : "2028-12",
+          "balance" : "4416.0500"
+        }, {
+          "month" : "2029-01",
+          "balance" : "3527.6100"
+        }, {
+          "month" : "2029-02",
+          "balance" : "2635.8400"
+        }, {
+          "month" : "2029-03",
+          "balance" : "1740.7200"
+        }, {
+          "month" : "2029-04",
+          "balance" : "842.2500"
+        }, {
+          "month" : "2029-05",
+          "balance" : "0.0000"
+        } ],
+        "seriesMonthStride" : 1
+      } ]
     }
   }, {
     "state" : "deleted",

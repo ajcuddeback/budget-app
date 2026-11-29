@@ -388,9 +388,14 @@ public final class DebtResponses {
             int debtCount,
             boolean mixedCurrency,
             List<CurrencyGroupResponse> currencies,
-            long version) {
+            long version,
+            List<TypeGroupResponse> groups) {
 
         static PlanResponse of(PlanView plan) {
+            List<TypeGroupResponse> types = new ArrayList<>(plan.typeGroups().size());
+            for (PlanView.TypeGroup group : plan.typeGroups()) {
+                types.add(TypeGroupResponse.of(group));
+            }
             List<CurrencyGroupResponse> groups = new ArrayList<>(plan.groups().size());
             for (PlanView.CurrencyGroup group : plan.groups()) {
                 groups.add(CurrencyGroupResponse.of(group));
@@ -412,13 +417,52 @@ public final class DebtResponses {
                     plan.debtCount(),
                     plan.isMixedCurrency(),
                     List.copyOf(groups),
-                    plan.version());
+                    plan.version(),
+                    List.copyOf(types));
         }
 
         /** Redacted — the plan is a statement of disposable income. */
         @Override
         public String toString() {
             return "PlanResponse[strategy=" + strategy + ", debtCount=" + debtCount + "]";
+        }
+    }
+
+    /**
+     * One debt type the household has, in one currency (#48), sorted soonest cleared first under
+     * the plan's own debt-free month. A reading of the ladder; it changes no order or payment.
+     *
+     * @param debtFreeMonth when its last ranked debt clears; null when one never clears ({@code
+     *     reason}) or the type has nothing left ({@code paidOffMonth})
+     */
+    public record TypeGroupResponse(
+            String type,
+            String currency,
+            int debtCount,
+            BigDecimal owed,
+            String debtFreeMonth,
+            String paidOffMonth,
+            String reason,
+            List<SeriesPointResponse> series,
+            int seriesMonthStride) {
+
+        static TypeGroupResponse of(PlanView.TypeGroup group) {
+            return new TypeGroupResponse(
+                    group.type(),
+                    group.currency(),
+                    group.debtCount(),
+                    plainAmount(group.owed()),
+                    month(group.debtFreeMonth()),
+                    month(group.paidOffMonth()),
+                    group.reason(),
+                    seriesOf(group.series()),
+                    group.seriesMonthStride());
+        }
+
+        /** Redacted: a type can say something about somebody's health. */
+        @Override
+        public String toString() {
+            return "TypeGroupResponse[debtCount=" + debtCount + "]";
         }
     }
 
@@ -539,7 +583,8 @@ public final class DebtResponses {
             BigDecimal extra,
             BigDecimal monthlyAmount,
             String payoffMonth,
-            BigDecimal totalInterest) {
+            BigDecimal totalInterest,
+            String type) {
 
         static RungResponse of(PlanView.Rung rung) {
             return new RungResponse(
@@ -555,7 +600,8 @@ public final class DebtResponses {
                     plainAmount(rung.extra()),
                     plainAmount(rung.monthlyAmount()),
                     month(rung.payoffMonth()),
-                    plainAmount(rung.totalInterest()));
+                    plainAmount(rung.totalInterest()),
+                    rung.type());
         }
 
         /** Redacted — a rung is a name, a balance and a rate in one line. */
