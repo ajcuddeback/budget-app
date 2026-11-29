@@ -18,6 +18,9 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { PaycheckDialogComponent } from '../../bills/components/paycheck-dialog.component';
+import { Paycheck } from '../../bills/data/bills.models';
+import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import {
@@ -128,6 +131,7 @@ interface BillPick {
     ErrorAlertComponent,
     NoHouseholdComponent,
     ConfirmDialogComponent,
+    PaycheckDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-in.page.html',
@@ -136,6 +140,7 @@ interface BillPick {
 export class CheckInPage {
   private readonly service = inject(CheckInService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly income = inject(IncomeService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -154,6 +159,9 @@ export class CheckInPage {
   /** Another week's unfinished draft, from `409 check-in-draft-open`. */
   protected readonly draftOpen = signal<string | null>(null);
   protected readonly confirmingDiscard = signal(false);
+  /** The paycheck the "Mark received" dialog is about, with its source's name. */
+  protected readonly receiving = signal<{ name: string; paycheck: Paycheck } | null>(null);
+  protected readonly receiveError = signal<ApiError | null>(null);
 
   /** Which step a phone shows. A desktop shows them all and ignores it. */
   protected readonly screen = signal(0);
@@ -424,6 +432,57 @@ export class CheckInPage {
     } finally {
       this.busy.set(null);
     }
+  }
+
+  /**
+   * Bills & Income's "Received", offered on a paycheck not yet received (ADR-0044). It writes at
+   * once, outside the draft, and the week is re-read for the figures it moves.
+   */
+  protected openReceive(line: IncomeLine): void {
+    this.receiveError.set(null);
+    this.receiving.set({
+      name: line.name,
+      paycheck: {
+        incomeSourceId: line.incomeSourceId,
+        payDate: line.expectedDate,
+        plannedAmount: line.expected.amount,
+        receivedAmount: null,
+        currency: line.expected.currency,
+        transactionId: null,
+        received: false,
+      },
+    });
+  }
+
+  protected closeReceive(): void {
+    this.receiving.set(null);
+  }
+
+  protected async submitReceive(receivedAmount: string): Promise<void> {
+    const target = this.receiving();
+    if (!target || !this.editable()) {
+      return;
+    }
+    this.begin('receive');
+    this.receiveError.set(null);
+    try {
+      await firstValueFrom(
+        this.income.receive(target.paycheck.incomeSourceId, target.paycheck.payDate, {
+          receivedAmount,
+        }),
+      );
+      this.receiving.set(null);
+      this.notice.set({ key: 'bills.income.receivedDone' });
+      await this.reread();
+    } catch (thrown) {
+      this.receiveError.set(asApiError(thrown));
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  protected hasUnreceived(step: Step): boolean {
+    return (step.income ?? []).some((line) => !line.received);
   }
 
   /**

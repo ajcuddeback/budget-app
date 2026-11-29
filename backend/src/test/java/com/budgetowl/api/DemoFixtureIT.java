@@ -2002,6 +2002,8 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
         record.send(who, "GET", LEDGER + "&accountId=" + demo.account("acc-0001"), null);
+        // The Move money sheet reads which accounts carry a debt, for its note.
+        record.send(who, "GET", "/api/debts?includeArchived=false", null);
     }
 
     private static void ok204(ApiResponse response) {

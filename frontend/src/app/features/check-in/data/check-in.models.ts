@@ -110,12 +110,18 @@ export interface Item {
   answer: Answer | null;
 }
 
-/** Step 1's income line: information, never a question. `transactionId` is null until it lands. */
+/**
+ * Step 1's income line: information, never a question. `received` is the paycheck's receipt
+ * (ADR-0044); `transactionId` and the fields after it are the deposit that looks like it, a hint,
+ * and null when none does. `expected` is what the month counts: the receipt, else the plan.
+ */
 export interface IncomeLine {
   incomeSourceId: string;
   name: string;
   expectedDate: string;
   expected: Money;
+  received: boolean;
+  receivedAmount: Money | null;
   transactionId: string | null;
   date: string | null;
   actual: Money | null;

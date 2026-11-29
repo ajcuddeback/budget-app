@@ -7,6 +7,8 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
@@ -14,6 +16,7 @@ import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_sheets.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_steps.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -228,6 +231,34 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
         recordDebtPayment: pick.billId == item.billId && prompted(item),
       ),
     );
+  }
+
+  /// Bills & Income's sheet, opened on the plan figure. It writes at once, outside the draft, and
+  /// the week is read again for the figures it moves.
+  @override
+  Future<void> receive(IncomeLine line) async {
+    final planned = line.expectedWire;
+    if (!enabled || planned == null) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await openSheet(
+      context,
+      ReceivePaycheckSheet(
+        name: line.name,
+        currency: line.expected.currency,
+        paycheck: Paycheck(
+          incomeSourceId: line.incomeSourceId,
+          payDate: line.expectedDate,
+          plannedAmount: planned,
+          received: false,
+        ),
+      ),
+    );
+    if (said == null || !mounted) return;
+    setState(() => _notice = said);
+    await _reread();
   }
 
   @override

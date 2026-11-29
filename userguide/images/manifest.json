@@ -904,8 +904,8 @@
     "file": "userguide/images/do-your-weekly-check-in--bills.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {
@@ -913,8 +913,8 @@
     "file": "userguide/images/do-your-weekly-check-in--categorize.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {
@@ -922,8 +922,8 @@
     "file": "userguide/images/do-your-weekly-check-in--done.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {
@@ -931,8 +931,8 @@
     "file": "userguide/images/do-your-weekly-check-in--finish.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Finish check-in button at the foot of Next week.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {
@@ -940,8 +940,8 @@
     "file": "userguide/images/do-your-weekly-check-in--next-week.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.",
-    "capturedAt": "2026-11-27",
-    "commit": "ee37473",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {
@@ -949,8 +949,8 @@
     "file": "userguide/images/do-your-weekly-check-in--not-started.png",
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in for week 34, not started yet, with the Start check-in button.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {
@@ -967,17 +967,17 @@
     "file": "userguide/images/do-your-weekly-check-in--prompt.png",
     "guide": "do-your-weekly-check-in",
     "caption": "The Weekly check-in card at the top of Transactions: due Sunday, 3 charges waiting on a category, with a Start now button.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {
     "name": "do-your-weekly-check-in--whats-new",
     "file": "userguide/images/do-your-weekly-check-in--whats-new.png",
     "guide": "do-your-weekly-check-in",
-    "caption": "Step 1, What's new: the paycheck from Northwind Systems landed as expected, and a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "caption": "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
+    "capturedAt": "2026-11-29",
+    "commit": "22521d4",
     "viewport": "1280x720"
   },
   {

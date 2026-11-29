@@ -187,6 +187,20 @@
   font-weight: 700;
 }
 
+.info-card .choices {
+  margin-block-start: var(--space-1);
+}
+
+.group-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
 .still-to-pay {
   justify-content: space-between;
 }

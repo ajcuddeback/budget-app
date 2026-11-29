@@ -127,17 +127,26 @@ final class CheckInWords {
     ?account(item.accountName, item.accountLastFour),
   ].join(' · ');
 
-  /// Step 1's income line, information only: landed with its comparison, or not seen yet.
+  /// Step 1's income line, information only. A receipt says it was received (ADR-0044);
+  /// otherwise the plan, and the deposit that looks like it as a hint, never as a receipt.
   List<String> income(IncomeLine line) {
-    if (!line.landed || line.actual == null || line.date == null) {
-      return [l.checkIn_income_notYet(line.name, date(line.expectedDate))];
+    if (line.received) {
+      return [
+        l.checkIn_income_landed(
+          line.name,
+          date(line.expectedDate),
+          money(line.receivedAmount ?? line.expected),
+        ),
+      ];
     }
     return [
-      l.checkIn_income_landed(line.name, date(line.date!), money(line.actual!)),
-      if (line.asExpected)
-        l.checkIn_income_asExpected
-      else
-        l.checkIn_income_expected(money(line.expected)),
+      l.checkIn_income_notYet(line.name, date(line.expectedDate), money(line.expected)),
+      if (line.landed && line.actual != null && line.date != null)
+        l.checkIn_income_hint(
+          money(line.actual!),
+          date(line.date!),
+          account(line.accountName, line.accountLastFour) ?? '',
+        ),
     ];
   }
 

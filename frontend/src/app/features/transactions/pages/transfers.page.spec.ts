@@ -18,6 +18,7 @@ import {
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { CategoriesService } from '../../categories/data/categories.service';
+import { DebtsService } from '../../debt/data/debts.service';
 import { Category } from '../../categories/data/category.models';
 import { Ledger, Transaction } from '../data/transaction.models';
 import { TransactionsService } from '../data/transactions.service';
@@ -44,6 +45,11 @@ const SAVINGS: Account = { ...CURRENT, id: 'a2', name: 'Savings', type: 'SAVINGS
 
 /** The reason the second amount field exists at all (ADR-0022, ADR-0033). */
 const EUROS: Account = { ...SAVINGS, id: 'a3', name: 'Holiday euros', currency: 'EUR' };
+
+const VISA: Account = { ...SAVINGS, id: 'a5', name: 'Visa', type: 'CREDIT_CARD' };
+
+/** A loan kept as an ordinary account: only its debt says money into it is a payment. */
+const CAR_LOAN: Account = { ...SAVINGS, id: 'a6', name: 'Car loan', type: 'SAVINGS' };
 
 const RETIRED: Account = { ...SAVINGS, id: 'a4', name: 'Old card', archived: true };
 
@@ -166,6 +172,7 @@ describe('TransactionsPage — transfers', () => {
   const transfers = { get: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() };
   const accountsService = { list: vi.fn() };
   const categoriesService = { list: vi.fn() };
+  const debtsService = { list: vi.fn() };
 
   async function render(
     options: {
@@ -183,9 +190,13 @@ describe('TransactionsPage — transfers', () => {
       ...Object.values(transfers),
       accountsService.list,
       categoriesService.list,
+      debtsService.list,
     ]) {
       fn.mockReset();
     }
+    debtsService.list.mockReturnValue(
+      of({ debts: [{ accountId: 'a6' }, { accountId: null }], currency: 'GBP' }),
+    );
 
     service.list.mockReturnValue(of(ledger(options.transactions ?? [LEG_OUT, LEG_IN, SHOP])));
     service.suggestPayees.mockReturnValue(of([]));
@@ -215,6 +226,7 @@ describe('TransactionsPage — transfers', () => {
         { provide: TransfersService, useValue: transfers },
         { provide: AccountsService, useValue: accountsService },
         { provide: CategoriesService, useValue: categoriesService },
+        { provide: DebtsService, useValue: debtsService },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -273,6 +285,43 @@ describe('TransactionsPage — transfers', () => {
     // A transfer from an account to itself is two rows that cancel out, and is refused.
     expect(buttonNamedOrNull(root(fixture), /Move money/)).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Record a transaction/)).not.toBeNull();
+  });
+
+  // ------------------------------------------------------------------- why no category
+
+  it('calls money into a credit card or a debt’s account a card payment, and anything else a transfer', async () => {
+    const fixture = await render({ accounts: [CURRENT, SAVINGS, VISA, CAR_LOAN] });
+    const note = (): string =>
+      root(fixture).querySelector('app-transfer-dialog .card-note')?.textContent ?? '';
+
+    await openSheet(fixture);
+    expect(note()).toContain("isn't spending and isn't income");
+
+    fill(fixture, '#transfer-from', 'a1');
+    fill(fixture, '#transfer-to', 'a5');
+    await settle(fixture);
+    expect(note()).toContain('This is a card payment');
+
+    fill(fixture, '#transfer-to', 'a6');
+    await settle(fixture);
+    expect(note()).toContain('This is a card payment');
+
+    fill(fixture, '#transfer-to', 'a2');
+    await settle(fixture);
+    expect(note()).not.toContain('card payment');
+  });
+
+  it('keeps the plain note when the debts cannot be read', async () => {
+    const fixture = await render({ accounts: [CURRENT, CAR_LOAN] });
+    debtsService.list.mockReturnValue(throwError(() => apiError(500, 'internal')));
+
+    await openSheet(fixture);
+    fill(fixture, '#transfer-from', 'a1');
+    fill(fixture, '#transfer-to', 'a6');
+    await settle(fixture);
+
+    expect(text(fixture)).not.toContain('card payment');
+    expect(text(fixture)).not.toContain('Something went wrong');
   });
 
   // ------------------------------------------------------------------------- one currency

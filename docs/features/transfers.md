@@ -166,7 +166,11 @@ still take a transaction — with one, the sheet could offer nothing but an acco
 4. **Date**, and an optional **note** (the note goes on both legs).
 
 There is **no category picker and no payee field anywhere on the sheet**, and it says why in a
-sentence rather than leaving the absence to be noticed.
+sentence rather than leaving the absence to be noticed. When the money goes **into a credit card,
+or into an account a debt is linked to**, that sentence says it is a card payment instead: the
+purchases were counted as spending when they were made, and the payment only settles them. The
+clients read which accounts carry a debt from `GET /api/debts`; if that read fails, the account's
+type alone decides.
 
 **Editing** offers the date, the figures and the note. When the two legs' dates or notes differ
 (a pair made from two statement rows), the sheet says what each leg holds; left untouched, neither

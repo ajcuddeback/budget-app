@@ -11,6 +11,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Changed
+
+- **The check-in's What's new separates what needs you from what is only to know**, on the web
+  and on the phone. The heading counts only the questions, under **Needs you**; the paychecks are
+  listed under **For your information**. A paycheck you marked received on Bills & Income says
+  so, and one not received yet offers **Mark received** right there, instead of "Paycheck not
+  seen yet … Nothing to do". (#41)
+- The phone's check-in cards no longer touch each other. (#41)
+- **Moving money into a credit card, or into an account linked to a debt, says it is a card
+  payment**: the purchases were counted as spending when you made them, and the payment just
+  settles them, so it has no category. (#43)
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new

@@ -202,27 +202,41 @@ export function accountSaid(name: string | null, lastFour: string | null): Said 
     : { key: 'checkIn.accountNoDigits', params: { name } };
 }
 
-/** Step 1's income line, information only: landed with its comparison, or not seen yet. */
+/**
+ * Step 1's income line, information only. A receipt says it was received (ADR-0044); otherwise the
+ * plan, and the deposit that looks like it as a hint, never as a receipt.
+ */
 export function incomeSaid(line: IncomeLine, f: Formatters): Said[] {
-  if (line.transactionId === null || line.actual === null || line.date === null) {
+  if (line.received) {
     return [
       {
-        key: 'checkIn.income.notYet',
-        params: { name: line.name, date: f.date(line.expectedDate) },
+        key: 'checkIn.income.landed',
+        params: {
+          name: line.name,
+          date: f.date(line.expectedDate),
+          amount: f.money(line.receivedAmount ?? line.expected),
+        },
       },
     ];
   }
-  const landed: Said = {
-    key: 'checkIn.income.landed',
-    params: { name: line.name, date: f.date(line.date), amount: f.money(line.actual) },
+  const due: Said = {
+    key: 'checkIn.income.notYet',
+    params: { name: line.name, date: f.date(line.expectedDate), amount: f.money(line.expected) },
   };
-  // An exact comparison, not a subtraction: the browser does no money arithmetic, so a difference
-  // is stated as the expected figure rather than worked out here.
+  if (line.transactionId === null || line.actual === null || line.date === null) {
+    return [due];
+  }
+  const account = accountSaid(line.accountName, line.accountLastFour);
   return [
-    landed,
-    sameAmount(line.actual, line.expected)
-      ? { key: 'checkIn.income.asExpected' }
-      : { key: 'checkIn.income.expected', params: { amount: f.money(line.expected) } },
+    due,
+    {
+      key: 'checkIn.income.hint',
+      params: {
+        amount: f.money(line.actual),
+        date: f.date(line.date),
+        account: account ? f.t(account.key, account.params) : '',
+      },
+    },
   ];
 }
 

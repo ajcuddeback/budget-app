@@ -1,10 +1,7 @@
 <dialog appModal class="dialog" aria-labelledby="paycheck-title" (dismissed)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
     <h2 class="card-title" id="paycheck-title">
-      {{
-        'bills.income.receiveTitle'
-          | t: { name: source().name, date: (paycheck().payDate | dateOnly) }
-      }}
+      {{ 'bills.income.receiveTitle' | t: { name: name(), date: (paycheck().payDate | dateOnly) } }}
     </h2>
 
     <app-error-alert [error]="error()" />
@@ -27,7 +24,7 @@
         "
       />
       <p class="field-hint" id="paycheck-amount-hint">
-        {{ 'bills.income.receivedAmountHint' | t: { currency: source().currency } }}
+        {{ 'bills.income.receivedAmountHint' | t: { currency: paycheck().currency } }}
       </p>
       <app-field-error [control]="form.controls.receivedAmount" errorId="paycheck-amount-error" />
     </div>

@@ -2732,29 +2732,23 @@ abstract class AppLocalizations {
   /// **'Finishing…'**
   String get checkIn_finishing;
 
-  /// Web en.json "checkIn.income.asExpected".
-  ///
-  /// In en, this message translates to:
-  /// **'As expected. Nothing to do.'**
-  String get checkIn_income_asExpected;
-
-  /// Web en.json "checkIn.income.expected".
-  ///
-  /// In en, this message translates to:
-  /// **'Your plan expects {amount}. Nothing to do.'**
-  String checkIn_income_expected(String amount);
-
   /// Web en.json "checkIn.income.heading".
   ///
   /// In en, this message translates to:
-  /// **'Paycheck landed'**
+  /// **'Paycheck received'**
   String get checkIn_income_heading;
 
   /// Web en.json "checkIn.income.headingNotYet".
   ///
   /// In en, this message translates to:
-  /// **'Paycheck not seen yet'**
+  /// **'Paycheck not marked received yet'**
   String get checkIn_income_headingNotYet;
+
+  /// Web en.json "checkIn.income.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'A deposit of {amount} on {date} in {account} looks like it.'**
+  String checkIn_income_hint(String amount, String date, String account);
 
   /// Web en.json "checkIn.income.landed".
   ///
@@ -2762,11 +2756,23 @@ abstract class AppLocalizations {
   /// **'{name} · {date} · {amount}'**
   String checkIn_income_landed(String name, String date, String amount);
 
+  /// Web en.json "checkIn.income.markReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark received'**
+  String get checkIn_income_markReceived;
+
+  /// Web en.json "checkIn.income.markReceivedNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn\'t part of this check-in\'s answers.'**
+  String get checkIn_income_markReceivedNote;
+
   /// Web en.json "checkIn.income.notYet".
   ///
   /// In en, this message translates to:
-  /// **'{name}: expected {date}, not seen yet. Nothing to do.'**
-  String checkIn_income_notYet(String name, String date);
+  /// **'{name} · due {date} · {amount} planned'**
+  String checkIn_income_notYet(String name, String date, String amount);
 
   /// Web en.json "checkIn.keptAsYouGo".
   ///
@@ -3440,6 +3446,12 @@ abstract class AppLocalizations {
   /// **'Week in one line'**
   String get checkIn_weekInOneLine;
 
+  /// Web en.json "checkIn.whatsNew.forYourInfo".
+  ///
+  /// In en, this message translates to:
+  /// **'For your information'**
+  String get checkIn_whatsNew_forYourInfo;
+
   /// Web en.json "checkIn.whatsNew.heading".
   ///
   /// In en, this message translates to:
@@ -3457,6 +3469,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing odd this week'**
   String get checkIn_whatsNew_headingQuiet;
+
+  /// Web en.json "checkIn.whatsNew.needsYou".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get checkIn_whatsNew_needsYou;
 
   /// Web en.json "checkIn.whatsNew.quiet".
   ///
@@ -10152,6 +10170,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These two accounts are in different currencies, so what arrived isn\'t the same number as what left — and only your statement knows it. Copy it from there, in {received}.'**
   String transfers_amountReceivedHint(String received);
+
+  /// Web en.json "transfers.cardPaymentNote".
+  ///
+  /// In en, this message translates to:
+  /// **'This is a card payment. The purchases on the card were already counted as spending when you made them, and this payment just settles them, so it has no category.'**
+  String get transfers_cardPaymentNote;
 
   /// Web en.json "transfers.chooseAccount".
   ///

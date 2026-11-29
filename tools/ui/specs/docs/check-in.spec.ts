@@ -47,7 +47,7 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   );
   await doc.capture(
     'whats-new',
-    "Step 1, What's new: the paycheck from Northwind Systems landed as expected, and a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid.",
+    "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
     { focus: whatsNew },
   );
 

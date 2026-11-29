@@ -255,6 +255,52 @@ class CheckInIT extends CheckInTestBase {
     }
 
     @Test
+    void a_paycheck_reads_as_received_from_its_receipt_and_the_deposit_is_only_a_hint() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+
+        JsonNode before = step(json(ok(owner.get(W34), 200)), "WHATS_NEW").get("income").get(0);
+        assertThat(before.get("received").asBoolean())
+                .as("a deposit that looks like the paycheck is not a receipt")
+                .isFalse();
+        assertThat(before.get("receivedAmount").isNull()).isTrue();
+        assertThat(before.get("transactionId").asString())
+                .isEqualTo(canvas.id("paycheck").toString());
+
+        ok(
+                owner.put(
+                        "/api/income/" + canvas.id("northwind") + "/paychecks/2026-08-20",
+                        "{\"receivedAmount\":\"2580.00\"}"),
+                200);
+
+        JsonNode after = step(json(ok(owner.get(W34), 200)), "WHATS_NEW").get("income").get(0);
+        assertThat(after.get("received").asBoolean()).isTrue();
+        assertThat(amount(after.get("receivedAmount"))).isEqualTo("2580.0000");
+        assertThat(amount(after.get("expected")))
+                .as("what the month counts: the receipt")
+                .isEqualTo("2580.0000");
+    }
+
+    @Test
+    void whats_new_with_nothing_to_ask_is_shown_until_every_paycheck_is_received() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        at(WEEK_34_FRIDAY);
+        UUID account = createAccount(owner, "Chase", "4412");
+        UUID salary = income(owner, "Northwind Systems", "2620.00", 20, account);
+
+        assertThat(step(json(ok(owner.get(W34), 200)), "WHATS_NEW"))
+                .as("a paycheck not yet received is offered Mark received")
+                .isNotNull();
+
+        ok(owner.put("/api/income/" + salary + "/paychecks/2026-08-20", "{}"), 200);
+
+        assertThat(step(json(ok(owner.get(W34), 200)), "WHATS_NEW"))
+                .as("nothing to ask and every paycheck received")
+                .isNull();
+    }
+
+    @Test
     void a_row_placed_by_a_payee_rule_is_pre_answered_and_skips_step_two() {
         Canvas canvas = canvasWeek();
         ApiClient owner = canvas.household().owner();

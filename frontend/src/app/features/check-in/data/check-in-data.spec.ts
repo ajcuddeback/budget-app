@@ -246,28 +246,41 @@ describe('step 4, in the server’s figures', () => {
   });
 });
 
-describe('income is information, compared exactly', () => {
+describe('income reads from its receipt, with the deposit as a hint', () => {
   const line = {
     incomeSourceId: 'i',
     name: 'Northwind Systems',
     expectedDate: '2026-08-20',
     expected: usd('2620.0000'),
+    received: false,
+    receivedAmount: null,
     transactionId: 't',
-    date: '2026-08-20',
+    date: '2026-08-19',
     actual: usd('2620'),
-    accountId: null,
-    accountName: null,
-    accountLastFour: null,
+    accountId: 'a',
+    accountName: 'Chase',
+    accountLastFour: '4412',
   };
 
-  it('says as expected only for the same amount, and otherwise states the plan', () => {
-    expect(incomeSaid(line, f)[1].key).toBe('checkIn.income.asExpected');
-    expect(incomeSaid({ ...line, actual: usd('2580.0000') }, f)[1]).toEqual({
-      key: 'checkIn.income.expected',
-      params: { amount: '$2620.0000' },
+  it('says a received paycheck arrived, at what was received', () => {
+    expect(incomeSaid({ ...line, received: true, receivedAmount: usd('2580') }, f)).toEqual([
+      {
+        key: 'checkIn.income.landed',
+        params: { name: 'Northwind Systems', date: '<2026-08-20>', amount: '$2580' },
+      },
+    ]);
+  });
+
+  it('gives a paycheck not received its plan, and a matching deposit only as a hint', () => {
+    const said = incomeSaid(line, f);
+    expect(said[0]).toEqual({
+      key: 'checkIn.income.notYet',
+      params: { name: 'Northwind Systems', date: '<2026-08-20>', amount: '$2620.0000' },
     });
-    expect(incomeSaid({ ...line, transactionId: null, actual: null, date: null }, f)[0].key).toBe(
-      'checkIn.income.notYet',
+    expect(said[1].key).toBe('checkIn.income.hint');
+    expect(said[1].params?.['date']).toBe('<2026-08-19>');
+    expect(incomeSaid({ ...line, transactionId: null, actual: null, date: null }, f)).toHaveLength(
+      1,
     );
   });
 });

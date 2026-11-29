@@ -261,6 +261,7 @@
   <app-transfer-dialog
     [transfer]="target.transfer"
     [accounts]="openAccounts()"
+    [debtAccountIds]="debtAccountIds()"
     [today]="today()"
     [busy]="transferBusy()"
     [error]="transferError()"

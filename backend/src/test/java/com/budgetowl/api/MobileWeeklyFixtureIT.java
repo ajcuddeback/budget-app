@@ -134,6 +134,14 @@ class MobileWeeklyFixtureIT extends ApiTestBase {
                 "prepaid",
                 "odd." + ids.get("gymCharge"),
                 "{\"choice\":\"PREPAID\"}");
+        // Mark received on step 1's paycheck, at the plan the sheet opens on, and the week read
+        // again. Undone off the record, so the story goes on from "prepaid" as it was.
+        String paycheck = "/api/income/" + ids.get("northwind") + "/paychecks/2026-08-20";
+        record.in("prepaid");
+        record.sendThen("received", owner, "PUT", paycheck, "{\"receivedAmount\":\"2620\"}");
+        record.in("received");
+        readCheckIn(record, owner);
+        CanvasWeek.ok(household.owner().send("DELETE", paycheck, null), 204);
         // Step 2: three categories, and "always file" ticked on the first.
         String blue = "cat." + ids.get("blueBottle");
         answer(

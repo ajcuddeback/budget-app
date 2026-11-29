@@ -361,6 +361,25 @@ void main() {
       expect(find.text('Money moved.'), findsOneWidget);
     });
 
+    testWidgets('money into a credit card is said to be a card payment, not a transfer', (
+      tester,
+    ) async {
+      await signedIn(tester, state: 'categorised');
+
+      await tapText(tester, 'Move money');
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+      await tapText(tester, 'Everyday Checking •4417 (USD)');
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
+      await tapText(tester, 'Travel Card •8820 (USD)');
+
+      expect(find.textContaining('This is a card payment'), findsOneWidget);
+      expect(find.textContaining("isn't spending and isn't income"), findsNothing);
+
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
+      await tapText(tester, 'Emergency Fund (USD)');
+      expect(find.textContaining('This is a card payment'), findsNothing);
+    });
+
     testWidgets('the same account twice is refused as it is chosen', (tester) async {
       final (server, _) = await signedIn(tester, state: 'categorised');
       final before = server.served.length;

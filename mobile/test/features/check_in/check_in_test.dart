@@ -125,6 +125,35 @@ void main() {
       expect(find.text('All handled'), findsOneWidget);
     });
 
+    testWidgets('step 1 counts its question apart from the paycheck, which is only to know', (
+      tester,
+    ) async {
+      await openCheckIn(tester, state: 'started');
+
+      expect(find.text('One thing to look at'), findsOneWidget);
+      expect(find.text('NEEDS YOU'), findsOneWidget);
+      expect(find.text('FOR YOUR INFORMATION'), findsOneWidget);
+      expect(find.text('Paycheck not marked received yet'), findsOneWidget);
+      expect(find.textContaining('looks like it'), findsOneWidget);
+      expect(find.textContaining('Nothing to do'), findsNothing);
+    });
+
+    testWidgets("Mark received is Bills & Income's sheet, and the week is read again", (
+      tester,
+    ) async {
+      final server = await openCheckIn(tester, state: 'prepaid');
+
+      await tapText(tester, 'Mark received');
+      expect(find.text('2620'), findsOneWidget, reason: 'the sheet opens on the plan');
+      await tapText(tester, 'Received');
+
+      expect(writes(server).last, 'PUT /api/income/income-northwind-systems/paychecks/2026-08-20');
+      expect(server.state, 'received');
+      expect(server.served.last, 'GET /api/check-ins/current');
+      expect(find.text('Paycheck received'), findsOneWidget);
+      expect(find.text('Mark received'), findsNothing);
+    });
+
     testWidgets('a category from the sheet, then "always file" replaces it at its version', (
       tester,
     ) async {

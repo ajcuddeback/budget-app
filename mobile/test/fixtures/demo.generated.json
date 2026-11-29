@@ -1144,6 +1144,21 @@
   }, {
     "state" : "demo",
     "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
     "path" : "/api/transactions?page=0&size=50&accountId=acc-0003",
     "auth" : "owner",
     "request" : null,
@@ -2897,6 +2912,21 @@
     }
   }, {
     "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "viewer",
     "method" : "POST",
     "path" : "/api/transactions",
     "auth" : "viewer",
@@ -4057,6 +4087,21 @@
   }, {
     "state" : "added",
     "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
     "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -5137,6 +5182,21 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "deleted",
@@ -6227,6 +6287,21 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "demo",
@@ -7400,6 +7475,21 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "moved",
@@ -8581,6 +8671,21 @@
     }
   }, {
     "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "transfer-edited",
     "method" : "DELETE",
     "path" : "/api/transfers/tgr-0002",
     "auth" : "owner",
@@ -9644,6 +9749,21 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "transfer-deleted",
@@ -10798,6 +10918,21 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "crossed",
@@ -12030,6 +12165,21 @@
     }
   }, {
     "state" : "split",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "split",
     "method" : "POST",
     "path" : "/api/transactions/row-2026-08-16-acc-0001-out-500/pair",
     "auth" : "owner",
@@ -13181,6 +13331,21 @@
       "totalPages" : 1
     }
   }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
     "state" : "connect",
     "method" : "POST",
     "path" : "/api/auth/token",
@@ -13384,6 +13549,22 @@
       "status" : 401,
       "detail" : "Not authenticated.",
       "instance" : "/api/transactions",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/debts",
       "code" : "not-authenticated",
       "correlationId" : "fixture-correlation"
     }
