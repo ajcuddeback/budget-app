@@ -51,7 +51,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   late final DebtForm _initial = widget.debt == null
       ? DebtForm(
           name: '',
-          kind: DebtKind.creditCard,
+          type: DebtType.creditCard,
           balance: '',
           balanceDate: CalendarDate.of(ref.read(clockProvider)()),
           minimumPayment: '',
@@ -64,7 +64,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   late final _minimum = TextEditingController(text: _initial.minimumPayment);
   late final _original = TextEditingController(text: _initial.originalBalance);
   late final _currency = TextEditingController();
-  late DebtKind _kind = _initial.kind;
+  late DebtType _type = _initial.type;
   late CalendarDate _balanceDate = _initial.balanceDate;
   late bool _aprSolved = _initial.aprSolved;
   late String? _accountId = _initial.accountId;
@@ -99,7 +99,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
     final l = context.l10n;
     final form = DebtForm(
       name: _name.text,
-      kind: _kind,
+      type: _type,
       servicer: _servicer.text,
       currency: _accountId == null ? _currency.text : '',
       balance: _balance.text,
@@ -169,18 +169,18 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
           validator: (value) => (value ?? '').trim().isEmpty ? l.validation_required : null,
         ),
         fieldGap,
-        DropdownButtonFormField<DebtKind>(
-          initialValue: _kind,
+        DropdownButtonFormField<DebtType>(
+          initialValue: _type,
           isExpanded: true,
           decoration: InputDecoration(
-            labelText: l.debt_field_kind,
-            helperText: l.debt_field_kindHint,
+            labelText: l.debt_field_type,
+            helperText: l.debt_field_typeHint,
           ),
           items: [
-            for (final kind in DebtKind.values)
-              DropdownMenuItem(value: kind, child: Text(context.message(kind.messageKey))),
+            for (final type in DebtType.values)
+              DropdownMenuItem(value: type, child: Text(context.message(type.messageKey))),
           ],
-          onChanged: (kind) => setState(() => _kind = kind ?? _kind),
+          onChanged: (type) => setState(() => _type = type ?? _type),
         ),
         fieldGap,
         TextFormField(

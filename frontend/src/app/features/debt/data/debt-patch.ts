@@ -3,9 +3,10 @@ import {
   ConfirmBalanceRequest,
   CreateDebtRequest,
   Debt,
-  DebtKind,
+  DebtType,
   LogPaymentRequest,
   UpdateDebtRequest,
+  kindOfType,
 } from './debt.models';
 
 /**
@@ -103,7 +104,7 @@ export function buildTermsPatch(version: number, changes: TermChanges): UpdateDe
 /** What the add / edit dialog holds. Every amount is a string from the first keystroke. */
 export interface DebtFormValue {
   name: string;
-  kind: DebtKind;
+  type: DebtType;
   /** `''` means no servicer, which on an edit is a **clear**. */
   servicer: string;
   /** `''` means "the household's own", and is only offered when creating. */
@@ -133,7 +134,7 @@ export interface DebtFormValue {
 export function newDebtForm(): DebtFormValue {
   return {
     name: '',
-    kind: 'CREDIT_CARD',
+    type: 'CREDIT_CARD',
     servicer: '',
     currency: '',
     balance: '',
@@ -151,7 +152,7 @@ export function newDebtForm(): DebtFormValue {
 export function debtFormFrom(debt: Debt): DebtFormValue {
   return {
     name: debt.name,
-    kind: debt.kind,
+    type: debt.type,
     servicer: debt.servicer ?? '',
     currency: debt.currency,
     balance: trimAmount(debt.balance),
@@ -177,7 +178,8 @@ export function debtFormFrom(debt: Debt): DebtFormValue {
 export function buildDebtCreate(form: DebtFormValue): CreateDebtRequest {
   const request: CreateDebtRequest = {
     name: form.name.trim(),
-    kind: form.kind,
+    kind: kindOfType(form.type),
+    type: form.type,
     balance: form.balance.trim(),
     balanceDate: form.balanceDate,
     minimumPayment: form.minimumPayment.trim(),
@@ -221,8 +223,8 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
   if (name !== original.name) {
     patch.name = name;
   }
-  if (form.kind !== original.kind) {
-    patch.kind = form.kind;
+  if (form.type !== original.type) {
+    patch.type = form.type;
   }
 
   const minimum = form.minimumPayment.trim();

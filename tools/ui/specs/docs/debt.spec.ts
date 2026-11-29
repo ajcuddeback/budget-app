@@ -197,11 +197,11 @@ test('@doc adding a debt', async ({ page, doc }) => {
   await page.getByRole('button', { name: 'Add a debt' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('What you call it').fill('Store card');
-  await dialog.getByLabel('Kind').selectOption('CREDIT_CARD');
+  await dialog.getByLabel('Type').selectOption('CREDIT_CARD');
   await dialog.getByLabel('Who you owe it to').fill('Argos');
   await doc.capture(
     'form-top',
-    'The Add a debt window: What you call it, Kind, Who you owe it to, Balance now and the date that balance was true.',
+    'The Add a debt window: What you call it, Type, Who you owe it to, Balance now and the date that balance was true.',
     { step: 3 },
   );
 

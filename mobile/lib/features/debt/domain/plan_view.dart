@@ -33,11 +33,11 @@ final class Formats {
   final String Function(Said said) message;
 }
 
-/// "{kind} · {servicer}", or the kind alone.
+/// "{type} · {servicer}", or the type alone.
 Said namingOf(Debt debt, Formats f) => debt.servicer == null || debt.servicer!.isEmpty
-    ? Said(debtKindKey(debt.kind))
+    ? Said(debtTypeKey(debt.type))
     : Said('debt.naming', {
-        'kind': f.message(Said(debtKindKey(debt.kind))),
+        'type': f.message(Said(debtTypeKey(debt.type))),
         'servicer': debt.servicer!,
       });
 

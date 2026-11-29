@@ -26,11 +26,12 @@ bank connection.
 
 3. Enter a name in **What you call it**.
 
-   ![The Add a debt window with What you call it, Kind and Who you owe it to filled in, and Balance now below them.](../images/add-a-debt--form-top.png)
+   ![The Add a debt window with What you call it, Type and Who you owe it to filled in, and Balance now below them.](../images/add-a-debt--form-top.png)
 
-   Whatever you'd say out loud — "Visa", "Car loan". **Kind** starts on **Credit card**; change it
-   to **Installment** for anything with a term, like a car or a student loan. **Who you owe it to**
-   is optional, and it's the lender's name off the statement.
+   Whatever you'd say out loud — "Visa", "Car loan". **Type** starts on **Credit card**; change it
+   to **Car loan**, **Student loan**, **Mortgage**, **Personal loan** or **Medical**, or to
+   **Other loan** if none of those fit. The type shows beside the lender's name on the debt's row.
+   **Who you owe it to** is optional, and it's the lender's name off the statement.
 
 4. Enter the balance in **Balance now**.
 

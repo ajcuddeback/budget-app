@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-29 (a paid-off debt's minimum stays in the plan)
+- **Last updated:** 2026-11-29 (a debt has a type: car loan, student loan, mortgage and others)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -623,6 +623,26 @@ A debt carries its own `currency`, defaulting to the household's. Where a debt i
 account, its currency **is** that account's and is not independently settable — the account owns
 that fact, exactly as it does for a transaction (`transactions.md`).
 
+### Types
+
+A debt has a **type**, the name the household gives it: `CREDIT_CARD`, `CAR_LOAN`,
+`STUDENT_LOAN`, `MORTGAGE`, `PERSONAL_LOAN`, `MEDICAL` or `OTHER` (*Other loan*). The type is a
+label. The arithmetic is the same recurrence for every one, and a mortgage is an installment loan
+with one rate.
+
+The type decides `kind`: `CREDIT_CARD` is the revolving kind, and every other type is
+`INSTALLMENT`. The form asks for the type only. Both are stored and `ck_debts_type_kind` keeps
+them in agreement. `kind` stays on the wire for clients that predate `type`:
+
+- A `POST` without `type` takes the kind's own: `CREDIT_CARD` for a card, `OTHER` for an
+  installment.
+- A `type` whose kind disagrees with the `kind` sent beside it is `400 validation-failed` naming
+  `type`.
+- A `PATCH` with `type` sets both. A `PATCH` with only `kind`, from an older client, keeps the type
+  when it fits the new kind and otherwise takes that kind's own.
+
+The type is never logged, like the servicer: *Medical* says something about somebody's health.
+
 ### Money rules
 
 `BigDecimal` in Java, `NUMERIC(19,4)` in Postgres, **strings over the wire** — amounts and `apr`
@@ -639,7 +659,7 @@ New tables, `V<n>__debts_and_payments.sql` — next free number after slice 9's 
 corrections to it below.
 
 `debts`
-: `name`, `kind` (`CREDIT_CARD` | `INSTALLMENT`), `servicer` (nullable text — *Chase*, *Alpine Auto
+: `name`, `kind` (`CREDIT_CARD` | `INSTALLMENT`), `type` (`V24`, see [Types](#types)), `servicer` (nullable text — *Chase*, *Alpine Auto
 Finance*, *Nelnet*), `currency`, `apr` `NUMERIC(6,3)` (**nullable** — null means solved),
 `minimum_payment`, `original_balance` (nullable), `anchor_balance`, `anchor_date`,
 `balance_source`, `payment` (nullable — entered only), `months_left` (nullable — entered only),
@@ -718,7 +738,7 @@ existed:
 | Method | Path | Notes |
 |---|---|---|
 | `GET` | `/api/debts` | List with derived balance, rung, what it is paying, when it clears, progress |
-| `POST` | `/api/debts` | `OWNER` / `MEMBER`. Requires `name`, `kind`, `minimumPayment`, `balance`, `balanceDate`, and `apr` unless a payment and a horizon are both given. `409 debt-limit-reached` past the per-household cap |
+| `POST` | `/api/debts` | `OWNER` / `MEMBER`. Requires `name`, `kind`, `minimumPayment`, `balance`, `balanceDate`, and `apr` unless a payment and a horizon are both given. `type` is optional. `409 debt-limit-reached` past the per-household cap |
 | `GET` | `/api/debts/{id}` | Terms (each field flagged `ENTERED`, `SOLVED` or `FROM_PLAN`), progress, projection, chart series |
 | `PATCH` | `/api/debts/{id}` | The terms editor. Carries the entered set and `version` |
 | `DELETE` | `/api/debts/{id}` | `204`. Takes its payments, no transactions |
@@ -788,7 +808,7 @@ Desktop (*Debt plan absorbs the debt table*), top to bottom:
    its total interest; then the sentence that compares them and the what-if (*"adding $50/mo to
    whichever you pick moves the date up 3 months"*). Neither card is pre-blessed beyond showing
    which one is selected.
-6. **Your debts** — the table that used to live on the bills page: rung, name, `kind · servicer`,
+6. **Your debts** — the table that used to live on the bills page: rung, name, `type · servicer`,
    balance, APR, progress, clears, paying (with the `min + extra` breakdown), and **Open →**.
    Headed by the order it is in (*"Avalanche order"*) and by *"Open any debt for its terms and
    payments"*, with **Add a debt** beside it.
@@ -844,7 +864,7 @@ does not re-derive them:
   the Clears cell rather than a blank.
 
 **Add a debt / Edit terms** is not drawn as its own artboard. Its fields are the table's columns
-plus onboarding step 2's three: name, kind, servicer, balance (and the date it was true), APR,
+plus onboarding step 2's three: name, type, servicer, balance (and the date it was true), APR,
 minimum, optionally the account it is held at, optionally the bill that pays its minimum. Amounts
 are `type="text"` with `inputmode="decimal"`, never `type="number"` (ADR-0006).
 
@@ -855,7 +875,7 @@ other detail route in the app. A slug would need a second unique key per househo
 the debt's name into browser history and server logs.
 
 Desktop (*Debt detail — terms in, payments out*): a back link to the plan, the debt's name, the
-`kind · servicer · link` line, a **rung switcher** across the household's debts (`1 Visa · 2 Car ·
+`type · servicer · link` line, a **rung switcher** across the household's debts (`1 Visa · 2 Car ·
 3 Student`), and **Edit terms** / **Log a payment**. Then four regions:
 
 1. **Loan terms** — the solver panel, headed with its own count (*"4 entered · 3 solved"*) and its
@@ -1178,8 +1198,19 @@ bounded and these unbounded:
 - **A linked account that is archived** — the debt is untouched. An archived account is a retired
   container, not a settled debt.
 
+## Upgrade
+
+- `V24` adds `debts.type` and fills it from `kind`: every credit card becomes **Credit card** and
+  every installment loan **Other loan**, because nothing stored says which loan it is. Balances,
+  rates, the plan and every date read as before. A household re-types a loan from **Edit terms**.
+- `type` is optional on `POST` and `PATCH`, and responses keep `kind` beside it, so a phone a
+  release behind adds and edits debts as it did. The server upgrades first: a phone that sends
+  `type` needs a server that knows it, because unknown fields are refused.
+
 ## Out of scope
 
+- **A type's own rules**: a mortgage's escrow, a student loan's deferment, a car loan's balloon
+  payment. The type is a label; every debt has one rate and one recurrence.
 - **Auto-matched payments and the "and always" standing rule** — needs a connected account
   (slice 16). The `AUTO_MATCHED` provenance and the `transaction_id` column exist from day one so
   that nothing has to be backfilled; the matching, the confirm sheet and the rule do not.

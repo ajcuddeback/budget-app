@@ -95,6 +95,9 @@ test.describe('the debt plan, as an owner', () => {
       await expect(table).toBeHidden();
       await expect(list.getByRole('heading', { level: 3, name: 'Visa' })).toBeVisible();
     }
+    // Each debt is named by its type beside its lender.
+    await expect(list).toContainText('Car loan · Ally');
+    await expect(list).toContainText('Student loan · Nelnet');
 
     await ui.shot('debt-plan-overview');
     expect(await ui.a11y('the debt plan, populated')).toBe(0);
@@ -150,6 +153,8 @@ test.describe('the debt plan, as an owner', () => {
     await expect(balance).toHaveAttribute('type', 'text');
     await expect(balance).toHaveAttribute('inputmode', 'decimal');
     await expect(dialog.getByLabel('Annual rate')).toHaveAttribute('inputmode', 'decimal');
+    await dialog.getByLabel('Type').selectOption('MORTGAGE');
+    await expect(dialog.getByLabel('Type')).toHaveValue('MORTGAGE');
 
     await ui.shot('debt-plan-add-a-debt');
     expect(await ui.a11y('the add-a-debt dialog')).toBe(0);

@@ -11,6 +11,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Debts have a type**: credit card, car loan, student loan, mortgage, personal loan, medical or
+  other loan, on the web and on the phone. Pick it when you add a debt or edit its terms, and it
+  shows on the debt's row. After upgrading, your cards read **Credit card** and your other debts
+  **Other loan** until you change them; nothing else about them changes. (#37)
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new

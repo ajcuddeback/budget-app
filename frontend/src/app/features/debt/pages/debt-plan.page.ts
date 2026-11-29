@@ -46,7 +46,7 @@ import {
   Rung,
   StrategyProjection,
   balanceSourceKey,
-  debtKindKey,
+  debtTypeKey,
   projectionReasonKey,
   strategyKey,
 } from '../data/debt.models';
@@ -1034,9 +1034,9 @@ export class DebtPlanPage {
       naming: debt.servicer
         ? {
             key: 'debt.naming',
-            params: { kind: this.i18n.t(debtKindKey(debt.kind)), servicer: debt.servicer },
+            params: { type: this.i18n.t(debtTypeKey(debt.type)), servicer: debt.servicer },
           }
-        : { key: debtKindKey(debt.kind) },
+        : { key: debtTypeKey(debt.type) },
       rung: debt.rung,
       rate: this.rateOf(debt.apr, debt.aprDerivable),
       // Only beside a rate there actually is. "Rate not available — Solved" is a contradiction:

@@ -68,12 +68,14 @@ public final class DebtRequests {
      * <p>{@code apr} is required <b>unless</b> {@code payment} and a horizon are both given — the
      * installment-loan case — which is checked in the service, where the whole set is visible.
      *
+     * @param type optional, and never in {@code toString}: absent takes the kind's own
      * @param monthsLeft and {@code payoffMonth}: one unknown with two faces. Sending both is a
      *     {@code 400}
      */
     public record CreateDebtRequest(
             @NotBlank @Size(max = Debt.NAME_MAX_LENGTH) String name,
             @NotBlank String kind,
+            String type,
             @Size(max = Debt.SERVICER_MAX_LENGTH) String servicer,
             @Pattern(regexp = "^[A-Za-z]{3}$", message = "must be a three-letter currency code")
                     String currency,
@@ -113,6 +115,8 @@ public final class DebtRequests {
         private String name;
 
         private String kind;
+
+        private String type;
 
         @Size(max = Debt.SERVICER_MAX_LENGTH)
         private String servicer;
@@ -168,6 +172,10 @@ public final class DebtRequests {
 
         public void setKind(String kind) {
             this.kind = kind;
+        }
+
+        public void setType(String type) {
+            this.type = type;
         }
 
         public void setServicer(String servicer) {
@@ -229,6 +237,10 @@ public final class DebtRequests {
 
         public String kind() {
             return kind;
+        }
+
+        public String type() {
+            return type;
         }
 
         public String minimumPayment() {

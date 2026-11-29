@@ -12,6 +12,7 @@ import com.budgetowl.debt.domain.BalanceSource;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.domain.DebtType;
 import com.budgetowl.debt.domain.PaymentProvenance;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -237,6 +238,9 @@ public class DebtService {
                                 currency,
                                 AmountText.Sign.NOT_NEGATIVE,
                                 "minimumPayment"));
+        if (requested.type() != null) {
+            debt.retype(typeOf(requested.type(), debt.kind()));
+        }
         debt.servicedBy(requested.servicer());
         if (requested.originalBalance() != null) {
             debt.setOriginalBalance(
@@ -301,6 +305,9 @@ public class DebtService {
         }
         if (changes.kind() != null) {
             debt.reclassify(kindNamed(changes.kind()));
+        }
+        if (changes.type() != null) {
+            debt.retype(typeOf(changes.type(), changes.kind() == null ? null : debt.kind()));
         }
         switch (changes.servicer()) {
             case Change.Unchanged<String> ignored -> {
@@ -560,6 +567,7 @@ public class DebtService {
                 debt.id(),
                 debt.name(),
                 debt.kind().name(),
+                debt.type().name(),
                 debt.servicer().orElse(null),
                 debt.currency().getCurrencyCode(),
                 facts.balance(),
@@ -1033,6 +1041,28 @@ public class DebtService {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED, "unknown debt kind", Map.of("field", "kind"));
         }
+    }
+
+    /**
+     * The type named, which must be one of {@code kind}'s where a kind was sent beside it.
+     *
+     * @param kind the kind the same request named, or null where it named none
+     */
+    private static DebtType typeOf(String name, DebtKind kind) {
+        DebtType type;
+        try {
+            type = DebtType.valueOf(name.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED, "unknown debt type", Map.of("field", "type"));
+        }
+        if (kind != null && type.kind() != kind) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a credit card is the only revolving type",
+                    Map.of("field", "type"));
+        }
+        return type;
     }
 
     /** A balance's date: see {@link DebtDates} — not before 1900, not after today anywhere. */

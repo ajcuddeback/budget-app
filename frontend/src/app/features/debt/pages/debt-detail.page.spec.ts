@@ -27,6 +27,7 @@ const VISA: Debt = {
   id: 'deb-0001',
   name: 'Visa',
   kind: 'CREDIT_CARD',
+  type: 'CREDIT_CARD',
   servicer: 'Chase',
   currency: 'GBP',
   balance: '6180.0000',

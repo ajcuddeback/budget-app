@@ -368,10 +368,10 @@ class DebtLimitsIT extends ApiTestBase {
         for (int index = 0; index < count; index++) {
             jdbc.update(
                     """
-                    INSERT INTO debts (id, household_id, name, kind, currency, apr,
+                    INSERT INTO debts (id, household_id, name, kind, type, currency, apr,
                                        minimum_payment, anchor_balance, anchor_date,
                                        balance_source)
-                    VALUES (?, ?, ?, 'CREDIT_CARD', 'GBP', 1.000, 10.0000, 100.0000,
+                    VALUES (?, ?, ?, 'CREDIT_CARD', 'CREDIT_CARD', 'GBP', 1.000, 10.0000, 100.0000,
                             CURRENT_DATE, 'CONFIRMED')
                     """,
                     UUID.randomUUID(),

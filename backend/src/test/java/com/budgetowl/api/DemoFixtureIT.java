@@ -763,7 +763,7 @@ class DemoFixtureIT extends ApiTestBase {
                 createDemoDebt(
                         household,
                         "Car loan",
-                        "INSTALLMENT",
+                        "CAR_LOAN",
                         "Ally",
                         "10650.00",
                         "6.400",
@@ -775,7 +775,7 @@ class DemoFixtureIT extends ApiTestBase {
                 createDemoDebt(
                         household,
                         "Student loan",
-                        "INSTALLMENT",
+                        "STUDENT_LOAN",
                         "Nelnet",
                         "9650.00",
                         "4.500",
@@ -852,7 +852,7 @@ class DemoFixtureIT extends ApiTestBase {
     private UUID createDemoDebt(
             Household household,
             String name,
-            String kind,
+            String type,
             String servicer,
             String balance,
             String apr,
@@ -866,13 +866,16 @@ class DemoFixtureIT extends ApiTestBase {
                         .post(
                                 "/api/debts",
                                 """
-                                {"name":"%s","kind":"%s","servicer":"%s","balance":"%s",
+                                {"name":"%s","kind":"%s","type":"%s","servicer":"%s","balance":"%s",
                                  "balanceDate":"%s","apr":"%s","minimumPayment":"%s",
                                  "originalBalance":%s,"billId":%s}
                                 """
                                         .formatted(
                                                 name,
-                                                kind,
+                                                "CREDIT_CARD".equals(type)
+                                                        ? "CREDIT_CARD"
+                                                        : "INSTALLMENT",
+                                                type,
                                                 servicer,
                                                 balance,
                                                 balanceDate,

@@ -8,9 +8,9 @@ package com.budgetowl.debt.domain;
  * originalBalance} is a progress baseline on an installment loan and a phrase that means nothing on
  * a revolving card.
  *
- * <p>A mortgage is deliberately not here. It would be an {@code INSTALLMENT} with a term nothing in
- * slice 10 models — and {@code ck_debts_kind} refuses it, so adding the word needs a migration
- * rather than a line in this file.
+ * <p>What the household calls the debt — a car loan, a mortgage — is its {@link DebtType}, which
+ * decides this. The kind stays its own column because a client that predates types reads and writes
+ * it.
  */
 public enum DebtKind {
 

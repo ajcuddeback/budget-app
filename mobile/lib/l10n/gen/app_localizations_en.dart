@@ -2601,12 +2601,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_currencyHint => 'Totals are worked out per currency, never converted.';
 
   @override
-  String get debt_field_kind => 'Kind';
-
-  @override
-  String get debt_field_kindHint => 'A card revolves; an installment loan has a term.';
-
-  @override
   String get debt_field_minimum => 'Minimum payment';
 
   @override
@@ -2637,6 +2631,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_field_servicerHint => 'Optional. The lender or servicer on the statement.';
+
+  @override
+  String get debt_field_type => 'Type';
+
+  @override
+  String get debt_field_typeHint =>
+      'A credit card\'s balance can go up again. Every other type is a loan you pay down.';
 
   @override
   String debt_footer(String minimums) {
@@ -2736,15 +2737,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_kind_CREDIT_CARD => 'Credit card';
-
-  @override
-  String get debt_kind_INSTALLMENT => 'Installment';
-
-  @override
-  String get debt_kind_unknown => 'Debt';
-
-  @override
   String get debt_lede =>
       'Your balances, one order of attack. Minimums come from your bills; the extra comes from what is left after your goals.';
 
@@ -2780,8 +2772,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_naming(String kind, String servicer) {
-    return '$kind · $servicer';
+  String debt_naming(String typeValue, String servicer) {
+    return '$typeValue · $servicer';
   }
 
   @override
@@ -3079,6 +3071,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_title => 'Debt plan';
+
+  @override
+  String get debt_type_CAR_LOAN => 'Car loan';
+
+  @override
+  String get debt_type_CREDIT_CARD => 'Credit card';
+
+  @override
+  String get debt_type_MEDICAL => 'Medical';
+
+  @override
+  String get debt_type_MORTGAGE => 'Mortgage';
+
+  @override
+  String get debt_type_OTHER => 'Other loan';
+
+  @override
+  String get debt_type_PERSONAL_LOAN => 'Personal loan';
+
+  @override
+  String get debt_type_STUDENT_LOAN => 'Student loan';
+
+  @override
+  String get debt_type_unknown => 'Debt';
 
   @override
   String get debt_updated => 'Terms saved.';

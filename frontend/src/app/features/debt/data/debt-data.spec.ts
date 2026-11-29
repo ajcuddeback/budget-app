@@ -19,7 +19,7 @@ import {
 import {
   Debt,
   balanceSourceKey,
-  debtKindKey,
+  debtTypeKey,
   isPayoffStrategy,
   projectionReasonKey,
   provenanceKey,
@@ -35,6 +35,7 @@ const VISA: Debt = {
   id: 'd1',
   name: 'Visa',
   kind: 'CREDIT_CARD',
+  type: 'CREDIT_CARD',
   servicer: 'Chase',
   currency: 'GBP',
   balance: '6180.0000',
@@ -187,6 +188,14 @@ describe('the three-way PATCH', () => {
     expect(typeof patch.minimumPayment).toBe('string');
   });
 
+  it('sends a new type alone, and nothing when the type is unchanged', () => {
+    expect(buildDebtPatch(VISA, formFor(VISA, { type: 'MORTGAGE' }))).toEqual({
+      version: 3,
+      type: 'MORTGAGE',
+    });
+    expect('type' in buildDebtPatch(VISA, formFor(VISA))).toBe(false);
+  });
+
   it('treats 118 and 118.0000 as the same minimum', () => {
     expect('minimumPayment' in buildDebtPatch(VISA, formFor(VISA, { minimumPayment: '118' }))).toBe(
       false,
@@ -198,7 +207,7 @@ describe('buildDebtCreate', () => {
   const filled: DebtFormValue = {
     ...newDebtForm(),
     name: '  Car loan  ',
-    kind: 'INSTALLMENT',
+    type: 'CAR_LOAN',
     servicer: 'Alpine Auto Finance',
     balance: '10650.00',
     balanceDate: '2026-09-01',
@@ -210,12 +219,22 @@ describe('buildDebtCreate', () => {
     expect(buildDebtCreate(filled)).toEqual({
       name: 'Car loan',
       kind: 'INSTALLMENT',
+      type: 'CAR_LOAN',
       servicer: 'Alpine Auto Finance',
       balance: '10650.00',
       balanceDate: '2026-09-01',
       apr: '6.4',
       minimumPayment: '342.00',
     });
+  });
+
+  it('sends the kind a type decides beside it, for a server that requires the kind', () => {
+    expect(buildDebtCreate({ ...filled, type: 'CREDIT_CARD' })).toEqual(
+      expect.objectContaining({ kind: 'CREDIT_CARD', type: 'CREDIT_CARD' }),
+    );
+    expect(buildDebtCreate({ ...filled, type: 'OTHER' })).toEqual(
+      expect.objectContaining({ kind: 'INSTALLMENT', type: 'OTHER' }),
+    );
   });
 
   it('omits what nobody filled in rather than sending blanks the server would refuse', () => {
@@ -334,7 +353,7 @@ describe('monthsBetween', () => {
 describe('the display helpers', () => {
   it('gives a neutral word for anything this client has never heard of', () => {
     expect(termSourceKey('WHATEVER')).toBe('debt.source.unknown');
-    expect(debtKindKey('MORTGAGE')).toBe('debt.kind.unknown');
+    expect(debtTypeKey('BOAT_LOAN')).toBe('debt.type.unknown');
     expect(balanceSourceKey('GUESSED')).toBe('debt.balanceSource.unknown');
     expect(provenanceKey('IMPORTED')).toBe('debt.provenance.unknown');
     expect(strategyKey('CHAOS')).toBe('debt.strategy.unknown');
