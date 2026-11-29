@@ -50,7 +50,7 @@ void main() {
     final membership = containerOf(tester).read(signedInProvider)!.membership!;
     expect(membership.displayCurrency, 'EUR');
     expect(membership.locale, 'de-DE');
-    expect(server.served.where((s) => s.startsWith('GET /api/transactions')).length, 2);
+    expect(server.served.where((s) => s.startsWith('GET /api/periods/')).length, 2);
   });
 
   testWidgets('"follow the default" is sent as null, which is a meaning rather than a gap', (

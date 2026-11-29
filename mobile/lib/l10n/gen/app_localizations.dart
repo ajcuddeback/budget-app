@@ -7028,6 +7028,144 @@ abstract class AppLocalizations {
   /// **'The goal is updated.'**
   String get goals_updated;
 
+  /// Mobile only (l10n/mobile.en.json "home.accounts.all").
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts ({count})'**
+  String home_accounts_all(String count);
+
+  /// Mobile only (l10n/mobile.en.json "home.accounts.empty").
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get home_accounts_empty;
+
+  /// Mobile only (l10n/mobile.en.json "home.comingUp.empty").
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due in the next two weeks'**
+  String get home_comingUp_empty;
+
+  /// Mobile only (l10n/mobile.en.json "home.comingUp.heading").
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get home_comingUp_heading;
+
+  /// Mobile only (l10n/mobile.en.json "home.comingUp.inDays").
+  ///
+  /// In en, this message translates to:
+  /// **'In {count} days'**
+  String home_comingUp_inDays(String count);
+
+  /// Mobile only (l10n/mobile.en.json "home.comingUp.today").
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get home_comingUp_today;
+
+  /// Mobile only (l10n/mobile.en.json "home.comingUp.tomorrow").
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get home_comingUp_tomorrow;
+
+  /// Mobile only (l10n/mobile.en.json "home.debt.count").
+  ///
+  /// In en, this message translates to:
+  /// **'{count} debts'**
+  String home_debt_count(String count);
+
+  /// Mobile only (l10n/mobile.en.json "home.debt.countOne").
+  ///
+  /// In en, this message translates to:
+  /// **'1 debt'**
+  String get home_debt_countOne;
+
+  /// Mobile only (l10n/mobile.en.json "home.debt.otherCurrencies").
+  ///
+  /// In en, this message translates to:
+  /// **'and debts in {count} other currencies'**
+  String home_debt_otherCurrencies(String count);
+
+  /// Mobile only (l10n/mobile.en.json "home.debt.otherCurrency").
+  ///
+  /// In en, this message translates to:
+  /// **'and debts in 1 other currency'**
+  String get home_debt_otherCurrency;
+
+  /// Mobile only (l10n/mobile.en.json "home.debt.owed").
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} owed'**
+  String home_debt_owed(String owed);
+
+  /// Mobile only (l10n/mobile.en.json "home.debt.seePlan").
+  ///
+  /// In en, this message translates to:
+  /// **'See the plan'**
+  String get home_debt_seePlan;
+
+  /// Mobile only (l10n/mobile.en.json "home.envelopes.all").
+  ///
+  /// In en, this message translates to:
+  /// **'All envelopes ({count})'**
+  String home_envelopes_all(String count);
+
+  /// Mobile only (l10n/mobile.en.json "home.envelopes.empty").
+  ///
+  /// In en, this message translates to:
+  /// **'No envelopes for {month}'**
+  String home_envelopes_empty(String month);
+
+  /// Mobile only (l10n/mobile.en.json "home.envelopes.leftOf").
+  ///
+  /// In en, this message translates to:
+  /// **'{left} left of {amount}'**
+  String home_envelopes_leftOf(String left, String amount);
+
+  /// Mobile only (l10n/mobile.en.json "home.envelopes.overBy").
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String home_envelopes_overBy(String amount);
+
+  /// Mobile only (l10n/mobile.en.json "home.failed").
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this.'**
+  String get home_failed;
+
+  /// Mobile only (l10n/mobile.en.json "home.goals.all").
+  ///
+  /// In en, this message translates to:
+  /// **'All goals ({count})'**
+  String home_goals_all(String count);
+
+  /// Mobile only (l10n/mobile.en.json "home.goals.empty").
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get home_goals_empty;
+
+  /// Mobile only (l10n/mobile.en.json "home.left.empty").
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for {month} yet'**
+  String home_left_empty(String month);
+
+  /// Mobile only (l10n/mobile.en.json "home.monthDay").
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · day {day} of {days}'**
+  String home_monthDay(String month, String day, String days);
+
+  /// Mobile only (l10n/mobile.en.json "home.openCard").
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String home_openCard(String name);
+
   /// Web en.json "household.baseCurrency".
   ///
   /// In en, this message translates to:
@@ -9012,6 +9150,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goals'**
   String get nav_goals;
+
+  /// Mobile only (l10n/mobile.en.json "nav.home").
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get nav_home;
 
   /// Web en.json "nav.household".
   ///

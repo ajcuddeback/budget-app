@@ -11,6 +11,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **Home on the phone.** The app now opens on Home: this month's What's left, bills coming up in
+  the next two weeks, the envelopes running lowest, your accounts, goals and debt plan, each one
+  tap from its own screen, with the weekly check-in's prompt at the top. Check-in moved from the
+  tab bar to the top of More. Home only reads; nothing on it changes your budget. (#40)
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new

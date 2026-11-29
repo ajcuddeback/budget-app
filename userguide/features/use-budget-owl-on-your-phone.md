@@ -121,7 +121,7 @@ Two things to know about an iPhone app built this way:
 
 5. Select **Sign in**.
 
-   You'll see **Transactions**, with five tabs along the bottom.
+   You'll see **Home**, with five tabs along the bottom.
 
 The app signs in with an email address and a password only. If your server has turned that off in
 favour of its own login provider, the app says so, and you sign in on the web instead.
@@ -287,13 +287,22 @@ Full steps for the web: [See where you are signed in, and sign a device out](you
 Most of Budget Owl works the same way on your phone, and the other guides apply as written. These
 are the differences.
 
-**Five tabs along the bottom: Transactions, Check-in, Bills, Accounts and More.** Everything else is
-under **More**: **Debt plan**, **Goals**, **Envelopes**, **Categories**, **Insights**, **Import**,
-**Household**, **Devices** and **Preferences**, plus **Admin** for the person who runs the server.
+**Five tabs along the bottom: Home, Transactions, Bills, Accounts and More.** Everything else is
+under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Envelopes**, **Categories**,
+**Insights**, **Import**, **Household**, **Devices** and **Preferences**, plus **Admin** for the
+person who runs the server.
+
+**Home is where the app opens.** It shows how this month is going: **What's left this month**,
+the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
+left, your **Accounts**, **Goals** and **Debt plan**. Select a card to open its screen, or a goal
+to open that goal. Home only shows; you change things on each card's own screen. While a weekly
+check-in is waiting, its card is at the top: select **Start now** or **Continue** to do it.
+
+![Home: the weekly check-in, What's left this month, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
 
 ![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 
-![The More tab: Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
+![The More tab: Check-in, Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
 
 - **Record a transaction** is a round button at the bottom right of **Transactions**. **Move money**
   is at the top.

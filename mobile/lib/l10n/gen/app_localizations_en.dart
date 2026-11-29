@@ -4244,6 +4244,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goals_updated => 'The goal is updated.';
 
   @override
+  String home_accounts_all(String count) {
+    return 'All accounts ($count)';
+  }
+
+  @override
+  String get home_accounts_empty => 'No accounts yet';
+
+  @override
+  String get home_comingUp_empty => 'Nothing due in the next two weeks';
+
+  @override
+  String get home_comingUp_heading => 'Coming up';
+
+  @override
+  String home_comingUp_inDays(String count) {
+    return 'In $count days';
+  }
+
+  @override
+  String get home_comingUp_today => 'Due today';
+
+  @override
+  String get home_comingUp_tomorrow => 'Due tomorrow';
+
+  @override
+  String home_debt_count(String count) {
+    return '$count debts';
+  }
+
+  @override
+  String get home_debt_countOne => '1 debt';
+
+  @override
+  String home_debt_otherCurrencies(String count) {
+    return 'and debts in $count other currencies';
+  }
+
+  @override
+  String get home_debt_otherCurrency => 'and debts in 1 other currency';
+
+  @override
+  String home_debt_owed(String owed) {
+    return '$owed owed';
+  }
+
+  @override
+  String get home_debt_seePlan => 'See the plan';
+
+  @override
+  String home_envelopes_all(String count) {
+    return 'All envelopes ($count)';
+  }
+
+  @override
+  String home_envelopes_empty(String month) {
+    return 'No envelopes for $month';
+  }
+
+  @override
+  String home_envelopes_leftOf(String left, String amount) {
+    return '$left left of $amount';
+  }
+
+  @override
+  String home_envelopes_overBy(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String get home_failed => 'Couldn\'t load this.';
+
+  @override
+  String home_goals_all(String count) {
+    return 'All goals ($count)';
+  }
+
+  @override
+  String get home_goals_empty => 'No goals yet';
+
+  @override
+  String home_left_empty(String month) {
+    return 'Nothing planned for $month yet';
+  }
+
+  @override
+  String home_monthDay(String month, String day, String days) {
+    return '$month · day $day of $days';
+  }
+
+  @override
+  String home_openCard(String name) {
+    return 'Open $name';
+  }
+
+  @override
   String get household_baseCurrency => 'Base currency';
 
   @override
@@ -5409,6 +5504,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_goals => 'Goals';
+
+  @override
+  String get nav_home => 'Home';
 
   @override
   String get nav_household => 'Household';

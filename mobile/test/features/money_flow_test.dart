@@ -38,6 +38,7 @@ void main() {
           .writeAsStringSync(jsonEncode(remembered));
     }
     final container = await pumpApp(tester, phone);
+    await openTab(tester, 'Transactions');
     return (server, phone, container);
   }
 

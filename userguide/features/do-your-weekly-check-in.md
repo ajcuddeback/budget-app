@@ -20,7 +20,8 @@ a goal, you still make that payment or move that money at your bank.
 
    The card says how many charges are waiting on a category. You can also select **Check-in** in
    the menu across the top. If you've already started this week's check-in, the button says
-   **Continue**.
+   **Continue**. On a phone, the card is at the top of **Home**, and **Check-in** is first under
+   **More**.
 
 2. Select **Start check-in**.
 

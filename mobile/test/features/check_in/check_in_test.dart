@@ -28,6 +28,8 @@ void main() {
       ..signedIn(who)
       ..now = DateTime.utc(2026, 8, 21, 12);
     await pumpApp(tester, phone);
+    await tester.tap(find.text('More'));
+    await settle(tester);
     await tester.tap(find.text('Check-in'));
     await settle(tester);
     return server;

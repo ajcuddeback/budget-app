@@ -42,8 +42,10 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await settle(tester);
 
-    expect(find.text('Transactions'), findsWidgets);
+    // Signing in lands on Home; the coffee is recorded on Transactions.
+    expect(find.text('Home'), findsWidgets);
     expect(phone.store.values['budget_owl.bearer_token'], 'fixture-token-owner');
+    await openTab(tester, 'Transactions');
     expect(find.text('Greenfield Market'), findsWidgets);
 
     // Choose the checking account and read its balance, then record a coffee.

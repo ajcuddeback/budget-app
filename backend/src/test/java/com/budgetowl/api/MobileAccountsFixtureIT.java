@@ -14,6 +14,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 
 /**
  * The Flutter app's fixtures for <b>accounts, categories (with payee rules) and envelopes</b>, from
@@ -34,7 +36,10 @@ import org.junit.jupiter.api.Test;
  * from it ({@code tools/mobile-check.sh}).
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@Import(DemoFixtureIT.DemoClock.class)
 class MobileAccountsFixtureIT extends ApiTestBase {
+
+    @Autowired private DemoFixtureIT.SettableClock clock;
 
     private static final String PAYEE_RULES = "/api/payee-rules?page=0&size=200";
 
@@ -59,6 +64,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
     @Test
     void the_committed_mobile_accounts_fixtures_are_what_the_application_returns()
             throws IOException {
+        // The clock bean is shared: this story runs at real time, but for Home's reads.
+        clock.followRealTime();
         Phones phones = seedPhones();
         ApiClient owner = phones.household().owner();
         Map<UUID, String> stable = new LinkedHashMap<>();
@@ -175,6 +182,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
     @Test
     void the_committed_mobile_categories_fixtures_are_what_the_application_returns()
             throws IOException {
+        // The clock bean is shared: this story runs at real time, but for Home's reads.
+        clock.followRealTime();
         Phones phones = seedPhones();
         ApiClient owner = phones.household().owner();
         Map<UUID, String> stable = new LinkedHashMap<>();
@@ -293,6 +302,8 @@ class MobileAccountsFixtureIT extends ApiTestBase {
     @Test
     void the_committed_mobile_envelopes_fixtures_are_what_the_application_returns()
             throws IOException {
+        // The clock bean is shared: this story runs at real time, but for Home's reads.
+        clock.followRealTime();
         Phones phones = seedPhones();
         ApiClient owner = phones.household().owner();
         Map<UUID, String> stable = new LinkedHashMap<>();
@@ -332,6 +343,15 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         record.send(you, "GET", envelopes("2026-07"), null);
         record.send(you, "GET", entries(july), null);
         record.send(you, "GET", envelopes("2026-09"), null);
+        // A phone on 5 October: Home reads that month, which has nothing in it.
+        DemoFixtureIT.readOnTheDemoDay(
+                record,
+                you,
+                clock,
+                List.of(
+                        "/api/periods/2026-10/summary",
+                        "/api/bills?period=2026-10&includeInactive=true",
+                        envelopes("2026-10")));
 
         record.in("envelopes-viewer");
         readEnvelopes(record, viewer, logs);
@@ -503,22 +523,24 @@ class MobileAccountsFixtureIT extends ApiTestBase {
     }
 
     /**
-     * What a signed-in phone reads on arrival — the transactions tab is the first screen and stays
-     * alive under the others, so every state needs it — and what a write's refresh asks again.
+     * What a signed-in phone reads on arrival — Home is the first screen and stays alive under the
+     * others, so every state needs it, as does the ledger once visited — and what a write's refresh
+     * asks again.
      */
-    private static void readAll(MobileRecorder record, Caller who) {
+    private void readAll(MobileRecorder record, Caller who) {
         record.send(who, "GET", "/api/auth/me", null);
         record.send(who, "GET", DemoFixtureIT.ACCOUNTS, null);
         record.send(who, "GET", DemoFixtureIT.CATEGORIES, null);
         record.send(who, "GET", DemoFixtureIT.LEDGER, null);
+        DemoFixtureIT.readHomeOnTheDemoDay(record, who, clock);
     }
 
-    private static void readCategories(MobileRecorder record, Caller who) {
+    private void readCategories(MobileRecorder record, Caller who) {
         readAll(record, who);
         record.send(who, "GET", PAYEE_RULES, null);
     }
 
-    private static void readEnvelopes(MobileRecorder record, Caller who, List<UUID> logs) {
+    private void readEnvelopes(MobileRecorder record, Caller who, List<UUID> logs) {
         readAll(record, who);
         record.send(who, "GET", PERIODS, null);
         record.send(who, "GET", envelopes("2026-08"), null);

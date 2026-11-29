@@ -446,11 +446,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -467,11 +467,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -677,11 +677,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -698,11 +698,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -803,27 +803,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -835,6 +814,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1092,27 +1092,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -1133,6 +1112,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
@@ -1140,6 +1140,231 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 1,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-20-acc-0001-out-92.15",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-92.1500",
+            "currency" : "USD"
+          },
+          "payeeName" : "Greenfield Market",
+          "accountId" : "acc-0001",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "92.1500",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "demo",
@@ -1429,11 +1654,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -1450,11 +1675,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -2200,11 +2425,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -2221,11 +2446,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -2431,11 +2656,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -2452,11 +2677,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -2557,27 +2782,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -2589,6 +2793,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -2846,27 +3071,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -2887,6 +3091,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
@@ -2894,6 +3119,231 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 1,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-20-acc-0001-out-92.15",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-92.1500",
+            "currency" : "USD"
+          },
+          "payeeName" : "Greenfield Market",
+          "accountId" : "acc-0001",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "92.1500",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "viewer",
@@ -3338,11 +3788,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -3359,11 +3809,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -3569,11 +4019,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -3590,11 +4040,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -3695,27 +4145,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -3727,6 +4156,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4005,27 +4455,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -4046,6 +4475,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1957.1500",
       "pageTotalCurrency" : "USD",
@@ -4053,6 +4503,231 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 1,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-20-acc-0001-out-92.15",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-92.1500",
+            "currency" : "USD"
+          },
+          "payeeName" : "Greenfield Market",
+          "accountId" : "acc-0001",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "96.6500",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "96.6500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1969.3000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1723.1400",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-246.1700",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "added",
@@ -4443,11 +5118,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -4464,11 +5139,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -4674,11 +5349,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -4695,11 +5370,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -4800,27 +5475,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -4832,6 +5486,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -5089,27 +5764,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -5130,6 +5784,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
@@ -5137,6 +5812,231 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 1,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-20-acc-0001-out-92.15",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-20-acc-0001-out-92.15",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-92.1500",
+            "currency" : "USD"
+          },
+          "payeeName" : "Greenfield Market",
+          "accountId" : "acc-0001",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "92.1500",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "deleted",
@@ -5533,11 +6433,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -5554,11 +6454,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -5764,11 +6664,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -5785,11 +6685,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -5890,27 +6790,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -5922,6 +6801,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -6179,27 +7079,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -6220,6 +7099,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
@@ -6227,6 +7127,182 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "demo",
@@ -6643,27 +7719,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-acc-0001-out-92.15",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-08-20",
-        "amount" : "-92.1500",
-        "currency" : "USD",
-        "payeeId" : "payee-greenfield-market",
-        "payeeName" : "Greenfield Market",
-        "categoryId" : "cat-0006",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "PENDING",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
         "id" : "row-2026-08-20-acc-0002-in-200",
         "accountId" : "acc-0002",
         "accountName" : "Emergency Fund",
@@ -6685,11 +7740,32 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
+        "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-92.1500",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "categoryId" : "cat-0006",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "PENDING",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1
+      }, {
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -6706,11 +7782,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -6916,11 +7992,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -6937,11 +8013,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -7042,27 +8118,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -7074,6 +8129,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -7352,27 +8428,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -7393,6 +8448,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1761.6500",
       "pageTotalCurrency" : "USD",
@@ -7400,6 +8476,182 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "moved",
@@ -7821,27 +9073,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-20-acc-0001-out-92.15",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-08-20",
-        "amount" : "-92.1500",
-        "currency" : "USD",
-        "payeeId" : "payee-greenfield-market",
-        "payeeName" : "Greenfield Market",
-        "categoryId" : "cat-0006",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "PENDING",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
         "id" : "row-2026-08-20-acc-0002-in-200",
         "accountId" : "acc-0002",
         "accountName" : "Emergency Fund",
@@ -7863,11 +9094,32 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
+        "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-92.1500",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "categoryId" : "cat-0006",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "PENDING",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1
+      }, {
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -7884,11 +9136,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -8094,11 +9346,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -8115,11 +9367,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -8220,27 +9472,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -8252,6 +9483,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8530,27 +9782,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -8571,6 +9802,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1711.6500",
       "pageTotalCurrency" : "USD",
@@ -8578,6 +9830,182 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "transfer-edited",
@@ -8950,11 +10378,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -8971,11 +10399,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -9181,11 +10609,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -9202,11 +10630,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -9307,27 +10735,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -9339,6 +10746,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -9596,27 +11024,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -9637,6 +11044,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1961.6500",
       "pageTotalCurrency" : "USD",
@@ -9644,6 +11072,182 @@
       "size" : 50,
       "totalElements" : 13,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "transfer-deleted",
@@ -10020,6 +11624,27 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-20-acc-0004-in-92.5",
+        "accountId" : "acc-0004",
+        "accountName" : "Berlin Savings",
+        "date" : "2026-08-20",
+        "amount" : "92.5000",
+        "currency" : "EUR",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "tgr-0003",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -10062,32 +11687,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-acc-0004-in-92.5",
-        "accountId" : "acc-0004",
-        "accountName" : "Berlin Savings",
-        "date" : "2026-08-20",
-        "amount" : "92.5000",
-        "currency" : "EUR",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : "tgr-0003",
-        "transfer" : true,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -10104,11 +11708,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -10314,11 +11918,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -10335,11 +11939,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -10440,27 +12044,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -10472,6 +12055,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -10750,27 +12354,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -10791,6 +12374,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1861.6500",
       "pageTotalCurrency" : "USD",
@@ -10798,6 +12402,182 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "crossed",
@@ -11249,6 +13029,27 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-20-acc-0004-in-92.5",
+        "accountId" : "acc-0004",
+        "accountName" : "Berlin Savings",
+        "date" : "2026-08-20",
+        "amount" : "92.5000",
+        "currency" : "EUR",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "tgr-0003",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -11291,32 +13092,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-acc-0004-in-92.5",
-        "accountId" : "acc-0004",
-        "accountName" : "Berlin Savings",
-        "date" : "2026-08-20",
-        "amount" : "92.5000",
-        "currency" : "EUR",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : "tgr-0003",
-        "transfer" : true,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -11333,11 +13113,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -11543,11 +13323,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -11564,11 +13344,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -11669,27 +13449,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -11701,6 +13460,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -11979,27 +13759,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -12020,6 +13779,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1861.6500",
       "pageTotalCurrency" : "USD",
@@ -12027,6 +13807,261 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-16-acc-0002-in-500",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-16-acc-0002-in-500",
+          "transactionVersion" : 1,
+          "date" : "2026-08-16",
+          "amount" : {
+            "amount" : "500.0000",
+            "currency" : "USD"
+          },
+          "payeeName" : null,
+          "accountId" : "acc-0002",
+          "accountName" : "Emergency Fund",
+          "accountLastFour" : null,
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.row-2026-08-16-acc-0001-out-500",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-16-acc-0001-out-500",
+          "transactionVersion" : 1,
+          "date" : "2026-08-16",
+          "amount" : {
+            "amount" : "-500.0000",
+            "currency" : "USD"
+          },
+          "payeeName" : null,
+          "accountId" : "acc-0001",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "92.1500",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-2464.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-2156.7000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-308.1000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "split",
@@ -12401,6 +14436,27 @@
     "status" : 200,
     "body" : {
       "content" : [ {
+        "id" : "row-2026-08-20-acc-0004-in-92.5",
+        "accountId" : "acc-0004",
+        "accountName" : "Berlin Savings",
+        "date" : "2026-08-20",
+        "amount" : "92.5000",
+        "currency" : "EUR",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : "tgr-0003",
+        "transfer" : true,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-20-acc-0001-out-92.15",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -12443,32 +14499,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-acc-0004-in-92.5",
-        "accountId" : "acc-0004",
-        "accountName" : "Berlin Savings",
-        "date" : "2026-08-20",
-        "amount" : "92.5000",
-        "currency" : "EUR",
-        "payeeId" : null,
-        "payeeName" : null,
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : "tgr-0003",
-        "transfer" : true,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-16-acc-0001-out-500",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-acc-0002-in-500",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -12485,11 +14520,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 2
       }, {
-        "id" : "row-2026-08-16-acc-0002-in-500",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-acc-0001-out-500",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -12695,11 +14730,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0001-out-300",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-07-16-acc-0002-in-300",
+        "accountId" : "acc-0002",
+        "accountName" : "Emergency Fund",
         "date" : "2026-07-16",
-        "amount" : "-300.0000",
+        "amount" : "300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -12716,11 +14751,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-16-acc-0002-in-300",
-        "accountId" : "acc-0002",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-07-16-acc-0001-out-300",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
         "date" : "2026-07-16",
-        "amount" : "300.0000",
+        "amount" : "-300.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -12821,27 +14856,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -12853,6 +14867,27 @@
         "categoryId" : "cat-0002",
         "categoryName" : "Salary",
         "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -13131,27 +15166,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-07-01-acc-0001-out-1450",
-        "accountId" : "acc-0001",
-        "accountName" : "Everyday Checking",
-        "date" : "2026-07-01",
-        "amount" : "-1450.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-fairview-lettings",
-        "payeeName" : "Fairview Lettings",
-        "categoryId" : "cat-0004",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-07-01-acc-0001-in-3200",
         "accountId" : "acc-0001",
         "accountName" : "Everyday Checking",
@@ -13172,6 +15186,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-07-01-acc-0001-out-1450",
+        "accountId" : "acc-0001",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-07-01",
+        "amount" : "-1450.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-fairview-lettings",
+        "payeeName" : "Fairview Lettings",
+        "categoryId" : "cat-0004",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       } ],
       "pageTotal" : "1861.6500",
       "pageTotalCurrency" : "USD",
@@ -13179,6 +15214,182 @@
       "size" : 50,
       "totalElements" : 14,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "92.1500",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1964.8000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1719.2000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-245.6000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "connect",
@@ -13384,6 +15595,118 @@
       "status" : 401,
       "detail" : "Not authenticated.",
       "instance" : "/api/transactions",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/check-ins/current",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/periods/2026-08/summary",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/bills",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/bills",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/envelopes",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/goals",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/debt-plan",
       "code" : "not-authenticated",
       "correlationId" : "fixture-correlation"
     }

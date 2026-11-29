@@ -161,8 +161,8 @@ void main() {
 
     test('signed in, the household — and not the signed-out screens', () {
       final inside = SessionSignedIn(server, member, 1);
-      expect(redirectFor(inside, Routes.signIn), Routes.transactions);
-      expect(redirectFor(inside, Routes.starting), Routes.transactions);
+      expect(redirectFor(inside, Routes.signIn), Routes.home);
+      expect(redirectFor(inside, Routes.starting), Routes.home);
       expect(redirectFor(inside, '/transactions'), isNull);
       expect(redirectFor(inside, '/more/devices'), isNull);
     });

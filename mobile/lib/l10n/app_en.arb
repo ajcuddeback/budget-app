@@ -6369,6 +6369,172 @@
   "@goals_updated": {
     "description": "Web en.json \"goals.updated\"."
   },
+  "home_accounts_all": "All accounts ({count})",
+  "@home_accounts_all": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.accounts.all\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_accounts_empty": "No accounts yet",
+  "@home_accounts_empty": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.accounts.empty\")."
+  },
+  "home_comingUp_empty": "Nothing due in the next two weeks",
+  "@home_comingUp_empty": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.comingUp.empty\")."
+  },
+  "home_comingUp_heading": "Coming up",
+  "@home_comingUp_heading": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.comingUp.heading\")."
+  },
+  "home_comingUp_inDays": "In {count} days",
+  "@home_comingUp_inDays": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.comingUp.inDays\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_comingUp_today": "Due today",
+  "@home_comingUp_today": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.comingUp.today\")."
+  },
+  "home_comingUp_tomorrow": "Due tomorrow",
+  "@home_comingUp_tomorrow": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.comingUp.tomorrow\")."
+  },
+  "home_debt_count": "{count} debts",
+  "@home_debt_count": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.debt.count\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_debt_countOne": "1 debt",
+  "@home_debt_countOne": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.debt.countOne\")."
+  },
+  "home_debt_otherCurrencies": "and debts in {count} other currencies",
+  "@home_debt_otherCurrencies": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.debt.otherCurrencies\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_debt_otherCurrency": "and debts in 1 other currency",
+  "@home_debt_otherCurrency": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.debt.otherCurrency\")."
+  },
+  "home_debt_owed": "{owed} owed",
+  "@home_debt_owed": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.debt.owed\").",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "home_debt_seePlan": "See the plan",
+  "@home_debt_seePlan": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.debt.seePlan\")."
+  },
+  "home_envelopes_all": "All envelopes ({count})",
+  "@home_envelopes_all": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.envelopes.all\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_envelopes_empty": "No envelopes for {month}",
+  "@home_envelopes_empty": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.envelopes.empty\").",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_envelopes_leftOf": "{left} left of {amount}",
+  "@home_envelopes_leftOf": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.envelopes.leftOf\").",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_envelopes_overBy": "Over by {amount}",
+  "@home_envelopes_overBy": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.envelopes.overBy\").",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_failed": "Couldn't load this.",
+  "@home_failed": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.failed\")."
+  },
+  "home_goals_all": "All goals ({count})",
+  "@home_goals_all": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.goals.all\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_goals_empty": "No goals yet",
+  "@home_goals_empty": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.goals.empty\")."
+  },
+  "home_left_empty": "Nothing planned for {month} yet",
+  "@home_left_empty": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.left.empty\").",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_monthDay": "{month} · day {day} of {days}",
+  "@home_monthDay": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.monthDay\").",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "home_openCard": "Open {name}",
+  "@home_openCard": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.openCard\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "household_baseCurrency": "Base currency",
   "@household_baseCurrency": {
     "description": "Web en.json \"household.baseCurrency\"."
@@ -8103,6 +8269,10 @@
   "nav_goals": "Goals",
   "@nav_goals": {
     "description": "Web en.json \"nav.goals\"."
+  },
+  "nav_home": "Home",
+  "@nav_home": {
+    "description": "Mobile only (l10n/mobile.en.json \"nav.home\")."
   },
   "nav_household": "Household",
   "@nav_household": {

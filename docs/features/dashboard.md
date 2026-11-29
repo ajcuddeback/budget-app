@@ -1,6 +1,6 @@
 # Feature: Home (dashboard)
 
-- **Status:** Agreed 2026-11-29 — first version, not built (#40). The owner delegated its shape
+- **Status:** Agreed 2026-11-29 — first version (#40). Phone built; web not yet. The owner delegated its shape
   ("I'll leave it to you for the initial version and we can iterate"); this doc is the choice.
 - **Owner:** Repository owner
 - **Last updated:** 2026-11-29
