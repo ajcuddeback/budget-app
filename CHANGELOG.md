@@ -29,6 +29,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 - Nothing you recorded changes. Existing links between envelope entries or bills and transactions
   stay links: undoing one never deletes the transaction. An older phone keeps working as before.
+- **On a phone that hasn't updated yet**, Mark due, Skip and Forget on a bill, and deleting an
+  envelope entry, now also delete the transaction that payment or entry recorded — even when the
+  web or a newer phone recorded it. The old phone doesn't say so; the transaction is simply gone
+  from the account. Update the app before undoing a payment you recorded from an account.
 
 ## [0.2.0] - 2026-11-28
 

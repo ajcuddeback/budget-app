@@ -579,11 +579,12 @@ wrong.
 Nothing else changes: account, amount, status, `external_id` and `import_batch_id` stay as they
 were. Keeping `external_id` means a later overlapping statement still sees each row as an exact
 duplicate. Keeping `import_batch_id` is harmless, because undoing an import removes only rows that
-are not transfer legs (decision 5). Links from a bill occurrence, debt payment or goal
-contribution to either row are not touched. **A row logged against an envelope cannot be paired**
+are not transfer legs (decision 5). Links from a debt payment or goal contribution to either row
+are not touched. **A row logged against an envelope cannot be paired**
 (`409 transfer-leg-in-envelope`): a transfer is not spending, and the envelope would go on
-counting it. Take it out of the envelope first. This was changed after the slice-12 security
-audit.
+counting it. Take it out of the envelope first. **Nor can a row a bill payment links to**
+(`409 transfer-leg-pays-bill`): the payment could later move or delete one leg (money-flow.md,
+"Linked pairs").
 
 **Undo is a split.** `POST /api/transfers/{id}/split` turns a pair back into two ordinary rows:
 `transfer_group_id` is cleared on both, versions move forward, and nothing else changes. It needs the

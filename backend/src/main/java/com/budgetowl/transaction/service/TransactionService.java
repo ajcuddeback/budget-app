@@ -421,18 +421,25 @@ public class TransactionService {
     }
 
     /**
+     * Whether this transaction is half of a transfer. A plan item that recorded it no longer owns
+     * it alone, so it treats it as merely linked: never amended, moved or deleted from the plan.
+     */
+    @Transactional(readOnly = true)
+    public boolean isTransferHalf(UUID householdId, UUID transactionId) {
+        return require(transactionId, householdId).isTransfer();
+    }
+
+    /**
      * Keeps a transaction a plan item recorded in step with the plan item after it changed.
      *
-     * <p>A row that has since become half of a transfer is no longer only the plan item's, and is
-     * left alone.
+     * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer, which the
+     *     caller should have treated as merely linked ({@link #isTransferHalf})
      */
     @Transactional
     public void amendRecorded(
             UUID householdId, UUID transactionId, LocalDate date, Money spent, UUID payeeId) {
         Transaction transaction = require(transactionId, householdId);
-        if (transaction.isTransfer()) {
-            return;
-        }
+        requireNotHalfOfATransfer(transaction);
         Account account = requireAccount(transaction.accountId(), householdId);
         transaction.on(date);
         transaction.correctAmount(
@@ -444,24 +451,20 @@ public class TransactionService {
     /**
      * Deletes a transaction a plan item recorded, because the plan item was removed or undone.
      *
-     * <p>Only ever called for a link the plan item made itself. A row that has since become half of
-     * a transfer is left alone: deleting one leg would leave money that left one account and
-     * arrived nowhere.
+     * <p>Only ever called for a link the plan item made itself.
+     *
+     * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer: deleting
+     *     one leg would leave money that left one account and arrived nowhere
      */
     @Transactional
     public void deleteRecorded(UUID householdId, UUID transactionId) {
-        transactions
-                .findByIdAndHouseholdId(transactionId, householdId)
-                .filter(transaction -> !transaction.isTransfer())
-                .ifPresent(
-                        transaction -> {
-                            transactions.delete(transaction);
-                            log.info(
-                                    "transaction deleted with its plan item householdId={}"
-                                            + " transactionId={}",
-                                    householdId,
-                                    transactionId);
-                        });
+        Transaction transaction = require(transactionId, householdId);
+        requireNotHalfOfATransfer(transaction);
+        transactions.delete(transaction);
+        log.info(
+                "transaction deleted with its plan item householdId={} transactionId={}",
+                householdId,
+                transactionId);
     }
 
     /** The account each of these transactions is in, keyed by transaction id. One query. */

@@ -63,7 +63,13 @@ that already existed (put in an envelope, a check-in's charge).
 - **Bill payment + the transaction "Paid from" recorded.** Re-stating the payment keeps the
   transaction in step (an older phone that sends no account keeps the link); naming another
   account moves it. **Mark as due**, **Skip** and **Forget** delete it. Deleting the transaction
-  leaves the bill paid, no longer linked.
+  leaves the bill paid, no longer linked. It can't also go in an envelope
+  (`409 transaction-recorded-by-bill`): one plan item per recorded transaction.
+- **A row linked from a bill payment is never paired into a transfer** (`409
+  transfer-leg-pays-bill`), as a row in an envelope is not. A recorded row that is already half of
+  a transfer counts as merely linked: un-paying only unlinks it, and naming an account or
+  re-stating the payment is refused (`409 bill-payment-linked`) rather than recording it twice.
+  Naming an account on a payment merely linked to a charge is refused the same way.
 - **A link the plan item did not make** is never deleted by it: deleting the entry only takes the
   transaction out of the envelope, and un-paying a bill only unlinks it. Deleting a linked
   transaction leaves the entry and its amount, as it always has.

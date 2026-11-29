@@ -2,6 +2,7 @@ package com.budgetowl.transfer.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.common.AmountText;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
@@ -79,18 +80,21 @@ public class TransferService {
     private final MembershipService memberships;
     private final TransactionService ledger;
     private final EnvelopeEntryRepository envelopeEntries;
+    private final BillOccurrenceRepository billOccurrences;
 
     public TransferService(
             TransactionRepository transactions,
             AccountRepository accounts,
             MembershipService memberships,
             TransactionService ledger,
-            EnvelopeEntryRepository envelopeEntries) {
+            EnvelopeEntryRepository envelopeEntries,
+            BillOccurrenceRepository billOccurrences) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
         this.ledger = ledger;
         this.envelopeEntries = envelopeEntries;
+        this.billOccurrences = billOccurrences;
     }
 
     @Transactional(readOnly = true)
@@ -297,6 +301,12 @@ public class TransferService {
                 throw new ConflictException(
                         ErrorCode.TRANSFER_LEG_IN_ENVELOPE,
                         "one of these rows is logged against an envelope");
+            }
+            // A bill payment that recorded the row would later move or delete one leg of the
+            // pair, or record the payment a second time beside it.
+            if (billOccurrences.findByTransaction(householdId, leg.id()).isPresent()) {
+                throw new ConflictException(
+                        ErrorCode.TRANSFER_LEG_PAYS_BILL, "one of these rows pays a bill");
             }
         }
         if (one.version() != request.version() || other.version() != request.withVersion()) {

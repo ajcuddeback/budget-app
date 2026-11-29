@@ -2,6 +2,7 @@ package com.budgetowl.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -405,6 +406,139 @@ class PaidFromIT extends ApiTestBase {
                 .doesNotContain("\"status\":\"PAID\"");
     }
 
+    @Test
+    void a_row_a_bill_payment_recorded_or_is_linked_to_cannot_be_paired_into_a_transfer() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID card = createAccount(household.owner(), "Card", null);
+        UUID rent = bill(household.owner(), "Rent", "80.00", null);
+        UUID recorded = transactionOf(paidFrom(household.owner(), rent, current));
+        UUID linked = createTransaction(household.owner(), current, "2099-03-15", "-30.00", null);
+        UUID power = bill(household.owner(), "Power", "30.00", null);
+        household
+                .owner()
+                .put("/api/bills/" + power + "/occurrences/" + RENT_DUE, "{\"status\":\"PAID\"}");
+        // As a check-in's charge links one.
+        jdbc.update(
+                "UPDATE bill_occurrences SET transaction_id = ? WHERE bill_id = ?", linked, power);
+
+        for (Map.Entry<UUID, String> row : Map.of(recorded, "80.00", linked, "30.00").entrySet()) {
+            UUID paysABill = row.getKey();
+            UUID arriving =
+                    createTransaction(household.owner(), card, "2099-03-15", row.getValue(), null);
+
+            ApiResponse refused = pair(household.owner(), paysABill, arriving);
+
+            assertThat(refused.status()).isEqualTo(409);
+            assertThat(refused.body()).contains("transfer-leg-pays-bill");
+            assertThat(household.owner().get("/api/transactions/" + paysABill).body())
+                    .contains("\"transferGroupId\":null");
+        }
+    }
+
+    @Test
+    void a_payment_whose_transaction_is_half_of_a_transfer_is_refused_rather_than_paid_twice() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        UUID current = createAccount(owner, "Current", null);
+        UUID savings = createAccount(owner, "Savings", null);
+        UUID card = createAccount(owner, "Card", null);
+        UUID rent = bill(owner, "Rent", "80.00", null);
+        String path = "/api/bills/" + rent + "/occurrences/" + RENT_DUE;
+        UUID recorded = transactionOf(paidFrom(owner, rent, current));
+        UUID arriving = createTransaction(owner, card, "2099-03-15", "80.00", null);
+        // Written directly, since pairing refuses it: the state a payment must still be safe in.
+        jdbc.update(
+                "UPDATE transactions SET transfer_group_id = ?, category_id = NULL,"
+                        + " payee_id = NULL WHERE id IN (?, ?)",
+                UUID.randomUUID(),
+                recorded,
+                arriving);
+
+        ApiResponse moved = paidFrom(owner, rent, savings);
+        assertThat(moved.status()).isEqualTo(409);
+        assertThat(moved.body()).contains("bill-payment-linked");
+        ApiResponse restated = owner.put(path, "{\"status\":\"PAID\",\"actualAmount\":\"85.00\"}");
+        assertThat(restated.status()).isEqualTo(409);
+        assertThat(restated.body()).contains("bill-payment-linked");
+        assertThat(balanceOf(owner, savings)).isEqualTo("100.0000");
+        assertThat(owner.get("/api/transactions/" + recorded).stringField("amount"))
+                .isEqualTo("-80.0000");
+
+        ApiResponse unpaid = owner.put(path, "{\"status\":\"DUE\"}");
+        assertThat(unpaid.status()).isEqualTo(200);
+        assertThat(unpaid.body()).contains("\"transactionId\":null");
+        assertThat(owner.get("/api/transactions/" + recorded).status())
+                .as("un-paying only unlinks a transfer half; the transfer stays whole")
+                .isEqualTo(200);
+        assertThat(balanceOf(owner, card)).isEqualTo("180.0000");
+    }
+
+    @Test
+    void a_transaction_a_bill_payment_recorded_cannot_be_put_in_an_envelope() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID rent = bill(household.owner(), "Rent", "80.00", null);
+        UUID recorded = transactionOf(paidFrom(household.owner(), rent, current));
+        UUID groceries = envelope(household.owner(), "Groceries", null);
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes/" + groceries + "/entries",
+                                "{\"transactionId\":\"%s\"}".formatted(recorded));
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.body()).contains("transaction-recorded-by-bill");
+        assertThat(spentIn(household.owner(), groceries)).isEqualTo("0.0000");
+    }
+
+    @Test
+    void a_viewer_cannot_mark_a_bill_paid_from_an_account() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID rent = bill(household.owner(), "Rent", "80.00", null);
+
+        assertThat(paidFrom(household.viewer(), rent, current).status()).isEqualTo(403);
+        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+    }
+
+    @Test
+    void a_viewer_cannot_record_a_transaction_into_an_envelope() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID groceries = envelope(household.owner(), "Groceries", null);
+
+        assertThat(intoEnvelope(household.viewer(), current, groceries).status()).isEqualTo(403);
+        assertThat(balanceOf(household.owner(), current)).isEqualTo("100.0000");
+        assertThat(spentIn(household.owner(), groceries)).isEqualTo("0.0000");
+    }
+
+    /** ADR-0018: the phone's transport records the same things and is refused the same way. */
+    @Test
+    void each_write_works_the_same_with_a_bearer_token() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID groceries = envelope(household.owner(), "Groceries", null);
+        UUID rent = bill(household.owner(), "Rent", "80.00", null);
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        ApiClient viewersPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone");
+
+        assertThat(paidWith(viewersPhone, groceries, "5.00", current).status()).isEqualTo(403);
+        assertThat(paidFrom(viewersPhone, rent, current).status()).isEqualTo(403);
+        assertThat(intoEnvelope(viewersPhone, current, groceries).status()).isEqualTo(403);
+        assertThat(balanceOf(phone, current)).isEqualTo("100.0000");
+
+        assertThat(paidWith(phone, groceries, "5.00", current).status()).isEqualTo(201);
+        ApiResponse paid = paidFrom(phone, rent, current);
+        assertThat(paid.status()).isEqualTo(200);
+        assertThat(paid.body()).contains("\"recordedTransaction\":true");
+        assertThat(intoEnvelope(phone, current, groceries).status()).isEqualTo(201);
+        assertThat(balanceOf(phone, current)).isEqualTo("-27.0000");
+        assertThat(spentIn(phone, groceries)).isEqualTo("47.0000");
+    }
+
     // ---------------------------------------------------------------------------- transactions
 
     @Test
@@ -507,6 +641,34 @@ class PaidFromIT extends ApiTestBase {
         return client.put(
                 "/api/bills/" + billId + "/occurrences/" + RENT_DUE,
                 "{\"status\":\"PAID\",\"paidFromAccountId\":\"%s\"}".formatted(accountId));
+    }
+
+    private static UUID transactionOf(ApiResponse paid) {
+        if (paid.status() != 200) {
+            throw new AssertionError("could not mark the bill paid: " + paid.body());
+        }
+        return UUID.fromString(paid.stringField("transactionId"));
+    }
+
+    private static ApiResponse intoEnvelope(ApiClient client, UUID accountId, UUID envelopeId) {
+        return client.post(
+                "/api/transactions",
+                """
+                {"accountId":"%s","date":"2026-08-03","amount":"-42.00","envelopeId":"%s"}
+                """
+                        .formatted(accountId, envelopeId));
+    }
+
+    private static ApiResponse pair(ApiClient client, UUID transactionId, UUID withTransactionId) {
+        return client.post(
+                "/api/transactions/" + transactionId + "/pair",
+                "{\"withTransactionId\":\"%s\",\"version\":%d,\"withVersion\":%d}"
+                        .formatted(
+                                withTransactionId,
+                                client.get("/api/transactions/" + transactionId)
+                                        .numberField("version"),
+                                client.get("/api/transactions/" + withTransactionId)
+                                        .numberField("version")));
     }
 
     private UUID account(ApiClient client, String name, String currency) {

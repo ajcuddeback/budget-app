@@ -2,6 +2,8 @@ package com.budgetowl.envelope.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.domain.BillOccurrence;
+import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.category.domain.Category;
 import com.budgetowl.category.persistence.CategoryRepository;
 import com.budgetowl.common.AmountText;
@@ -95,6 +97,7 @@ public class EnvelopeService {
     private final TransactionRepository transactions;
     private final TransactionService transactionService;
     private final MembershipService memberships;
+    private final BillOccurrenceRepository billOccurrences;
     private final Clock clock;
 
     public EnvelopeService(
@@ -107,6 +110,7 @@ public class EnvelopeService {
             TransactionRepository transactions,
             TransactionService transactionService,
             MembershipService memberships,
+            BillOccurrenceRepository billOccurrences,
             Clock clock) {
         this.envelopes = envelopes;
         this.accounts = accounts;
@@ -117,6 +121,7 @@ public class EnvelopeService {
         this.transactions = transactions;
         this.transactionService = transactionService;
         this.memberships = memberships;
+        this.billOccurrences = billOccurrences;
         this.clock = clock;
     }
 
@@ -503,6 +508,17 @@ public class EnvelopeService {
             throw new ConflictException(
                     ErrorCode.TRANSACTION_ALREADY_IN_ENVELOPE,
                     "this transaction is already in an envelope");
+        }
+
+        // One plan item per recorded transaction. Undoing or moving the bill payment that recorded
+        // it deletes it, and an entry attached to it would go on counting money nothing records.
+        if (billOccurrences
+                .findByTransaction(household.id(), transaction.id())
+                .filter(BillOccurrence::recordedTransaction)
+                .isPresent()) {
+            throw new ConflictException(
+                    ErrorCode.TRANSACTION_RECORDED_BY_BILL,
+                    "a bill payment recorded this transaction");
         }
 
         // A TRANSFER IS NOT SPENDING. Moving £250 from Current to Savings produces a negative

@@ -129,6 +129,21 @@ public enum ErrorCode {
      */
     BILL_INACTIVE("bill-inactive", 409, "This bill is retired"),
 
+    /**
+     * The payment's transaction is not the bill's alone — a check-in's charge, or one half of a
+     * transfer — so the payment cannot move it to another account, and a transfer half cannot be
+     * re-stated either. Writing a second transaction instead would count the payment twice.
+     */
+    BILL_PAYMENT_LINKED(
+            "bill-payment-linked", 409, "This payment's transaction is not the bill's alone"),
+
+    /**
+     * A bill payment recorded this transaction ("Paid from"), so it is that bill's. Undoing the
+     * payment deletes it, and an envelope entry left behind would go on counting it.
+     */
+    TRANSACTION_RECORDED_BY_BILL(
+            "transaction-recorded-by-bill", 409, "A bill payment recorded this transaction"),
+
     /** Two income sources with the same name, for the reason {@link #BILL_NAME_TAKEN} gives. */
     INCOME_NAME_TAKEN("income-name-taken", 409, "An income source with this name already exists"),
 
@@ -325,6 +340,12 @@ public enum ErrorCode {
      */
     TRANSFER_LEG_IN_ENVELOPE(
             "transfer-leg-in-envelope", 409, "One of these rows is logged against an envelope"),
+
+    /**
+     * One of two rows being paired is linked from a bill payment. A transfer is not a payment to a
+     * third party, and a bill that recorded the row would later try to move or delete one leg.
+     */
+    TRANSFER_LEG_PAYS_BILL("transfer-leg-pays-bill", 409, "One of these rows pays a bill"),
 
     /**
      * A check-in can be started, answered and completed only for the current ISO week or the one

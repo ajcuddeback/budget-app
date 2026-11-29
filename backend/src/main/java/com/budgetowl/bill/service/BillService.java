@@ -369,7 +369,12 @@ public class BillService {
      * payment already recorded one in another account, moved there by recording it afresh. Without
      * one, whatever is linked stays linked, and a transaction this payment recorded follows the
      * amount and date. A transaction linked some other way (a check-in's charge) is never
-     * re-recorded: un-pay first.
+     * re-recorded: un-pay first. One this payment recorded that is now half of a transfer is not
+     * the payment's alone, so it is neither moved nor re-stated: un-pay or split the transfer
+     * first.
+     *
+     * @throws ConflictException {@code bill-payment-linked}, rather than writing a second
+     *     transaction beside the one already linked
      */
     private void markPaid(
             Household household,
@@ -379,10 +384,14 @@ public class BillService {
             LocalDate paidOn,
             UUID paidFromAccountId) {
         UUID transactionId = occurrence.transactionId().orElse(null);
-        boolean recordedHere = occurrence.recordedTransaction();
-        if (paidFromAccountId != null && transactionId != null && !recordedHere) {
+        boolean recordedHere = ownsTransaction(household.id(), occurrence);
+        boolean nowInTransfer = occurrence.recordedTransaction() && !recordedHere;
+        if (transactionId != null
+                && !recordedHere
+                && (paidFromAccountId != null || nowInTransfer)) {
             throw new ConflictException(
-                    ErrorCode.CONFLICT, "this payment is already linked to a transaction");
+                    ErrorCode.BILL_PAYMENT_LINKED,
+                    "this payment's transaction is not the bill's alone");
         }
         if ((paidFromAccountId != null || recordedHere) && !actual.isPositive()) {
             // Zero moves no money, and a transaction of zero is refused by the ledger too.
@@ -428,9 +437,19 @@ public class BillService {
 
     /** Un-paying removes a transaction the payment recorded; a linked one is only unlinked. */
     private void undoRecordedPayment(UUID householdId, BillOccurrence occurrence) {
-        if (occurrence.recordedTransaction()) {
+        if (ownsTransaction(householdId, occurrence)) {
             transactions.deleteRecorded(householdId, occurrence.transactionId().orElseThrow());
         }
+    }
+
+    /**
+     * Whether the payment still owns the transaction it recorded. One that has since become half of
+     * a transfer belongs to the transfer as well, and is treated as merely linked.
+     */
+    private boolean ownsTransaction(UUID householdId, BillOccurrence occurrence) {
+        return occurrence.recordedTransaction()
+                && !transactions.isTransferHalf(
+                        householdId, occurrence.transactionId().orElseThrow());
     }
 
     /** The ledger row a "Paid from" payment writes is paid to the bill, by name. */

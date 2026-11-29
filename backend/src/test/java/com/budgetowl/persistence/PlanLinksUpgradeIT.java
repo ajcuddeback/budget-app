@@ -1,11 +1,14 @@
 package com.budgetowl.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.bill.service.StatusRecord;
+import com.budgetowl.common.ConflictException;
+import com.budgetowl.common.ErrorCode;
 import com.budgetowl.envelope.service.EnvelopeEntryView;
 import com.budgetowl.envelope.service.EnvelopeService;
 import com.budgetowl.transaction.service.TransactionService;
@@ -20,6 +23,8 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -126,6 +131,48 @@ class PlanLinksUpgradeIT {
         assertThat(transactions.get(OWNER, POWER_CHARGE).amount().amount())
                 .isEqualByComparingTo("-128.30");
         assertThat(transactions.get(OWNER, SHOP).amount().amount()).isEqualByComparingTo("-86.40");
+    }
+
+    /** Rolled back, so the other cases read the seeded rows. */
+    @ParameterizedTest
+    @EnumSource(
+            value = OccurrenceStatus.class,
+            names = {"DUE", "SKIPPED"})
+    @Transactional
+    void markingAnExistingLinkDueOrSkippedDeletesNoTransaction(OccurrenceStatus status) {
+        bills.record(OWNER, POWER, POWER_DUE, new StatusRecord(status, null, null, null, null));
+
+        assertThat(powerOccurrence().transactionId()).isNull();
+        assertThat(transactions.get(OWNER, POWER_CHARGE).amount().amount())
+                .isEqualByComparingTo("-128.30");
+    }
+
+    /** A payment linked to a charge it did not record cannot move it to an account. */
+    @Test
+    @Transactional
+    void payingAnExistingLinkFromAnAccountIsRefusedAndLeavesTheLink() {
+        assertThatThrownBy(
+                        () ->
+                                bills.record(
+                                        OWNER,
+                                        POWER,
+                                        POWER_DUE,
+                                        new StatusRecord(
+                                                OccurrenceStatus.PAID, null, null, null, CHECKING)))
+                .isInstanceOfSatisfying(
+                        ConflictException.class,
+                        refused ->
+                                assertThat(refused.errorCode())
+                                        .isEqualTo(ErrorCode.BILL_PAYMENT_LINKED));
+
+        assertThat(powerOccurrence().transactionId()).isEqualTo(POWER_CHARGE);
+        assertThat(transactions.get(OWNER, POWER_CHARGE).amount().amount())
+                .isEqualByComparingTo("-128.30");
+        assertThat(
+                        new JdbcTemplate(dataSource)
+                                .queryForObject("SELECT count(*) FROM transactions", Long.class))
+                .as("no second transaction was written")
+                .isEqualTo(2L);
     }
 
     /** What a phone from before {@code V22} sends: a payment re-stated with no account. */

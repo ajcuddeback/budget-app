@@ -1064,6 +1064,12 @@ abstract class AppLocalizations {
   /// **'This removes what was recorded for that date, so it reads as planned again. It is not the same as marking it due: that is you saying it is unpaid, and this is saying nothing at all.'**
   String get bills_forgetMessage;
 
+  /// Web en.json "bills.forgetRecordedMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'This removes what was recorded for that date, so it reads as planned again, and deletes the transaction this payment recorded in {account}.'**
+  String bills_forgetRecordedMessage(String account);
+
   /// Web en.json "bills.forgotten".
   ///
   /// In en, this message translates to:
@@ -1487,7 +1493,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.lede".
   ///
   /// In en, this message translates to:
-  /// **'The predictable half of your money: what arrives on a schedule, and what leaves on a date. With your envelopes, that is enough to say what is left.'**
+  /// **'Bills are what you plan to pay. Mark one paid from an account to record the payment.'**
   String get bills_lede;
 
   /// Web en.json "bills.left".
@@ -1675,6 +1681,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date paid'**
   String get bills_paidDate;
+
+  /// Web en.json "bills.paidFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from'**
+  String get bills_paidFrom;
+
+  /// Web en.json "bills.paidFromFixed".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {account}, by the charge it was matched to.'**
+  String bills_paidFromFixed(String account);
+
+  /// Web en.json "bills.paidFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Records the payment in that account too.'**
+  String get bills_paidFromHint;
 
   /// Web en.json "bills.paidLabel".
   ///
@@ -5408,6 +5432,12 @@ abstract class AppLocalizations {
   /// **'Its {count} logged entries go with it. Your transactions are kept — only the envelope\'s own record of them is removed. This can\'t be undone.'**
   String envelopes_deleteMessage(String count);
 
+  /// Web en.json "envelopes.deleteRecordedEntryMessage".
+  ///
+  /// In en, this message translates to:
+  /// **'The amount goes back to {name}, and the transaction it recorded in {account} is deleted with it.'**
+  String envelopes_deleteRecordedEntryMessage(String name, String account);
+
   /// Web en.json "envelopes.deleted".
   ///
   /// In en, this message translates to:
@@ -5471,7 +5501,7 @@ abstract class AppLocalizations {
   /// Web en.json "envelopes.lede".
   ///
   /// In en, this message translates to:
-  /// **'Money you\'ve set aside for the spending that changes week to week. Log what you spend and see what\'s left, straight away.'**
+  /// **'Envelopes are what you\'ve decided to spend. Log spending paid with an account to record it there too.'**
   String get envelopes_lede;
 
   /// Web en.json "envelopes.left".
@@ -5569,6 +5599,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'over'**
   String get envelopes_over;
+
+  /// Web en.json "envelopes.paidFromFixed".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {account}. To use another account, delete this entry and log it again.'**
+  String envelopes_paidFromFixed(String account);
+
+  /// Web en.json "envelopes.paidWith".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get envelopes_paidWith;
+
+  /// Web en.json "envelopes.paidWithHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Records the spending in that account too. Choose Not from an account for cash.'**
+  String get envelopes_paidWithHint;
 
   /// Web en.json "envelopes.payee".
   ///
@@ -5707,6 +5755,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have a bill with that name.'**
   String get error_bill_name_taken;
+
+  /// Web en.json "error.bill-payment-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is linked to a transaction that isn\'t only the bill\'s — a check-in\'s charge, or one half of a transfer — so it can\'t be moved or changed from here. Mark the bill due first, then record the payment again.'**
+  String get error_bill_payment_linked;
 
   /// Web en.json "error.charge-rule-limit-reached".
   ///
@@ -6128,6 +6182,12 @@ abstract class AppLocalizations {
   /// **'Somebody else changed this while you were editing it. Nothing has been saved.'**
   String get error_stale_version;
 
+  /// Web en.json "error.transaction-recorded-by-bill".
+  ///
+  /// In en, this message translates to:
+  /// **'A bill payment recorded this transaction, so it already counts as that bill. It can\'t go in an envelope as well.'**
+  String get error_transaction_recorded_by_bill;
+
   /// Web en.json "error.transfer-leg-in-envelope".
   ///
   /// In en, this message translates to:
@@ -6139,6 +6199,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is one half of a transfer, and the two halves are always changed together. Edit or delete the transfer itself.'**
   String get error_transfer_leg_not_separate;
+
+  /// Web en.json "error.transfer-leg-pays-bill".
+  ///
+  /// In en, this message translates to:
+  /// **'One of these rows is a bill\'s payment. Moving money between your own accounts isn\'t paying a bill, so a row can\'t be both.'**
+  String get error_transfer_leg_pays_bill;
 
   /// Web en.json "error.transfer-pair-mismatch".
   ///
@@ -6169,6 +6235,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some of what you entered is not valid. Check the highlighted fields.'**
   String get error_validation_failed;
+
+  /// Web en.json "error.validation-failed.currency-mismatch".
+  ///
+  /// In en, this message translates to:
+  /// **'That account is in a different currency. Choose one in your household\'s currency.'**
+  String get error_validation_failed_currency_mismatch;
 
   /// Web en.json "goals.add".
   ///
@@ -8785,6 +8857,18 @@ abstract class AppLocalizations {
   /// **'You are the only owner. Make someone else an owner before you can leave.'**
   String get members_soleOwner;
 
+  /// Web en.json "moneyFlow.notFromAnAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Not from an account'**
+  String get moneyFlow_notFromAnAccount;
+
+  /// Web en.json "moneyFlow.paidFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {account}'**
+  String moneyFlow_paidFrom(String account);
+
   /// Mobile only (l10n/mobile.en.json "more.about").
   ///
   /// In en, this message translates to:
@@ -9607,6 +9691,12 @@ abstract class AppLocalizations {
   /// **'Choose a category'**
   String get transactions_chooseCategory;
 
+  /// Web en.json "transactions.chooseEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an envelope'**
+  String get transactions_chooseEnvelope;
+
   /// Web en.json "transactions.clearFilters".
   ///
   /// In en, this message translates to:
@@ -9679,6 +9769,18 @@ abstract class AppLocalizations {
   /// **'Ask an owner or member of your household to record some.'**
   String get transactions_emptyReadOnly;
 
+  /// Web en.json "transactions.envelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelope'**
+  String get transactions_envelope;
+
+  /// Web en.json "transactions.envelopeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Counts this spending against one of that month\'s envelopes.'**
+  String get transactions_envelopeHint;
+
   /// Mobile only (l10n/mobile.en.json "transactions.filterButton").
   ///
   /// In en, this message translates to:
@@ -9696,6 +9798,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From'**
   String get transactions_from;
+
+  /// Web en.json "transactions.fulfilsBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Bill: {name}'**
+  String transactions_fulfilsBill(String name);
+
+  /// Web en.json "transactions.fulfilsEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelope: {name}'**
+  String transactions_fulfilsEnvelope(String name);
 
   /// Web en.json "transactions.goToAccounts".
   ///
@@ -9718,7 +9832,7 @@ abstract class AppLocalizations {
   /// Web en.json "transactions.lede".
   ///
   /// In en, this message translates to:
-  /// **'Everything that\'s happened to your money. Record what you spend as you go — you can always put a category on it later.'**
+  /// **'Transactions are what actually happened in your accounts. Put one in an envelope to count it against your plan.'**
   String get transactions_lede;
 
   /// Web en.json "transactions.mixedCurrencies".
@@ -9744,6 +9858,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A transaction has to go somewhere, so add an account first.'**
   String get transactions_noAccountsBody;
+
+  /// Web en.json "transactions.noEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'No envelope'**
+  String get transactions_noEnvelope;
 
   /// Web en.json "transactions.noMatches".
   ///
@@ -9804,6 +9924,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional. Start typing and we\'ll suggest ones you\'ve used before.'**
   String get transactions_payeeHint;
+
+  /// Web en.json "transactions.putInEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Put in envelope'**
+  String get transactions_putInEnvelope;
+
+  /// Web en.json "transactions.putInEnvelopeDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Put in the envelope.'**
+  String get transactions_putInEnvelopeDone;
+
+  /// Web en.json "transactions.putInEnvelopeLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Count {amount} at {payee} against one of that month\'s envelopes. The account is not touched.'**
+  String transactions_putInEnvelopeLede(String amount, String payee);
+
+  /// Web en.json "transactions.putInEnvelopeNone".
+  ///
+  /// In en, this message translates to:
+  /// **'That month has no open envelopes. Add one on Envelopes first.'**
+  String get transactions_putInEnvelopeNone;
 
   /// Mobile only (l10n/mobile.en.json "transactions.readOnlyRow").
   ///
