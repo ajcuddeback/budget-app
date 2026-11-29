@@ -122,6 +122,12 @@ abstract class AppLocalizations {
   /// **'Account added.'**
   String get accounts_added;
 
+  /// Web en.json "accounts.apr".
+  ///
+  /// In en, this message translates to:
+  /// **'APR (%)'**
+  String get accounts_apr;
+
   /// Web en.json "accounts.archive".
   ///
   /// In en, this message translates to:
@@ -176,6 +182,18 @@ abstract class AppLocalizations {
   /// **'Archived'**
   String get accounts_archivedTag;
 
+  /// Web en.json "accounts.cardTerms".
+  ///
+  /// In en, this message translates to:
+  /// **'Card terms'**
+  String get accounts_cardTerms;
+
+  /// Web en.json "accounts.cardTermsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'All optional. With a limit, the card\'s page shows how much of it you\'re using.'**
+  String get accounts_cardTermsHint;
+
   /// Web en.json "accounts.conflictBody".
   ///
   /// In en, this message translates to:
@@ -206,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Use theirs'**
   String get accounts_conflictUseLatest;
 
+  /// Web en.json "accounts.creditLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get accounts_creditLimit;
+
   /// Web en.json "accounts.currency".
   ///
   /// In en, this message translates to:
@@ -223,6 +247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The currency cannot be changed once an account has transactions: the amounts already recorded would quietly start meaning something else.'**
   String get accounts_currencyLocked;
+
+  /// Web en.json "accounts.dayHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Days of the month, 1 to 31. A day a month doesn\'t have means its last day.'**
+  String get accounts_dayHint;
 
   /// Web en.json "accounts.delete".
   ///
@@ -247,6 +277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That account has been deleted.'**
   String get accounts_deletedNotice;
+
+  /// Web en.json "accounts.dueDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due day'**
+  String get accounts_dueDay;
 
   /// Web en.json "accounts.edit".
   ///
@@ -379,6 +415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get accounts_state;
+
+  /// Web en.json "accounts.statementDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement day'**
+  String get accounts_statementDay;
 
   /// Web en.json "accounts.subtotal".
   ///
@@ -1993,6 +2035,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Varies by up to'**
   String get bills_variesBy;
+
+  /// Web en.json "card.addToPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Add to debt plan'**
+  String get card_addToPlan;
+
+  /// Web en.json "card.addToPlanBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan will count what this card owes, {owed} today, and follow its spending and payments from here.'**
+  String card_addToPlanBody(String owed);
+
+  /// Web en.json "card.addToPlanTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to your debt plan'**
+  String card_addToPlanTitle(String name);
+
+  /// Web en.json "card.addedToPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your debt plan.'**
+  String get card_addedToPlan;
+
+  /// Web en.json "card.allTransactions".
+  ///
+  /// In en, this message translates to:
+  /// **'See all this card\'s transactions'**
+  String get card_allTransactions;
+
+  /// Web en.json "card.aprValue".
+  ///
+  /// In en, this message translates to:
+  /// **'{apr}%'**
+  String card_aprValue(String apr);
+
+  /// Web en.json "card.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to accounts'**
+  String get card_back;
+
+  /// Web en.json "card.chargeAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get card_chargeAmount;
+
+  /// Web en.json "card.chargeAmountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'As your statement shows it. It\'s recorded as spending on the card, under Interest & fees.'**
+  String get card_chargeAmountHint;
+
+  /// Web en.json "card.chargeAnnualFee".
+  ///
+  /// In en, this message translates to:
+  /// **'Annual fee'**
+  String get card_chargeAnnualFee;
+
+  /// Web en.json "card.chargeDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged'**
+  String get card_chargeDate;
+
+  /// Web en.json "card.chargeInterest".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get card_chargeInterest;
+
+  /// Web en.json "card.chargeSave".
+  ///
+  /// In en, this message translates to:
+  /// **'Log it'**
+  String get card_chargeSave;
+
+  /// Web en.json "card.chooseAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get card_chooseAccount;
+
+  /// Web en.json "card.dayOfMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of the month'**
+  String card_dayOfMonth(String day);
+
+  /// Web en.json "card.due".
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due'**
+  String get card_due;
+
+  /// Web en.json "card.feeLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Annual fee of {amount} logged.'**
+  String card_feeLogged(String amount);
+
+  /// Web en.json "card.feeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Log the annual fee on {name}'**
+  String card_feeTitle(String name);
+
+  /// Web en.json "card.figures".
+  ///
+  /// In en, this message translates to:
+  /// **'What this card owes'**
+  String get card_figures;
+
+  /// Web en.json "card.inPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'In your debt plan'**
+  String get card_inPlan;
+
+  /// Web en.json "card.interestLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest of {amount} logged.'**
+  String card_interestLogged(String amount);
+
+  /// Web en.json "card.interestTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Log interest on {name}'**
+  String card_interestTitle(String name);
+
+  /// Web en.json "card.itemsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get card_itemsHeading;
+
+  /// Web en.json "card.itemsTruncated".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the oldest 200 of {count}.'**
+  String card_itemsTruncated(String count);
+
+  /// Web en.json "card.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Spending on a card is unpaid until a payment covers it. Pay from an account to record the payment and tick off what it paid.'**
+  String get card_lede;
+
+  /// Web en.json "card.logFee".
+  ///
+  /// In en, this message translates to:
+  /// **'Log annual fee'**
+  String get card_logFee;
+
+  /// Web en.json "card.logInterest".
+  ///
+  /// In en, this message translates to:
+  /// **'Log interest'**
+  String get card_logInterest;
+
+  /// Web en.json "card.minimumPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum payment'**
+  String get card_minimumPayment;
+
+  /// Web en.json "card.minimumPaymentHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The monthly minimum on your statement.'**
+  String get card_minimumPaymentHint;
+
+  /// Web en.json "card.noLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a credit limit with Edit on the accounts page to see how much of it you\'re using.'**
+  String get card_noLimit;
+
+  /// Web en.json "card.noPayee".
+  ///
+  /// In en, this message translates to:
+  /// **'No payee'**
+  String get card_noPayee;
+
+  /// Web en.json "card.noPayments".
+  ///
+  /// In en, this message translates to:
+  /// **'No payments into this card yet.'**
+  String get card_noPayments;
+
+  /// Web en.json "card.nothingUnpaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing unpaid. Spending you record on this card shows here until a payment covers it.'**
+  String get card_nothingUnpaid;
+
+  /// Web en.json "card.ofLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of your {limit} limit'**
+  String card_ofLimit(String percent, String limit);
+
+  /// Web en.json "card.owes".
+  ///
+  /// In en, this message translates to:
+  /// **'Owes'**
+  String get card_owes;
+
+  /// Web en.json "card.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get card_paid;
+
+  /// Web en.json "card.paidChip".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid · {account} · {date}'**
+  String card_paidChip(String account, String date);
+
+  /// Web en.json "card.paidItems".
+  ///
+  /// In en, this message translates to:
+  /// **'paid {count} items'**
+  String card_paidItems(String count);
+
+  /// Web en.json "card.paidNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Payment of {amount} recorded.'**
+  String card_paidNotice(String amount);
+
+  /// Web en.json "card.paidOneItem".
+  ///
+  /// In en, this message translates to:
+  /// **'paid 1 item'**
+  String get card_paidOneItem;
+
+  /// Web en.json "card.partPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount}'**
+  String card_partPaid(String amount);
+
+  /// Web en.json "card.payAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get card_payAmount;
+
+  /// Web en.json "card.payAmountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The card owes {owed}. The oldest items the amount covers are ticked for you.'**
+  String card_payAmountHint(String owed);
+
+  /// Web en.json "card.payDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get card_payDate;
+
+  /// Web en.json "card.payFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from'**
+  String get card_payFrom;
+
+  /// Web en.json "card.payFromAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from…'**
+  String get card_payFromAction;
+
+  /// Web en.json "card.payFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The money leaves this account and arrives on the card, as one transfer.'**
+  String get card_payFromHint;
+
+  /// Web en.json "card.payItems".
+  ///
+  /// In en, this message translates to:
+  /// **'What this pays'**
+  String get card_payItems;
+
+  /// Web en.json "card.payOverTicked".
+  ///
+  /// In en, this message translates to:
+  /// **'The ticked items come to more than the amount. Raise the amount or untick one.'**
+  String get card_payOverTicked;
+
+  /// Web en.json "card.paySave".
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get card_paySave;
+
+  /// Web en.json "card.payTicked".
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked: {ticked}. Anything left over goes to the oldest unticked item.'**
+  String card_payTicked(String ticked);
+
+  /// Web en.json "card.payTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {name}'**
+  String card_payTitle(String name);
+
+  /// Web en.json "card.payWholeBalance".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the whole balance'**
+  String get card_payWholeBalance;
+
+  /// Web en.json "card.paymentFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'From {account}'**
+  String card_paymentFrom(String account);
+
+  /// Web en.json "card.paymentsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Recent payments'**
+  String get card_paymentsHeading;
+
+  /// Web en.json "card.statement".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get card_statement;
+
+  /// Web en.json "card.statementOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement on day {day}'**
+  String card_statementOn(String day);
+
+  /// Web en.json "card.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get card_undo;
+
+  /// Web en.json "card.undoBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} payment on {date} is deleted from both accounts, and the items it paid are unpaid again.'**
+  String card_undoBody(String amount, String date);
+
+  /// Web en.json "card.undoConfirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo payment'**
+  String get card_undoConfirm;
+
+  /// Web en.json "card.undoTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this payment?'**
+  String get card_undoTitle;
+
+  /// Web en.json "card.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} payment is undone. Its items are unpaid again.'**
+  String card_undone(String amount);
+
+  /// Web en.json "card.unpaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid items'**
+  String get card_unpaid;
+
+  /// Web en.json "card.unpaidDays".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid {days} days'**
+  String card_unpaidDays(String days);
+
+  /// Web en.json "card.unpaidMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String card_unpaidMany(String count);
+
+  /// Web en.json "card.unpaidOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 item'**
+  String get card_unpaidOne;
+
+  /// Web en.json "card.unpaidOneDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid 1 day'**
+  String get card_unpaidOneDay;
+
+  /// Web en.json "card.unpaidToday".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid since today'**
+  String get card_unpaidToday;
 
   /// Web en.json "categories.add".
   ///
@@ -4118,6 +4568,12 @@ abstract class AppLocalizations {
   /// **'Confirm the balance'**
   String get debt_detail_confirmBalance;
 
+  /// Web en.json "debt.detail.fromCard".
+  ///
+  /// In en, this message translates to:
+  /// **'This card\'s balance comes from its transactions, so it\'s paid from the card\'s page.'**
+  String get debt_detail_fromCard;
+
   /// Web en.json "debt.detail.logPayment".
   ///
   /// In en, this message translates to:
@@ -4129,6 +4585,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next: {name}'**
   String debt_detail_next(String name);
+
+  /// Web en.json "debt.detail.openCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Open the card'**
+  String get debt_detail_openCard;
 
   /// Web en.json "debt.detail.overTime".
   ///
@@ -5864,6 +6326,24 @@ abstract class AppLocalizations {
   /// **'This payment is linked to a transaction that isn\'t only the bill\'s — a check-in\'s charge, or one half of a transfer — so it can\'t be moved or changed from here. Mark the bill due first, then record the payment again.'**
   String get error_bill_payment_linked;
 
+  /// Web en.json "error.card-in-debt-plan".
+  ///
+  /// In en, this message translates to:
+  /// **'This card is already in your debt plan.'**
+  String get error_card_in_debt_plan;
+
+  /// Web en.json "error.card-item-paid".
+  ///
+  /// In en, this message translates to:
+  /// **'A payment has already paid this. Undo the payment on the card\'s page first.'**
+  String get error_card_item_paid;
+
+  /// Web en.json "error.card-payment-allocated".
+  ///
+  /// In en, this message translates to:
+  /// **'This payment has paid items on a card. Undo it on the card\'s page instead.'**
+  String get error_card_payment_allocated;
+
   /// Web en.json "error.charge-rule-limit-reached".
   ///
   /// In en, this message translates to:
@@ -5917,6 +6397,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The current password is not right.'**
   String get error_current_password_incorrect;
+
+  /// Web en.json "error.debt-balance-from-account".
+  ///
+  /// In en, this message translates to:
+  /// **'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.'**
+  String get error_debt_balance_from_account;
 
   /// Web en.json "error.forbidden".
   ///
@@ -6343,6 +6829,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That account is in a different currency. Choose one in your household\'s currency.'**
   String get error_validation_failed_currency_mismatch;
+
+  /// Web en.json "error.validation-failed.items-exceed-amount".
+  ///
+  /// In en, this message translates to:
+  /// **'The ticked items come to more than the amount.'**
+  String get error_validation_failed_items_exceed_amount;
+
+  /// Web en.json "error.validation-failed.not-a-card".
+  ///
+  /// In en, this message translates to:
+  /// **'Only a credit card has a limit, a statement day, a due day and an APR.'**
+  String get error_validation_failed_not_a_card;
+
+  /// Web en.json "error.validation-failed.not-a-card-item".
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t spending on this card.'**
+  String get error_validation_failed_not_a_card_item;
+
+  /// Web en.json "error.validation-failed.same-account".
+  ///
+  /// In en, this message translates to:
+  /// **'A card can\'t be paid from itself.'**
+  String get error_validation_failed_same_account;
 
   /// Web en.json "goals.add".
   ///
@@ -9780,6 +10290,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bills & income'**
   String get title_bills;
+
+  /// Web en.json "title.card".
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get title_card;
 
   /// Web en.json "title.categories".
   ///

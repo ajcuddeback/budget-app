@@ -180,6 +180,12 @@ export class DebtDetailPage {
 
   protected readonly debt = computed(() => this.detail()?.debt ?? null);
 
+  /** The card this debt reads its balance from, which is where it is paid; else `null`. */
+  protected readonly fromCard = computed(() => {
+    const debt = this.debt();
+    return debt?.balanceFromAccount ? debt.accountId : null;
+  });
+
   /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
   protected readonly today = computed(() => {
     const now = new Date();

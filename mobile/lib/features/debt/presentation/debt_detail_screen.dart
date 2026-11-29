@@ -238,13 +238,16 @@ class _DetailBody extends StatelessWidget {
               ),
             ),
           ),
+        // A card read from its ledger is paid from the card's page (money-flow.md).
+        if (debt.balanceFromAccount) Lede(l.debt_detail_fromCard),
         if (canWrite)
           Gutter(
             child: Wrap(
               spacing: SpaceTokens.s2,
               runSpacing: SpaceTokens.s1,
               children: [
-                FilledButton(onPressed: onLog, child: Text(l.debt_detail_logPayment)),
+                if (!debt.balanceFromAccount)
+                  FilledButton(onPressed: onLog, child: Text(l.debt_detail_logPayment)),
                 OutlinedButton(onPressed: onEdit, child: Text(l.debt_editTerms)),
                 if (debt.estimated)
                   OutlinedButton(onPressed: onConfirm, child: Text(l.debt_detail_confirmBalance)),
@@ -484,7 +487,9 @@ class _HistoryCard extends StatelessWidget {
     final rows = payments.content;
     return PlanCard(
       title: l.debt_history_heading,
-      action: canWrite ? OutlinedButton(onPressed: onLog, child: Text(l.debt_history_add)) : null,
+      action: canWrite && !debt.balanceFromAccount
+          ? OutlinedButton(onPressed: onLog, child: Text(l.debt_history_add))
+          : null,
       children: [
         if (rows.isEmpty)
           CardNote(l.debt_history_empty)

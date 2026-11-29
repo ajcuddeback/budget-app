@@ -69,7 +69,8 @@ class DebtTypeUpgradeIT {
                                     postgres.getPassword()));
             List<String> before = jdbc.queryForList(ROWS_WITHOUT_TYPE, String.class);
 
-            migrate(postgres, "latest");
+            // V24 alone: V25 (card items) adds debts.balance_from_account, a column of its own.
+            migrate(postgres, "24");
 
             assertThat(jdbc.queryForList(ROWS_WITHOUT_TYPE, String.class)).isEqualTo(before);
             assertThat(

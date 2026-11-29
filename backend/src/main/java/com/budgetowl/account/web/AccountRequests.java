@@ -2,6 +2,9 @@ package com.budgetowl.account.web;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.service.LastFourChange;
+import com.budgetowl.common.Change;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -50,6 +53,18 @@ public final class AccountRequests {
     private static final String AMOUNT_MESSAGE =
             "must be a signed decimal amount with at most 15 integer digits and 4 decimal places";
 
+    /** A credit limit: unsigned. Zero is refused in the service, which names the field. */
+    private static final String LIMIT = "[0-9]{1,15}(\\.[0-9]{1,4})?";
+
+    private static final String LIMIT_MESSAGE =
+            "must be a decimal amount with at most 15 integer digits and 4 decimal places";
+
+    /** The debt plan's rate shape: a percentage under 1000, at most three places. */
+    private static final String RATE = "[0-9]{1,3}(\\.[0-9]{1,3})?";
+
+    private static final String RATE_MESSAGE =
+            "must be a percentage under 1000 with at most 3 decimal places";
+
     /** At least one non-whitespace character. {@code DOTALL} so a newline cannot slip past. */
     // (?U) makes \\S Unicode-aware. Without it \\S is [^ \\t\\n\\x0B\\f\\r], so U+3000
     // IDEOGRAPHIC SPACE (and U+1680, U+2000-U+200A, U+2028, U+2029, U+205F) counted as
@@ -73,7 +88,11 @@ public final class AccountRequests {
             @Pattern(regexp = LAST_FOUR) String lastFour,
             @NotBlank String type,
             @NotBlank @Pattern(regexp = CURRENCY) String currency,
-            @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String openingBalance) {
+            @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String openingBalance,
+            @Pattern(regexp = LIMIT, message = LIMIT_MESSAGE) String creditLimit,
+            @Min(1) @Max(31) Integer statementDay,
+            @Min(1) @Max(31) Integer dueDay,
+            @Pattern(regexp = RATE, message = RATE_MESSAGE) String apr) {
 
         /** Redacted — see the class Javadoc. */
         @Override
@@ -125,8 +144,67 @@ public final class AccountRequests {
          */
         @NotNull private Long version;
 
+        @Pattern(regexp = LIMIT, message = LIMIT_MESSAGE)
+        private String creditLimit;
+
+        private boolean creditLimitMentioned;
+
+        @Min(1)
+        @Max(31)
+        private Integer statementDay;
+
+        private boolean statementDayMentioned;
+
+        @Min(1)
+        @Max(31)
+        private Integer dueDay;
+
+        private boolean dueDayMentioned;
+
+        @Pattern(regexp = RATE, message = RATE_MESSAGE)
+        private String apr;
+
+        private boolean aprMentioned;
+
         public void setName(String name) {
             this.name = name;
+        }
+
+        /** Each card term is three-way like the digits: absent keeps it, null clears it. */
+        public void setCreditLimit(String creditLimit) {
+            this.creditLimit = creditLimit;
+            this.creditLimitMentioned = true;
+        }
+
+        public void setStatementDay(Integer statementDay) {
+            this.statementDay = statementDay;
+            this.statementDayMentioned = true;
+        }
+
+        public void setDueDay(Integer dueDay) {
+            this.dueDay = dueDay;
+            this.dueDayMentioned = true;
+        }
+
+        public void setApr(String apr) {
+            this.apr = apr;
+            this.aprMentioned = true;
+        }
+
+        public Change<String> creditLimitChange() {
+            return Change.of(creditLimit, creditLimitMentioned);
+        }
+
+        public Change<Integer> statementDayChange() {
+            return Change.of(statementDay, statementDayMentioned);
+        }
+
+        public Change<Integer> dueDayChange() {
+            return Change.of(dueDay, dueDayMentioned);
+        }
+
+        public Change<String> aprChange() {
+            return Change.of(apr, aprMentioned);
         }
 
         /** Called by Jackson only when the property is present — that is the whole mechanism. */

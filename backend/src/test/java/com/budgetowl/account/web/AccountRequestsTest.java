@@ -257,7 +257,8 @@ class AccountRequestsTest {
 
     private static CreateAccountRequest create(
             String name, String lastFour, String type, String currency, String openingBalance) {
-        return new CreateAccountRequest(name, lastFour, type, currency, openingBalance);
+        return new CreateAccountRequest(
+                name, lastFour, type, currency, openingBalance, null, null, null, null);
     }
 
     private UpdateAccountRequest update(String body) {

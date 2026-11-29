@@ -1,0 +1,311 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { ApiError, asApiError } from '../../../core/api-error';
+import { AuthService } from '../../../core/auth.service';
+import { DateOnlyPipe, MoneyPipe, RatePipe } from '../../../core/i18n/format.pipes';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { MessageKey, MessageParams } from '../../../core/i18n/messages';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { sameAmount } from '../../../core/money';
+import { LastAccountService } from '../../../core/last-account.service';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
+import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { TransfersService } from '../../transactions/data/transfers.service';
+import { AddCardToPlanComponent } from '../components/add-card-to-plan.component';
+import { CardChargeComponent } from '../components/card-charge.component';
+import { PayCardComponent } from '../components/pay-card.component';
+import { Account } from '../data/account.models';
+import { AccountsService } from '../data/accounts.service';
+import {
+  AddCardToPlanRequest,
+  Card,
+  CardCharge,
+  CardChargeRequest,
+  CardItem,
+  CardPayment,
+  PayCardRequest,
+  localToday,
+  unpaidAge,
+} from '../data/card.models';
+import { CardsService } from '../data/cards.service';
+
+interface Said {
+  readonly key: MessageKey;
+  readonly params?: MessageParams;
+}
+
+/**
+ * A credit card's page (docs/features/money-flow.md, "Card items"): what it owes against its
+ * limit, its unpaid items with their ages, its recent payments, and the four things to do with it.
+ * A `VIEWER` sees every figure and none of the actions; the server refuses them a write anyway.
+ */
+@Component({
+  selector: 'app-card-page',
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MoneyPipe,
+    RatePipe,
+    DateOnlyPipe,
+    ErrorAlertComponent,
+    NoHouseholdComponent,
+    ConfirmDialogComponent,
+    PayCardComponent,
+    CardChargeComponent,
+    AddCardToPlanComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './card.page.html',
+  styleUrl: './card.page.css',
+})
+export class CardPage {
+  private readonly cards = inject(CardsService);
+  private readonly accountsService = inject(AccountsService);
+  private readonly transfers = inject(TransfersService);
+  private readonly auth = inject(AuthService);
+  private readonly i18n = inject(I18nService);
+  private readonly lastAccount = inject(LastAccountService);
+
+  private readonly id = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
+    { initialValue: '' },
+  );
+
+  protected readonly loading = signal(true);
+  protected readonly loadError = signal<ApiError | null>(null);
+  protected readonly noHousehold = signal(false);
+  protected readonly card = signal<Card | null>(null);
+  private readonly accounts = signal<readonly Account[]>([]);
+
+  protected readonly paying = signal(false);
+  protected readonly charging = signal<CardCharge | null>(null);
+  protected readonly planning = signal(false);
+  protected readonly undoing = signal<CardPayment | null>(null);
+  protected readonly dialogBusy = signal(false);
+  protected readonly dialogError = signal<ApiError | null>(null);
+  protected readonly notice = signal<Said | null>(null);
+  /** A refused undo: the confirmation has nowhere to say it, so the page does. */
+  protected readonly pageError = signal<ApiError | null>(null);
+
+  protected readonly today = localToday();
+
+  protected readonly canWrite = computed(() => {
+    const role = this.auth.membership()?.role;
+    return role === 'OWNER' || role === 'MEMBER';
+  });
+
+  /** Where a payment may come from: open, in the card's currency, and not the card itself. */
+  protected readonly sources = computed(() => {
+    const card = this.card();
+    return card
+      ? this.accounts().filter(
+          (account) =>
+            !account.archived &&
+            account.currency === card.currency &&
+            account.id !== card.accountId,
+        )
+      : [];
+  });
+
+  protected readonly defaultSource = computed(() =>
+    this.lastAccount.pick('card-payment', this.sources()),
+  );
+
+  /** "35% of your £5,000.00 limit", or `null` without a limit. */
+  protected readonly limitSaid = computed<Said | null>(() => {
+    const card = this.card();
+    if (!card?.creditLimit || card.utilization === null) {
+      return null;
+    }
+    return {
+      key: 'card.ofLimit',
+      params: {
+        percent: this.i18n.formatPercent(card.utilization),
+        limit: this.i18n.formatMoney(card.creditLimit, card.currency),
+      },
+    };
+  });
+
+  protected readonly unpaidSaid = computed((): Said => {
+    const card = this.card();
+    const count = card?.unpaidCount ?? 0;
+    return count === 1 ? { key: 'card.unpaidOne' } : { key: 'card.unpaidMany', params: { count } };
+  });
+
+  constructor() {
+    effect(() => {
+      const id = this.id();
+      if (id !== '') {
+        untracked(() => void this.load(id));
+      }
+    });
+  }
+
+  protected age(item: CardItem) {
+    return unpaidAge(item.date, this.today);
+  }
+
+  /** What an item came to, when a payment has paid part of it; else `null`. */
+  protected spent(item: CardItem): string | null {
+    const whole = item.amount.startsWith('-') ? item.amount.slice(1) : item.amount;
+    return sameAmount(whole, item.owed) ? null : whole;
+  }
+
+  protected async load(id = this.id()): Promise<void> {
+    this.loading.set(true);
+    this.loadError.set(null);
+    await this.auth.ensureLoaded();
+    if (!this.auth.membership()) {
+      this.noHousehold.set(true);
+      this.loading.set(false);
+      return;
+    }
+    try {
+      await this.read(id);
+      this.noHousehold.set(false);
+    } catch (thrown) {
+      const error = asApiError(thrown);
+      if (error.status === 403) {
+        this.noHousehold.set(true);
+      } else {
+        this.loadError.set(error);
+      }
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private async read(id: string): Promise<void> {
+    const [card, accounts] = await Promise.all([
+      firstValueFrom(this.cards.get(id)),
+      firstValueFrom(this.accountsService.list()),
+    ]);
+    this.card.set(card);
+    this.accounts.set(accounts.content);
+  }
+
+  // ---------------------------------------------------------------------------- the actions
+
+  protected openPay(): void {
+    this.reset();
+    this.paying.set(true);
+  }
+
+  protected openCharge(kind: CardCharge): void {
+    this.reset();
+    this.charging.set(kind);
+  }
+
+  protected openPlan(): void {
+    this.reset();
+    this.planning.set(true);
+  }
+
+  protected openUndo(payment: CardPayment): void {
+    this.reset();
+    this.undoing.set(payment);
+  }
+
+  protected async pay(request: PayCardRequest): Promise<void> {
+    const card = this.card();
+    if (!card) {
+      return;
+    }
+    await this.run(
+      async () => {
+        await firstValueFrom(this.cards.pay(card.accountId, request));
+        this.lastAccount.remember('card-payment', request.fromAccountId);
+      },
+      { key: 'card.paidNotice', params: { amount: this.money(request.amount) } },
+    );
+  }
+
+  protected async charge(request: CardChargeRequest): Promise<void> {
+    const card = this.card();
+    if (!card) {
+      return;
+    }
+    await this.run(() => firstValueFrom(this.cards.charge(card.accountId, request)), {
+      key: request.kind === 'INTEREST' ? 'card.interestLogged' : 'card.feeLogged',
+      params: { amount: this.money(request.amount) },
+    });
+  }
+
+  protected async addToPlan(request: AddCardToPlanRequest): Promise<void> {
+    const card = this.card();
+    if (!card) {
+      return;
+    }
+    await this.run(() => firstValueFrom(this.cards.addToPlan(card.accountId, request)), {
+      key: 'card.addedToPlan',
+    });
+  }
+
+  protected async undo(): Promise<void> {
+    const payment = this.undoing();
+    if (!payment) {
+      return;
+    }
+    await this.run(() => firstValueFrom(this.transfers.remove(payment.transferGroupId)), {
+      key: 'card.undone',
+      params: { amount: this.money(payment.amount) },
+    });
+    const refused = this.dialogError();
+    if (refused) {
+      this.reset();
+      this.pageError.set(refused);
+    }
+  }
+
+  protected undoMessage(payment: CardPayment): string {
+    return this.i18n.t('card.undoBody', {
+      amount: this.money(payment.amount),
+      date: this.i18n.formatDate(payment.date),
+    });
+  }
+
+  protected close(): void {
+    this.reset();
+  }
+
+  /** One write; its failure stays beside the sheet that caused it, and success reloads. */
+  private async run(request: () => Promise<unknown>, said: Said): Promise<void> {
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await request();
+      this.reset();
+      this.notice.set(said);
+      await this.read(this.id());
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  private reset(): void {
+    this.pageError.set(null);
+    this.paying.set(false);
+    this.charging.set(null);
+    this.planning.set(false);
+    this.undoing.set(null);
+    this.dialogError.set(null);
+  }
+
+  private money(amount: string | null | undefined): string {
+    return this.i18n.formatMoney(amount, this.card()?.currency ?? '');
+  }
+}

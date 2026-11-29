@@ -1,12 +1,14 @@
 package com.budgetowl.account.persistence;
 
 import com.budgetowl.account.domain.Account;
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -69,6 +71,16 @@ public interface AccountRepository extends Repository<Account, UUID> {
      * A {@code 403} would confirm it does.
      */
     Optional<Account> findByIdAndHouseholdId(UUID id, UUID householdId);
+
+    /**
+     * The same, holding the row until the transaction ends: <b>Pay from</b> takes the card's lock
+     * before it reads what its items still owe, so two payments of one item queue rather than both
+     * paying it.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from Account a where a.id = :id and a.householdId = :householdId")
+    Optional<Account> findByIdAndHouseholdIdForUpdate(
+            @Param("id") UUID id, @Param("householdId") UUID householdId);
 
     /**
      * The default listing: this household's unarchived accounts, ordered by name

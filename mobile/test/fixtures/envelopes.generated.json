@@ -55,6 +55,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -329,6 +333,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1068,6 +1074,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1342,6 +1352,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1988,6 +2000,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2262,6 +2278,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2906,6 +2924,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3180,6 +3202,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3804,6 +3828,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4078,6 +4106,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4706,6 +4736,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4980,6 +5014,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5641,6 +5677,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5915,6 +5955,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -6573,6 +6615,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -6847,6 +6893,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7505,6 +7553,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -7779,6 +7831,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8420,6 +8474,10 @@
         "balance" : "1587.5500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -8694,6 +8752,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -9261,6 +9321,10 @@
         "balance" : "1563.7500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -9530,6 +9594,8 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -9556,6 +9622,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10171,6 +10239,10 @@
         "balance" : "1551.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10445,6 +10517,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10466,6 +10540,8 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -10492,6 +10568,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11084,6 +11162,8 @@
         "period" : "2026-08"
       },
       "bill" : null,
+      "cardItem" : null,
+      "cardCharge" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 0
@@ -11119,6 +11199,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11198,6 +11280,10 @@
         "balance" : "1551.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11472,6 +11558,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11498,6 +11586,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -11524,6 +11614,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12139,6 +12231,8 @@
         "period" : "2026-08"
       },
       "bill" : null,
+      "cardItem" : null,
+      "cardCharge" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 0
@@ -12184,6 +12278,10 @@
         "balance" : "1541.5000",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12458,6 +12556,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12484,6 +12584,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12510,6 +12612,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -12536,6 +12640,8 @@
           "period" : "2026-08"
         },
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0

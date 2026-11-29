@@ -1,0 +1,62 @@
+package com.budgetowl.card.service;
+
+import com.budgetowl.common.Money;
+import com.budgetowl.transaction.domain.CardCharge;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * A card's page (docs/features/money-flow.md, "Card items").
+ *
+ * @param owed what the card owes: its balance the other way up, negative when it is in credit
+ * @param utilization owed ÷ limit to four places, zero when it owes nothing, or null with no limit
+ * @param unpaidTotal what every unpaid item still owes, not only the ones in {@code items}
+ * @param items the unpaid items, oldest first, at most {@link CardService#MAXIMUM_ITEMS}
+ * @param payments the latest payments into the card, newest first
+ * @param debtId the debt this card was added to the plan as, or null
+ */
+public record CardView(
+        UUID accountId,
+        String name,
+        String lastFour,
+        boolean archived,
+        Money owed,
+        Money creditLimit,
+        BigDecimal utilization,
+        Integer statementDay,
+        Integer dueDay,
+        BigDecimal apr,
+        Money unpaidTotal,
+        long unpaidCount,
+        List<Item> items,
+        boolean itemsTruncated,
+        List<CardPaymentView> payments,
+        UUID debtId) {
+
+    /**
+     * @param amount the transaction's own, negative
+     * @param owed what is still owed on it, positive
+     */
+    public record Item(
+            UUID transactionId,
+            LocalDate date,
+            String payeeName,
+            String note,
+            CardCharge charge,
+            Money amount,
+            Money owed) {
+
+        @Override
+        public String toString() {
+            return "Item[transactionId=" + transactionId + "]";
+        }
+    }
+
+    /** Redacted: names, digits and amounts. */
+    @Override
+    public String toString() {
+        return "CardView[accountId=" + accountId + ", unpaidCount=" + unpaidCount + "]";
+    }
+}

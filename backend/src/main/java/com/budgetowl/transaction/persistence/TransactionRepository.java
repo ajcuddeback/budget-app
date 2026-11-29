@@ -164,6 +164,36 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
      * <p><b>Batched by design.</b> The accounts list asks about every row at once; asking per
      * account would be an N+1 on the hot path of the main screen.
      */
+    /**
+     * The ledger figures a card in the debt plan is read from, for several cards in one query. A
+     * payment is a transfer leg arriving; interest is a row logged as {@code INTEREST}.
+     */
+    @Query(
+            """
+            select new com.budgetowl.transaction.persistence.CardLedger(
+                       t.accountId,
+                       sum(t.amount),
+                       sum(case when t.amount > 0 and t.transferGroupId is not null
+                                then 1 else 0 end),
+                       max(case when t.amount > 0 and t.transferGroupId is not null
+                                then t.date end),
+                       sum(case when t.amount > 0 and t.transferGroupId is not null
+                                     and t.date between :from and :to
+                                then t.amount end),
+                       sum(case when t.cardCharge = com.budgetowl.transaction.domain.CardCharge.INTEREST
+                                     and t.date between :from and :to
+                                then 1 else 0 end))
+            from Transaction t
+            where t.householdId = :householdId
+              and t.accountId in :accountIds
+            group by t.accountId
+            """)
+    List<CardLedger> cardLedgers(
+            @Param("householdId") UUID householdId,
+            @Param("accountIds") Collection<UUID> accountIds,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
     @Query(
             """
             select new com.budgetowl.transaction.persistence.AccountTotal(

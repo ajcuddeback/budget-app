@@ -199,6 +199,11 @@ export interface Debt {
   /** **Can be negative** (ADR-0036). See the type's own notes. */
   planExtra: string | null;
   accountId: string | null;
+  /**
+   * A card added to the plan from its own page: what it owes is the card's ledger, and it is paid
+   * there, so this page records no payment and no statement for it. Absent from an older server.
+   */
+  balanceFromAccount?: boolean;
   billId: string | null;
   customOrder: number | null;
   archived: boolean;

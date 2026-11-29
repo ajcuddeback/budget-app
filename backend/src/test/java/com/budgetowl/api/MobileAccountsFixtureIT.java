@@ -172,6 +172,115 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         write(record, "accounts", stable);
     }
 
+    // ==================================================================================== cards
+
+    /**
+     * The Travel Card's page and its writes, in order: a viewer refused, Pay from with $80 that
+     * pays City Transit and part of Corner Kitchen, interest logged, Add to debt plan, and the
+     * payment undone (docs/features/money-flow.md, "Card items").
+     */
+    @Test
+    void the_committed_mobile_cards_fixtures_are_what_the_application_returns() throws IOException {
+        // The clock bean is shared: this story runs at real time, but for Home's reads.
+        clock.followRealTime();
+        Phones phones = seedPhones();
+        ApiClient owner = phones.household().owner();
+        Map<UUID, String> stable = new LinkedHashMap<>();
+
+        UUID everyday = account(owner, "Everyday Checking", "4417", "CHECKING", "USD", "1641.75");
+        UUID travel =
+                id(
+                        ok(
+                                owner.post(
+                                        "/api/accounts",
+                                        """
+                                        {"name":"Travel Card","lastFour":"8820",
+                                         "type":"CREDIT_CARD","currency":"USD",
+                                         "openingBalance":"-215.24","creditLimit":"5000.00",
+                                         "statementDay":3,"dueDay":28,"apr":"22.900"}
+                                        """),
+                                201));
+        UUID transit = spend(owner, travel, "2026-08-05", "-62.00", "City Transit", "Transport");
+        spend(owner, travel, "2026-08-09", "-41.20", "Corner Kitchen", "Eating Out");
+        nameCards(stable);
+
+        MobileRecorder record = phones.record();
+        Caller you = phones.owner();
+        Caller viewer = phones.viewer();
+        String card = "/api/accounts/" + travel + "/card";
+        String payment =
+                """
+                {"fromAccountId":"%s","amount":"80.00","date":"2026-08-20","itemIds":["%s"]}"""
+                        .formatted(everyday, transit);
+
+        record.in("card");
+        readCard(record, you, card);
+
+        record.in("card-viewer");
+        readCard(record, viewer, card);
+        record.send(viewer, "POST", "/api/accounts/" + travel + "/card-payments", payment);
+
+        record.in("card");
+        record.sendThen(
+                "card-paid", you, "POST", "/api/accounts/" + travel + "/card-payments", payment);
+        nameCards(stable);
+        record.in("card-paid");
+        readCard(record, you, card);
+
+        record.sendThen(
+                "card-interest",
+                you,
+                "POST",
+                "/api/accounts/" + travel + "/card-charges",
+                """
+                {"kind":"INTEREST","amount":"4.85","date":"2026-08-20"}""");
+        nameCards(stable);
+        record.in("card-interest");
+        readCard(record, you, card);
+
+        record.sendThen(
+                "card-in-plan",
+                you,
+                "POST",
+                "/api/accounts/" + travel + "/debt",
+                """
+                {"minimumPayment":"35.00","apr":"22.9"}""");
+        nameCards(stable);
+        record.in("card-in-plan");
+        readCard(record, you, card);
+
+        String transfer =
+                jdbc.queryForObject(
+                                "SELECT transfer_group_id FROM transactions"
+                                        + " WHERE transfer_group_id IS NOT NULL LIMIT 1",
+                                UUID.class)
+                        .toString();
+        record.sendThen("card-undone", you, "DELETE", "/api/transfers/" + transfer, null);
+        record.in("card-undone");
+        readCard(record, you, card);
+
+        write(record, "cards", stable);
+    }
+
+    private void readCard(MobileRecorder record, Caller who, String card) {
+        readAll(record, who);
+        record.send(who, "GET", card, null);
+    }
+
+    /** As {@link #name}, and the two things only a card story has: its transfer and its debt. */
+    private void nameCards(Map<UUID, String> stable) {
+        name(stable);
+        Set<String> used = new HashSet<>(stable.values());
+        nameAll(
+                stable,
+                used,
+                """
+                SELECT DISTINCT transfer_group_id AS id, 'tg-' || date AS label
+                  FROM transactions WHERE transfer_group_id IS NOT NULL ORDER BY label
+                """);
+        nameAll(stable, used, "SELECT id, 'deb-' || name AS label FROM debts ORDER BY name");
+    }
+
     // =============================================================================== categories
 
     /**

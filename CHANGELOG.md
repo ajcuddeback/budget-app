@@ -17,12 +17,23 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   other loan, on the web and on the phone. Pick it when you add a debt or edit its terms, and it
   shows on the debt's row. After upgrading, your cards read **Credit card** and your other debts
   **Other loan** until you change them; nothing else about them changes. (#37)
+- **Credit cards have a page of their own**, on the web and on the phone: what the card owes, how
+  much of your limit that is, each purchase not yet paid with how long it has waited, and recent
+  payments. **Pay from…** records one transfer from the account you choose and ticks off the
+  oldest purchases it covers; you can change the ticks, or **Pay the whole balance**. **Undo**
+  returns the purchases to unpaid. **Log interest** and **Log annual fee** record them on the card
+  under _Interest & fees_. A card can now have a credit limit, statement day, due day and APR, and
+  **Add to debt plan** puts it in the plan owing what the card owes. See
+  [Pay a credit card](userguide/features/pay-a-credit-card.md).
 
 ### Upgrading
 
 - Upgrade the server before installing the new phone app: a new phone sends a debt's type, which
   an older server refuses. Existing cards become **Credit card** and other debts **Other loan**;
   every other figure is unchanged.
+- Purchases on a card recorded before this version are not listed as unpaid; the card's balance is
+  unchanged and paying the whole balance still pays them. Debts already linked to a card keep their
+  own balance. Update the server before the phone.
 
 ## [0.4.0] - 2026-11-29
 

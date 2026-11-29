@@ -64,6 +64,7 @@ public record DebtView(
         Money planMinimum,
         Money planExtra,
         UUID accountId,
+        boolean balanceFromAccount,
         UUID billId,
         Integer customOrder,
         boolean archived,

@@ -56,7 +56,12 @@ of them.
    starts with a minus** — a credit card with 420.50 outstanding opens at **-420.50**. Use digits
    and a dot, with no currency symbol.
 
-   ![The Add an account window scrolled down to the Opening balance field, which contains -420.50, with the circled field above the hint "What the account held when you started tracking it."](../images/add-an-account--opening-balance.png)
+   ![The Add an account window scrolled down to the Opening balance field, which contains -420.50, with the card terms below it: Credit limit, Statement day, Payment due day and APR.](../images/add-an-account--opening-balance.png)
+
+   For a **Credit card**, the window also asks for its **Card terms**: the **Credit limit**, the
+   **Statement day**, the **Payment due day** and the **APR**. All are optional; you can add them
+   later with **Edit**. With a limit, the card's own page shows how much of it you're using — see
+   [Pay a credit card](pay-a-credit-card.md).
 
 8. Select **Save account**.
 

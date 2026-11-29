@@ -194,6 +194,29 @@ public enum ErrorCode {
     DEBT_PAID_OFF("debt-paid-off", 409, "This debt is paid off"),
 
     /**
+     * A card in the debt plan takes its balance from the card's ledger, so it is paid from the
+     * card's page. A debt payment, a statement figure, another account or a bill would be a second
+     * record of what the ledger already says (docs/features/money-flow.md).
+     */
+    DEBT_BALANCE_FROM_ACCOUNT(
+            "debt-balance-from-account", 409, "This debt's balance comes from its card"),
+
+    /** A card is in the debt plan at most once. */
+    CARD_IN_DEBT_PLAN("card-in-debt-plan", 409, "This card is already in the debt plan"),
+
+    /**
+     * A card item that a payment paid, in full or in part, keeps the amount and standing it was
+     * paid at and cannot be deleted. Undoing the payment is the way back.
+     */
+    CARD_ITEM_PAID("card-item-paid", 409, "A payment has paid this card item"),
+
+    /**
+     * A card payment that paid card items cannot be split, moved, or re-stated below what it paid:
+     * its items would be paid by nothing. Deleting it is the undo.
+     */
+    CARD_PAYMENT_ALLOCATED("card-payment-allocated", 409, "This payment has paid card items"),
+
+    /**
      * A household is capped at {@code GoalService.MAXIMUM_PER_HOUSEHOLD} goals, and a goal at
      * {@code GoalService.MAXIMUM_CONTRIBUTIONS_PER_GOAL} contributions.
      *

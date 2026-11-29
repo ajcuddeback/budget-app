@@ -1,8 +1,8 @@
 # Feature: Money flow
 
-- **Status:** Agreed 2026-11-28 — step 1 shipped on the web and the phone; the rest in the order below (#23, #24, #30, #31)
+- **Status:** Agreed 2026-11-28 — steps 1 and 2 shipped on the web and the phone; the rest in the order below (#24, #30, #31)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-28
+- **Last updated:** 2026-11-29
 - **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
   `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
@@ -78,26 +78,100 @@ that already existed (put in an envelope, a check-in's charge).
 
 ## Card items
 
-- A spending transaction on a `CREDIT_CARD` account is a **card item**. It is **unpaid** until a
-  payment into the card covers it.
-- **Pay from** opens a sheet listing the card's unpaid items. Entering an amount ticks the oldest
-  first; the person can change the ticks. Saving records one transfer and marks exactly the ticked
-  items paid by it; an amount that covers part of an item leaves it unpaid with what is still owed.
-  **Pay the whole balance** ticks every item.
-- An unpaid item shows its **age** ("unpaid 6 days"). After **more than 5 days** the phone shows
-  **one** local notification for it (#23); none once paid.
-- Undo: removing a payment returns its items to unpaid. A paid item can't be deleted until its
-  payment is undone, so a payment never covers nothing.
-- A card has an optional **credit limit**, **statement day**, **due day** and **APR** (#31). Its page
-  shows balance ÷ limit.
+- A **card item** is a spending transaction (negative, not half of a transfer) on a `CREDIT_CARD`
+  account, recorded on or after the account's `card_items_since` (none: every one). It is
+  **unpaid** until payments into the card cover all of it.
+- **Pay from** opens a sheet listing the card's unpaid items, oldest first. Entering an amount ticks
+  the oldest first, each one the amount covers in full; the person can change the ticks. Saving
+  records **one transfer** from the chosen account into the card and pays exactly the ticked items
+  in full. What the amount has left over goes to the oldest unticked items in turn, so an item it
+  reaches only in part stays unpaid showing what is still owed; anything beyond every item is
+  simply paid into the card. Ticks that need more than the amount are refused. **Pay the whole
+  balance** enters what the card owes and ticks every item.
+- An unpaid item shows its **age** from its date (*"unpaid 6 days"*). Reminders are step 6: after
+  **more than 5 days** the phone shows **one** local notification for it (#23); none once paid.
+- **Undo** is deleting the payment's transfer: its items return to unpaid. A paid or part-paid item
+  can't be deleted, re-stated, moved or made into a transfer leg until its payments are undone
+  (`409 card-item-paid`), and a payment can't be split, re-stated below what it paid or moved off
+  the card (`409 card-payment-allocated`), so a payment never covers nothing.
+- **Log interest** and **Log the annual fee** record a spending transaction on the card, category
+  *Interest & fees* (made the first time it is needed; left uncategorised if the household has a
+  different category of that name or is at its category limit), marked with what it is. Both are
+  card items like any other.
+- A card has an optional **credit limit**, **statement day**, **due day** and **APR** (#31). Its
+  page shows what it owes, the limit, and owed ÷ limit (*"34% of your $5,000.00 limit"*).
+- The card's page (web `/accounts/{id}/card`; the phone opens it from the account) shows those
+  figures, the unpaid items with their ages, the recent payments with **Undo**, and **Pay from**,
+  **Log interest**, **Log annual fee** and **Add to debt plan** (or *In your debt plan*). A
+  `VIEWER` sees everything and none of the actions. The accounts list links each card to its
+  page, and a ledger row on a card shows *Unpaid · 6 days* or *Paid · SoFi Checking · Nov 3*.
+
+### Data model (`V25`)
+
+- `accounts`: `credit_limit numeric(19,4)` (> 0), `statement_day` and `due_day` (`smallint`,
+  1–31), `apr numeric(6,3)` (0 ≤ apr < 1000, the debt plan's bound), all nullable and only on a
+  `CREDIT_CARD` (`ck_accounts_card_terms_on_cards`; changing the type away clears them), and
+  `card_items_since timestamptz` (see Upgrade). A day past a month's end means its last day.
+- `transactions.card_charge`: `INTEREST`, `ANNUAL_FEE` or null; only on money leaving.
+- `card_item_payments`: `id`, `household_id`, `item_id` (the card item), `payment_id` (the card's
+  leg of the payment transfer), `amount numeric(19,4) > 0`, `created_at`. Composite foreign keys
+  on `(id, household_id)`, unique `(item_id, payment_id)`. Deleting the payment leg cascades
+  (undo); deleting a paid item is refused by the foreign key. A trigger keeps both rows on the same
+  card, the item spending and the payment a transfer leg arriving, and neither over-paid; another
+  refuses the edits listed under Undo.
+- `debts.balance_from_account boolean NOT NULL DEFAULT false`, true only with an `account_id`, at
+  most one per account.
+
+What is owed on an item is `−amount − Σ allocations`. Nothing stores "paid"; it is derived.
+
+### API
+
+| Method | Path | |
+| ------ | ---- | - |
+| `POST` · `PATCH` | `/api/accounts`, `/api/accounts/{id}` | optional `creditLimit` (amount string), `statementDay`, `dueDay`, `apr` (rate string); on `PATCH` absent keeps, `null` clears. On another type: `400 validation-failed`, reason `not-a-card` |
+| `GET` | `/api/accounts`, `/api/accounts/{id}` | each account adds those four (null when unset) |
+| `GET` | `/api/accounts/{id}/card` | `owed`, `creditLimit`, `utilization` (owed ÷ limit, 4 places, or null), the four terms, `unpaidTotal`, `unpaidCount`, `items` (unpaid, oldest first, at most 200: `transactionId`, `date`, `payeeName`, `note`, `charge`, `amount`, `owed`), `itemsTruncated`, `payments` (latest 20: `transferGroupId`, `date`, `amount`, `fromAccountId`, `fromAccountName`, `itemsPaid`), `debtId`. `404` for a non-card |
+| `POST` | `/api/accounts/{id}/card-payments` | `{fromAccountId, amount, date, itemIds[≤200], note?}` → `201` the payment. One transfer and its allocations, in one database transaction |
+| `POST` | `/api/accounts/{id}/card-charges` | `{kind: INTEREST \| ANNUAL_FEE, amount, date}` → `201` the transaction |
+| `POST` | `/api/accounts/{id}/debt` | **Add to debt plan**: `{minimumPayment, apr?}` (the card's APR when absent; one of them required) → `201` the debt |
+| `DELETE` | `/api/transfers/{id}` | unchanged; on a payment it is **Undo** |
+
+Ledger rows add `cardItem` (`owed`, `paid`, `paidOn`, `paidFromAccountName`, `transferGroupId`) on a
+card item and `cardCharge`; debts add `balanceFromAccount`. Refusals: `404` for an account, item
+or source that is not this household's or not this card's (an id is never evidence of ownership);
+`409 account-archived`; `400 validation-failed` naming the field, with reason `currency-mismatch`
+(the source is in another currency), `same-account`, `not-a-card-item` or `items-exceed-amount`;
+`409 card-item-paid` for a ticked item already paid; `409 card-in-debt-plan`; `409
+debt-balance-from-account`.
+
+### Who can pay, see or undo
+
+Assets: what a household owes and what it paid, and the link between them. Every endpoint resolves
+the household from the caller's membership and every id through it, so another household's card,
+item or account is a `404`, never a `403`. An `OWNER` or `MEMBER` may pay, log a charge, set the
+terms, add the card to the plan and undo; a `VIEWER` sees the page and gets `403` on every write,
+under the session and the bearer transport alike, and CSRF applies to the session. A payment locks
+the card's row first, so two people paying the same items at once are serialised and the second is
+told `card-item-paid` rather than both being recorded against one item. The rules that keep a payment
+honest (same card, never over-paid, never left covering nothing) are in the database as well as the
+service. No amount, name or digit is logged; log lines carry ids. Not addressed: who made a payment
+(the same gap transfers have), and `Idempotency-Key`, which no money endpoint has yet: a retried
+**Pay from** after a timeout can record a second payment, which the person can see and undo.
 
 ## Cards and the debt plan
 
-A card joins the debt plan **only** when you press **Add to debt plan** on it. A debt linked to a
-card account takes its **balance from the card's ledger** — the account is the record of what is
-owed — and treats payments into the card as its payments. Interest is what you log on the card.
-The plan's projections (ADR-0043's once-a-month interest) work from that balance as they do for
-any debt. A card not in the plan is never counted as debt.
+A card joins the debt plan **only** when you press **Add to debt plan** on it. That debt is linked
+to the card with `balance_from_account`, and takes its **balance from the card's ledger** (what the
+card owes, the account being the record of it) as `CONFIRMED` today, never estimated. Payments
+into the card this month count as paid towards it; interest logged on the card this month books the
+month (ADR-0043). The plan's projections work from that balance as for any debt. A card owing
+nothing is listed and not ranked, and returns to the plan when it owes again.
+
+It is paid from the card's page, not the debt's: logging, previewing or correcting a debt payment,
+confirming a balance, unlinking the account or linking a bill are refused with `409
+debt-balance-from-account`, and the weekly check-in does not offer it. Deleting or archiving the
+debt takes the card out of the plan. A card not in the plan is never counted as debt. Debts linked
+to an account before this keep the balance they had (`balance_from_account` false).
 
 ## Planned and unplanned spending
 
@@ -147,6 +221,13 @@ keep both** (for a payment that really was made twice). Rows with no likely matc
   envelope entries are already links.
 - New fields are optional; an older phone keeps recording plan items as today. The server
   upgrades first (CLAUDE.md #11).
+- **Card items count from the upgrade.** `V25` sets `card_items_since` to the moment it runs on
+  every account that already exists, so spending recorded before then is neither unpaid nor paid:
+  an existing card shows no unpaid items on day one rather than a year of *"unpaid 400 days"*. Its
+  balance is unchanged, and **Pay the whole balance** still pays all of it. An account created
+  afterwards has none, so all its spending is card items; changing a type does not move it. Every
+  card term starts empty, no transaction is a charge, and every existing debt keeps its own
+  balance (`balance_from_account` false). Proved on the demo household by `CardItemsUpgradeIT`.
 - **Unplanned** counts from the month this ships, so an install with history isn't shown a year of
   "unplanned" spending on day one. A one-time "review last month" is offered instead.
 
@@ -171,6 +252,19 @@ Each step ships on its own, with its own migration, tests, user-guide pages and 
    card is a choice, flagged only when it can't be paid by the due date.
 3. **Pay from** (owner, 2026-11-28): the sheet opens with the oldest unpaid items ticked up to the
    amount, the ticks can be changed before saving, and "Pay the whole balance" ticks every item.
+
+4. **Existing card spending is not a card item** (agent, pending owner): counted from the
+   upgrade (`card_items_since`), rather than marked paid by a payment nobody recorded or shown as
+   months unpaid.
+5. **What a Pay from amount has left over** (agent, pending owner) goes to the oldest unticked
+   items, so the items still owed add up to what was not paid; ticks never exceed the amount.
+6. **Pay from takes the card's currency** (agent, pending owner): a source in another currency is
+   refused (`currency-mismatch`), though a transfer may cross currencies (ADR-0033), because the
+   items are paid in the card's currency and a rate would have to be invented.
+7. **A card in the plan is paid from its page** (agent, pending owner): debt-payment writes are
+   refused on it, so one payment can't be counted by both the ledger and a debt payment row.
+8. **Card terms belong to a card** (agent, pending owner): refused on another type, and cleared
+   when a card's type is changed away.
 
 ## Out of scope
 

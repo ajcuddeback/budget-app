@@ -20,6 +20,10 @@
   "@accounts_added": {
     "description": "Web en.json \"accounts.added\"."
   },
+  "accounts_apr": "APR (%)",
+  "@accounts_apr": {
+    "description": "Web en.json \"accounts.apr\"."
+  },
   "accounts_archive": "Archive",
   "@accounts_archive": {
     "description": "Web en.json \"accounts.archive\"."
@@ -61,6 +65,14 @@
   "@accounts_archivedTag": {
     "description": "Web en.json \"accounts.archivedTag\"."
   },
+  "accounts_cardTerms": "Card terms",
+  "@accounts_cardTerms": {
+    "description": "Web en.json \"accounts.cardTerms\"."
+  },
+  "accounts_cardTermsHint": "All optional. With a limit, the card's page shows how much of it you're using.",
+  "@accounts_cardTermsHint": {
+    "description": "Web en.json \"accounts.cardTermsHint\"."
+  },
   "accounts_conflictBody": "Nothing you typed has been saved. This is what the account says now:",
   "@accounts_conflictBody": {
     "description": "Web en.json \"accounts.conflictBody\"."
@@ -89,6 +101,10 @@
   "@accounts_conflictUseLatest": {
     "description": "Web en.json \"accounts.conflictUseLatest\"."
   },
+  "accounts_creditLimit": "Credit limit",
+  "@accounts_creditLimit": {
+    "description": "Web en.json \"accounts.creditLimit\"."
+  },
   "accounts_currency": "Currency",
   "@accounts_currency": {
     "description": "Web en.json \"accounts.currency\"."
@@ -100,6 +116,10 @@
   "accounts_currencyLocked": "The currency cannot be changed once an account has transactions: the amounts already recorded would quietly start meaning something else.",
   "@accounts_currencyLocked": {
     "description": "Web en.json \"accounts.currencyLocked\"."
+  },
+  "accounts_dayHint": "Days of the month, 1 to 31. A day a month doesn't have means its last day.",
+  "@accounts_dayHint": {
+    "description": "Web en.json \"accounts.dayHint\"."
   },
   "accounts_delete": "Delete",
   "@accounts_delete": {
@@ -121,6 +141,10 @@
   "accounts_deletedNotice": "That account has been deleted.",
   "@accounts_deletedNotice": {
     "description": "Web en.json \"accounts.deletedNotice\"."
+  },
+  "accounts_dueDay": "Payment due day",
+  "@accounts_dueDay": {
+    "description": "Web en.json \"accounts.dueDay\"."
   },
   "accounts_edit": "Edit",
   "@accounts_edit": {
@@ -227,6 +251,10 @@
   "accounts_state": "Status",
   "@accounts_state": {
     "description": "Web en.json \"accounts.state\"."
+  },
+  "accounts_statementDay": "Statement day",
+  "@accounts_statementDay": {
+    "description": "Web en.json \"accounts.statementDay\"."
   },
   "accounts_subtotal": "Subtotal",
   "@accounts_subtotal": {
@@ -1474,6 +1502,402 @@
   "bills_variesBy": "Varies by up to",
   "@bills_variesBy": {
     "description": "Web en.json \"bills.variesBy\"."
+  },
+  "card_addToPlan": "Add to debt plan",
+  "@card_addToPlan": {
+    "description": "Web en.json \"card.addToPlan\"."
+  },
+  "card_addToPlanBody": "The plan will count what this card owes, {owed} today, and follow its spending and payments from here.",
+  "@card_addToPlanBody": {
+    "description": "Web en.json \"card.addToPlanBody\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "card_addToPlanTitle": "Add {name} to your debt plan",
+  "@card_addToPlanTitle": {
+    "description": "Web en.json \"card.addToPlanTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_addedToPlan": "Added to your debt plan.",
+  "@card_addedToPlan": {
+    "description": "Web en.json \"card.addedToPlan\"."
+  },
+  "card_allTransactions": "See all this card's transactions",
+  "@card_allTransactions": {
+    "description": "Web en.json \"card.allTransactions\"."
+  },
+  "card_aprValue": "{apr}%",
+  "@card_aprValue": {
+    "description": "Web en.json \"card.aprValue\".",
+    "placeholders": {
+      "apr": {
+        "type": "String"
+      }
+    }
+  },
+  "card_back": "Back to accounts",
+  "@card_back": {
+    "description": "Web en.json \"card.back\"."
+  },
+  "card_chargeAmount": "Amount",
+  "@card_chargeAmount": {
+    "description": "Web en.json \"card.chargeAmount\"."
+  },
+  "card_chargeAmountHint": "As your statement shows it. It's recorded as spending on the card, under Interest & fees.",
+  "@card_chargeAmountHint": {
+    "description": "Web en.json \"card.chargeAmountHint\"."
+  },
+  "card_chargeAnnualFee": "Annual fee",
+  "@card_chargeAnnualFee": {
+    "description": "Web en.json \"card.chargeAnnualFee\"."
+  },
+  "card_chargeDate": "Date charged",
+  "@card_chargeDate": {
+    "description": "Web en.json \"card.chargeDate\"."
+  },
+  "card_chargeInterest": "Interest",
+  "@card_chargeInterest": {
+    "description": "Web en.json \"card.chargeInterest\"."
+  },
+  "card_chargeSave": "Log it",
+  "@card_chargeSave": {
+    "description": "Web en.json \"card.chargeSave\"."
+  },
+  "card_chooseAccount": "Choose an account",
+  "@card_chooseAccount": {
+    "description": "Web en.json \"card.chooseAccount\"."
+  },
+  "card_dayOfMonth": "Day {day} of the month",
+  "@card_dayOfMonth": {
+    "description": "Web en.json \"card.dayOfMonth\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "card_due": "Payment due",
+  "@card_due": {
+    "description": "Web en.json \"card.due\"."
+  },
+  "card_feeLogged": "Annual fee of {amount} logged.",
+  "@card_feeLogged": {
+    "description": "Web en.json \"card.feeLogged\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_feeTitle": "Log the annual fee on {name}",
+  "@card_feeTitle": {
+    "description": "Web en.json \"card.feeTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_figures": "What this card owes",
+  "@card_figures": {
+    "description": "Web en.json \"card.figures\"."
+  },
+  "card_inPlan": "In your debt plan",
+  "@card_inPlan": {
+    "description": "Web en.json \"card.inPlan\"."
+  },
+  "card_interestLogged": "Interest of {amount} logged.",
+  "@card_interestLogged": {
+    "description": "Web en.json \"card.interestLogged\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_interestTitle": "Log interest on {name}",
+  "@card_interestTitle": {
+    "description": "Web en.json \"card.interestTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_itemsHeading": "Unpaid",
+  "@card_itemsHeading": {
+    "description": "Web en.json \"card.itemsHeading\"."
+  },
+  "card_itemsTruncated": "Showing the oldest 200 of {count}.",
+  "@card_itemsTruncated": {
+    "description": "Web en.json \"card.itemsTruncated\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "card_lede": "Spending on a card is unpaid until a payment covers it. Pay from an account to record the payment and tick off what it paid.",
+  "@card_lede": {
+    "description": "Web en.json \"card.lede\"."
+  },
+  "card_logFee": "Log annual fee",
+  "@card_logFee": {
+    "description": "Web en.json \"card.logFee\"."
+  },
+  "card_logInterest": "Log interest",
+  "@card_logInterest": {
+    "description": "Web en.json \"card.logInterest\"."
+  },
+  "card_minimumPayment": "Minimum payment",
+  "@card_minimumPayment": {
+    "description": "Web en.json \"card.minimumPayment\"."
+  },
+  "card_minimumPaymentHint": "The monthly minimum on your statement.",
+  "@card_minimumPaymentHint": {
+    "description": "Web en.json \"card.minimumPaymentHint\"."
+  },
+  "card_noLimit": "Add a credit limit with Edit on the accounts page to see how much of it you're using.",
+  "@card_noLimit": {
+    "description": "Web en.json \"card.noLimit\"."
+  },
+  "card_noPayee": "No payee",
+  "@card_noPayee": {
+    "description": "Web en.json \"card.noPayee\"."
+  },
+  "card_noPayments": "No payments into this card yet.",
+  "@card_noPayments": {
+    "description": "Web en.json \"card.noPayments\"."
+  },
+  "card_nothingUnpaid": "Nothing unpaid. Spending you record on this card shows here until a payment covers it.",
+  "@card_nothingUnpaid": {
+    "description": "Web en.json \"card.nothingUnpaid\"."
+  },
+  "card_ofLimit": "{percent} of your {limit} limit",
+  "@card_ofLimit": {
+    "description": "Web en.json \"card.ofLimit\".",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "card_owes": "Owes",
+  "@card_owes": {
+    "description": "Web en.json \"card.owes\"."
+  },
+  "card_paid": "Paid",
+  "@card_paid": {
+    "description": "Web en.json \"card.paid\"."
+  },
+  "card_paidChip": "Paid · {account} · {date}",
+  "@card_paidChip": {
+    "description": "Web en.json \"card.paidChip\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_paidItems": "paid {count} items",
+  "@card_paidItems": {
+    "description": "Web en.json \"card.paidItems\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "card_paidNotice": "Payment of {amount} recorded.",
+  "@card_paidNotice": {
+    "description": "Web en.json \"card.paidNotice\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_paidOneItem": "paid 1 item",
+  "@card_paidOneItem": {
+    "description": "Web en.json \"card.paidOneItem\"."
+  },
+  "card_partPaid": "of {amount}",
+  "@card_partPaid": {
+    "description": "Web en.json \"card.partPaid\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_payAmount": "Amount",
+  "@card_payAmount": {
+    "description": "Web en.json \"card.payAmount\"."
+  },
+  "card_payAmountHint": "The card owes {owed}. The oldest items the amount covers are ticked for you.",
+  "@card_payAmountHint": {
+    "description": "Web en.json \"card.payAmountHint\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "card_payDate": "Date",
+  "@card_payDate": {
+    "description": "Web en.json \"card.payDate\"."
+  },
+  "card_payFrom": "Pay from",
+  "@card_payFrom": {
+    "description": "Web en.json \"card.payFrom\"."
+  },
+  "card_payFromAction": "Pay from…",
+  "@card_payFromAction": {
+    "description": "Web en.json \"card.payFromAction\"."
+  },
+  "card_payFromHint": "The money leaves this account and arrives on the card, as one transfer.",
+  "@card_payFromHint": {
+    "description": "Web en.json \"card.payFromHint\"."
+  },
+  "card_payItems": "What this pays",
+  "@card_payItems": {
+    "description": "Web en.json \"card.payItems\"."
+  },
+  "card_payOverTicked": "The ticked items come to more than the amount. Raise the amount or untick one.",
+  "@card_payOverTicked": {
+    "description": "Web en.json \"card.payOverTicked\"."
+  },
+  "card_paySave": "Record payment",
+  "@card_paySave": {
+    "description": "Web en.json \"card.paySave\"."
+  },
+  "card_payTicked": "Ticked: {ticked}. Anything left over goes to the oldest unticked item.",
+  "@card_payTicked": {
+    "description": "Web en.json \"card.payTicked\".",
+    "placeholders": {
+      "ticked": {
+        "type": "String"
+      }
+    }
+  },
+  "card_payTitle": "Pay {name}",
+  "@card_payTitle": {
+    "description": "Web en.json \"card.payTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_payWholeBalance": "Pay the whole balance",
+  "@card_payWholeBalance": {
+    "description": "Web en.json \"card.payWholeBalance\"."
+  },
+  "card_paymentFrom": "From {account}",
+  "@card_paymentFrom": {
+    "description": "Web en.json \"card.paymentFrom\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "card_paymentsHeading": "Recent payments",
+  "@card_paymentsHeading": {
+    "description": "Web en.json \"card.paymentsHeading\"."
+  },
+  "card_statement": "Statement",
+  "@card_statement": {
+    "description": "Web en.json \"card.statement\"."
+  },
+  "card_statementOn": "Statement on day {day}",
+  "@card_statementOn": {
+    "description": "Web en.json \"card.statementOn\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "card_undo": "Undo",
+  "@card_undo": {
+    "description": "Web en.json \"card.undo\"."
+  },
+  "card_undoBody": "The {amount} payment on {date} is deleted from both accounts, and the items it paid are unpaid again.",
+  "@card_undoBody": {
+    "description": "Web en.json \"card.undoBody\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_undoConfirm": "Undo payment",
+  "@card_undoConfirm": {
+    "description": "Web en.json \"card.undoConfirm\"."
+  },
+  "card_undoTitle": "Undo this payment?",
+  "@card_undoTitle": {
+    "description": "Web en.json \"card.undoTitle\"."
+  },
+  "card_undone": "The {amount} payment is undone. Its items are unpaid again.",
+  "@card_undone": {
+    "description": "Web en.json \"card.undone\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_unpaid": "Unpaid items",
+  "@card_unpaid": {
+    "description": "Web en.json \"card.unpaid\"."
+  },
+  "card_unpaidDays": "Unpaid {days} days",
+  "@card_unpaidDays": {
+    "description": "Web en.json \"card.unpaidDays\".",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "card_unpaidMany": "{count} items",
+  "@card_unpaidMany": {
+    "description": "Web en.json \"card.unpaidMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "card_unpaidOne": "1 item",
+  "@card_unpaidOne": {
+    "description": "Web en.json \"card.unpaidOne\"."
+  },
+  "card_unpaidOneDay": "Unpaid 1 day",
+  "@card_unpaidOneDay": {
+    "description": "Web en.json \"card.unpaidOneDay\"."
+  },
+  "card_unpaidToday": "Unpaid since today",
+  "@card_unpaidToday": {
+    "description": "Web en.json \"card.unpaidToday\"."
   },
   "categories_add": "Add a category",
   "@categories_add": {
@@ -3671,6 +4095,10 @@
   "@debt_detail_confirmBalance": {
     "description": "Web en.json \"debt.detail.confirmBalance\"."
   },
+  "debt_detail_fromCard": "This card's balance comes from its transactions, so it's paid from the card's page.",
+  "@debt_detail_fromCard": {
+    "description": "Web en.json \"debt.detail.fromCard\"."
+  },
   "debt_detail_logPayment": "Log a payment",
   "@debt_detail_logPayment": {
     "description": "Web en.json \"debt.detail.logPayment\"."
@@ -3683,6 +4111,10 @@
         "type": "String"
       }
     }
+  },
+  "debt_detail_openCard": "Open the card",
+  "@debt_detail_openCard": {
+    "description": "Web en.json \"debt.detail.openCard\"."
   },
   "debt_detail_overTime": "Balance over time",
   "@debt_detail_overTime": {
@@ -5305,6 +5737,18 @@
   "@error_bill_payment_linked": {
     "description": "Web en.json \"error.bill-payment-linked\"."
   },
+  "error_card_in_debt_plan": "This card is already in your debt plan.",
+  "@error_card_in_debt_plan": {
+    "description": "Web en.json \"error.card-in-debt-plan\"."
+  },
+  "error_card_item_paid": "A payment has already paid this. Undo the payment on the card's page first.",
+  "@error_card_item_paid": {
+    "description": "Web en.json \"error.card-item-paid\"."
+  },
+  "error_card_payment_allocated": "This payment has paid items on a card. Undo it on the card's page instead.",
+  "@error_card_payment_allocated": {
+    "description": "Web en.json \"error.card-payment-allocated\"."
+  },
   "error_charge_rule_limit_reached": "This household has as many bill mappings as it can hold. Unmap one on Bills & income first.",
   "@error_charge_rule_limit_reached": {
     "description": "Web en.json \"error.charge-rule-limit-reached\"."
@@ -5340,6 +5784,10 @@
   "error_current_password_incorrect": "The current password is not right.",
   "@error_current_password_incorrect": {
     "description": "Web en.json \"error.current-password-incorrect\"."
+  },
+  "error_debt_balance_from_account": "This card's balance comes from its transactions. Pay it, or log interest, from the card's page.",
+  "@error_debt_balance_from_account": {
+    "description": "Web en.json \"error.debt-balance-from-account\"."
   },
   "error_forbidden": "You do not have permission to do that.",
   "@error_forbidden": {
@@ -5649,6 +6097,22 @@
   "error_validation_failed_currency_mismatch": "That account is in a different currency. Choose one in your household's currency.",
   "@error_validation_failed_currency_mismatch": {
     "description": "Web en.json \"error.validation-failed.currency-mismatch\"."
+  },
+  "error_validation_failed_items_exceed_amount": "The ticked items come to more than the amount.",
+  "@error_validation_failed_items_exceed_amount": {
+    "description": "Web en.json \"error.validation-failed.items-exceed-amount\"."
+  },
+  "error_validation_failed_not_a_card": "Only a credit card has a limit, a statement day, a due day and an APR.",
+  "@error_validation_failed_not_a_card": {
+    "description": "Web en.json \"error.validation-failed.not-a-card\"."
+  },
+  "error_validation_failed_not_a_card_item": "That isn't spending on this card.",
+  "@error_validation_failed_not_a_card_item": {
+    "description": "Web en.json \"error.validation-failed.not-a-card-item\"."
+  },
+  "error_validation_failed_same_account": "A card can't be paid from itself.",
+  "@error_validation_failed_same_account": {
+    "description": "Web en.json \"error.validation-failed.same-account\"."
   },
   "goals_add": "Add a goal",
   "@goals_add": {
@@ -8752,6 +9216,10 @@
   "title_bills": "Bills & income",
   "@title_bills": {
     "description": "Web en.json \"title.bills\"."
+  },
+  "title_card": "Card",
+  "@title_card": {
+    "description": "Web en.json \"title.card\"."
   },
   "title_categories": "Categories",
   "@title_categories": {

@@ -25,6 +25,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_added => 'Account added.';
 
   @override
+  String get accounts_apr => 'APR (%)';
+
+  @override
   String get accounts_archive => 'Archive';
 
   @override
@@ -57,6 +60,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_archivedTag => 'Archived';
 
   @override
+  String get accounts_cardTerms => 'Card terms';
+
+  @override
+  String get accounts_cardTermsHint =>
+      'All optional. With a limit, the card\'s page shows how much of it you\'re using.';
+
+  @override
   String get accounts_conflictBody =>
       'Nothing you typed has been saved. This is what the account says now:';
 
@@ -75,6 +85,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_conflictUseLatest => 'Use theirs';
 
   @override
+  String get accounts_creditLimit => 'Credit limit';
+
+  @override
   String get accounts_currency => 'Currency';
 
   @override
@@ -84,6 +97,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accounts_currencyLocked =>
       'The currency cannot be changed once an account has transactions: the amounts already recorded would quietly start meaning something else.';
+
+  @override
+  String get accounts_dayHint =>
+      'Days of the month, 1 to 31. A day a month doesn\'t have means its last day.';
 
   @override
   String get accounts_delete => 'Delete';
@@ -99,6 +116,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_deletedNotice => 'That account has been deleted.';
+
+  @override
+  String get accounts_dueDay => 'Payment due day';
 
   @override
   String get accounts_edit => 'Edit';
@@ -177,6 +197,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_state => 'Status';
+
+  @override
+  String get accounts_statementDay => 'Statement day';
 
   @override
   String get accounts_subtotal => 'Subtotal';
@@ -1085,6 +1108,262 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_variesBy => 'Varies by up to';
+
+  @override
+  String get card_addToPlan => 'Add to debt plan';
+
+  @override
+  String card_addToPlanBody(String owed) {
+    return 'The plan will count what this card owes, $owed today, and follow its spending and payments from here.';
+  }
+
+  @override
+  String card_addToPlanTitle(String name) {
+    return 'Add $name to your debt plan';
+  }
+
+  @override
+  String get card_addedToPlan => 'Added to your debt plan.';
+
+  @override
+  String get card_allTransactions => 'See all this card\'s transactions';
+
+  @override
+  String card_aprValue(String apr) {
+    return '$apr%';
+  }
+
+  @override
+  String get card_back => 'Back to accounts';
+
+  @override
+  String get card_chargeAmount => 'Amount';
+
+  @override
+  String get card_chargeAmountHint =>
+      'As your statement shows it. It\'s recorded as spending on the card, under Interest & fees.';
+
+  @override
+  String get card_chargeAnnualFee => 'Annual fee';
+
+  @override
+  String get card_chargeDate => 'Date charged';
+
+  @override
+  String get card_chargeInterest => 'Interest';
+
+  @override
+  String get card_chargeSave => 'Log it';
+
+  @override
+  String get card_chooseAccount => 'Choose an account';
+
+  @override
+  String card_dayOfMonth(String day) {
+    return 'Day $day of the month';
+  }
+
+  @override
+  String get card_due => 'Payment due';
+
+  @override
+  String card_feeLogged(String amount) {
+    return 'Annual fee of $amount logged.';
+  }
+
+  @override
+  String card_feeTitle(String name) {
+    return 'Log the annual fee on $name';
+  }
+
+  @override
+  String get card_figures => 'What this card owes';
+
+  @override
+  String get card_inPlan => 'In your debt plan';
+
+  @override
+  String card_interestLogged(String amount) {
+    return 'Interest of $amount logged.';
+  }
+
+  @override
+  String card_interestTitle(String name) {
+    return 'Log interest on $name';
+  }
+
+  @override
+  String get card_itemsHeading => 'Unpaid';
+
+  @override
+  String card_itemsTruncated(String count) {
+    return 'Showing the oldest 200 of $count.';
+  }
+
+  @override
+  String get card_lede =>
+      'Spending on a card is unpaid until a payment covers it. Pay from an account to record the payment and tick off what it paid.';
+
+  @override
+  String get card_logFee => 'Log annual fee';
+
+  @override
+  String get card_logInterest => 'Log interest';
+
+  @override
+  String get card_minimumPayment => 'Minimum payment';
+
+  @override
+  String get card_minimumPaymentHint => 'The monthly minimum on your statement.';
+
+  @override
+  String get card_noLimit =>
+      'Add a credit limit with Edit on the accounts page to see how much of it you\'re using.';
+
+  @override
+  String get card_noPayee => 'No payee';
+
+  @override
+  String get card_noPayments => 'No payments into this card yet.';
+
+  @override
+  String get card_nothingUnpaid =>
+      'Nothing unpaid. Spending you record on this card shows here until a payment covers it.';
+
+  @override
+  String card_ofLimit(String percent, String limit) {
+    return '$percent of your $limit limit';
+  }
+
+  @override
+  String get card_owes => 'Owes';
+
+  @override
+  String get card_paid => 'Paid';
+
+  @override
+  String card_paidChip(String account, String date) {
+    return 'Paid · $account · $date';
+  }
+
+  @override
+  String card_paidItems(String count) {
+    return 'paid $count items';
+  }
+
+  @override
+  String card_paidNotice(String amount) {
+    return 'Payment of $amount recorded.';
+  }
+
+  @override
+  String get card_paidOneItem => 'paid 1 item';
+
+  @override
+  String card_partPaid(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get card_payAmount => 'Amount';
+
+  @override
+  String card_payAmountHint(String owed) {
+    return 'The card owes $owed. The oldest items the amount covers are ticked for you.';
+  }
+
+  @override
+  String get card_payDate => 'Date';
+
+  @override
+  String get card_payFrom => 'Pay from';
+
+  @override
+  String get card_payFromAction => 'Pay from…';
+
+  @override
+  String get card_payFromHint =>
+      'The money leaves this account and arrives on the card, as one transfer.';
+
+  @override
+  String get card_payItems => 'What this pays';
+
+  @override
+  String get card_payOverTicked =>
+      'The ticked items come to more than the amount. Raise the amount or untick one.';
+
+  @override
+  String get card_paySave => 'Record payment';
+
+  @override
+  String card_payTicked(String ticked) {
+    return 'Ticked: $ticked. Anything left over goes to the oldest unticked item.';
+  }
+
+  @override
+  String card_payTitle(String name) {
+    return 'Pay $name';
+  }
+
+  @override
+  String get card_payWholeBalance => 'Pay the whole balance';
+
+  @override
+  String card_paymentFrom(String account) {
+    return 'From $account';
+  }
+
+  @override
+  String get card_paymentsHeading => 'Recent payments';
+
+  @override
+  String get card_statement => 'Statement';
+
+  @override
+  String card_statementOn(String day) {
+    return 'Statement on day $day';
+  }
+
+  @override
+  String get card_undo => 'Undo';
+
+  @override
+  String card_undoBody(String amount, String date) {
+    return 'The $amount payment on $date is deleted from both accounts, and the items it paid are unpaid again.';
+  }
+
+  @override
+  String get card_undoConfirm => 'Undo payment';
+
+  @override
+  String get card_undoTitle => 'Undo this payment?';
+
+  @override
+  String card_undone(String amount) {
+    return 'The $amount payment is undone. Its items are unpaid again.';
+  }
+
+  @override
+  String get card_unpaid => 'Unpaid items';
+
+  @override
+  String card_unpaidDays(String days) {
+    return 'Unpaid $days days';
+  }
+
+  @override
+  String card_unpaidMany(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get card_unpaidOne => '1 item';
+
+  @override
+  String get card_unpaidOneDay => 'Unpaid 1 day';
+
+  @override
+  String get card_unpaidToday => 'Unpaid since today';
 
   @override
   String get categories_add => 'Add a category';
@@ -2430,12 +2709,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_detail_confirmBalance => 'Confirm the balance';
 
   @override
+  String get debt_detail_fromCard =>
+      'This card\'s balance comes from its transactions, so it\'s paid from the card\'s page.';
+
+  @override
   String get debt_detail_logPayment => 'Log a payment';
 
   @override
   String debt_detail_next(String name) {
     return 'Next: $name';
   }
+
+  @override
+  String get debt_detail_openCard => 'Open the card';
 
   @override
   String get debt_detail_overTime => 'Balance over time';
@@ -3496,6 +3782,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This payment is linked to a transaction that isn\'t only the bill\'s — a check-in\'s charge, or one half of a transfer — so it can\'t be moved or changed from here. Mark the bill due first, then record the payment again.';
 
   @override
+  String get error_card_in_debt_plan => 'This card is already in your debt plan.';
+
+  @override
+  String get error_card_item_paid =>
+      'A payment has already paid this. Undo the payment on the card\'s page first.';
+
+  @override
+  String get error_card_payment_allocated =>
+      'This payment has paid items on a card. Undo it on the card\'s page instead.';
+
+  @override
   String get error_charge_rule_limit_reached =>
       'This household has as many bill mappings as it can hold. Unmap one on Bills & income first.';
 
@@ -3529,6 +3826,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_current_password_incorrect => 'The current password is not right.';
+
+  @override
+  String get error_debt_balance_from_account =>
+      'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.';
 
   @override
   String get error_forbidden => 'You do not have permission to do that.';
@@ -3804,6 +4105,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed_currency_mismatch =>
       'That account is in a different currency. Choose one in your household\'s currency.';
+
+  @override
+  String get error_validation_failed_items_exceed_amount =>
+      'The ticked items come to more than the amount.';
+
+  @override
+  String get error_validation_failed_not_a_card =>
+      'Only a credit card has a limit, a statement day, a due day and an APR.';
+
+  @override
+  String get error_validation_failed_not_a_card_item => 'That isn\'t spending on this card.';
+
+  @override
+  String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
 
   @override
   String get goals_add => 'Add a goal';
@@ -5855,6 +6170,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_bills => 'Bills & income';
+
+  @override
+  String get title_card => 'Card';
 
   @override
   String get title_categories => 'Categories';

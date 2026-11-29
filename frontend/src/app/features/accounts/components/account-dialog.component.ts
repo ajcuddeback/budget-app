@@ -20,6 +20,7 @@ import {
   applyServerFieldErrors,
   currencyCode,
   lastFourDigits,
+  positiveAmount,
 } from '../../../shared/forms/validators';
 import { AccountFormValue } from '../data/account-patch';
 import { ACCOUNT_TYPES, Account, AccountType, accountTypeKey } from '../data/account.models';
@@ -27,6 +28,12 @@ import { trimAmount } from '../../../core/money';
 
 /** The server's `CHECK (length(btrim(name)) BETWEEN 1 AND 80)`, mirrored for early feedback. */
 const NAME_MAX_LENGTH = 80;
+
+/** A day of the month, 1–31, as the server's `ck_accounts_*_day` allows. */
+const DAY = /^(?:[1-9]|[12][0-9]|3[01])$/;
+
+/** A percentage under 1000 with at most three places, the debt plan's shape. */
+const RATE = /^[0-9]{1,3}(\.[0-9]{1,3})?$/;
 
 /** One field somebody else changed while this form was open, ready to be read out. */
 export interface ConflictingField {
@@ -102,7 +109,16 @@ export class AccountDialogComponent {
     type: ['CHECKING' as AccountType, [Validators.required]],
     currency: ['', [Validators.required, currencyCode]],
     openingBalance: ['', [Validators.required, amountValidator]],
+    creditLimit: ['', [positiveAmount]],
+    statementDay: ['', [Validators.pattern(DAY)]],
+    dueDay: ['', [Validators.pattern(DAY)]],
+    apr: ['', [Validators.pattern(RATE)]],
   });
+
+  /** A card's terms are asked for only while the type is a card. */
+  protected isCard(): boolean {
+    return this.form.controls.type.value === 'CREDIT_CARD';
+  }
 
   constructor() {
     effect(() => {
@@ -116,6 +132,10 @@ export class AccountDialogComponent {
               currency: account.currency,
               // The string the server sent, unparsed. It is corrected by editing the digits.
               openingBalance: trimAmount(account.openingBalance),
+              creditLimit: account.creditLimit ? trimAmount(account.creditLimit) : '',
+              statementDay: account.statementDay?.toString() ?? '',
+              dueDay: account.dueDay?.toString() ?? '',
+              apr: account.apr ? trimAmount(account.apr) : '',
             }
           : {
               name: '',
@@ -123,6 +143,10 @@ export class AccountDialogComponent {
               type: 'CHECKING',
               currency: this.defaultCurrency().toUpperCase(),
               openingBalance: '',
+              creditLimit: '',
+              statementDay: '',
+              dueDay: '',
+              apr: '',
             },
       );
     });
@@ -148,6 +172,12 @@ export class AccountDialogComponent {
   protected submit(): void {
     if (this.busy()) {
       return;
+    }
+    if (!this.isCard()) {
+      // Terms typed while it was a card are not this account's, and must not block saving it.
+      for (const term of ['creditLimit', 'statementDay', 'dueDay', 'apr'] as const) {
+        this.form.controls[term].setValue('');
+      }
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
