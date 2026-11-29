@@ -4,6 +4,7 @@ import com.budgetowl.common.Money;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * What a payoff plan projects: the ladder, when each rung clears, when the household is debt-free,
@@ -28,7 +29,11 @@ public sealed interface PayoffProjection {
      *     arithmetic (ADR-0022)
      */
     record Ranked(
-            List<Rung> rungs, YearMonth debtFreeMonth, YearMonth firstWinMonth, Money totalInterest)
+            List<Rung> rungs,
+            YearMonth debtFreeMonth,
+            YearMonth firstWinMonth,
+            Money totalInterest,
+            Returned returned)
             implements PayoffProjection {
 
         public Ranked {
@@ -54,6 +59,48 @@ public sealed interface PayoffProjection {
                     + ", firstWinMonth="
                     + firstWinMonth
                     + "]";
+        }
+    }
+
+    /**
+     * Money the plan stops spending (#56): from {@code from}, no rung that takes roll-over is left,
+     * and {@code amount} a month goes back to What's left.
+     */
+    record Returned(YearMonth from, Money amount) {
+
+        public Returned {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(amount, "amount");
+        }
+
+        @Override
+        public String toString() {
+            return "Returned[from=" + from + "]";
+        }
+    }
+
+    /**
+     * When the plan's money starts rolling onto a rung (#56): <em>"From Dec 2030, when Suncoast
+     * clears, $4,279.20 a month goes to the mortgage: its $1,346.68 minimum plus $2,932.52 freed
+     * and your extra."</em>
+     *
+     * @param from the month the last rung above it that takes roll-over clears
+     * @param after that rung
+     * @param amount what the ladder pays this rung the month after, or that month if it clears then
+     * @param ownPayment its own payment in that month
+     * @param rolledIn {@code amount − ownPayment}: freed money and the extra
+     */
+    record RollOver(
+            YearMonth from,
+            UUID afterDebtId,
+            String afterName,
+            Money amount,
+            Money ownPayment,
+            Money rolledIn) {
+
+        @Override
+        public String toString() {
+            return "RollOver[from=" + from + ", afterDebtId=" + afterDebtId + "]";
         }
     }
 
@@ -96,7 +143,8 @@ public sealed interface PayoffProjection {
             Money planExtra,
             YearMonth payoffMonth,
             Money totalInterest,
-            List<ProjectionMonth> months) {
+            List<ProjectionMonth> months,
+            RollOver rollOver) {
 
         public Rung {
             Objects.requireNonNull(debt, "debt");

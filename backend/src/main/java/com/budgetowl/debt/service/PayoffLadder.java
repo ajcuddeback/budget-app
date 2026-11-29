@@ -204,6 +204,8 @@ public final class PayoffLadder {
         }
         List<Money> standing = List.of();
         List<Money> standingFloors = List.of();
+        PayoffProjection.Returned returned = null;
+        YearMonth returnedFrom = null;
 
         for (int monthNumber = 1; monthNumber <= MAX_MONTHS; monthNumber++) {
             boolean anyActive = false;
@@ -252,7 +254,7 @@ public final class PayoffLadder {
             if (monthNumber == 1) {
                 // The plan's standing allocation, as if nothing were paid yet: what the page says
                 // each debt is paying every month.
-                standing = allocate(owed, due, floors, budget, null);
+                standing = allocate(order, owed, due, floors, budget, null);
                 standingFloors = floors;
                 // Count it as paid (ADR-0043): month 1 is the current month, so only what is
                 // still to come of it is planned. The month's amount loses everything already
@@ -263,13 +265,21 @@ public final class PayoffLadder {
                 Money stillToCome = budget.minus(paidThisMonth);
                 paid =
                         allocate(
+                                order,
                                 owed,
                                 due,
                                 floors,
                                 stillToCome.isPositive() ? stillToCome : Money.zero(currency),
                                 deductions);
             } else {
-                paid = allocate(owed, due, floors, budget, null);
+                paid = allocate(order, owed, due, floors, budget, null);
+            }
+
+            // What the plan did not spend, while a rung is still left after this month: only
+            // possible when every rung left refuses roll-over (#56).
+            Money unspent = budget;
+            for (Money given : paid) {
+                unspent = unspent.minus(given);
             }
 
             for (int rung = 0; rung < count; rung++) {
@@ -290,10 +300,30 @@ public final class PayoffLadder {
                     payoffMonths.set(rung, month);
                 }
             }
+            // From the first month money goes unspent while a rung is left; the amount is the next
+            // month's, the first whole month of it.
+            if (returned == null && monthNumber > 1 && unspent.isPositive()) {
+                boolean anyLeft = false;
+                for (Money balance : owed) {
+                    anyLeft |= balance.isPositive();
+                }
+                if (returnedFrom != null) {
+                    returned = new PayoffProjection.Returned(returnedFrom, unspent);
+                } else if (anyLeft) {
+                    returnedFrom = month;
+                }
+            }
         }
 
         return assemble(
-                order, interestPaid, payoffMonths, rows, standing, standingFloors, currency);
+                order,
+                interestPaid,
+                payoffMonths,
+                rows,
+                standing,
+                standingFloors,
+                returned,
+                currency);
     }
 
     /**
@@ -310,8 +340,11 @@ public final class PayoffLadder {
      * @param floors each rung's own payment this month: its minimum, or what its bill pays, plus
      *     its own extra
      * @param deductions what each rung has already had this month, off its floor; null for none
+     *     <p>A rung that takes no roll-over (#56) is paid its floor and nothing more: what is left
+     *     skips it to the next rung, and is left unspent when no rung takes it.
      */
     private static List<Money> allocate(
+            List<LadderDebt> order,
             List<Money> owed,
             List<Money> due,
             List<Money> floors,
@@ -335,7 +368,7 @@ public final class PayoffLadder {
             left = left.minus(floor);
         }
         for (int rung = 0; rung < count && left.isPositive(); rung++) {
-            if (!owed.get(rung).isPositive()) {
+            if (!owed.get(rung).isPositive() || !order.get(rung).takesRollOver()) {
                 continue;
             }
             Money room = due.get(rung).minus(paid.get(rung));
@@ -364,6 +397,7 @@ public final class PayoffLadder {
             List<List<ProjectionMonth>> rows,
             List<Money> standing,
             List<Money> standingFloors,
+            PayoffProjection.Returned returned,
             Currency currency) {
         List<PayoffProjection.Rung> rungs = new ArrayList<>(order.size());
         Money totalInterest = Money.zero(currency);
@@ -390,7 +424,8 @@ public final class PayoffLadder {
                             planExtra.isPositive() ? planExtra : Money.zero(currency),
                             payoffMonth,
                             interestPaid.get(rung),
-                            months));
+                            months,
+                            rollOver(order, payoffMonths, rows, rung)));
             totalInterest = totalInterest.plus(interestPaid.get(rung));
             if (payoffMonth == null) {
                 everyDebtClears = false;
@@ -400,6 +435,69 @@ public final class PayoffLadder {
         }
         YearMonth firstWin = payoffMonths.get(0);
         return new PayoffProjection.Ranked(
-                rungs, everyDebtClears ? debtFree : null, firstWin, totalInterest);
+                rungs, everyDebtClears ? debtFree : null, firstWin, totalInterest, returned);
+    }
+
+    /**
+     * When the plan's money starts rolling onto {@code rung} (#56), or null: for the first rung
+     * that takes roll-over, which has the extra from month 1; for a rung that takes none; where a
+     * rung above it never clears; and where it clears before the money reaches it.
+     *
+     * <p>From the month the last rung above it that takes roll-over clears. The amount is the
+     * rung's payment in the month after, or in that month if it clears then, read off its own rows.
+     */
+    private static PayoffProjection.RollOver rollOver(
+            List<LadderDebt> order,
+            List<YearMonth> payoffMonths,
+            List<List<ProjectionMonth>> rows,
+            int rung) {
+        LadderDebt debt = order.get(rung);
+        if (!debt.takesRollOver()) {
+            return null;
+        }
+        int lastAbove = -1;
+        for (int above = 0; above < rung; above++) {
+            if (!order.get(above).takesRollOver()) {
+                continue;
+            }
+            YearMonth clears = payoffMonths.get(above);
+            if (clears == null) {
+                return null;
+            }
+            if (lastAbove < 0 || !clears.isBefore(payoffMonths.get(lastAbove))) {
+                lastAbove = above;
+            }
+        }
+        if (lastAbove < 0) {
+            return null;
+        }
+        YearMonth from = payoffMonths.get(lastAbove);
+        List<ProjectionMonth> own = rows.get(rung);
+        ProjectionMonth row = null;
+        for (ProjectionMonth candidate : own) {
+            if (candidate.month().equals(from.plusMonths(1))) {
+                row = candidate;
+            }
+        }
+        if (row == null) {
+            for (ProjectionMonth candidate : own) {
+                if (candidate.month().equals(from)) {
+                    row = candidate;
+                }
+            }
+        }
+        if (row == null) {
+            // It cleared before any of it reached it.
+            return null;
+        }
+        Money ownPayment = debt.own().paymentIn(row.month());
+        Money rolledIn = row.amount().minus(ownPayment);
+        return new PayoffProjection.RollOver(
+                from,
+                order.get(lastAbove).id(),
+                order.get(lastAbove).name(),
+                row.amount(),
+                ownPayment,
+                rolledIn.isNegative() ? Money.zero(rolledIn.currency()) : rolledIn);
     }
 }

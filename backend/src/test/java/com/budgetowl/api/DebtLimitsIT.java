@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -133,7 +134,8 @@ class DebtLimitsIT extends ApiTestBase {
         // Three series come back — the selected strategy plus both comparisons — each capped. The
         // assertion is on the bound, because an unbounded series also comes back.
         assertThat(points).isPositive();
-        assertThat(points).isLessThanOrEqualTo(3 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+        assertThat(points)
+                .isLessThanOrEqualTo(lines(plan) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
         assertThat(plan.body()).contains("\"seriesMonthStride\":");
         assertThat(plan.numberField("seriesMonthStride"))
                 .as("a thinned line says how many months one point stands for")
@@ -166,7 +168,7 @@ class DebtLimitsIT extends ApiTestBase {
         // The ladder iterated its 600-month cap. The response must not carry 600 points per
         // strategy, which is the whole point of bounding the series separately.
         assertThat(countOf(plan, "\"month\":"))
-                .isLessThanOrEqualTo(3 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+                .isLessThanOrEqualTo(lines(plan) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
         assertThat(plan.numberField("seriesMonthStride")).isGreaterThan(1L);
     }
 
@@ -190,7 +192,7 @@ class DebtLimitsIT extends ApiTestBase {
 
         assertThat(plan.body()).doesNotContain("\"debtFreeMonth\":null");
         assertThat(countOf(plan, "\"month\":"))
-                .isLessThanOrEqualTo(3 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+                .isLessThanOrEqualTo(lines(plan) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
     }
 
     @Test
@@ -202,7 +204,7 @@ class DebtLimitsIT extends ApiTestBase {
 
         // Two lines — what it is paying, and what the minimum would do — each capped.
         assertThat(countOf(detail, "\"month\":"))
-                .isLessThanOrEqualTo(2 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+                .isLessThanOrEqualTo(lines(detail) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
         assertThat(detail.numberField("seriesMonthStride")).isGreaterThan(1L);
     }
 
@@ -346,6 +348,28 @@ class DebtLimitsIT extends ApiTestBase {
         // not a 404 after the work.
         assertThat(refused.status()).isEqualTo(400);
         assertThat(refused.stringField("code")).isEqualTo("validation-failed");
+    }
+
+    /**
+     * How many chart lines the body carries: each is capped on its own, so the points in the body
+     * are bounded by this many caps. Asserted small, so a body that grows a line per month would
+     * fail here rather than pass by raising its own bound.
+     */
+    private static int lines(ApiResponse response) {
+        int lines = 0;
+        for (String name :
+                List.of(
+                        "\"series\":[",
+                        "\"pace\":[",
+                        "\"atMinimum\":[",
+                        "\"baselineBalance\":[",
+                        "\"planBalance\":[",
+                        "\"baselineInterest\":[",
+                        "\"planInterest\":[")) {
+            lines += countOf(response, name);
+        }
+        assertThat(lines).as("chart lines in one body").isBetween(1, 12);
+        return lines;
     }
 
     private static int countOf(ApiResponse response, String literal) {

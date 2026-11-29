@@ -2323,7 +2323,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -2347,6 +2349,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -2371,6 +2382,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -2476,7 +2496,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -2588,7 +2609,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -2700,7 +2722,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -2866,7 +2889,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -7071,7 +7095,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -7095,6 +7121,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -7119,6 +7154,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -7224,7 +7268,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -7336,7 +7381,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -7448,7 +7494,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -7614,7 +7661,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -10782,7 +10830,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -10806,6 +10856,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -10830,6 +10889,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -10935,7 +11003,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -11047,7 +11116,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -11159,7 +11229,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -11325,7 +11396,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -14445,7 +14517,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -14469,6 +14543,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -14493,6 +14576,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -14598,7 +14690,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -14710,7 +14803,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -14822,7 +14916,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -14988,7 +15083,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -18102,7 +18198,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -18126,6 +18224,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -18150,6 +18257,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -18255,7 +18371,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -18367,7 +18484,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -18479,7 +18597,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -18645,7 +18764,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -21789,7 +21909,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -21813,6 +21935,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -21837,6 +21968,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -21942,7 +22082,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -22054,7 +22195,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -22166,7 +22308,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -22332,7 +22475,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -25488,7 +25632,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -25512,6 +25658,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -25536,6 +25691,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -25641,7 +25805,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -25753,7 +25918,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -25865,7 +26031,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -26031,7 +26198,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -29223,7 +29391,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -29247,6 +29417,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -29271,6 +29450,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -29376,7 +29564,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -29488,7 +29677,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -29600,7 +29790,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -29766,7 +29957,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -33092,7 +33284,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -33116,6 +33310,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -33140,6 +33343,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -33245,7 +33457,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -33357,7 +33570,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -33469,7 +33683,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -33635,7 +33850,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -36996,7 +37212,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -37020,6 +37238,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -37044,6 +37271,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -37149,7 +37385,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -37261,7 +37498,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -37373,7 +37611,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -37539,7 +37778,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -40680,7 +40920,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -40704,6 +40946,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -40728,6 +40979,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -40833,7 +41093,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -40945,7 +41206,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -41057,7 +41319,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -41223,7 +41486,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -44424,7 +44688,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -44448,6 +44714,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -44472,6 +44747,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -44577,7 +44861,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -44689,7 +44974,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -44801,7 +45087,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -44967,7 +45254,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -48112,7 +48400,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -48136,6 +48426,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -48160,6 +48459,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -48265,7 +48573,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -48377,7 +48686,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -48489,7 +48799,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -48655,7 +48966,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -51878,7 +52190,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -51902,6 +52216,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -51926,6 +52249,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -52031,7 +52363,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -52143,7 +52476,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -52255,7 +52589,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -52421,7 +52756,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -55710,7 +56046,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -55734,6 +56072,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -55758,6 +56105,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -55863,7 +56219,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -55975,7 +56332,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -56087,7 +56445,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -56253,7 +56612,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -59525,7 +59885,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -59549,6 +59911,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -59573,6 +59944,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -59678,7 +60058,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -59790,7 +60171,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -59902,7 +60284,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -60068,7 +60451,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -63347,7 +63731,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -63371,6 +63757,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -63395,6 +63790,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -63500,7 +63904,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -63612,7 +64017,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -63724,7 +64130,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -63890,7 +64297,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -67081,7 +67489,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -67105,6 +67515,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -67129,6 +67548,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -67234,7 +67662,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -67346,7 +67775,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -67458,7 +67888,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -67624,7 +68055,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -70734,7 +71166,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -70758,6 +71192,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -70782,6 +71225,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -70887,7 +71339,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -70999,7 +71452,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -71111,7 +71565,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -71277,7 +71732,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -74394,7 +74850,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -74418,6 +74876,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -74442,6 +74909,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -74547,7 +75023,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -74659,7 +75136,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -74771,7 +75249,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -74937,7 +75416,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -78041,7 +78521,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -78065,6 +78547,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -78089,6 +78580,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -78194,7 +78694,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -78306,7 +78807,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -78418,7 +78920,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -78584,7 +79087,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -81772,7 +82276,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -81796,6 +82302,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -81820,6 +82335,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -81925,7 +82449,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -82037,7 +82562,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -82149,7 +82675,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -82315,7 +82842,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",
@@ -85582,7 +86110,9 @@
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "deb-0002",
@@ -85606,6 +86136,15 @@
               "planPayoffMonth" : "2028-08",
               "monthsSooner" : 10,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-01",
+              "afterDebtId" : "deb-0001",
+              "afterName" : "Visa",
+              "amount" : "787.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "445.0000"
             }
           }, {
             "rung" : 3,
@@ -85630,6 +86169,15 @@
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-08",
+              "afterDebtId" : "deb-0002",
+              "afterName" : "Car loan",
+              "amount" : "905.0000",
+              "ownPayment" : "118.0000",
+              "rolledIn" : "787.0000"
             }
           } ],
           "series" : [ {
@@ -85735,7 +86283,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -85847,7 +86396,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -85959,7 +86509,8 @@
             "month" : "2029-05",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -86125,7 +86676,8 @@
             "month" : "2030-11",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 18,
         "interestSavedByExtra" : "2769.4000",

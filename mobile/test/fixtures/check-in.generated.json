@@ -307,16 +307,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -328,16 +328,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -1721,7 +1721,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -1745,6 +1747,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -1844,7 +1855,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -1950,7 +1962,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -2056,7 +2069,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -2195,7 +2209,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -3696,16 +3711,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -3717,16 +3732,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -5110,7 +5125,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -5134,6 +5151,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -5233,7 +5259,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -5339,7 +5366,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -5445,7 +5473,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -5584,7 +5613,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -7526,16 +7556,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -7547,16 +7577,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -8943,7 +8973,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -8967,6 +8999,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -9066,7 +9107,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -9172,7 +9214,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -9278,7 +9321,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -9417,7 +9461,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -10930,16 +10975,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -10951,16 +10996,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -12344,7 +12389,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -12368,6 +12415,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -12467,7 +12523,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -12573,7 +12630,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -12679,7 +12737,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -12818,7 +12877,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -14744,16 +14804,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -14765,16 +14825,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -16161,7 +16221,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -16185,6 +16247,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -16284,7 +16355,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -16390,7 +16462,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -16496,7 +16569,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -16635,7 +16709,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -18584,16 +18659,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -18605,16 +18680,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -20019,7 +20094,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -20043,6 +20120,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -20142,7 +20228,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -20248,7 +20335,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -20354,7 +20442,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -20493,7 +20582,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -22034,16 +22124,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -22055,16 +22145,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -23472,7 +23562,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -23496,6 +23588,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -23595,7 +23696,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -23701,7 +23803,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -23807,7 +23910,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -23946,7 +24050,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -25936,16 +26041,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -25957,16 +26062,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -27389,7 +27494,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -27413,6 +27520,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -27512,7 +27628,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -27618,7 +27735,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -27724,7 +27842,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -27863,7 +27982,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -29869,16 +29989,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -29890,16 +30010,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -31322,7 +31442,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -31346,6 +31468,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -31445,7 +31576,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -31551,7 +31683,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -31657,7 +31790,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -31796,7 +31930,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -33903,16 +34038,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -33924,16 +34059,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -35458,7 +35593,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -35482,6 +35619,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -35581,7 +35727,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -35687,7 +35834,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -35793,7 +35941,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -35932,7 +36081,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -38159,16 +38309,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -38180,16 +38330,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -39732,7 +39882,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -39756,6 +39908,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -39855,7 +40016,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -39961,7 +40123,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -40067,7 +40230,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -40206,7 +40370,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -42471,16 +42636,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -42492,16 +42657,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -44062,7 +44227,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -44086,6 +44253,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -44185,7 +44361,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -44291,7 +44468,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -44397,7 +44575,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -44536,7 +44715,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -46234,16 +46414,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -46255,16 +46435,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -47846,7 +48026,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -47870,6 +48052,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -47969,7 +48160,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -48075,7 +48267,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -48181,7 +48374,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -48320,7 +48514,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -50644,16 +50839,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -50665,16 +50860,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -52256,7 +52451,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -52280,6 +52477,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -52379,7 +52585,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -52485,7 +52692,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -52591,7 +52799,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -52730,7 +52939,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -54429,16 +54639,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -54450,16 +54660,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -56041,7 +56251,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -56065,6 +56277,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -56164,7 +56385,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -56270,7 +56492,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -56376,7 +56599,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -56515,7 +56739,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -58233,16 +58458,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -58254,16 +58479,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -59633,7 +59858,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -59657,6 +59884,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -59756,7 +59992,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -59862,7 +60099,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -59968,7 +60206,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -60107,7 +60346,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -62261,16 +62501,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -62282,16 +62522,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -63873,7 +64113,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -63897,6 +64139,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -63996,7 +64247,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -64102,7 +64354,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -64208,7 +64461,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -64347,7 +64601,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -66671,16 +66926,16 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
+        "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-81.4000",
+        "amount" : "-38.0000",
         "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : null,
-        "categoryName" : null,
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -66692,16 +66947,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-21-chase-out-38",
+        "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-21",
-        "amount" : "-38.0000",
+        "amount" : "-81.4000",
         "currency" : "USD",
-        "payeeId" : "payee-amc-theatres",
-        "payeeName" : "AMC Theatres",
-        "categoryId" : "cat-entertainment",
-        "categoryName" : "Entertainment",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -68283,7 +68538,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -68307,6 +68564,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -68406,7 +68672,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -68512,7 +68779,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -68618,7 +68886,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -68757,7 +69026,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -70621,27 +70891,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : "cat-transport",
-        "categoryName" : "Transport",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -70662,6 +70911,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -71794,7 +72064,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -71818,6 +72090,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -71917,7 +72198,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -72023,7 +72305,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -72129,7 +72412,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -72268,7 +72552,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",
@@ -73508,27 +73793,6 @@
     "status" : 200,
     "body" : {
       "content" : [ {
-        "id" : "row-2026-08-21-chase-out-81.4",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-21",
-        "amount" : "-81.4000",
-        "currency" : "USD",
-        "payeeId" : "payee-uber-trip",
-        "payeeName" : "UBER *TRIP",
-        "categoryId" : "cat-transport",
-        "categoryName" : "Transport",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
         "id" : "row-2026-08-21-chase-out-38",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -73549,6 +73813,27 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : "cat-transport",
+        "categoryName" : "Transport",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -74681,7 +74966,9 @@
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
               "reason" : null
-            }
+            },
+            "noRollOver" : false,
+            "rollOver" : null
           }, {
             "rung" : 2,
             "debtId" : "debt-car-loan",
@@ -74705,6 +74992,15 @@
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
               "reason" : null
+            },
+            "noRollOver" : false,
+            "rollOver" : {
+              "fromMonth" : "2028-10",
+              "afterDebtId" : "debt-visa-8823",
+              "afterName" : "Visa \u20228823",
+              "amount" : "645.0000",
+              "ownPayment" : "342.0000",
+              "rolledIn" : "303.0000"
             }
           } ],
           "series" : [ {
@@ -74804,7 +75100,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "avalanche" : {
           "strategy" : "AVALANCHE",
@@ -74910,7 +75207,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "snowball" : {
           "strategy" : "SNOWBALL",
@@ -75016,7 +75314,8 @@
             "month" : "2029-03",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "minimumsOnly" : {
           "strategy" : "AVALANCHE",
@@ -75155,7 +75454,8 @@
             "month" : "2030-02",
             "balance" : "0.0000"
           } ],
-          "seriesMonthStride" : 1
+          "seriesMonthStride" : 1,
+          "returned" : null
         },
         "monthsSavedByExtra" : 11,
         "interestSavedByExtra" : "1939.7100",

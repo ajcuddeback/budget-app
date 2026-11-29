@@ -267,7 +267,8 @@ public class PayoffPlanService {
                                     rung.planExtra(),
                                     rung.payoffMonth(),
                                     rung.totalInterest(),
-                                    rung.months()));
+                                    rung.months(),
+                                    rung.rollOver()));
                 }
             }
         }
@@ -292,9 +293,23 @@ public class PayoffPlanService {
     public Optional<Money> extraFor(Household household, List<DebtFacts> facts) {
         Currency base = household.baseCurrency();
         Money own = ownExtras(facts, base);
+        // With no ranked debt left that takes roll-over, the plan spends neither its extra nor
+        // what was freed: that money is back in What's left (#56).
+        boolean anyRanked = false;
+        boolean anyTakesIt = false;
+        for (DebtFacts debt : facts) {
+            boolean ranked = debt.isInThePlan() && debt.debt().currency().equals(base);
+            anyRanked |= ranked;
+            anyTakesIt |= ranked && !debt.debt().noRollOver();
+        }
         Optional<Money> planned =
-                plans.findByHouseholdId(household.id())
-                        .map(plan -> plan.extraAmount(base).plus(freedIn(plan, facts, base)));
+                anyTakesIt || !anyRanked
+                        ? plans.findByHouseholdId(household.id())
+                                .map(
+                                        plan ->
+                                                plan.extraAmount(base)
+                                                        .plus(freedIn(plan, facts, base)))
+                        : Optional.empty();
         // A debt's own regular extra is paid outside any bill whether or not there is a plan row
         // (ADR-0047), so it is reported beside `left` as the plan's extra is.
         if (planned.isEmpty()) {
@@ -573,7 +588,9 @@ public class PayoffPlanService {
                             debt.apr(),
                             debt.minimumPayment(),
                             debt.customOrder(),
-                            debt.firstMonth()));
+                            debt.firstMonth(),
+                            OwnPayments.minimumOnly(debt.minimumPayment()),
+                            debt.takesRollOver()));
         }
         PlanView.StrategyProjection selected =
                 projection(strategy, runs.get(strategy), byId, currency, saved);
@@ -683,7 +700,8 @@ public class PayoffPlanService {
                     none.reason().code(),
                     List.of(),
                     List.of(),
-                    1);
+                    1,
+                    null);
         }
         PayoffProjection.Ranked ranked = (PayoffProjection.Ranked) projected;
         List<PlanView.Rung> rungs = new ArrayList<>(ranked.rungs().size());
@@ -707,7 +725,9 @@ public class PayoffPlanService {
                                 rung.payoffMonth(),
                                 rung.totalInterest(),
                                 debt.type().name(),
-                                saved.get(debt.id())));
+                                saved.get(debt.id()),
+                                debt.noRollOver(),
+                                rung.rollOver()));
             }
         }
         BalanceSeries.Series series = series(ranked, currency);
@@ -719,7 +739,8 @@ public class PayoffPlanService {
                 ranked.clearsEveryDebt() ? null : Projection.Reason.NEVER_CLEARS.code(),
                 List.copyOf(rungs),
                 series.points(),
-                series.stride());
+                series.stride(),
+                ranked.returned());
     }
 
     /**
@@ -998,7 +1019,8 @@ public class PayoffPlanService {
                             // carried its interest, so the plan does not charge it twice
                             // (ADR-0043).
                             debt.firstMonthAt(first),
-                            debt.own()));
+                            debt.own(),
+                            !debt.debt().noRollOver()));
         }
         return List.copyOf(ladderDebts);
     }

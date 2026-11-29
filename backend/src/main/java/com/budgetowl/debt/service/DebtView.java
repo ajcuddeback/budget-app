@@ -77,6 +77,9 @@ public record DebtView(
         OwnPayments.BillSplit billPayment,
         Integer originalTermMonths,
         OriginationCheck originationCheck,
+        boolean noRollOver,
+        YearMonth planPayoffMonth,
+        PayoffProjection.RollOver rollOver,
         long version) {
 
     /**

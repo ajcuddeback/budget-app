@@ -141,6 +141,10 @@ public class Debt implements HouseholdOwned {
     @Column(name = "original_term_months")
     private Integer originalTermMonths;
 
+    /** Paid its own payment and nothing more: the extra and freed money skip it. */
+    @Column(name = "no_roll_over", nullable = false)
+    private boolean noRollOver;
+
     @Column(name = "paid_off_at")
     private Instant paidOffAt;
 
@@ -509,6 +513,14 @@ public class Debt implements HouseholdOwned {
 
     public void setExtraPerMonth(Money amount) {
         this.extraPerMonth = notNegativeOrNull(amount, "extra");
+    }
+
+    public boolean noRollOver() {
+        return noRollOver;
+    }
+
+    public void takeNoRollOver(boolean refuses) {
+        this.noRollOver = refuses;
     }
 
     public Optional<Integer> originalTermMonths() {

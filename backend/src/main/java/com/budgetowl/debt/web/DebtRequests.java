@@ -99,7 +99,8 @@ public final class DebtRequests {
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String feesPerPayment,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String extraPerMonth,
             Boolean billSplitConfirmed,
-            @Min(1) @Max(600) Integer originalTermMonths) {
+            @Min(1) @Max(600) Integer originalTermMonths,
+            Boolean noRollOver) {
 
         /** The optional figures, each absent or set: a create has nothing to clear. */
         public OptionalTerms optional() {
@@ -109,7 +110,8 @@ public final class DebtRequests {
                     Change.of(feesPerPayment, feesPerPayment != null),
                     Change.of(extraPerMonth, extraPerMonth != null),
                     billSplitConfirmed,
-                    Change.of(originalTermMonths, originalTermMonths != null));
+                    Change.of(originalTermMonths, originalTermMonths != null),
+                    noRollOver);
         }
 
         /** Redacted — see the class Javadoc. */
@@ -214,6 +216,12 @@ public final class DebtRequests {
 
         private boolean originalTermMonthsMentioned;
 
+        private Boolean noRollOver;
+
+        public void setNoRollOver(Boolean noRollOver) {
+            this.noRollOver = noRollOver;
+        }
+
         public void setOriginalTermMonths(Integer originalTermMonths) {
             this.originalTermMonths = originalTermMonths;
             this.originalTermMonthsMentioned = true;
@@ -254,7 +262,8 @@ public final class DebtRequests {
                     Change.of(feesPerPayment, feesPerPaymentMentioned),
                     Change.of(extraPerMonth, extraPerMonthMentioned),
                     billSplitConfirmed,
-                    Change.of(originalTermMonths, originalTermMonthsMentioned));
+                    Change.of(originalTermMonths, originalTermMonthsMentioned),
+                    noRollOver);
         }
 
         public void setName(String name) {

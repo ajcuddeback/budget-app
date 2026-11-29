@@ -91,7 +91,10 @@ public final class DebtResponses {
             boolean billSplitConfirmed,
             BillPaymentResponse billPayment,
             Integer originalTermMonths,
-            OriginationCheckResponse originationCheck) {
+            OriginationCheckResponse originationCheck,
+            boolean noRollOver,
+            String planPayoffMonth,
+            RollOverResponse rollOver) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -139,7 +142,10 @@ public final class DebtResponses {
                     debt.billSplitConfirmed(),
                     BillPaymentResponse.of(debt.billPayment()),
                     debt.originalTermMonths(),
-                    OriginationCheckResponse.of(debt.originationCheck()));
+                    OriginationCheckResponse.of(debt.originationCheck()),
+                    debt.noRollOver(),
+                    month(debt.planPayoffMonth()),
+                    RollOverResponse.of(debt.rollOver()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */
@@ -194,6 +200,55 @@ public final class DebtResponses {
         @Override
         public String toString() {
             return "BillPaymentResponse[schedule=" + schedule + "]";
+        }
+    }
+
+    /**
+     * When the plan's money starts rolling onto a debt (#56): from {@code fromMonth}, when {@code
+     * afterName} clears, {@code amount} a month, of which {@code ownPayment} is its own and {@code
+     * rolledIn} is freed money and the extra. Null for the first rung that takes roll-over, for a
+     * debt that takes none, and where nothing reaches it.
+     */
+    public record RollOverResponse(
+            String fromMonth,
+            UUID afterDebtId,
+            String afterName,
+            BigDecimal amount,
+            BigDecimal ownPayment,
+            BigDecimal rolledIn) {
+
+        static RollOverResponse of(com.budgetowl.debt.service.PayoffProjection.RollOver rollOver) {
+            return rollOver == null
+                    ? null
+                    : new RollOverResponse(
+                            month(rollOver.from()),
+                            rollOver.afterDebtId(),
+                            rollOver.afterName(),
+                            plainAmount(rollOver.amount()),
+                            plainAmount(rollOver.ownPayment()),
+                            plainAmount(rollOver.rolledIn()));
+        }
+
+        /** Redacted: a name and three amounts. */
+        @Override
+        public String toString() {
+            return "RollOverResponse[fromMonth=" + fromMonth + "]";
+        }
+    }
+
+    /** From {@code fromMonth}, {@code amount} a month the plan no longer needs (#56). */
+    public record ReturnedResponse(String fromMonth, BigDecimal amount) {
+
+        static ReturnedResponse of(com.budgetowl.debt.service.PayoffProjection.Returned returned) {
+            return returned == null
+                    ? null
+                    : new ReturnedResponse(month(returned.from()), plainAmount(returned.amount()));
+        }
+
+        /** Redacted. */
+        @Override
+        public String toString() {
+            return "ReturnedResponse[fromMonth=" + fromMonth + "]";
         }
     }
 
@@ -737,7 +792,8 @@ public final class DebtResponses {
             String reason,
             List<RungResponse> rungs,
             List<SeriesPointResponse> series,
-            int seriesMonthStride) {
+            int seriesMonthStride,
+            ReturnedResponse returned) {
 
         static StrategyResponse of(PlanView.StrategyProjection projection) {
             List<RungResponse> rungs = new ArrayList<>(projection.rungs().size());
@@ -752,7 +808,8 @@ public final class DebtResponses {
                     projection.reason(),
                     List.copyOf(rungs),
                     seriesOf(projection.series()),
-                    projection.seriesMonthStride());
+                    projection.seriesMonthStride(),
+                    ReturnedResponse.of(projection.returned()));
         }
 
         /** Redacted. */
@@ -778,7 +835,9 @@ public final class DebtResponses {
             String payoffMonth,
             BigDecimal totalInterest,
             String type,
-            InterestSavedResponse interestSaved) {
+            InterestSavedResponse interestSaved,
+            boolean noRollOver,
+            RollOverResponse rollOver) {
 
         static RungResponse of(PlanView.Rung rung) {
             return new RungResponse(
@@ -796,7 +855,9 @@ public final class DebtResponses {
                     month(rung.payoffMonth()),
                     plainAmount(rung.totalInterest()),
                     rung.type(),
-                    InterestSavedResponse.of(rung.interestSaved()));
+                    InterestSavedResponse.of(rung.interestSaved()),
+                    rung.noRollOver(),
+                    RollOverResponse.of(rung.rollOver()));
         }
 
         /** Redacted — a rung is a name, a balance and a rate in one line. */

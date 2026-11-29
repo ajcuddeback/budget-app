@@ -13,6 +13,7 @@ import java.util.Objects;
  *
  * @param billSplitConfirmed true to say the bill carries nothing beyond the parts given. Sending
  *     any of the three parts confirms the split as well; null or false changes nothing
+ * @param noRollOver true or false to set it; null leaves it
  */
 public record OptionalTerms(
         Change<String> escrowPerPayment,
@@ -20,7 +21,8 @@ public record OptionalTerms(
         Change<String> feesPerPayment,
         Change<String> extraPerMonth,
         Boolean billSplitConfirmed,
-        Change<Integer> originalTermMonths) {
+        Change<Integer> originalTermMonths,
+        Boolean noRollOver) {
 
     public OptionalTerms {
         Objects.requireNonNull(escrowPerPayment, "escrowPerPayment");
@@ -38,7 +40,8 @@ public record OptionalTerms(
                 Change.unchanged(),
                 Change.unchanged(),
                 null,
-                Change.unchanged());
+                Change.unchanged(),
+                null);
     }
 
     /** Amounts are never logged. */

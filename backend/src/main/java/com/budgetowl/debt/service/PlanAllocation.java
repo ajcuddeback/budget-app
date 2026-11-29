@@ -23,6 +23,7 @@ import java.util.Objects;
  * @param payoffMonth when this debt reaches zero under the plan, or null when it does not within
  *     the cap. Null rather than a comfortable guess
  * @param months the rung's rows in the plan, month 1 first: its schedule (#50)
+ * @param rollOver when the plan's money starts rolling onto it, or null (#56)
  */
 public record PlanAllocation(
         int rung,
@@ -31,7 +32,8 @@ public record PlanAllocation(
         Money planExtra,
         YearMonth payoffMonth,
         Money totalInterest,
-        List<ProjectionMonth> months) {
+        List<ProjectionMonth> months,
+        PayoffProjection.RollOver rollOver) {
 
     public PlanAllocation {
         Objects.requireNonNull(minimum, "minimum");

@@ -701,6 +701,9 @@ public class DebtService {
                 facts.own().split(),
                 debt.originalTermMonths().orElse(null),
                 OriginationCheck.of(facts),
+                debt.noRollOver(),
+                allocation == null ? null : allocation.payoffMonth(),
+                allocation == null ? null : allocation.rollOver(),
                 debt.version());
     }
 
@@ -941,6 +944,9 @@ public class DebtService {
             }
             case Change.Cleared<Integer> ignored -> debt.setOriginalTermMonths(null);
             case Change.SetTo<Integer> term -> debt.setOriginalTermMonths(term.value());
+        }
+        if (optional.noRollOver() != null) {
+            debt.takeNoRollOver(optional.noRollOver());
         }
         if (answered || Boolean.TRUE.equals(optional.billSplitConfirmed())) {
             debt.confirmBillSplit();

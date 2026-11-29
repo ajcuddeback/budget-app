@@ -182,7 +182,8 @@ public record PlanView(
             String reason,
             List<Rung> rungs,
             List<SeriesPoint> series,
-            int seriesMonthStride) {
+            int seriesMonthStride,
+            PayoffProjection.Returned returned) {
 
         public StrategyProjection {
             rungs = List.copyOf(rungs);
@@ -222,7 +223,9 @@ public record PlanView(
             YearMonth payoffMonth,
             Money totalInterest,
             String type,
-            InterestSaved interestSaved) {
+            InterestSaved interestSaved,
+            boolean noRollOver,
+            PayoffProjection.RollOver rollOver) {
 
         /** Redacted: a rung is a name, a balance and a rate in one line. */
         @Override

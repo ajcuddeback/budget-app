@@ -32,6 +32,8 @@ import java.util.UUID;
  *     in month 1, and what was already paid towards this debt this month, which counts as paid
  * @param own what the debt pays on its own each month, its floor in the ladder: the minimum, or its
  *     bill's payment toward the loan on the bill's dates, plus its own extra (ADR-0047)
+ * @param takesRollOver false for a debt the household rolls nothing onto: it is paid its own
+ *     payment, and the extra and freed money skip it to the next rung
  */
 public record LadderDebt(
         UUID id,
@@ -41,7 +43,21 @@ public record LadderDebt(
         Money minimumPayment,
         Integer customOrder,
         FirstMonth firstMonth,
-        OwnPayments own) {
+        OwnPayments own,
+        boolean takesRollOver) {
+
+    /** A debt that takes roll-over, as every debt did before a household could say otherwise. */
+    public LadderDebt(
+            UUID id,
+            String name,
+            Money balance,
+            BigDecimal apr,
+            Money minimumPayment,
+            Integer customOrder,
+            FirstMonth firstMonth,
+            OwnPayments own) {
+        this(id, name, balance, apr, minimumPayment, customOrder, firstMonth, own, true);
+    }
 
     /** A debt paid its minimum every month. */
     public LadderDebt(
