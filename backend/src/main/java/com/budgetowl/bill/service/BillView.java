@@ -16,6 +16,9 @@ import java.util.UUID;
  * @param tolerance null unless the amount varies
  * @param startDate the first day an occurrence can fall on, or null
  * @param paidFrom the account Mark paid preselects, or null
+ * @param debt the debt this bill pays off, or null
+ * @param payUrl where the bill is paid, as stored, or null
+ * @param payAtUrl the address to show: the bill's own, else its debt's
  */
 public record BillView(
         UUID id,
@@ -30,6 +33,9 @@ public record BillView(
         boolean active,
         LocalDate startDate,
         PaidFrom paidFrom,
+        LinkedDebt debt,
+        String payUrl,
+        String payAtUrl,
         List<OccurrenceView> occurrences,
         Instant createdAt,
         Instant updatedAt,
@@ -42,6 +48,15 @@ public record BillView(
     @Override
     public String toString() {
         return "BillView[id=" + id + ", occurrences=" + occurrences.size() + "]";
+    }
+
+    /** The debt a bill pays off (debts.bill_id), named, with its own pay address. */
+    public record LinkedDebt(UUID debtId, String name, String payUrl) {
+
+        @Override
+        public String toString() {
+            return "LinkedDebt[debtId=" + debtId + "]";
+        }
     }
 
     /**

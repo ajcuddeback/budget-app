@@ -107,7 +107,7 @@ public class BillController {
                                                     rule.accountLastFour()))
                             .toList());
         }
-        return BillsResponse.of(found, mappings, billDebts.byBill(caller.userId()));
+        return BillsResponse.of(found, mappings);
     }
 
     /**
@@ -128,16 +128,17 @@ public class BillController {
                                 body.varies(),
                                 body.tolerance(),
                                 body.startDate(),
-                                body.paidFromAccountId()),
+                                body.paidFromAccountId(),
+                                body.payUrl()),
                         debtFor(body.paysOffDebt()));
         return ResponseEntity.created(URI.create("/api/bills/" + created.id()))
-                .body(withDebt(caller, created));
+                .body(BillResponse.of(created));
     }
 
     @GetMapping("/{id}")
     BillResponse one(
             TransportAuthentication caller, @PathVariable UUID id, @RequestParam YearMonth period) {
-        return withDebt(caller, bills.get(caller.userId(), id, period));
+        return BillResponse.of(bills.get(caller.userId(), id, period));
     }
 
     @PatchMapping("/{id}")
@@ -145,8 +146,7 @@ public class BillController {
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody UpdateBillRequest body) {
-        return withDebt(
-                caller,
+        return BillResponse.of(
                 billDebts.update(
                         caller.userId(),
                         id,
@@ -160,12 +160,9 @@ public class BillController {
                                 body.active(),
                                 body.startDateChange(),
                                 body.paidFromAccountIdChange(),
+                                body.payUrlChange(),
                                 body.version()),
                         debtFor(body.paysOffDebt())));
-    }
-
-    private BillResponse withDebt(TransportAuthentication caller, BillView bill) {
-        return BillResponse.of(bill, billDebts.byBill(caller.userId()).get(bill.id()));
     }
 
     private static DebtForBill debtFor(PaysOffDebtRequest request) {

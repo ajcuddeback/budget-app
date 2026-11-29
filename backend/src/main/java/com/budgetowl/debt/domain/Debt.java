@@ -3,6 +3,7 @@ package com.budgetowl.debt.domain;
 import com.budgetowl.common.CurrencyMismatchException;
 import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.household.domain.Household;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -118,6 +119,9 @@ public class Debt implements HouseholdOwned {
 
     @Column(name = "bill_id")
     private UUID billId;
+
+    @Column(name = "pay_url")
+    private String payUrl;
 
     @Column(name = "paid_off_at")
     private Instant paidOffAt;
@@ -261,6 +265,22 @@ public class Debt implements HouseholdOwned {
 
     public Optional<UUID> billId() {
         return Optional.ofNullable(billId);
+    }
+
+    /** Where it is paid, a web address; empty when none is set. Never fetched. */
+    public Optional<String> payUrl() {
+        return Optional.ofNullable(payUrl);
+    }
+
+    /**
+     * @param url null for none
+     * @throws IllegalArgumentException for an address {@link PayUrls} refuses
+     */
+    public void payAt(String url) {
+        if (url != null && !PayUrls.isAcceptable(url)) {
+            throw new IllegalArgumentException("not an address a debt may be paid at");
+        }
+        this.payUrl = url;
     }
 
     public Optional<Instant> paidOffAt() {

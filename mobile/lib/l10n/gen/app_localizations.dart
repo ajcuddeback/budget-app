@@ -1874,6 +1874,36 @@ abstract class AppLocalizations {
   /// **'What did you pay for {name}?'**
   String bills_paidTitle(String name);
 
+  /// Web en.json "bills.payAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at {host} ↗'**
+  String bills_payAt(String host);
+
+  /// Web en.json "bills.payAtNewTab".
+  ///
+  /// In en, this message translates to:
+  /// **'(opens in a new tab)'**
+  String get bills_payAtNewTab;
+
+  /// Web en.json "bills.payUrl".
+  ///
+  /// In en, this message translates to:
+  /// **'Where to pay (optional)'**
+  String get bills_payUrl;
+
+  /// Web en.json "bills.payUrlHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The web address you pay it at, starting https://. Budget Owl only links to it; it never visits it.'**
+  String get bills_payUrlHint;
+
+  /// Web en.json "bills.payUrlInvalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Use an address that starts with https://'**
+  String get bills_payUrlInvalid;
+
   /// Web en.json "bills.periodLabel".
   ///
   /// In en, this message translates to:

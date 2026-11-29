@@ -1385,6 +1385,31 @@
       }
     }
   },
+  "bills_payAt": "Pay at {host} ↗",
+  "@bills_payAt": {
+    "description": "Web en.json \"bills.payAt\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_payAtNewTab": "(opens in a new tab)",
+  "@bills_payAtNewTab": {
+    "description": "Web en.json \"bills.payAtNewTab\"."
+  },
+  "bills_payUrl": "Where to pay (optional)",
+  "@bills_payUrl": {
+    "description": "Web en.json \"bills.payUrl\"."
+  },
+  "bills_payUrlHint": "The web address you pay it at, starting https://. Budget Owl only links to it; it never visits it.",
+  "@bills_payUrlHint": {
+    "description": "Web en.json \"bills.payUrlHint\"."
+  },
+  "bills_payUrlInvalid": "Use an address that starts with https://",
+  "@bills_payUrlInvalid": {
+    "description": "Web en.json \"bills.payUrlInvalid\"."
+  },
   "bills_periodLabel": "Choose a month",
   "@bills_periodLabel": {
     "description": "Web en.json \"bills.periodLabel\"."

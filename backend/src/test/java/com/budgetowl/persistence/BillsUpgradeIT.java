@@ -147,6 +147,7 @@ class BillsUpgradeIT {
 
         assertThat(august.bills()).allMatch(bill -> bill.paidFrom() == null);
         assertThat(august.byAccount()).isEmpty();
+        assertThat(august.bills()).allMatch(bill -> bill.payAtUrl() == null);
     }
 
     @Test

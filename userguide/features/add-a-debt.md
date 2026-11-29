@@ -31,7 +31,10 @@ bank connection.
    Whatever you'd say out loud — "Visa", "Car loan". **Type** starts on **Credit card**; change it
    to **Car loan**, **Student loan**, **Mortgage**, **Personal loan** or **Medical**, or to
    **Other loan** if none of those fit. The type shows beside the lender's name on the debt's row.
-   **Who you owe it to** is optional, and it's the lender's name off the statement.
+   **Who you owe it to** is optional, and it's the lender's name off the statement. So is **Where
+   to pay**: the lender's web address, starting `https://`. The debt's page then says **Pay at**
+   and the site, and opens it in a new tab. A debt paid by a bill shows the bill's address if it
+   has none of its own.
 
 4. Enter the balance in **Balance now**.
 

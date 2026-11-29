@@ -29,4 +29,5 @@ public record BillChanges(
         Boolean active,
         Change<LocalDate> startDate,
         Change<UUID> paidFromAccountId,
+        Change<String> payUrl,
         long version) {}

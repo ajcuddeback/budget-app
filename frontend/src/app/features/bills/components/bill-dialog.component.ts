@@ -28,7 +28,7 @@ import { pickableCategories } from '../../categories/data/category-tree';
 import { Category } from '../../categories/data/category.models';
 import { Account } from '../../accounts/data/account.models';
 import { DEBT_TYPES, Debt, debtTypeKey } from '../../debt/data/debt.models';
-import { BillDebtFormValue, BillFormValue } from '../data/bill-patch';
+import { BillDebtFormValue, BillFormValue, looksLikePayUrl } from '../data/bill-patch';
 import { Bill } from '../data/bills.models';
 import {
   applyScheduleKind,
@@ -44,6 +44,10 @@ const NAME_MAX_LENGTH = 80;
 
 /** Unsigned: a bill is money leaving, and the direction is the table, not the sign. */
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
+
+/** A pay address the server could accept; it has the last word. */
+const payUrlValidator: ValidatorFn = (control) =>
+  looksLikePayUrl(String(control.value ?? '')) ? null : { payUrl: true };
 
 /** A percentage as a statement prints it, as the debt form takes it. */
 const RATE = /^\d{1,3}(\.\d{1,3})?$/;
@@ -115,6 +119,7 @@ export class BillDialogComponent {
     schedule: buildScheduleGroup(this.fb),
     startDate: [''],
     paidFromAccountId: [''],
+    payUrl: ['', [Validators.maxLength(2048), payUrlValidator]],
     debt: this.fb.group({
       mode: this.fb.control<BillDebtFormValue['mode']>('none'),
       debtId: [''],
@@ -188,6 +193,7 @@ export class BillDialogComponent {
           tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
           startDate: bill?.startDate ?? '',
           paidFromAccountId: bill?.paidFromAccountId ?? '',
+          payUrl: bill?.payUrl ?? '',
         },
         { emitEvent: false },
       );

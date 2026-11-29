@@ -52,6 +52,8 @@ export interface BillFormValue {
   startDate: string;
   /** "Paid from", or `''` for none. */
   paidFromAccountId: string;
+  /** "Where to pay", or `''` for none. Optional so a caller without the field leaves it alone. */
+  payUrl?: string;
   /** "This bill pays off a debt". Optional so a caller with no debt section leaves it out. */
   debt?: BillDebtFormValue;
 }
@@ -65,6 +67,23 @@ export interface BillDebtFormValue {
   balance: string;
   balanceDate: string;
   apr: string;
+}
+
+/**
+ * Whether the form may send an address: https anywhere, http only to a host at home. The server
+ * decides; this only saves a round trip, and errs towards letting the server say no.
+ */
+export function looksLikePayUrl(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed === '') {
+    return true;
+  }
+  try {
+    const url = new URL(trimmed);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '';
+  } catch {
+    return false;
+  }
 }
 
 /** The `paysOffDebt` body for the form, or `undefined` when the bill pays off no debt. */
@@ -229,6 +248,10 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
   if (debt) {
     request.paysOffDebt = debt;
   }
+  const payUrl = form.payUrl?.trim() ?? '';
+  if (payUrl !== '') {
+    request.payUrl = payUrl;
+  }
   return request;
 }
 
@@ -296,6 +319,13 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
   const paidFrom = form.paidFromAccountId === '' ? null : form.paidFromAccountId;
   if (paidFrom !== (original.paidFromAccountId ?? null)) {
     patch.paidFromAccountId = paidFrom;
+  }
+
+  if (form.payUrl !== undefined) {
+    const payUrl = form.payUrl.trim() === '' ? null : form.payUrl.trim();
+    if (payUrl !== (original.payUrl ?? null)) {
+      patch.payUrl = payUrl;
+    }
   }
 
   // Only for a bill that pays off no debt yet: a linked one names its debt instead.

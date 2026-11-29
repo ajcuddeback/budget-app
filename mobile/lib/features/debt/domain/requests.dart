@@ -79,6 +79,7 @@ final class DebtForm {
     this.originalBalance = '',
     this.accountId,
     this.billId,
+    this.payUrl = '',
   });
 
   /// The server's debt, for an edit. A solved rate opens empty with the box ticked, so the field
@@ -96,6 +97,7 @@ final class DebtForm {
     originalBalance: debt.originalBalance == null ? '' : trimAmount(debt.originalBalance!),
     accountId: debt.accountId,
     billId: debt.billId,
+    payUrl: debt.payUrl ?? '',
   );
 
   final String name;
@@ -122,6 +124,9 @@ final class DebtForm {
 
   /// The bill that pays its minimum, so the minimum is counted once.
   final String? billId;
+
+  /// "Where to pay"; empty means none — on an edit, a **clear**.
+  final String payUrl;
 }
 
 /// `POST /api/debts`. **The rate is required here**: solving for one needs a payment and a
@@ -141,6 +146,7 @@ Map<String, Object?> createDebtBody(DebtForm form) => {
   if (form.originalBalance.trim().isNotEmpty) 'originalBalance': form.originalBalance.trim(),
   if (form.accountId != null) 'accountId': form.accountId,
   if (form.billId != null) 'billId': form.billId,
+  if (form.payUrl.trim().isNotEmpty) 'payUrl': form.payUrl.trim(),
 };
 
 /// `PATCH /api/debts/{id}`: only what changed, with the rate's three-way answer made explicit.
@@ -157,6 +163,8 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   // Nullable text and the links: absent keeps them, null clears them.
   final servicer = form.servicer.trim().isEmpty ? null : form.servicer.trim();
   if (servicer != original.servicer) patch['servicer'] = servicer;
+  final payUrl = form.payUrl.trim().isEmpty ? null : form.payUrl.trim();
+  if (payUrl != original.payUrl) patch['payUrl'] = payUrl;
   final originalBalance = form.originalBalance.trim();
   if (originalBalance.isEmpty) {
     if (original.originalBalance != null) patch['originalBalance'] = null;

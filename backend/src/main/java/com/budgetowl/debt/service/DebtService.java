@@ -266,6 +266,7 @@ public class DebtService {
         if (requested.billId() != null) {
             debt.minimumPaidBy(links.requireBill(requested.billId(), household.id()));
         }
+        debt.payAt(requested.payUrl());
 
         requireWithinDegreesOfFreedom(debt);
         requireDeterminedAtCreation(debt);
@@ -467,6 +468,13 @@ public class DebtService {
             }
             case Change.Cleared<Integer> ignored -> debt.placeAt(null);
             case Change.SetTo<Integer> placed -> debt.placeAt(placed.value());
+        }
+        switch (changes.payUrl()) {
+            case Change.Unchanged<String> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<String> ignored -> debt.payAt(null);
+            case Change.SetTo<String> url -> debt.payAt(url.value());
         }
 
         requireWithinDegreesOfFreedom(debt);
@@ -719,6 +727,17 @@ public class DebtService {
                 debt.accountId().orElse(null),
                 debt.isBalanceFromAccount(),
                 debt.billId().orElse(null),
+                debt.payUrl().orElse(null),
+                // A linked bill and debt share an address when only one has it.
+                debt.payUrl()
+                        .or(
+                                () ->
+                                        debt.billId()
+                                                .flatMap(
+                                                        bill ->
+                                                                links.billPayUrl(
+                                                                        bill, debt.householdId())))
+                        .orElse(null),
                 debt.customOrder().orElse(null),
                 debt.isArchived(),
                 debt.paidOffAt().orElse(null),

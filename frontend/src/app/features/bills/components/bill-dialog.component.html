@@ -90,6 +90,22 @@
       <p class="field-hint" id="bill-paid-from-hint">{{ 'bills.billPaidFromHint' | t }}</p>
     </div>
 
+    <div class="field">
+      <label for="bill-pay-url">{{ 'bills.payUrl' | t }}</label>
+      <input
+        id="bill-pay-url"
+        class="input"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        maxlength="2048"
+        formControlName="payUrl"
+        aria-describedby="bill-pay-url-hint bill-pay-url-error"
+      />
+      <p class="field-hint" id="bill-pay-url-hint">{{ 'bills.payUrlHint' | t }}</p>
+      <app-field-error [control]="form.controls.payUrl" errorId="bill-pay-url-error" />
+    </div>
+
     @if (bill()?.debtId) {
       <p class="field-hint">
         {{ 'bills.debt.linked' | t: { debt: bill()?.debtName ?? '' } }}

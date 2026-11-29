@@ -109,7 +109,11 @@ final class BillForm {
     this.startDate,
     this.paidFromAccountId,
     this.debt,
+    this.payUrl = '',
   });
+
+  /// "Where to pay", `''` for none.
+  final String payUrl;
 
   /// "Paid from": the account Mark paid preselects. Null for none.
   final String? paidFromAccountId;
@@ -183,6 +187,7 @@ Map<String, Object?> createBillBody(BillForm form) => {
   if (form.startsOnItsOwn && form.startDate != null) 'startDate': form.startDate!.iso,
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   if (form.debt != null) 'paysOffDebt': form.debt!.body,
+  if (form.payUrl.trim().isNotEmpty) 'payUrl': form.payUrl.trim(),
 };
 
 /// `PATCH /api/bills/{id}`: the version and only what changed.
@@ -209,6 +214,8 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
   if (form.paidFromAccountId != original.paidFromAccountId) {
     patch['paidFromAccountId'] = form.paidFromAccountId;
   }
+  final payUrl = form.payUrl.trim().isEmpty ? null : form.payUrl.trim();
+  if (payUrl != original.payUrl) patch['payUrl'] = payUrl;
   // Only for a bill that pays off no debt yet: a linked one names its debt instead.
   if (form.debt != null && original.debtId == null) patch['paysOffDebt'] = form.debt!.body;
   return patch;

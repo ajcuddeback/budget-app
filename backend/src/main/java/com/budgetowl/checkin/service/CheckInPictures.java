@@ -42,6 +42,7 @@ import com.budgetowl.checkin.service.CheckInViews.WeekView;
 import com.budgetowl.checkin.service.Picture.Item;
 import com.budgetowl.checkin.service.Picture.Target;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.debt.service.DebtView;
 import com.budgetowl.goal.service.GoalViews.GoalView;
@@ -1537,7 +1538,9 @@ public class CheckInPictures {
                                     && occurrence.actualAmount() != null
                             ? occurrence.actualAmount()
                             : occurrence.expectedAmount(),
-                    occurrence.overdue());
+                    occurrence.overdue(),
+                    bill.payAtUrl(),
+                    PayUrls.host(bill.payAtUrl()));
         }
 
         private boolean hasQuestion(List<Item> items) {

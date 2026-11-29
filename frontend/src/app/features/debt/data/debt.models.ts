@@ -205,6 +205,11 @@ export interface Debt {
    */
   balanceFromAccount?: boolean;
   billId: string | null;
+  /** "Where to pay", as stored; absent from an older server. */
+  payUrl?: string | null;
+  /** The address to show — the debt's own, else its bill's — and its host, the visible text. */
+  payAtUrl?: string | null;
+  payAtHost?: string | null;
   customOrder: number | null;
   archived: boolean;
   paidOffAt: string | null;
@@ -468,6 +473,7 @@ export interface SolvedTerms {
  */
 export interface CreateDebtRequest {
   name: string;
+  payUrl?: string;
   /** Sent beside `type`, which decides it: the server refuses a pair that disagrees. */
   kind: DebtKind;
   type: DebtType;
@@ -501,6 +507,8 @@ export interface CreateDebtRequest {
 export interface UpdateDebtRequest {
   version: number;
   name?: string;
+  /** Three-way: absent keeps it, `null` clears it. */
+  payUrl?: string | null;
   /** Sets the kind as well. */
   type?: DebtType;
   /** Three-way. A blank string is a clear, which the server treats as a cleared servicer. */

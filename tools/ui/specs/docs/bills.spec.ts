@@ -153,6 +153,12 @@ test('@doc adding a bill', async ({ page, doc }) => {
     highlight: paidFrom,
     step: 7,
   });
+  const payUrl = dialog.getByLabel('Where to pay (optional)');
+  await payUrl.fill('https://www.example.com/pay');
+  await doc.capture('pay-url', 'Where to pay, with an https web address typed in.', {
+    highlight: payUrl,
+  });
+
   await dialog.getByLabel('This bill pays off a debt').check();
   await dialog.getByLabel('Type').selectOption('CAR_LOAN');
   await dialog.getByLabel('Balance now').fill('9800');
@@ -297,6 +303,12 @@ test('@doc a bill paid from an account', async ({ page, doc }) => {
     'The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.',
     { highlight: rent.getByRole('link', { name: 'Paid from Everyday Checking' }), focus: rent },
   );
+
+  const car = bill(page, 'Car payment').first();
+  await doc.capture('pay-at', 'The Car payment bill with Pay at ally.com under its name.', {
+    highlight: car.getByRole('link', { name: /Pay at ally\.com/ }),
+    focus: car,
+  });
 
   const filter = page.getByLabel('Show bills paid from');
   await filter.selectOption({ label: 'Travel Card' });

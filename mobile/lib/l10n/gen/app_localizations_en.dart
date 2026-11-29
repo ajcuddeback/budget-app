@@ -1026,6 +1026,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bills_payAt(String host) {
+    return 'Pay at $host ↗';
+  }
+
+  @override
+  String get bills_payAtNewTab => '(opens in a new tab)';
+
+  @override
+  String get bills_payUrl => 'Where to pay (optional)';
+
+  @override
+  String get bills_payUrlHint =>
+      'The web address you pay it at, starting https://. Budget Owl only links to it; it never visits it.';
+
+  @override
+  String get bills_payUrlInvalid => 'Use an address that starts with https://';
+
+  @override
   String get bills_periodLabel => 'Choose a month';
 
   @override

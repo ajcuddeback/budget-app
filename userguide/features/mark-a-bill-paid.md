@@ -56,6 +56,11 @@ so.
 A row paid from an account says **Paid from** and the account. Select it to see the transaction.
 It keeps the account it was really paid from, even if you change the bill's account later.
 
+A bill with a web address says **Pay at** and the site, so you can go and pay it from here. It
+opens in a new tab.
+
+![The Car payment bill with Pay at ally.com under its name.](../images/mark-a-bill-paid--pay-at.png)
+
 To see only the bills one account pays, choose it in **Show bills paid from** above the list. A
 line under it says what they come to this month: _On Travel Card: Phone · $163.10 this month_.
 

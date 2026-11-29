@@ -37,6 +37,7 @@ public record DebtChanges(
         Change<UUID> accountId,
         Change<UUID> billId,
         Change<Integer> customOrder,
+        Change<String> payUrl,
         long version) {
 
     /** Redacted — see {@code NewDebt}. */

@@ -123,6 +123,11 @@ export interface Bill {
   /** The debt this bill pays off, named. Absent from an older server. */
   debtId?: string | null;
   debtName?: string | null;
+  /** "Where to pay", as stored. Absent from an older server. */
+  payUrl?: string | null;
+  /** The address to show — the bill's own, else its debt's — and its host, the visible text. */
+  payAtUrl?: string | null;
+  payAtHost?: string | null;
   /** This month's, in date order. Empty is ordinary — see {@link BillOccurrence}. */
   occurrences: BillOccurrence[];
   /**
@@ -179,6 +184,7 @@ export interface CreateBillRequest {
   startDate?: string;
   paidFromAccountId?: string;
   paysOffDebt?: PaysOffDebtRequest;
+  payUrl?: string;
 }
 
 /** "This bill pays off a debt": link one, or create one from the bill. Exactly one. */
@@ -214,6 +220,8 @@ export interface UpdateBillRequest {
   /** Three-way, as `categoryId` is. */
   paidFromAccountId?: string | null;
   paysOffDebt?: PaysOffDebtRequest;
+  /** Three-way, as `categoryId` is. */
+  payUrl?: string | null;
 }
 
 /**

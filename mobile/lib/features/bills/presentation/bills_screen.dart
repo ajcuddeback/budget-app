@@ -25,6 +25,7 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/snapshots.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart' show ActionsHeading;
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -968,6 +969,7 @@ class _BillBlock extends StatelessWidget {
             onActions: canWrite ? onActions : null,
             actionsLabel: l.transactions_actionsFor(bill.name),
           ),
+          PayLink(url: bill.payAtUrl, host: bill.payAtHost),
           for (final mapping in bill.mappings)
             _MappingLine(
               bill: bill,

@@ -3,6 +3,8 @@ package com.budgetowl.bill.web;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.common.Change;
+import com.budgetowl.common.PayUrl;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.web.ScheduleRequest;
 import com.budgetowl.debt.domain.Debt;
 import jakarta.validation.Valid;
@@ -64,7 +66,9 @@ public final class BillRequests {
             /** The account Mark paid preselects. Optional; resolved in the household. */
             UUID paidFromAccountId,
             /** "This bill pays off a debt": create one from the bill, or link one. Optional. */
-            @Valid PaysOffDebtRequest paysOffDebt) {
+            @Valid PaysOffDebtRequest paysOffDebt,
+            /** Where it is paid. Optional; never fetched. */
+            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl) {
 
         /** Absent means a bill whose amount is what it says it is, which is the common case. */
         public boolean varies() {
@@ -146,6 +150,21 @@ public final class BillRequests {
 
         public PaysOffDebtRequest paysOffDebt() {
             return paysOffDebt;
+        }
+
+        @Size(max = PayUrls.MAX_LENGTH)
+        @PayUrl
+        private String payUrl;
+
+        private boolean payUrlMentioned;
+
+        public void setPayUrl(String payUrl) {
+            this.payUrl = payUrl;
+            this.payUrlMentioned = true;
+        }
+
+        public Change<String> payUrlChange() {
+            return Change.of(payUrl, payUrlMentioned);
         }
 
         public void setName(String name) {

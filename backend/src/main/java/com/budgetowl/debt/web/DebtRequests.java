@@ -1,6 +1,8 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.common.Change;
+import com.budgetowl.common.PayUrl;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.service.DebtService;
@@ -103,7 +105,8 @@ public final class DebtRequests {
             @Min(1) Integer monthsLeft,
             YearMonth payoffMonth,
             UUID accountId,
-            UUID billId) {
+            UUID billId,
+            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl) {
 
         /** Redacted — see the class Javadoc. */
         @Override
@@ -307,6 +310,22 @@ public final class DebtRequests {
 
         public Change<Integer> customOrderChange() {
             return Change.of(customOrder, customOrderMentioned);
+        }
+
+        /** Where it is paid. Three-way, as {@code billId} is; never fetched. */
+        @Size(max = PayUrls.MAX_LENGTH)
+        @PayUrl
+        private String payUrl;
+
+        private boolean payUrlMentioned;
+
+        public void setPayUrl(String payUrl) {
+            this.payUrl = payUrl;
+            this.payUrlMentioned = true;
+        }
+
+        public Change<String> payUrlChange() {
+            return Change.of(payUrl, payUrlMentioned);
         }
 
         /** Redacted — see the class Javadoc. */

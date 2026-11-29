@@ -192,6 +192,25 @@ A `VIEWER` can do neither (`403`). `GET /api/bills` reports the linked debt per 
 `debtName`), and the form then names it rather than offering the choice again; unlinking stays on
 the debt.
 
+### Where to pay
+
+A bill and a debt each take an optional **Where to pay** web address (`payUrl`, `V32`). It shows
+as *"Pay at tesla.com ↗"* on the bill's row, the debt's page, Home's Coming up and the check-in's
+bills step. A linked bill and debt share it when only one has it: responses carry the stored
+`payUrl` and the one to show, `payAtUrl` with its `payAtHost`.
+
+- **Only `https://`**, or `http://` to a local or private host: `localhost`, a single-label name, a
+  name ending `.local`, `.lan`, `.internal` or `.home.arpa`, or a loopback, private or link-local
+  IP literal. Never `javascript:`, `data:`, `file:` or anything else, and never with a user name
+  or password in it. Checked at the edge by `@PayUrl` with `java.net.URI` (not a prefix regex),
+  at most 2,048 characters; `400 validation-failed` names the field. No name is looked up.
+- **The visible text is the host** (a leading `www.` dropped), never the address itself.
+- **The server never fetches it**: no preview, no favicon, no check that it exists.
+- The web opens it with `target="_blank" rel="noopener noreferrer"`, bound through Angular with no
+  `innerHTML` or `bypassSecurityTrust`. The phone opens it in the external browser, never an
+  in-app web view, and only for `https` or `http`.
+- A `VIEWER` sees it and cannot change it. Upgrading leaves every bill and debt with none.
+
 ### Occurrences are projected, not generated
 
 ADR-0032. Reading a period computes each active bill's occurrences from its schedule; nothing is

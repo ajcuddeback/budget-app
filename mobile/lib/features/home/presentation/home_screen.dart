@@ -26,6 +26,7 @@ import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/home/domain/home_cards.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/goal_progress.dart';
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -384,6 +385,7 @@ class _DueRow extends StatelessWidget {
       start: [
         Text(row.bill.name, style: text.titleSmall),
         Text(when, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+        if (row.bill.payAtUrl != null) PayLink(url: row.bill.payAtUrl, host: row.bill.payAtHost),
       ],
       end: [
         AmountText(row.bill.money(o.expectedAmount)),

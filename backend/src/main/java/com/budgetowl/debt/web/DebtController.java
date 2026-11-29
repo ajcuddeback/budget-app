@@ -104,7 +104,8 @@ public class DebtController {
                                         body.monthsLeft(),
                                         body.payoffMonth(),
                                         body.accountId(),
-                                        body.billId())));
+                                        body.billId(),
+                                        body.payUrl())));
         return ResponseEntity.created(URI.create("/api/debts/" + created.debt().id()))
                 .body(created);
     }
@@ -144,6 +145,7 @@ public class DebtController {
                                 body.accountIdChange(),
                                 body.billIdChange(),
                                 body.customOrderChange(),
+                                body.payUrlChange(),
                                 body.version())));
     }
 

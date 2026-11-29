@@ -1,6 +1,7 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.service.DebtDetailView;
 import com.budgetowl.debt.service.DebtPaymentView;
 import com.budgetowl.debt.service.DebtView;
@@ -80,6 +81,9 @@ public final class DebtResponses {
             UUID accountId,
             boolean balanceFromAccount,
             UUID billId,
+            String payUrl,
+            String payAtUrl,
+            String payAtHost,
             Integer customOrder,
             boolean archived,
             Instant paidOffAt,
@@ -121,6 +125,9 @@ public final class DebtResponses {
                     debt.accountId(),
                     debt.balanceFromAccount(),
                     debt.billId(),
+                    debt.payUrl(),
+                    debt.payAtUrl(),
+                    PayUrls.host(debt.payAtUrl()),
                     debt.customOrder(),
                     debt.archived(),
                     debt.paidOffAt(),

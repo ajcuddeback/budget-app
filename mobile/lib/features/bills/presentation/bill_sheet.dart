@@ -12,6 +12,7 @@ import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +60,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   late bool _varies = widget.bill?.amountVaries ?? false;
   late CalendarDate? _startDate = widget.bill?.startDate;
   late String? _paidFrom = widget.bill?.paidFromAccountId;
+  late final TextEditingController _payUrl = TextEditingController(text: widget.bill?.payUrl ?? '');
 
   /// "This bill pays off a debt": null for no, else whether it creates one (true) or links one.
   bool? _debtCreates;
@@ -76,6 +78,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     _name.dispose();
     _amount.dispose();
     _tolerance.dispose();
+    _payUrl.dispose();
     _debtName.dispose();
     _debtBalance.dispose();
     _debtApr.dispose();
@@ -107,6 +110,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       startDate: _startDate,
       paidFromAccountId: _paidFrom,
       debt: _debt,
+      payUrl: _payUrl.text,
     );
     setState(() {
       _busy = true;
@@ -345,6 +349,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
         if (_schedule.kind != ScheduleKind.fortnightly) ...[fieldGap, _startField(context)],
         fieldGap,
         _paidFromField(context),
+        fieldGap,
+        PayUrlField(controller: _payUrl),
         fieldGap,
         ..._debtFields(context),
         DropdownButtonFormField<String?>(

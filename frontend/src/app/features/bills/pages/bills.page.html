@@ -487,6 +487,11 @@
                       {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
                     </p>
                   }
+                  @if (bill.payAtUrl) {
+                    <p class="row-sub">
+                      <app-pay-link [url]="bill.payAtUrl" [host]="bill.payAtHost" />
+                    </p>
+                  }
                   @if (bill.paidFromAccountName) {
                     <p class="row-sub">
                       @if (bill.paidFromAccountArchived) {

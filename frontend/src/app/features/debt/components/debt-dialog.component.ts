@@ -9,7 +9,13 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { looksLikePayUrl } from '../../bills/data/bill-patch';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -107,6 +113,14 @@ export class DebtDialogComponent {
     originalBalance: ['', [Validators.pattern(AMOUNT)]],
     accountId: [''],
     billId: [''],
+    payUrl: [
+      '',
+      [
+        Validators.maxLength(2048),
+        (control: AbstractControl) =>
+          looksLikePayUrl(String(control.value ?? '')) ? null : { payUrl: true },
+      ],
+    ],
   });
 
   private readonly releasing = signal(false);

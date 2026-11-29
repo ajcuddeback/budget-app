@@ -21,6 +21,8 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.schedule.ScheduleKind;
+import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -41,6 +43,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -106,6 +109,7 @@ public class BillService {
     private final BillOccurrenceRepository occurrences;
     private final CategoryRepository categories;
     private final AccountRepository accounts;
+    private final DebtRepository debts;
     private final MembershipService memberships;
     private final TransactionService transactions;
     private final PayeeService payees;
@@ -116,6 +120,7 @@ public class BillService {
             BillOccurrenceRepository occurrences,
             CategoryRepository categories,
             AccountRepository accounts,
+            DebtRepository debts,
             MembershipService memberships,
             TransactionService transactions,
             PayeeService payees,
@@ -124,6 +129,7 @@ public class BillService {
         this.occurrences = occurrences;
         this.categories = categories;
         this.accounts = accounts;
+        this.debts = debts;
         this.memberships = memberships;
         this.transactions = transactions;
         this.payees = payees;
@@ -239,6 +245,7 @@ public class BillService {
         if (requested.paidFromAccountId() != null) {
             bill.paidFrom(requirePayingAccount(requested.paidFromAccountId(), household));
         }
+        bill.payAt(requested.payUrl());
 
         Bill saved = saveDistinctly(bill);
         log.info(
@@ -293,6 +300,13 @@ public class BillService {
             case Change.Cleared<UUID> ignored -> bill.paidFrom(null);
             case Change.SetTo<UUID> account ->
                     bill.paidFrom(requirePayingAccount(account.value(), household));
+        }
+        switch (changes.payUrl()) {
+            case Change.Unchanged<String> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<String> ignored -> bill.payAt(null);
+            case Change.SetTo<String> url -> bill.payAt(url.value());
         }
         switch (changes.categoryId()) {
             case Change.Unchanged<UUID> ignored -> {
@@ -735,6 +749,18 @@ public class BillService {
 
         Map<UUID, Category> categoriesById = categoriesFor(household.id(), found);
         Map<UUID, Account> payingAccounts = payingAccounts(household.id(), found);
+        Map<UUID, BillView.LinkedDebt> linkedDebts = new HashMap<>();
+        for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
+            debt.billId()
+                    .ifPresent(
+                            id ->
+                                    linkedDebts.put(
+                                            id,
+                                            new BillView.LinkedDebt(
+                                                    debt.id(),
+                                                    debt.name(),
+                                                    debt.payUrl().orElse(null))));
+        }
 
         List<BillView> views = new ArrayList<>(found.size());
         for (Bill bill : found) {
@@ -782,6 +808,15 @@ public class BillService {
                                                             account.name(),
                                                             account.isArchived(),
                                                             account.isCard()))
+                                    .orElse(null),
+                            linkedDebts.get(bill.id()),
+                            bill.payUrl().orElse(null),
+                            // A linked bill and debt share an address when only one has it.
+                            bill.payUrl()
+                                    .or(
+                                            () ->
+                                                    Optional.ofNullable(linkedDebts.get(bill.id()))
+                                                            .map(BillView.LinkedDebt::payUrl))
                                     .orElse(null),
                             List.copyOf(occurrenceViews),
                             bill.createdAt(),

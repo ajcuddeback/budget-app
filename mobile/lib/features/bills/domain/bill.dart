@@ -264,6 +264,9 @@ final class Bill {
     this.paidFromCard = false,
     this.debtId,
     this.debtName,
+    this.payUrl,
+    this.payAtUrl,
+    this.payAtHost,
   });
 
   factory Bill.fromJson(JsonMap json) {
@@ -279,6 +282,9 @@ final class Bill {
       paidFromCard: json.booleanOr('paidFromCard', fallback: false),
       debtId: json.stringOrNull('debtId'),
       debtName: json.stringOrNull('debtName'),
+      payUrl: json.stringOrNull('payUrl'),
+      payAtUrl: json.stringOrNull('payAtUrl'),
+      payAtHost: json.stringOrNull('payAtHost'),
       id: json.string('id'),
       name: json.string('name'),
       categoryId: json.stringOrNull('categoryId'),
@@ -330,6 +336,12 @@ final class Bill {
   /// The debt this bill pays off, named. Absent from an older server.
   final String? debtId;
   final String? debtName;
+
+  /// "Where to pay", as stored; and the address to show (the bill's own, else its debt's) with its
+  /// host, the visible text. Absent from an older server.
+  final String? payUrl;
+  final String? payAtUrl;
+  final String? payAtHost;
 
   /// The account Mark paid uses: the bill's own, else [lastUsed]. Null when the bill's own is
   /// archived, so the payment sheet asks for another rather than guessing.

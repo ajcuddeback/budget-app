@@ -100,6 +100,18 @@ The vet, the dentist, the car. The bill is listed with no dates of its own, and 
 payment when one happens — see
 [Mark a bill paid](mark-a-bill-paid.md#a-bill-with-no-set-date).
 
+## Where to pay
+
+If you pay the bill on a website, put its address in **Where to pay**. The bill then says
+**Pay at** and the site's name, and selecting it opens the site in a new tab (on the phone, in your
+browser).
+
+![Where to pay, with a web address that starts https:// typed in.](../images/add-a-bill--pay-url.png)
+
+The address has to start with `https://`. The only exception is a computer on your own network,
+which may use `http://`. Budget Owl never visits the address itself — it only links to it. A bill
+and the debt it pays share an address when only one of them has it.
+
 ## A bill that pays off a debt
 
 A car payment or a loan repayment is a bill _and_ the minimum of a debt. Tick **This bill pays

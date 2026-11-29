@@ -14,7 +14,7 @@
     "guide": "add-a-bill",
     "caption": "The Your bills card, with its totals and the Add a bill button.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -32,7 +32,7 @@
     "guide": "add-a-bill",
     "caption": "The Add a bill window with a name and an amount filled in, and When it is due beneath them.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -41,7 +41,7 @@
     "guide": "add-a-bill",
     "caption": "When it is due set to Every other week, with First payment 24 December 2026 and Day of the week set to Thursday from it.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -50,7 +50,7 @@
     "guide": "add-a-bill",
     "caption": "When it is due set to Irregular, with a note that it has no set date and you record each payment as it happens.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -59,7 +59,7 @@
     "guide": "add-a-bill",
     "caption": "Link a debt you already have, with Which debt listing the debts no bill pays yet.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -68,7 +68,7 @@
     "guide": "add-a-bill",
     "caption": "When it is due set to Every month, with Day of the month set to 5 and a note about shorter months.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -77,7 +77,16 @@
     "guide": "add-a-bill",
     "caption": "Paid from, with Travel Card chosen.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-a-bill--pay-url",
+    "file": "userguide/images/add-a-bill--pay-url.png",
+    "guide": "add-a-bill",
+    "caption": "Where to pay, with an https web address typed in.",
+    "capturedAt": "2026-11-29",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -86,7 +95,7 @@
     "guide": "add-a-bill",
     "caption": "This bill pays off a debt ticked, with Create the debt now chosen: the name from the bill, a car loan of $9,800 at 5.9%.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -113,7 +122,7 @@
     "guide": "add-a-bill",
     "caption": "Starts on, under When it is due, left empty for a bill you already pay.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -122,7 +131,7 @@
     "guide": "add-a-bill",
     "caption": "The amount varies ticked, with a Give or take box underneath it.",
     "capturedAt": "2026-11-29",
-    "commit": "6c4578f",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -1517,7 +1526,7 @@
     "guide": "mark-a-bill-paid",
     "caption": "Show bills paid from set to Travel Card, with what its bills come to this month underneath.",
     "capturedAt": "2026-11-29",
-    "commit": "4b511cd",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {
@@ -1616,7 +1625,16 @@
     "guide": "mark-a-bill-paid",
     "caption": "The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.",
     "capturedAt": "2026-11-29",
-    "commit": "4b511cd",
+    "commit": "6943af1",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "mark-a-bill-paid--pay-at",
+    "file": "userguide/images/mark-a-bill-paid--pay-at.png",
+    "guide": "mark-a-bill-paid",
+    "caption": "The Car payment bill with Pay at ally.com under its name.",
+    "capturedAt": "2026-11-29",
+    "commit": "6943af1",
     "viewport": "1280x720"
   },
   {

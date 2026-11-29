@@ -654,7 +654,13 @@
                     @for (line of step.bills ?? []; track line.billId + line.dueDate) {
                       @let lineStatus = occurrenceStatusOf(line);
                       <tr [class.is-overdue]="line.overdue">
-                        <td>{{ line.billName }}</td>
+                        <td>
+                          {{ line.billName }}
+                          @if (line.payAtUrl) {
+                            <br />
+                            <app-pay-link [url]="line.payAtUrl" [host]="line.payAtHost" />
+                          }
+                        </td>
                         <td>{{ line.dueDate | dateOnly }}</td>
                         <td>{{ lineStatus.key | t: lineStatus.params }}</td>
                         <td class="numeric">

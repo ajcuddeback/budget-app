@@ -39,6 +39,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   **This bill pays off a debt**, then **Create the debt now** (its name and minimum come from the
   bill; you add the type, balance and rate) or **Link a debt you already have**. The bill and the
   debt are saved together, so the amount is entered once. (#45)
+- **Save where you pay a bill or a debt**, on the web and on the phone: **Where to pay** takes the
+  web address, and the bill, Home's Coming up, the check-in and the debt's page say **Pay at** and
+  the site. It opens in a new tab, or the phone's own browser. Only `https://` addresses are
+  accepted, or `http://` to a computer on your own network; Budget Owl never visits them. (#49)
 
 ### Upgrading
 
@@ -53,6 +57,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   the weeks before it stop showing it as due. A payment you recorded before it is kept and counted,
   and says so.
 - No existing bill has a **Paid from** account until you choose one, so Mark paid works as before.
+- No bill or debt has a **Where to pay** address until you add one. Upgrade the server before the
+  phone: an older server refuses a save from a new phone that includes an address.
 
 ## [0.4.0] - 2026-11-29
 

@@ -20,4 +20,5 @@ public record NewBill(
         boolean amountVaries,
         String tolerance,
         LocalDate startDate,
-        UUID paidFromAccountId) {}
+        UUID paidFromAccountId,
+        String payUrl) {}

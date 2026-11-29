@@ -14,7 +14,6 @@ import com.budgetowl.debt.persistence.DebtRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.service.MembershipService;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -68,43 +67,25 @@ public class BillDebts {
         }
     }
 
-    /** The debt a bill pays, for the bill's row and form. */
-    public record LinkedDebt(UUID debtId, String name) {
-
-        @Override
-        public String toString() {
-            return "LinkedDebt[debtId=" + debtId + "]";
-        }
-    }
-
     @Transactional
     public BillView create(UUID actorId, NewBill requested, DebtForBill debt) {
         BillView bill = bills.create(actorId, requested);
-        if (debt != null) {
-            payOff(actorId, bill, debt);
+        if (debt == null) {
+            return bill;
         }
-        return bill;
+        payOff(actorId, bill, debt);
+        // Read again, so the answer names the debt it now pays off.
+        return bills.get(actorId, bill.id(), null);
     }
 
     @Transactional
     public BillView update(UUID actorId, UUID billId, BillChanges changes, DebtForBill debt) {
         BillView bill = bills.update(actorId, billId, changes);
-        if (debt != null) {
-            payOff(actorId, bill, debt);
+        if (debt == null) {
+            return bill;
         }
-        return bill;
-    }
-
-    /** Each linked bill's debt, by bill id. A {@code VIEWER} may read. */
-    @Transactional(readOnly = true)
-    public Map<UUID, LinkedDebt> byBill(UUID actorId) {
-        Household household = memberships.requireMembership(actorId).household();
-        Map<UUID, LinkedDebt> found = new HashMap<>();
-        for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
-            debt.billId()
-                    .ifPresent(bill -> found.put(bill, new LinkedDebt(debt.id(), debt.name())));
-        }
-        return found;
+        payOff(actorId, bill, debt);
+        return bills.get(actorId, bill.id(), null);
     }
 
     private void payOff(UUID actorId, BillView bill, DebtForBill wanted) {
@@ -148,7 +129,8 @@ public class BillDebts {
                         null,
                         null,
                         null,
-                        bill.id()));
+                        bill.id(),
+                        null));
     }
 
     /** A credit card is the revolving kind; every other type is an installment loan. */

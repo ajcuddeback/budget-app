@@ -9,6 +9,7 @@ import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/validation.dart';
@@ -64,6 +65,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   late final _minimum = TextEditingController(text: _initial.minimumPayment);
   late final _original = TextEditingController(text: _initial.originalBalance);
   late final _currency = TextEditingController();
+  late final _payUrl = TextEditingController(text: _initial.payUrl);
   late DebtType _type = _initial.type;
   late CalendarDate _balanceDate = _initial.balanceDate;
   late bool _aprSolved = _initial.aprSolved;
@@ -76,7 +78,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
 
   @override
   void dispose() {
-    for (final c in [_name, _servicer, _balance, _apr, _minimum, _original, _currency]) {
+    for (final c in [_name, _servicer, _balance, _apr, _minimum, _original, _currency, _payUrl]) {
       c.dispose();
     }
     super.dispose();
@@ -110,6 +112,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
       originalBalance: _original.text,
       accountId: _accountId,
       billId: _billId,
+      payUrl: _payUrl.text,
     );
     setState(() {
       _busy = true;
@@ -191,6 +194,8 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             helperText: l.debt_field_servicerHint,
           ),
         ),
+        fieldGap,
+        PayUrlField(controller: _payUrl),
         fieldGap,
         if (_editing)
           InputDecorator(

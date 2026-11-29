@@ -2,6 +2,7 @@ package com.budgetowl.bill.domain;
 
 import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.household.domain.Household;
@@ -106,6 +107,9 @@ public class Bill implements HouseholdOwned {
     @Column(name = "paid_from_account_id")
     private UUID paidFromAccountId;
 
+    @Column(name = "pay_url")
+    private String payUrl;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -187,6 +191,23 @@ public class Bill implements HouseholdOwned {
      */
     public void paidFrom(UUID accountId) {
         this.paidFromAccountId = accountId;
+    }
+
+    /** Where it is paid, a web address; empty when none is set. Never fetched. */
+    public Optional<String> payUrl() {
+        return Optional.ofNullable(payUrl);
+    }
+
+    /**
+     * @param url null for none
+     * @throws IllegalArgumentException for an address {@link PayUrls} refuses: the edge checks
+     *     first, and this is the control
+     */
+    public void payAt(String url) {
+        if (url != null && !PayUrls.isAcceptable(url)) {
+            throw new IllegalArgumentException("not an address a bill may be paid at");
+        }
+        this.payUrl = url;
     }
 
     /** The dates the schedule puts in {@code period}, none of them before the start date. */
