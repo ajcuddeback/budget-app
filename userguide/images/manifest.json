@@ -867,9 +867,9 @@
     "name": "create-your-account--setup-done",
     "file": "userguide/images/create-your-account--setup-done.png",
     "guide": "create-your-account",
-    "caption": "The Home screen you land on after creating your account.",
-    "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "caption": "The Transactions screen you land on after creating your account, with nothing recorded yet.",
+    "capturedAt": "2026-11-26",
+    "commit": "ad98740",
     "viewport": "1280x720"
   },
   {
@@ -877,8 +877,8 @@
     "file": "userguide/images/create-your-account--setup-filled.png",
     "guide": "create-your-account",
     "caption": "The setup form filled in.",
-    "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "capturedAt": "2026-11-26",
+    "commit": "ad98740",
     "viewport": "1280x720"
   },
   {
@@ -886,8 +886,8 @@
     "file": "userguide/images/create-your-account--setup-form.png",
     "guide": "create-your-account",
     "caption": "The Set up Budget Owl screen with an empty form.",
-    "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "capturedAt": "2026-11-26",
+    "commit": "ad98740",
     "viewport": "1280x720"
   },
   {
@@ -895,8 +895,8 @@
     "file": "userguide/images/create-your-account--setup-password-short.png",
     "guide": "create-your-account",
     "caption": "The password field asking for at least 12 characters.",
-    "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "capturedAt": "2026-11-26",
+    "commit": "ad98740",
     "viewport": "1280x720"
   },
   {
@@ -905,7 +905,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 3, Bills: a repeating $71.99 from COMCAST XFINITY mapped to the Internet bill, then the table of this month’s bills and $640.99 still to leave this month.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
@@ -914,7 +914,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 2, Categorize: three charges given a category, Always file this payee here ticked for SQ *BLUE BOTTLE, and the week in one line: spent $487.00 so far.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
@@ -923,7 +923,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in done: filed 3 charges, remembered 1 payee, marked Gym prepaid, marked Internet paid and remembered the mapping, recorded $63.00 to Emergency fund, and next week $480.00.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
@@ -932,7 +932,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "The Finish check-in button at the foot of Next week.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
@@ -941,7 +941,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Step 4, Next week: you came in $63.00 under, the surplus put towards Emergency fund ($2,340.00 → $2,403.00 of $6,000.00), and next week you can spend $480.00, about $68.57 a day.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
@@ -950,7 +950,7 @@
     "guide": "do-your-weekly-check-in",
     "caption": "Check-in for week 34, not started yet, with the Start check-in button.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
@@ -968,16 +968,16 @@
     "guide": "do-your-weekly-check-in",
     "caption": "The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
     "name": "do-your-weekly-check-in--whats-new",
     "file": "userguide/images/do-your-weekly-check-in--whats-new.png",
     "guide": "do-your-weekly-check-in",
-    "caption": "Step 1, What's new: the paycheck from Northwind Systems landed as expected, and a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid.",
+    "caption": "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
     "capturedAt": "2026-11-29",
-    "commit": "d9c41bd",
+    "commit": "75fa94b",
     "viewport": "1280x720"
   },
   {
@@ -2300,7 +2300,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
@@ -2310,7 +2310,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
@@ -2320,7 +2320,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
@@ -2330,7 +2330,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect__light.png"
   },
@@ -2340,7 +2340,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices__light.png"
   },
@@ -2350,7 +2350,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
@@ -2380,7 +2380,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
@@ -2390,7 +2390,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
@@ -2398,9 +2398,9 @@
     "name": "use-budget-owl-on-your-phone--more",
     "file": "userguide/images/use-budget-owl-on-your-phone--more.png",
     "guide": "use-budget-owl-on-your-phone",
-    "caption": "The More tab: Check-in, Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
+    "caption": "The More tab: Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
@@ -2410,7 +2410,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
@@ -2420,7 +2420,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
@@ -2430,7 +2430,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
@@ -2440,7 +2440,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
@@ -2450,7 +2450,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Transactions tab, with the Record a transaction button and the five tabs along the bottom.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
@@ -2460,7 +2460,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
     "capturedAt": "2026-11-29",
-    "commit": "31283d4",
+    "commit": "ec708a2",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pinned__light.png"
   },
@@ -2469,8 +2469,8 @@
     "file": "userguide/images/your-devices--devices.png",
     "guide": "your-devices",
     "caption": "The Devices screen listing this browser, another browser, and a phone.",
-    "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "capturedAt": "2026-11-26",
+    "commit": "ad98740",
     "viewport": "1280x720"
   },
   {
@@ -2478,8 +2478,8 @@
     "file": "userguide/images/your-devices--devices-confirm-current.png",
     "guide": "your-devices",
     "caption": "The window warning that you are about to sign out of the browser you are using.",
-    "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "capturedAt": "2026-11-26",
+    "commit": "ad98740",
     "viewport": "1280x720"
   },
   {
@@ -2505,8 +2505,8 @@
     "file": "userguide/images/your-devices--devices-revoked.png",
     "guide": "your-devices",
     "caption": "The Devices screen after signing the other browser out.",
-    "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "capturedAt": "2026-11-26",
+    "commit": "ad98740",
     "viewport": "1280x720"
   },
   {

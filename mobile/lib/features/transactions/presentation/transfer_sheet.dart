@@ -7,6 +7,7 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/requests.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
@@ -99,6 +100,16 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     return from != null && to != null && from.currency != to.currency;
   }
 
+  /// Money into a credit card or a debt's account settles purchases already counted as spending,
+  /// so the note says that rather than "not spending". Without the debts, the type alone decides.
+  bool get _cardPayment {
+    final to = _to;
+    if (to == null) return false;
+    if (_find(to)?.type == 'CREDIT_CARD') return true;
+    final debts = ref.watch(debtsProvider).data?.debts ?? const [];
+    return debts.any((debt) => debt.accountId == to);
+  }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -178,7 +189,11 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
             children: [
               if (error != null) ...[NoticeBanner(text: error), gap],
               Text(
-                editing == null ? l.transfers_noCategoryNote : l.transfers_editBothHalves,
+                editing != null
+                    ? l.transfers_editBothHalves
+                    : _cardPayment
+                    ? l.transfers_cardPaymentNote
+                    : l.transfers_noCategoryNote,
                 style: text.bodyMedium,
               ),
               gap,

@@ -66,6 +66,22 @@ test.describe('moving money, as an owner', () => {
     ui.noErrors();
   });
 
+  test('calls money into a credit card a card payment', async ({ page, ui }) => {
+    await page.goto('/transactions');
+    await page.getByRole('button', { name: /Move money/ }).click();
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/Out of/).selectOption({ label: 'Everyday Checking (USD)' });
+    await dialog.getByLabel(/Into/).selectOption({ label: 'Travel Card (USD)' });
+
+    // The purchases were counted as spending when they were made; this only settles them.
+    await expect(dialog.getByText(/This is a card payment/)).toBeVisible();
+    await expect(dialog.getByText(/isn't spending and isn't income/)).toHaveCount(0);
+
+    await ui.shot('transfers-card-payment');
+    ui.noErrors();
+  });
+
   test('asks for the second figure only when the currencies differ', async ({ page, ui }) => {
     await page.goto('/transactions');
     await page.getByRole('button', { name: /Move money/ }).click();

@@ -41,6 +41,13 @@ final List<Scenario> scenarios = [
 
   Scenario('check-in-whats-new', bothThemes, (tester, v) => _checkIn(tester, v, state: 'prepaid')),
 
+  // The paycheck under "For your information", with Mark received, below the question.
+  Scenario('check-in-whats-new-income', bothThemes, (tester, v) async {
+    final phone = await _checkIn(tester, v, state: 'prepaid');
+    await _scrollToEnd(tester);
+    return phone;
+  }),
+
   Scenario(
     'check-in-categorize',
     everyWay,

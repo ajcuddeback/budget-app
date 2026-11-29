@@ -26,6 +26,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   phones they are signed in on, each with **Sign out**. Members and viewers see only their own, as
   before. Each sign-out by an owner is written to the server log. (#42)
 
+### Changed
+
+- **The check-in's What's new separates what needs you from what is only to know**, on the web
+  and on the phone. The heading counts only the questions, under **Needs you**; the paychecks are
+  listed under **For your information**. A paycheck you marked received on Bills & Income says
+  so, and one not received yet offers **Mark received** right there, instead of "Paycheck not
+  seen yet … Nothing to do". (#41)
+- The phone's check-in cards no longer touch each other. (#41)
+- **Moving money into a credit card, or into an account linked to a debt, says it is a card
+  payment**: the purchases were counted as spending when you made them, and the payment just
+  settles them, so it has no category. (#43)
+
 ### Fixed
 
 - Signing out a phone that is already signed out, or whose sign-in has expired, now answers "not
@@ -39,6 +51,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   opens on Home and finds Check-in at the top of More; a phone a release behind is unchanged.
 - No migration for devices: two new owner-only endpoints. A phone a release behind keeps working
   and simply does not show Household devices.
+- No migration for the check-in: its paycheck lines gain two optional fields, `received` and
+  `receivedAmount`. A phone a release behind ignores them. What changes: the check-in's first step
+  now appears in any week with a paycheck not yet marked received, where before a matching deposit
+  was enough to hide it.
 
 ## [0.3.0] - 2026-11-29
 

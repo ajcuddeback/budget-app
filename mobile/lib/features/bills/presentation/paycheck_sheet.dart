@@ -14,9 +14,16 @@ import 'package:material_ui/material_ui.dart';
 /// Mark a paycheck received with what really arrived (ADR-0044). The amount opens on the plan —
 /// the number to confirm or correct — and what is entered replaces the plan for this paycheck.
 class ReceivePaycheckSheet extends ConsumerStatefulWidget {
-  const ReceivePaycheckSheet({required this.source, required this.paycheck, super.key});
+  const ReceivePaycheckSheet({
+    required this.name,
+    required this.currency,
+    required this.paycheck,
+    super.key,
+  });
 
-  final IncomeSource source;
+  /// The income source's name and currency, for the title and the hint.
+  final String name;
+  final String currency;
   final Paycheck paycheck;
 
   @override
@@ -47,7 +54,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
     try {
       await ref
           .read(billsWriterProvider)
-          .receive(widget.source.id, widget.paycheck.payDate, _amount.text);
+          .receive(widget.paycheck.incomeSourceId, widget.paycheck.payDate, _amount.text);
       if (mounted) Navigator.of(context).pop(l.bills_income_receivedDone);
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
@@ -62,7 +69,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
     final l = context.l10n;
     final online = canWriteNow(ref);
     return SheetFrame(
-      title: l.bills_income_receiveTitle(widget.source.name, context.date(widget.paycheck.payDate)),
+      title: l.bills_income_receiveTitle(widget.name, context.date(widget.paycheck.payDate)),
       busy: _busy,
       formKey: _form,
       error: _error,
@@ -74,7 +81,7 @@ class _ReceivePaycheckSheetState extends ConsumerState<ReceivePaycheckSheet> {
           enableSuggestions: false,
           decoration: InputDecoration(
             labelText: l.bills_income_receivedAmount,
-            helperText: l.bills_income_receivedAmountHint(widget.source.currency),
+            helperText: l.bills_income_receivedAmountHint(widget.currency),
             helperMaxLines: 3,
           ),
           validator: (value) => amountProblem(context, value),

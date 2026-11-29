@@ -1369,6 +1369,21 @@
   }, {
     "state" : "demo",
     "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
     "path" : "/api/transactions?page=0&size=50&accountId=acc-0003",
     "auth" : "owner",
     "request" : null,
@@ -3347,6 +3362,21 @@
     }
   }, {
     "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "viewer",
     "method" : "POST",
     "path" : "/api/transactions",
     "auth" : "viewer",
@@ -4762,6 +4792,21 @@
   }, {
     "state" : "added",
     "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
     "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -6070,6 +6115,21 @@
     }
   }, {
     "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "deleted",
     "method" : "PATCH",
     "path" : "/api/transactions/row-2026-08-20-acc-0001-out-92.15",
     "auth" : "owner",
@@ -7333,6 +7393,21 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "demo",
@@ -8682,6 +8757,21 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "moved",
@@ -10039,6 +10129,21 @@
     }
   }, {
     "state" : "transfer-edited",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "transfer-edited",
     "method" : "DELETE",
     "path" : "/api/transfers/tgr-0002",
     "auth" : "owner",
@@ -11278,6 +11383,21 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "transfer-deleted",
@@ -12612,6 +12732,21 @@
   }, {
     "state" : "crossed",
     "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
     "path" : "/api/transfers/tgr-0003",
     "auth" : "owner",
     "request" : null,
@@ -13868,20 +14003,20 @@
         "questions" : 2,
         "answeredCount" : 0,
         "items" : [ {
-          "itemKey" : "cat.row-2026-08-16-acc-0002-in-500",
+          "itemKey" : "cat.row-2026-08-16-acc-0001-out-500",
           "kind" : "CATEGORIZE",
           "question" : true,
-          "transactionId" : "row-2026-08-16-acc-0002-in-500",
+          "transactionId" : "row-2026-08-16-acc-0001-out-500",
           "transactionVersion" : 1,
           "date" : "2026-08-16",
           "amount" : {
-            "amount" : "500.0000",
+            "amount" : "-500.0000",
             "currency" : "USD"
           },
           "payeeName" : null,
-          "accountId" : "acc-0002",
-          "accountName" : "Emergency Fund",
-          "accountLastFour" : null,
+          "accountId" : "acc-0001",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
           "billId" : null,
           "billName" : null,
           "dueDate" : null,
@@ -13898,20 +14033,20 @@
           "preAnswer" : null,
           "answer" : null
         }, {
-          "itemKey" : "cat.row-2026-08-16-acc-0001-out-500",
+          "itemKey" : "cat.row-2026-08-16-acc-0002-in-500",
           "kind" : "CATEGORIZE",
           "question" : true,
-          "transactionId" : "row-2026-08-16-acc-0001-out-500",
+          "transactionId" : "row-2026-08-16-acc-0002-in-500",
           "transactionVersion" : 1,
           "date" : "2026-08-16",
           "amount" : {
-            "amount" : "-500.0000",
+            "amount" : "500.0000",
             "currency" : "USD"
           },
           "payeeName" : null,
-          "accountId" : "acc-0001",
-          "accountName" : "Everyday Checking",
-          "accountLastFour" : "4417",
+          "accountId" : "acc-0002",
+          "accountName" : "Emergency Fund",
+          "accountLastFour" : null,
           "billId" : null,
           "billName" : null,
           "dueDate" : null,
@@ -14092,6 +14227,21 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
     }
   }, {
     "state" : "split",
@@ -15422,6 +15572,21 @@
       "version" : 0
     }
   }, {
+    "state" : "paired",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "debts" : [ ],
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "owed" : "0.0000",
+      "debtMinimums" : "0.0000",
+      "debtCount" : 0
+    }
+  }, {
     "state" : "connect",
     "method" : "POST",
     "path" : "/api/auth/token",
@@ -15866,6 +16031,22 @@
       "status" : 401,
       "detail" : "Not authenticated.",
       "instance" : "/api/debt-plan",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/debts?includeArchived=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/debts",
       "code" : "not-authenticated",
       "correlationId" : "fixture-correlation"
     }

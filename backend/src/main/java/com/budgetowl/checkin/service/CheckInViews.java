@@ -220,13 +220,17 @@ public final class CheckInViews {
 
     /**
      * Step 1's income line: information, never a question, and it writes nothing (decision 7).
-     * {@code transactionId} is null when nothing has landed yet.
+     * {@code received} and {@code receivedAmount} are the paycheck's receipt (ADR-0044). {@code
+     * transactionId} and the fields after it are the deposit that looks like it, a hint only, and
+     * null when none does. {@code expected} is what the period counts: the receipt, else the plan.
      */
     public record IncomeLine(
             UUID incomeSourceId,
             String name,
             LocalDate expectedDate,
             Money expected,
+            boolean received,
+            Money receivedAmount,
             UUID transactionId,
             LocalDate date,
             Money actual,

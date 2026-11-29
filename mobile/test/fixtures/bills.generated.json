@@ -1232,6 +1232,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -1246,6 +1248,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -1260,6 +1264,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -5129,6 +5135,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -5143,6 +5151,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -5157,6 +5167,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -7989,6 +8001,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -8003,6 +8017,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -8017,6 +8033,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -10801,6 +10819,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -10815,6 +10835,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -10829,6 +10851,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -13611,6 +13635,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -13625,6 +13651,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -13639,6 +13667,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -16447,6 +16477,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -16461,6 +16493,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -16475,6 +16509,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -19295,6 +19331,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -19309,6 +19347,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -19323,6 +19363,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -22163,6 +22205,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -22177,6 +22221,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -22191,6 +22237,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -25103,6 +25151,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -25117,6 +25167,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -25131,6 +25183,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -28156,6 +28210,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -28170,6 +28226,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -28184,6 +28242,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -31089,6 +31149,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -31103,6 +31165,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -31117,6 +31181,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -33950,6 +34016,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -33964,6 +34032,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -33978,6 +34048,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -36833,6 +36905,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -36847,6 +36921,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -36861,6 +36937,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -39684,6 +39762,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -39698,6 +39778,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -39712,6 +39794,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -39726,6 +39810,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -39740,6 +39826,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -39754,6 +39842,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -39768,6 +39858,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -42657,6 +42749,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -42671,6 +42765,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -42685,6 +42781,8 @@
             "amount" : "102.4000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -42699,6 +42797,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -42713,6 +42813,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -42727,6 +42829,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -42741,6 +42845,8 @@
             "amount" : "65.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -45629,6 +45735,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -45643,6 +45751,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -45657,6 +45767,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -45671,6 +45783,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -45685,6 +45799,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -45699,6 +45815,8 @@
             "amount" : "65.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -48578,6 +48696,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -48592,6 +48712,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -48606,6 +48728,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -48620,6 +48744,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -48634,6 +48760,8 @@
             "amount" : "60.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -48648,6 +48776,8 @@
             "amount" : "300.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -48662,6 +48792,8 @@
             "amount" : "65.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -51517,6 +51649,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -51531,6 +51665,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -51545,6 +51681,8 @@
             "amount" : "300.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -54331,6 +54469,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -54345,6 +54485,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -54359,6 +54501,8 @@
             "amount" : "300.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -57137,6 +57281,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -57148,6 +57294,11 @@
           "name" : "Salary",
           "expectedDate" : "2026-08-14",
           "expected" : {
+            "amount" : "1812.4000",
+            "currency" : "USD"
+          },
+          "received" : true,
+          "receivedAmount" : {
             "amount" : "1812.4000",
             "currency" : "USD"
           },
@@ -57165,6 +57316,8 @@
             "amount" : "300.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -59933,6 +60086,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -59947,6 +60102,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -59961,6 +60118,8 @@
             "amount" : "300.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -62764,6 +62923,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -62778,6 +62939,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -62792,6 +62955,8 @@
             "amount" : "300.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -65693,6 +65858,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -65707,6 +65874,8 @@
             "amount" : "1850.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -65721,6 +65890,8 @@
             "amount" : "300.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : null,
           "date" : null,
           "actual" : null,
@@ -65743,17 +65914,17 @@
         "questions" : 2,
         "answeredCount" : 0,
         "items" : [ {
-          "itemKey" : "cat.gen-0008",
+          "itemKey" : "cat.gen-0006",
           "kind" : "CATEGORIZE",
           "question" : true,
-          "transactionId" : "gen-0008",
+          "transactionId" : "gen-0006",
           "transactionVersion" : 0,
           "date" : "2026-08-20",
           "amount" : {
-            "amount" : "-15.9900",
+            "amount" : "-48.0000",
             "currency" : "USD"
           },
-          "payeeName" : "Streaming",
+          "payeeName" : "Phone",
           "accountId" : "acc-0001",
           "accountName" : "Everyday Checking",
           "accountLastFour" : "4417",
@@ -65773,17 +65944,17 @@
           "preAnswer" : null,
           "answer" : null
         }, {
-          "itemKey" : "cat.gen-0006",
+          "itemKey" : "cat.gen-0008",
           "kind" : "CATEGORIZE",
           "question" : true,
-          "transactionId" : "gen-0006",
+          "transactionId" : "gen-0008",
           "transactionVersion" : 0,
           "date" : "2026-08-20",
           "amount" : {
-            "amount" : "-48.0000",
+            "amount" : "-15.9900",
             "currency" : "USD"
           },
-          "payeeName" : "Phone",
+          "payeeName" : "Streaming",
           "accountId" : "acc-0001",
           "accountName" : "Everyday Checking",
           "accountLastFour" : "4417",

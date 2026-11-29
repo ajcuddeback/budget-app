@@ -123,7 +123,7 @@ answer are skipped, so a quiet week is far shorter than the count suggests"*.
 
 | # | Step | Reads | Asks | Writes, at completion | Skipped when |
 |---|---|---|---|---|---|
-| 1 | **What's new** | Income sources expected in the window, and the positive rows that landed. `DUE` occurrences due in the window or earlier. Outflows in the window, measured against the payee's history | For an overdue bill: paid, skip, or leave it. For an unusual charge on a mapped bill: prepaid, or leave it | An occurrence's status. *Prepaid* sets this occurrence to `PAID` and skips the next *k − 1* | No overdue occurrence, no unusual charge, and every expected income arrival has a row |
+| 1 | **What's new** | Paychecks due in the window and their receipts (ADR-0044), and the positive rows that look like them. `DUE` occurrences due in the window or earlier. Outflows in the window, measured against the payee's history | For an overdue bill: paid, skip, or leave it. For an unusual charge on a mapped bill: prepaid, or leave it | An occurrence's status. *Prepaid* sets this occurrence to `PAID` and skips the next *k − 1* | No overdue occurrence, no unusual charge, and every paycheck in the window is marked received |
 | 2 | **Categorize** | Uncategorised, non-transfer rows in the window. Payee rules | A category for each row, and optionally *"always file {payee} here"* | The transaction's category. A payee rule | Every row is categorised, or placed by a payee rule |
 | 3 | **Bills** | The month's bills, through the same `BillsForPeriod` set Bills & Income reads. Charge rules. Recurring charges with no rule | *"Is this your Internet bill?"* Attach this charge to that occurrence, and optionally remember the mapping | The occurrence `PAID` with the transaction attached. A charge rule. A debt payment, if the bill is a debt's bill row and the person accepts the prompt (`debt-plan.md` decision 3) | Every charge in the window matched a charge rule within tolerance, and there is no recurring suggestion |
 | 4 | **Next week** | The week's unbudgeted spending, last week's target, `left`, the debt plan, goals | Where the surplus goes: a debt, a goal, or next week | A debt payment or a goal contribution, each with provenance `CHECK_IN`, or a rollover. Next week's target | **Never** |
@@ -131,8 +131,7 @@ answer are skipped, so a quiet week is far shorter than the count suggests"*.
 A skipped step is **not shown**, at either viewport. The canvas's "1 of 4" counts become counts of
 the steps shown (*"2 of 3 answered"*).
 
-**Informational lines need no answer.** *"Paycheck landed ✓ … Nothing to do"* is shown and never
-asked about. The bills table in step 3 (what cleared, what is still due) is the same. A step
+**Informational lines need no answer.** The paycheck lines are shown and never asked about. The bills table in step 3 (what cleared, what is still due) is the same. A step
 counts as **answered** when every question in it has an answer, and *"Leave it"* is an answer.
 
 ### Step 1: What's new
@@ -140,19 +139,24 @@ counts as **answered** when every question in it has an answer, and *"Leave it"*
 From the step map: *"Confirms your paycheck landed and surfaces anything unusual — a charge twice
 its normal size, a bill that never appeared. Writes: income confirmed. Skips if nothing odd."*
 
-**Income (decision 7).** For each active base-currency `IncomeSource` whose schedule falls in the
-window, the step looks for a positive, non-transfer row in the window. The row must be in the
-source's account when the source names one, and in any base-currency account when it does not.
-The candidate is the row whose amount is nearest the source's, with ties going to the earlier
-date. The step shows *"Paycheck landed · Northwind Systems · Aug 20 · Chase •4412 · $2,620"* with
-the comparison against the plan: *"as expected"* or *"$40 less than expected"*. When no candidate
-exists it shows *"Expected Aug 20 — not seen yet"*.
+**Questions and information are apart.** The step's heading counts only its questions
+(*"One thing to look at"*). Under it, **Needs you** holds the questions and **For your
+information** the paycheck lines, so a line that needs nothing is never counted as one that does.
 
-Both are **information, not questions, and they write nothing outside the check-in.**
-`bills-and-income.md` is explicit that income projects no occurrences (*"Nobody ticks their
-salary off; they notice it arrived"*), so "income confirmed" has nowhere to be stored. The
-pairing of a source with a row is a display heuristic, and the canvas permits that. The app may
-suggest, but it never files a row on its own.
+**Income (decision 7).** One line per paycheck of an active base-currency `IncomeSource` whose
+pay date falls in the window, read through `IncomeService` as Bills & Income reads it. A paycheck
+**marked received** reads *"Paycheck received · Northwind Systems · Aug 20, 2026 · $2,620.00"*,
+at the amount that arrived. One not yet received reads *"Paycheck not marked received yet ·
+Northwind Systems · due Aug 20, 2026 · $2,620.00 planned"* and offers **Mark received**: Bills &
+Income's own action and dialog (`PUT /api/income/{id}/paychecks/{payDate}`, opened on the plan
+figure), to an `OWNER` or `MEMBER` on a draft. It writes at once, outside the draft, as it does on
+Bills & Income, and the screen says so; the week is then read again for the figures it moves.
+
+As a **hint only**, a not-received line names the positive, non-transfer row in the window that
+looks like the paycheck: in the source's account when it names one, else any base-currency
+account, nearest the paycheck's amount, ties to the earlier date, each row used once (*"A deposit
+of $2,620.00 on Aug 20, 2026 in Chase •4412 looks like it."*). The hint never marks anything
+received and never files a row.
 
 **A bill that never appeared.** An occurrence still `DUE` whose due date is on or before the
 window's last day is overdue, derived exactly as Bills & Income derives it. The question offers
@@ -672,8 +676,10 @@ user and no free text anywhere in this API.
   "startedBy": "…",
   "steps": [
     { "step": "WHATS_NEW", "answered": true,
-      "info": [{ "kind": "INCOME_LANDED", "incomeSourceId": "…", "transactionId": "…",
-                 "expected": "2620.0000", "actual": "2620.0000", "currency": "USD" }],
+      "income": [{ "incomeSourceId": "…", "name": "Northwind Systems",
+                   "expectedDate": "2026-08-20", "expected": { "amount": "2620.0000", "currency": "USD" },
+                   "received": false, "receivedAmount": null,
+                   "transactionId": "…", "date": "2026-08-20", "actual": { "…": "…" } }],
       "items": [{ "itemKey": "odd.…", "kind": "UNUSUAL_CHARGE", "transactionId": "…",
                   "billId": "…", "usual": "42.0000", "multiple": 3,
                   "answer": { "choice": "PREPAID", "answeredBy": "…", "version": 1 } }] },
@@ -743,7 +749,7 @@ total at the bottom settle as you go."*
   eyebrow *"Sunday check-in · week 34 · Aug 17–23"*, a heading in the display face, and the
   saved-as-you-go line. A row of step chips follows, one per **shown** step, each reading *done*
   or its name (*"1 · done"*, *"3 · bills"*). Each chip links to its section.
-- **1 · What's new**, with a status (*"Both handled"*). The income lines, then each question as a
+- **1 · What's new**, with a status (*"Both handled"*). **Needs you**: each question as a
   row: payee, date, the reason (*"usually $42"*), the amount, then the choices as buttons.
 - **2 · Categorize**, with *"3 of 3 placed"*. One row per charge (payee, date, amount, category
   picker) and the *Always file … here* checkbox under the picker. Rows placed by a rule say
@@ -767,8 +773,10 @@ never the only thing telling you where you are."*
   34"* and its own heading. The canvas's are *"Two things to look at"*, *"Four minutes, then
   you're done"*, *"Bills this month"* and *"You came in $63 under"*. Each heading is a message
   with parameters, never a fixed string.
-- **Step 1**: cards for *Paycheck landed ✓* and *Bigger than usual · 1 charge* (*Yes, prepaid* /
-  *Leave it*), then *"Quiet week otherwise…"*. The footer is *Next: categorize*.
+- **Step 1**: under *Needs you*, *Bigger than usual · 1 charge* (*Yes, prepaid* / *Leave it*),
+  then *"Quiet week otherwise…"*; under *For your information*, the paycheck cards with *Mark
+  received*. The step's cards are spaced by `SpaceTokens.s3`, since the theme gives a card no
+  margin. The footer is *Next: categorize*.
 - **Step 2**: *"3 charges need a category"*, with rows showing a chosen category (*"Dining ✓"*)
   or **Choose**, which opens the category picker as a sheet. A *"Week in one line"* card follows
   (*"You spent $487 — $63 under your weekly pace"*), then *Next: bills*.
@@ -1105,7 +1113,8 @@ that reads the week.
 - **"Dining was the whole difference."** Not built. Attributing a week's variance to a category
   needs a per-category weekly baseline that nothing defines. That is the claim reporting
   decision 7 refused.
-- **"Writes: income confirmed."** Under decision 7, step 1 writes nothing for income.
+- **"Writes: income confirmed."** Under decision 7, step 1's answers write nothing for income.
+  *Mark received* is Bills & Income's receipt (ADR-0044), written at once, not at completion.
 - **The glossary's *Safe to spend*** (*"Money on hand minus bills still due minus what envelopes
   still hold, over the days remaining"*) is balance-based, and next week's figure here is
   plan-based (decision 1). One of them changes. The recommendation is that the glossary entry and
@@ -1316,7 +1325,7 @@ recaptured because the nav changed.
 | Goal `stillToCome` | Unchanged by decision 6 | **Uses `recordedOther`** | Otherwise a check-in's $63 would read as part of the month's plan having been paid |
 | Debt payment from the surplus | "through the same logging path … (interest split, balance after)" | Same path, **and since ADR-0043 the same split as every payment: interest once per debt per month** | Slice 14 first recorded the surplus with interest 0, a special case on `CHECK_IN`, because the shipped split charged every payment a month of interest ($117.94 against a $63 surplus on the canvas Visa, so the balance rose and the preview said the payoff moved **later**). That special case is gone (2026-11-27). The surplus follows the general rule: all principal when the month's interest is already booked, and carrying it when the surplus is the month's first payment. The regular payment later that month is then all principal, so the month is charged once. The debt choice gains `monthInterest`, the interest the surplus would carry, or null, and the what-if projection is told the month is booked, so paying more never moves the payoff later (`debt-plan.md`, The split). The surplus is not counted as paid towards the plan's month 1, because it is paid on top of the plan (`debt-plan.md`, decision 10). Completion locks every debt it writes to first, in one global order, so a bill prompt's debt and the surplus's debt cannot deadlock with another writer, and each lock re-reads the debt, so the completion decides against the debt as it is once it holds it, not as its picture read it before the wait. A wait is bounded at 3s and answered `409 record-busy`, nothing saved, try again (`DebtLockingIT`). **A bill marked paid, and its debt payment, are dated the device's own day**, which the completion now carries (`today`), as Bills & Income's own form already sends its date: dated by the server's UTC clock, a Sydney household marking its card bill paid at 08:00 on Sept 1 recorded the payment on Aug 31, all principal in a booked August, and September was never charged (`MonthInterestIT.a_bill_marked_paid_on_the_first_east_of_utc…`). The occurrence's due date was the other candidate and was rejected: it invents a payment date, and puts a late payment in the month it was owed rather than the month it was paid. A matched charge's payment keeps the charge's own date, capped at the device's day (or, from an older client, at the latest date on Earth, so a true date is never moved into the month before). The surplus is still dated the server's UTC day: its preview, the choice's *"carries this month's interest"*, is computed by the server before the completion, and dating the payment differently from its preview would record a split the household was not shown. Near a month boundary it can land in the household's previous month, where the one rule still charges that month once (`debt-plan.md`, The split, rule 8) |
 | Debt preview balance | — | `balanceAfterCheckInPayment` checks **membership only**, not write access | It is a read, used to build a `VIEWER`'s figures too. It writes nothing |
-| Income line | *"$40 less than expected"* | **"As expected", or "Your plan expects $2,620.00"** | The browser does no money arithmetic, even a difference. The comparison is an exact equality of the two strings' values |
+| Income line | *"$40 less than expected"* | **The receipt's amount, or the plan's and Mark received** | Whether a paycheck arrived is its receipt (ADR-0044), not a guess from the ledger, and the browser does no money arithmetic, even a difference |
 | Step 3 statuses | *"In 3 days"* | **"Due Aug 24, 2026"** | A count of days needs today's date in the browser, and a screenshot of it would change every day |
 | Category picker on a phone | A sheet | **The same `<select>`** at both viewports | Same field, same order (`design/README.md` rule 1). The native picker is a sheet on phones already |
 | `PayeeRule`/`ChargeRule` limit mapping | `limit-reached` | Goal, payee-rule and charge-rule codes map directly; the **debt-payment and occurrence caps** shipped with the generic `conflict` code, so their fixed detail text tells a cap from a duplicate | Those codes are part of shipped contracts and were not changed |

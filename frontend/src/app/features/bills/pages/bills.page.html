@@ -844,7 +844,7 @@
 
 @if (paycheckDialog(); as target) {
   <app-paycheck-dialog
-    [source]="target.source"
+    [name]="target.source.name"
     [paycheck]="target.paycheck"
     [busy]="dialogBusy()"
     [error]="dialogError()"

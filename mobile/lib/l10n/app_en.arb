@@ -2229,26 +2229,28 @@
   "@checkIn_finishing": {
     "description": "Web en.json \"checkIn.finishing\"."
   },
-  "checkIn_income_asExpected": "As expected. Nothing to do.",
-  "@checkIn_income_asExpected": {
-    "description": "Web en.json \"checkIn.income.asExpected\"."
-  },
-  "checkIn_income_expected": "Your plan expects {amount}. Nothing to do.",
-  "@checkIn_income_expected": {
-    "description": "Web en.json \"checkIn.income.expected\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "checkIn_income_heading": "Paycheck landed",
+  "checkIn_income_heading": "Paycheck received",
   "@checkIn_income_heading": {
     "description": "Web en.json \"checkIn.income.heading\"."
   },
-  "checkIn_income_headingNotYet": "Paycheck not seen yet",
+  "checkIn_income_headingNotYet": "Paycheck not marked received yet",
   "@checkIn_income_headingNotYet": {
     "description": "Web en.json \"checkIn.income.headingNotYet\"."
+  },
+  "checkIn_income_hint": "A deposit of {amount} on {date} in {account} looks like it.",
+  "@checkIn_income_hint": {
+    "description": "Web en.json \"checkIn.income.hint\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "checkIn_income_landed": "{name} · {date} · {amount}",
   "@checkIn_income_landed": {
@@ -2265,7 +2267,15 @@
       }
     }
   },
-  "checkIn_income_notYet": "{name}: expected {date}, not seen yet. Nothing to do.",
+  "checkIn_income_markReceived": "Mark received",
+  "@checkIn_income_markReceived": {
+    "description": "Web en.json \"checkIn.income.markReceived\"."
+  },
+  "checkIn_income_markReceivedNote": "Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn't part of this check-in's answers.",
+  "@checkIn_income_markReceivedNote": {
+    "description": "Web en.json \"checkIn.income.markReceivedNote\"."
+  },
+  "checkIn_income_notYet": "{name} · due {date} · {amount} planned",
   "@checkIn_income_notYet": {
     "description": "Web en.json \"checkIn.income.notYet\".",
     "placeholders": {
@@ -2273,6 +2283,9 @@
         "type": "String"
       },
       "date": {
+        "type": "String"
+      },
+      "amount": {
         "type": "String"
       }
     }
@@ -2987,6 +3000,10 @@
   "@checkIn_weekInOneLine": {
     "description": "Web en.json \"checkIn.weekInOneLine\"."
   },
+  "checkIn_whatsNew_forYourInfo": "For your information",
+  "@checkIn_whatsNew_forYourInfo": {
+    "description": "Web en.json \"checkIn.whatsNew.forYourInfo\"."
+  },
   "checkIn_whatsNew_heading": "{count} things to look at",
   "@checkIn_whatsNew_heading": {
     "description": "Web en.json \"checkIn.whatsNew.heading\".",
@@ -3003,6 +3020,10 @@
   "checkIn_whatsNew_headingQuiet": "Nothing odd this week",
   "@checkIn_whatsNew_headingQuiet": {
     "description": "Web en.json \"checkIn.whatsNew.headingQuiet\"."
+  },
+  "checkIn_whatsNew_needsYou": "Needs you",
+  "@checkIn_whatsNew_needsYou": {
+    "description": "Web en.json \"checkIn.whatsNew.needsYou\"."
   },
   "checkIn_whatsNew_quiet": "Quiet week otherwise. Nothing else looks out of the ordinary.",
   "@checkIn_whatsNew_quiet": {
@@ -9234,6 +9255,10 @@
         "type": "String"
       }
     }
+  },
+  "transfers_cardPaymentNote": "This is a card payment. The purchases on the card were already counted as spending when you made them, and this payment just settles them, so it has no category.",
+  "@transfers_cardPaymentNote": {
+    "description": "Web en.json \"transfers.cardPaymentNote\"."
   },
   "transfers_chooseAccount": "Choose an account",
   "@transfers_chooseAccount": {

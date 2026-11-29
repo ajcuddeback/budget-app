@@ -13,6 +13,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { DebtsService } from '../../debt/data/debts.service';
 import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { pickableCategories } from '../../categories/data/category-tree';
@@ -108,6 +109,7 @@ export class TransactionsPage {
   private readonly transfersService = inject(TransfersService);
   private readonly accountsService = inject(AccountsService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly debtsService = inject(DebtsService);
   private readonly envelopesService = inject(EnvelopesService);
   private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
@@ -225,6 +227,8 @@ export class TransactionsPage {
   // ------------------------------------------------------------------------------- transfers
 
   protected readonly transferDialog = signal<TransferTarget | null>(null);
+  /** Accounts a debt is linked to: money moved into one is a card or loan payment. */
+  protected readonly debtAccountIds = signal<ReadonlySet<string>>(new Set());
   protected readonly transferBusy = signal(false);
   protected readonly transferError = signal<ApiError | null>(null);
   protected readonly pendingTransferDelete = signal<PendingTransferDelete | null>(null);
@@ -554,6 +558,7 @@ export class TransactionsPage {
     // One sheet at a time: two open dialogs would trap focus in whichever rendered last.
     this.dialog.set(null);
     this.transferDialog.set({ transfer: null });
+    void this.loadDebtAccounts();
   }
 
   /**
@@ -571,6 +576,7 @@ export class TransactionsPage {
     this.resetTransferState();
     this.dialog.set(null);
     this.busyId.set(leg.id);
+    void this.loadDebtAccounts();
     try {
       const transfer = await firstValueFrom(this.transfersService.get(transferGroupId));
       this.transferDialog.set({ transfer });
@@ -579,6 +585,21 @@ export class TransactionsPage {
       this.actionErrorSubject.set(leg.accountName);
     } finally {
       this.busyId.set(null);
+    }
+  }
+
+  /**
+   * Only for the sheet's note, so a failure is not shown: the note falls back to the account's
+   * type alone.
+   */
+  private async loadDebtAccounts(): Promise<void> {
+    try {
+      const list = await firstValueFrom(this.debtsService.list(false));
+      this.debtAccountIds.set(
+        new Set(list.debts.flatMap((debt) => (debt.accountId ? [debt.accountId] : []))),
+      );
+    } catch {
+      this.debtAccountIds.set(new Set());
     }
   }
 

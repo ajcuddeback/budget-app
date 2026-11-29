@@ -787,6 +787,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -1699,7 +1701,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -2254,6 +2256,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -3371,6 +3375,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -4283,7 +4289,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -4838,6 +4844,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -5276,6 +5284,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -6397,6 +6407,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -7309,7 +7321,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -7867,6 +7879,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -8993,6 +9007,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -9905,7 +9921,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -10460,6 +10476,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -10882,6 +10900,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -12003,6 +12023,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -12915,7 +12937,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -13473,6 +13495,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -13915,6 +13939,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -15054,6 +15080,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -15966,7 +15994,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -16542,6 +16570,2663 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
+          "transactionId" : "row-2026-08-20-chase-in-2620",
+          "date" : "2026-08-20",
+          "actual" : {
+            "amount" : "2620.0000",
+            "currency" : "USD"
+          },
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412"
+        } ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 3,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-21-chase-out-81.4",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-21-chase-out-81.4",
+          "transactionVersion" : 0,
+          "date" : "2026-08-21",
+          "amount" : {
+            "amount" : "-81.4000",
+            "currency" : "USD"
+          },
+          "payeeName" : "UBER *TRIP",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-20-chase-out-94.1",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-94.1000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Whole Foods",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-19-chase-out-18.5",
+          "transactionVersion" : 0,
+          "date" : "2026-08-19",
+          "amount" : {
+            "amount" : "-18.5000",
+            "currency" : "USD"
+          },
+          "payeeName" : "SQ *BLUE BOTTLE",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "581.1000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "BILLS",
+        "answered" : false,
+        "questions" : 1,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "chg.row-2026-08-19-chase-out-71.99",
+          "kind" : "BILL_CHARGE",
+          "question" : true,
+          "transactionId" : "row-2026-08-19-chase-out-71.99",
+          "transactionVersion" : 0,
+          "date" : "2026-08-19",
+          "amount" : {
+            "amount" : "-71.9900",
+            "currency" : "USD"
+          },
+          "payeeName" : "COMCAST XFINITY",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : "bill-internet",
+          "billName" : "Internet",
+          "dueDate" : "2026-08-25",
+          "expected" : {
+            "amount" : "71.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : "RECURRING",
+          "suggestedBillId" : "bill-internet",
+          "suggestedDueDate" : "2026-08-25",
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : [ {
+          "billId" : "bill-rent",
+          "billName" : "Rent",
+          "dueDate" : "2026-08-01",
+          "status" : "PAID",
+          "amount" : {
+            "amount" : "1650.0000",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        }, {
+          "billId" : "bill-gym",
+          "billName" : "Gym",
+          "dueDate" : "2026-08-18",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "overdue" : true
+        }, {
+          "billId" : "bill-car-payment",
+          "billName" : "Car payment",
+          "dueDate" : "2026-08-24",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "342.0000",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        }, {
+          "billId" : "bill-internet",
+          "billName" : "Internet",
+          "dueDate" : "2026-08-25",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "71.9900",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        }, {
+          "billId" : "bill-visa",
+          "billName" : "Visa",
+          "dueDate" : "2026-08-28",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "185.0000",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        } ],
+        "stillToPay" : {
+          "amount" : "640.9900",
+          "currency" : "USD"
+        },
+        "billChoices" : [ {
+          "billId" : "bill-car-payment",
+          "name" : "Car payment",
+          "expected" : {
+            "amount" : "342.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-24" ]
+        }, {
+          "billId" : "bill-gym",
+          "name" : "Gym",
+          "expected" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-18" ]
+        }, {
+          "billId" : "bill-internet",
+          "name" : "Internet",
+          "expected" : {
+            "amount" : "71.9900",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-25" ]
+        }, {
+          "billId" : "bill-rent",
+          "name" : "Rent",
+          "expected" : {
+            "amount" : "1650.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ ]
+        }, {
+          "billId" : "bill-visa",
+          "name" : "Visa",
+          "expected" : {
+            "amount" : "185.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-28" ]
+        } ],
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : {
+            "amount" : "550.0000",
+            "currency" : "USD"
+          },
+          "weekSpending" : {
+            "amount" : "581.1000",
+            "currency" : "USD"
+          },
+          "surplus" : {
+            "amount" : "-31.1000",
+            "currency" : "USD"
+          },
+          "free" : {
+            "amount" : "517.4700",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "452.7900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "64.6800",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ {
+          "billId" : "bill-car-payment",
+          "billName" : "Car payment",
+          "dueDate" : "2026-08-24"
+        }, {
+          "billId" : "bill-internet",
+          "billName" : "Internet",
+          "dueDate" : "2026-08-25"
+        }, {
+          "billId" : "bill-visa",
+          "billName" : "Visa",
+          "dueDate" : "2026-08-28"
+        } ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "prepaid",
+    "method" : "PUT",
+    "path" : "/api/income/income-northwind-systems/paychecks/2026-08-20",
+    "auth" : "owner",
+    "request" : {
+      "receivedAmount" : "2620"
+    },
+    "status" : 200,
+    "body" : {
+      "incomeSourceId" : "income-northwind-systems",
+      "payDate" : "2026-08-20",
+      "plannedAmount" : "2620.0000",
+      "receivedAmount" : "2620.0000",
+      "currency" : "USD",
+      "transactionId" : null,
+      "received" : true
+    },
+    "then" : "received"
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/auth/me",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "id" : "user-ada",
+      "email" : "ada@example.com",
+      "displayName" : "Ada",
+      "instanceAdmin" : true,
+      "household" : {
+        "householdId" : "gen-0001",
+        "name" : "Rivera Household",
+        "baseCurrency" : "USD",
+        "role" : "OWNER",
+        "membershipId" : "gen-0002",
+        "displayCurrency" : null,
+        "locale" : null
+      }
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/accounts?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "acc-chase",
+        "name" : "Chase",
+        "lastFour" : "4412",
+        "type" : "CHECKING",
+        "currency" : "USD",
+        "openingBalance" : "100.0000",
+        "balance" : "4126.4900",
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/categories?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "cat-bills",
+        "name" : "Bills",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-car",
+        "name" : "Car",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-eating-out",
+        "name" : "Eating Out",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-entertainment",
+        "name" : "Entertainment",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-fuel",
+        "name" : "Fuel",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-groceries",
+        "name" : "Groceries",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health",
+        "name" : "Health",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-home",
+        "name" : "Home",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-insurance",
+        "name" : "Insurance",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-medical",
+        "name" : "Medical",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-other",
+        "name" : "Other",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-pharmacy",
+        "name" : "Pharmacy",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-phone-and-internet",
+        "name" : "Phone and internet",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-rent-or-mortgage",
+        "name" : "Rent or mortgage",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-shopping",
+        "name" : "Shopping",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-subscriptions",
+        "name" : "Subscriptions",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transit",
+        "name" : "Transit",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport",
+        "name" : "Transport",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-utilities",
+        "name" : "Utilities",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income",
+        "name" : "Income",
+        "kind" : "INCOME",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-other-income",
+        "name" : "Other income",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-salary",
+        "name" : "Salary",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 22,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "row-2026-08-21-chase-out-81.4",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-81.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-uber-trip",
+        "payeeName" : "UBER *TRIP",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-21-chase-out-38",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-21",
+        "amount" : "-38.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-amc-theatres",
+        "payeeName" : "AMC Theatres",
+        "categoryId" : "cat-entertainment",
+        "categoryName" : "Entertainment",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-19-chase-out-18.5",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-18.5000",
+        "currency" : "USD",
+        "payeeId" : "payee-sq-blue-bottle",
+        "payeeName" : "SQ *BLUE BOTTLE",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-18-chase-out-126",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-126.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-17-chase-out-42.3",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-17",
+        "amount" : "-42.3000",
+        "currency" : "USD",
+        "payeeId" : "payee-tartine-bakery",
+        "payeeName" : "Tartine Bakery",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-14-chase-out-80",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-14",
+        "amount" : "-80.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-city-parking",
+        "payeeName" : "City Parking",
+        "categoryId" : "cat-transit",
+        "categoryName" : "Transit",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-09-chase-out-230",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-09",
+        "amount" : "-230.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-06-chase-out-210",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-06",
+        "amount" : "-210.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-05-chase-in-2000",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-05",
+        "amount" : "2000.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-rivera-design",
+        "payeeName" : "Rivera Design",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-03-chase-out-120.44",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-03",
+        "amount" : "-120.4400",
+        "currency" : "USD",
+        "payeeId" : "payee-tartine",
+        "payeeName" : "Tartine",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-01-chase-out-1650",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-01",
+        "amount" : "-1650.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-landlord",
+        "payeeName" : "Landlord",
+        "categoryId" : "cat-rent-or-mortgage",
+        "categoryName" : "Rent or mortgage",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-07-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-07-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-07-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-06-19-chase-out-71.99",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-06-19",
+        "amount" : "-71.9900",
+        "currency" : "USD",
+        "payeeId" : "payee-comcast-xfinity",
+        "payeeName" : "COMCAST XFINITY",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "pageTotal" : "4026.4900",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 19,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-08-17",
+      "status" : "DRAFT",
+      "version" : 1,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "startedBy" : {
+        "id" : "user-ada",
+        "name" : "Ada"
+      },
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : true,
+        "questions" : 1,
+        "answeredCount" : 1,
+        "items" : [ {
+          "itemKey" : "odd.row-2026-08-18-chase-out-126",
+          "kind" : "UNUSUAL_CHARGE",
+          "question" : true,
+          "transactionId" : "row-2026-08-18-chase-out-126",
+          "transactionVersion" : 0,
+          "date" : "2026-08-18",
+          "amount" : {
+            "amount" : "-126.0000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Mountain Strength Co",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : "bill-gym",
+          "billName" : "Gym",
+          "dueDate" : "2026-08-18",
+          "expected" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "usual" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "multiple" : 3,
+          "skips" : 2,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : {
+            "choice" : "PREPAID",
+            "categoryId" : null,
+            "categoryName" : null,
+            "billId" : "bill-gym",
+            "billName" : "Gym",
+            "dueDate" : "2026-08-18",
+            "goalId" : null,
+            "debtId" : null,
+            "amount" : null,
+            "remember" : false,
+            "recordDebtPayment" : false,
+            "byRule" : false,
+            "answeredBy" : {
+              "id" : "user-ada",
+              "name" : "Ada"
+            },
+            "version" : 0
+          }
+        } ],
+        "income" : [ {
+          "incomeSourceId" : "income-northwind-systems",
+          "name" : "Northwind Systems",
+          "expectedDate" : "2026-08-20",
+          "expected" : {
+            "amount" : "2620.0000",
+            "currency" : "USD"
+          },
+          "received" : true,
+          "receivedAmount" : {
+            "amount" : "2620.0000",
+            "currency" : "USD"
+          },
+          "transactionId" : "row-2026-08-20-chase-in-2620",
+          "date" : "2026-08-20",
+          "actual" : {
+            "amount" : "2620.0000",
+            "currency" : "USD"
+          },
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412"
+        } ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 3,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-21-chase-out-81.4",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-21-chase-out-81.4",
+          "transactionVersion" : 0,
+          "date" : "2026-08-21",
+          "amount" : {
+            "amount" : "-81.4000",
+            "currency" : "USD"
+          },
+          "payeeName" : "UBER *TRIP",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-20-chase-out-94.1",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-94.1000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Whole Foods",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.row-2026-08-19-chase-out-18.5",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-19-chase-out-18.5",
+          "transactionVersion" : 0,
+          "date" : "2026-08-19",
+          "amount" : {
+            "amount" : "-18.5000",
+            "currency" : "USD"
+          },
+          "payeeName" : "SQ *BLUE BOTTLE",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "581.1000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "BILLS",
+        "answered" : false,
+        "questions" : 1,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "chg.row-2026-08-19-chase-out-71.99",
+          "kind" : "BILL_CHARGE",
+          "question" : true,
+          "transactionId" : "row-2026-08-19-chase-out-71.99",
+          "transactionVersion" : 0,
+          "date" : "2026-08-19",
+          "amount" : {
+            "amount" : "-71.9900",
+            "currency" : "USD"
+          },
+          "payeeName" : "COMCAST XFINITY",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : "bill-internet",
+          "billName" : "Internet",
+          "dueDate" : "2026-08-25",
+          "expected" : {
+            "amount" : "71.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : "RECURRING",
+          "suggestedBillId" : "bill-internet",
+          "suggestedDueDate" : "2026-08-25",
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : [ {
+          "billId" : "bill-rent",
+          "billName" : "Rent",
+          "dueDate" : "2026-08-01",
+          "status" : "PAID",
+          "amount" : {
+            "amount" : "1650.0000",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        }, {
+          "billId" : "bill-gym",
+          "billName" : "Gym",
+          "dueDate" : "2026-08-18",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "overdue" : true
+        }, {
+          "billId" : "bill-car-payment",
+          "billName" : "Car payment",
+          "dueDate" : "2026-08-24",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "342.0000",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        }, {
+          "billId" : "bill-internet",
+          "billName" : "Internet",
+          "dueDate" : "2026-08-25",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "71.9900",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        }, {
+          "billId" : "bill-visa",
+          "billName" : "Visa",
+          "dueDate" : "2026-08-28",
+          "status" : "DUE",
+          "amount" : {
+            "amount" : "185.0000",
+            "currency" : "USD"
+          },
+          "overdue" : false
+        } ],
+        "stillToPay" : {
+          "amount" : "640.9900",
+          "currency" : "USD"
+        },
+        "billChoices" : [ {
+          "billId" : "bill-car-payment",
+          "name" : "Car payment",
+          "expected" : {
+            "amount" : "342.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-24" ]
+        }, {
+          "billId" : "bill-gym",
+          "name" : "Gym",
+          "expected" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-18" ]
+        }, {
+          "billId" : "bill-internet",
+          "name" : "Internet",
+          "expected" : {
+            "amount" : "71.9900",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-25" ]
+        }, {
+          "billId" : "bill-rent",
+          "name" : "Rent",
+          "expected" : {
+            "amount" : "1650.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ ]
+        }, {
+          "billId" : "bill-visa",
+          "name" : "Visa",
+          "expected" : {
+            "amount" : "185.0000",
+            "currency" : "USD"
+          },
+          "amountVaries" : false,
+          "tolerance" : null,
+          "dueDates" : [ "2026-08-28" ]
+        } ],
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : {
+            "amount" : "550.0000",
+            "currency" : "USD"
+          },
+          "weekSpending" : {
+            "amount" : "581.1000",
+            "currency" : "USD"
+          },
+          "surplus" : {
+            "amount" : "-31.1000",
+            "currency" : "USD"
+          },
+          "free" : {
+            "amount" : "517.4700",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "452.7900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "64.6800",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ {
+          "billId" : "bill-car-payment",
+          "billName" : "Car payment",
+          "dueDate" : "2026-08-24"
+        }, {
+          "billId" : "bill-internet",
+          "billName" : "Internet",
+          "dueDate" : "2026-08-25"
+        }, {
+          "billId" : "bill-visa",
+          "billName" : "Visa",
+          "dueDate" : "2026-08-28"
+        } ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "4620.0000",
+      "bills" : "2290.9900",
+      "billsOutstanding" : "640.9900",
+      "billsOverdue" : "42.0000",
+      "envelopesAllocated" : "600.0000",
+      "owed" : "16830.0000",
+      "debtCount" : 2,
+      "debtMinimums" : "527.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "200.0000",
+      "goalsCounted" : 1,
+      "debtPlanExtra" : "118.0000",
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "1529.0100",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-car-payment",
+        "name" : "Car payment",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "342.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 24,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-car-payment",
+          "dueDate" : "2026-08-24",
+          "expectedAmount" : "342.0000",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-gym",
+        "name" : "Gym",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
+        "categoryParentName" : null,
+        "expectedAmount" : "42.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 18,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-gym",
+          "dueDate" : "2026-08-18",
+          "expectedAmount" : "42.0000",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ {
+          "ruleId" : "gen-0003",
+          "payeeName" : "Mountain Strength Co",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412"
+        } ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-internet",
+        "name" : "Internet",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
+        "expectedAmount" : "71.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 25,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-internet",
+          "dueDate" : "2026-08-25",
+          "expectedAmount" : "71.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-rent",
+        "name" : "Rent",
+        "categoryId" : "cat-rent-or-mortgage",
+        "categoryName" : "Rent or mortgage",
+        "categoryParentName" : "Bills",
+        "expectedAmount" : "1650.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 1,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-rent",
+          "dueDate" : "2026-08-01",
+          "expectedAmount" : "1650.0000",
+          "status" : "PAID",
+          "actualAmount" : "1650.0000",
+          "paidDate" : "2026-08-16",
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : true,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : 0
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-visa",
+        "name" : "Visa",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "185.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 28,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-visa",
+          "dueDate" : "2026-08-28",
+          "expectedAmount" : "185.0000",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "2290.9900",
+      "outstanding" : "640.9900",
+      "overdue" : "42.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-car-payment",
+        "name" : "Car payment",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "342.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 24,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-car-payment",
+          "dueDate" : "2026-09-24",
+          "expectedAmount" : "342.0000",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-gym",
+        "name" : "Gym",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
+        "categoryParentName" : null,
+        "expectedAmount" : "42.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 18,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-gym",
+          "dueDate" : "2026-09-18",
+          "expectedAmount" : "42.0000",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ {
+          "ruleId" : "gen-0003",
+          "payeeName" : "Mountain Strength Co",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412"
+        } ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-internet",
+        "name" : "Internet",
+        "categoryId" : "cat-phone-and-internet",
+        "categoryName" : "Phone and internet",
+        "categoryParentName" : "Bills",
+        "expectedAmount" : "71.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 25,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-internet",
+          "dueDate" : "2026-09-25",
+          "expectedAmount" : "71.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-rent",
+        "name" : "Rent",
+        "categoryId" : "cat-rent-or-mortgage",
+        "categoryName" : "Rent or mortgage",
+        "categoryParentName" : "Bills",
+        "expectedAmount" : "1650.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 1,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-rent",
+          "dueDate" : "2026-09-01",
+          "expectedAmount" : "1650.0000",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "bill-visa",
+        "name" : "Visa",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "185.0000",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 28,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "occurrences" : [ {
+          "billId" : "bill-visa",
+          "dueDate" : "2026-09-28",
+          "expectedAmount" : "185.0000",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "2290.9900",
+      "outstanding" : "2290.9900",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "600.0000",
+        "spent" : "0.0000",
+        "remaining" : "600.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "totalAllocated" : "600.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "600.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "goal-emergency-fund",
+        "name" : "Emergency fund",
+        "currency" : "USD",
+        "targetAmount" : "6000.0000",
+        "targetMonth" : null,
+        "startingAmount" : "2140.0000",
+        "saved" : "2340.0000",
+        "remaining" : "3660.0000",
+        "reached" : false,
+        "overdue" : false,
+        "accountId" : null,
+        "thisPeriod" : {
+          "period" : "2026-08",
+          "planned" : "200.0000",
+          "recorded" : "0.0000",
+          "stillToCome" : "200.0000"
+        },
+        "monthlyContribution" : "200.0000",
+        "projection" : {
+          "projectedMonth" : "2028-02",
+          "projectedReason" : null,
+          "requiredMonthly" : null,
+          "requiredReason" : "no-target-month"
+        },
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "645.0000",
+      "extraAmount" : "118.0000",
+      "minimums" : "527.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 2,
+      "mixedCurrency" : false,
+      "currencies" : [ {
+        "currency" : "USD",
+        "planCurrency" : true,
+        "monthlyAmount" : "645.0000",
+        "minimums" : "527.0000",
+        "surplus" : "118.0000",
+        "owed" : "16830.0000",
+        "belowMinimums" : false,
+        "selected" : {
+          "strategy" : "AVALANCHE",
+          "debtFreeMonth" : "2029-02",
+          "firstWinMonth" : "2028-10",
+          "totalInterest" : "3041.6500",
+          "reason" : null,
+          "rungs" : [ {
+            "rung" : 1,
+            "debtId" : "debt-visa-8823",
+            "name" : "Visa •8823",
+            "kind" : "CREDIT_CARD",
+            "servicer" : null,
+            "balance" : "6180.0000",
+            "apr" : "24.990",
+            "aprDerivable" : true,
+            "minimum" : "185.0000",
+            "extra" : "118.0000",
+            "monthlyAmount" : "303.0000",
+            "payoffMonth" : "2028-10",
+            "totalInterest" : "1949.1700"
+          }, {
+            "rung" : 2,
+            "debtId" : "debt-car-loan",
+            "name" : "Car loan",
+            "kind" : "INSTALLMENT",
+            "servicer" : null,
+            "balance" : "10650.0000",
+            "apr" : "6.900",
+            "aprDerivable" : true,
+            "minimum" : "342.0000",
+            "extra" : "0.0000",
+            "monthlyAmount" : "342.0000",
+            "payoffMonth" : "2029-02",
+            "totalInterest" : "1092.4800"
+          } ],
+          "series" : [ {
+            "month" : "2026-08",
+            "balance" : "16830.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "16374.9400"
+          }, {
+            "month" : "2026-10",
+            "balance" : "15914.6300"
+          }, {
+            "month" : "2026-11",
+            "balance" : "15448.9900"
+          }, {
+            "month" : "2026-12",
+            "balance" : "14977.9400"
+          }, {
+            "month" : "2027-01",
+            "balance" : "14501.3800"
+          }, {
+            "month" : "2027-02",
+            "balance" : "14019.2300"
+          }, {
+            "month" : "2027-03",
+            "balance" : "13531.3900"
+          }, {
+            "month" : "2027-04",
+            "balance" : "13037.7800"
+          }, {
+            "month" : "2027-05",
+            "balance" : "12538.2900"
+          }, {
+            "month" : "2027-06",
+            "balance" : "12032.8300"
+          }, {
+            "month" : "2027-07",
+            "balance" : "11521.3000"
+          }, {
+            "month" : "2027-08",
+            "balance" : "11003.6000"
+          }, {
+            "month" : "2027-09",
+            "balance" : "10479.6300"
+          }, {
+            "month" : "2027-10",
+            "balance" : "9949.2800"
+          }, {
+            "month" : "2027-11",
+            "balance" : "9412.4400"
+          }, {
+            "month" : "2027-12",
+            "balance" : "8869.0100"
+          }, {
+            "month" : "2028-01",
+            "balance" : "8318.8800"
+          }, {
+            "month" : "2028-02",
+            "balance" : "7761.9300"
+          }, {
+            "month" : "2028-03",
+            "balance" : "7198.0500"
+          }, {
+            "month" : "2028-04",
+            "balance" : "6627.1100"
+          }, {
+            "month" : "2028-05",
+            "balance" : "6049.0000"
+          }, {
+            "month" : "2028-06",
+            "balance" : "5463.6000"
+          }, {
+            "month" : "2028-07",
+            "balance" : "4870.7900"
+          }, {
+            "month" : "2028-08",
+            "balance" : "4270.4300"
+          }, {
+            "month" : "2028-09",
+            "balance" : "3662.4000"
+          }, {
+            "month" : "2028-10",
+            "balance" : "3046.5700"
+          }, {
+            "month" : "2028-11",
+            "balance" : "2422.7900"
+          }, {
+            "month" : "2028-12",
+            "balance" : "1791.7200"
+          }, {
+            "month" : "2029-01",
+            "balance" : "1157.0200"
+          }, {
+            "month" : "2029-02",
+            "balance" : "518.6700"
+          }, {
+            "month" : "2029-03",
+            "balance" : "0.0000"
+          } ],
+          "seriesMonthStride" : 1
+        },
+        "avalanche" : {
+          "strategy" : "AVALANCHE",
+          "debtFreeMonth" : "2029-02",
+          "firstWinMonth" : "2028-10",
+          "totalInterest" : "3041.6500",
+          "reason" : null,
+          "rungs" : [ ],
+          "series" : [ {
+            "month" : "2026-08",
+            "balance" : "16830.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "16374.9400"
+          }, {
+            "month" : "2026-10",
+            "balance" : "15914.6300"
+          }, {
+            "month" : "2026-11",
+            "balance" : "15448.9900"
+          }, {
+            "month" : "2026-12",
+            "balance" : "14977.9400"
+          }, {
+            "month" : "2027-01",
+            "balance" : "14501.3800"
+          }, {
+            "month" : "2027-02",
+            "balance" : "14019.2300"
+          }, {
+            "month" : "2027-03",
+            "balance" : "13531.3900"
+          }, {
+            "month" : "2027-04",
+            "balance" : "13037.7800"
+          }, {
+            "month" : "2027-05",
+            "balance" : "12538.2900"
+          }, {
+            "month" : "2027-06",
+            "balance" : "12032.8300"
+          }, {
+            "month" : "2027-07",
+            "balance" : "11521.3000"
+          }, {
+            "month" : "2027-08",
+            "balance" : "11003.6000"
+          }, {
+            "month" : "2027-09",
+            "balance" : "10479.6300"
+          }, {
+            "month" : "2027-10",
+            "balance" : "9949.2800"
+          }, {
+            "month" : "2027-11",
+            "balance" : "9412.4400"
+          }, {
+            "month" : "2027-12",
+            "balance" : "8869.0100"
+          }, {
+            "month" : "2028-01",
+            "balance" : "8318.8800"
+          }, {
+            "month" : "2028-02",
+            "balance" : "7761.9300"
+          }, {
+            "month" : "2028-03",
+            "balance" : "7198.0500"
+          }, {
+            "month" : "2028-04",
+            "balance" : "6627.1100"
+          }, {
+            "month" : "2028-05",
+            "balance" : "6049.0000"
+          }, {
+            "month" : "2028-06",
+            "balance" : "5463.6000"
+          }, {
+            "month" : "2028-07",
+            "balance" : "4870.7900"
+          }, {
+            "month" : "2028-08",
+            "balance" : "4270.4300"
+          }, {
+            "month" : "2028-09",
+            "balance" : "3662.4000"
+          }, {
+            "month" : "2028-10",
+            "balance" : "3046.5700"
+          }, {
+            "month" : "2028-11",
+            "balance" : "2422.7900"
+          }, {
+            "month" : "2028-12",
+            "balance" : "1791.7200"
+          }, {
+            "month" : "2029-01",
+            "balance" : "1157.0200"
+          }, {
+            "month" : "2029-02",
+            "balance" : "518.6700"
+          }, {
+            "month" : "2029-03",
+            "balance" : "0.0000"
+          } ],
+          "seriesMonthStride" : 1
+        },
+        "snowball" : {
+          "strategy" : "SNOWBALL",
+          "debtFreeMonth" : "2029-02",
+          "firstWinMonth" : "2028-10",
+          "totalInterest" : "3041.6500",
+          "reason" : null,
+          "rungs" : [ ],
+          "series" : [ {
+            "month" : "2026-08",
+            "balance" : "16830.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "16374.9400"
+          }, {
+            "month" : "2026-10",
+            "balance" : "15914.6300"
+          }, {
+            "month" : "2026-11",
+            "balance" : "15448.9900"
+          }, {
+            "month" : "2026-12",
+            "balance" : "14977.9400"
+          }, {
+            "month" : "2027-01",
+            "balance" : "14501.3800"
+          }, {
+            "month" : "2027-02",
+            "balance" : "14019.2300"
+          }, {
+            "month" : "2027-03",
+            "balance" : "13531.3900"
+          }, {
+            "month" : "2027-04",
+            "balance" : "13037.7800"
+          }, {
+            "month" : "2027-05",
+            "balance" : "12538.2900"
+          }, {
+            "month" : "2027-06",
+            "balance" : "12032.8300"
+          }, {
+            "month" : "2027-07",
+            "balance" : "11521.3000"
+          }, {
+            "month" : "2027-08",
+            "balance" : "11003.6000"
+          }, {
+            "month" : "2027-09",
+            "balance" : "10479.6300"
+          }, {
+            "month" : "2027-10",
+            "balance" : "9949.2800"
+          }, {
+            "month" : "2027-11",
+            "balance" : "9412.4400"
+          }, {
+            "month" : "2027-12",
+            "balance" : "8869.0100"
+          }, {
+            "month" : "2028-01",
+            "balance" : "8318.8800"
+          }, {
+            "month" : "2028-02",
+            "balance" : "7761.9300"
+          }, {
+            "month" : "2028-03",
+            "balance" : "7198.0500"
+          }, {
+            "month" : "2028-04",
+            "balance" : "6627.1100"
+          }, {
+            "month" : "2028-05",
+            "balance" : "6049.0000"
+          }, {
+            "month" : "2028-06",
+            "balance" : "5463.6000"
+          }, {
+            "month" : "2028-07",
+            "balance" : "4870.7900"
+          }, {
+            "month" : "2028-08",
+            "balance" : "4270.4300"
+          }, {
+            "month" : "2028-09",
+            "balance" : "3662.4000"
+          }, {
+            "month" : "2028-10",
+            "balance" : "3046.5700"
+          }, {
+            "month" : "2028-11",
+            "balance" : "2422.7900"
+          }, {
+            "month" : "2028-12",
+            "balance" : "1791.7200"
+          }, {
+            "month" : "2029-01",
+            "balance" : "1157.0200"
+          }, {
+            "month" : "2029-02",
+            "balance" : "518.6700"
+          }, {
+            "month" : "2029-03",
+            "balance" : "0.0000"
+          } ],
+          "seriesMonthStride" : 1
+        },
+        "minimumsOnly" : {
+          "strategy" : "AVALANCHE",
+          "debtFreeMonth" : "2030-01",
+          "firstWinMonth" : "2030-01",
+          "totalInterest" : "4981.3600",
+          "reason" : null,
+          "rungs" : [ ],
+          "series" : [ {
+            "month" : "2026-08",
+            "balance" : "16830.0000"
+          }, {
+            "month" : "2026-09",
+            "balance" : "16492.9400"
+          }, {
+            "month" : "2026-10",
+            "balance" : "16153.0900"
+          }, {
+            "month" : "2026-11",
+            "balance" : "15810.4200"
+          }, {
+            "month" : "2026-12",
+            "balance" : "15464.9000"
+          }, {
+            "month" : "2027-01",
+            "balance" : "15116.4800"
+          }, {
+            "month" : "2027-02",
+            "balance" : "14765.1400"
+          }, {
+            "month" : "2027-03",
+            "balance" : "14410.8400"
+          }, {
+            "month" : "2027-04",
+            "balance" : "14053.5400"
+          }, {
+            "month" : "2027-05",
+            "balance" : "13693.2100"
+          }, {
+            "month" : "2027-06",
+            "balance" : "13329.8000"
+          }, {
+            "month" : "2027-07",
+            "balance" : "12963.2800"
+          }, {
+            "month" : "2027-08",
+            "balance" : "12593.6100"
+          }, {
+            "month" : "2027-09",
+            "balance" : "12220.7500"
+          }, {
+            "month" : "2027-10",
+            "balance" : "11844.6600"
+          }, {
+            "month" : "2027-11",
+            "balance" : "11465.3000"
+          }, {
+            "month" : "2027-12",
+            "balance" : "11082.6200"
+          }, {
+            "month" : "2028-01",
+            "balance" : "10696.5800"
+          }, {
+            "month" : "2028-02",
+            "balance" : "10307.1400"
+          }, {
+            "month" : "2028-03",
+            "balance" : "9914.2600"
+          }, {
+            "month" : "2028-04",
+            "balance" : "9517.8900"
+          }, {
+            "month" : "2028-05",
+            "balance" : "9117.9900"
+          }, {
+            "month" : "2028-06",
+            "balance" : "8714.5000"
+          }, {
+            "month" : "2028-07",
+            "balance" : "8307.3900"
+          }, {
+            "month" : "2028-08",
+            "balance" : "7896.6000"
+          }, {
+            "month" : "2028-09",
+            "balance" : "7482.0900"
+          }, {
+            "month" : "2028-10",
+            "balance" : "7063.8100"
+          }, {
+            "month" : "2028-11",
+            "balance" : "6641.6900"
+          }, {
+            "month" : "2028-12",
+            "balance" : "6215.7000"
+          }, {
+            "month" : "2029-01",
+            "balance" : "5785.7700"
+          }, {
+            "month" : "2029-02",
+            "balance" : "5351.8700"
+          }, {
+            "month" : "2029-03",
+            "balance" : "4913.9200"
+          }, {
+            "month" : "2029-04",
+            "balance" : "4471.8900"
+          }, {
+            "month" : "2029-05",
+            "balance" : "4025.7100"
+          }, {
+            "month" : "2029-06",
+            "balance" : "3575.3200"
+          }, {
+            "month" : "2029-07",
+            "balance" : "3120.6600"
+          }, {
+            "month" : "2029-08",
+            "balance" : "2658.6500"
+          }, {
+            "month" : "2029-09",
+            "balance" : "2187.0200"
+          }, {
+            "month" : "2029-10",
+            "balance" : "1705.5600"
+          }, {
+            "month" : "2029-11",
+            "balance" : "1214.0800"
+          }, {
+            "month" : "2029-12",
+            "balance" : "712.3600"
+          }, {
+            "month" : "2030-01",
+            "balance" : "200.1900"
+          }, {
+            "month" : "2030-02",
+            "balance" : "0.0000"
+          } ],
+          "seriesMonthStride" : 1
+        },
+        "monthsSavedByExtra" : 11,
+        "interestSavedByExtra" : "1939.7100"
+      } ],
+      "version" : 0
+    }
+  }, {
+    "state" : "received",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-08-17",
+      "status" : "DRAFT",
+      "version" : 1,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "startedBy" : {
+        "id" : "user-ada",
+        "name" : "Ada"
+      },
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : true,
+        "questions" : 1,
+        "answeredCount" : 1,
+        "items" : [ {
+          "itemKey" : "odd.row-2026-08-18-chase-out-126",
+          "kind" : "UNUSUAL_CHARGE",
+          "question" : true,
+          "transactionId" : "row-2026-08-18-chase-out-126",
+          "transactionVersion" : 0,
+          "date" : "2026-08-18",
+          "amount" : {
+            "amount" : "-126.0000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Mountain Strength Co",
+          "accountId" : "acc-chase",
+          "accountName" : "Chase",
+          "accountLastFour" : "4412",
+          "billId" : "bill-gym",
+          "billName" : "Gym",
+          "dueDate" : "2026-08-18",
+          "expected" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "usual" : {
+            "amount" : "42.0000",
+            "currency" : "USD"
+          },
+          "multiple" : 3,
+          "skips" : 2,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : {
+            "choice" : "PREPAID",
+            "categoryId" : null,
+            "categoryName" : null,
+            "billId" : "bill-gym",
+            "billName" : "Gym",
+            "dueDate" : "2026-08-18",
+            "goalId" : null,
+            "debtId" : null,
+            "amount" : null,
+            "remember" : false,
+            "recordDebtPayment" : false,
+            "byRule" : false,
+            "answeredBy" : {
+              "id" : "user-ada",
+              "name" : "Ada"
+            },
+            "version" : 0
+          }
+        } ],
+        "income" : [ {
+          "incomeSourceId" : "income-northwind-systems",
+          "name" : "Northwind Systems",
+          "expectedDate" : "2026-08-20",
+          "expected" : {
+            "amount" : "2620.0000",
+            "currency" : "USD"
+          },
+          "received" : true,
+          "receivedAmount" : {
+            "amount" : "2620.0000",
+            "currency" : "USD"
+          },
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -16986,6 +19671,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -18143,6 +20830,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -19073,7 +21762,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -19649,6 +22338,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -20112,6 +22803,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -21269,6 +23962,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -22199,7 +24894,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -22775,6 +25470,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -23156,7 +25853,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 4,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -23237,6 +25934,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -23634,7 +26333,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -24415,7 +27114,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 4,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -24496,6 +27195,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -24893,7 +27594,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -25528,7 +28229,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -26023,7 +28724,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 4,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -26104,6 +28805,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -26501,7 +29204,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -26587,7 +29290,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 5,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -26668,6 +29371,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -27083,7 +29788,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -27864,7 +30569,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 5,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -27945,6 +30650,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -28360,7 +31067,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -28995,7 +31702,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -29490,7 +32197,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 5,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -29571,6 +32278,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -29986,7 +32695,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -30074,7 +32783,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 6,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -30155,6 +32864,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -30588,7 +33299,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -31369,7 +34080,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 6,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -31450,6 +34161,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -31883,7 +34596,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -32518,7 +35231,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -33013,7 +35726,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 6,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -33094,6 +35807,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -33527,7 +36242,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -34327,7 +37042,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 7,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -34408,6 +37123,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -34862,7 +37579,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -35497,7 +38214,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -35992,7 +38709,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 7,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -36073,6 +38790,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -36527,7 +39246,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -36614,7 +39333,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -36695,6 +39414,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -37149,7 +39870,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -37930,7 +40651,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -38011,6 +40732,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -38465,7 +41188,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -39100,7 +41823,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -39595,7 +42318,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -39676,6 +42399,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -40130,7 +42855,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -40910,7 +43635,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -40991,6 +43716,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -41445,7 +44172,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -42080,7 +44807,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -42575,7 +45302,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -42656,6 +45383,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -43110,7 +45839,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -43909,7 +46638,7 @@
       "windowStart" : "2026-08-17",
       "status" : "NOT_STARTED",
       "version" : null,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
       "startedBy" : null,
       "completedAt" : null,
       "completedBy" : null,
@@ -43969,6 +46698,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -44867,7 +47598,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -45362,7 +48093,7 @@
       "windowStart" : "2026-08-17",
       "status" : "NOT_STARTED",
       "version" : null,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
       "startedBy" : null,
       "completedAt" : null,
       "completedBy" : null,
@@ -45422,6 +48153,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -45786,7 +48519,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -45867,6 +48600,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -46321,7 +49056,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -46396,7 +49131,7 @@
     "auth" : "owner",
     "request" : {
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
       "today" : "2026-08-21"
     },
     "status" : 409,
@@ -46410,8 +49145,8 @@
       "correlationId" : "fixture-correlation",
       "params" : {
         "items" : [ {
-          "reason" : "subject-changed",
-          "itemKey" : "cat.row-2026-08-20-chase-out-94.1"
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
+          "reason" : "subject-changed"
         }, {
           "reason" : "basis-changed"
         } ]
@@ -47130,7 +49865,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000005",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -47211,6 +49946,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -47665,7 +50402,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -48300,7 +51037,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -48795,7 +51532,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 8,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000005",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -48876,6 +51613,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -49330,7 +52069,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -49417,7 +52156,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 9,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000005",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -49498,6 +52237,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -49952,7 +52693,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -50733,7 +53474,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 9,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000005",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -50814,6 +53555,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -51268,7 +54011,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -51903,7 +54646,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -52398,7 +55141,7 @@
       "windowStart" : "2026-08-17",
       "status" : "DRAFT",
       "version" : 9,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000005",
       "startedBy" : {
         "id" : "user-ada",
         "name" : "Ada"
@@ -52479,6 +55222,8 @@
             "amount" : "2620.0000",
             "currency" : "USD"
           },
+          "received" : false,
+          "receivedAmount" : null,
           "transactionId" : "row-2026-08-20-chase-in-2620",
           "date" : "2026-08-20",
           "actual" : {
@@ -52933,7 +55678,7 @@
         "choices" : [ {
           "choice" : "DEBT",
           "debtId" : "debt-visa-8823",
-          "debtName" : "Visa \u20228823",
+          "debtName" : "Visa •8823",
           "payoffMonthNow" : "2028-10",
           "payoffMonthWith" : "2028-10",
           "goalId" : null,
@@ -53008,7 +55753,7 @@
     "auth" : "owner",
     "request" : {
       "version" : 9,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000005",
       "today" : "2026-08-21"
     },
     "status" : 200,
@@ -54611,7 +57356,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
@@ -56697,7 +59442,7 @@
           "rungs" : [ {
             "rung" : 1,
             "debtId" : "debt-visa-8823",
-            "name" : "Visa \u20228823",
+            "name" : "Visa •8823",
             "kind" : "CREDIT_CARD",
             "servicer" : null,
             "balance" : "6180.0000",
