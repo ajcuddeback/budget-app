@@ -73,4 +73,17 @@ Future<TestPhone> signedInPhone(
   return pumpPhone(tester, v, phone);
 }
 
+/// [signedInPhone], then the Transactions tab: signing in lands on Home.
+Future<TestPhone> ledgerPhone(
+  WidgetTester tester,
+  Variant v, {
+  String state = 'demo',
+  String who = 'owner',
+  String file = 'demo',
+}) async {
+  final phone = await signedInPhone(tester, v, state: state, who: who, file: file);
+  await openTab(tester, 'Transactions');
+  return phone;
+}
+
 Future<void> tapText(WidgetTester tester, String text) => tapVisible(tester, find.text(text).last);

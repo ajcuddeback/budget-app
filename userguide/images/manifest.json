@@ -2300,7 +2300,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
@@ -2310,7 +2310,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
@@ -2320,7 +2320,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
@@ -2330,7 +2330,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect__light.png"
   },
@@ -2340,7 +2340,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices__light.png"
   },
@@ -2350,7 +2350,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
@@ -2360,9 +2360,19 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices-household__light.png"
+  },
+  {
+    "name": "use-budget-owl-on-your-phone--home",
+    "file": "userguide/images/use-budget-owl-on-your-phone--home.png",
+    "guide": "use-budget-owl-on-your-phone",
+    "caption": "Home: the weekly check-in, What's left this month, and the bills coming up, two of them overdue.",
+    "capturedAt": "2026-11-29",
+    "commit": "31283d4",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/home__light.png"
   },
   {
     "name": "use-budget-owl-on-your-phone--http-refused",
@@ -2370,7 +2380,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
@@ -2380,7 +2390,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
@@ -2388,9 +2398,9 @@
     "name": "use-budget-owl-on-your-phone--more",
     "file": "userguide/images/use-budget-owl-on-your-phone--more.png",
     "guide": "use-budget-owl-on-your-phone",
-    "caption": "The More tab: Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
+    "caption": "The More tab: Check-in, Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
@@ -2400,7 +2410,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
@@ -2410,7 +2420,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
@@ -2420,7 +2430,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
@@ -2430,7 +2440,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
@@ -2440,7 +2450,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Transactions tab, with the Record a transaction button and the five tabs along the bottom.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
@@ -2450,7 +2460,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
     "capturedAt": "2026-11-29",
-    "commit": "22521d4",
+    "commit": "31283d4",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pinned__light.png"
   },

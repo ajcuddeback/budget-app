@@ -7,6 +7,7 @@ import 'package:budget_owl/features/debt/presentation/debt_plan_screen.dart';
 import 'package:budget_owl/features/devices/presentation/devices_screen.dart';
 import 'package:budget_owl/features/envelopes/presentation/envelopes_screen.dart';
 import 'package:budget_owl/features/goals/presentation/goals_screen.dart';
+import 'package:budget_owl/features/home/presentation/home_screen.dart';
 import 'package:budget_owl/features/household/presentation/household_screen.dart';
 import 'package:budget_owl/features/import/presentation/import_screen.dart';
 import 'package:budget_owl/features/insights/presentation/insights_screen.dart';
@@ -42,17 +43,17 @@ final class Destination {
 /// The bottom navigation: the five most-used destinations (mobile-app.md, Screens).
 final List<Destination> tabs = [
   Destination(
+    path: '/home',
+    label: (l) => l.nav_home,
+    icon: Icons.space_dashboard_outlined,
+    screen: (_) => const HomeScreen(),
+  ),
+
+  Destination(
     path: '/transactions',
     label: (l) => l.nav_transactions,
     icon: Icons.receipt_long_outlined,
     screen: (_) => const TransactionsScreen(),
-  ),
-
-  Destination(
-    path: '/check-in',
-    label: (l) => l.nav_checkIn,
-    icon: Icons.task_alt_outlined,
-    screen: (_) => const CheckInScreen(),
   ),
 
   Destination(
@@ -70,8 +71,16 @@ final List<Destination> tabs = [
   ),
 ];
 
-/// Everything else, under More, in the web's order.
+/// Everything else, under More: Check-in first (Home's card is its everyday way in, and it is
+/// weekly), then the web's order.
 final List<Destination> moreEntries = [
+  Destination(
+    path: '/more/check-in',
+    label: (l) => l.nav_checkIn,
+    icon: Icons.task_alt_outlined,
+    screen: (_) => const CheckInScreen(),
+  ),
+
   Destination(
     path: '/more/debt-plan',
     label: (l) => l.nav_debtPlan,

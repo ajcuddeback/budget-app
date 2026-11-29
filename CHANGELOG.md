@@ -17,6 +17,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   left, bills coming up in the next two weeks, the envelopes running lowest, your accounts, goals
   and debt, each opening its own page. The weekly check-in card moves here from the top of
   Transactions. Home only reads; nothing on it changes your budget.
+- **Home on the phone.** The app now opens on Home: this month's What's left, bills coming up in
+  the next two weeks, the envelopes running lowest, your accounts, goals and debt plan, each one
+  tap from its own screen, with the weekly check-in's prompt at the top. Check-in moved from the
+  tab bar to the top of More. Home only reads; nothing on it changes your budget. (#40)
 - **Owners can see and sign out every member's devices**, on the web and on the phone. Devices now
   has a **Household devices** section for an owner: each member by name with the browsers and
   phones they are signed in on, each with **Sign out**. Members and viewers see only their own, as
@@ -31,8 +35,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### Upgrading
 
 - Home needs no migration and no API change. After upgrading, the web app lands on Home instead of
-  Transactions; bookmarks to `/transactions` and every other page still work. The phone app is
-  unchanged.
+  Transactions; bookmarks to `/transactions` and every other page still work. An upgraded phone
+  opens on Home and finds Check-in at the top of More; a phone a release behind is unchanged.
 - No migration for devices: two new owner-only endpoints. A phone a release behind keeps working
   and simply does not show Household devices.
 

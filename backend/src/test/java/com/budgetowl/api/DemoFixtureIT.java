@@ -151,11 +151,22 @@ class DemoFixtureIT extends ApiTestBase {
 
         @Override
         public Instant instant() {
-            return instant;
+            Instant still = instant;
+            return still == null ? Instant.now() : still;
         }
 
         void moveTo(Instant when) {
             this.instant = when;
+        }
+
+        /** Runs with real time again, as the application's own clock does. */
+        void followRealTime() {
+            this.instant = null;
+        }
+
+        /** Where the clock stands still, or null while it follows real time. */
+        Instant standing() {
+            return instant;
         }
     }
 
@@ -1383,6 +1394,42 @@ class DemoFixtureIT extends ApiTestBase {
     static final String CATEGORIES = "/api/categories?includeArchived=true&page=0&size=200";
 
     /**
+     * What the phone's Home tab reads besides {@link #ACCOUNTS}, on the phone's demo day (20 August
+     * 2026): this month's summary, bills and envelopes, next month's bills because two weeks from
+     * the 20th crosses month end, goals, the debt plan and this week's check-in. Home is the first
+     * tab and stays alive under the others, so every state a signed-in phone is in needs these.
+     */
+    static final List<String> HOME_READS =
+            List.of(
+                    "/api/check-ins/current",
+                    "/api/periods/2026-08/summary",
+                    "/api/bills?period=2026-08&includeInactive=true",
+                    "/api/bills?period=2026-09&includeInactive=true",
+                    "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+                    "/api/goals?includeArchived=true&page=0&size=200",
+                    "/api/debt-plan");
+
+    /**
+     * {@link #HOME_READS} as the server answers them on the demo day. The check-in's week and every
+     * overdue flag come from the server's clock, so the clock is still while they are read and then
+     * put back where the scenario had it.
+     */
+    static void readHomeOnTheDemoDay(MobileRecorder record, Caller who, SettableClock clock) {
+        readOnTheDemoDay(record, who, clock, HOME_READS);
+    }
+
+    /** Each of {@code paths}, read with the server's clock on the demo day. */
+    static void readOnTheDemoDay(
+            MobileRecorder record, Caller who, SettableClock clock, List<String> paths) {
+        Instant was = clock.standing();
+        clock.moveTo(DEMO_TODAY);
+        for (String path : paths) {
+            record.send(who, "GET", path, null);
+        }
+        clock.moveTo(was);
+    }
+
+    /**
      * A payee for each kind of row, so the phone's ledger reads like a ledger. The figures are
      * {@link #DEMO_LEDGER}'s own — the mobile household is its July and August, not a third copy of
      * anybody's arithmetic.
@@ -1932,6 +1979,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(owner, "GET", ACCOUNTS, null);
         record.send(owner, "GET", CATEGORIES, null);
         record.send(owner, "GET", LEDGER, null);
+        readHomeOnTheDemoDay(record, owner, clock);
         Map<UUID, String> stable = new LinkedHashMap<>();
         stable.put(seededCategoryId("Groceries"), "cat-0006");
 
@@ -1982,6 +2030,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(member, "GET", ACCOUNTS, null);
         record.send(member, "GET", CATEGORIES, null);
         record.send(member, "GET", LEDGER, null);
+        readHomeOnTheDemoDay(record, member, clock);
 
         compareOrWrite(
                 canonicaliseMobile(record.render("first run"), stable),
@@ -2024,13 +2073,17 @@ class DemoFixtureIT extends ApiTestBase {
                 .formatted(demo.account("acc-0001"), demo.category("cat-0008"));
     }
 
-    /** What the transactions screen reads on arrival, and with the first account chosen. */
-    private static void readTheLedger(MobileRecorder record, Caller who, MobileDemo demo) {
+    /**
+     * What the phone reads on arrival — Home, and the ledger tab beside it — and with the first
+     * account chosen.
+     */
+    private void readTheLedger(MobileRecorder record, Caller who, MobileDemo demo) {
         record.send(who, "GET", "/api/auth/me", null);
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
         record.send(who, "GET", LEDGER + "&accountId=" + demo.account("acc-0001"), null);
+        readHomeOnTheDemoDay(record, who, clock);
     }
 
     private static void ok204(ApiResponse response) {
@@ -2125,6 +2178,20 @@ class DemoFixtureIT extends ApiTestBase {
                                 "\"correlationId\"(\\s*):(\\s*)\"[^\"]+\"",
                                 "\"correlationId\"$1:$2\"fixture-correlation\"")
                         .replaceAll("Java-http-client/[0-9._A-Za-z-]+", "Java-http-client");
+        // Home's check-in read carries a basis, a digest taken over ids, so it differs every run
+        // although nothing a person sees does: each distinct one is numbered, as the weekly
+        // fixture's are.
+        java.util.regex.Matcher bases =
+                java.util.regex.Pattern.compile("\"basis\"\\s*:\\s*\"([0-9a-f]{64})\"")
+                        .matcher(pinned);
+        Map<String, String> basisNames = new LinkedHashMap<>();
+        while (bases.find()) {
+            basisNames.computeIfAbsent(
+                    bases.group(1), d -> String.format("%064d", basisNames.size() + 1));
+        }
+        for (Map.Entry<String, String> basis : basisNames.entrySet()) {
+            pinned = pinned.replace(basis.getKey(), basis.getValue());
+        }
         return canonicalise(pinned, new Fixture(Map.of(), null, stable));
     }
 

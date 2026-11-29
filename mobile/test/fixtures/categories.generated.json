@@ -390,6 +390,182 @@
   }, {
     "state" : "categories",
     "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 2,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
     "path" : "/api/payee-rules?page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -812,6 +988,182 @@
       "size" : 50,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 2,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "categories-viewer",
@@ -1290,6 +1642,182 @@
   }, {
     "state" : "category-added",
     "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 2,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
     "path" : "/api/payee-rules?page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -1735,6 +2263,182 @@
       "size" : 50,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 2,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "subcategory-added",
@@ -2188,6 +2892,182 @@
   }, {
     "state" : "category-edited",
     "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 2,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
     "path" : "/api/payee-rules?page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -2630,6 +3510,182 @@
       "size" : 50,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 2,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "category-archived",
@@ -3080,6 +4136,182 @@
   }, {
     "state" : "category-unarchived",
     "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 2,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
     "path" : "/api/payee-rules?page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -3476,6 +4708,268 @@
   }, {
     "state" : "category-deleted",
     "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000002",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 1,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 1,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.txn-2026-08-20-everyday-checking-56-0000",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-56.0000",
+            "currency" : "USD"
+          },
+          "payeeName" : "SHELL OIL 5746",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.txn-2026-08-19-everyday-checking-18-5000",
+          "kind" : "CATEGORIZE",
+          "question" : false,
+          "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+          "transactionVersion" : 0,
+          "date" : "2026-08-19",
+          "amount" : {
+            "amount" : "-18.5000",
+            "currency" : "USD"
+          },
+          "payeeName" : "SQ *BLUE BOTTLE",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : "cat-eating-out",
+          "ruleCategoryName" : "Dining",
+          "preAnswer" : {
+            "choice" : "CATEGORY",
+            "categoryId" : "cat-eating-out",
+            "categoryName" : "Dining",
+            "billId" : null,
+            "billName" : null,
+            "dueDate" : null
+          },
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "74.5000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
     "path" : "/api/payee-rules?page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -3861,6 +5355,261 @@
       "size" : 50,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000003",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.txn-2026-08-20-everyday-checking-56-0000",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-20-everyday-checking-56-0000",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-56.0000",
+            "currency" : "USD"
+          },
+          "payeeName" : "SHELL OIL 5746",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.txn-2026-08-19-everyday-checking-18-5000",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-19-everyday-checking-18-5000",
+          "transactionVersion" : 0,
+          "date" : "2026-08-19",
+          "amount" : {
+            "amount" : "-18.5000",
+            "currency" : "USD"
+          },
+          "payeeName" : "SQ *BLUE BOTTLE",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "74.5000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "74.5000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-74.5000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-65.1900",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-9.3200",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD"
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0
     }
   }, {
     "state" : "rule-removed",

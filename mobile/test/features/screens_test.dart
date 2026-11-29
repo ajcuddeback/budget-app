@@ -26,6 +26,8 @@ void main() {
     final server = FixtureServer.load(file, state: state);
     final phone = TestPhone(server: server)..signedIn(who);
     await pumpApp(tester, phone);
+    // The ledger's tests start where they did before Home: on Transactions.
+    if (find.byType(NavigationBar).evaluate().isNotEmpty) await openTab(tester, 'Transactions');
     return (server, phone);
   }
 
@@ -107,6 +109,8 @@ void main() {
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Create account'));
 
     expect(server.served, contains('POST /api/setup/first-user'));
+    expect(find.text('No accounts yet'), findsOneWidget);
+    await openTab(tester, 'Transactions');
     expect(
       find.text('A transaction has to go somewhere, so add an account first.'),
       findsOneWidget,

@@ -706,12 +706,18 @@ class MobileWeeklyFixtureIT extends ApiTestBase {
 
     // ============================================================================ shared
 
-    /** What every signed-in phone reads on arrival: who it is, and the ledger tab beneath. */
+    /**
+     * What every signed-in phone reads on arrival: who it is, Home, and the ledger tab beside it.
+     */
     private static void readTheApp(Recorder record, Caller who) {
         record.send(who, "GET", "/api/auth/me", null);
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
+        // Home, at whatever moment the scenario's clock stands: its check-in is the week's own.
+        for (String path : DemoFixtureIT.HOME_READS) {
+            record.send(who, "GET", path, null);
+        }
     }
 
     /** The demo household in USD, with an owner, a member and a viewer. */

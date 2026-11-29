@@ -90,18 +90,18 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('transactions-chips', _sheet, (tester, v) {
-    return signedInPhone(tester, v, file: 'envelopes', state: 'paid-with');
+    return ledgerPhone(tester, v, file: 'envelopes', state: 'paid-with');
   }),
 
   Scenario('transactions-put-in-envelope', _sheet, (tester, v) async {
-    final phone = await signedInPhone(tester, v, file: 'envelopes', state: 'paid-with');
+    final phone = await ledgerPhone(tester, v, file: 'envelopes', state: 'paid-with');
     await tapText(tester, 'Corner Kitchen');
     await tapText(tester, 'Put in envelope');
     return phone;
   }),
 
   Scenario('transaction-add-envelope', _sheet, (tester, v) async {
-    final phone = await signedInPhone(tester, v, file: 'envelopes', state: 'put-in');
+    final phone = await ledgerPhone(tester, v, file: 'envelopes', state: 'put-in');
     await tapText(tester, 'Record a transaction');
     // The sheet's own list, not a text field's horizontal scrollable.
     await tester.scrollUntilVisible(

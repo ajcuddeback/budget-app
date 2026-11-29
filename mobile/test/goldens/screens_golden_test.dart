@@ -107,49 +107,51 @@ final List<Scenario> scenarios = [
     return signedInPhone(tester, v, state: 'no-household', who: 'member');
   }),
 
-  const Scenario('transactions', everyWay, signedInPhone),
+  const Scenario('transactions', everyWay, ledgerPhone),
 
   Scenario('transactions-empty', bothThemes, (tester, v) {
-    return signedInPhone(tester, v, file: 'first-run', state: 'empty');
+    return ledgerPhone(tester, v, file: 'first-run', state: 'empty');
   }),
 
   Scenario('transactions-viewer', everyWay, (tester, v) {
-    return signedInPhone(tester, v, state: 'viewer', who: 'viewer');
+    return ledgerPhone(tester, v, state: 'viewer', who: 'viewer');
   }),
 
   Scenario('transactions-account', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v);
+    final phone = await ledgerPhone(tester, v);
     await tapText(tester, 'Everyday Checking •4417');
     return phone;
   }),
 
   Scenario('transactions-mixed-currencies', bothThemes, (tester, v) {
-    return signedInPhone(tester, v, state: 'crossed');
+    return ledgerPhone(tester, v, state: 'crossed');
   }),
 
   Scenario('transactions-offline-stale', everyWay, (tester, v) async {
-    final phone = await signedInPhone(tester, v);
+    final phone = await ledgerPhone(tester, v);
     (phone.server as FixtureServer).offline = true;
     phone.now = demoNow.add(const Duration(hours: 2));
-    await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
+    await tester.fling(find.byType(ListView).hitTestable().first, const Offset(0, 400), 1000);
     await settle(tester);
     return phone;
   }),
 
-  Scenario('transactions-error', bothThemes, (tester, v) {
+  Scenario('transactions-error', bothThemes, (tester, v) async {
     final server = FixtureServer.load('demo', state: 'demo')..offlineAfter = 'GET /api/auth/me';
     final phone = TestPhone(server: server)..signedIn('owner');
-    return pumpPhone(tester, v, phone);
+    await pumpPhone(tester, v, phone);
+    await openTab(tester, 'Transactions');
+    return phone;
   }),
 
   Scenario('transactions-row-actions', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v);
+    final phone = await ledgerPhone(tester, v);
     await tapVisible(tester, find.text('Corner Kitchen').first);
     return phone;
   }),
 
   Scenario('transactions-stale-edit', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v);
+    final phone = await ledgerPhone(tester, v);
     await tapVisible(tester, find.text('Greenfield Market').first);
     await tapText(tester, 'Edit');
     await revealIn(tester, find.widgetWithText(TextFormField, 'Note'));
@@ -162,26 +164,26 @@ final List<Scenario> scenarios = [
   }),
 
   Scenario('transaction-add', everyWay, (tester, v) async {
-    final phone = await signedInPhone(tester, v);
+    final phone = await ledgerPhone(tester, v);
     await tapVisible(tester, find.text('Record a transaction'));
     return phone;
   }),
 
   Scenario('transfer-add', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v);
+    final phone = await ledgerPhone(tester, v);
     await tapText(tester, 'Move money');
     return phone;
   }),
 
   Scenario('transfer-edit-cross-currency', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v, state: 'crossed');
+    final phone = await ledgerPhone(tester, v, state: 'crossed');
     await tapVisible(tester, find.text('Transfer in').first);
     await tapText(tester, 'Edit');
     return phone;
   }),
 
   Scenario('pair', bothThemes, (tester, v) async {
-    final phone = await signedInPhone(tester, v);
+    final phone = await ledgerPhone(tester, v);
     await tapVisible(tester, find.text('Corner Kitchen').first);
     await tapText(tester, 'This is a transfer…');
     return phone;

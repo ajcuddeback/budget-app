@@ -38,6 +38,7 @@ void main() {
     ) async {
       final server = FixtureServer.load('demo', state: 'demo');
       final container = await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+      await openTab(tester, 'Transactions');
       cut(container.read(reachabilityProvider.notifier));
       await tester.pump();
 
@@ -60,6 +61,7 @@ void main() {
   testWidgets('a sheet opened before the check failed explains its disabled Save', (tester) async {
     final server = FixtureServer.load('demo', state: 'demo');
     final container = await pumpApp(tester, TestPhone(server: server)..signedIn('owner'));
+    await openTab(tester, 'Transactions');
     await tapVisible(tester, find.text('Record a transaction'));
 
     container.read(reachabilityProvider.notifier).unconfirmVersion();

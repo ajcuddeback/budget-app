@@ -19,8 +19,8 @@ Future<TestPhone> _checkIn(
   int step = 0,
 }) async {
   final phone = await signedInPhone(tester, v, state: state, who: who, file: 'check-in');
-  await tester.tap(find.byIcon(Icons.task_alt_outlined));
-  await settle(tester);
+  await tapText(tester, 'More');
+  await tapText(tester, 'Check-in');
   for (var i = 0; i < step; i++) {
     await tapVisible(tester, find.textContaining('Next:').last);
   }
@@ -113,11 +113,11 @@ final List<Scenario> scenarios = [
 
   Scenario('check-in-error', bothThemes, (tester, v) async {
     final server = FixtureServer.load('check-in', state: 'not-started')
-      ..offlineAfter = 'GET /api/transactions';
+      ..offlineAfter = 'GET /api/auth/me';
     final phone = TestPhone(server: server)..signedIn('owner');
     await pumpPhone(tester, v, phone);
-    await tester.tap(find.byIcon(Icons.task_alt_outlined));
-    await settle(tester);
+    await tapText(tester, 'More');
+    await tapText(tester, 'Check-in');
     return phone;
   }),
 ];

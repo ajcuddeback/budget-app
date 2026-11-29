@@ -10,6 +10,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 
 /**
  * The phone's Household, Preferences and Admin screens, recorded <b>from the real stack</b> into
@@ -36,7 +38,10 @@ import org.junit.jupiter.api.Test;
  * -Dfixtures.write=true}.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@Import(DemoFixtureIT.DemoClock.class)
 class MobileHouseholdFixtureIT extends ApiTestBase {
+
+    @Autowired private DemoFixtureIT.SettableClock clock;
 
     private static final String PHONE_LABEL = "Phone · Android";
 
@@ -67,6 +72,8 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
     @Test
     void the_committed_mobile_household_fixtures_are_what_the_application_returns()
             throws IOException {
+        // The clock bean is shared: this story runs at real time, but for Home's reads.
+        clock.followRealTime();
         seedTheHousehold();
         MobileRecorder record = new MobileRecorder();
         Caller stranger = Caller.stranger(anonymous());
@@ -309,28 +316,29 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         return jdbc.queryForObject("SELECT id FROM households", UUID.class);
     }
 
-    /** What any signed-in phone reads on arrival: who it is, and the Transactions tab. */
-    private static void readTheShell(MobileRecorder record, Caller who) {
+    /** What any signed-in phone reads on arrival: who it is, Home, and the Transactions tab. */
+    private void readTheShell(MobileRecorder record, Caller who) {
         record.send(who, "GET", ME, null);
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
+        DemoFixtureIT.readHomeOnTheDemoDay(record, who, clock);
     }
 
-    private static void readTheHousehold(MobileRecorder record, Caller who) {
+    private void readTheHousehold(MobileRecorder record, Caller who) {
         readTheShell(record, who);
         record.send(who, "GET", HOUSEHOLD, null);
         record.send(who, "GET", MEMBERS, null);
     }
 
-    private static void readTheConsole(MobileRecorder record, Caller who) {
+    private void readTheConsole(MobileRecorder record, Caller who) {
         record.send(who, "GET", ADMIN_INSTANCE, null);
         record.send(who, "GET", ADMIN_SETTINGS, null);
         record.send(who, "GET", ADMIN_USERS, null);
     }
 
     /** The console re-reads its settings and the instance block after a save, as the web does. */
-    private static void afterASave(MobileRecorder record, Caller who) {
+    private void afterASave(MobileRecorder record, Caller who) {
         record.send(who, "GET", ADMIN_SETTINGS, null);
         record.send(who, "GET", ADMIN_INSTANCE, null);
     }
