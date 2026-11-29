@@ -11,8 +11,11 @@ import java.util.UUID;
  * change.
  *
  * @param strategy the order to attack in, or null to leave it alone
- * @param monthlyAmount a decimal string (ADR-0006), or null to leave it alone. <b>Accepted below
- *     the sum of the minimums</b>, where it produces no projection rather than a {@code 422}
+ * @param monthlyAmount a total, minimums included, as a decimal string (ADR-0006), from a client
+ *     that predates {@code extraAmount}: stored as the extra above today's minimums, and as no
+ *     extra at or below them. Null to leave the extra alone
+ * @param extraAmount what to put on top of the minimums each month, or null to leave it alone. At
+ *     most one of the two
  * @param customOrder the household's own order, as debt ids from rung 1 down, or null to leave
  *     every debt's position alone. A debt the list leaves out has its position <b>cleared</b>, so
  *     the list is the whole order rather than a patch to it — a half-applied order is how two
@@ -21,13 +24,17 @@ import java.util.UUID;
  *     which version it read
  */
 public record PlanChanges(
-        String strategy, String monthlyAmount, List<UUID> customOrder, long version) {
+        String strategy,
+        String monthlyAmount,
+        String extraAmount,
+        List<UUID> customOrder,
+        long version) {
 
     public PlanChanges {
         customOrder = customOrder == null ? null : List.copyOf(customOrder);
     }
 
-    /** Redacted: the monthly amount is a statement of disposable income. */
+    /** Redacted: the amounts are a statement of disposable income. */
     @Override
     public String toString() {
         return "PlanChanges[strategy=" + strategy + ", version=" + version + "]";

@@ -450,14 +450,15 @@ class MonthInterestIT extends CheckInTestBase {
 
     @Test
     void paying_a_debt_off_to_the_cent_still_counts_what_was_paid_this_month() {
-        // T $5,000 at 25%, S $600 at 0%, $500 a month. Paying S $599.99 this month counts as
+        // T $5,000 at 25%, S $600 at 0% with no minimum (so clearing it leaves the plan's total
+        // alone), $500 a month. Paying S $599.99 this month counts as
         // paid, so month 1 has nothing left to give T beyond its minimum. Paying the last cent
         // clears S and takes it out of the ladder — and what was paid towards it was still spent
         // this month. Before the fix the plan forgot it, handed T the whole $500 and the plan's
         // interest fell by a hundred dollars for one cent.
         ApiClient owner = augustHousehold().owner();
         UUID t = createAugustDebt(owner, "T", "5000.00", "25.000", "100.00");
-        UUID s = createAugustDebt(owner, "S", "600.00", "0.000", "50.00");
+        UUID s = createAugustDebt(owner, "S", "600.00", "0.000", "0.00");
         long version = owner.get("/api/debt-plan").numberField("version");
         ok(
                 owner.put(

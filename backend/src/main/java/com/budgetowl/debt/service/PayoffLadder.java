@@ -53,8 +53,11 @@ public final class PayoffLadder {
      *
      * @param strategy the order to attack in. A caller that renders the comparison card runs this
      *     twice, once per named strategy, which is the only supported way to get both
-     * @param monthlyAmount what the household puts towards debt every month, minimums included.
-     *     Below the sum of the minimums the answer is {@link PayoffProjection.None}
+     * @param monthlyAmount what the household puts towards debt every month, minimums included: at
+     *     least their sum. Zero, from debts with no minimum and no extra, is {@link
+     *     PayoffProjection.None}
+     * @throws IllegalArgumentException as well when {@code monthlyAmount} is below the minimums. A
+     *     plan's total is its minimums plus an extra that is never negative
      * @param debts the active debts, in any order, all in one currency
      * @param firstMonth the month the plan's first payment falls in. One month for the whole
      *     ladder, necessarily: the rungs share a monthly amount, so they share a timeline
@@ -105,15 +108,15 @@ public final class PayoffLadder {
         for (LadderDebt debt : order) {
             minimums = minimums.plus(debt.minimumPayment());
         }
-        if (monthlyAmount.compareTo(minimums) < 0 || !monthlyAmount.isPositive()) {
-            // Below the minimums is the documented case. The second clause is the one that is
-            // easy to miss: a household whose minimums are all ZERO has minimums == 0, so a
-            // monthly amount of zero is NOT "below" them — and every rung is then paid nothing,
-            // every balance grows, nothing ever clears, and all 600 months are iterated and
-            // RETAINED for every rung. Fifty debts at the cap, three strategies per plan read,
-            // from an unmetered GET: a plan that allocates nothing is no plan, and the figures
-            // computed from one would all be fiction anyway.
-            return new PayoffProjection.None(Projection.Reason.BELOW_MINIMUMS);
+        if (monthlyAmount.compareTo(minimums) < 0) {
+            throw new IllegalArgumentException("a plan always pays its minimums");
+        }
+        if (!monthlyAmount.isPositive()) {
+            // Debts with no minimum and no extra: every rung is paid nothing, every balance grows,
+            // nothing ever clears, and all 600 months would be iterated and RETAINED for every
+            // rung. Fifty debts at the cap, four projections per plan read, from an unmetered
+            // GET: a plan that allocates nothing has no dates to give.
+            return new PayoffProjection.None(Projection.Reason.NEVER_CLEARS);
         }
 
         return run(order, monthlyAmount, firstMonth, paidOutsideTheRungs);

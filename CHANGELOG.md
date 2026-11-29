@@ -11,6 +11,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **The debt plan asks for your extra, not a total.** Enter what you put towards debt on top of
+  your minimums; minimums are always paid, so there is no "less than the minimums" any more. On
+  upgrade a total at or above today's minimums becomes the extra above them, so every date stays
+  where it was; a total below them is kept whole as the extra. **Balance to zero** adds
+  a dotted **Minimums only** line and says how much sooner and cheaper your extra makes it. Older
+  phones keep working. (#35, #28)
 - **On the phone, select a bill's, income source's or envelope's name for its actions.** Edit,
   Retire, Archive and Delete open from the name as well as from the small ⋮. (#34)
 

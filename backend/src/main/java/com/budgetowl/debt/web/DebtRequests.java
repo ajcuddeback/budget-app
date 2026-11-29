@@ -432,6 +432,9 @@ public final class DebtRequests {
     /**
      * The plan's two figures, and the household's own order.
      *
+     * @param monthlyAmount a total, minimums included, from a client that predates {@code
+     *     extraAmount}. Stored as the extra above today's minimums. At most one of the two
+     * @param extraAmount what to put on top of the minimums each month
      * @param customOrder debt ids from rung 1 down, or absent to leave every position alone. A debt
      *     the list omits has its position cleared: the list is the whole order. <b>Bounded at the
      *     edge</b> by the household's own debt cap: an order longer than that names debts that
@@ -442,13 +445,14 @@ public final class DebtRequests {
     public record UpdatePlanRequest(
             String strategy,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String monthlyAmount,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String extraAmount,
             @Size(
                             max = DebtService.MAXIMUM_PER_HOUSEHOLD,
                             message = "cannot name more debts than a household may have")
                     List<UUID> customOrder,
             @NotNull Long version) {
 
-        /** Redacted — the monthly amount is a statement of disposable income. */
+        /** Redacted — the amounts are a statement of disposable income. */
         @Override
         public String toString() {
             return "UpdatePlanRequest[strategy=" + strategy + ", version=" + version + "]";

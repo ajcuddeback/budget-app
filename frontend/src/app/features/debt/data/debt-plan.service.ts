@@ -21,7 +21,7 @@ export class DebtPlanService {
   }
 
   /**
-   * Sets the strategy, the monthly amount and the custom order.
+   * Sets the strategy, the extra and the custom order.
    *
    * A `VIEWER` is refused by the server: setting a strategy changes every projection the household
    * acts on, so it is a write even though it stores two values. The screen offers no control for
@@ -36,15 +36,16 @@ export class DebtPlanService {
    * snapshot. *"Adding $50/mo moves the whole ladder up by 3 months"* is the plan re-run.
    *
    * @param strategy omitted to keep the selected one.
-   * @param monthlyAmount a decimal **string** (ADR-0006), omitted to keep the plan's own.
+   * @param extraAmount the extra on top of the minimums, a decimal **string** (ADR-0006), omitted
+   *   to keep the plan's own.
    */
-  projection(options: { strategy?: string; monthlyAmount?: string } = {}): Observable<Plan> {
+  projection(options: { strategy?: string; extraAmount?: string } = {}): Observable<Plan> {
     const params: Record<string, string> = {};
     if (options.strategy !== undefined) {
       params['strategy'] = options.strategy;
     }
-    if (options.monthlyAmount !== undefined) {
-      params['monthlyAmount'] = options.monthlyAmount;
+    if (options.extraAmount !== undefined) {
+      params['extraAmount'] = options.extraAmount;
     }
     return this.http.get<Plan>(`${BASE}/projection`, { params });
   }

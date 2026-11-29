@@ -30,8 +30,14 @@ export interface ChartSeries {
    */
   readonly said: string;
   readonly points: readonly ChartPoint[];
-  /** Two roles, drawn differently in weight **and** in dash, never in colour alone. */
-  readonly role: 'selected' | 'compared';
+  /**
+   * Three roles, drawn differently in weight **and** in dash, never in colour alone.
+   *
+   * A `baseline` is what the other lines are measured against — a plan at its minimums — rather
+   * than another answer to the same question. It is drawn finer and more finely dashed than a
+   * `compared` line, keyed on its own, and never folded into the lines that coincide.
+   */
+  readonly role: 'selected' | 'compared' | 'baseline';
   /**
    * The stroke's colour, for two lines that are **peers** rather than a choice and its
    * alternative — income and spending (docs/features/reporting.md). It changes the colour and
@@ -58,6 +64,7 @@ interface PlottedLine {
   readonly name: string;
   readonly points: string;
   readonly compared: boolean;
+  readonly baseline: boolean;
   readonly tone: 'accent' | 'accent-2' | null;
 }
 
@@ -157,6 +164,7 @@ const COINCIDENT_TOLERANCE = 0.005;
             <polyline
               class="chart-line"
               [class.is-compared]="line.compared"
+              [class.is-baseline]="line.baseline"
               [class.tone-accent]="line.tone === 'accent'"
               [class.tone-accent-2]="line.tone === 'accent-2'"
               [attr.points]="line.points"
@@ -200,12 +208,19 @@ const COINCIDENT_TOLERANCE = 0.005;
               <span class="chart-swatch" aria-hidden="true"></span>
               <span>{{ everyName() }}</span>
             </li>
+            @for (line of baselines(); track line.id) {
+              <li>
+                <span class="chart-swatch is-baseline" aria-hidden="true"></span>
+                <span>{{ line.name }}</span>
+              </li>
+            }
           } @else {
             @for (line of series(); track line.id) {
               <li>
                 <span
                   class="chart-swatch"
                   [class.is-compared]="line.role === 'compared'"
+                  [class.is-baseline]="line.role === 'baseline'"
                   [class.tone-accent]="line.tone === 'accent'"
                   [class.tone-accent-2]="line.tone === 'accent-2'"
                   aria-hidden="true"
@@ -267,6 +282,14 @@ const COINCIDENT_TOLERANCE = 0.005;
       stroke-dasharray: 5 4;
     }
 
+    /* Finer and more finely dashed than a compared line, so the two muted lines stay apart in
+       greyscale too. */
+    .chart-line.is-baseline {
+      stroke: var(--color-muted);
+      stroke-width: 1.5;
+      stroke-dasharray: 1.5 4;
+    }
+
     /* A peer's colour. After .is-compared, at the same specificity, so it replaces the colour and
        keeps the dash and the weight. */
     .chart-line.tone-accent {
@@ -316,6 +339,11 @@ const COINCIDENT_TOLERANCE = 0.005;
 
     .chart-swatch.is-compared {
       border-block-start-style: dashed;
+      border-color: var(--color-muted);
+    }
+
+    .chart-swatch.is-baseline {
+      border-block-start-style: dotted;
       border-color: var(--color-muted);
     }
 
@@ -381,9 +409,19 @@ export class LineChartComponent {
 
   /** One key naming every line it stands for: dropping a name would be the same bug inverted. */
   protected readonly everyName = computed(() =>
-    this.series()
+    this.answers()
       .map((line) => line.name)
       .join(' · '),
+  );
+
+  /** The lines that answer the question, which are the ones that can coincide. */
+  private readonly answers = computed(() =>
+    this.series().filter((line) => line.role !== 'baseline'),
+  );
+
+  /** What the answers are measured against. Always drawn and keyed on its own. */
+  protected readonly baselines = computed(() =>
+    this.series().filter((line) => line.role === 'baseline'),
   );
 
   /**
@@ -402,8 +440,9 @@ export class LineChartComponent {
 
     // Two series within a hair of each other are drawn once and said once. Overlapping strokes
     // are indistinguishable from one line that is missing, which is the worse of the two readings.
+    const answers = this.answers();
     const coincident =
-      lines.length > 1 && lines.every((line) => this.coincide(lines[0], line, largest));
+      answers.length > 1 && answers.every((line) => this.coincide(answers[0], line, largest));
 
     // One axis for every line, in MONTHS rather than in point indices.
     //
@@ -417,7 +456,7 @@ export class LineChartComponent {
     }
 
     const plotted: PlottedLine[] = [];
-    for (const line of coincident ? [lines[0]] : lines) {
+    for (const line of coincident ? [answers[0], ...this.baselines()] : lines) {
       const points = this.polyline(line.points, largest, span);
       if (points !== null) {
         plotted.push({
@@ -425,6 +464,7 @@ export class LineChartComponent {
           name: line.name,
           points,
           compared: line.role === 'compared',
+          baseline: line.role === 'baseline',
           tone: line.tone ?? null,
         });
       }

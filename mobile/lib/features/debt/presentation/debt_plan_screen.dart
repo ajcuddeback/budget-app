@@ -129,14 +129,14 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
   Future<void> _saveAmount(Plan plan) async {
     if (!(_amountForm.currentState?.validate() ?? false)) return;
     final typed = _amount.text.trim();
-    if (sameAmount(typed, plan.monthlyAmount)) {
+    if (sameAmount(typed, plan.extraAmount)) {
       setState(() => _editingAmount = false);
       return;
     }
     final l = context.l10n;
     final saved = await _savePlan(
-      monthlyAmountBody(plan.version, typed),
-      notice: l.debt_amountSaved,
+      extraAmountBody(plan.version, typed),
+      notice: l.debt_extraAmountSaved,
     );
     if (saved && mounted) setState(() => _editingAmount = false);
   }
@@ -230,7 +230,7 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
               amountForm: _amountForm,
               amount: _amount,
               onEditAmount: () => setState(() {
-                _amount.text = trimAmount(data.plan.monthlyAmount);
+                _amount.text = trimAmount(data.plan.extraAmount);
                 _notice = null;
                 _actionError = null;
                 _editingAmount = true;
@@ -330,8 +330,8 @@ class _PlanBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (stale != null) Gutter(child: stale!),
-        // 1. The monthly commitment and how much of it is strategic — editable beside it, because
-        // every date on the page derives from it.
+        // 1. The monthly commitment and how much of it is strategic. The extra is editable beside
+        // it, because every date on the page derives from it and the minimums under it.
         PlanCard(
           title: l.debt_monthlyAmount,
           children: [
@@ -343,7 +343,7 @@ class _PlanBody extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: OutlinedButton(
                     onPressed: onEditAmount,
-                    child: Text(l.debt_changeMonthlyAmount),
+                    child: Text(l.debt_changeExtraAmount),
                   ),
                 ),
               ),
@@ -360,8 +360,8 @@ class _PlanBody extends StatelessWidget {
                       autocorrect: false,
                       enableSuggestions: false,
                       decoration: InputDecoration(
-                        labelText: l.debt_monthlyAmount,
-                        helperText: l.debt_monthlyAmountHint,
+                        labelText: l.debt_extraAmount,
+                        helperText: l.debt_extraAmountHint,
                         helperMaxLines: 3,
                       ),
                       validator: (value) => amountProblem(context, value),
@@ -492,7 +492,8 @@ class _StrategyButton extends StatelessWidget {
   );
 }
 
-/// 4. Balance to zero: one line per strategy, labelled with the assumption, and the headline.
+/// 4. Balance to zero: one line per strategy, the same order at its minimums when there is an
+/// extra, the assumption, the headline, and what the extra buys.
 class _ChartCard extends StatelessWidget {
   const _ChartCard({required this.plan, required this.group, required this.f});
 
@@ -507,44 +508,44 @@ class _ChartCard extends StatelessWidget {
     final stride = group.selected.seriesMonthStride > group.avalanche.seriesMonthStride
         ? group.selected.seriesMonthStride
         : group.avalanche.seriesMonthStride;
-    final assumes = l.debt_chart_assumes(f.money(group.monthlyAmount, group.currency));
+    final assumes = group.minimumsOnly == null
+        ? l.debt_chart_assumes(f.money(group.monthlyAmount, group.currency))
+        : l.debt_chart_assumesWithExtra(
+            f.money(group.monthlyAmount, group.currency),
+            f.money(group.minimums, group.currency),
+            f.money(group.surplus, group.currency),
+          );
     final drawn = lines.any((line) => line.points.length >= 2);
+    // Minimums only is not an order, so it never folds in with the orders that coincide.
+    final orders = [
+      for (final line in lines)
+        if (!line.baseline) line,
+    ];
+    final saves = extraSavesOf(group, f);
     return PlanCard(
       title: l.debt_chartHeading,
       children: [
         if (plan.mixedCurrency) CardNote(l.debt_inCurrency(group.currency)),
-        if (group.belowMinimums) ...[
-          Sentence(
-            l.debt_belowMinimums(
-              f.money(group.monthlyAmount, group.currency),
-              f.money(group.minimums, group.currency),
-            ),
-          ),
-          CardNote(l.debt_belowMinimumsNote),
-        ] else ...[
-          MonthsLineChart(
-            label: l.debt_chartHeading,
-            series: lines,
-            marker: group.selected.debtFreeMonth == null
-                ? null
-                : ChartMarker(
-                    group.selected.debtFreeMonth!,
-                    l.debt_chart_marker(f.month(group.selected.debtFreeMonth)),
-                  ),
-            assumption: stride > 1 ? '$assumes ${l.debt_chart_stride(f.count(stride))}' : assumes,
-            unavailable: drawn
-                ? ''
-                : l.debt_chart_noLine(context.message(projectionReasonKey(group.selected.reason))),
-            coincidentLabel: lines.length > 1
-                ? l.debt_chart_coincide(lines.map((s) => s.name).join(' · '))
-                : '',
-          ),
-          const SizedBox(height: SpaceTokens.s2),
-          Sentence(
-            context.said(headlineOf(group, f)),
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-        ],
+        MonthsLineChart(
+          label: l.debt_chartHeading,
+          series: lines,
+          marker: group.selected.debtFreeMonth == null
+              ? null
+              : ChartMarker(
+                  group.selected.debtFreeMonth!,
+                  l.debt_chart_marker(f.month(group.selected.debtFreeMonth)),
+                ),
+          assumption: stride > 1 ? '$assumes ${l.debt_chart_stride(f.count(stride))}' : assumes,
+          unavailable: drawn
+              ? ''
+              : l.debt_chart_noLine(context.message(projectionReasonKey(group.selected.reason))),
+          coincidentLabel: orders.length > 1
+              ? l.debt_chart_coincide(orders.map((s) => s.name).join(' · '))
+              : '',
+        ),
+        const SizedBox(height: SpaceTokens.s2),
+        Sentence(context.said(headlineOf(group, f)), style: Theme.of(context).textTheme.titleSmall),
+        if (saves != null) CardNote(context.said(saves)),
       ],
     );
   }
@@ -552,14 +553,25 @@ class _ChartCard extends StatelessWidget {
   /// Both named strategies always — and the household's own order as a third line when it has one,
   /// because a `CUSTOM` plan charting only the two it did not pick would be somebody else's plan.
   List<ChartSeries> _linesOf(BuildContext context) {
-    ChartSeries line(StrategyProjection p, String strategy, {required bool compared}) {
-      final name = context.message(strategyKey(strategy));
+    ChartSeries line(
+      StrategyProjection p,
+      String strategy, {
+      required bool compared,
+      bool baseline = false,
+    }) {
+      final strategyName = context.message(strategyKey(strategy));
+      final name = baseline
+          ? context.l10n.debt_chart_minimumsOnly
+          : !compared && group.minimumsOnly != null
+          ? context.l10n.debt_chart_withExtra(strategyName)
+          : strategyName;
       final first = p.series.isEmpty ? null : p.series.first;
       final last = p.series.isEmpty ? null : p.series.last;
       return ChartSeries(
-        id: '${group.currency}-$strategy',
+        id: '${group.currency}-${baseline ? 'baseline' : (compared ? 'compared' : 'selected')}-$strategy',
         name: name,
         compared: compared,
+        baseline: baseline,
         points: [for (final point in p.series) ChartPoint(point.month, point.balance)],
         said: first == null || last == null
             ? context.l10n.debt_chart_saidNothing(
@@ -576,11 +588,17 @@ class _ChartCard extends StatelessWidget {
       );
     }
 
+    // The same order with no extra, as the server projects it: what the extra is measured against.
+    final minimumsOnly = group.minimumsOnly;
+    final baseline = minimumsOnly == null
+        ? null
+        : line(minimumsOnly, plan.strategy, compared: false, baseline: true);
     if (plan.strategy == Strategy.custom.wire) {
       return [
         line(group.selected, Strategy.custom.wire, compared: false),
         line(group.avalanche, Strategy.avalanche.wire, compared: true),
         line(group.snowball, Strategy.snowball.wire, compared: true),
+        ?baseline,
       ];
     }
     final snowball = plan.strategy == Strategy.snowball.wire;
@@ -595,6 +613,7 @@ class _ChartCard extends StatelessWidget {
         snowball ? Strategy.avalanche.wire : Strategy.snowball.wire,
         compared: true,
       ),
+      ?baseline,
     ];
   }
 }

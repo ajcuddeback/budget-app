@@ -306,11 +306,17 @@ public final class DebtResponses {
         }
     }
 
-    /** The plan: the selection, the order, both projections and the comparison. */
+    /**
+     * The plan: the selection, the order, both projections and the comparison.
+     *
+     * @param monthlyAmount the plan's total, {@code minimums + extraAmount}, worked out on read
+     * @param extraAmount what the household puts on top of its minimums each month
+     */
     public record PlanResponse(
             String strategy,
             String currency,
             BigDecimal monthlyAmount,
+            BigDecimal extraAmount,
             BigDecimal minimums,
             int debtCount,
             boolean mixedCurrency,
@@ -326,6 +332,7 @@ public final class DebtResponses {
                     plan.strategy(),
                     plan.monthlyAmount().currency().getCurrencyCode(),
                     plainAmount(plan.monthlyAmount()),
+                    plainAmount(plan.extraAmount()),
                     plainAmount(plan.minimums()),
                     plan.debtCount(),
                     plan.isMixedCurrency(),
@@ -343,9 +350,15 @@ public final class DebtResponses {
     /**
      * One currency's ladder.
      *
-     * @param monthlyAmount what <b>this group's</b> projection assumed: the plan's amount for the
-     *     household's own currency, that group's minimums for any other. Reported so the assumption
-     *     is visible rather than mysterious (ADR-0022)
+     * @param monthlyAmount what <b>this group's</b> projection assumed: its minimums, plus the
+     *     plan's extra for the household's own currency. Reported so the assumption is visible
+     *     rather than mysterious (ADR-0022)
+     * @param belowMinimums always false, since minimums are always planned; kept for a client that
+     *     reads it
+     * @param minimumsOnly the selected order with no extra, for the chart's comparison line. Null
+     *     where the group has no extra
+     * @param monthsSavedByExtra and {@code interestSavedByExtra}: how much sooner, and how much
+     *     cheaper, the extra makes the group debt-free than minimums alone. Null unless both clear
      */
     public record CurrencyGroupResponse(
             String currency,
@@ -357,7 +370,10 @@ public final class DebtResponses {
             boolean belowMinimums,
             StrategyResponse selected,
             StrategyResponse avalanche,
-            StrategyResponse snowball) {
+            StrategyResponse snowball,
+            StrategyResponse minimumsOnly,
+            Integer monthsSavedByExtra,
+            BigDecimal interestSavedByExtra) {
 
         static CurrencyGroupResponse of(PlanView.CurrencyGroup group) {
             return new CurrencyGroupResponse(
@@ -370,7 +386,10 @@ public final class DebtResponses {
                     group.belowMinimums(),
                     StrategyResponse.of(group.selected()),
                     StrategyResponse.of(group.avalanche()),
-                    StrategyResponse.of(group.snowball()));
+                    StrategyResponse.of(group.snowball()),
+                    group.minimumsOnly() == null ? null : StrategyResponse.of(group.minimumsOnly()),
+                    group.monthsSavedByExtra(),
+                    plainAmount(group.interestSavedByExtra()));
         }
 
         /** Redacted. */

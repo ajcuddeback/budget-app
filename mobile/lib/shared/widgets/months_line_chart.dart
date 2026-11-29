@@ -38,6 +38,7 @@ final class ChartSeries {
     required this.said,
     required this.points,
     required this.compared,
+    this.baseline = false,
   });
 
   final String id;
@@ -47,6 +48,11 @@ final class ChartSeries {
 
   /// The comparison: drawn lighter **and** dashed, never told apart by colour alone.
   final bool compared;
+
+  /// What the other lines are measured against (a plan at its minimums), not another answer:
+  /// drawn finer and more finely dashed than a comparison, keyed on its own, and never folded into
+  /// the lines that coincide.
+  final bool baseline;
 }
 
 /// An optional vertical mark — a payoff month — and its label.
@@ -66,11 +72,17 @@ const double coincidentTolerance = 0.005;
 /// One drawn line: points as fractions of the plot, x along the months and y down from the top.
 @immutable
 final class PlottedLine {
-  const PlottedLine({required this.id, required this.points, required this.compared});
+  const PlottedLine({
+    required this.id,
+    required this.points,
+    required this.compared,
+    this.baseline = false,
+  });
 
   final String id;
   final List<Offset> points;
   final bool compared;
+  final bool baseline;
 }
 
 /// The geometry, and the only place a figure becomes a number.
@@ -101,8 +113,12 @@ final class ChartPlot {
 ChartPlot? plotOf(List<ChartSeries> series, ChartMarker? marker) {
   final largest = _largest(series);
   if (largest == null) return null;
+  final answers = [
+    for (final line in series)
+      if (!line.baseline) line,
+  ];
   final coincident =
-      series.length > 1 && series.every((line) => _coincide(series.first, line, largest));
+      answers.length > 1 && answers.every((line) => _coincide(answers.first, line, largest));
 
   // One axis for every line, in MONTHS, not point indices: a short line drawn "index out of count"
   // would appear to reach zero at the far right, and the chart would contradict the page.
@@ -120,7 +136,8 @@ ChartPlot? plotOf(List<ChartSeries> series, ChartMarker? marker) {
   final span = first.monthsUntil(last);
 
   final lines = <PlottedLine>[];
-  for (final line in coincident ? [series.first] : series) {
+  final drawn = coincident ? [answers.first, ...series.where((line) => line.baseline)] : series;
+  for (final line in drawn) {
     if (line.points.length < 2) continue;
     final points = <Offset>[];
     for (final point in line.points) {
@@ -132,7 +149,9 @@ ChartPlot? plotOf(List<ChartSeries> series, ChartMarker? marker) {
       points.add(Offset(first.monthsUntil(month) / span, y));
     }
     if (points.length >= 2) {
-      lines.add(PlottedLine(id: line.id, points: points, compared: line.compared));
+      lines.add(
+        PlottedLine(id: line.id, points: points, compared: line.compared, baseline: line.baseline),
+      );
     }
   }
   if (lines.isEmpty) return null;
@@ -265,10 +284,16 @@ class MonthsLineChart extends StatelessWidget {
             spacing: SpaceTokens.s4,
             runSpacing: SpaceTokens.s2,
             children: [
-              if (coincident)
-                _Key(name: series.map((s) => s.name).join(' · '), compared: false)
-              else
-                for (final s in series) _Key(name: s.name, compared: s.compared),
+              if (coincident) ...[
+                _Key(
+                  name: series.where((s) => !s.baseline).map((s) => s.name).join(' · '),
+                  compared: false,
+                ),
+                for (final s in series.where((s) => s.baseline))
+                  _Key(name: s.name, compared: true, baseline: true),
+              ] else
+                for (final s in series)
+                  _Key(name: s.name, compared: s.compared, baseline: s.baseline),
             ],
           ),
         ),
@@ -282,10 +307,11 @@ class MonthsLineChart extends StatelessWidget {
 
 /// A legend key: a short stroke the same weight and dash as its line.
 class _Key extends StatelessWidget {
-  const _Key({required this.name, required this.compared});
+  const _Key({required this.name, required this.compared, this.baseline = false});
 
   final String name;
   final bool compared;
+  final bool baseline;
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +321,10 @@ class _Key extends StatelessWidget {
       children: [
         CustomPaint(
           size: const Size(SpaceTokens.s6, SpaceTokens.s2),
-          painter: _KeyPainter(color: compared ? c.muted : c.accentText, dashed: compared),
+          painter: _KeyPainter(
+            color: compared || baseline ? c.muted : c.accentText,
+            dash: baseline ? (1.5, 3) : (compared ? (5, 4) : null),
+          ),
         ),
         const SizedBox(width: SpaceTokens.s2),
         Flexible(child: Text(name, style: Theme.of(context).textTheme.bodySmall)),
@@ -305,10 +334,10 @@ class _Key extends StatelessWidget {
 }
 
 class _KeyPainter extends CustomPainter {
-  const _KeyPainter({required this.color, required this.dashed});
+  const _KeyPainter({required this.color, required this.dash});
 
   final Color color;
-  final bool dashed;
+  final (double, double)? dash;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -316,11 +345,11 @@ class _KeyPainter extends CustomPainter {
       ..color = color
       ..strokeWidth = 3;
     final y = size.height / 2;
-    _stroke(canvas, [Offset(0, y), Offset(size.width, y)], paint, dash: dashed ? (5, 4) : null);
+    _stroke(canvas, [Offset(0, y), Offset(size.width, y)], paint, dash: dash);
   }
 
   @override
-  bool shouldRepaint(_KeyPainter old) => old.color != color || old.dashed != dashed;
+  bool shouldRepaint(_KeyPainter old) => old.color != color || old.dash != dash;
 }
 
 class _ChartPainter extends CustomPainter {
@@ -370,13 +399,15 @@ class _ChartPainter extends CustomPainter {
     }
     // The comparison first, so the line in force is drawn over it.
     final ordered = [
-      ...plot.lines.where((l) => l.compared),
-      ...plot.lines.where((l) => !l.compared),
+      ...plot.lines.where((l) => l.baseline),
+      ...plot.lines.where((l) => l.compared && !l.baseline),
+      ...plot.lines.where((l) => !l.compared && !l.baseline),
     ];
     for (final drawn in ordered) {
+      final muted = drawn.compared || drawn.baseline;
       final paint = Paint()
-        ..color = drawn.compared ? compared : line
-        ..strokeWidth = drawn.compared ? 2 : 2.5
+        ..color = muted ? compared : line
+        ..strokeWidth = drawn.baseline ? 1.5 : (drawn.compared ? 2 : 2.5)
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round;
@@ -384,7 +415,7 @@ class _ChartPainter extends CustomPainter {
         canvas,
         [for (final p in drawn.points) _at(p, size)],
         paint,
-        dash: drawn.compared ? (5, 4) : null,
+        dash: drawn.baseline ? (1.5, 4) : (drawn.compared ? (5, 4) : null),
       );
     }
   }

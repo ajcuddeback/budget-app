@@ -196,14 +196,14 @@ class DemoFixtureIT extends ApiTestBase {
                 "GET /api/debt-plan/projection?strategy=SNOWBALL",
                 household
                         .owner()
-                        .get("/api/debt-plan/projection?strategy=SNOWBALL&monthlyAmount=905.00")
+                        .get("/api/debt-plan/projection?strategy=SNOWBALL&extraAmount=260.00")
                         .body());
-        // The what-if the page actually asks: the plan's amount plus fifty. It has to be a REAL
-        // projection at 955 — serving the 905 plan back makes the page say "adding $50 a month
-        // would not move the date", which is false and looks like an answer.
+        // The what-if the page actually asks: the plan's extra plus fifty. It has to be a REAL
+        // projection at $310 extra — serving the $260 plan back makes the page say "adding $50 a
+        // month would not move the date", which is false and looks like an answer.
         generated.put(
-                "GET /api/debt-plan/projection?monthlyAmount=955.00",
-                household.owner().get("/api/debt-plan/projection?monthlyAmount=955.00").body());
+                "GET /api/debt-plan/projection?extraAmount=310.00",
+                household.owner().get("/api/debt-plan/projection?extraAmount=310.00").body());
         for (Map.Entry<String, UUID> debt : seeded.debts().entrySet()) {
             generated.put(
                     "GET /api/debts/" + debt.getKey(),
@@ -275,8 +275,8 @@ class DemoFixtureIT extends ApiTestBase {
             // order, so the what-if for a household's own order is its own figure; serving the
             // avalanche what-if put "4 months sooner" under a plan that was not avalanche.
             generated.put(
-                    "GET /api/debt-plan/projection?monthlyAmount=955.00 CUSTOM " + key,
-                    household.owner().get("/api/debt-plan/projection?monthlyAmount=955.00").body());
+                    "GET /api/debt-plan/projection?extraAmount=310.00 CUSTOM " + key,
+                    household.owner().get("/api/debt-plan/projection?extraAmount=310.00").body());
         }
 
         String document = canonicalise(render(generated, "DEBT_API"), seeded);
@@ -762,7 +762,7 @@ class DemoFixtureIT extends ApiTestBase {
                 .owner()
                 .put(
                         "/api/debt-plan",
-                        "{\"strategy\":\"AVALANCHE\",\"monthlyAmount\":\"905.00\",\"version\":"
+                        "{\"strategy\":\"AVALANCHE\",\"extraAmount\":\"260.00\",\"version\":"
                                 + version
                                 + "}");
 

@@ -79,7 +79,7 @@ test('@doc the debt plan, end to end', async ({ page, doc }) => {
 
   await doc.capture(
     'commitment',
-    'The strip at the top of the page: what is committed to debt each month and how much of it is strategic, with Change the monthly amount beside it.',
+    'The strip at the top of the page: what is committed to debt each month and how much of it is strategic, with Change the extra beside it.',
     { focus: page.locator('.header-strip') },
   );
 
@@ -91,7 +91,7 @@ test('@doc the debt plan, end to end', async ({ page, doc }) => {
 
   await doc.capture(
     'chart',
-    'The Balance to zero card: one line per order of attack, the assumption underneath, and the headline saying what is left to clear and the debt-free month.',
+    'The Balance to zero card: one line per order of attack with your extra, a dotted Minimums only line beside them, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than minimums alone.',
     { focus: card(page, 'Balance to zero') },
   );
 
@@ -118,11 +118,11 @@ test('@doc changing what goes towards debt each month', async ({ page, doc }) =>
   doc.guide('choose-how-to-clear-your-debts');
 
   await page.goto('/debt-plan');
-  await page.getByRole('button', { name: 'Change the monthly amount' }).click();
+  await page.getByRole('button', { name: 'Change the extra' }).click();
   await doc.capture(
-    'monthly-amount',
-    'Towards debt each month opened for editing, with the amount in a box, its hint, and Save and Cancel beside it.',
-    { highlight: page.getByLabel('Towards debt each month'), step: 2 },
+    'extra-amount',
+    'Extra towards debt each month opened for editing, with the extra in a box, the hint saying it goes on top of your minimums, and Save and Cancel beside it.',
+    { highlight: page.getByLabel('Extra towards debt each month'), step: 2 },
   );
 });
 
@@ -375,11 +375,10 @@ test('@doc setting your own order', async ({ page, doc }) => {
   await expect(page.getByRole('heading', { name: 'Debt plan', level: 1 })).toBeVisible();
 
   const orders = page.getByRole('group', { name: 'Order of attack' });
-  await doc.capture(
-    'own-order-button',
-    'The Order of attack card with Your own order circled.',
-    { highlight: orders.getByRole('button', { name: /Your own order/ }), step: 1 },
-  );
+  await doc.capture('own-order-button', 'The Order of attack card with Your own order circled.', {
+    highlight: orders.getByRole('button', { name: /Your own order/ }),
+    step: 1,
+  });
 
   await orders.getByRole('button', { name: /Your own order/ }).click();
   await expect(page.getByRole('button', { name: /Your own order/, pressed: true })).toBeVisible();

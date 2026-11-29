@@ -2155,9 +2155,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_addTitle => 'Add a debt';
 
   @override
-  String get debt_amountSaved => 'Monthly amount saved.';
-
-  @override
   String get debt_arrangeHint =>
       'Move a debt up or down to set the order yourself; the dates are worked out again each time.';
 
@@ -2220,15 +2217,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_belowMinimums(String amount, String minimums) {
-    return '$amount a month is less than the $minimums your debts ask for as minimums.';
-  }
-
-  @override
-  String get debt_belowMinimumsNote =>
-      'There is no order to build from that, so no dates are shown. Nothing here is a judgement — the figures are yours and this page will work the moment the monthly amount covers the minimums.';
-
-  @override
   String debt_card_debtFree(String month) {
     return 'Debt-free $month';
   }
@@ -2252,11 +2240,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_changeMonthlyAmount => 'Change the monthly amount';
+  String get debt_changeExtraAmount => 'Change the extra';
 
   @override
   String debt_chart_assumes(String amount) {
     return 'Every line assumes $amount a month.';
+  }
+
+  @override
+  String debt_chart_assumesWithExtra(String amount, String minimums, String extra) {
+    return 'With your extra, every order puts $amount a month towards debt: $minimums of minimums and $extra extra. Minimums only puts $minimums.';
   }
 
   @override
@@ -2292,6 +2285,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_chart_minimumsOnly => 'Minimums only';
+
+  @override
   String debt_chart_noLine(String reason) {
     return 'There is no line to draw, because $reason.';
   }
@@ -2315,6 +2311,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_chart_withExtra(String name) {
+    return '$name with your extra';
+  }
+
+  @override
   String get debt_chartHeading => 'Balance to zero';
 
   @override
@@ -2332,9 +2333,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_clears_never => 'Does not clear — the payment is under the interest';
-
-  @override
-  String get debt_clears_noPlan => 'No date — the monthly amount is under the minimums';
 
   @override
   String debt_clears_on(String month) {
@@ -2500,8 +2498,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_estimate_title => 'Is this still right?';
 
   @override
+  String get debt_extraAmount => 'Extra towards debt each month';
+
+  @override
+  String get debt_extraAmountHint => 'On top of your minimums. Minimums are always paid.';
+
+  @override
+  String get debt_extraAmountSaved => 'Extra saved.';
+
+  @override
   String debt_extraExceedsLeft(String extra, String left) {
     return 'This plan\'s extra of $extra a month is more than the $left left this month after your bills, envelopes and goals. Nothing changes automatically.';
+  }
+
+  @override
+  String debt_extraSaves_months(String months, String interest) {
+    return '$months months sooner and $interest less interest than minimums alone.';
+  }
+
+  @override
+  String debt_extraSaves_oneMonth(String interest) {
+    return 'A month sooner and $interest less interest than minimums alone.';
+  }
+
+  @override
+  String debt_extraSaves_sameMonth(String interest) {
+    return '$interest less interest than minimums alone, debt-free the same month.';
   }
 
   @override
@@ -2711,10 +2733,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_monthlyAmount => 'Towards debt each month';
 
   @override
-  String get debt_monthlyAmountHint =>
-      'What you put against your debts in all, minimums included. Every date on this page is worked out from it.';
-
-  @override
   String get debt_moveDown => 'Move down';
 
   @override
@@ -2758,12 +2776,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_orderCustom => 'In the order you chose.';
 
   @override
-  String get debt_ownDatesNote =>
-      'No monthly amount is set yet, so each debt is dated on its own payment. Set one with Change the monthly amount, at the top of the page, to see your plan’s dates.';
+  String get debt_ownDatesNoteNothingPaid =>
+      'Nothing is put towards these debts each month, so each debt is dated on its own payment. Add an extra with Change the extra, at the top of the page, to see your plan’s dates.';
 
   @override
-  String get debt_ownDatesNoteReadOnly =>
-      'No monthly amount is set yet, so each debt is dated on its own payment.';
+  String get debt_ownDatesNoteNothingPaidReadOnly =>
+      'Nothing is put towards these debts each month, so each debt is dated on its own payment.';
 
   @override
   String debt_paying_clearsIt(String amount) {
@@ -2906,9 +2924,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debt_rationale_SNOWBALL =>
       'Smallest balance first, so the first debt is gone soonest — which some people need to keep going.';
-
-  @override
-  String get debt_reason_belowMinimums => 'the monthly amount is less than the minimums';
 
   @override
   String get debt_reason_neverClears =>

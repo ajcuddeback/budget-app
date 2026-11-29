@@ -3171,10 +3171,6 @@
   "@debt_addTitle": {
     "description": "Web en.json \"debt.addTitle\"."
   },
-  "debt_amountSaved": "Monthly amount saved.",
-  "@debt_amountSaved": {
-    "description": "Web en.json \"debt.amountSaved\"."
-  },
   "debt_arrangeHint": "Move a debt up or down to set the order yourself; the dates are worked out again each time.",
   "@debt_arrangeHint": {
     "description": "Web en.json \"debt.arrangeHint\"."
@@ -3291,22 +3287,6 @@
       }
     }
   },
-  "debt_belowMinimums": "{amount} a month is less than the {minimums} your debts ask for as minimums.",
-  "@debt_belowMinimums": {
-    "description": "Web en.json \"debt.belowMinimums\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "minimums": {
-        "type": "String"
-      }
-    }
-  },
-  "debt_belowMinimumsNote": "There is no order to build from that, so no dates are shown. Nothing here is a judgement — the figures are yours and this page will work the moment the monthly amount covers the minimums.",
-  "@debt_belowMinimumsNote": {
-    "description": "Web en.json \"debt.belowMinimumsNote\"."
-  },
   "debt_card_debtFree": "Debt-free {month}",
   "@debt_card_debtFree": {
     "description": "Web en.json \"debt.card.debtFree\".",
@@ -3347,15 +3327,30 @@
       }
     }
   },
-  "debt_changeMonthlyAmount": "Change the monthly amount",
-  "@debt_changeMonthlyAmount": {
-    "description": "Web en.json \"debt.changeMonthlyAmount\"."
+  "debt_changeExtraAmount": "Change the extra",
+  "@debt_changeExtraAmount": {
+    "description": "Web en.json \"debt.changeExtraAmount\"."
   },
   "debt_chart_assumes": "Every line assumes {amount} a month.",
   "@debt_chart_assumes": {
     "description": "Web en.json \"debt.chart.assumes\".",
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_chart_assumesWithExtra": "With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. Minimums only puts {minimums}.",
+  "@debt_chart_assumesWithExtra": {
+    "description": "Web en.json \"debt.chart.assumesWithExtra\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "minimums": {
+        "type": "String"
+      },
+      "extra": {
         "type": "String"
       }
     }
@@ -3422,6 +3417,10 @@
       }
     }
   },
+  "debt_chart_minimumsOnly": "Minimums only",
+  "@debt_chart_minimumsOnly": {
+    "description": "Web en.json \"debt.chart.minimumsOnly\"."
+  },
   "debt_chart_noLine": "There is no line to draw, because {reason}.",
   "@debt_chart_noLine": {
     "description": "Web en.json \"debt.chart.noLine\".",
@@ -3477,6 +3476,15 @@
       }
     }
   },
+  "debt_chart_withExtra": "{name} with your extra",
+  "@debt_chart_withExtra": {
+    "description": "Web en.json \"debt.chart.withExtra\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debt_chartHeading": "Balance to zero",
   "@debt_chartHeading": {
     "description": "Web en.json \"debt.chartHeading\"."
@@ -3509,10 +3517,6 @@
   "debt_clears_never": "Does not clear — the payment is under the interest",
   "@debt_clears_never": {
     "description": "Web en.json \"debt.clears.never\"."
-  },
-  "debt_clears_noPlan": "No date — the monthly amount is under the minimums",
-  "@debt_clears_noPlan": {
-    "description": "Web en.json \"debt.clears.noPlan\"."
   },
   "debt_clears_on": "Clears {month}",
   "@debt_clears_on": {
@@ -3763,6 +3767,18 @@
   "@debt_estimate_title": {
     "description": "Web en.json \"debt.estimate.title\"."
   },
+  "debt_extraAmount": "Extra towards debt each month",
+  "@debt_extraAmount": {
+    "description": "Web en.json \"debt.extraAmount\"."
+  },
+  "debt_extraAmountHint": "On top of your minimums. Minimums are always paid.",
+  "@debt_extraAmountHint": {
+    "description": "Web en.json \"debt.extraAmountHint\"."
+  },
+  "debt_extraAmountSaved": "Extra saved.",
+  "@debt_extraAmountSaved": {
+    "description": "Web en.json \"debt.extraAmountSaved\"."
+  },
   "debt_extraExceedsLeft": "This plan's extra of {extra} a month is more than the {left} left this month after your bills, envelopes and goals. Nothing changes automatically.",
   "@debt_extraExceedsLeft": {
     "description": "Web en.json \"debt.extraExceedsLeft\".",
@@ -3771,6 +3787,36 @@
         "type": "String"
       },
       "left": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extraSaves_months": "{months} months sooner and {interest} less interest than minimums alone.",
+  "@debt_extraSaves_months": {
+    "description": "Web en.json \"debt.extraSaves.months\".",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extraSaves_oneMonth": "A month sooner and {interest} less interest than minimums alone.",
+  "@debt_extraSaves_oneMonth": {
+    "description": "Web en.json \"debt.extraSaves.oneMonth\".",
+    "placeholders": {
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_extraSaves_sameMonth": "{interest} less interest than minimums alone, debt-free the same month.",
+  "@debt_extraSaves_sameMonth": {
+    "description": "Web en.json \"debt.extraSaves.sameMonth\".",
+    "placeholders": {
+      "interest": {
         "type": "String"
       }
     }
@@ -4079,10 +4125,6 @@
   "@debt_monthlyAmount": {
     "description": "Web en.json \"debt.monthlyAmount\"."
   },
-  "debt_monthlyAmountHint": "What you put against your debts in all, minimums included. Every date on this page is worked out from it.",
-  "@debt_monthlyAmountHint": {
-    "description": "Web en.json \"debt.monthlyAmountHint\"."
-  },
   "debt_moveDown": "Move down",
   "@debt_moveDown": {
     "description": "Web en.json \"debt.moveDown\"."
@@ -4161,13 +4203,13 @@
   "@debt_orderCustom": {
     "description": "Web en.json \"debt.orderCustom\"."
   },
-  "debt_ownDatesNote": "No monthly amount is set yet, so each debt is dated on its own payment. Set one with Change the monthly amount, at the top of the page, to see your plan’s dates.",
-  "@debt_ownDatesNote": {
-    "description": "Web en.json \"debt.ownDatesNote\"."
+  "debt_ownDatesNoteNothingPaid": "Nothing is put towards these debts each month, so each debt is dated on its own payment. Add an extra with Change the extra, at the top of the page, to see your plan’s dates.",
+  "@debt_ownDatesNoteNothingPaid": {
+    "description": "Web en.json \"debt.ownDatesNoteNothingPaid\"."
   },
-  "debt_ownDatesNoteReadOnly": "No monthly amount is set yet, so each debt is dated on its own payment.",
-  "@debt_ownDatesNoteReadOnly": {
-    "description": "Web en.json \"debt.ownDatesNoteReadOnly\"."
+  "debt_ownDatesNoteNothingPaidReadOnly": "Nothing is put towards these debts each month, so each debt is dated on its own payment.",
+  "@debt_ownDatesNoteNothingPaidReadOnly": {
+    "description": "Web en.json \"debt.ownDatesNoteNothingPaidReadOnly\"."
   },
   "debt_paying_clearsIt": "{amount} — all that is left to clear it",
   "@debt_paying_clearsIt": {
@@ -4407,10 +4449,6 @@
   "debt_rationale_SNOWBALL": "Smallest balance first, so the first debt is gone soonest — which some people need to keep going.",
   "@debt_rationale_SNOWBALL": {
     "description": "Web en.json \"debt.rationale.SNOWBALL\"."
-  },
-  "debt_reason_belowMinimums": "the monthly amount is less than the minimums",
-  "@debt_reason_belowMinimums": {
-    "description": "Web en.json \"debt.reason.belowMinimums\"."
   },
   "debt_reason_neverClears": "the payment is less than the interest this balance builds up, so it grows",
   "@debt_reason_neverClears": {

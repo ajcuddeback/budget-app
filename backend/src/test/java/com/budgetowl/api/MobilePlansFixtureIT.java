@@ -545,15 +545,15 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 debts,
                 "custom-moved",
                 "amount",
-                "{\"version\":%d,\"monthlyAmount\":\"2000\"}");
+                "{\"version\":%d,\"extraAmount\":\"1355\"}");
         planStep(
                 record,
                 owner,
                 plans,
                 debts,
                 "amount",
-                "below",
-                "{\"version\":%d,\"monthlyAmount\":\"600\"}");
+                "minimums",
+                "{\"version\":%d,\"extraAmount\":\"0\"}");
 
         write(record, plans, "debt");
     }
@@ -601,24 +601,24 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "PUT",
                 PLAN,
                 body.formatted(planVersion(who.client())));
-        // A new monthly amount: the phone re-reads the what-if it was showing as the write lands,
-        // before the new plan moves it on to the new amount's. Answered as the real API answers it.
+        // A new extra: the phone re-reads the what-if it was showing as the write lands, before
+        // the new plan moves it on to the new extra's. Answered as the real API answers it.
         String now = whatIfAmount(JSON.readTree(who.client().get(PLAN).body()));
         if (shown != null && !shown.equals(now)) {
             record.in(to);
-            record.send(who, "GET", PLAN + "/projection?monthlyAmount=" + shown, null);
+            record.send(who, "GET", PLAN + "/projection?extraAmount=" + shown, null);
         }
     }
 
     /**
-     * The what-if the page asks: the plan's amount plus fifty, at the server's scale, as the web's
+     * The what-if the page asks: the plan's extra plus fifty, at the server's scale, as the web's
      * exact addition writes it. Null with no debt to ask about.
      */
     private static String whatIfAmount(JsonNode plan) {
         if (plan.get("debtCount").asLong() == 0) {
             return null;
         }
-        return new BigDecimal(plan.get("monthlyAmount").asString())
+        return new BigDecimal(plan.get("extraAmount").asString())
                 .add(new BigDecimal("50"))
                 .setScale(4)
                 .toPlainString();
@@ -633,7 +633,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
         // The what-if: a read that stores nothing.
         String more = whatIfAmount(JSON.readTree(plan.body()));
         if (more != null) {
-            record.send(who, "GET", PLAN + "/projection?monthlyAmount=" + more, null);
+            record.send(who, "GET", PLAN + "/projection?extraAmount=" + more, null);
         }
     }
 
@@ -1144,7 +1144,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
         ok(
                 owner.put(
                         PLAN,
-                        "{\"strategy\":\"AVALANCHE\",\"monthlyAmount\":\"905.00\",\"version\":"
+                        "{\"strategy\":\"AVALANCHE\",\"extraAmount\":\"260.00\",\"version\":"
                                 + planVersion(owner)
                                 + "}"));
     }

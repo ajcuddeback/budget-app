@@ -1,6 +1,7 @@
 package com.budgetowl.debt.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
@@ -385,13 +386,50 @@ class PayoffLadderTest {
     // ------------------------------------------------------------------ the awkward cases
 
     @Test
-    void aMonthlyAmountBelowTheSumOfTheMinimumsProducesNoProjection() {
-        PayoffProjection plan =
-                ladder.project(PayoffStrategy.AVALANCHE, money("644.99"), threeDebts(), DECEMBER);
+    void aMonthlyAmountBelowTheSumOfTheMinimumsIsAProgrammingError() {
+        // A plan's total is its minimums plus an extra that is never negative.
+        assertThatIllegalArgumentException()
+                .isThrownBy(
+                        () ->
+                                ladder.project(
+                                        PayoffStrategy.AVALANCHE,
+                                        money("644.99"),
+                                        threeDebts(),
+                                        DECEMBER));
+    }
 
-        assertThat(plan)
-                .as("a household that cannot meet its minimums is not invalid input")
-                .isEqualTo(new PayoffProjection.None(Projection.Reason.BELOW_MINIMUMS));
+    @Test
+    void debtsWithNoMinimumAndNoExtraNeverClear() {
+        PayoffProjection plan =
+                ladder.project(
+                        PayoffStrategy.AVALANCHE,
+                        money("0.00"),
+                        List.of(debt(1, "Family loan", "2000.00", "0", "0.00")),
+                        DECEMBER);
+
+        assertThat(plan).isEqualTo(new PayoffProjection.None(Projection.Reason.NEVER_CLEARS));
+    }
+
+    @Test
+    void aDebtWithNoMinimumGetsTheExtraWhenItIsItsTurn() {
+        LadderDebt card = debt(1, "Card", "250.00", "20", "100.00");
+        LadderDebt family = debt(2, "Family loan", "1000.00", "0", "0.00");
+
+        PayoffProjection.Ranked plan =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("150.00"),
+                                List.of(card, family),
+                                DECEMBER);
+
+        assertThat(rungFor(plan, card.id()).payoffMonth()).isEqualTo(DECEMBER.plusMonths(1));
+        PayoffProjection.Rung loan = rungFor(plan, family.id());
+        assertThat(loan.months().get(0).amount()).isEqualTo(money("0.00"));
+        assertThat(loan.months().get(1).amount().isPositive())
+                .as("the card's minimum and the extra roll down in the month it clears")
+                .isTrue();
+        assertThat(loan.payoffMonth()).isNotNull();
     }
 
     @Test

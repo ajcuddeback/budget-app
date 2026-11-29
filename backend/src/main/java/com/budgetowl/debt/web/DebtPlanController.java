@@ -64,6 +64,7 @@ public class DebtPlanController {
                         new PlanChanges(
                                 body.strategy(),
                                 body.monthlyAmount(),
+                                body.extraAmount(),
                                 body.customOrder(),
                                 body.version())));
     }
@@ -72,7 +73,10 @@ public class DebtPlanController {
      * The what-if. Writes nothing.
      *
      * @param strategy omitted to keep the selected one
-     * @param monthlyAmount a decimal <b>string</b> (ADR-0006), omitted to keep the plan's
+     * @param monthlyAmount a total, minimums included, as a decimal <b>string</b> (ADR-0006), from
+     *     a client that predates {@code extraAmount}; read as the extra above today's minimums
+     * @param extraAmount the extra on top of the minimums. Both omitted keeps the plan's; both
+     *     given is a {@code 400}
      */
     @GetMapping("/projection")
     PlanResponse projection(
@@ -82,7 +86,13 @@ public class DebtPlanController {
                     @Pattern(
                             regexp = "^\\d{1,15}(\\.\\d{1,4})?$",
                             message = "must be a decimal with at most 4 decimal places")
-                    String monthlyAmount) {
-        return PlanResponse.of(plans.projection(caller.userId(), strategy, monthlyAmount));
+                    String monthlyAmount,
+            @RequestParam(required = false)
+                    @Pattern(
+                            regexp = "^\\d{1,15}(\\.\\d{1,4})?$",
+                            message = "must be a decimal with at most 4 decimal places")
+                    String extraAmount) {
+        return PlanResponse.of(
+                plans.projection(caller.userId(), strategy, monthlyAmount, extraAmount));
     }
 }

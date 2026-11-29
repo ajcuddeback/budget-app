@@ -70,8 +70,8 @@ final List<Scenario> scenarios = [
     return planPhone(tester, v, state: 'amount');
   }),
 
-  Scenario('debt-plan-below-minimums', bothThemes, (tester, v) async {
-    final phone = await planPhone(tester, v, state: 'below');
+  Scenario('debt-plan-minimums-alone', bothThemes, (tester, v) async {
+    final phone = await planPhone(tester, v, state: 'minimums');
     await scrollTo(tester, 'Balance to zero');
     return phone;
   }),
@@ -108,7 +108,7 @@ final List<Scenario> scenarios = [
 
   Scenario('debt-plan-amount', bothThemes, (tester, v) async {
     final phone = await planPhone(tester, v);
-    await tapText(tester, 'Change the monthly amount');
+    await tapText(tester, 'Change the extra');
     return phone;
   }),
 

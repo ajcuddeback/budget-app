@@ -1423,9 +1423,9 @@ const ENVELOPES_ALLOCATED = sum(
 export const DEMO_DEBTS = DEBT_API['GET /api/debts'];
 export const DEMO_DEBT_PLAN = DEBT_API['GET /api/debt-plan'];
 export const DEMO_DEBT_WHAT_IF = DEBT_API['GET /api/debt-plan/projection?strategy=SNOWBALL'];
-/** The plan's amount plus fifty — the question the page actually asks. */
+/** The plan's extra plus fifty — the question the page actually asks. */
 export const DEMO_DEBT_WHAT_IF_PLUS_FIFTY =
-  DEBT_API['GET /api/debt-plan/projection?monthlyAmount=955.00'];
+  DEBT_API['GET /api/debt-plan/projection?extraAmount=310.00'];
 export const DEMO_DEBT_DETAIL = {
   'deb-0001': DEBT_API['GET /api/debts/deb-0001'],
   'deb-0002': DEBT_API['GET /api/debts/deb-0002'],
