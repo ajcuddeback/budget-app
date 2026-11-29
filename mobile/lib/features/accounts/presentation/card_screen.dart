@@ -1,0 +1,631 @@
+import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/session/session.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/data/cards.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/screen.dart';
+import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Opens a card's page above the tabs.
+Future<void> openCard(BuildContext context, String accountId) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push<void>(MaterialPageRoute(builder: (_) => CardScreen(accountId: accountId)));
+
+/// A credit card's page, as the web's (money-flow.md, "Card items"): what it owes against its
+/// limit, its unpaid items with their ages, its payments with Undo, and Pay from, Log interest,
+/// Log annual fee and Add to debt plan. A `VIEWER` sees every figure and no action; the server
+/// refuses them anyway. Every figure is the server's.
+class CardScreen extends ConsumerStatefulWidget {
+  const CardScreen({required this.accountId, super.key});
+
+  final String accountId;
+
+  @override
+  ConsumerState<CardScreen> createState() => _CardScreenState();
+}
+
+class _CardScreenState extends ConsumerState<CardScreen> {
+  String? _notice;
+  AppError? _error;
+
+  Future<void> _sheet(Widget sheet) async {
+    setState(() {
+      _notice = null;
+      _error = null;
+    });
+    final said = await openSheet(context, sheet);
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
+  Future<void> _undo(CardPayment payment) async {
+    final l = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      heading: l.card_undoTitle,
+      message: l.card_undoBody(context.money(payment.amount), context.date(payment.date)),
+      action: l.card_undoConfirm,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      await ref.read(cardsWriterProvider).undo(payment);
+      if (mounted) setState(() => _notice = l.card_undone(context.money(payment.amount)));
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final canWrite = ref.watch(signedInProvider)?.membership?.role.canWrite ?? false;
+    final snapshot = ref.watch(cardProvider(widget.accountId));
+    final error = _error;
+    return Scaffold(
+      appBar: AppBar(title: Text(snapshot.data == null ? l.title_card : _title(snapshot.data!))),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(cardProvider(widget.accountId).notifier).refresh(),
+          child: ListView(
+            children: [
+              Lede(l.card_lede),
+              if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
+              if (error != null) Gutter(child: NoticeBanner(text: context.errorMessage(error))),
+              SnapshotView<CardPage>(
+                snapshot: snapshot,
+                onRetry: () => ref.read(cardProvider(widget.accountId).notifier).refresh(),
+                builder: (context, card, stale) => _CardBody(
+                  card: card,
+                  stale: stale,
+                  canWrite: canWrite && !card.archived,
+                  onPay: () => _sheet(PayCardSheet(card: card)),
+                  onCharge: (kind) => _sheet(CardChargeSheet(card: card, kind: kind)),
+                  onPlan: () => _sheet(AddCardToPlanSheet(card: card)),
+                  onUndo: _undo,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _title(CardPage card) {
+    final digits = card.lastFour;
+    return digits == null ? card.name : context.l10n.accounts_nameWithDigits(card.name, digits);
+  }
+}
+
+/// "Unpaid 6 days": an item's age, counted in the person's own calendar.
+String unpaidAgeText(BuildContext context, CalendarDate date, CalendarDate today) {
+  final l = context.l10n;
+  final days = ageInDays(date, today);
+  return days == 0
+      ? l.card_unpaidToday
+      : days == 1
+      ? l.card_unpaidOneDay
+      : l.card_unpaidDays('$days');
+}
+
+class _CardBody extends ConsumerWidget {
+  const _CardBody({
+    required this.card,
+    required this.stale,
+    required this.canWrite,
+    required this.onPay,
+    required this.onCharge,
+    required this.onPlan,
+    required this.onUndo,
+  });
+
+  final CardPage card;
+  final Widget? stale;
+  final bool canWrite;
+  final VoidCallback onPay;
+  final void Function(String kind) onCharge;
+  final VoidCallback onPlan;
+  final void Function(CardPayment payment) onUndo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final today = CalendarDate.of(ref.watch(clockProvider)());
+    final limit = card.creditLimit;
+    final utilization = card.utilization;
+    final debtId = card.debtId;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?stale,
+        PlanCard(
+          title: l.card_figures,
+          children: [
+            FigureLine(label: l.card_owes, figure: AmountText(card.owed), strong: true),
+            if (limit != null && utilization != null)
+              CardNote(l.card_ofLimit(_percent(context, utilization), context.money(limit))),
+            FigureLine(label: l.card_unpaid, figure: AmountText(card.unpaidTotal)),
+            CardNote(
+              card.unpaidCount == 1 ? l.card_unpaidOne : l.card_unpaidMany('${card.unpaidCount}'),
+            ),
+            if (card.dueDay != null)
+              FigureLine(label: l.card_due, figure: Text(l.card_dayOfMonth('${card.dueDay}'))),
+            if (card.statementDay != null)
+              FigureLine(
+                label: l.card_statement,
+                figure: Text(l.card_dayOfMonth('${card.statementDay}')),
+              ),
+            if (card.apr != null)
+              FigureLine(label: l.accounts_apr, figure: Text(l.card_aprValue(_rate(card.apr!)))),
+          ],
+        ),
+        if (canWrite)
+          Gutter(
+            child: Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s2,
+              children: [
+                FilledButton(onPressed: onPay, child: Text(l.card_payFromAction)),
+                OutlinedButton(
+                  onPressed: () => onCharge('INTEREST'),
+                  child: Text(l.card_logInterest),
+                ),
+                OutlinedButton(onPressed: () => onCharge('ANNUAL_FEE'), child: Text(l.card_logFee)),
+                if (debtId == null)
+                  OutlinedButton(onPressed: onPlan, child: Text(l.card_addToPlan)),
+              ],
+            ),
+          ),
+        if (debtId != null) Lede(l.card_inPlan),
+        PlanCard(
+          title: l.card_itemsHeading,
+          children: [
+            if (card.items.isEmpty) CardNote(l.card_nothingUnpaid),
+            for (final item in card.items)
+              _Line(
+                title: _itemTitle(context, item),
+                sub: '${context.date(item.date)} · ${unpaidAgeText(context, item.date, today)}',
+                figure: AmountText(item.owed),
+                note: item.partPaid
+                    ? l.card_partPaid(
+                        context.money(Money(-item.amount.amount, item.amount.currency)),
+                      )
+                    : null,
+              ),
+          ],
+        ),
+        PlanCard(
+          title: l.card_paymentsHeading,
+          children: [
+            if (card.payments.isEmpty) CardNote(l.card_noPayments),
+            for (final payment in card.payments)
+              _Line(
+                title: l.card_paymentFrom(payment.fromAccountName ?? ''),
+                sub:
+                    '${context.date(payment.date)} · '
+                    '${payment.itemsPaid == 1 ? l.card_paidOneItem : l.card_paidItems('${payment.itemsPaid}')}',
+                figure: AmountText(payment.amount),
+                action: canWrite
+                    ? TextButton(onPressed: () => onUndo(payment), child: Text(l.card_undo))
+                    : null,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  String _itemTitle(BuildContext context, CardItem item) {
+    final l = context.l10n;
+    return switch (item.charge) {
+      'INTEREST' => l.card_chargeInterest,
+      'ANNUAL_FEE' => l.card_chargeAnnualFee,
+      _ => item.payeeName ?? item.note ?? l.card_noPayee,
+    };
+  }
+
+  /// The server's ratio as a whole percentage; `0.0637` is "6%".
+  static String _percent(BuildContext context, String ratio) {
+    final whole = (Decimal.parse(ratio) * Decimal.fromInt(100)).round();
+    return '${NumberFormat.decimalPattern(context.localeName).format(whole.toBigInt().toInt())}%';
+  }
+
+  /// `22.900` is "22.9".
+  static String _rate(String apr) => Decimal.parse(apr).toString();
+}
+
+class _Line extends StatelessWidget {
+  const _Line({
+    required this.title,
+    required this.sub,
+    required this.figure,
+    this.note,
+    this.action,
+  });
+
+  final String title;
+  final String sub;
+  final Widget figure;
+  final String? note;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.titleSmall),
+                Text(sub, style: muted),
+                ?action,
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              figure,
+              if (note != null) Text(note!, style: muted),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// **Pay from** (Decision 3): the oldest items the amount covers in full are ticked; the person
+/// can change the ticks; **Pay the whole balance** enters what the card owes and ticks every item.
+/// The ticks are compared exactly, in decimals, and no total is shown: the server is what pays
+/// them, and refuses ticks that need more than the amount.
+class PayCardSheet extends ConsumerStatefulWidget {
+  const PayCardSheet({required this.card, super.key});
+
+  final CardPage card;
+
+  @override
+  ConsumerState<PayCardSheet> createState() => _PayCardSheetState();
+}
+
+class _PayCardSheetState extends ConsumerState<PayCardSheet> {
+  final _form = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  String? _from;
+  Set<String> _ticked = {};
+  late CalendarDate _date;
+  AppError? _error;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _date = CalendarDate.of(ref.read(clockProvider)());
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  void _typed(String text) {
+    final amount = parseAmountInput(text);
+    setState(
+      () => _ticked = amount is ValidAmount
+          ? ticksFor(widget.card.items, Decimal.parse(amount.text))
+          : {},
+    );
+  }
+
+  void _whole() {
+    setState(() {
+      _amount.text = magnitudeOf(widget.card.owed.amount.toString());
+      _ticked = {for (final item in widget.card.items) item.transactionId};
+    });
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final amount = parseAmountInput(_amount.text);
+    final from = _from;
+    if (amount is! ValidAmount || from == null) return;
+    final l = context.l10n;
+    final said = l.card_paidNotice(
+      context.money(Money(Decimal.parse(amount.text), widget.card.currency)),
+    );
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(cardsWriterProvider)
+          .pay(
+            widget.card.accountId,
+            fromAccountId: from,
+            amount: amount.text,
+            date: _date,
+            itemIds: [
+              for (final item in widget.card.items)
+                if (_ticked.contains(item.transactionId)) item.transactionId,
+            ],
+          );
+      if (mounted) Navigator.of(context).pop(said);
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final card = widget.card;
+    final online = canWriteNow(ref);
+    final today = CalendarDate.of(ref.watch(clockProvider)());
+    final accounts = ref.watch(accountsProvider).data ?? const <Account>[];
+    final sources = [
+      for (final a in accounts)
+        if (!a.archived && a.currency == card.currency && a.id != card.accountId) a,
+    ];
+    return SheetFrame(
+      title: l.card_payTitle(card.name),
+      busy: _busy,
+      formKey: _form,
+      error: _error,
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: _from,
+          isExpanded: true,
+          hint: Text(l.card_chooseAccount),
+          decoration: InputDecoration(labelText: l.card_payFrom, helperText: l.card_payFromHint),
+          items: [for (final a in sources) DropdownMenuItem(value: a.id, child: Text(a.label))],
+          onChanged: (chosen) => setState(() => _from = chosen),
+          validator: (chosen) => chosen == null ? l.validation_required : null,
+        ),
+        fieldGap,
+        TextFormField(
+          controller: _amount,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: l.card_payAmount,
+            helperText: l.card_payAmountHint(context.money(card.owed)),
+            helperMaxLines: 3,
+          ),
+          onChanged: _typed,
+          validator: (typed) => amountProblem(context, typed),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(onPressed: _whole, child: Text(l.card_payWholeBalance)),
+        ),
+        fieldGap,
+        Sentence(l.card_payItems, style: Theme.of(context).textTheme.titleSmall),
+        for (final item in card.items)
+          CheckboxListTile(
+            value: _ticked.contains(item.transactionId),
+            contentPadding: EdgeInsetsDirectional.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: Text(item.payeeName ?? item.note ?? context.date(item.date)),
+            subtitle: Text(
+              '${context.date(item.date)} · ${unpaidAgeText(context, item.date, today)}',
+            ),
+            secondary: AmountText(item.owed),
+            onChanged: (on) => setState(() {
+              _ticked = {..._ticked};
+              if (on ?? false) {
+                _ticked.add(item.transactionId);
+              } else {
+                _ticked.remove(item.transactionId);
+              }
+            }),
+          ),
+        fieldGap,
+        FilledButton(
+          onPressed: _busy || !online ? null : _save,
+          child: Text(_busy ? l.common_saving : l.card_paySave),
+        ),
+        const OfflineNote(),
+      ],
+    );
+  }
+}
+
+/// **Log interest** or **Log annual fee**: an amount, dated today.
+class CardChargeSheet extends ConsumerStatefulWidget {
+  const CardChargeSheet({required this.card, required this.kind, super.key});
+
+  final CardPage card;
+
+  /// `INTEREST` or `ANNUAL_FEE`.
+  final String kind;
+
+  @override
+  ConsumerState<CardChargeSheet> createState() => _CardChargeSheetState();
+}
+
+class _CardChargeSheetState extends ConsumerState<CardChargeSheet> {
+  final _form = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  AppError? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  bool get _interest => widget.kind == 'INTEREST';
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final amount = parseAmountInput(_amount.text);
+    if (amount is! ValidAmount) return;
+    final l = context.l10n;
+    final figure = context.money(Money(Decimal.parse(amount.text), widget.card.currency));
+    final said = _interest ? l.card_interestLogged(figure) : l.card_feeLogged(figure);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(cardsWriterProvider)
+          .charge(
+            widget.card.accountId,
+            kind: widget.kind,
+            amount: amount.text,
+            date: CalendarDate.of(ref.read(clockProvider)()),
+          );
+      if (mounted) Navigator.of(context).pop(said);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final online = canWriteNow(ref);
+    return SheetFrame(
+      title: _interest ? l.card_interestTitle(widget.card.name) : l.card_feeTitle(widget.card.name),
+      busy: _busy,
+      formKey: _form,
+      error: _error,
+      children: [
+        TextFormField(
+          controller: _amount,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: l.card_chargeAmount,
+            helperText: l.card_chargeAmountHint,
+            helperMaxLines: 3,
+          ),
+          validator: (typed) => amountProblem(context, typed),
+        ),
+        fieldGap,
+        FilledButton(
+          onPressed: _busy || !online ? null : _save,
+          child: Text(_busy ? l.common_saving : l.card_chargeSave),
+        ),
+        const OfflineNote(),
+      ],
+    );
+  }
+}
+
+/// **Add to debt plan**: the minimum, and the APR, opening on the card's own.
+class AddCardToPlanSheet extends ConsumerStatefulWidget {
+  const AddCardToPlanSheet({required this.card, super.key});
+
+  final CardPage card;
+
+  @override
+  ConsumerState<AddCardToPlanSheet> createState() => _AddCardToPlanSheetState();
+}
+
+class _AddCardToPlanSheetState extends ConsumerState<AddCardToPlanSheet> {
+  static final RegExp _rate = RegExp(r'^[0-9]{1,3}(\.[0-9]{1,3})?$');
+
+  final _form = GlobalKey<FormState>();
+  final _minimum = TextEditingController();
+  late final TextEditingController _apr = TextEditingController(
+    text: widget.card.apr == null ? '' : Decimal.parse(widget.card.apr!).toString(),
+  );
+  AppError? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _minimum.dispose();
+    _apr.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final minimum = parseAmountInput(_minimum.text);
+    if (minimum is! ValidAmount) return;
+    final l = context.l10n;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(cardsWriterProvider)
+          .addToPlan(widget.card.accountId, minimumPayment: minimum.text, apr: _apr.text.trim());
+      if (mounted) Navigator.of(context).pop(l.card_addedToPlan);
+    } on AppError catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final online = canWriteNow(ref);
+    return SheetFrame(
+      title: l.card_addToPlanTitle(widget.card.name),
+      busy: _busy,
+      formKey: _form,
+      error: _error,
+      children: [
+        Sentence(l.card_addToPlanBody(context.money(widget.card.owed))),
+        fieldGap,
+        TextFormField(
+          controller: _minimum,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: l.card_minimumPayment,
+            helperText: l.card_minimumPaymentHint,
+          ),
+          validator: (typed) => amountProblem(context, typed),
+        ),
+        fieldGap,
+        TextFormField(
+          controller: _apr,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autocorrect: false,
+          decoration: InputDecoration(labelText: l.accounts_apr),
+          validator: (typed) => _rate.hasMatch((typed ?? '').trim()) ? null : l.validation_required,
+        ),
+        fieldGap,
+        FilledButton(
+          onPressed: _busy || !online ? null : _save,
+          child: Text(_busy ? l.common_saving : l.card_addToPlan),
+        ),
+        const OfflineNote(),
+      ],
+    );
+  }
+}

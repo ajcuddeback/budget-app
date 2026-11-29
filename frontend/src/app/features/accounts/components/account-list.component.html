@@ -19,7 +19,16 @@
         <li class="row">
           <div class="row-main">
             <span class="row-title">
-              @if (account.lastFour; as digits) {
+              @if (isCard(account)) {
+                <!-- A card has a page of its own: its unpaid items, limit and payments. -->
+                <a class="link" [routerLink]="['/accounts', account.id, 'card']">
+                  @if (account.lastFour; as digits) {
+                    {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
+                  } @else {
+                    {{ account.name }}
+                  }
+                </a>
+              } @else if (account.lastFour; as digits) {
                 {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
               } @else {
                 {{ account.name }}

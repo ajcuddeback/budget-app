@@ -8,6 +8,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
 import 'package:budget_owl/features/accounts/presentation/account_sheet.dart';
+import 'package:budget_owl/features/accounts/presentation/card_screen.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -35,7 +36,7 @@ class AccountsScreen extends ConsumerStatefulWidget {
   ConsumerState<AccountsScreen> createState() => _AccountsScreenState();
 }
 
-enum _Action { edit, archive, unarchive, delete }
+enum _Action { open, edit, archive, unarchive, delete }
 
 class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   bool _showArchived = false;
@@ -99,6 +100,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       title: l.transactions_actionsFor(accountTitle(context, account)),
       online: online,
       actions: [
+        // A card's own page — its unpaid items, limit and payments — opens offline too.
+        if (account.type == 'CREDIT_CARD')
+          RowAction(_Action.open, Icons.credit_card_outlined, l.debt_detail_openCard),
         if (account.archived)
           RowAction(_Action.unarchive, Icons.unarchive_outlined, l.accounts_unarchive)
         else ...[
@@ -112,6 +116,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     if (choice == null || !mounted) return;
     final writer = ref.read(accountsWriterProvider);
     switch (choice) {
+      case _Action.open:
+        await openCard(context, account.id);
       case _Action.edit:
         setState(() {
           _notice = null;
@@ -187,7 +193,10 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               showArchived: _showArchived,
               onToggleArchived: () => setState(() => _showArchived = !_showArchived),
               onAddFirst: online ? () => _add(baseCurrency) : _offline,
-              onRow: canWrite ? (account) => _rowActions(account, baseCurrency) : null,
+              // A viewer may open a card's page, and do nothing else from a row.
+              onRow: canWrite
+                  ? (account) => _rowActions(account, baseCurrency)
+                  : (account) => openCard(context, account.id),
             ),
           ),
         ],
@@ -267,6 +276,7 @@ class _AccountsBody extends StatelessWidget {
                 first: i == 0,
                 last: i == group.value.length - 1,
                 onTap: onRow,
+                canWrite: canWrite,
               ),
           ],
         if (notShown > 0)
@@ -294,6 +304,7 @@ class _AccountsBody extends StatelessWidget {
                 first: i == 0,
                 last: i == archived.length - 1,
                 onTap: onRow,
+                canWrite: canWrite,
               ),
           ],
         ],
@@ -338,9 +349,11 @@ class _AccountRow extends StatelessWidget {
     required this.first,
     required this.last,
     required this.onTap,
+    required this.canWrite,
   });
 
   final Account account;
+  final bool canWrite;
   final bool first;
   final bool last;
   final void Function(Account account)? onTap;
@@ -352,7 +365,7 @@ class _AccountRow extends StatelessWidget {
     final type = context.message(accountTypeKey(account.type));
     final kind = account.archived ? '$type · ${l.accounts_archivedTag}' : type;
     final balance = context.money(account.balance);
-    final tap = onTap;
+    final tap = canWrite || account.type == 'CREDIT_CARD' ? onTap : null;
     return GroupedRow(
       title: title,
       semanticLabel: '$title, $kind, $balance',

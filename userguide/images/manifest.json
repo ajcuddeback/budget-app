@@ -157,8 +157,8 @@
     "file": "userguide/images/add-an-account--accounts.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen: accounts grouped by currency, each group with its own subtotal.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
     "viewport": "1280x720"
   },
   {
@@ -166,8 +166,8 @@
     "file": "userguide/images/add-an-account--add-filled.png",
     "guide": "add-an-account",
     "caption": "The Add an account window filled in for a credit card, with Save account at the bottom.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
     "viewport": "1280x720"
   },
   {
@@ -175,8 +175,8 @@
     "file": "userguide/images/add-an-account--add-form.png",
     "guide": "add-an-account",
     "caption": "The Add an account window, before anything is filled in.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
     "viewport": "1280x720"
   },
   {
@@ -184,8 +184,8 @@
     "file": "userguide/images/add-an-account--added.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen after adding the card: \"Account added.\" and the new row in the US Dollar group.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
     "viewport": "1280x720"
   },
   {
@@ -229,8 +229,8 @@
     "file": "userguide/images/add-an-account--opening-balance.png",
     "guide": "add-an-account",
     "caption": "The Opening balance field, reached by scrolling down inside the window, with a negative amount in it.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
     "viewport": "1280x720"
   },
   {
@@ -247,8 +247,8 @@
     "file": "userguide/images/add-an-account--viewer.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen for someone whose role is Viewer: the balances, and nothing to click.",
-    "capturedAt": "2026-11-26",
-    "commit": "ad98740",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
     "viewport": "1280x720"
   },
   {
@@ -1842,6 +1842,60 @@
     "caption": "The Split this transfer into two rows? window: both rows stay with their amounts and dates but come back with no category and no payee, and count as income and spending again. Cancel and Split buttons.",
     "capturedAt": "2026-11-26",
     "commit": "ad98740",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-credit-card--accounts",
+    "file": "userguide/images/pay-a-credit-card--accounts.png",
+    "guide": "pay-a-credit-card",
+    "caption": "The Accounts screen, where a card’s name opens its own page.",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-credit-card--add-to-plan",
+    "file": "userguide/images/pay-a-credit-card--add-to-plan.png",
+    "guide": "pay-a-credit-card",
+    "caption": "The Add to debt plan window. The APR comes from the card.",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-credit-card--card",
+    "file": "userguide/images/pay-a-credit-card--card.png",
+    "guide": "pay-a-credit-card",
+    "caption": "The Travel Card’s page: what it owes against its limit, its unpaid items with their ages, and its payments.",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-credit-card--interest",
+    "file": "userguide/images/pay-a-credit-card--interest.png",
+    "guide": "pay-a-credit-card",
+    "caption": "The Log interest window, with the amount from the statement.",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-credit-card--paid",
+    "file": "userguide/images/pay-a-credit-card--paid.png",
+    "guide": "pay-a-credit-card",
+    "caption": "After paying: City Transit is paid, Corner Kitchen still owes what the $80 did not cover, and the payment is listed with Undo.",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-credit-card--pay",
+    "file": "userguide/images/pay-a-credit-card--pay.png",
+    "guide": "pay-a-credit-card",
+    "caption": "The Pay window with $80 entered: the oldest item it covers in full is ticked for you.",
+    "capturedAt": "2026-11-29",
+    "commit": "9097de3",
     "viewport": "1280x720"
   },
   {

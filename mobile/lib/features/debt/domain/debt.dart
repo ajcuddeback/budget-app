@@ -127,6 +127,7 @@ final class Debt {
     this.planExtra,
     this.accountId,
     this.billId,
+    this.balanceFromAccount = false,
   });
 
   factory Debt.fromJson(JsonMap json) => Debt(
@@ -161,6 +162,8 @@ final class Debt {
     planExtra: json.amountOrNull('planExtra'),
     accountId: json.stringOrNull('accountId'),
     billId: json.stringOrNull('billId'),
+    // Absent from a server older than card items: no debt there reads its card's ledger.
+    balanceFromAccount: json.booleanOr('balanceFromAccount', fallback: false),
     archived: json.boolean('archived'),
     paymentCount: json.integer('paymentCount'),
     version: json.integer('version'),
@@ -214,6 +217,10 @@ final class Debt {
   final String? planExtra;
   final String? accountId;
   final String? billId;
+
+  /// A card added to the plan from its page: its balance is the card's ledger, and it is paid from
+  /// the card, so this debt takes no payment and no statement here.
+  final bool balanceFromAccount;
   final bool archived;
   final int paymentCount;
   final int version;

@@ -11,6 +11,23 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Credit cards have a page of their own**, on the web and on the phone: what the card owes, how
+  much of your limit that is, each purchase not yet paid with how long it has waited, and recent
+  payments. **Pay from…** records one transfer from the account you choose and ticks off the
+  oldest purchases it covers; you can change the ticks, or **Pay the whole balance**. **Undo**
+  returns the purchases to unpaid. **Log interest** and **Log annual fee** record them on the card
+  under *Interest & fees*. A card can now have a credit limit, statement day, due day and APR, and
+  **Add to debt plan** puts it in the plan owing what the card owes. See
+  [Pay a credit card](userguide/features/pay-a-credit-card.md).
+
+### Upgrading
+
+- Purchases on a card recorded before this version are not listed as unpaid; the card's balance is
+  unchanged and paying the whole balance still pays them. Debts already linked to a card keep their
+  own balance. Update the server before the phone.
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new

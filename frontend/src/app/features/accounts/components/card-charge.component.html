@@ -1,0 +1,50 @@
+<dialog appModal class="dialog" aria-labelledby="card-charge-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" novalidate>
+    <h2 class="dialog-title" id="card-charge-title">
+      {{ titleKey() | t: { name: cardName() } }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    <div class="field">
+      <label for="card-charge-amount">{{ 'card.chargeAmount' | t }}</label>
+      <input
+        id="card-charge-amount"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        dir="ltr"
+        formControlName="amount"
+        aria-describedby="card-charge-amount-hint card-charge-amount-error"
+        [attr.aria-invalid]="
+          form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
+        "
+      />
+      <p class="field-hint" id="card-charge-amount-hint">{{ 'card.chargeAmountHint' | t }}</p>
+      <app-field-error [control]="form.controls.amount" errorId="card-charge-amount-error" />
+    </div>
+
+    <div class="field">
+      <label for="card-charge-date">{{ 'card.chargeDate' | t }}</label>
+      <input
+        id="card-charge-date"
+        class="input"
+        type="date"
+        formControlName="date"
+        aria-describedby="card-charge-date-error"
+      />
+      <app-field-error [control]="form.controls.date" errorId="card-charge-date-error" />
+    </div>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'card.chargeSave') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

@@ -69,11 +69,34 @@
             <span class="row-sep" aria-hidden="true">·</span>
             <span class="badge">{{ 'transactions.transfer' | t }}</span>
           }
+
+          @if (transaction.cardCharge; as charge) {
+            <span class="row-sep" aria-hidden="true">·</span>
+            <span class="badge">{{ chargeKey(charge) | t }}</span>
+          }
         </p>
 
-        @if (transaction.envelope || transaction.bill) {
+        @if (transaction.envelope || transaction.bill || transaction.cardItem) {
           <!-- What this fulfils in the plan. Each opens the page it is planned on. -->
           <p class="cluster row-chips">
+            @if (transaction.cardItem; as item) {
+              <!-- A card item: unpaid with its age, or which payment paid it. Opens the card. -->
+              <a class="tag" [routerLink]="['/accounts', transaction.accountId, 'card']">
+                @if (item.paid) {
+                  @if (item.paidFromAccountName && item.paidOn) {
+                    {{
+                      'card.paidChip'
+                        | t: { account: item.paidFromAccountName, date: (item.paidOn | dateOnly) }
+                    }}
+                  } @else {
+                    {{ 'card.paid' | t }}
+                  }
+                } @else {
+                  @let age = unpaidAge(transaction.date);
+                  {{ age.key | t: age.params }}
+                }
+              </a>
+            }
             @if (transaction.envelope; as envelope) {
               <a class="tag" routerLink="/envelopes" [queryParams]="{ period: envelope.period }">{{
                 'transactions.fulfilsEnvelope' | t: { name: envelope.name }

@@ -1536,3 +1536,20 @@ In this container Flutter then needs a root-owned copy of the SDK (`PATH` pointe
 because the stock one is owned by `ubuntu` and Flutter writes into its own cache on start.
 
 _Added 2026-11-28 — the first CI runs of the Mobile job._
+
+---
+
+## A trigger's `RAISE ... CONSTRAINT = 'name'` is not in the exception's message
+
+**Symptom.** A test asserting `hasMessageContaining("ck_card_item_payments_not_over")` on a
+`JdbcTemplate` insert failed although the trigger refused the row exactly as written.
+
+**Cause.** The name travels in the server error's `constraint` field, which
+`RedactedThrowable.violatedConstraint` reads and `ApiExceptionHandler` branches on. Spring's
+message carries only the `RAISE` text.
+
+**What to do.** Branch on the constraint name through `violatedConstraint` (V24's card triggers map
+to `card-item-paid` and `card-payment-allocated` that way); in a JDBC test, assert on the `RAISE`
+text instead.
+
+_Added 2026-11-29 — money-flow step 2._

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { CurrencyNamePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CurrencyGroup } from '../data/account-grouping';
-import { Account, accountTypeKey, isKnownToHaveHistory } from '../data/account.models';
+import { Account, accountTypeKey, isCard, isKnownToHaveHistory } from '../data/account.models';
 
 /**
  * The accounts, grouped by currency.
@@ -41,6 +41,7 @@ export class AccountListComponent {
   readonly deleteRequested = output<Account>();
 
   protected readonly typeKey = accountTypeKey;
+  protected readonly isCard = isCard;
 
   /**
    * Delete is offered only for an account with nothing to lose. The server decides again, and

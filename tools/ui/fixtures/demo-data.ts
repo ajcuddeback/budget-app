@@ -446,6 +446,10 @@ export const DEMO_ACCOUNTS = [
     balance: '-318.44',
     empty: false,
     archived: false,
+    creditLimit: '5000.00',
+    statementDay: 3,
+    dueDay: 28,
+    apr: '22.900',
     createdAt: '2026-06-02T18:40:00Z',
     updatedAt: '2026-08-09T08:15:00Z',
     version: 3,
@@ -489,6 +493,68 @@ export const DEMO_ACCOUNTS = [
  * `DEMO_TRANSACTIONS` reports `empty: false`.
  */
 export const DEMO_ACCOUNTS_ACTIVE = DEMO_ACCOUNTS.filter((account) => !account.archived);
+
+/**
+ * The Travel Card's page, as `GET /api/accounts/acc-0003/card` answers it
+ * (docs/features/money-flow.md, "Card items"). Its two August purchases are unpaid; the rest of
+ * what it owes is the opening balance from before it was tracked. Ages are counted to the
+ * captures' frozen 2026-08-20.
+ */
+export const DEMO_CARD = {
+  accountId: 'acc-0003',
+  name: 'Travel Card',
+  lastFour: '8820',
+  archived: false,
+  currency: 'USD',
+  owed: '318.44',
+  creditLimit: '5000.00',
+  utilization: '0.0637',
+  statementDay: 3,
+  dueDay: 28,
+  apr: '22.900',
+  unpaidTotal: '103.20',
+  unpaidCount: 2,
+  items: [
+    {
+      transactionId: 'txn-0004',
+      date: '2026-08-05',
+      payeeName: 'City Transit',
+      note: null,
+      charge: null,
+      amount: '-62.00',
+      owed: '62.00',
+    },
+    {
+      transactionId: 'txn-0005',
+      date: '2026-08-09',
+      payeeName: 'Corner Kitchen',
+      note: null,
+      charge: null,
+      amount: '-41.20',
+      owed: '41.20',
+    },
+  ] as {
+    transactionId: string;
+    date: string;
+    payeeName: string | null;
+    note: string | null;
+    charge: string | null;
+    amount: string;
+    owed: string;
+  }[],
+  itemsTruncated: false,
+  payments: [] as {
+    transferGroupId: string;
+    transactionId: string;
+    date: string;
+    amount: string;
+    currency: string;
+    fromAccountId: string;
+    fromAccountName: string;
+    itemsPaid: number;
+  }[],
+  debtId: null as string | null,
+};
 
 /**
  * The household's categories, in the shape `CategoryResponse` actually sends.

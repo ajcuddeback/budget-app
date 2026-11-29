@@ -71,6 +71,20 @@ export interface Account {
    * lying at the moment it mattered.
    */
   empty?: boolean;
+  /**
+   * A card's optional terms (docs/features/money-flow.md, "Card items"), `null` when not set and
+   * on any other type. The limit is an amount string and `apr` a percentage string. Absent from an
+   * older server.
+   */
+  creditLimit?: string | null;
+  statementDay?: number | null;
+  dueDay?: number | null;
+  apr?: string | null;
+}
+
+/** A card is the one type with terms and a page of its own. */
+export function isCard(account: Pick<Account, 'type'>): boolean {
+  return account.type === 'CREDIT_CARD';
 }
 
 /**
@@ -93,6 +107,11 @@ export interface CreateAccountRequest {
   currency: string;
   /** A string. A JSON number here is refused by the server with `400 malformed-request`. */
   openingBalance: string;
+  /** A card's terms, each omitted when not given. Refused on any other type. */
+  creditLimit?: string;
+  statementDay?: number;
+  dueDay?: number;
+  apr?: string;
 }
 
 /**
@@ -119,4 +138,9 @@ export interface UpdateAccountRequest {
   type?: AccountType;
   currency?: string;
   openingBalance?: string;
+  /** Three-way like `lastFour`: absent keeps it, `null` clears it. */
+  creditLimit?: string | null;
+  statementDay?: number | null;
+  dueDay?: number | null;
+  apr?: string | null;
 }

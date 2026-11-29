@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import {
   DEMO_ACCOUNTS,
+  DEMO_CARD,
   DEMO_BILLS,
   DEMO_BILLS_ACTIVE,
   DEMO_ENVELOPES,
@@ -55,6 +56,20 @@ import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
 /** A generated response by its key, or undefined. The keys are built at run time from a request. */
 const generated = (key: string): unknown => (DEBT_API as Record<string, unknown>)[key];
+
+/** A two-place amount string as whole cents, so the mock never puts money through a double. */
+function cents(amount: string): bigint {
+  const negative = amount.startsWith('-');
+  const [whole, fraction = ''] = amount.replace('-', '').split('.');
+  const value = BigInt(whole || '0') * 100n + BigInt(`${fraction}00`.slice(0, 2));
+  return negative ? -value : value;
+}
+
+function fromCents(value: bigint): string {
+  const magnitude = value < 0n ? -value : value;
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  return `${value < 0n ? '-' : ''}${magnitude / 100n}.${fraction}`;
+}
 
 /** A generated check-in response by its key, or undefined. */
 const generatedCheckIn = (key: string): unknown => (CHECK_IN_API as Record<string, unknown>)[key];
@@ -414,6 +429,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   /** What another administrator saved first, held until the next PATCH asks for it. */
   let foreignChange: Partial<AdminSettingsState> | null = options.adminConflict ?? null;
 
+  /** The Travel Card's page, moved by Pay from, a logged charge and Add to debt plan. */
+  const card = structuredClone(DEMO_CARD);
+
   /** The server's rule, not a setting: nothing may hide password login until a provider works. */
   const passwordLoginLocked = (): boolean =>
     !adminSettings.oidcEnabled || adminSettings.oidcOwnerLoginAt === null;
@@ -677,6 +695,85 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, { ...patched, balance: rebalanced(found, patched.openingBalance) });
       }
       return json(route, 200, found);
+    }
+
+    // ---- a card's page -------------------------------------------------------------------
+    // The Travel Card's items and payments (docs/features/money-flow.md, "Card items"). Pay from
+    // pays the ticked items in full and the rest to the oldest, as the server does, so the page's
+    // reload after a write shows what the write did. Any other account is not a card: 404.
+    const cardPath = /^\/api\/accounts\/([^/]+)\/(card|card-payments|card-charges|debt)$/.exec(
+      url.pathname,
+    );
+    if (cardPath) {
+      if (cardPath[1] !== card.accountId) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (method === 'GET' && cardPath[2] === 'card') {
+        return json(route, 200, card);
+      }
+      if (method === 'POST' && cardPath[2] === 'card-payments') {
+        const amount = cents(String(field('amount') ?? '0'));
+        const ticked = (field('itemIds') as string[] | undefined) ?? [];
+        let left = amount;
+        let paid = 0;
+        for (const item of [
+          ...card.items.filter((one) => ticked.includes(one.transactionId)),
+          ...card.items.filter((one) => !ticked.includes(one.transactionId)),
+        ]) {
+          const owed = cents(item.owed);
+          const part = owed < left ? owed : left;
+          if (part <= 0n) break;
+          item.owed = fromCents(owed - part);
+          left -= part;
+          paid += 1;
+        }
+        card.items = card.items.filter((one) => cents(one.owed) > 0n);
+        card.unpaidCount = card.items.length;
+        card.unpaidTotal = fromCents(card.items.reduce((sum, one) => sum + cents(one.owed), 0n));
+        card.owed = fromCents(cents(card.owed) - amount);
+        const from = DEMO_ACCOUNTS.find((one) => one.id === field('fromAccountId'));
+        const payment = {
+          transferGroupId: 'tg-card-0001',
+          transactionId: 'txn-card-0001',
+          date: (field('date') as string | undefined) ?? '2026-08-20',
+          amount: fromCents(amount),
+          currency: card.currency,
+          fromAccountId: from?.id ?? 'acc-0001',
+          fromAccountName: from?.name ?? 'Everyday Checking',
+          itemsPaid: paid,
+        };
+        card.payments = [payment, ...card.payments];
+        return json(route, 201, payment);
+      }
+      if (method === 'POST' && cardPath[2] === 'card-charges') {
+        const amount = (field('amount') as string | undefined) ?? '0';
+        const charge = {
+          transactionId: 'txn-charge-0001',
+          date: (field('date') as string | undefined) ?? '2026-08-20',
+          payeeName: null,
+          note: null,
+          charge: (field('kind') as string | undefined) ?? 'INTEREST',
+          amount: `-${amount}`,
+          owed: amount,
+        };
+        card.items = [...card.items, charge];
+        card.unpaidCount = card.items.length;
+        card.unpaidTotal = fromCents(cents(card.unpaidTotal) + cents(amount));
+        card.owed = fromCents(cents(card.owed) + cents(amount));
+        return json(route, 201, { ...DEMO_TRANSACTIONS[0], id: charge.transactionId });
+      }
+      if (method === 'POST' && cardPath[2] === 'debt') {
+        card.debtId = 'deb-0001';
+        return json(route, 201, DEMO_DEBT_DETAIL['deb-0001']);
+      }
+    }
+    if (method === 'DELETE' && url.pathname === '/api/transfers/tg-card-0001') {
+      card.payments = [];
+      card.items = structuredClone(DEMO_CARD.items);
+      card.unpaidCount = DEMO_CARD.unpaidCount;
+      card.unpaidTotal = DEMO_CARD.unpaidTotal;
+      card.owed = DEMO_CARD.owed;
+      return route.fulfill({ status: 204 });
     }
 
     // ---- categories -----------------------------------------------------------------------

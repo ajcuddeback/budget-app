@@ -14,9 +14,9 @@ import java.math.BigDecimal;
 public record CardTerms(
         BigDecimal creditLimit, Integer statementDay, Integer dueDay, BigDecimal apr) {
 
-    public static final CardTerms NONE = new CardTerms(null, null, null, null);
-
     private static final BigDecimal APR_CEILING = new BigDecimal("1000");
+
+    public static final CardTerms NONE = new CardTerms(null, null, null, null);
 
     public CardTerms {
         if (creditLimit != null && creditLimit.signum() <= 0) {

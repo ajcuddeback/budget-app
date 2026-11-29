@@ -730,6 +730,7 @@ control. Every amount is the server's string held as `Money`; **the phone adds n
 | ----- | ------- | --------- | --- |
 | Per-currency subtotal | Summed in the browser | **None**; rows grouped by currency only | The phone never adds amounts, and the API sends no subtotal. An API gap if one is wanted |
 | Currency group heading | "US Dollar (USD)" | "USD" | `intl` has no currency display names |
+| A card's page | A route, linked from the account's name | Opened from the account's row actions (a viewer's tap opens it) | The Accounts tab has no detail routes. Pay from ticks the oldest items by exact decimal comparison and shows no ticked total; the server pays them and refuses ticks above the amount |
 | Currency field | A select of ISO codes | A three-letter field, upper-cased, validated (as Setup) | No list of codes without a new dependency; the server validates the code and its refusal marks the field |
 | Archive confirmation | Mentions the subtotal changing | Mobile key `accounts.archiveMessagePhone`, without that sentence | There is no subtotal to change |
 | Import link on a row | Opens Import with the account chosen | Not offered | Import is another area's screen, with no "preselect an account" entry yet |

@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { CardCharge, localToday, unpaidAge } from '../../accounts/data/card.models';
 import { Transaction, transactionStatusKey, transferGroupIdOf } from '../data/transaction.models';
 
 /**
@@ -86,6 +87,17 @@ export class TransactionListComponent {
       !transaction.bill &&
       transaction.currency === this.envelopeCurrency()
     );
+  }
+
+  /** Today, as the list was made: an unpaid item's age is counted to it. */
+  private readonly today = localToday();
+
+  protected unpaidAge(date: string) {
+    return unpaidAge(date, this.today);
+  }
+
+  protected chargeKey(charge: CardCharge): MessageKey {
+    return charge === 'INTEREST' ? 'card.chargeInterest' : 'card.chargeAnnualFee';
   }
 
   /** The month a bill chip opens Bills & Income on. */
