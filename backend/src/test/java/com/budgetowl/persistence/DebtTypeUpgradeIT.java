@@ -69,7 +69,8 @@ class DebtTypeUpgradeIT {
                                     postgres.getPassword()));
             List<String> before = jdbc.queryForList(ROWS_WITHOUT_TYPE, String.class);
 
-            migrate(postgres, "latest");
+            // V24 itself: a later migration's columns are that migration's own test's business.
+            migrate(postgres, "24");
 
             assertThat(jdbc.queryForList(ROWS_WITHOUT_TYPE, String.class)).isEqualTo(before);
             assertThat(

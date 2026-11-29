@@ -3484,7 +3484,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -3522,7 +3541,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -3560,7 +3585,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 7,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -4561,7 +4592,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 7,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -4957,7 +4994,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -5239,7 +5295,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -8569,7 +8631,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -8607,7 +8688,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -8645,7 +8732,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 7,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -9646,7 +9739,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 7,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -10042,7 +10141,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -10324,7 +10442,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -13613,7 +13737,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -13651,7 +13794,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -13689,7 +13838,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -14681,7 +14836,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -15065,7 +15226,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -15347,7 +15527,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -15716,7 +15902,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -18843,7 +19035,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -18881,7 +19092,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -18919,7 +19136,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -19911,7 +20134,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -20295,7 +20524,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -20577,7 +20825,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -20952,7 +21206,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -24065,7 +24325,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -24103,7 +24382,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -24141,7 +24426,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -24179,7 +24470,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -25185,7 +25482,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -25665,7 +25968,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -25947,7 +26269,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -26313,7 +26641,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -26793,7 +27127,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -27075,7 +27428,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -27441,7 +27800,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -27666,7 +28031,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -30776,7 +31147,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -30814,7 +31204,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -30852,7 +31248,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -30890,7 +31292,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -31896,7 +32304,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -32376,7 +32790,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -32658,7 +33091,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -33024,7 +33463,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -33267,7 +33712,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -36273,7 +36724,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -36311,7 +36781,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -36349,7 +36825,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -36387,7 +36869,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -36425,7 +36913,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -37448,7 +37942,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -37928,7 +38428,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -38210,7 +38729,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -38576,7 +39101,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -38927,7 +39458,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -39407,7 +39944,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -39689,7 +40245,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -40055,7 +40617,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -40406,7 +40974,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -40490,7 +41064,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -43496,7 +44076,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -43534,7 +44133,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -43572,7 +44177,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -43610,7 +44221,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -43648,7 +44265,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -44671,7 +45294,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -45151,7 +45780,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -45433,7 +46081,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -45799,7 +46453,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -46150,7 +46810,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -49772,7 +50438,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -49810,7 +50495,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -49848,7 +50539,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -49886,7 +50583,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -49924,7 +50627,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "SNOWBALL",
       "currency" : "USD",
@@ -50947,7 +51656,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -51427,7 +52142,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -51709,7 +52443,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -52075,7 +52815,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -52426,7 +53172,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -56048,7 +56800,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -56086,7 +56857,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -56124,7 +56901,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -56162,7 +56945,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -56200,7 +56989,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -57223,7 +58018,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -57703,7 +58504,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -57985,7 +58805,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 0
+        "version" : 0,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -58351,7 +59177,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -58702,7 +59534,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -62325,7 +63163,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -62363,7 +63220,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -62401,7 +63264,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -62439,7 +63308,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -62477,7 +63352,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -63500,7 +64381,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -63980,7 +64867,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -64262,7 +65168,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -64628,7 +65540,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -64979,7 +65897,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 2
+        "version" : 2,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -68602,7 +69526,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -68640,7 +69583,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -68678,7 +69627,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -68716,7 +69671,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -68754,7 +69715,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -69777,7 +70744,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -70257,7 +71230,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -70539,7 +71531,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -70905,7 +71903,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -71139,7 +72143,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -74260,7 +75270,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -74298,7 +75327,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -74336,7 +75371,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -74374,7 +75415,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -74412,7 +75459,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -75291,7 +76344,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -75771,7 +76830,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -76053,7 +77131,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -76419,7 +77503,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -76641,7 +77731,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -80820,7 +81916,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -80858,7 +81973,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -80896,7 +82017,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -80934,7 +82061,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -80972,7 +82105,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -82121,7 +83260,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -82601,7 +83746,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -82883,7 +84047,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -83249,7 +84419,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 1,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -83600,7 +84776,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -87264,7 +88446,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -87302,7 +88503,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -87340,7 +88547,13 @@
         "archived" : false,
         "paidOffAt" : "2026-08-20T12:00:07Z",
         "paymentCount" : 2,
-        "version" : 4
+        "version" : 4,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -87378,7 +88591,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -87416,7 +88635,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -88519,7 +89744,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -88999,7 +90230,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -89281,7 +90531,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -89647,7 +90903,13 @@
         "archived" : false,
         "paidOffAt" : "2026-08-20T12:00:07Z",
         "paymentCount" : 2,
-        "version" : 4
+        "version" : 4,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -89743,7 +91005,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -93509,7 +94777,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -93547,7 +94834,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -93585,7 +94878,13 @@
         "archived" : false,
         "paidOffAt" : "2026-08-20T12:00:07Z",
         "paymentCount" : 2,
-        "version" : 4
+        "version" : 4,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -93623,7 +94922,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -93661,7 +94966,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -94719,7 +96030,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 8,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -95199,7 +96516,26 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : {
+          "schedule" : "MONTHLY",
+          "paymentsPerYear" : 12,
+          "billAmount" : "342.0000",
+          "minimumPerPayment" : "342.0000",
+          "escrow" : "0.0000",
+          "insurance" : "0.0000",
+          "fees" : "0.0000",
+          "towardTheLoan" : "342.0000",
+          "extraPerPayment" : "0.0000",
+          "partsExceedBill" : false,
+          "needsConfirming" : false,
+          "unexplained" : "0.0000"
+        }
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -95481,7 +96817,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 1
+        "version" : 1,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -95847,7 +97189,13 @@
         "archived" : false,
         "paidOffAt" : "2026-08-20T12:00:07Z",
         "paymentCount" : 2,
-        "version" : 4
+        "version" : 4,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -95943,7 +97291,13 @@
         "archived" : false,
         "paidOffAt" : null,
         "paymentCount" : 0,
-        "version" : 3
+        "version" : 3,
+        "escrowPerPayment" : null,
+        "insurancePerPayment" : null,
+        "feesPerPayment" : null,
+        "extraPerMonth" : null,
+        "billSplitConfirmed" : false,
+        "billPayment" : null
       },
       "pace" : [ {
         "month" : "2026-08",

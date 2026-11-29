@@ -266,6 +266,37 @@ class MonthInterestIT extends CheckInTestBase {
                 .isEqualTo("2026-09-01");
     }
 
+    /**
+     * A bill payment recorded against its debt records what went to the loan (ADR-0047): the $25.00
+     * bill carries $5.00 of fees, so the payment is $20.00.
+     */
+    @Test
+    void a_bill_marked_paid_records_the_bill_less_its_parts_against_the_debt() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID storeCard = bill(owner, "Store card", "25.00", 19, null);
+        UUID storeDebt =
+                debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "20.00", storeCard);
+        long version = owner.get("/api/debts/" + storeDebt).numberField("version");
+        ok(
+                owner.patch(
+                        "/api/debts/" + storeDebt,
+                        "{\"feesPerPayment\":\"5.00\",\"version\":" + version + "}"),
+                200);
+        markTheStoreCardPaid(canvas, owner, storeCard);
+        at(Instant.parse("2026-08-31T23:00:00Z"));
+
+        ok(complete(owner, "2026-09-01"), 200);
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT amount FROM debt_payments"
+                                        + " WHERE debt_id = ? AND bill_occurrence_id IS NOT NULL",
+                                String.class,
+                                storeDebt))
+                .isEqualTo("20.0000");
+    }
+
     @Test
     void a_completion_dated_where_nobody_is_living_is_refused_and_writes_nothing() {
         Canvas canvas = canvasWeek();

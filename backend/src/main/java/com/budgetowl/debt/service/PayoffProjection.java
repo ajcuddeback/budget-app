@@ -81,6 +81,8 @@ public sealed interface PayoffProjection {
      *     $260 extra"</em> is this pair. Negative in the one case where a debt owes less than its
      *     own minimum and clears in month 1 — nothing is ever paid more than it owes, so {@code
      *     minimum + extra} is always what was actually allocated
+     * @param planExtra the part of {@code extra} that is the plan's, beyond the debt's own payment
+     *     in the first month (ADR-0047): never negative
      * @param payoffMonth the month this debt reaches zero, or null when it does not within the cap
      * @param totalInterest this debt's interest over the plan
      * @param months the row-by-row ledger, which is where the roll-down is visible: the amount
@@ -91,6 +93,7 @@ public sealed interface PayoffProjection {
             LadderDebt debt,
             Money minimum,
             Money extra,
+            Money planExtra,
             YearMonth payoffMonth,
             Money totalInterest,
             List<ProjectionMonth> months) {
@@ -99,6 +102,7 @@ public sealed interface PayoffProjection {
             Objects.requireNonNull(debt, "debt");
             Objects.requireNonNull(minimum, "minimum");
             Objects.requireNonNull(extra, "extra");
+            Objects.requireNonNull(planExtra, "planExtra");
             Objects.requireNonNull(totalInterest, "totalInterest");
             months = List.copyOf(months);
             if (rung < 1) {

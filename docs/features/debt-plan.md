@@ -1363,7 +1363,7 @@ bounded and these unbounded:
   unconfirmed, so a bill above the minimum per payment is projected at the minimum per payment until
   the household answers the page's question. The owner's mortgage ($1,346.68 minimum, $2,100.00
   bill) keeps its date; after confirming $600.00 escrow its extra is exactly $153.32 and the date
-  moves (`DebtPaymentSplitUpgradeIT`).
+  moves (`DebtBillCadenceIT`; the columns themselves, `DebtPaymentSplitUpgradeIT`).
 - **What does move: a debt linked to a fortnightly or weekly bill.** It is paid on the bill's dates,
   so its payments arrive 26 or 52 times a year instead of 12 at the same yearly total until the
   split is confirmed, and its *Gone by* can move by a month. A debt linked to a monthly bill at its

@@ -262,6 +262,7 @@ public class PayoffPlanService {
                                     rung.rung(),
                                     rung.minimum(),
                                     rung.extra(),
+                                    rung.planExtra(),
                                     rung.payoffMonth(),
                                     rung.totalInterest()));
                 }
@@ -287,8 +288,16 @@ public class PayoffPlanService {
     @Transactional(readOnly = true)
     public Optional<Money> extraFor(Household household, List<DebtFacts> facts) {
         Currency base = household.baseCurrency();
-        return plans.findByHouseholdId(household.id())
-                .map(plan -> plan.extraAmount(base).plus(freedIn(plan, facts, base)));
+        Money own = ownExtras(facts, base);
+        Optional<Money> planned =
+                plans.findByHouseholdId(household.id())
+                        .map(plan -> plan.extraAmount(base).plus(freedIn(plan, facts, base)));
+        // A debt's own regular extra is paid outside any bill whether or not there is a plan row
+        // (ADR-0047), so it is reported beside `left` as the plan's extra is.
+        if (planned.isEmpty()) {
+            return own.isPositive() ? Optional.of(own) : Optional.empty();
+        }
+        return Optional.of(planned.get().plus(own));
     }
 
     /**
@@ -432,7 +441,7 @@ public class PayoffPlanService {
                 for (DebtFacts debt : freedBy) {
                     freedFrom.add(
                             new PlanView.FreedMinimum(
-                                    debt.id(), debt.debt().name(), debt.debt().minimumPayment()));
+                                    debt.id(), debt.debt().name(), freedBy(debt)));
                 }
             }
             groups.add(
@@ -489,16 +498,31 @@ public class PayoffPlanService {
             owed = owed.plus(facts.balance());
         }
 
-        // The chart's comparison line: the same order at the minimums alone. Only where the plan
-        // pays more than them, since otherwise it is the plan itself.
+        // The chart's comparison line, "No extra": the same order at the minimums alone, with no
+        // plan extra and nothing a debt pays of its own; freed minimums still roll down. Only where
+        // the plan pays more than that, since otherwise it is the plan itself.
+        List<LadderDebt> atMinimums = new ArrayList<>(ladderDebts.size());
+        boolean ownPayments = false;
+        for (LadderDebt debt : ladderDebts) {
+            ownPayments |= !debt.own().isMinimumOnly();
+            atMinimums.add(
+                    new LadderDebt(
+                            debt.id(),
+                            debt.name(),
+                            debt.balance(),
+                            debt.apr(),
+                            debt.minimumPayment(),
+                            debt.customOrder(),
+                            debt.firstMonth()));
+        }
         PlanView.StrategyProjection selected =
                 projection(strategy, runs.get(strategy), byId, currency, true);
         PlanView.StrategyProjection minimumsOnly =
-                surplus.isPositive()
+                surplus.isPositive() || ownPayments
                         ? projection(
                                 strategy,
                                 ladder.project(
-                                        strategy, minimums, ladderDebts, firstMonth(), paidOutside),
+                                        strategy, minimums, atMinimums, firstMonth(), paidOutside),
                                 byId,
                                 currency,
                                 false)
@@ -745,7 +769,8 @@ public class PayoffPlanService {
                             // The plan's month 1 is this month. A payment already recorded in it
                             // carried its interest, so the plan does not charge it twice
                             // (ADR-0043).
-                            debt.firstMonthAt(first)));
+                            debt.firstMonthAt(first),
+                            debt.own()));
         }
         return List.copyOf(ladderDebts);
     }
@@ -860,9 +885,30 @@ public class PayoffPlanService {
     private static Money minimumsOf(List<DebtFacts> facts, Currency currency) {
         Money minimums = Money.zero(currency);
         for (DebtFacts debt : facts) {
-            minimums = minimums.plus(debt.debt().minimumPayment());
+            minimums = minimums.plus(freedBy(debt));
         }
         return minimums;
+    }
+
+    /**
+     * What a paid-off debt frees into the plan: its minimum and its own regular extra (ADR-0046,
+     * ADR-0047). What its bill paid above the minimum is not freed: the bill stops.
+     */
+    private static Money freedBy(DebtFacts debt) {
+        return debt.debt()
+                .minimumPayment()
+                .plus(debt.debt().extraPerMonth().orElse(Money.zero(debt.debt().currency())));
+    }
+
+    /** The own regular extras of the base-currency debts the plan ranks. */
+    private static Money ownExtras(List<DebtFacts> facts, Currency base) {
+        Money extras = Money.zero(base);
+        for (DebtFacts debt : facts) {
+            if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
+                extras = extras.plus(debt.own().extraPerMonth());
+            }
+        }
+        return extras;
     }
 
     /** The minimums of the base-currency debts the plan ranks. */

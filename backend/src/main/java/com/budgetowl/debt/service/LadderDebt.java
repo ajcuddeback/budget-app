@@ -30,6 +30,8 @@ import java.util.UUID;
  * @param firstMonth what is already true of the plan's month 1, which is the current month
  *     (ADR-0043): its interest booked by a recorded payment, so the ladder charges this debt none
  *     in month 1, and what was already paid towards this debt this month, which counts as paid
+ * @param own what the debt pays on its own each month, its floor in the ladder: the minimum, or its
+ *     bill's payment toward the loan on the bill's dates, plus its own extra (ADR-0047)
  */
 public record LadderDebt(
         UUID id,
@@ -38,7 +40,28 @@ public record LadderDebt(
         BigDecimal apr,
         Money minimumPayment,
         Integer customOrder,
-        FirstMonth firstMonth) {
+        FirstMonth firstMonth,
+        OwnPayments own) {
+
+    /** A debt paid its minimum every month. */
+    public LadderDebt(
+            UUID id,
+            String name,
+            Money balance,
+            BigDecimal apr,
+            Money minimumPayment,
+            Integer customOrder,
+            FirstMonth firstMonth) {
+        this(
+                id,
+                name,
+                balance,
+                apr,
+                minimumPayment,
+                customOrder,
+                firstMonth,
+                OwnPayments.minimumOnly(minimumPayment));
+    }
 
     /** A debt whose first month nothing has happened in yet: the ordinary case. */
     public LadderDebt(
@@ -65,6 +88,7 @@ public record LadderDebt(
         Objects.requireNonNull(apr, "apr");
         Objects.requireNonNull(minimumPayment, "minimumPayment");
         Objects.requireNonNull(firstMonth, "firstMonth");
+        Objects.requireNonNull(own, "own");
         if (!balance.isPositive()) {
             throw new IllegalArgumentException("A debt in the ladder has a positive balance");
         }

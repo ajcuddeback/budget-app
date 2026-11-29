@@ -37,7 +37,12 @@ public record DebtChanges(
         Change<UUID> accountId,
         Change<UUID> billId,
         Change<Integer> customOrder,
+        OptionalTerms optional,
         long version) {
+
+    public DebtChanges {
+        optional = optional == null ? OptionalTerms.none() : optional;
+    }
 
     /** Redacted — see {@code NewDebt}. */
     @Override

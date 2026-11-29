@@ -4,6 +4,7 @@ import com.budgetowl.common.Change;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.service.DebtService;
+import com.budgetowl.debt.service.OptionalTerms;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -91,7 +92,22 @@ public final class DebtRequests {
             @Min(1) Integer monthsLeft,
             YearMonth payoffMonth,
             UUID accountId,
-            UUID billId) {
+            UUID billId,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String escrowPerPayment,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String insurancePerPayment,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String feesPerPayment,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String extraPerMonth,
+            Boolean billSplitConfirmed) {
+
+        /** The optional figures, each absent or set: a create has nothing to clear. */
+        public OptionalTerms optional() {
+            return new OptionalTerms(
+                    Change.of(escrowPerPayment, escrowPerPayment != null),
+                    Change.of(insurancePerPayment, insurancePerPayment != null),
+                    Change.of(feesPerPayment, feesPerPayment != null),
+                    Change.of(extraPerMonth, extraPerMonth != null),
+                    billSplitConfirmed);
+        }
 
         /** Redacted — see the class Javadoc. */
         @Override
@@ -167,8 +183,64 @@ public final class DebtRequests {
 
         private boolean customOrderMentioned;
 
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String escrowPerPayment;
+
+        private boolean escrowPerPaymentMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String insurancePerPayment;
+
+        private boolean insurancePerPaymentMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String feesPerPayment;
+
+        private boolean feesPerPaymentMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String extraPerMonth;
+
+        private boolean extraPerMonthMentioned;
+
+        private Boolean billSplitConfirmed;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
+
+        public void setEscrowPerPayment(String escrowPerPayment) {
+            this.escrowPerPayment = escrowPerPayment;
+            this.escrowPerPaymentMentioned = true;
+        }
+
+        public void setInsurancePerPayment(String insurancePerPayment) {
+            this.insurancePerPayment = insurancePerPayment;
+            this.insurancePerPaymentMentioned = true;
+        }
+
+        public void setFeesPerPayment(String feesPerPayment) {
+            this.feesPerPayment = feesPerPayment;
+            this.feesPerPaymentMentioned = true;
+        }
+
+        public void setExtraPerMonth(String extraPerMonth) {
+            this.extraPerMonth = extraPerMonth;
+            this.extraPerMonthMentioned = true;
+        }
+
+        public void setBillSplitConfirmed(Boolean billSplitConfirmed) {
+            this.billSplitConfirmed = billSplitConfirmed;
+        }
+
+        /** The optional figures, each three-way: absent keeps, null clears, a value sets. */
+        public OptionalTerms optional() {
+            return new OptionalTerms(
+                    Change.of(escrowPerPayment, escrowPerPaymentMentioned),
+                    Change.of(insurancePerPayment, insurancePerPaymentMentioned),
+                    Change.of(feesPerPayment, feesPerPaymentMentioned),
+                    Change.of(extraPerMonth, extraPerMonthMentioned),
+                    billSplitConfirmed);
+        }
 
         public void setName(String name) {
             this.name = name;

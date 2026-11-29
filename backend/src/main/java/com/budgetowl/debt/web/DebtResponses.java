@@ -83,7 +83,13 @@ public final class DebtResponses {
             boolean archived,
             Instant paidOffAt,
             long paymentCount,
-            long version) {
+            long version,
+            BigDecimal escrowPerPayment,
+            BigDecimal insurancePerPayment,
+            BigDecimal feesPerPayment,
+            BigDecimal extraPerMonth,
+            boolean billSplitConfirmed,
+            BillPaymentResponse billPayment) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -123,13 +129,67 @@ public final class DebtResponses {
                     debt.archived(),
                     debt.paidOffAt(),
                     debt.paymentCount(),
-                    debt.version());
+                    debt.version(),
+                    plainAmount(debt.escrowPerPayment()),
+                    plainAmount(debt.insurancePerPayment()),
+                    plainAmount(debt.feesPerPayment()),
+                    plainAmount(debt.extraPerMonth()),
+                    debt.billSplitConfirmed(),
+                    BillPaymentResponse.of(debt.billPayment()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */
         @Override
         public String toString() {
             return "DebtResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * What one payment of the linked bill is made of (ADR-0047): null without a cadence the
+     * projection follows.
+     *
+     * @param needsConfirming the bill is above the minimum per payment and the household has not
+     *     said what the rest is; {@code unexplained} is that difference, and until it is answered
+     *     {@code towardTheLoan} is the minimum per payment
+     */
+    public record BillPaymentResponse(
+            String schedule,
+            int paymentsPerYear,
+            BigDecimal billAmount,
+            BigDecimal minimumPerPayment,
+            BigDecimal escrow,
+            BigDecimal insurance,
+            BigDecimal fees,
+            BigDecimal towardTheLoan,
+            BigDecimal extraPerPayment,
+            boolean partsExceedBill,
+            boolean needsConfirming,
+            BigDecimal unexplained) {
+
+        static BillPaymentResponse of(com.budgetowl.debt.service.OwnPayments.BillSplit split) {
+            if (split == null) {
+                return null;
+            }
+            return new BillPaymentResponse(
+                    split.kind().name(),
+                    split.paymentsPerYear(),
+                    plainAmount(split.billAmount()),
+                    plainAmount(split.minimumPerPayment()),
+                    plainAmount(split.escrow()),
+                    plainAmount(split.insurance()),
+                    plainAmount(split.fees()),
+                    plainAmount(split.towardTheLoan()),
+                    plainAmount(split.extraPerPayment()),
+                    split.partsExceedBill(),
+                    split.needsConfirming(),
+                    plainAmount(split.unexplained()));
+        }
+
+        /** Redacted: what a household pays toward its home, every month. */
+        @Override
+        public String toString() {
+            return "BillPaymentResponse[schedule=" + schedule + "]";
         }
     }
 

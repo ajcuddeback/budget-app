@@ -17,15 +17,23 @@ import java.util.Objects;
  *     minimum + $260 extra"</em> is this pair. It can be negative in one case — a debt that owes
  *     less than its own minimum and clears in month 1 — because a rung is never paid more than it
  *     owes, so {@code minimum + extra} is always what was really allocated (ADR-0036)
+ * @param planExtra the plan's own share of {@code extra}, beyond what the debt pays of its own:
+ *     what the debt's own projection adds to its own payment every month (ADR-0047)
  * @param payoffMonth when this debt reaches zero under the plan, or null when it does not within
  *     the cap. Null rather than a comfortable guess
  */
 public record PlanAllocation(
-        int rung, Money minimum, Money extra, YearMonth payoffMonth, Money totalInterest) {
+        int rung,
+        Money minimum,
+        Money extra,
+        Money planExtra,
+        YearMonth payoffMonth,
+        Money totalInterest) {
 
     public PlanAllocation {
         Objects.requireNonNull(minimum, "minimum");
         Objects.requireNonNull(extra, "extra");
+        Objects.requireNonNull(planExtra, "planExtra");
         Objects.requireNonNull(totalInterest, "totalInterest");
     }
 

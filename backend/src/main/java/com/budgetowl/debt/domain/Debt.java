@@ -119,6 +119,24 @@ public class Debt implements HouseholdOwned {
     @Column(name = "bill_id")
     private UUID billId;
 
+    /** Per payment of the linked bill, none of which reduces the balance (ADR-0047). */
+    @Column(name = "escrow_per_payment")
+    private BigDecimal escrowPerPayment;
+
+    @Column(name = "insurance_per_payment")
+    private BigDecimal insurancePerPayment;
+
+    @Column(name = "fees_per_payment")
+    private BigDecimal feesPerPayment;
+
+    /** The household's own regular extra, every month, on top of the rest. */
+    @Column(name = "extra_per_month")
+    private BigDecimal extraPerMonth;
+
+    /** The household said what a bill above the minimum carries; until then none of it is extra. */
+    @Column(name = "bill_split_confirmed", nullable = false)
+    private boolean billSplitConfirmed;
+
     @Column(name = "paid_off_at")
     private Instant paidOffAt;
 
@@ -441,9 +459,72 @@ public class Debt implements HouseholdOwned {
         this.accountId = newAccountId;
     }
 
-    /** Names the bill whose occurrence pays this minimum — <b>never inferred</b>, always set. */
+    /**
+     * Names the bill whose occurrence pays this minimum — <b>never inferred</b>, always set. A
+     * different bill is a different split, so it has to be confirmed again (ADR-0047).
+     */
     public void minimumPaidBy(UUID newBillId) {
+        if (!Objects.equals(billId, newBillId)) {
+            this.billSplitConfirmed = false;
+        }
         this.billId = newBillId;
+    }
+
+    public Optional<Money> escrowPerPayment() {
+        return amountOrEmpty(escrowPerPayment);
+    }
+
+    public Optional<Money> insurancePerPayment() {
+        return amountOrEmpty(insurancePerPayment);
+    }
+
+    public Optional<Money> feesPerPayment() {
+        return amountOrEmpty(feesPerPayment);
+    }
+
+    public Optional<Money> extraPerMonth() {
+        return amountOrEmpty(extraPerMonth);
+    }
+
+    public boolean billSplitConfirmed() {
+        return billSplitConfirmed;
+    }
+
+    /** Escrow per payment, or null for none. Not negative: {@code ck_debts_escrow_per_payment}. */
+    public void setEscrowPerPayment(Money amount) {
+        this.escrowPerPayment = notNegativeOrNull(amount, "escrow");
+    }
+
+    public void setInsurancePerPayment(Money amount) {
+        this.insurancePerPayment = notNegativeOrNull(amount, "insurance");
+    }
+
+    public void setFeesPerPayment(Money amount) {
+        this.feesPerPayment = notNegativeOrNull(amount, "fees");
+    }
+
+    public void setExtraPerMonth(Money amount) {
+        this.extraPerMonth = notNegativeOrNull(amount, "extra");
+    }
+
+    /** The household has said what its bill carries beyond the minimum (ADR-0047). */
+    public void confirmBillSplit() {
+        this.billSplitConfirmed = true;
+    }
+
+    private BigDecimal notNegativeOrNull(Money amount, String what) {
+        if (amount == null) {
+            return null;
+        }
+        requireSameCurrency(amount);
+        if (amount.isNegative()) {
+            throw new IllegalArgumentException("a " + what + " amount cannot be negative");
+        }
+        return amount.amount();
+    }
+
+    private Optional<Money> amountOrEmpty(BigDecimal amount) {
+        return Optional.ofNullable(amount).map(figure -> Money.of(figure, currency()));
     }
 
     /**

@@ -1000,6 +1000,102 @@ class PayoffLadderTest {
         return debts.stream().map(LadderDebt::name).toList();
     }
 
+    // -------------------------------------------------- what a debt pays of its own (ADR-0047)
+
+    private static LadderDebt withOwn(LadderDebt debt, OwnPayments own) {
+        return new LadderDebt(
+                debt.id(),
+                debt.name(),
+                debt.balance(),
+                debt.apr(),
+                debt.minimumPayment(),
+                debt.customOrder(),
+                debt.firstMonth(),
+                own);
+    }
+
+    @Test
+    void aDebtsOwnExtraIsItsFloorAndRollsDownWhenItClears() {
+        LadderDebt card = debt(1, "Card", "1000.00", "20.000", "50.00");
+        LadderDebt loan = debt(2, "Loan", "8000.00", "5.000", "100.00");
+        LadderDebt loanWithExtra =
+                withOwn(loan, new OwnPayments(money("100.00"), null, null, money("50.00")));
+
+        PayoffProjection.Ranked plain =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("150.00"),
+                                List.of(card, loan),
+                                DECEMBER);
+        PayoffProjection.Ranked extra =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("150.00"),
+                                List.of(card, loanWithExtra),
+                                DECEMBER);
+
+        PayoffProjection.Rung loanRung = extra.rungs().get(1);
+        assertThat(loanRung.months().get(0).amount()).isEqualTo(money("150.00"));
+        assertThat(loanRung.extra()).isEqualTo(money("50.00"));
+        assertThat(loanRung.planExtra()).isEqualTo(money("0.00"));
+        // The card's money still rolls down to the loan once the card clears.
+        YearMonth cardClears = extra.rungs().get(0).payoffMonth();
+        int after = (int) java.time.temporal.ChronoUnit.MONTHS.between(DECEMBER, cardClears) + 1;
+        assertThat(loanRung.months().get(after).amount()).isEqualTo(money("200.00"));
+        // The card is untouched; the loan, and the plan, clear sooner and cheaper.
+        assertThat(cardClears).isEqualTo(plain.rungs().get(0).payoffMonth());
+        assertThat(loanRung.payoffMonth()).isBefore(plain.rungs().get(1).payoffMonth());
+        assertThat(extra.totalInterest()).isLessThan(plain.totalInterest());
+    }
+
+    @Test
+    void aFortnightlyBillPaysItsDebtThreeTimesInAThreeDateMonth() {
+        java.time.LocalDate firstFriday = java.time.LocalDate.of(2027, 1, 8);
+        com.budgetowl.common.schedule.Recurrence everyOtherFriday =
+                com.budgetowl.common.schedule.Recurrence.fortnightly(
+                        java.time.DayOfWeek.FRIDAY, firstFriday);
+        OwnPayments.BillSplit split =
+                new OwnPayments.BillSplit(
+                        com.budgetowl.common.schedule.ScheduleKind.FORTNIGHTLY,
+                        26,
+                        money("325.00"),
+                        money("300.00"),
+                        money("0"),
+                        money("0"),
+                        money("0"),
+                        true);
+        LadderDebt car =
+                withOwn(
+                        debt(1, "Car", "20000.00", "6.000", "650.00"),
+                        new OwnPayments(money("650.00"), everyOtherFriday, split, money("0")));
+
+        PayoffProjection.Ranked plan =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("650.00"),
+                                List.of(car),
+                                YearMonth.of(2027, 1));
+
+        for (ProjectionMonth row : plan.rungs().get(0).months().subList(0, 24)) {
+            int dates = everyOtherFriday.datesIn(row.month()).size();
+            assertThat(row.amount())
+                    .as(row.month().toString())
+                    .isEqualTo(money("325.00").times(dates));
+        }
+        // 26 payments a year clear it sooner than 12 of the same yearly minimum.
+        PayoffProjection.Ranked monthly =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("650.00"),
+                                List.of(debt(1, "Car", "20000.00", "6.000", "650.00")),
+                                YearMonth.of(2027, 1));
+        assertThat(plan.debtFreeMonth()).isBefore(monthly.debtFreeMonth());
+    }
+
     private static LadderDebt debt(
             int number, String name, String balance, String rate, String minimum) {
         return new LadderDebt(

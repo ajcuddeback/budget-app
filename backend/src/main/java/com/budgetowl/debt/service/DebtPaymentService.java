@@ -148,6 +148,11 @@ public class DebtPaymentService {
      * debt's currency, so without this a non-base debt would be paid the wrong amount without
      * complaint (slice-14 security audit, medium 1).
      *
+     * <p>That caller pays a <b>bill</b>, so where {@code requested} names the bill occurrence it
+     * records only what went to the loan (ADR-0047): the amount less the debt's escrow, insurance
+     * and fees, or, while the split needs confirming, no more than the minimum per payment. When
+     * nothing went to the loan nothing is recorded, and this returns null.
+     *
      * @throws IllegalArgumentException if the debt is not in {@code expected}
      */
     @Transactional
@@ -166,6 +171,15 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
+        if (expected != null && requested.billOccurrenceId() != null) {
+            OwnPayments.BillSplit split = balances.factsFor(debt).own().split();
+            if (split != null) {
+                amount = split.towardTheLoanOf(amount);
+                if (!amount.isPositive()) {
+                    return null;
+                }
+            }
+        }
         LocalDate paidDate = requireNotInTheFuture(requested.paidDate(), "paidDate");
 
         DebtPayment payment = draft(debt, paidDate, amount, PaymentProvenance.USER_LOGGED).row();

@@ -30,6 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -265,6 +266,7 @@ public class DebtService {
         if (requested.billId() != null) {
             debt.minimumPaidBy(links.requireBill(requested.billId(), household.id()));
         }
+        applyOptional(debt, requested.optional(), currency);
 
         requireWithinDegreesOfFreedom(debt);
         requireDeterminedAtCreation(debt);
@@ -374,6 +376,7 @@ public class DebtService {
             case Change.Cleared<Integer> ignored -> debt.placeAt(null);
             case Change.SetTo<Integer> placed -> debt.placeAt(placed.value());
         }
+        applyOptional(debt, changes.optional(), currency);
 
         requireWithinDegreesOfFreedom(debt);
         Debt saved = save(debt);
@@ -600,6 +603,12 @@ public class DebtService {
                 debt.isArchived(),
                 debt.paidOffAt().orElse(null),
                 facts.paymentCount(),
+                debt.escrowPerPayment().orElse(null),
+                debt.insurancePerPayment().orElse(null),
+                debt.feesPerPayment().orElse(null),
+                debt.extraPerMonth().orElse(null),
+                debt.billSplitConfirmed(),
+                facts.own().split(),
                 debt.version());
     }
 
@@ -681,20 +690,38 @@ public class DebtService {
 
         Money paying = entered;
         TermSource payingSource = TermSource.ENTERED;
+        Function<YearMonth, Money> byMonth = null;
         if (paying == null) {
             // From the plan, and the minimum where the plan has no order to give — the debt is
             // not in the ladder, or the ladder pays nothing at all.
             paying = allocation == null ? debt.minimumPayment() : allocation.monthlyAmount();
             payingSource = TermSource.FROM_PLAN;
+            OwnPayments own = facts.own();
+            if (!own.isMinimumOnly()) {
+                // Paid on its bill's dates, or with its own extra (ADR-0047): its own payment in
+                // each month, plus the plan's share, which is the same every month.
+                Money planShare =
+                        allocation == null ? Money.zero(debt.currency()) : allocation.planExtra();
+                byMonth = month -> own.paymentIn(month).plus(planShare);
+                paying = byMonth.apply(facts.firstPaymentMonth());
+            }
         }
         Projection projection =
-                balances.solver()
-                        .project(
-                                balance,
-                                facts.apr(),
-                                paying,
-                                facts.firstPaymentMonth(),
-                                facts.firstMonth());
+                byMonth == null
+                        ? balances.solver()
+                                .project(
+                                        balance,
+                                        facts.apr(),
+                                        paying,
+                                        facts.firstPaymentMonth(),
+                                        facts.firstMonth())
+                        : balances.solver()
+                                .project(
+                                        balance,
+                                        facts.apr(),
+                                        byMonth,
+                                        facts.firstPaymentMonth(),
+                                        facts.firstMonth());
         if (projection instanceof Projection.Cleared cleared) {
             return new Terms(
                     paying,
@@ -793,6 +820,54 @@ public class DebtService {
     }
 
     // ------------------------------------------------------------------------------- internals
+
+    /**
+     * The optional figures (ADR-0047). After the bill link, because linking another bill asks for
+     * its split again: giving a part, or saying the split is confirmed, answers it.
+     */
+    private static void applyOptional(Debt debt, OptionalTerms optional, Currency currency) {
+        boolean answered =
+                applyAmount(
+                                optional.escrowPerPayment(),
+                                "escrowPerPayment",
+                                currency,
+                                debt::setEscrowPerPayment)
+                        | applyAmount(
+                                optional.insurancePerPayment(),
+                                "insurancePerPayment",
+                                currency,
+                                debt::setInsurancePerPayment)
+                        | applyAmount(
+                                optional.feesPerPayment(),
+                                "feesPerPayment",
+                                currency,
+                                debt::setFeesPerPayment);
+        applyAmount(optional.extraPerMonth(), "extraPerMonth", currency, debt::setExtraPerMonth);
+        if (answered || Boolean.TRUE.equals(optional.billSplitConfirmed())) {
+            debt.confirmBillSplit();
+        }
+    }
+
+    /**
+     * @return whether the change mentioned the field at all
+     */
+    private static boolean applyAmount(
+            Change<String> change,
+            String field,
+            Currency currency,
+            java.util.function.Consumer<Money> set) {
+        switch (change) {
+            case Change.Unchanged<String> ignored -> {
+                return false;
+            }
+            case Change.Cleared<String> ignored -> set.accept(null);
+            case Change.SetTo<String> value ->
+                    set.accept(
+                            AmountText.parse(
+                                    value.value(), currency, AmountText.Sign.NOT_NEGATIVE, field));
+        }
+        return true;
+    }
 
     private DebtDetailView setArchived(UUID actorId, UUID debtId, boolean archived) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);

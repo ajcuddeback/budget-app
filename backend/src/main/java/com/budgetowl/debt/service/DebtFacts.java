@@ -54,6 +54,8 @@ import java.util.Optional;
  * @param estimateClearedAt the start of the day the estimate's assumed minimums brought the balance
  *     to zero, or null when the estimate did not. Such a debt has left the ladder without being
  *     settled, and this is when
+ * @param own what the debt pays on its own each month: its minimum, or its linked bill's payment
+ *     toward the loan on the bill's dates, plus its own extra (ADR-0047)
  */
 public record DebtFacts(
         Debt debt,
@@ -72,7 +74,8 @@ public record DebtFacts(
         YearMonth currentMonth,
         boolean monthInterestBooked,
         Money paidThisMonth,
-        Instant estimateClearedAt) {
+        Instant estimateClearedAt,
+        OwnPayments own) {
 
     public DebtFacts {
         Objects.requireNonNull(debt, "debt");
@@ -85,6 +88,7 @@ public record DebtFacts(
         Objects.requireNonNull(firstPaymentMonth, "firstPaymentMonth");
         Objects.requireNonNull(currentMonth, "currentMonth");
         Objects.requireNonNull(paidThisMonth, "paidThisMonth");
+        Objects.requireNonNull(own, "own");
     }
 
     /**
@@ -127,7 +131,8 @@ public record DebtFacts(
                 currentMonth,
                 monthInterestBooked || booksTheMonth,
                 paidThisMonth,
-                estimateClearedAt);
+                estimateClearedAt,
+                own);
     }
 
     public java.util.UUID id() {
