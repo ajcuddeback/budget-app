@@ -58,9 +58,12 @@ would be. The figure the household typed is the figure it sees.
 `freed_since` exists only so that no plan frees a payoff it was not set with. A household that
 wants a paid-off debt's minimum back in its budget archives the debt.
 
-**Known gap:** SQL cannot roll an estimate forward, so `V23` counted a debt that only the estimate
+**Known gaps:** SQL cannot roll an estimate forward, so `V23` counted a debt that only the estimate
 had cleared before the upgrade as a minimum. After the upgrade that debt is neither ranked nor
 freed (it cleared before `freed_since`), and that plan's total is lower by its minimum. Raising the
-extra by that amount restores it.
+extra by that amount restores it. And a debt the estimate cleared but nothing has settled is
+dated by the estimate on every read, so editing its minimum, rate or anchor can move that day
+across `freed_since` and change whether it is freed; settling it on first read would make a read
+write, which no read does.
 
-**Follow-ups:** decide whether the known gap is worth closing.
+**Follow-ups:** decide whether the known gaps are worth closing.

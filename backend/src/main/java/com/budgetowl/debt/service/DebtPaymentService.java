@@ -509,10 +509,12 @@ public class DebtPaymentService {
      * refused" rule read, and it records <em>when</em> the household got there.
      */
     private void settleOrReopen(Debt debt) {
-        Money balance = balances.factsFor(debt).balance();
+        DebtFacts facts = balances.factsFor(debt);
+        Money balance = facts.balance();
         boolean settled = debt.isPaidOff();
         if (!balance.isPositive() && !settled) {
-            debt.settle(balances.now());
+            // A debt the estimate cleared left the ladder on that day, not now (ADR-0046).
+            debt.settle(facts.clearedAt().orElseGet(balances::now));
             debts.saveAndFlush(debt);
         } else if (balance.isPositive() && settled) {
             debt.reopen();

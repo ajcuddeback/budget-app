@@ -1410,6 +1410,56 @@ class DebtIT extends ApiTestBase {
     }
 
     @Test
+    void deleting_a_payment_on_a_debt_the_estimate_cleared_before_the_plan_frees_nothing() {
+        Household household = seedHousehold();
+        UUID store = createDebt(household.owner(), "Store card", "100.00", "0.000", "40.00", null);
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+        ApiResponse paid =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + store + "/payments",
+                                """
+                                {"paidDate":"%s","amount":"10.0000"}
+                                """
+                                        .formatted(TODAY));
+        // Anchor and payment four months back: $90 less three assumed $40 minimums is zero, so
+        // the estimate cleared it a month ago, unsettled.
+        LocalDate back = LocalDate.parse(TODAY).minusMonths(4);
+        jdbc.update("UPDATE debts SET anchor_date = ? WHERE id = ?", back, store);
+        jdbc.update("UPDATE debt_payments SET paid_date = ? WHERE debt_id = ?", back, store);
+        assertThat(household.owner().get("/api/debts/" + store).stringField("balance"))
+                .isEqualTo("0.0000");
+
+        ApiResponse plan =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                """
+                                {"extraAmount":"100.00","version":0}
+                                """);
+        assertThat(plan.stringField("monthlyAmount")).isEqualTo("285.0000");
+
+        assertThat(
+                        household
+                                .owner()
+                                .delete(
+                                        "/api/debts/"
+                                                + store
+                                                + "/payments/"
+                                                + paid.stringField("id"))
+                                .status())
+                .isEqualTo(204);
+
+        ApiResponse after = household.owner().get("/api/debt-plan");
+        assertThat(after.stringField("freedAmount"))
+                .as("it left the ladder before the plan existed")
+                .isEqualTo("0.0000");
+        assertThat(after.stringField("monthlyAmount")).isEqualTo("285.0000");
+    }
+
+    @Test
     void a_strategy_only_change_is_refused_when_the_minimums_have_outgrown_the_stored_extra() {
         Household household = seedHousehold();
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
