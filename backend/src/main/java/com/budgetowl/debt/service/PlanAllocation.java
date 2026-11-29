@@ -2,6 +2,7 @@ package com.budgetowl.debt.service;
 
 import com.budgetowl.common.Money;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -21,6 +22,7 @@ import java.util.Objects;
  *     what the debt's own projection adds to its own payment every month (ADR-0047)
  * @param payoffMonth when this debt reaches zero under the plan, or null when it does not within
  *     the cap. Null rather than a comfortable guess
+ * @param months the rung's rows in the plan, month 1 first: its schedule (#50)
  */
 public record PlanAllocation(
         int rung,
@@ -28,13 +30,15 @@ public record PlanAllocation(
         Money extra,
         Money planExtra,
         YearMonth payoffMonth,
-        Money totalInterest) {
+        Money totalInterest,
+        List<ProjectionMonth> months) {
 
     public PlanAllocation {
         Objects.requireNonNull(minimum, "minimum");
         Objects.requireNonNull(extra, "extra");
         Objects.requireNonNull(planExtra, "planExtra");
         Objects.requireNonNull(totalInterest, "totalInterest");
+        months = List.copyOf(months);
     }
 
     /**

@@ -89,7 +89,9 @@ public final class DebtResponses {
             BigDecimal feesPerPayment,
             BigDecimal extraPerMonth,
             boolean billSplitConfirmed,
-            BillPaymentResponse billPayment) {
+            BillPaymentResponse billPayment,
+            Integer originalTermMonths,
+            OriginationCheckResponse originationCheck) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -135,7 +137,9 @@ public final class DebtResponses {
                     plainAmount(debt.feesPerPayment()),
                     plainAmount(debt.extraPerMonth()),
                     debt.billSplitConfirmed(),
-                    BillPaymentResponse.of(debt.billPayment()));
+                    BillPaymentResponse.of(debt.billPayment()),
+                    debt.originalTermMonths(),
+                    OriginationCheckResponse.of(debt.originationCheck()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */
@@ -194,6 +198,37 @@ public final class DebtResponses {
     }
 
     /**
+     * The minimum checked against the annuity formula for the original terms (#50). Null without a
+     * term, an original balance or a rate. It never replaces the minimum.
+     */
+    public record OriginationCheckResponse(
+            BigDecimal originalBalance,
+            BigDecimal apr,
+            int termMonths,
+            BigDecimal formulaPayment,
+            BigDecimal minimumPayment,
+            boolean agrees) {
+
+        static OriginationCheckResponse of(com.budgetowl.debt.service.OriginationCheck check) {
+            return check == null
+                    ? null
+                    : new OriginationCheckResponse(
+                            plainAmount(check.originalBalance()),
+                            check.apr(),
+                            check.termMonths(),
+                            plainAmount(check.formulaPayment()),
+                            plainAmount(check.minimumPayment()),
+                            check.agrees());
+        }
+
+        /** Redacted. */
+        @Override
+        public String toString() {
+            return "OriginationCheckResponse[agrees=" + agrees + "]";
+        }
+    }
+
+    /**
      * The debt list, with the figures Bills &amp; Income shares.
      *
      * <p><b>Not a page envelope</b>, and deliberately so: the plan ranks every debt and these
@@ -236,7 +271,9 @@ public final class DebtResponses {
             List<SeriesPointResponse> pace,
             List<SeriesPointResponse> atMinimum,
             int seriesMonthStride,
-            boolean atMinimumIsTheSameLine) {
+            boolean atMinimumIsTheSameLine,
+            InterestSavedResponse interestSaved,
+            BeforeAfterResponse beforeAfter) {
 
         static DebtDetailResponse of(DebtDetailView view) {
             return new DebtDetailResponse(
@@ -244,7 +281,9 @@ public final class DebtResponses {
                     seriesOf(view.pace()),
                     seriesOf(view.atMinimum()),
                     view.seriesMonthStride(),
-                    view.atMinimumIsTheSameLine());
+                    view.atMinimumIsTheSameLine(),
+                    InterestSavedResponse.of(view.interestSaved()),
+                    BeforeAfterResponse.of(view.beforeAfter()));
         }
 
         /** Redacted — see {@link DebtResponse}. */
@@ -444,7 +483,8 @@ public final class DebtResponses {
             String paidOffMonth,
             String reason,
             List<SeriesPointResponse> series,
-            int seriesMonthStride) {
+            int seriesMonthStride,
+            InterestSavedResponse interestSaved) {
 
         static TypeGroupResponse of(PlanView.TypeGroup group) {
             return new TypeGroupResponse(
@@ -456,13 +496,162 @@ public final class DebtResponses {
                     month(group.paidOffMonth()),
                     group.reason(),
                     seriesOf(group.series()),
-                    group.seriesMonthStride());
+                    group.seriesMonthStride(),
+                    InterestSavedResponse.of(group.interestSaved()));
         }
 
         /** Redacted: a type can say something about somebody's health. */
         @Override
         public String toString() {
             return "TypeGroupResponse[debtCount=" + debtCount + "]";
+        }
+    }
+
+    /**
+     * Interest saved against each debt at its own minimum (#50): the two interest figures and the
+     * difference, so a screen shows the subtraction without doing it, and the two payoff months. An
+     * estimate on the monthly-interest rule.
+     *
+     * @param reason {@code baseline-never-clears} or {@code never-clears}, and every figure null
+     */
+    public record InterestSavedResponse(
+            BigDecimal baselineInterest,
+            BigDecimal planInterest,
+            BigDecimal saved,
+            String baselinePayoffMonth,
+            String planPayoffMonth,
+            Integer monthsSooner,
+            String reason) {
+
+        static InterestSavedResponse of(com.budgetowl.debt.service.InterestSaved saved) {
+            if (saved == null) {
+                return null;
+            }
+            return new InterestSavedResponse(
+                    plainAmount(saved.baselineInterest()),
+                    plainAmount(saved.planInterest()),
+                    plainAmount(saved.saved()),
+                    month(saved.baselinePayoffMonth()),
+                    month(saved.planPayoffMonth()),
+                    saved.monthsSooner(),
+                    saved.reason());
+        }
+
+        /** Redacted. */
+        @Override
+        public String toString() {
+            return "InterestSavedResponse[monthsSooner=" + monthsSooner + "]";
+        }
+    }
+
+    /** Before and after (#50): each debt at its own minimum against the plan. */
+    public record BeforeAfterResponse(
+            List<SeriesPointResponse> baselineBalance,
+            List<SeriesPointResponse> planBalance,
+            List<SeriesPointResponse> baselineInterest,
+            List<SeriesPointResponse> planInterest,
+            int seriesMonthStride) {
+
+        static BeforeAfterResponse of(PlanView.BeforeAfter lines) {
+            if (lines == null) {
+                return null;
+            }
+            return new BeforeAfterResponse(
+                    seriesOf(lines.baselineBalance()),
+                    seriesOf(lines.planBalance()),
+                    seriesOf(lines.baselineInterest()),
+                    seriesOf(lines.planInterest()),
+                    lines.seriesMonthStride());
+        }
+
+        /** Redacted. */
+        @Override
+        public String toString() {
+            return "BeforeAfterResponse[stride=" + seriesMonthStride + "]";
+        }
+    }
+
+    /**
+     * A debt's amortization schedule, by year (#50). Strings on the wire (ADR-0006).
+     *
+     * @param source {@code PLAN} or {@code OWN}: whose rows these are
+     */
+    public record ScheduleResponse(
+            String source,
+            String currency,
+            String payoffMonth,
+            BigDecimal totalInterest,
+            BigDecimal totalPaid,
+            String reason,
+            List<ScheduleYearResponse> years) {
+
+        static ScheduleResponse of(com.budgetowl.debt.service.ScheduleView view) {
+            List<ScheduleYearResponse> years = new ArrayList<>(view.years().size());
+            for (com.budgetowl.debt.service.ScheduleView.Year year : view.years()) {
+                List<ScheduleMonthResponse> months = new ArrayList<>(year.months().size());
+                for (com.budgetowl.debt.service.ProjectionMonth row : year.months()) {
+                    months.add(
+                            new ScheduleMonthResponse(
+                                    month(row.month()),
+                                    plainAmount(row.balance()),
+                                    plainAmount(row.amount()),
+                                    plainAmount(row.interest()),
+                                    plainAmount(row.principal()),
+                                    plainAmount(row.balanceAfter())));
+                }
+                years.add(
+                        new ScheduleYearResponse(
+                                year.year(),
+                                plainAmount(year.paid()),
+                                plainAmount(year.interest()),
+                                plainAmount(year.principal()),
+                                plainAmount(year.closingBalance()),
+                                List.copyOf(months)));
+            }
+            return new ScheduleResponse(
+                    view.source(),
+                    view.currency().getCurrencyCode(),
+                    month(view.payoffMonth()),
+                    plainAmount(view.totalInterest()),
+                    plainAmount(view.totalPaid()),
+                    view.reason(),
+                    List.copyOf(years));
+        }
+
+        /** Redacted: a schedule is every balance this debt will have. */
+        @Override
+        public String toString() {
+            return "ScheduleResponse[source=" + source + ", years=" + years.size() + "]";
+        }
+    }
+
+    /** One calendar year of a schedule, with its totals. */
+    public record ScheduleYearResponse(
+            int year,
+            BigDecimal paid,
+            BigDecimal interest,
+            BigDecimal principal,
+            BigDecimal closingBalance,
+            List<ScheduleMonthResponse> months) {
+
+        @Override
+        public String toString() {
+            return "ScheduleYearResponse[year=" + year + "]";
+        }
+    }
+
+    /** One month of a schedule: owed at its start, paid, the split, and owed after. */
+    public record ScheduleMonthResponse(
+            String month,
+            BigDecimal openingBalance,
+            BigDecimal paid,
+            BigDecimal interest,
+            BigDecimal principal,
+            BigDecimal closingBalance) {
+
+        @Override
+        public String toString() {
+            return "ScheduleMonthResponse[month=" + month + "]";
         }
     }
 
@@ -502,7 +691,9 @@ public final class DebtResponses {
             StrategyResponse snowball,
             StrategyResponse minimumsOnly,
             Integer monthsSavedByExtra,
-            BigDecimal interestSavedByExtra) {
+            BigDecimal interestSavedByExtra,
+            InterestSavedResponse interestSaved,
+            BeforeAfterResponse beforeAfter) {
 
         static CurrencyGroupResponse of(PlanView.CurrencyGroup group) {
             return new CurrencyGroupResponse(
@@ -518,7 +709,9 @@ public final class DebtResponses {
                     StrategyResponse.of(group.snowball()),
                     group.minimumsOnly() == null ? null : StrategyResponse.of(group.minimumsOnly()),
                     group.monthsSavedByExtra(),
-                    plainAmount(group.interestSavedByExtra()));
+                    plainAmount(group.interestSavedByExtra()),
+                    InterestSavedResponse.of(group.interestSaved()),
+                    BeforeAfterResponse.of(group.beforeAfter()));
         }
 
         /** Redacted. */
@@ -584,7 +777,8 @@ public final class DebtResponses {
             BigDecimal monthlyAmount,
             String payoffMonth,
             BigDecimal totalInterest,
-            String type) {
+            String type,
+            InterestSavedResponse interestSaved) {
 
         static RungResponse of(PlanView.Rung rung) {
             return new RungResponse(
@@ -601,7 +795,8 @@ public final class DebtResponses {
                     plainAmount(rung.monthlyAmount()),
                     month(rung.payoffMonth()),
                     plainAmount(rung.totalInterest()),
-                    rung.type());
+                    rung.type(),
+                    InterestSavedResponse.of(rung.interestSaved()));
         }
 
         /** Redacted — a rung is a name, a balance and a rate in one line. */

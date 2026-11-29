@@ -490,6 +490,44 @@ public class DebtService {
         return detail(household, saved);
     }
 
+    /**
+     * The debt's amortization schedule (#50): its rows in the plan, or its own projection where the
+     * plan does not rank it. Read-only, household-scoped, and a {@code VIEWER} may read it.
+     *
+     * @throws NotFoundException for a debt that is not this household's, as everywhere
+     */
+    @Transactional(readOnly = true)
+    public ScheduleView schedule(UUID actorId, UUID debtId) {
+        Household household = memberships.requireMembership(actorId).household();
+        List<DebtFacts> all = balances.factsFor(household.id(), true);
+        DebtFacts facts = null;
+        for (DebtFacts candidate : all) {
+            if (candidate.id().equals(debtId)) {
+                facts = candidate;
+            }
+        }
+        if (facts == null) {
+            throw new NotFoundException("no such debt");
+        }
+        Currency currency = facts.debt().currency();
+        if (!facts.balance().isPositive()) {
+            return ScheduleView.of("OWN", currency, List.of(), "paid-off");
+        }
+        PlanAllocation allocation = plans.allocationsFor(household, all).get(facts.id());
+        if (allocation != null && !allocation.months().isEmpty()) {
+            return ScheduleView.of(
+                    "PLAN",
+                    currency,
+                    allocation.months(),
+                    allocation.payoffMonth() == null ? NEVER_CLEARS : null);
+        }
+        Terms terms = terms(facts, allocation);
+        return ScheduleView.of(
+                "OWN", currency, terms.months(), terms.months().isEmpty() ? terms.reason() : null);
+    }
+
+    private static final String NEVER_CLEARS = Projection.Reason.NEVER_CLEARS.code();
+
     // ------------------------------------------------------------------------ view assembly
 
     /**
@@ -522,12 +560,64 @@ public class DebtService {
                                 BalanceSeries.openings(terms.months()),
                                 PayoffPlanService.MAXIMUM_SERIES_POINTS);
         BalanceSeries.Series atMinimum = minimumSeries(facts);
+
+        // Against "each debt at its own minimum" (#50), from the plan's month 1, as the plan
+        // compares it: only for a debt the plan ranks.
+        InterestSaved saved = null;
+        PlanView.BeforeAfter beforeAfter = null;
+        if (allocation != null && facts.balance().isPositive()) {
+            YearMonth first = YearMonth.from(balances.today());
+            Projection baseline =
+                    balances.solver()
+                            .project(
+                                    facts.balance(),
+                                    facts.apr(),
+                                    facts.debt().minimumPayment(),
+                                    first,
+                                    facts.firstMonthAt(first));
+            saved =
+                    InterestSaved.of(
+                            baseline, allocation.totalInterest(), allocation.payoffMonth());
+            if (baseline instanceof Projection.Cleared cleared && !allocation.months().isEmpty()) {
+                beforeAfter =
+                        beforeAfterOf(
+                                first, cleared.months(), allocation.months(), debt.currency());
+            }
+        }
         return new DebtDetailView(
                 view(facts, allocation, terms),
                 pace.points(),
                 atMinimum.points(),
                 Math.max(pace.stride(), atMinimum.stride()),
-                terms.payment() != null && terms.payment().equals(facts.debt().minimumPayment()));
+                terms.payment() != null && terms.payment().equals(facts.debt().minimumPayment()),
+                saved,
+                beforeAfter);
+    }
+
+    private static PlanView.BeforeAfter beforeAfterOf(
+            YearMonth first,
+            List<ProjectionMonth> baseline,
+            List<ProjectionMonth> plan,
+            Currency currency) {
+        int cap = PayoffPlanService.MAXIMUM_SERIES_POINTS;
+        BalanceSeries.Series baselineBalance =
+                BalanceSeries.of(first, BalanceSeries.openings(baseline), cap);
+        BalanceSeries.Series planBalance =
+                BalanceSeries.of(first, BalanceSeries.openings(plan), cap);
+        return new PlanView.BeforeAfter(
+                baselineBalance.points(),
+                planBalance.points(),
+                BalanceSeries.of(
+                                first,
+                                InterestSaved.cumulativeInterest(List.of(baseline), currency),
+                                cap)
+                        .points(),
+                BalanceSeries.of(
+                                first,
+                                InterestSaved.cumulativeInterest(List.of(plan), currency),
+                                cap)
+                        .points(),
+                Math.max(baselineBalance.stride(), planBalance.stride()));
     }
 
     /**
@@ -609,6 +699,8 @@ public class DebtService {
                 debt.extraPerMonth().orElse(null),
                 debt.billSplitConfirmed(),
                 facts.own().split(),
+                debt.originalTermMonths().orElse(null),
+                OriginationCheck.of(facts),
                 debt.version());
     }
 
@@ -843,6 +935,13 @@ public class DebtService {
                                 currency,
                                 debt::setFeesPerPayment);
         applyAmount(optional.extraPerMonth(), "extraPerMonth", currency, debt::setExtraPerMonth);
+        switch (optional.originalTermMonths()) {
+            case Change.Unchanged<Integer> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<Integer> ignored -> debt.setOriginalTermMonths(null);
+            case Change.SetTo<Integer> term -> debt.setOriginalTermMonths(term.value());
+        }
         if (answered || Boolean.TRUE.equals(optional.billSplitConfirmed())) {
             debt.confirmBillSplit();
         }

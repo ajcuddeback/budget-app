@@ -35,7 +35,9 @@ class DebtPaymentSplitUpgradeIT {
                     "fees_per_payment",
                     "extra_per_month",
                     "bill_split_confirmed",
-                    "type");
+                    "type",
+                    "original_term_months",
+                    "no_roll_over");
 
     @Test
     void theDemoDebtsKeepTheirRowsAndCarryNothingNew() throws SQLException {

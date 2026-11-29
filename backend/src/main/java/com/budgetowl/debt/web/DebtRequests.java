@@ -5,6 +5,7 @@ import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.service.DebtService;
 import com.budgetowl.debt.service.OptionalTerms;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -97,7 +98,8 @@ public final class DebtRequests {
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String insurancePerPayment,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String feesPerPayment,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String extraPerMonth,
-            Boolean billSplitConfirmed) {
+            Boolean billSplitConfirmed,
+            @Min(1) @Max(600) Integer originalTermMonths) {
 
         /** The optional figures, each absent or set: a create has nothing to clear. */
         public OptionalTerms optional() {
@@ -106,7 +108,8 @@ public final class DebtRequests {
                     Change.of(insurancePerPayment, insurancePerPayment != null),
                     Change.of(feesPerPayment, feesPerPayment != null),
                     Change.of(extraPerMonth, extraPerMonth != null),
-                    billSplitConfirmed);
+                    billSplitConfirmed,
+                    Change.of(originalTermMonths, originalTermMonths != null));
         }
 
         /** Redacted — see the class Javadoc. */
@@ -205,6 +208,17 @@ public final class DebtRequests {
 
         private Boolean billSplitConfirmed;
 
+        @Min(1)
+        @Max(600)
+        private Integer originalTermMonths;
+
+        private boolean originalTermMonthsMentioned;
+
+        public void setOriginalTermMonths(Integer originalTermMonths) {
+            this.originalTermMonths = originalTermMonths;
+            this.originalTermMonthsMentioned = true;
+        }
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 
@@ -239,7 +253,8 @@ public final class DebtRequests {
                     Change.of(insurancePerPayment, insurancePerPaymentMentioned),
                     Change.of(feesPerPayment, feesPerPaymentMentioned),
                     Change.of(extraPerMonth, extraPerMonthMentioned),
-                    billSplitConfirmed);
+                    billSplitConfirmed,
+                    Change.of(originalTermMonths, originalTermMonthsMentioned));
         }
 
         public void setName(String name) {

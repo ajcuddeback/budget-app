@@ -441,7 +441,7 @@ collapse each year. At most 600 rows.
 An optional `originalTermMonths` (with `originalBalance` and the rate) lets the page check the
 minimum against the annuity formula `P = B·r ÷ (1 − (1 + r)^−n)`, `r = apr ÷ 1200`, rounded to the
 minor unit. When the minimum differs from it by more than one minor unit, the page notes it: *"The
-formula gives $1,264.14 for $250,000.00 over 360 months at 5%; your minimum is $1,346.68."* It never
+formula gives $1,342.05 for $250,000.00 over 360 months at 5%; your minimum is $1,346.68."* It never
 replaces the minimum, which stays what the household entered. A debt has one rate, so the check
 uses it; an adjustable rate is out of scope.
 

@@ -22,7 +22,9 @@ public record DebtDetailView(
         List<PlanView.SeriesPoint> pace,
         List<PlanView.SeriesPoint> atMinimum,
         int seriesMonthStride,
-        boolean atMinimumIsTheSameLine) {
+        boolean atMinimumIsTheSameLine,
+        InterestSaved interestSaved,
+        PlanView.BeforeAfter beforeAfter) {
 
     public DebtDetailView {
         pace = List.copyOf(pace);

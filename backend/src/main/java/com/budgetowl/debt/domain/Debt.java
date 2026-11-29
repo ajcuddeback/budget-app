@@ -137,6 +137,10 @@ public class Debt implements HouseholdOwned {
     @Column(name = "bill_split_confirmed", nullable = false)
     private boolean billSplitConfirmed;
 
+    /** The loan's original term, for the origination check alone. */
+    @Column(name = "original_term_months")
+    private Integer originalTermMonths;
+
     @Column(name = "paid_off_at")
     private Instant paidOffAt;
 
@@ -505,6 +509,18 @@ public class Debt implements HouseholdOwned {
 
     public void setExtraPerMonth(Money amount) {
         this.extraPerMonth = notNegativeOrNull(amount, "extra");
+    }
+
+    public Optional<Integer> originalTermMonths() {
+        return Optional.ofNullable(originalTermMonths);
+    }
+
+    /** One to 600 months, or null: {@code ck_debts_original_term_months}. */
+    public void setOriginalTermMonths(Integer months) {
+        if (months != null && (months < 1 || months > 600)) {
+            throw new IllegalArgumentException("an original term is 1 to 600 months");
+        }
+        this.originalTermMonths = months;
     }
 
     /** The household has said what its bill carries beyond the minimum (ADR-0047). */

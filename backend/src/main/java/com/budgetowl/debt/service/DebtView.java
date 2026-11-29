@@ -75,6 +75,8 @@ public record DebtView(
         Money extraPerMonth,
         boolean billSplitConfirmed,
         OwnPayments.BillSplit billPayment,
+        Integer originalTermMonths,
+        OriginationCheck originationCheck,
         long version) {
 
     /**

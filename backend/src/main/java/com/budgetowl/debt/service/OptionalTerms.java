@@ -19,13 +19,15 @@ public record OptionalTerms(
         Change<String> insurancePerPayment,
         Change<String> feesPerPayment,
         Change<String> extraPerMonth,
-        Boolean billSplitConfirmed) {
+        Boolean billSplitConfirmed,
+        Change<Integer> originalTermMonths) {
 
     public OptionalTerms {
         Objects.requireNonNull(escrowPerPayment, "escrowPerPayment");
         Objects.requireNonNull(insurancePerPayment, "insurancePerPayment");
         Objects.requireNonNull(feesPerPayment, "feesPerPayment");
         Objects.requireNonNull(extraPerMonth, "extraPerMonth");
+        Objects.requireNonNull(originalTermMonths, "originalTermMonths");
     }
 
     /** Nothing mentioned: what an older client sends. */
@@ -35,7 +37,8 @@ public record OptionalTerms(
                 Change.unchanged(),
                 Change.unchanged(),
                 Change.unchanged(),
-                null);
+                null,
+                Change.unchanged());
     }
 
     /** Amounts are never logged. */
