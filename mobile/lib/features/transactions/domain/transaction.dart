@@ -54,6 +54,8 @@ final class Transaction {
     this.categoryParentName,
     this.note,
     this.transferGroupId,
+    this.envelope,
+    this.bill,
   });
 
   factory Transaction.fromJson(JsonMap json) {
@@ -73,6 +75,15 @@ final class Transaction {
       status: TransactionStatus.parse(json.string('status')),
       transfer: json.boolean('transfer'),
       transferGroupId: json.stringOrNull('transferGroupId'),
+      // Absent from a server older than money-flow step 1: read as fulfilling nothing.
+      envelope: switch (json.objectOrNull('envelope')) {
+        final JsonMap chip => EnvelopeChip.fromJson(chip),
+        null => null,
+      },
+      bill: switch (json.objectOrNull('bill')) {
+        final JsonMap chip => BillChip.fromJson(chip),
+        null => null,
+      },
       version: json.integer('version'),
     );
   }
@@ -95,9 +106,25 @@ final class Transaction {
   /// One half of a transfer: neither income nor spending (ADR-0033).
   final bool transfer;
   final String? transferGroupId;
+
+  /// The envelope entry this fills, for the row's chip.
+  final EnvelopeChip? envelope;
+
+  /// The bill occurrence this pays, for the row's chip.
+  final BillChip? bill;
   final int version;
 
   bool get outgoing => amount.isNegative;
+
+  /// Whether "Put in envelope" is offered: spending that fulfils nothing yet, in the envelopes'
+  /// currency ([envelopeCurrency], the household's). The server refuses the rest; this only keeps
+  /// the action off rows where it could not work.
+  bool canPutInEnvelope(String envelopeCurrency) =>
+      !transfer &&
+      outgoing &&
+      envelope == null &&
+      bill == null &&
+      amount.currency == envelopeCurrency;
 
   bool get needsCategory => categoryId == null && !transfer;
 
@@ -105,6 +132,45 @@ final class Transaction {
   /// row not marked as a transfer is a server this client does not take the word of, and a missing
   /// one is never guessed — a guess would edit somebody else's pair (transfers.md, UI).
   String? get actionableTransferId => transfer ? transferGroupId : null;
+}
+
+/// The envelope entry a transaction fills.
+final class EnvelopeChip {
+  const EnvelopeChip({
+    required this.envelopeId,
+    required this.entryId,
+    required this.name,
+    required this.period,
+  });
+
+  factory EnvelopeChip.fromJson(JsonMap json) => EnvelopeChip(
+    envelopeId: json.string('envelopeId'),
+    entryId: json.string('entryId'),
+    name: json.string('name'),
+    period: json.string('period'),
+  );
+
+  final String envelopeId;
+  final String entryId;
+  final String name;
+
+  /// `YYYY-MM`.
+  final String period;
+}
+
+/// The bill occurrence a transaction pays.
+final class BillChip {
+  const BillChip({required this.billId, required this.name, required this.dueDate});
+
+  factory BillChip.fromJson(JsonMap json) => BillChip(
+    billId: json.string('billId'),
+    name: json.string('name'),
+    dueDate: CalendarDate.parse(json.string('dueDate')),
+  );
+
+  final String billId;
+  final String name;
+  final CalendarDate dueDate;
 }
 
 /// A page of the ledger. `pageTotal` is the server's, and null when the page mixes currencies —

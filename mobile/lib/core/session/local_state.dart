@@ -4,6 +4,7 @@ import 'package:budget_owl/core/cache/cache_key_store.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/http/api_client.dart' show debugLogFailure;
 import 'package:budget_owl/core/http/http_adapter.dart';
+import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/server_store.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Everything Budget Owl keeps on the phone, and the one way to destroy it.
 ///
 /// *Wipe local state* (mobile-app.md) is: the token, the cache database file and its key, the
-/// cached user and household (they live in that database), whatever the app or a plugin left in
+/// cached user and household (they live in that database), the accounts each person last paid
+/// with (`last_account.dart`), whatever the app or a plugin left in
 /// the temporary directory (an exported CSV, a picked statement's copy: [sweepTemporary]), and
 /// in-memory state — which follows,
 /// because every screen's data hangs off the session that this wipe ends. Only the server address
@@ -28,8 +30,10 @@ final class LocalState {
     this._servers, {
     void Function()? forgetTrust,
     Future<void> Function()? sweepTemporary,
+    Future<void> Function()? forgetChoices,
   }) : _forgetTrust = forgetTrust ?? _nothing,
-       _sweepTemporary = sweepTemporary ?? _nothingAsync;
+       _sweepTemporary = sweepTemporary ?? _nothingAsync,
+       _forgetChoices = forgetChoices ?? _nothingAsync;
 
   static void _nothing() {}
 
@@ -41,6 +45,10 @@ final class LocalState {
   final ServerStore _servers;
   final void Function() _forgetTrust;
   final Future<void> Function() _sweepTemporary;
+
+  /// Deletes the accounts this person last paid with (last_account.dart): ids of theirs that
+  /// outlive the session no better than the cache does.
+  final Future<void> Function() _forgetChoices;
 
   /// Deletes what the app or a plugin left in the temporary directory (TempFiles): a step of every
   /// wipe, and run once at start-up, so a CSV left by an app killed mid-share is gone at its next
@@ -74,6 +82,7 @@ final class LocalState {
     await step(_tokens.clear);
     await step(_cache.destroy);
     await step(_keys.clear);
+    await step(_forgetChoices);
     try {
       await _sweepTemporary();
     } on Object catch (error) {
@@ -104,6 +113,9 @@ final localStateProvider = Provider<LocalState>(
         platform: ref.read(targetPlatformProvider),
         inbox: await ref.read(pickerInboxProvider.future),
       );
+    },
+    forgetChoices: () async {
+      await forgetLastAccounts(await ref.read(supportDirectoryProvider.future));
     },
   ),
 );

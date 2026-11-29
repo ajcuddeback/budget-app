@@ -315,6 +315,43 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 bills + plans.id("bil-0002"),
                 "{\"version\":" + phoneVersion + ",\"expectedAmount\":\"48\"}");
 
+        // Paid from an account (money-flow.md): the sheet's payment records its transaction, the
+        // row's "Paid from …" opens it in the ledger, and one-tap Mark paid sends the account the
+        // phone remembered.
+        String everyday = plans.id("acc-0001");
+        ApiResponse paidFrom =
+                billsStep(
+                        record,
+                        owner,
+                        "paycheck-undone",
+                        "paid-from",
+                        "PUT",
+                        occurrence(plans, "bil-0002", "2026-08-12"),
+                        "{\"status\":\"PAID\",\"actualAmount\":\"48\",\"paidDate\":\""
+                                + TODAY
+                                + "\",\"paidFromAccountId\":\""
+                                + everyday
+                                + "\"}");
+        record.send(
+                owner, "GET", "/api/transactions/" + paidFrom.stringField("transactionId"), null);
+        record.send(
+                owner,
+                "GET",
+                DemoFixtureIT.LEDGER + "&accountId=" + everyday + "&from=" + TODAY + "&to=" + TODAY,
+                null);
+        billsStep(
+                record,
+                owner,
+                "paid-from",
+                "marked-from",
+                "PUT",
+                occurrence(plans, "bil-0009", "2026-08-09"),
+                "{\"status\":\"PAID\",\"today\":\""
+                        + TODAY
+                        + "\",\"paidFromAccountId\":\""
+                        + everyday
+                        + "\"}");
+
         write(record, plans, "bills");
     }
 

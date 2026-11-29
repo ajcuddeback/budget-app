@@ -253,16 +253,25 @@ Map<String, Object?> statusBody(OccurrenceStatus status) => {'status': status.wi
 
 /// One-tap Mark paid: what was budgeted, on [today], the phone's own date. The server's clock is
 /// UTC, so without it the morning of the 1st east of UTC is recorded in the month before.
-Map<String, Object?> markPaidBody(CalendarDate today) => {
+/// [paidFromAccountId] is the account this person last paid a bill from, so the tap records the
+/// payment there too; `''` sends none.
+Map<String, Object?> markPaidBody(CalendarDate today, {String paidFromAccountId = ''}) => {
   'status': OccurrenceStatus.paid.wire,
   'today': today.iso,
+  if (paidFromAccountId.isNotEmpty) 'paidFromAccountId': paidFromAccountId,
 };
 
 /// A payment that was not simply "what was budgeted, today". Both figures are left out when empty.
-Map<String, Object?> paidBody({required String actualAmount, CalendarDate? paidDate}) => {
+/// "Paid from" is left out when `''`, which keeps whatever is already linked.
+Map<String, Object?> paidBody({
+  required String actualAmount,
+  CalendarDate? paidDate,
+  String paidFromAccountId = '',
+}) => {
   'status': OccurrenceStatus.paid.wire,
   if (actualAmount.trim().isNotEmpty) 'actualAmount': actualAmount.trim(),
   if (paidDate != null) 'paidDate': paidDate.iso,
+  if (paidFromAccountId.isNotEmpty) 'paidFromAccountId': paidFromAccountId,
 };
 
 /// Whether a patch would change anything beyond the version it carries.

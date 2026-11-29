@@ -1,6 +1,6 @@
 # Feature: Money flow
 
-- **Status:** Agreed 2026-11-28 — step 1 shipped; the rest in the order below (#23, #24, #30, #31)
+- **Status:** Agreed 2026-11-28 — step 1 shipped on the web and the phone; the rest in the order below (#23, #24, #30, #31)
 - **Owner:** Repository owner
 - **Last updated:** 2026-11-28
 - **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
@@ -45,8 +45,9 @@ and every plan item can show what fulfilled it.
 
 The **Paid with / Paid from / From / Into** field remembers the last account used per kind of
 action, so the common case stays one tap. Leaving it empty records the plan item alone. The memory
-is **per person, on the device** (the web keeps it in the browser, under the signed-in user's id);
-it is never server state, so one member's habit is not another member's default.
+is **per person, on the device** (the web keeps it in the browser, the phone in a file of its own,
+each under the signed-in user's id; the phone's goes when that person signs out); it is never
+server state, so one member's habit is not another member's default.
 
 The account must be the household's (`404` otherwise), open (`409 account-archived`) and in the
 plan item's currency — the household's — or the save is refused with `400 validation-failed`,

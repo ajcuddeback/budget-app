@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/session/last_account.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
@@ -18,6 +24,10 @@ import 'package:material_ui/material_ui.dart';
 /// **The due date is a field only for an `IRREGULAR` bill**, whose occurrence this record brings
 /// into being (ADR-0032); for every other bill it is the row that was tapped, because a date the
 /// schedule does not imply is a `404`.
+///
+/// **"Paid from" records the payment in an account too**, opening on the one this payment already
+/// used, or else the one this person used last. A payment linked to a charge some other way (a
+/// check-in) keeps that charge, and says so rather than offering a choice the server would refuse.
 class RecordPaymentSheet extends ConsumerStatefulWidget {
   const RecordPaymentSheet({required this.bill, this.occurrence, super.key});
 
@@ -47,7 +57,32 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
   AppError? _error;
   bool _busy = false;
 
+  /// "Paid from", once the person has chosen; until then [_paidFromNow] decides.
+  String? _paidFrom;
+
   bool get _choosesDate => widget.occurrence == null;
+
+  bool get _linkedElsewhere => widget.occurrence?.linkedElsewhere ?? false;
+
+  List<Account> get _payable =>
+      payableAccounts(ref.read(accountsProvider).data ?? const <Account>[], widget.bill.currency);
+
+  /// The account this payment already recorded in; none for one linked some other way; else the
+  /// one last used, while it is still offered.
+  String _paidFromNow(List<Account> payable) {
+    final chosen = _paidFrom;
+    if (chosen != null) return chosen;
+    final occurrence = widget.occurrence;
+    if (occurrence != null && occurrence.recordedTransaction) {
+      // An account archived since is not offered; sending none keeps the payment where it is.
+      final current = occurrence.paidFromAccountId;
+      return payable.any((account) => account.id == current) ? current! : '';
+    }
+    if (_linkedElsewhere) return '';
+    return ref.read(lastAccountProvider.notifier).pick(AccountAction.billPayment, [
+      for (final account in payable) account.id,
+    ]);
+  }
 
   @override
   void dispose() {
@@ -68,6 +103,9 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
   Future<void> _save() async {
     if (!(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
+    final payable = _payable;
+    final offered = !_linkedElsewhere && payable.isNotEmpty;
+    final paidFrom = offered ? _paidFromNow(payable) : '';
     setState(() {
       _busy = true;
       _error = null;
@@ -78,8 +116,13 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
           .record(
             widget.bill.id,
             widget.occurrence?.dueDate ?? _dueDate,
-            paidBody(actualAmount: _amount.text, paidDate: _paidDate),
+            paidBody(actualAmount: _amount.text, paidDate: _paidDate, paidFromAccountId: paidFrom),
           );
+      if (offered) {
+        unawaited(
+          ref.read(lastAccountProvider.notifier).remember(AccountAction.billPayment, paidFrom),
+        );
+      }
       if (mounted) Navigator.of(context).pop(l.bills_markedPaid);
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
@@ -99,6 +142,12 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
     final hint = prefill != null && (signOf(prefill) ?? 0) != 0
         ? l.bills_actualAmountHint
         : l.bills_actualAmountHintBlank;
+    ref.watch(lastAccountProvider);
+    final payable = payableAccounts(
+      ref.watch(accountsProvider).data ?? const <Account>[],
+      widget.bill.currency,
+    );
+    final linkedAccount = occurrence?.paidFromAccountName;
     return SheetFrame(
       title: _choosesDate
           ? l.bills_recordTitle(widget.bill.name)
@@ -152,6 +201,24 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
           ),
         ),
         fieldGap,
+        if (_linkedElsewhere) ...[
+          if (linkedAccount != null) ...[
+            Text(
+              l.bills_paidFromFixed(linkedAccount),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+            ),
+            fieldGap,
+          ],
+        ] else if (payable.isNotEmpty) ...[
+          AccountChoiceField(
+            label: l.bills_paidFrom,
+            hint: l.bills_paidFromHint,
+            accounts: payable,
+            value: _paidFromNow(payable),
+            onChanged: (chosen) => setState(() => _paidFrom = chosen),
+          ),
+          fieldGap,
+        ],
         FilledButton(
           onPressed: _busy || !online ? null : _save,
           child: Text(_busy ? l.common_saving : l.bills_recordIt),

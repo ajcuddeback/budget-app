@@ -131,6 +131,10 @@ final class EnvelopeEntry {
     required this.version,
     this.payeeName,
     this.note,
+    this.transactionId,
+    this.paidFromAccountId,
+    this.paidFromAccountName,
+    this.recordedTransaction = false,
   });
 
   factory EnvelopeEntry.fromJson(JsonMap json) {
@@ -147,6 +151,11 @@ final class EnvelopeEntry {
         'SYNCED' => EntrySource.synced,
         _ => EntrySource.unknown,
       },
+      transactionId: json.stringOrNull('transactionId'),
+      // Absent from a server older than money-flow step 1: read as none.
+      paidFromAccountId: json.stringOrNull('paidFromAccountId'),
+      paidFromAccountName: json.stringOrNull('paidFromAccountName'),
+      recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
       version: json.integer('version'),
     );
   }
@@ -161,6 +170,16 @@ final class EnvelopeEntry {
   final String? note;
   final EntrySource source;
   final int version;
+
+  /// The transaction behind the figure. Null for a typed entry, and once that transaction is gone.
+  final String? transactionId;
+
+  /// The account that transaction is in: "Paid from Everyday Checking".
+  final String? paidFromAccountId;
+  final String? paidFromAccountName;
+
+  /// True when logging this entry wrote its transaction ("Paid with"): deleting one deletes both.
+  final bool recordedTransaction;
 
   /// The web's key for [source], said on every row of the log.
   String get sourceKey => switch (source) {

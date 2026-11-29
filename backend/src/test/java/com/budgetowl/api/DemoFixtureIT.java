@@ -1541,6 +1541,12 @@ class DemoFixtureIT extends ApiTestBase {
         for (String typed : List.of("Co", "Gr", "Corner%20Kitchen")) {
             record.send(owner, "GET", "/api/transactions/payee-suggestions?typed=" + typed, null);
         }
+        // The record sheet's "Envelope" lists the month's envelopes; this household has none.
+        record.send(
+                owner,
+                "GET",
+                "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+                null);
         record.send(owner, "GET", "/api/transfers/" + demo.augustTransfer(), null);
         // Two rows going the same way cannot be one transfer — a real 422, rendered from its code.
         record.send(
@@ -1564,6 +1570,12 @@ class DemoFixtureIT extends ApiTestBase {
         nameRows(demo.stable());
         record.in("added");
         readTheLedger(record, owner, demo);
+        // The record sheet is still open as the save lands, so its envelopes are read again.
+        record.send(
+                owner,
+                "GET",
+                "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+                null);
         record.sendThen(
                 "deleted", owner, "DELETE", "/api/transactions/" + coffee.stringField("id"), null);
         record.in("deleted");

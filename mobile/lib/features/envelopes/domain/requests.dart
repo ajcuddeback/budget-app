@@ -42,23 +42,38 @@ Map<String, Object?> envelopePatch(Envelope original, EnvelopeForm form) {
 
 /// What the quick-add sheet holds: an amount, and everything else optional.
 final class EntryForm {
-  const EntryForm({required this.amount, required this.date, this.payeeName = '', this.note = ''});
+  const EntryForm({
+    required this.amount,
+    required this.date,
+    this.payeeName = '',
+    this.note = '',
+    this.paidFromAccountId = '',
+  });
 
   final String amount;
   final CalendarDate date;
   final String payeeName;
   final String note;
+
+  /// "Paid with". `''` is "not from an account"; only a new entry sends it.
+  final String paidFromAccountId;
 }
 
 /// `POST /api/envelopes/{id}/entries` with an amount, as the web's quick add sends it: the date
 /// always (the sheet opens on today), payee and note **omitted** when empty — an empty payee name
-/// is a validation failure, and cash out of a machine was not "with" anyone.
+/// is a validation failure, and cash out of a machine was not "with" anyone. `paidFromAccountId`
+/// only when an account was chosen: the same save then records the spending in it.
 Map<String, Object?> createEntryBody(EntryForm form) => {
   'amount': form.amount.trim(),
   'date': form.date.iso,
   if (form.payeeName.trim().isNotEmpty) 'payeeName': form.payeeName.trim(),
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
+  if (form.paidFromAccountId.isNotEmpty) 'paidFromAccountId': form.paidFromAccountId,
 };
+
+/// "Put in envelope": `POST /api/envelopes/{id}/entries` naming a transaction already recorded.
+/// The entry takes the transaction's figure; the account is not touched.
+Map<String, Object?> putInEnvelopeBody(String transactionId) => {'transactionId': transactionId};
 
 /// The patch for correcting an entry: the version and only what changed. `payeeName` and `note`
 /// are three-way, as on a transaction: absent keeps, null clears, a value sets.

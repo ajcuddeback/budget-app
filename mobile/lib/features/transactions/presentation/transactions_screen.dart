@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
@@ -10,10 +13,13 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_row.dart';
 import 'package:budget_owl/features/transactions/presentation/pair_sheet.dart';
+import 'package:budget_owl/features/transactions/presentation/put_in_envelope_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transaction_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transfer_sheet.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
@@ -35,6 +41,8 @@ import 'package:material_ui/material_ui.dart';
 /// - **A transfer is one thing with two rows.** Both legs show; Edit, Split and Delete act on the
 ///   pair through its group id, and a leg with none offers nothing.
 /// - **A `VIEWER` sees no write control** at all. The API refuses one regardless.
+/// - **A row says what it fulfils in the plan**, and spending that fulfils nothing can be put in
+///   an envelope. A plan item's "Paid from …" opens here on that transaction's account and day.
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
@@ -49,9 +57,33 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   String? _actionError;
 
   @override
+  void initState() {
+    super.initState();
+    // Asked for before this screen was first built: shown once it is.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_focus(ref.read(ledgerFocusProvider)));
+    });
+  }
+
+  @override
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  /// Opens the ledger on [transactionId]'s account and day, so it is the row in front of the
+  /// person. Read from the server, not guessed from the plan item: the transaction is the record.
+  Future<void> _focus(String? transactionId) async {
+    if (transactionId == null) return;
+    ref.read(ledgerFocusProvider.notifier).transaction = null;
+    try {
+      final shown = await ref.read(transactionsWriterProvider).get(transactionId);
+      if (!mounted) return;
+      _search.clear();
+      _filter(LedgerQuery(accountId: shown.accountId, from: shown.date, to: shown.date));
+    } on AppError catch (error) {
+      if (mounted) setState(() => _actionError = context.errorMessage(error));
+    }
   }
 
   void _filter(LedgerQuery next) => setState(() {
@@ -101,10 +133,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final l = context.l10n;
     final writer = ref.read(transactionsWriterProvider);
     final online = canWriteNowFrom(ref);
+    final base = ref.read(signedInProvider)?.membership?.baseCurrency ?? '';
     final choice = await showModalBottomSheet<_RowAction>(
       useRootNavigator: true,
       context: context,
-      builder: (sheetContext) => _RowActionsSheet(row: row, online: online),
+      // Large text can make the list taller than half the screen: it grows, then scrolls.
+      isScrollControlled: true,
+      builder: (sheetContext) =>
+          _RowActionsSheet(row: row, online: online, canPutInEnvelope: row.canPutInEnvelope(base)),
     );
     if (choice == null || !mounted) return;
     switch (choice) {
@@ -119,6 +155,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         );
       case _RowAction.pair:
         _said(await showPairSheet(context, row: row, ledger: ledger));
+      case _RowAction.putInEnvelope:
+        _said(await openSheet(context, PutInEnvelopeSheet(transaction: row)));
       case _RowAction.delete:
         final confirmed = await confirmAction(
           context,
@@ -181,6 +219,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final accounts = accountsSnapshot.data ?? const <Account>[];
     final categories = categoriesSnapshot.data ?? const <Category>[];
     final open = accounts.where((a) => !a.archived).toList();
+    ref.listen<String?>(ledgerFocusProvider, (_, next) => unawaited(_focus(next)));
+    // A new transaction opens on the filtered account, else the one this person recorded
+    // against last on this phone.
+    ref.watch(lastAccountProvider);
+    final remembered = ref.read(lastAccountProvider.notifier).pick(AccountAction.transaction, [
+      for (final a in open) a.id,
+    ]);
+    final defaultAccountId = _query.accountId ?? (remembered.isEmpty ? null : remembered);
     Account? selected;
     for (final a in accounts) {
       if (a.id == _query.accountId) selected = a;
@@ -204,7 +250,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         context,
                         accounts: accounts,
                         categories: categories,
-                        defaultAccountId: _query.accountId,
+                        defaultAccountId: defaultAccountId,
                       ),
                     )
                   : () => setState(() => _actionError = writesOffNow(context, ref)),
@@ -238,6 +284,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Lede(l.transactions_lede),
           Gutter(
             child: TextField(
               controller: _search,
@@ -488,13 +535,23 @@ class _LedgerBody extends StatelessWidget {
   }
 }
 
-enum _RowAction { categorise, edit, pair, delete, editTransfer, split, deleteTransfer }
+enum _RowAction {
+  categorise,
+  putInEnvelope,
+  edit,
+  pair,
+  delete,
+  editTransfer,
+  split,
+  deleteTransfer,
+}
 
 class _RowActionsSheet extends StatelessWidget {
-  const _RowActionsSheet({required this.row, required this.online});
+  const _RowActionsSheet({required this.row, required this.online, required this.canPutInEnvelope});
 
   final Transaction row;
   final bool online;
+  final bool canPutInEnvelope;
 
   @override
   Widget build(BuildContext context) {
@@ -508,35 +565,44 @@ class _RowActionsSheet extends StatelessWidget {
     );
 
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Gutter(
-            child: Semantics(
-              header: true,
-              child: Text(
-                l.transactions_actionsFor(rowTitle(context, row)),
-                style: Theme.of(context).textTheme.titleMedium,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Gutter(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l.transactions_actionsFor(rowTitle(context, row)),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
             ),
-          ),
-          if (row.transfer && transferId == null)
-            Lede(l.transactions_transferPairOnly)
-          else if (row.transfer) ...[
-            action(_RowAction.editTransfer, Icons.edit_outlined, l.common_edit),
-            action(_RowAction.split, Icons.call_split, l.transactions_split),
-            action(_RowAction.deleteTransfer, Icons.delete_outline, l.common_delete, danger: true),
-          ] else ...[
-            if (row.needsCategory)
-              action(_RowAction.categorise, Icons.category_outlined, l.transactions_categorise),
-            action(_RowAction.edit, Icons.edit_outlined, l.common_edit),
-            action(_RowAction.pair, Icons.link, l.transactions_pair),
-            action(_RowAction.delete, Icons.delete_outline, l.common_delete, danger: true),
+            if (row.transfer && transferId == null)
+              Lede(l.transactions_transferPairOnly)
+            else if (row.transfer) ...[
+              action(_RowAction.editTransfer, Icons.edit_outlined, l.common_edit),
+              action(_RowAction.split, Icons.call_split, l.transactions_split),
+              action(
+                _RowAction.deleteTransfer,
+                Icons.delete_outline,
+                l.common_delete,
+                danger: true,
+              ),
+            ] else ...[
+              if (row.needsCategory)
+                action(_RowAction.categorise, Icons.category_outlined, l.transactions_categorise),
+              if (canPutInEnvelope)
+                action(_RowAction.putInEnvelope, Icons.mail_outline, l.transactions_putInEnvelope),
+              action(_RowAction.edit, Icons.edit_outlined, l.common_edit),
+              action(_RowAction.pair, Icons.link, l.transactions_pair),
+              action(_RowAction.delete, Icons.delete_outline, l.common_delete, danger: true),
+            ],
+            if (!online) const Gutter(child: OfflineNote()),
+            const SizedBox(height: SpaceTokens.s4),
           ],
-          if (!online) const Gutter(child: OfflineNote()),
-          const SizedBox(height: SpaceTokens.s4),
-        ],
+        ),
       ),
     );
   }

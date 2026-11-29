@@ -129,7 +129,7 @@ The one new API route. Public, so the app can identify a server before anyone si
 - `GET /api/meta` joins the short list of public routes in `authentication-and-households.md`;
   that list and `AuthorizationIT`'s public-route set are updated with it.
 - *Wipe local state* means: the token, the Drift database file and its key, the cached user and
-  household, what the app or a plugin left in the temporary directory (an exported CSV in
+  household, the accounts each person last paid with (`budget_owl.last_account`), what the app or a plugin left in the temporary directory (an exported CSV in
   `budget-owl-export/`, share_plus's copies of our exports, file_selector_android's
   `<uuid>/<name>` copy of a picked statement, file_selector_ios's `tmp/<bundle id>-Inbox/`:
   `core/storage/temp_files.dart`), and any in-memory state. The temporary-directory sweep also
@@ -210,7 +210,7 @@ from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 | Area | Feature doc | Notes for mobile |
 |---|---|---|
 | Connect, sign in, setup, join | authentication-and-households | Connect screen is mobile-only |
-| Transactions and transfers | transactions, transfers | Add sheet reachable from a floating button on Transactions |
+| Transactions and transfers | transactions, transfers | Add sheet reachable from a floating button on Transactions; **Put in envelope** is in a row's actions, and a row's envelope and bill chips are labels, not links |
 | Check-in | weekly-check-in | Already designed one step per screen |
 | Bills & income | bills-and-income | |
 | Accounts | accounts | |
@@ -257,6 +257,9 @@ secure storage   server_url, server_ca_pin and server_ca_name (Android, when the
                  a user CA), token (with the origin that issued it), cache_key
 drift (sqlcipher) cache_entries(key TEXT PK, household_id TEXT, body TEXT, fetched_at INT, bytes INT)
 shared prefs     theme override, text-only UI preferences — never anything financial
+app support      budget_owl.last_account: per signed-in user id, the account id last used for an
+                 envelope entry, a bill payment and a transaction (money-flow.md); wiped with the
+                 session
 ```
 
 ## API
@@ -623,9 +626,11 @@ through (now opaque).
 
 - **Settle before the first public mobile release: a newer phone against an older server.** The
   API version (`InstanceMetaService`) is still 1, but request shapes have grown since: the payment
-  preview's `paidDate` (ADR-0043), the check-in completion's `today`, and a bill's one-tap mark
-  paid `today`. The server refuses unknown JSON fields, so a phone newer than its server gets a
-  400 on every check-in completion, payment preview and Mark paid. The version check at connect
+  preview's `paidDate` (ADR-0043), the check-in completion's `today`, a bill's one-tap mark paid
+  `today`, and money flow's `paidFromAccountId` on an envelope entry and a bill payment and
+  `envelopeId` on a new transaction (money-flow.md). The server refuses unknown JSON fields, so a
+  phone newer than its server gets a 400 on every check-in completion, payment preview and Mark
+  paid, and on every save that names a **Paid with**, **Paid from** or **Envelope**. The version check at connect
   passes, because neither side moved. Until that is fixed, **upgrade the server before installing
   a new phone build** (CLAUDE.md #11). Before a store release, either bump the API version and the
   phone's minimum whenever a request shape grows, or send new fields only to servers that report

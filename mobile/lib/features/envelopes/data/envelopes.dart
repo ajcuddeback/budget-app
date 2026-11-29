@@ -121,6 +121,10 @@ final class EnvelopesWriter {
   Future<void> logEntry(Envelope envelope, EntryForm form) =>
       _write('POST', '${_one(envelope.id)}/entries', createEntryBody(form));
 
+  /// "Put in envelope": counts a transaction already recorded against [envelopeId].
+  Future<void> putIn(String envelopeId, String transactionId) =>
+      _write('POST', '${_one(envelopeId)}/entries', putInEnvelopeBody(transactionId));
+
   Future<bool> updateEntry(Envelope envelope, EnvelopeEntry original, EntryForm form) async {
     final patch = entryPatch(original, form);
     if (patchIsEmpty(patch)) return false;

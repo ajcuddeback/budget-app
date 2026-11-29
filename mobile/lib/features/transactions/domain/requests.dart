@@ -17,6 +17,7 @@ final class TransactionForm {
     this.categoryId,
     this.note = '',
     this.status = TransactionStatus.cleared,
+    this.envelopeId,
   });
 
   /// An existing row, for editing it.
@@ -44,6 +45,9 @@ final class TransactionForm {
   final String note;
   final TransactionStatus status;
 
+  /// "Envelope": also file it there, in the same save. Only a new transaction sends it.
+  final String? envelopeId;
+
   String get signedAmount => direction == Direction.out ? '-${amount.text}' : amount.text;
 }
 
@@ -58,6 +62,9 @@ Map<String, Object?> createTransactionBody(TransactionForm form) => {
   if (form.payeeName.trim().isNotEmpty) 'payeeName': form.payeeName.trim(),
   if (form.categoryId != null) 'categoryId': form.categoryId,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
+  // Only money leaving can be envelope spending: a choice left behind by switching direction is
+  // not sent.
+  if (form.envelopeId != null && form.direction == Direction.out) 'envelopeId': form.envelopeId,
 };
 
 /// The patch for an edit: the version and **only what changed**.
