@@ -58,11 +58,10 @@ having that conversation with them yourself too.
 
 ## What you'll see
 
-Your account is created and you are signed in straight away. You land on the **Transactions**
-screen, which is where Budget Owl starts every time — it's empty for now, because you haven't
-recorded anything yet.
+Your account is created and you are signed in straight away. You land on **Home**, which is where
+Budget Owl starts every time: [see how your month is going](see-how-your-month-is-going.md).
 
-![The Transactions screen you land on after creating your account, with nothing recorded yet.](../images/create-your-account--setup-done.png)
+![The Home screen you land on after creating your account.](../images/create-your-account--setup-done.png)
 
 Your household already has a set of categories waiting for you, so you can start recording as soon
 as you've added an account.

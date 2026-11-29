@@ -1,18 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../../../core/auth.service';
+import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { Week } from '../data/check-in.models';
 import { CheckInService } from '../data/check-in.service';
 import { Said } from '../data/check-in-text';
 
 /**
- * The home card's content as a prompt at the top of the ledger (`weekly-check-in.md`, UI, "Where
- * it is reached"): *"Check-in · Due Sunday. 3 charges waiting on a category. · Start now"*.
+ * Home's check-in card (`dashboard.md`, `weekly-check-in.md`, UI, "Where it is reached"):
+ * *"Check-in · Due Sunday. 3 charges waiting on a category. · Start now"*.
  *
  * **A convenience, never a gate.** It asks for the week containing the server's today; a refusal
- * of any kind (no household, a network failure) simply shows nothing, and the ledger under it is
- * untouched. Hidden on a completed week.
+ * of any kind (no household, a network failure) simply shows nothing, and the cards around it are
+ * untouched. Hidden on a completed week. A `VIEWER` may read a check-in but not start one, so the
+ * button says **Open**.
  */
 @Component({
   selector: 'app-check-in-prompt',
@@ -29,7 +32,7 @@ import { Said } from '../data/check-in-text';
         </div>
         <div>
           <a class="btn btn-primary" routerLink="/check-in">
-            {{ (week.status === 'DRAFT' ? 'checkIn.prompt.continue' : 'checkIn.prompt.start') | t }}
+            {{ action() | t }}
           </a>
         </div>
       </aside>
@@ -51,7 +54,16 @@ import { Said } from '../data/check-in-text';
 })
 export class CheckInPromptComponent {
   private readonly service = inject(CheckInService);
+  private readonly auth = inject(AuthService);
   private readonly week = signal<Week | null>(null);
+
+  protected readonly action = computed<MessageKey>(() =>
+    this.auth.membership()?.role === 'VIEWER'
+      ? 'checkIn.prompt.open'
+      : this.week()?.status === 'DRAFT'
+        ? 'checkIn.prompt.continue'
+        : 'checkIn.prompt.start',
+  );
 
   protected readonly shown = computed(() => {
     const week = this.week();

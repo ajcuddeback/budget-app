@@ -1,0 +1,12 @@
+/* Narrow: one column, which is the cards' own order. From the debt plan's breakpoint: two. */
+.columns {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

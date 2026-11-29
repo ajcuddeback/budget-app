@@ -723,11 +723,10 @@ Every string comes from `en.json`, and every amount, date and month goes through
 formatters. Payee names arrive from bank files, so each one renders in its own `dir="auto"`
 element (the `file-import.md` bidi control).
 
-**Where it is reached.** The canvas reaches it only from the home card, and the home screen is not
-a slice. *Assumed:* a **Check-in** item in the main nav, and the home card's content as a prompt at
-the top of the landing page (Transactions, `transactions.md`): *"Check-in · Due Sunday. 3 charges
-waiting on a category. · Start now"*. For a draft the prompt reads *"Continue"*, and on a
-completed week it is hidden. The count comes from `GET /api/check-ins/{week}`.
+**Where it is reached.** A **Check-in** item in the main nav, and Home's check-in card at the top
+of Home (`dashboard.md`): *"Check-in · Due Sunday. 3 charges waiting on a category. · Start now"*.
+For a draft the button reads *"Continue"*, for a `VIEWER` *"Open"*, and on a completed week the
+card is hidden. The count comes from `GET /api/check-ins/current`.
 
 **Every answer saves as it is given**, and the screen says so: *"Your answers are kept as you go,
 on any device. Nothing changes in your budget until you finish."* This replaces the canvas's

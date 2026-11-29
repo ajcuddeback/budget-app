@@ -35,3 +35,23 @@ export function periodAsDate(period: string): Date {
 export function isPeriod(value: string): boolean {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
+
+/** Today as `YYYY-MM-DD`, in the viewer's own calendar — a calendar date, never an instant. */
+export function currentDate(now: Date = new Date()): string {
+  return `${currentPeriod(now)}-${`${now.getDate()}`.padStart(2, '0')}`;
+}
+
+/** The `YYYY-MM-DD` date `days` later (earlier when negative), by the calendar. */
+export function shiftDate(date: string, days: number): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return currentDate(new Date(year, month - 1, day + days));
+}
+
+/** Whole days from one `YYYY-MM-DD` date to another, negative when `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  const utc = (date: string): number => {
+    const [year, month, day] = date.split('-').map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((utc(to) - utc(from)) / 86_400_000);
+}

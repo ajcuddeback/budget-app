@@ -289,7 +289,7 @@ for (const theme of THEMES) {
 
       // The guard sends a signed-in non-administrator home rather than to sign-in: they are
       // signed in, and there is nothing to sign in as.
-      await expect.poll(() => new URL(page.url()).pathname).toBe('/transactions');
+      await expect.poll(() => new URL(page.url()).pathname).toBe('/home');
       await expect(page.getByRole('heading', { name: 'Administration' })).toHaveCount(0);
       expect(calls.filter((call) => call.path.startsWith('/api/admin'))).toEqual([]);
 

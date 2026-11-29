@@ -105,6 +105,7 @@ describe('App', () => {
       fixture.nativeElement.querySelectorAll('nav a'),
     ).map((link) => link.textContent?.trim());
     expect(links).toEqual([
+      'Home',
       'Transactions',
       'Check-in',
       'Accounts',

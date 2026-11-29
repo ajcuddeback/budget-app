@@ -17,7 +17,8 @@ test.beforeEach(async ({ page }) => {
 
 test('@doc create your account on a new instance', async ({ page, doc }) => {
     doc.guide('create-your-account');
-    await mockApi(page, { session: 'anonymous', freshInstance: true });
+    await mockApi(page, { session: 'anonymous', freshInstance: true, today: '2026-08-20' });
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Set up Budget Owl', level: 1 })).toBeVisible();
     await doc.capture('setup-form', 'The Set up Budget Owl screen with an empty form.', { fullPage: true });
@@ -39,10 +40,10 @@ test('@doc create your account on a new instance', async ({ page, doc }) => {
 
     await page.getByLabel('Password').fill('a long fixture passphrase');
     await page.getByRole('button', { name: 'Create account' }).click();
-    // Signing in lands on the ledger now: it is the screen somebody opens Budget Owl to use.
-    await expect(page).toHaveURL(/\/transactions$/);
-    await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
-    await doc.capture('setup-done', 'The Transactions screen you land on after creating your account, with nothing recorded yet.', { fullPage: true });
+    // Signing in lands on Home, which names the month: the demo's, so the capture is the same twice.
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByRole('heading', { name: "What's left" })).toBeVisible();
+    await doc.capture('setup-done', 'The Home screen you land on after creating your account.');
 });
 
 test('@doc sign in', async ({ page, doc }) => {

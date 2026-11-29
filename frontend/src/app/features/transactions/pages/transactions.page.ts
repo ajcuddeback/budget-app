@@ -15,7 +15,6 @@ import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
-import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
@@ -98,7 +97,6 @@ interface PendingTransferDelete {
     TransferDialogComponent,
     PairDialogComponent,
     ConfirmDialogComponent,
-    CheckInPromptComponent,
     PutInEnvelopeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

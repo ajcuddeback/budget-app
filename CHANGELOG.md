@@ -11,6 +11,19 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- **Home**, on the web: the app now opens on one page showing how the month is going. What's
+  left, bills coming up in the next two weeks, the envelopes running lowest, your accounts, goals
+  and debt, each opening its own page. The weekly check-in card moves here from the top of
+  Transactions. Home only reads; nothing on it changes your budget.
+
+### Upgrading
+
+- No migration and no API change. After upgrading, the web app lands on Home instead of
+  Transactions; bookmarks to `/transactions` and every other page still work. The phone app is
+  unchanged.
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new
