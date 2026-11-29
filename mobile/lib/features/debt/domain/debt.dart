@@ -24,25 +24,32 @@ enum TermSource {
   };
 }
 
-enum DebtKind {
-  creditCard,
-  installment;
+/// What the household calls a debt. A label: the arithmetic is the same for every one.
+enum DebtType {
+  creditCard('CREDIT_CARD'),
+  carLoan('CAR_LOAN'),
+  studentLoan('STUDENT_LOAN'),
+  mortgage('MORTGAGE'),
+  personalLoan('PERSONAL_LOAN'),
+  medical('MEDICAL'),
+  other('OTHER');
 
-  static DebtKind? parse(String wire) => switch (wire) {
-    'CREDIT_CARD' => creditCard,
-    'INSTALLMENT' => installment,
-    _ => null,
-  };
+  DebtType(this.wire);
 
-  String get wire => this == creditCard ? 'CREDIT_CARD' : 'INSTALLMENT';
+  final String wire;
 
-  String get messageKey => 'debt.kind.$wire';
+  static DebtType? parse(String wire) => values.where((type) => type.wire == wire).firstOrNull;
+
+  /// The kind this type decides: a credit card revolves, every other type is an installment.
+  String get kind => this == creditCard ? 'CREDIT_CARD' : 'INSTALLMENT';
+
+  String get messageKey => 'debt.type.$wire';
 }
 
-/// The web's key for a kind, a newer server's unknown one included.
-String debtKindKey(String wire) => switch (DebtKind.parse(wire)) {
-  final DebtKind kind => kind.messageKey,
-  null => 'debt.kind.unknown',
+/// The web's key for a type, a newer server's unknown one included.
+String debtTypeKey(String wire) => switch (DebtType.parse(wire)) {
+  final DebtType type => type.messageKey,
+  null => 'debt.type.unknown',
 };
 
 enum Strategy {
@@ -96,6 +103,7 @@ final class Debt {
     required this.id,
     required this.name,
     required this.kind,
+    required this.type,
     required this.currency,
     required this.balance,
     required this.balanceSource,
@@ -133,6 +141,10 @@ final class Debt {
     id: json.string('id'),
     name: json.string('name'),
     kind: json.string('kind'),
+    // A response cached from a server that predates types carries the kind alone.
+    type:
+        json.stringOrNull('type') ??
+        (json.string('kind') == 'CREDIT_CARD' ? DebtType.creditCard.wire : DebtType.other.wire),
     servicer: json.stringOrNull('servicer'),
     currency: json.string('currency'),
     balance: json.amount('balance'),
@@ -171,6 +183,9 @@ final class Debt {
 
   /// The wire kind: a newer server's kind is still a debt.
   final String kind;
+
+  /// The wire type, which is what the screens name the debt by.
+  final String type;
   final String? servicer;
   final String currency;
 

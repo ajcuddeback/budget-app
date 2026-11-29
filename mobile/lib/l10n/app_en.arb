@@ -3946,14 +3946,6 @@
   "@debt_field_currencyHint": {
     "description": "Web en.json \"debt.field.currencyHint\"."
   },
-  "debt_field_kind": "Kind",
-  "@debt_field_kind": {
-    "description": "Web en.json \"debt.field.kind\"."
-  },
-  "debt_field_kindHint": "A card revolves; an installment loan has a term.",
-  "@debt_field_kindHint": {
-    "description": "Web en.json \"debt.field.kindHint\"."
-  },
   "debt_field_minimum": "Minimum payment",
   "@debt_field_minimum": {
     "description": "Web en.json \"debt.field.minimum\"."
@@ -3993,6 +3985,14 @@
   "debt_field_servicerHint": "Optional. The lender or servicer on the statement.",
   "@debt_field_servicerHint": {
     "description": "Web en.json \"debt.field.servicerHint\"."
+  },
+  "debt_field_type": "Type",
+  "@debt_field_type": {
+    "description": "Web en.json \"debt.field.type\"."
+  },
+  "debt_field_typeHint": "A credit card's balance can go up again. Every other type is a loan you pay down.",
+  "@debt_field_typeHint": {
+    "description": "Web en.json \"debt.field.typeHint\"."
   },
   "debt_footer": "Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — {minimums}",
   "@debt_footer": {
@@ -4178,18 +4178,6 @@
       }
     }
   },
-  "debt_kind_CREDIT_CARD": "Credit card",
-  "@debt_kind_CREDIT_CARD": {
-    "description": "Web en.json \"debt.kind.CREDIT_CARD\"."
-  },
-  "debt_kind_INSTALLMENT": "Installment",
-  "@debt_kind_INSTALLMENT": {
-    "description": "Web en.json \"debt.kind.INSTALLMENT\"."
-  },
-  "debt_kind_unknown": "Debt",
-  "@debt_kind_unknown": {
-    "description": "Web en.json \"debt.kind.unknown\"."
-  },
   "debt_lede": "Your balances, one order of attack. Minimums come from your bills; the extra comes from what is left after your goals.",
   "@debt_lede": {
     "description": "Web en.json \"debt.lede\"."
@@ -4247,11 +4235,11 @@
       }
     }
   },
-  "debt_naming": "{kind} · {servicer}",
+  "debt_naming": "{typeValue} · {servicer}",
   "@debt_naming": {
     "description": "Web en.json \"debt.naming\".",
     "placeholders": {
-      "kind": {
+      "typeValue": {
         "type": "String"
       },
       "servicer": {
@@ -4713,6 +4701,38 @@
   "debt_title": "Debt plan",
   "@debt_title": {
     "description": "Web en.json \"debt.title\"."
+  },
+  "debt_type_CAR_LOAN": "Car loan",
+  "@debt_type_CAR_LOAN": {
+    "description": "Web en.json \"debt.type.CAR_LOAN\"."
+  },
+  "debt_type_CREDIT_CARD": "Credit card",
+  "@debt_type_CREDIT_CARD": {
+    "description": "Web en.json \"debt.type.CREDIT_CARD\"."
+  },
+  "debt_type_MEDICAL": "Medical",
+  "@debt_type_MEDICAL": {
+    "description": "Web en.json \"debt.type.MEDICAL\"."
+  },
+  "debt_type_MORTGAGE": "Mortgage",
+  "@debt_type_MORTGAGE": {
+    "description": "Web en.json \"debt.type.MORTGAGE\"."
+  },
+  "debt_type_OTHER": "Other loan",
+  "@debt_type_OTHER": {
+    "description": "Web en.json \"debt.type.OTHER\"."
+  },
+  "debt_type_PERSONAL_LOAN": "Personal loan",
+  "@debt_type_PERSONAL_LOAN": {
+    "description": "Web en.json \"debt.type.PERSONAL_LOAN\"."
+  },
+  "debt_type_STUDENT_LOAN": "Student loan",
+  "@debt_type_STUDENT_LOAN": {
+    "description": "Web en.json \"debt.type.STUDENT_LOAN\"."
+  },
+  "debt_type_unknown": "Debt",
+  "@debt_type_unknown": {
+    "description": "Web en.json \"debt.type.unknown\"."
   },
   "debt_updated": "Terms saved.",
   "@debt_updated": {

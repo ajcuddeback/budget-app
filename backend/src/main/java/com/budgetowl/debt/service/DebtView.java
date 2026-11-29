@@ -16,6 +16,7 @@ import java.util.UUID;
  * the reason this record is as wide as it is — pairing a value with its provenance is what the
  * screen renders.
  *
+ * @param type what the household calls it, which decides {@code kind}
  * @param balance what is owed now, derived. {@code balanceSource} says what kind of figure it is
  * @param estimatedMonths how many months were assumed to get there; {@code balanceStale} is true
  *     past the estimation cap, where the figure reverts to the last one somebody confirmed
@@ -35,6 +36,7 @@ public record DebtView(
         UUID id,
         String name,
         String kind,
+        String type,
         String servicer,
         String currency,
         Money balance,

@@ -68,6 +68,11 @@ public class Debt implements HouseholdOwned {
     @Column(name = "kind", nullable = false)
     private DebtKind kind;
 
+    /** Always one of {@link #kind}'s types: {@code ck_debts_type_kind}. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false)
+    private DebtType type;
+
     @Column(name = "servicer")
     private String servicer;
 
@@ -161,7 +166,7 @@ public class Debt implements HouseholdOwned {
         debt.householdId = household.id();
         debt.currency = anchorBalance.currency().getCurrencyCode();
         debt.rename(name);
-        debt.kind = Objects.requireNonNull(kind, "kind");
+        debt.reclassify(kind);
         debt.anchorAt(anchorBalance, anchorDate, BalanceSource.CONFIRMED);
         debt.setMinimumPayment(minimumPayment);
         return debt;
@@ -182,6 +187,10 @@ public class Debt implements HouseholdOwned {
 
     public DebtKind kind() {
         return kind;
+    }
+
+    public DebtType type() {
+        return type;
     }
 
     public Optional<String> servicer() {
@@ -295,8 +304,20 @@ public class Debt implements HouseholdOwned {
         this.name = trimmed;
     }
 
+    /**
+     * A new kind keeps the type where it is one of that kind's, and takes the kind's own if not.
+     */
     public void reclassify(DebtKind newKind) {
         this.kind = Objects.requireNonNull(newKind, "kind");
+        if (type == null || type.kind() != newKind) {
+            this.type = DebtType.of(newKind);
+        }
+    }
+
+    /** A new type, and the kind it decides. */
+    public void retype(DebtType newType) {
+        this.type = Objects.requireNonNull(newType, "type");
+        this.kind = newType.kind();
     }
 
     /** A blank servicer is cleared rather than stored: {@code ck_debts_servicer} refuses one. */

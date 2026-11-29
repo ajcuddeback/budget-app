@@ -211,7 +211,8 @@ because a number derived from six months means something different from a number
 ### Debt and DebtPayment
 First-class, and the most arithmetically demanding part of the product.
 
-`Debt`: `name`, `kind` (`CREDIT_CARD` | `INSTALLMENT`), `originalBalance`, `apr`,
+`Debt`: `name`, `kind` (`CREDIT_CARD` | `INSTALLMENT`), `type` (car loan, mortgage and others —
+see `debt-plan.md`, Types), `originalBalance`, `apr`,
 `minimumPayment`, `accountId` (nullable — a debt need not be linked), plus the **balance anchor**:
 `anchorBalance`, `anchorDate` and `balanceSource` (`LINKED_STATEMENT` | `CONFIRMED` |
 `ESTIMATED`).

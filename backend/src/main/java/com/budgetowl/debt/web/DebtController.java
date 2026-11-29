@@ -92,6 +92,7 @@ public class DebtController {
                                 new NewDebt(
                                         body.name(),
                                         body.kind(),
+                                        body.type(),
                                         body.servicer(),
                                         body.currency(),
                                         body.balance(),
@@ -132,6 +133,7 @@ public class DebtController {
                         new DebtChanges(
                                 body.name(),
                                 body.kind(),
+                                body.type(),
                                 body.servicerChange(),
                                 body.minimumPayment(),
                                 body.originalBalanceChange(),

@@ -29,19 +29,40 @@ export function termSourceKey(source: string): MessageKey {
     : 'debt.source.unknown';
 }
 
-export const DEBT_KINDS = ['CREDIT_CARD', 'INSTALLMENT'] as const;
+export type DebtKind = 'CREDIT_CARD' | 'INSTALLMENT';
 
-export type DebtKind = (typeof DEBT_KINDS)[number];
+/** What the household calls a debt. A label: the arithmetic is the same for every one. */
+export const DEBT_TYPES = [
+  'CREDIT_CARD',
+  'CAR_LOAN',
+  'STUDENT_LOAN',
+  'MORTGAGE',
+  'PERSONAL_LOAN',
+  'MEDICAL',
+  'OTHER',
+] as const;
 
-const DEBT_KIND_KEY: Readonly<Record<DebtKind, MessageKey>> = {
-  CREDIT_CARD: 'debt.kind.CREDIT_CARD',
-  INSTALLMENT: 'debt.kind.INSTALLMENT',
+export type DebtType = (typeof DEBT_TYPES)[number];
+
+const DEBT_TYPE_KEY: Readonly<Record<DebtType, MessageKey>> = {
+  CREDIT_CARD: 'debt.type.CREDIT_CARD',
+  CAR_LOAN: 'debt.type.CAR_LOAN',
+  STUDENT_LOAN: 'debt.type.STUDENT_LOAN',
+  MORTGAGE: 'debt.type.MORTGAGE',
+  PERSONAL_LOAN: 'debt.type.PERSONAL_LOAN',
+  MEDICAL: 'debt.type.MEDICAL',
+  OTHER: 'debt.type.OTHER',
 };
 
-export function debtKindKey(kind: string): MessageKey {
-  return (DEBT_KINDS as readonly string[]).includes(kind)
-    ? DEBT_KIND_KEY[kind as DebtKind]
-    : 'debt.kind.unknown';
+export function debtTypeKey(type: string): MessageKey {
+  return (DEBT_TYPES as readonly string[]).includes(type)
+    ? DEBT_TYPE_KEY[type as DebtType]
+    : 'debt.type.unknown';
+}
+
+/** The kind a type decides: a credit card revolves, and every other type is an installment. */
+export function kindOfType(type: DebtType): DebtKind {
+  return type === 'CREDIT_CARD' ? 'CREDIT_CARD' : 'INSTALLMENT';
 }
 
 /**
@@ -139,6 +160,7 @@ export interface Debt {
   id: string;
   name: string;
   kind: DebtKind;
+  type: DebtType;
   servicer: string | null;
   /** The debt's own currency — an account-linked debt takes the account's (ADR-0022). */
   currency: string;
@@ -441,7 +463,9 @@ export interface SolvedTerms {
  */
 export interface CreateDebtRequest {
   name: string;
+  /** Sent beside `type`, which decides it: the server refuses a pair that disagrees. */
   kind: DebtKind;
+  type: DebtType;
   servicer?: string;
   currency?: string;
   balance: string;
@@ -472,7 +496,8 @@ export interface CreateDebtRequest {
 export interface UpdateDebtRequest {
   version: number;
   name?: string;
-  kind?: DebtKind;
+  /** Sets the kind as well. */
+  type?: DebtType;
   /** Three-way. A blank string is a clear, which the server treats as a cleared servicer. */
   servicer?: string | null;
   minimumPayment?: string;

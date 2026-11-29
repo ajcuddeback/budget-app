@@ -20,7 +20,7 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Bill } from '../../bills/data/bills.models';
-import { DEBT_KINDS, Debt, debtKindKey } from '../data/debt.models';
+import { DEBT_TYPES, Debt, DebtType, debtTypeKey } from '../data/debt.models';
 import { DebtFormValue, debtFormFrom, newDebtForm } from '../data/debt-patch';
 
 const NAME_MAX_LENGTH = 60;
@@ -79,8 +79,8 @@ export class DebtDialogComponent {
   readonly submitted = output<DebtFormValue>();
   readonly closed = output<void>();
 
-  protected readonly kinds = DEBT_KINDS;
-  protected readonly kindKey = debtKindKey;
+  protected readonly types = DEBT_TYPES;
+  protected readonly typeKey = debtTypeKey;
 
   protected readonly editing = computed(() => this.debt() !== null);
   protected readonly titleKey = computed<MessageKey>(() =>
@@ -96,7 +96,7 @@ export class DebtDialogComponent {
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
-    kind: ['CREDIT_CARD' as (typeof DEBT_KINDS)[number], [Validators.required]],
+    type: ['CREDIT_CARD' as DebtType, [Validators.required]],
     servicer: ['', [Validators.maxLength(SERVICER_MAX_LENGTH)]],
     currency: [''],
     balance: ['', [Validators.required, Validators.pattern(AMOUNT)]],

@@ -483,7 +483,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                         "POST",
                         "/api/debts",
                         """
-                        {"name":"Store card","kind":"CREDIT_CARD","servicer":"Argos",
+                        {"name":"Store card","kind":"CREDIT_CARD","type":"CREDIT_CARD","servicer":"Argos",
                          "balance":"1240","balanceDate":"2026-05-20","apr":"29.9",
                          "minimumPayment":"45"}
                         """);
@@ -517,7 +517,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                         "POST",
                         "/api/debts",
                         """
-                        {"name":"Old overdraft","kind":"CREDIT_CARD","servicer":"Monzo",
+                        {"name":"Old overdraft","kind":"CREDIT_CARD","type":"CREDIT_CARD","servicer":"Monzo",
                          "balance":"860","balanceDate":"2025-06-20","apr":"39.9",
                          "minimumPayment":"25"}
                         """);
@@ -1174,7 +1174,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 debt(
                         owner,
                         "Car loan",
-                        "INSTALLMENT",
+                        "CAR_LOAN",
                         "Ally",
                         "10650.00",
                         "6.400",
@@ -1186,7 +1186,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 debt(
                         owner,
                         "Student loan",
-                        "INSTALLMENT",
+                        "STUDENT_LOAN",
                         "Nelnet",
                         "9650.00",
                         "4.500",
@@ -1355,7 +1355,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
     private static UUID debt(
             ApiClient owner,
             String name,
-            String kind,
+            String type,
             String servicer,
             String balance,
             String apr,
@@ -1368,13 +1368,16 @@ class MobilePlansFixtureIT extends ApiTestBase {
                         owner.post(
                                 "/api/debts",
                                 """
-                        {"name":"%s","kind":"%s","servicer":"%s","balance":"%s",
+                        {"name":"%s","kind":"%s","type":"%s","servicer":"%s","balance":"%s",
                          "balanceDate":"%s","apr":"%s","minimumPayment":"%s",
                          "originalBalance":%s,"billId":%s}
                         """
                                         .formatted(
                                                 name,
-                                                kind,
+                                                "CREDIT_CARD".equals(type)
+                                                        ? "CREDIT_CARD"
+                                                        : "INSTALLMENT",
+                                                type,
                                                 servicer,
                                                 balance,
                                                 balanceDate,

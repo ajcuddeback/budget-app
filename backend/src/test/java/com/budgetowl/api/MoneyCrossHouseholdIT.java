@@ -1136,11 +1136,12 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
                             // random UUID answers 404 against a completely unscoped findById.
                             jdbc.update(
                                     """
-                                    INSERT INTO debts (id, household_id, name, kind, servicer,
-                                                       currency, apr, minimum_payment,
+                                    INSERT INTO debts (id, household_id, name, kind, type,
+                                                       servicer, currency, apr, minimum_payment,
                                                        anchor_balance, anchor_date, balance_source,
                                                        bill_id, account_id)
-                                    VALUES (?, ?, ?, 'INSTALLMENT', ?, 'GBP', 29.900, 342.0000,
+                                    VALUES (?, ?, ?, 'INSTALLMENT', 'CAR_LOAN', ?, 'GBP', 29.900,
+                                            342.0000,
                                             9876.0000, DATE '2026-07-01', 'CONFIRMED', ?, ?)
                                     """,
                                     debt,

@@ -862,6 +862,80 @@ class CheckInIT extends CheckInTestBase {
                 .isZero();
     }
 
+    /**
+     * A base-currency bill whose charge is attached in the check-in, carrying the minimum of a debt
+     * in another currency, completed with the surplus paid to a base-currency debt: every write the
+     * completion makes touches one currency or the other, and none of them both.
+     */
+    @Test
+    void a_bill_and_its_debt_in_different_currencies_complete_with_the_surplus_paid_to_a_debt() {
+        Canvas canvas = canvasWeek();
+        ApiClient owner = canvas.household().owner();
+        UUID euroLoan =
+                UUID.fromString(
+                        ok(
+                                        owner.post(
+                                                "/api/debts",
+                                                """
+                                                {"name":"Euro loan","kind":"INSTALLMENT",
+                                                 "currency":"EUR","balance":"900.00",
+                                                 "balanceDate":"2026-08-16","apr":"29.90",
+                                                 "minimumPayment":"71.99","billId":"%s"}
+                                                """
+                                                        .formatted(canvas.id("internet"))),
+                                        201)
+                                .stringField("id"));
+        String charge = "chg." + canvas.id("comcast");
+        ok(owner.put(W34, null), 201);
+
+        ApiResponse refused =
+                owner.put(
+                        W34 + "/answers/" + charge,
+                        """
+                        {"billId":"%s","choice":"ATTACH","dueDate":"2026-08-25",
+                         "remember":true,"recordDebtPayment":true}
+                        """
+                                .formatted(canvas.id("internet")));
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.body()).contains("recordDebtPayment");
+        for (var canvasAnswer :
+                CanvasWeek.answers(canvas.ids(), this::seededCategoryId).entrySet()) {
+            answer(owner, canvasAnswer.getKey(), canvasAnswer.getValue());
+        }
+
+        JsonNode week = json(owner.get(W34));
+        String surplus = amount(figures(week).get("surplus"));
+        answer(
+                owner,
+                "alloc",
+                "{\"choice\":\"DEBT\",\"debtId\":\"%s\",\"amount\":\"%s\"}"
+                        .formatted(canvas.id("visaDebt"), surplus));
+
+        JsonNode done = json(ok(complete(owner), 200));
+
+        assertThat(done.get("status").asString()).isEqualTo("COMPLETED");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT status || ' ' || transaction_id FROM bill_occurrences"
+                                        + " WHERE bill_id = ? AND due_date = '2026-08-25'",
+                                String.class,
+                                canvas.id("internet")))
+                .isEqualTo("PAID " + canvas.id("comcast"));
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM debt_payments WHERE debt_id = ?",
+                                Long.class,
+                                euroLoan))
+                .isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT amount FROM debt_payments WHERE debt_id = ?"
+                                        + " AND provenance = 'CHECK_IN'",
+                                java.math.BigDecimal.class,
+                                canvas.id("visaDebt")))
+                .isEqualByComparingTo(surplus);
+    }
+
     // ---------------------------------------------------------------------------- helpers
 
     private UUID categoryOf(UUID transaction) {

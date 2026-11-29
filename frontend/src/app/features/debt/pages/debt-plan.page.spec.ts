@@ -32,6 +32,7 @@ const CARD: Debt = {
   id: 'd1',
   name: 'Visa',
   kind: 'CREDIT_CARD',
+  type: 'CREDIT_CARD',
   servicer: 'Chase',
   currency: 'GBP',
   balance: '6180.0000',
@@ -72,6 +73,7 @@ const CAR: Debt = {
   id: 'd2',
   name: 'Car loan',
   kind: 'INSTALLMENT',
+  type: 'CAR_LOAN',
   servicer: 'Alpine Auto Finance',
   balance: '10650.0000',
   apr: '6.400',
@@ -92,6 +94,7 @@ const STUDENT: Debt = {
   id: 'd3',
   name: 'Student loan',
   kind: 'INSTALLMENT',
+  type: 'STUDENT_LOAN',
   servicer: 'Nelnet',
   balance: '9650.0000',
   apr: '4.500',
@@ -878,6 +881,42 @@ describe('DebtPlanPage', () => {
 
     expect(debtsService.update).toHaveBeenCalledWith('d1', { version: 3, apr: null });
     expect(text(fixture)).toContain('now worked out from your other figures');
+  });
+
+  it('names each debt by its type and its servicer', async () => {
+    const shown = text(await render());
+
+    expect(shown).toContain('Credit card · Chase');
+    expect(shown).toContain('Car loan · Alpine Auto Finance');
+    expect(shown).toContain('Student loan · Nelnet');
+  });
+
+  it('offers every type when editing a debt, and sends the one picked', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    debtsService.update.mockReturnValue(of({}));
+
+    buttonNamed(root, 'Edit terms').click();
+    await settle(fixture);
+
+    const type = root.querySelector<HTMLSelectElement>('#debt-type')!;
+    expect([...type.options].map((option) => option.textContent?.trim())).toEqual([
+      'Credit card',
+      'Car loan',
+      'Student loan',
+      'Mortgage',
+      'Personal loan',
+      'Medical',
+      'Other loan',
+    ]);
+    type.value = 'MORTGAGE';
+    type.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(fixture);
+
+    buttonNamed(root, 'Save').click();
+    await settle(fixture);
+
+    expect(debtsService.update).toHaveBeenCalledWith('d1', { version: 3, type: 'MORTGAGE' });
   });
 
   it('names what the household’s own order costs, which neither card shows', async () => {

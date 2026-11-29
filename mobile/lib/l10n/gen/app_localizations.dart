@@ -4418,18 +4418,6 @@ abstract class AppLocalizations {
   /// **'Totals are worked out per currency, never converted.'**
   String get debt_field_currencyHint;
 
-  /// Web en.json "debt.field.kind".
-  ///
-  /// In en, this message translates to:
-  /// **'Kind'**
-  String get debt_field_kind;
-
-  /// Web en.json "debt.field.kindHint".
-  ///
-  /// In en, this message translates to:
-  /// **'A card revolves; an installment loan has a term.'**
-  String get debt_field_kindHint;
-
   /// Web en.json "debt.field.minimum".
   ///
   /// In en, this message translates to:
@@ -4489,6 +4477,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional. The lender or servicer on the statement.'**
   String get debt_field_servicerHint;
+
+  /// Web en.json "debt.field.type".
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get debt_field_type;
+
+  /// Web en.json "debt.field.typeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'A credit card\'s balance can go up again. Every other type is a loan you pay down.'**
+  String get debt_field_typeHint;
 
   /// Web en.json "debt.footer".
   ///
@@ -4628,24 +4628,6 @@ abstract class AppLocalizations {
   /// **'In {currency}.'**
   String debt_inCurrency(String currency);
 
-  /// Web en.json "debt.kind.CREDIT_CARD".
-  ///
-  /// In en, this message translates to:
-  /// **'Credit card'**
-  String get debt_kind_CREDIT_CARD;
-
-  /// Web en.json "debt.kind.INSTALLMENT".
-  ///
-  /// In en, this message translates to:
-  /// **'Installment'**
-  String get debt_kind_INSTALLMENT;
-
-  /// Web en.json "debt.kind.unknown".
-  ///
-  /// In en, this message translates to:
-  /// **'Debt'**
-  String get debt_kind_unknown;
-
   /// Web en.json "debt.lede".
   ///
   /// In en, this message translates to:
@@ -4703,8 +4685,8 @@ abstract class AppLocalizations {
   /// Web en.json "debt.naming".
   ///
   /// In en, this message translates to:
-  /// **'{kind} · {servicer}'**
-  String debt_naming(String kind, String servicer);
+  /// **'{typeValue} · {servicer}'**
+  String debt_naming(String typeValue, String servicer);
 
   /// Web en.json "debt.noProgress".
   ///
@@ -5185,6 +5167,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt plan'**
   String get debt_title;
+
+  /// Web en.json "debt.type.CAR_LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Car loan'**
+  String get debt_type_CAR_LOAN;
+
+  /// Web en.json "debt.type.CREDIT_CARD".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit card'**
+  String get debt_type_CREDIT_CARD;
+
+  /// Web en.json "debt.type.MEDICAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Medical'**
+  String get debt_type_MEDICAL;
+
+  /// Web en.json "debt.type.MORTGAGE".
+  ///
+  /// In en, this message translates to:
+  /// **'Mortgage'**
+  String get debt_type_MORTGAGE;
+
+  /// Web en.json "debt.type.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Other loan'**
+  String get debt_type_OTHER;
+
+  /// Web en.json "debt.type.PERSONAL_LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Personal loan'**
+  String get debt_type_PERSONAL_LOAN;
+
+  /// Web en.json "debt.type.STUDENT_LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Student loan'**
+  String get debt_type_STUDENT_LOAN;
+
+  /// Web en.json "debt.type.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get debt_type_unknown;
 
   /// Web en.json "debt.updated".
   ///

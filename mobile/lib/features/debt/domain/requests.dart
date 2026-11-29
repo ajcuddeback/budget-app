@@ -68,7 +68,7 @@ Map<String, Object?> termsPatch(
 final class DebtForm {
   const DebtForm({
     required this.name,
-    required this.kind,
+    required this.type,
     required this.balance,
     required this.balanceDate,
     required this.minimumPayment,
@@ -85,7 +85,7 @@ final class DebtForm {
   /// never presents a figure the household did not assert as though they had.
   factory DebtForm.of(Debt debt) => DebtForm(
     name: debt.name,
-    kind: DebtKind.parse(debt.kind) ?? DebtKind.creditCard,
+    type: DebtType.parse(debt.type) ?? DebtType.other,
     servicer: debt.servicer ?? '',
     currency: debt.currency,
     balance: trimAmount(debt.balance),
@@ -99,7 +99,7 @@ final class DebtForm {
   );
 
   final String name;
-  final DebtKind kind;
+  final DebtType type;
 
   /// Empty means none — on an edit, a **clear**.
   final String servicer;
@@ -128,7 +128,9 @@ final class DebtForm {
 /// horizon, which this form does not collect.
 Map<String, Object?> createDebtBody(DebtForm form) => {
   'name': form.name.trim(),
-  'kind': form.kind.wire,
+  // The kind beside the type that decides it, for the server's required field.
+  'kind': form.type.kind,
+  'type': form.type.wire,
   'balance': form.balance.trim(),
   'balanceDate': form.balanceDate.iso,
   'minimumPayment': form.minimumPayment.trim(),
@@ -149,7 +151,7 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   final patch = termsPatch(original.version, apr: _aprChange(original, form));
   final name = form.name.trim();
   if (name != original.name) patch['name'] = name;
-  if (form.kind.wire != original.kind) patch['kind'] = form.kind.wire;
+  if (form.type.wire != original.type) patch['type'] = form.type.wire;
   final minimum = form.minimumPayment.trim();
   if (!sameAmount(minimum, original.minimumPayment)) patch['minimumPayment'] = minimum;
   // Nullable text and the links: absent keeps them, null clears them.

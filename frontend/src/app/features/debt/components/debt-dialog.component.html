@@ -23,13 +23,19 @@
     </div>
 
     <div class="field">
-      <label for="debt-kind">{{ 'debt.field.kind' | t }}</label>
-      <select id="debt-kind" class="input" formControlName="kind">
-        @for (kind of kinds; track kind) {
-          <option [value]="kind">{{ kindKey(kind) | t }}</option>
+      <label for="debt-type">{{ 'debt.field.type' | t }}</label>
+      <select
+        id="debt-type"
+        class="input"
+        formControlName="type"
+        aria-describedby="debt-type-hint debt-type-error"
+      >
+        @for (type of types; track type) {
+          <option [value]="type">{{ typeKey(type) | t }}</option>
         }
       </select>
-      <p class="field-hint">{{ 'debt.field.kindHint' | t }}</p>
+      <p class="field-hint" id="debt-type-hint">{{ 'debt.field.typeHint' | t }}</p>
+      <app-field-error [control]="form.controls.type" errorId="debt-type-error" />
     </div>
 
     <div class="field">

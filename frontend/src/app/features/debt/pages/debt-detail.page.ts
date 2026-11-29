@@ -54,7 +54,7 @@ import {
   SeriesPoint,
   TermSource,
   balanceSourceKey,
-  debtKindKey,
+  debtTypeKey,
   isPaymentPreview,
   projectionReasonKey,
   provenanceKey,
@@ -194,9 +194,9 @@ export class DebtDetailPage {
     return debt.servicer
       ? {
           key: 'debt.naming',
-          params: { kind: this.i18n.t(debtKindKey(debt.kind)), servicer: debt.servicer },
+          params: { type: this.i18n.t(debtTypeKey(debt.type)), servicer: debt.servicer },
         }
-      : { key: debtKindKey(debt.kind) };
+      : { key: debtTypeKey(debt.type) };
   });
 
   /**
