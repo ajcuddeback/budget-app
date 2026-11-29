@@ -48,39 +48,44 @@
       </section>
     } @else {
       <!-- 1. The header strip: the monthly commitment, and how much of it is strategic. The
-              amount is editable here, because every date on this page derives from it and it had
-              nowhere else to be entered. -->
+              extra is editable here, because every date on this page derives from it and the
+              minimums under it, and it had nowhere else to be entered. -->
       <div class="header-strip">
-        @if (header(); as said) {
-          <p class="header-figure">{{ said.key | t: said.params }}</p>
-        }
+        <div>
+          @if (header(); as said) {
+            <p class="header-figure">{{ said.key | t: said.params }}</p>
+          }
+          @if (freedLine(); as said) {
+            <p class="card-note">{{ said.key | t: said.params }}</p>
+          }
+        </div>
         @if (canWrite()) {
           @if (editingAmount()) {
             <form class="cluster amount-form" [formGroup]="amountForm" (ngSubmit)="saveAmount()">
               <div class="field">
-                <label for="monthly-amount">{{ 'debt.monthlyAmount' | t }}</label>
+                <label for="extra-amount">{{ 'debt.extraAmount' | t }}</label>
                 <!-- type="text" with inputmode="decimal", never type="number" (ADR-0006). -->
                 <input
-                  id="monthly-amount"
+                  id="extra-amount"
                   class="input"
                   type="text"
                   inputmode="decimal"
                   autocomplete="off"
-                  formControlName="monthlyAmount"
-                  aria-describedby="monthly-amount-hint monthly-amount-error"
+                  formControlName="extraAmount"
+                  aria-describedby="extra-amount-hint extra-amount-error"
                   [attr.aria-invalid]="
-                    amountForm.controls.monthlyAmount.invalid &&
-                    amountForm.controls.monthlyAmount.touched
+                    amountForm.controls.extraAmount.invalid &&
+                    amountForm.controls.extraAmount.touched
                       ? 'true'
                       : null
                   "
                 />
-                <p class="field-hint" id="monthly-amount-hint">
-                  {{ 'debt.monthlyAmountHint' | t }}
+                <p class="field-hint" id="extra-amount-hint">
+                  {{ 'debt.extraAmountHint' | t }}
                 </p>
                 <app-field-error
-                  [control]="amountForm.controls.monthlyAmount"
-                  errorId="monthly-amount-error"
+                  [control]="amountForm.controls.extraAmount"
+                  errorId="extra-amount-error"
                 />
               </div>
               <button type="submit" class="btn btn-primary btn-small" [disabled]="savingAmount()">
@@ -97,7 +102,7 @@
             </form>
           } @else {
             <button type="button" class="btn btn-secondary btn-small" (click)="editAmount()">
-              {{ 'debt.changeMonthlyAmount' | t }}
+              {{ 'debt.changeExtraAmount' | t }}
             </button>
           }
         }
@@ -151,20 +156,18 @@
             <p class="card-note">{{ 'debt.inCurrency' | t: { currency: group.currency } }}</p>
           }
 
-          @if (group.belowMinimums; as said) {
+          <app-line-chart
+            [series]="group.series"
+            [marker]="group.marker"
+            [assumption]="group.assumption"
+            [coincidentLabel]="group.coincidentLabel"
+            [unavailable]="group.unavailable"
+            [label]="'debt.chartHeading' | t"
+            [chartId]="'debt-chart-' + group.currency"
+          />
+          <p class="headline">{{ group.headline.key | t: group.headline.params }}</p>
+          @if (group.extraSaves; as said) {
             <p class="card-note">{{ said.key | t: said.params }}</p>
-            <p class="card-note">{{ 'debt.belowMinimumsNote' | t }}</p>
-          } @else {
-            <app-line-chart
-              [series]="group.series"
-              [marker]="group.marker"
-              [assumption]="group.assumption"
-              [coincidentLabel]="group.coincidentLabel"
-              [unavailable]="group.unavailable"
-              [label]="'debt.chartHeading' | t"
-              [chartId]="'debt-chart-' + group.currency"
-            />
-            <p class="headline">{{ group.headline.key | t: group.headline.params }}</p>
           }
         </section>
 
@@ -258,7 +261,12 @@
           </p>
           @if (group.ownDates) {
             <p class="card-note">
-              {{ (canWrite() ? 'debt.ownDatesNote' : 'debt.ownDatesNoteReadOnly') | t }}
+              {{
+                (canWrite()
+                  ? 'debt.ownDatesNoteNothingPaid'
+                  : 'debt.ownDatesNoteNothingPaidReadOnly'
+                ) | t
+              }}
             </p>
           }
 

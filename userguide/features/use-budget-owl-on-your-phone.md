@@ -293,10 +293,27 @@ under **More**: **Debt plan**, **Goals**, **Envelopes**, **Categories**, **Insig
 
 ![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 
-![The More tab: Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences and Admin, then Server.](../images/use-budget-owl-on-your-phone--more.png)
+![The More tab: Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
 
 - **Record a transaction** is a round button at the bottom right of **Transactions**. **Move money**
   is at the top.
+- **To edit, retire or delete a bill, income source or envelope, select its name.** A list opens
+  with **Edit**, **Delete** and the rest. The **⋮** beside a bill (**⋯** under an envelope) opens
+  the same list.
+- **Put in envelope is in a transaction's actions.** Select the transaction, then
+  **Put in envelope**, choose the envelope, and select **Put in envelope** again.
+  The row then says **Envelope:** and the envelope's name.
+- **"Envelope: Groceries" and "Bill: Rent" under a transaction are labels.** On the web they open
+  the envelope or the bill; in the app, go to **Envelopes** or **Bills** yourself.
+- **"Paid from Everyday Checking"** under an envelope entry or a paid bill opens **Transactions**,
+  showing that account on the day the payment was made.
+- **Paid with**, **Paid from** and **Envelope** work as they do on the web (see
+  [Log spend in an envelope](log-spend-in-an-envelope.md), [Mark a bill paid](mark-a-bill-paid.md)
+  and [Record a transaction](record-a-transaction.md)). The account each one remembers is kept on
+  this phone for you, and forgotten when you sign out.
+
+![Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.](../images/use-budget-owl-on-your-phone--envelope-labels.png)
+
 - **Screens under More have no back arrow.** Select **More** again, or use your phone's back gesture.
 - **Accounts are grouped by currency, with no subtotal.** On the web each currency group has a
   **Subtotal**; the app shows each account's balance only.

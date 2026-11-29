@@ -38,19 +38,19 @@ final debtPlanProvider = NotifierProvider.autoDispose<DebtPlanResource, Snapshot
   DebtPlanResource.new,
 );
 
-/// `GET /api/debt-plan/projection?monthlyAmount=` — the what-if. **A read that writes nothing**:
-/// the plan re-run with fifty more a month. Its amount is the household's own monthly figure, which
-/// the page already shows; moving it to a body would refuse it to a `VIEWER` (debt-plan.md).
+/// `GET /api/debt-plan/projection?extraAmount=` — the what-if. **A read that writes nothing**: the
+/// plan re-run with fifty more extra a month. Its amount is the household's own figure, which the
+/// page already shows; moving it to a body would refuse it to a `VIEWER` (debt-plan.md).
 final class WhatIfResource extends CachedResource<Plan> {
-  WhatIfResource(this.monthlyAmount);
+  WhatIfResource(this.extraAmount);
 
-  final String monthlyAmount;
+  final String extraAmount;
 
   @override
   String get path => '/api/debt-plan/projection';
 
   @override
-  Map<String, String> get query => {'monthlyAmount': monthlyAmount};
+  Map<String, String> get query => {'extraAmount': extraAmount};
 
   @override
   Plan decode(JsonMap json) => Plan.fromJson(json);

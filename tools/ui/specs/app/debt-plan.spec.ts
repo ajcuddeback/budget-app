@@ -69,7 +69,15 @@ test.describe('the debt plan, as an owner', () => {
     await expect(chart).toBeVisible();
     const described = await chart.getAttribute('aria-describedby');
     expect(described).toBeTruthy();
-    await expect(page.locator(`#${described}`)).toContainText(/Avalanche:/);
+    await expect(page.locator(`#${described}`)).toContainText(/Avalanche with your extra:/);
+    // Beside it, the same order at its minimums, as the server projected it, and what the extra
+    // buys against it.
+    const card = page.getByRole('region', { name: /Balance to zero/ });
+    await expect(card.locator('.chart-legend')).toContainText('Minimums only');
+    await expect(card.locator('polyline.is-baseline')).toHaveCount(1);
+    await expect(card).toContainText(
+      '18 months sooner and $2,769.40 less interest than minimums alone.',
+    );
 
     // The counted-once rule, which is the whole reason a minimum is not asked for twice.
     await expect(page.getByText(/counted once in Bills & income/i)).toBeVisible();
@@ -108,19 +116,21 @@ test.describe('the debt plan, as an owner', () => {
     ui.noErrors();
   });
 
-  test('lets the monthly amount every date derives from be set', async ({ page, ui }) => {
+  test('lets the extra on top of the minimums be set', async ({ page, ui }) => {
     await page.goto('/debt-plan');
 
-    // It had nowhere to be entered: the strip reported it and nothing changed it.
-    await page.getByRole('button', { name: 'Change the monthly amount' }).click();
-    const amount = page.getByLabel('Towards debt each month');
+    await page.getByRole('button', { name: 'Change the extra' }).click();
+    const amount = page.getByLabel('Extra towards debt each month');
     await expect(amount).toHaveAttribute('type', 'text');
     await expect(amount).toHaveAttribute('inputmode', 'decimal');
-    // The same figure the plan holds, written without the wire's trailing zeros.
-    await expect(amount).toHaveValue('905');
+    // The extra the plan holds, not the total, written without the wire's trailing zeros.
+    await expect(amount).toHaveValue('260');
+    await expect(
+      page.getByText('On top of your minimums. Minimums are always paid.'),
+    ).toBeVisible();
 
-    await ui.shot('debt-plan-monthly-amount');
-    expect(await ui.a11y('the monthly amount, open for editing')).toBe(0);
+    await ui.shot('debt-plan-extra-amount');
+    expect(await ui.a11y('the extra, open for editing')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });
@@ -338,9 +348,12 @@ test.describe('the household arranging its own order', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'owner' });
     await page.goto('/debt-plan');
-    await page.getByRole('group', { name: /Order of attack/ }).getByRole('button', {
-      name: /Your own order/,
-    }).click();
+    await page
+      .getByRole('group', { name: /Order of attack/ })
+      .getByRole('button', {
+        name: /Your own order/,
+      })
+      .click();
     await expect(page.getByRole('button', { name: /Your own order/, pressed: true })).toBeVisible();
   });
 
@@ -354,13 +367,15 @@ test.describe('the household arranging its own order', () => {
     await expect(page.getByRole('region', { name: 'Your debts' })).toContainText(
       'Move a debt up or down',
     );
-    // All three lines are the same line here, so the chart draws one and keys all three on it
-    // rather than offering three keys over a single visible stroke.
+    // All three orders are the same line here, so the chart draws one and keys all three on it
+    // rather than offering three keys over a single visible stroke. Minimums only is not an
+    // order, and keeps its own key.
     const chart = page.getByRole('region', { name: /Balance to zero/ });
-    await expect(chart.locator('.chart-legend li')).toHaveCount(1);
-    await expect(chart.locator('.chart-legend')).toContainText(
-      'Your own order · Avalanche · Snowball',
+    await expect(chart.locator('.chart-legend li')).toHaveCount(2);
+    await expect(chart.locator('.chart-legend li').first()).toHaveText(
+      'Your own order with your extra · Avalanche · Snowball',
     );
+    await expect(chart.locator('.chart-legend li').last()).toHaveText('Minimums only');
 
     await ui.shot('debt-plan-own-order');
     expect(await ui.a11y('the plan under Your own order')).toBe(0);
@@ -389,9 +404,7 @@ test.describe('the household arranging its own order', () => {
 
     // Visa, Car, Student → Student, Car, Visa. Three moves, and the server answers each one.
     await list.getByRole('button', { name: 'Move up: Student loan' }).click();
-    await expect(page.getByRole('status').first()).toContainText(
-      'Student loan is now rung 2 of 3',
-    );
+    await expect(page.getByRole('status').first()).toContainText('Student loan is now rung 2 of 3');
     await list.getByRole('button', { name: 'Move up: Student loan' }).click();
     await list.getByRole('button', { name: 'Move down: Visa' }).click();
 

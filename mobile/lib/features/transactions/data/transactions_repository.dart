@@ -68,6 +68,17 @@ final class TransactionsWriter {
     return true;
   }
 
+  /// One transaction, for opening it from the plan item it paid ("Paid from …").
+  Future<Transaction> get(String id) async {
+    try {
+      return Transaction.fromJson(
+        await _api.getJson('/api/transactions/${Uri.encodeComponent(id)}'),
+      );
+    } on UnexpectedJson {
+      throw const AppError.unexpected();
+    }
+  }
+
   Future<void> delete(Transaction row) =>
       _write('DELETE', '/api/transactions/${Uri.encodeComponent(row.id)}');
 

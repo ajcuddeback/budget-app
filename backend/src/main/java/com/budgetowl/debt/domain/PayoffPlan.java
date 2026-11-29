@@ -40,9 +40,12 @@ import org.hibernate.annotations.UpdateTimestamp;
  * ck_payoff_plans_strategy} is the backstop, and {@code PayoffPlanService} is the only thing that
  * writes it.
  *
- * <p>{@code monthlyAmount} is deliberately <b>not</b> constrained to be at least the sum of the
- * minimums. A household that genuinely cannot meet its minimums exists, and refusing their plan
- * tells somebody in trouble that their situation is invalid input.
+ * <p><b>The extra is the household's figure; the total is not stored as truth.</b> What the plan
+ * spends each month is the minimums of the debts it ranks, plus the minimums its paid-off debts
+ * freed, plus {@code extraAmount}, worked out on every read (ADR-0046). A minimum that changes
+ * moves the total and the extra stays what was chosen; a debt paid off leaves its minimum in the
+ * plan. {@code monthly_amount} is written with that total at each save so a release that reads the
+ * column still reads a whole plan; nothing here reads it back.
  */
 @Entity
 @Table(name = "payoff_plans")
@@ -62,6 +65,12 @@ public class PayoffPlan implements HouseholdOwned {
     @Column(name = "monthly_amount", nullable = false)
     private BigDecimal monthlyAmount;
 
+    @Column(name = "extra_amount", nullable = false)
+    private BigDecimal extraAmount;
+
+    @Column(name = "freed_since", nullable = false, updatable = false)
+    private Instant freedSince;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -80,18 +89,21 @@ public class PayoffPlan implements HouseholdOwned {
     }
 
     /**
-     * A household's plan.
+     * A household's plan, planning its minimums and no extra until the household chooses one.
      *
-     * @param monthlyAmount what it puts towards debt each month. Zero for a household that has not
-     *     set one — rather than the sum of its minimums, which would be a figure nobody chose
-     *     presented as one they had
+     * @param committed what the plan pays with no extra — the minimums it ranks and those its
+     *     paid-off debts freed — for the stored total
+     * @param createdAt now. Only a payoff from here on frees a minimum into the plan: one before it
+     *     was not being paid when the household chose its extra
      */
-    public static PayoffPlan of(Household household, String strategy, Money monthlyAmount) {
+    public static PayoffPlan of(
+            Household household, String strategy, Money committed, Instant createdAt) {
         Objects.requireNonNull(household, "household");
         PayoffPlan plan = new PayoffPlan();
         plan.householdId = household.id();
+        plan.freedSince = Objects.requireNonNull(createdAt, "createdAt");
         plan.attackIn(strategy);
-        plan.commit(monthlyAmount);
+        plan.commit(Money.zero(committed.currency()), committed);
         return plan;
     }
 
@@ -109,12 +121,17 @@ public class PayoffPlan implements HouseholdOwned {
         return strategy;
     }
 
-    public BigDecimal monthlyAmount() {
-        return monthlyAmount;
+    /** What the household puts towards debt each month on top of the minimums. */
+    public Money extraAmount(Currency currency) {
+        return Money.of(extraAmount, currency);
     }
 
-    public Money monthlyAmount(Currency currency) {
-        return Money.of(monthlyAmount, currency);
+    /**
+     * A debt paid off at or after this frees its minimum into the plan; one paid off before it
+     * frees nothing, because the extra was set with it already gone.
+     */
+    public Instant freedSince() {
+        return freedSince;
     }
 
     public Instant createdAt() {
@@ -137,16 +154,23 @@ public class PayoffPlan implements HouseholdOwned {
         this.strategy = trimmed;
     }
 
-    /** Accepted below the minimums, and refused below zero: there is no negative plan. */
-    public void commit(Money amount) {
-        Objects.requireNonNull(amount, "monthlyAmount");
-        if (amount.isNegative()) {
-            throw new IllegalArgumentException("a monthly amount cannot be negative");
+    /**
+     * Sets the extra, and the stored total from it.
+     *
+     * @param extra on top of the minimums; refused below zero, as there is no negative plan
+     * @param committed what the plan pays with no extra, for {@code monthly_amount}
+     */
+    public void commit(Money extra, Money committed) {
+        Objects.requireNonNull(extra, "extraAmount");
+        Objects.requireNonNull(committed, "committed");
+        if (extra.isNegative()) {
+            throw new IllegalArgumentException("an extra amount cannot be negative");
         }
-        this.monthlyAmount = amount.amount();
+        this.extraAmount = extra.amount();
+        this.monthlyAmount = extra.plus(committed).amount();
     }
 
-    /** Ids and the strategy. The monthly amount is a statement of disposable income. */
+    /** Ids and the strategy. The amounts are a statement of disposable income. */
     @Override
     public String toString() {
         return "PayoffPlan[id=" + id + ", strategy=" + strategy + "]";

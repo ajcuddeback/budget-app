@@ -801,6 +801,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const account = DEMO_ACCOUNTS.find((one) => one.id === field('accountId'));
       const categoryId = field('categoryId') ?? null;
       const chosen = DEMO_CATEGORIES.find((one) => one.id === categoryId);
+      const chosenEnvelope = DEMO_ENVELOPES.find((one) => one.id === field('envelopeId'));
       return json(route, 201, {
         ...DEMO_TRANSACTIONS[0],
         id: 'txn-0099',
@@ -819,6 +820,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         note: field('note') ?? null,
         status: field('status') ?? 'CLEARED',
         transfer: false,
+        // "Envelope" on the form files it in the same save, as the server does.
+        envelope: chosenEnvelope
+          ? {
+              envelopeId: chosenEnvelope.id,
+              entryId: 'ent-0099',
+              name: chosenEnvelope.name,
+              period: chosenEnvelope.period,
+            }
+          : null,
+        bill: null,
         version: 0,
       });
     }
@@ -1049,6 +1060,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const paid = status === 'PAID';
       const tolerance = Number(bill.tolerance ?? 0);
       const actualAmount = paid ? (field('actualAmount') ?? bill.expectedAmount) : null;
+      // "Paid from" records the transaction in the same save; without it nothing is linked.
+      const paidFrom = paid
+        ? DEMO_ACCOUNTS.find((one) => one.id === field('paidFromAccountId'))
+        : undefined;
       const written = {
         billId,
         dueDate,
@@ -1056,7 +1071,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         status,
         actualAmount,
         paidDate: paid ? (field('paidDate') ?? dueDate) : null,
-        transactionId: null,
+        transactionId: paidFrom ? 'txn-0098' : null,
+        paidFromAccountId: paidFrom?.id ?? null,
+        paidFromAccountName: paidFrom?.name ?? null,
+        recordedTransaction: paidFrom !== undefined,
         statusSource: 'MANUAL',
         recorded: true,
         overdue: false,
@@ -1242,6 +1260,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return route.fulfill({ status: 204 });
       }
       if (method === 'POST') {
+        // "Paid with" records the transaction in the same save, and the entry is linked to it.
+        const paidWith = DEMO_ACCOUNTS.find((one) => one.id === field('paidFromAccountId'));
+        const attached = DEMO_TRANSACTIONS.find((one) => one.id === field('transactionId'));
+        const paidFrom = paidWith ?? DEMO_ACCOUNTS.find((one) => one.id === attached?.accountId);
         return json(route, 201, {
           ...DEMO_ENVELOPE_ENTRIES[1],
           id: 'ent-0099',
@@ -1253,9 +1275,12 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           payeeName: field('payeeName') ?? null,
           payeeId: field('payeeName') ? 'pay-0099' : null,
           note: field('note') ?? null,
-          // Attaching a transaction is what makes an entry SYNCED; typing one never does.
-          source: field('transactionId') ? 'SYNCED' : 'MANUAL',
-          transactionId: field('transactionId') ?? null,
+          // A linked transaction is what makes an entry SYNCED; typing one alone never does.
+          source: field('transactionId') || paidWith ? 'SYNCED' : 'MANUAL',
+          transactionId: field('transactionId') ?? (paidWith ? 'txn-0099' : null),
+          paidFromAccountId: paidFrom?.id ?? null,
+          paidFromAccountName: paidFrom?.name ?? null,
+          recordedTransaction: paidWith !== undefined,
           version: 0,
         });
       }
@@ -1428,7 +1453,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // The household's own order. Answered only for an order the generator produced — all six a
       // three-debt household can choose — and loudly refused otherwise, never answered with a
       // plan for some other order. A PUT that keeps CUSTOM without naming an order (changing the
-      // monthly amount, say) keeps the order already chosen.
+      // extra, say) keeps the order already chosen.
       const sent = field('customOrder');
       const order = Array.isArray(sent) ? sent.join(',') : customOrder;
       const answer = order ? generated(`PUT /api/debt-plan CUSTOM ${order}`) : undefined;
@@ -1478,13 +1503,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // not asked produces a screenshot that is a lie in the user guide, so an unknown amount is
       // a loud 501 instead.
       const strategy = url.searchParams.get('strategy');
-      const monthlyAmount = url.searchParams.get('monthlyAmount');
+      const extraAmount = url.searchParams.get('extraAmount');
       // Under a household's own order the real server projects THAT order, so the what-if is
       // keyed on it. Answering with the avalanche what-if put "debt-free February 2029 — 4 months
       // sooner" under a plan that is not avalanche.
-      if (customOrder !== null && strategy === null && monthlyAmount !== null) {
+      if (customOrder !== null && strategy === null && extraAmount !== null) {
         const own = generated(
-          `GET /api/debt-plan/projection?monthlyAmount=${canonicalAmount(monthlyAmount)} CUSTOM ${customOrder}`,
+          `GET /api/debt-plan/projection?extraAmount=${canonicalAmount(extraAmount)} CUSTOM ${customOrder}`,
         );
         return own === undefined
           ? json(
@@ -1493,19 +1518,19 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               {
                 title: 'Not mocked',
                 status: 501,
-                detail: `No generated what-if at ${monthlyAmount} for the custom order ${customOrder}. Add it to DemoFixtureIT and regenerate.`,
+                detail: `No generated what-if at ${extraAmount} extra for the custom order ${customOrder}. Add it to DemoFixtureIT and regenerate.`,
               },
               'application/problem+json',
             )
           : json(route, 200, own);
       }
-      if (monthlyAmount === '955.00' || monthlyAmount === '955.0000') {
+      if (extraAmount === '310.00' || extraAmount === '310.0000') {
         return json(route, 200, DEMO_DEBT_WHAT_IF_PLUS_FIFTY);
       }
       if (strategy === 'SNOWBALL') {
         return json(route, 200, DEMO_DEBT_WHAT_IF);
       }
-      if (monthlyAmount === null || monthlyAmount === DEMO_DEBT_PLAN.monthlyAmount) {
+      if (extraAmount === null || extraAmount === DEMO_DEBT_PLAN.extraAmount) {
         return json(route, 200, DEMO_DEBT_PLAN);
       }
       return json(
@@ -1514,7 +1539,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         {
           title: 'Not mocked',
           status: 501,
-          detail: `No generated projection for monthlyAmount=${monthlyAmount}. Add it to DemoFixtureIT and regenerate.`,
+          detail: `No generated projection for extraAmount=${extraAmount}. Add it to DemoFixtureIT and regenerate.`,
         },
         'application/problem+json',
       );

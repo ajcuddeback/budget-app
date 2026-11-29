@@ -8,81 +8,164 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Combinators;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
-import net.jqwik.api.constraints.IntRange;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Re-importing a file adds nothing, and two genuinely identical rows in one file both survive
  * (docs/features/file-import.md rule 9 and its testing notes).
  *
  * <p>Modelled on the multiset the unique index sees: a row is written exactly when its {@code
- * external_id} is not already in the ledger. The generator deliberately produces many identical
- * rows — a small set of dates, amounts and payees — because the ordinal is what is under test.
+ * external_id} is not already in the ledger. The written-out files and the seeded sample
+ * deliberately hold many identical rows — a small set of dates, amounts and payees — because the
+ * ordinal is what is under test.
  */
 class RowIdentityPropertyTest {
 
     private static final UUID ACCOUNT = UUID.fromString("00000000-0000-0000-0000-00000000a001");
 
-    @Provide
-    Arbitrary<List<ReadRow>> statements() {
-        Arbitrary<ReadRow> row =
-                Combinators.combine(
-                                Arbitraries.integers().between(1, 4),
-                                Arbitraries.of("-3.5000", "-3.50", "12.00", "-12.0000"),
-                                Arbitraries.of("BLUE BOTTLE", "blue bottle", "CORNER SHOP", ""))
-                        .as(
-                                (day, amount, payee) ->
-                                        new ReadRow(
-                                                0,
-                                                ReadRow.Kind.READY,
-                                                LocalDate.of(2026, 8, day),
-                                                new BigDecimal(amount),
-                                                payee.isEmpty() ? null : payee,
-                                                false,
-                                                null,
-                                                false,
-                                                payee.toLowerCase(java.util.Locale.ROOT),
-                                                null,
-                                                null,
-                                                null,
-                                                null));
-        return row.list().ofMinSize(0).ofMaxSize(40);
+    private static final long SEED = 20261129L;
+    private static final int SAMPLES = 500;
+
+    private static final String[] AMOUNTS = {"-3.5000", "-3.50", "12.00", "-12.0000"};
+    private static final String[] PAYEES = {"BLUE BOTTLE", "blue bottle", "CORNER SHOP", ""};
+
+    static Stream<Arguments> statementsWithTheirIdenticalRows() {
+        ReadRow coffee = row(3, "-3.50", "BLUE BOTTLE");
+        return Stream.of(
+                Arguments.of("an empty file", List.of()),
+                Arguments.of("one row", List.of(coffee)),
+                Arguments.of("forty identical coffees", Collections.nCopies(40, coffee)),
+                Arguments.of(
+                        "the same coffee at two scales",
+                        List.of(coffee, row(3, "-3.5000", "BLUE BOTTLE"))),
+                Arguments.of(
+                        "payees differing only in case",
+                        List.of(coffee, row(3, "-3.50", "blue bottle"), coffee)),
+                Arguments.of(
+                        "a row with no payee among identical ones",
+                        List.of(row(1, "12.00", ""), coffee, row(1, "12.00", ""), coffee)));
     }
 
-    @Property(tries = 500)
-    void importingAnyPermutationOfAnImportedFileAddsNothing(
-            @ForAll("statements") List<ReadRow> rows, @ForAll long seed) {
-        Map<String, Integer> ledger = new HashMap<>();
-        int first = importInto(ledger, rows, ImportFormat.QIF);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("statementsWithTheirIdenticalRows")
+    void importingAnyPermutationOfAnImportedFileAddsNothing(String file, List<ReadRow> rows) {
+        List<ReadRow> reversed = new ArrayList<>(rows);
+        Collections.reverse(reversed);
 
-        List<ReadRow> shuffled = new ArrayList<>(rows);
-        Collections.shuffle(shuffled, new Random(seed));
-        int second = importInto(ledger, shuffled, ImportFormat.QIF);
-
-        assertThat(first).as("every row of a first import is written").isEqualTo(rows.size());
-        assertThat(second).as("a re-import, in any order, writes nothing").isZero();
+        assertReimportAddsNothing(rows, reversed, file);
     }
 
-    @Property(tries = 500)
+    @Test
+    void importingAnySampledPermutationOfAnySampledFileAddsNothing() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < SAMPLES; sample++) {
+            List<ReadRow> rows = statement(random);
+            List<ReadRow> shuffled = new ArrayList<>(rows);
+            Collections.shuffle(shuffled, random);
+
+            assertReimportAddsNothing(rows, shuffled, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    @ParameterizedTest(name = "{0}, cut at {2}")
+    @MethodSource("prefixes")
     void importingAPrefixThenTheWholeFileAddsExactlyTheSuffix(
-            @ForAll("statements") List<ReadRow> rows,
-            @ForAll @IntRange(min = 0, max = 40) int cut) {
+            String file, List<ReadRow> rows, int cut) {
+        assertPrefixThenWholeAddsSuffix(rows, cut, file);
+    }
+
+    static Stream<Arguments> prefixes() {
+        return statementsWithTheirIdenticalRows()
+                .flatMap(
+                        file -> {
+                            Object name = file.get()[0];
+                            @SuppressWarnings("unchecked")
+                            List<ReadRow> rows = (List<ReadRow>) file.get()[1];
+                            return Stream.of(0, 1, rows.size() / 2, rows.size(), 40)
+                                    .distinct()
+                                    .map(cut -> Arguments.of(name, rows, cut));
+                        });
+    }
+
+    @Test
+    void importingASampledPrefixThenTheWholeSampledFileAddsExactlyTheSuffix() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < SAMPLES; sample++) {
+            List<ReadRow> rows = statement(random);
+            int cut = random.nextInt(0, 41);
+
+            assertPrefixThenWholeAddsSuffix(rows, cut, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    private static void assertReimportAddsNothing(
+            List<ReadRow> rows, List<ReadRow> permuted, String context) {
+        Map<String, Integer> ledger = new HashMap<>();
+
+        int first = importInto(ledger, rows, ImportFormat.QIF);
+        int second = importInto(ledger, permuted, ImportFormat.QIF);
+
+        assertThat(first)
+                .as("%s: every row of a first import is written, of %s", context, rows)
+                .isEqualTo(rows.size());
+        assertThat(second)
+                .as("%s: a re-import, in any order, writes nothing, of %s", context, permuted)
+                .isZero();
+    }
+
+    private static void assertPrefixThenWholeAddsSuffix(
+            List<ReadRow> rows, int cut, String context) {
         int split = Math.min(cut, rows.size());
         Map<String, Integer> ledger = new HashMap<>();
 
         importInto(ledger, rows.subList(0, split), ImportFormat.QIF);
         int added = importInto(ledger, rows, ImportFormat.QIF);
 
-        assertThat(added).isEqualTo(rows.size() - split);
+        assertThat(added)
+                .as("%s: cut at %d of %s", context, cut, rows)
+                .isEqualTo(rows.size() - split);
+    }
+
+    /**
+     * Up to forty rows from a deliberately small set of dates, amounts and payees, so that many
+     * rows are identical — the ordinal is what is under test.
+     */
+    private static List<ReadRow> statement(Random random) {
+        int size = random.nextInt(0, 41);
+        List<ReadRow> rows = new ArrayList<>(size);
+        for (int index = 0; index < size; index++) {
+            rows.add(
+                    row(
+                            random.nextInt(1, 5),
+                            AMOUNTS[random.nextInt(AMOUNTS.length)],
+                            PAYEES[random.nextInt(PAYEES.length)]));
+        }
+        return rows;
+    }
+
+    private static ReadRow row(int day, String amount, String payee) {
+        return new ReadRow(
+                0,
+                ReadRow.Kind.READY,
+                LocalDate.of(2026, 8, day),
+                new BigDecimal(amount),
+                payee.isEmpty() ? null : payee,
+                false,
+                null,
+                false,
+                payee.toLowerCase(Locale.ROOT),
+                null,
+                null,
+                null,
+                null);
     }
 
     @Test

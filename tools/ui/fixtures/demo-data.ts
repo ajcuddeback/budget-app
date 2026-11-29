@@ -719,6 +719,8 @@ export const DEMO_TRANSACTIONS = [
     status: 'CLEARED',
     transfer: false,
     transferGroupId: null,
+    envelope: { envelopeId: 'env-0001', entryId: 'ent-0003', name: 'Groceries', period: '2026-08' },
+    bill: null,
     createdAt: '2026-08-12T17:10:00Z',
     updatedAt: '2026-08-12T17:10:00Z',
     version: 0,
@@ -779,6 +781,8 @@ export const DEMO_TRANSACTIONS = [
     status: 'CLEARED',
     transfer: false,
     transferGroupId: null,
+    envelope: { envelopeId: 'env-0001', entryId: 'ent-0001', name: 'Groceries', period: '2026-08' },
+    bill: null,
     createdAt: '2026-08-03T16:20:00Z',
     updatedAt: '2026-08-03T16:20:00Z',
     version: 0,
@@ -799,6 +803,8 @@ export const DEMO_TRANSACTIONS = [
     status: 'CLEARED',
     transfer: false,
     transferGroupId: null,
+    envelope: null,
+    bill: { billId: 'bil-0001', name: 'Rent', dueDate: '2026-08-01' },
     createdAt: '2026-08-01T07:00:00Z',
     updatedAt: '2026-08-01T07:00:00Z',
     version: 0,
@@ -997,6 +1003,10 @@ export const DEMO_ENVELOPE_ENTRIES = [
     note: 'big shop',
     source: 'SYNCED',
     transactionId: 'txn-0006',
+    // Put in the envelope from the ledger: the transaction was already recorded.
+    paidFromAccountId: 'acc-0001',
+    paidFromAccountName: 'Everyday Checking',
+    recordedTransaction: false,
     createdAt: '2026-08-12T17:10:00Z',
     updatedAt: '2026-08-12T17:10:00Z',
     version: 0,
@@ -1012,6 +1022,9 @@ export const DEMO_ENVELOPE_ENTRIES = [
     note: null,
     source: 'MANUAL',
     transactionId: null,
+    paidFromAccountId: null,
+    paidFromAccountName: null,
+    recordedTransaction: false,
     createdAt: '2026-08-06T18:02:00Z',
     updatedAt: '2026-08-06T18:02:00Z',
     version: 0,
@@ -1027,6 +1040,10 @@ export const DEMO_ENVELOPE_ENTRIES = [
     note: null,
     source: 'SYNCED',
     transactionId: 'txn-0003',
+    // Logged with "Paid with": one save wrote this entry and txn-0003.
+    paidFromAccountId: 'acc-0001',
+    paidFromAccountName: 'Everyday Checking',
+    recordedTransaction: true,
     createdAt: '2026-08-03T16:20:00Z',
     updatedAt: '2026-08-03T16:20:00Z',
     version: 0,
@@ -1067,6 +1084,9 @@ const occurrence = (
   actualAmount: null,
   paidDate: null,
   transactionId: null,
+  paidFromAccountId: null,
+  paidFromAccountName: null,
+  recordedTransaction: false,
   statusSource: 'MANUAL',
   recorded: false,
   overdue: false,
@@ -1091,10 +1111,15 @@ export const DEMO_BILLS = [
     tolerance: null,
     active: true,
     occurrences: [
+      // Marked paid "Paid from" Everyday Checking: one save wrote this and txn-0002.
       occurrence('bil-0001', '2026-08-01', '1450.0000', {
         ...PAID,
         actualAmount: '1450.0000',
         paidDate: '2026-08-01',
+        transactionId: 'txn-0002',
+        paidFromAccountId: 'acc-0001',
+        paidFromAccountName: 'Everyday Checking',
+        recordedTransaction: true,
       }),
     ],
     createdAt: '2026-07-01T09:00:00Z',
@@ -1423,9 +1448,9 @@ const ENVELOPES_ALLOCATED = sum(
 export const DEMO_DEBTS = DEBT_API['GET /api/debts'];
 export const DEMO_DEBT_PLAN = DEBT_API['GET /api/debt-plan'];
 export const DEMO_DEBT_WHAT_IF = DEBT_API['GET /api/debt-plan/projection?strategy=SNOWBALL'];
-/** The plan's amount plus fifty — the question the page actually asks. */
+/** The plan's extra plus fifty — the question the page actually asks. */
 export const DEMO_DEBT_WHAT_IF_PLUS_FIFTY =
-  DEBT_API['GET /api/debt-plan/projection?monthlyAmount=955.00'];
+  DEBT_API['GET /api/debt-plan/projection?extraAmount=310.00'];
 export const DEMO_DEBT_DETAIL = {
   'deb-0001': DEBT_API['GET /api/debts/deb-0001'],
   'deb-0002': DEBT_API['GET /api/debts/deb-0002'],

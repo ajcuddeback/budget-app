@@ -1,11 +1,13 @@
 package com.budgetowl.debt.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.budgetowl.common.CurrencyMismatchException;
 import com.budgetowl.common.Money;
+import com.budgetowl.domain.Samples;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
@@ -13,16 +15,14 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Assume;
-import net.jqwik.api.Combinators;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
-import net.jqwik.api.constraints.IntRange;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * The ladder as a unit: an order, an allocation and a roll-down, with no database and no context
@@ -37,6 +37,7 @@ class PayoffLadderTest {
     private static final Currency GBP = Currency.getInstance("GBP");
     private static final YearMonth DECEMBER = YearMonth.of(2026, 12);
     private static final Money MONTHLY = money("905.00");
+    private static final long SEED = 20261129L;
 
     private final PayoffLadder ladder = new PayoffLadder(new DebtTermsSolver());
 
@@ -337,11 +338,81 @@ class PayoffLadderTest {
      * with minimums barely above the interest). It is not a licence for pounds: an overshoot thrown
      * away the month a rung clears, the failure ADR-0036 exists to rule out, still fails.
      */
-    @Property(tries = 150)
+    static Stream<Arguments> edgeLadders() {
+        return Stream.of(
+                Arguments.of(
+                        "the designs' three debts on their minimums",
+                        List.of(
+                                debt(1, "Visa", "6180.00", "22.900", "185.00"),
+                                debt(2, "Car loan", "10650.00", "6.490", "342.00"),
+                                debt(3, "Student loan", "9650.00", "4.500", "118.00")),
+                        0),
+                Arguments.of(
+                        "the designs' three debts with three times the minimums spare",
+                        List.of(
+                                debt(1, "Visa", "6180.00", "22.900", "185.00"),
+                                debt(2, "Car loan", "10650.00", "6.490", "342.00"),
+                                debt(3, "Student loan", "9650.00", "4.500", "118.00")),
+                        300),
+                Arguments.of(
+                        "two rates 0.2 points apart",
+                        List.of(
+                                debt(10, "A", "110.00", "20.300", "30.00"),
+                                debt(11, "B", "100.00", "20.100", "50.00")),
+                        21),
+                Arguments.of(
+                        "two rates 0.03 points apart, minimums barely above the interest",
+                        List.of(
+                                debt(40, "Debt 40", "10000.00", "20.000", "170.00"),
+                                debt(41, "Debt 41", "9000.00", "20.030", "152.00")),
+                        0),
+                Arguments.of(
+                        "a zero rate beside the highest",
+                        List.of(
+                                debt(50, "Debt 50", "40000.00", "0.000", "445.00"),
+                                debt(51, "Debt 51", "100.00", "34.999", "5.00")),
+                        0),
+                Arguments.of(
+                        "four debts at one rate",
+                        List.of(
+                                debt(60, "Debt 60", "100.00", "12.000", "5.00"),
+                                debt(61, "Debt 61", "2500.00", "12.000", "125.00"),
+                                debt(62, "Debt 62", "18000.00", "12.000", "900.00"),
+                                debt(63, "Debt 63", "40000.00", "12.000", "2000.00")),
+                        1));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("edgeLadders")
     void avalancheCostsNoMoreInterestThanSnowballBeyondRoundingForAnyLadder(
-            @ForAll("ladders") List<LadderDebt> debts,
-            @ForAll @IntRange(min = 0, max = 300) int surplusPercent) {
-        Assume.that(distinctNames(debts));
+            String ladderName, List<LadderDebt> debts, int surplusPercent) {
+        assertThat(avalancheCostsNoMoreBeyondRounding(debts, surplusPercent, ladderName))
+                .as("the edge ladder '%s' must clear under both orders", ladderName)
+                .isTrue();
+    }
+
+    @Test
+    void avalancheCostsNoMoreInterestThanSnowballBeyondRoundingForEverySampledLadder() {
+        Random random = new Random(SEED);
+        int cleared = 0;
+        for (int sample = 0; sample < 150; sample++) {
+            List<LadderDebt> debts = sampledLadder(random);
+            int surplusPercent = random.nextInt(0, 301);
+            if (!distinctNames(debts)) {
+                continue;
+            }
+
+            if (avalancheCostsNoMoreBeyondRounding(
+                    debts, surplusPercent, "seed " + SEED + ", sample " + sample)) {
+                cleared++;
+            }
+        }
+        assertThat(cleared).as("seed %d: ladders that cleared", SEED).isGreaterThan(110);
+    }
+
+    /** False, asserting nothing, when either order leaves a debt that never clears. */
+    private boolean avalancheCostsNoMoreBeyondRounding(
+            List<LadderDebt> debts, int surplusPercent, String context) {
         Money minimums = Money.zero(GBP);
         for (LadderDebt debt : debts) {
             minimums = minimums.plus(debt.minimumPayment());
@@ -358,18 +429,23 @@ class PayoffLadderTest {
                 ladder.project(PayoffStrategy.AVALANCHE, monthly, debts, DECEMBER);
         PayoffProjection snowball =
                 ladder.project(PayoffStrategy.SNOWBALL, monthly, debts, DECEMBER);
-        Assume.that(
-                avalanche instanceof PayoffProjection.Ranked ranked && ranked.clearsEveryDebt());
-        Assume.that(snowball instanceof PayoffProjection.Ranked ranked && ranked.clearsEveryDebt());
+        if (!(avalanche instanceof PayoffProjection.Ranked a && a.clearsEveryDebt())
+                || !(snowball instanceof PayoffProjection.Ranked b && b.clearsEveryDebt())) {
+            return false;
+        }
 
         int rungMonths =
                 rungMonths((PayoffProjection.Ranked) avalanche)
                         + rungMonths((PayoffProjection.Ranked) snowball);
         Money rounding = money("0.005").times(rungMonths);
         assertThat(((PayoffProjection.Ranked) avalanche).totalInterest())
-                .as("attacking the highest rate first is never the more expensive order")
+                .as(
+                        "%s: %s paying %s. Attacking the highest rate first is never the more"
+                                + " expensive order",
+                        context, debts, monthly)
                 .isLessThanOrEqualTo(
                         ((PayoffProjection.Ranked) snowball).totalInterest().plus(rounding));
+        return true;
     }
 
     /** One per row of the plan: every month each rung carried a balance, and so was rounded. */
@@ -385,13 +461,50 @@ class PayoffLadderTest {
     // ------------------------------------------------------------------ the awkward cases
 
     @Test
-    void aMonthlyAmountBelowTheSumOfTheMinimumsProducesNoProjection() {
-        PayoffProjection plan =
-                ladder.project(PayoffStrategy.AVALANCHE, money("644.99"), threeDebts(), DECEMBER);
+    void aMonthlyAmountBelowTheSumOfTheMinimumsIsAProgrammingError() {
+        // A plan's total is its minimums plus an extra that is never negative.
+        assertThatIllegalArgumentException()
+                .isThrownBy(
+                        () ->
+                                ladder.project(
+                                        PayoffStrategy.AVALANCHE,
+                                        money("644.99"),
+                                        threeDebts(),
+                                        DECEMBER));
+    }
 
-        assertThat(plan)
-                .as("a household that cannot meet its minimums is not invalid input")
-                .isEqualTo(new PayoffProjection.None(Projection.Reason.BELOW_MINIMUMS));
+    @Test
+    void debtsWithNoMinimumAndNoExtraNeverClear() {
+        PayoffProjection plan =
+                ladder.project(
+                        PayoffStrategy.AVALANCHE,
+                        money("0.00"),
+                        List.of(debt(1, "Family loan", "2000.00", "0", "0.00")),
+                        DECEMBER);
+
+        assertThat(plan).isEqualTo(new PayoffProjection.None(Projection.Reason.NEVER_CLEARS));
+    }
+
+    @Test
+    void aDebtWithNoMinimumGetsTheExtraWhenItIsItsTurn() {
+        LadderDebt card = debt(1, "Card", "250.00", "20", "100.00");
+        LadderDebt family = debt(2, "Family loan", "1000.00", "0", "0.00");
+
+        PayoffProjection.Ranked plan =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("150.00"),
+                                List.of(card, family),
+                                DECEMBER);
+
+        assertThat(rungFor(plan, card.id()).payoffMonth()).isEqualTo(DECEMBER.plusMonths(1));
+        PayoffProjection.Rung loan = rungFor(plan, family.id());
+        assertThat(loan.months().get(0).amount()).isEqualTo(money("0.00"));
+        assertThat(loan.months().get(1).amount().isPositive())
+                .as("the card's minimum and the extra roll down in the month it clears")
+                .isTrue();
+        assertThat(loan.payoffMonth()).isNotNull();
     }
 
     @Test
@@ -475,35 +588,28 @@ class PayoffLadderTest {
 
     // -------------------------------------------------------------------------- fixtures
 
-    @Provide
-    Arbitrary<List<LadderDebt>> ladders() {
-        Arbitrary<BigDecimal> balances =
-                Arbitraries.bigDecimals()
-                        .between(new BigDecimal("100.00"), new BigDecimal("40000.00"))
-                        .ofScale(2);
-        Arbitrary<BigDecimal> rates =
-                Arbitraries.bigDecimals()
-                        .between(BigDecimal.ZERO, new BigDecimal("34.999"))
-                        .ofScale(3);
-        Arbitrary<Integer> fractions = Arbitraries.integers().between(20, 90);
-        Arbitrary<Integer> numbers = Arbitraries.integers().between(1, 999);
-        Arbitrary<LadderDebt> debts =
-                Combinators.combine(balances, rates, fractions, numbers)
-                        .as(
-                                (balance, rate, fraction, number) ->
-                                        new LadderDebt(
-                                                id(number),
-                                                "Debt " + number,
-                                                Money.of(balance, GBP),
-                                                rate,
-                                                Money.of(
-                                                        balance.divide(
-                                                                BigDecimal.valueOf(fraction),
-                                                                2,
-                                                                RoundingMode.CEILING),
-                                                        GBP),
-                                                null));
-        return debts.list().ofMinSize(2).ofMaxSize(4);
+    /** Two to four debts, each with a minimum of a twentieth to a ninetieth of its balance. */
+    private static List<LadderDebt> sampledLadder(Random random) {
+        int size = random.nextInt(2, 5);
+        List<LadderDebt> debts = new ArrayList<>(size);
+        for (int index = 0; index < size; index++) {
+            BigDecimal balance = Samples.decimal(random, "100.00", "40000.00", 2);
+            BigDecimal rate = Samples.decimal(random, "0.000", "34.999", 3);
+            int fraction = random.nextInt(20, 91);
+            int number = random.nextInt(1, 1000);
+            debts.add(
+                    new LadderDebt(
+                            id(number),
+                            "Debt " + number,
+                            Money.of(balance, GBP),
+                            rate,
+                            Money.of(
+                                    balance.divide(
+                                            BigDecimal.valueOf(fraction), 2, RoundingMode.CEILING),
+                                    GBP),
+                            null));
+        }
+        return debts;
     }
 
     private boolean distinctNames(List<LadderDebt> debts) {
@@ -565,10 +671,39 @@ class PayoffLadderTest {
                 .isLessThanOrEqualTo(now.totalInterest());
     }
 
-    @Property(tries = 200)
+    @ParameterizedTest
+    @CsvSource({
+        // surplus in pounds, whether the month's interest is already booked
+        "1, true",
+        "1, false",
+        "117, false", // just under the month's £117.94 of interest
+        "118, false", // just over it
+        "117, true",
+        "118, true",
+        "445, false", // the Visa's whole allocation
+        "905, true", // the whole monthly amount
+        "2000, true",
+        "2000, false"
+    })
     void aOneOffPaymentNeverMovesThePayoffLaterWhicheverWayItsMonthIsBooked(
-            @ForAll @IntRange(min = 1, max = 2_000) int surplusPounds,
-            @ForAll boolean alreadyBooked) {
+            int surplusPounds, boolean alreadyBooked) {
+        assertOneOffPaymentNeverLater(surplusPounds, alreadyBooked, "edge case");
+    }
+
+    @Test
+    void aSampledOneOffPaymentNeverMovesThePayoffLaterWhicheverWayItsMonthIsBooked() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < 200; sample++) {
+            int surplusPounds = random.nextInt(1, 2_001);
+            boolean alreadyBooked = random.nextBoolean();
+
+            assertOneOffPaymentNeverLater(
+                    surplusPounds, alreadyBooked, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    private void assertOneOffPaymentNeverLater(
+            int surplusPounds, boolean alreadyBooked, String context) {
         Money surplus = money(surplusPounds + ".00");
         Money monthsInterest = new DebtTermsSolver().interestFor(visa.balance(), visa.apr());
         // Already booked: the surplus is all principal. Not yet: it carries the month's interest
@@ -577,7 +712,6 @@ class PayoffLadderTest {
                 alreadyBooked
                         ? visa.balance().minus(surplus)
                         : visa.balance().plus(monthsInterest).minus(surplus);
-        Assume.that(after.isPositive());
         LadderDebt before = alreadyBooked ? booked(visa, visa.balance()) : visa;
 
         PayoffProjection.Ranked now =
@@ -595,10 +729,16 @@ class PayoffLadderTest {
                                 List.of(car, student, booked(visa, after)),
                                 DECEMBER);
 
+        String input =
+                "%s: £%d surplus, month %s booked"
+                        .formatted(context, surplusPounds, alreadyBooked ? "already" : "not yet");
         assertThat(rungFor(with, visa.id()).payoffMonth())
+                .as(input)
                 .isBeforeOrEqualTo(rungFor(now, visa.id()).payoffMonth());
         Money booked = alreadyBooked ? money("0.00") : monthsInterest;
-        assertThat(with.totalInterest().plus(booked)).isLessThanOrEqualTo(now.totalInterest());
+        assertThat(with.totalInterest().plus(booked))
+                .as(input)
+                .isLessThanOrEqualTo(now.totalInterest());
     }
 
     // ------------------------------------ month 1 counts what is already paid (ADR-0043)
@@ -663,17 +803,43 @@ class PayoffLadderTest {
                 .isLessThanOrEqualTo(snowball.totalInterest().plus(money("1.00")));
     }
 
-    @Property(tries = 200)
+    @ParameterizedTest
+    @CsvSource({
+        // surplus in pounds, already paid this month in pounds
+        "1, 0",
+        "1, 900",
+        "2000, 0",
+        "2000, 900",
+        "118, 445",
+        "445, 444",
+        "445, 445",
+        "905, 446"
+    })
     void countingTheMonthAsPaidNeverMovesTheSurplusPayoffLater(
-            @ForAll @IntRange(min = 1, max = 2_000) int surplusPounds,
-            @ForAll @IntRange(min = 0, max = 900) int alreadyPaidPounds) {
+            int surplusPounds, int alreadyPaidPounds) {
+        assertCountingTheMonthAsPaidNeverLater(surplusPounds, alreadyPaidPounds, "edge case");
+    }
+
+    @Test
+    void countingAnySampledMonthAsPaidNeverMovesTheSurplusPayoffLater() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < 200; sample++) {
+            int surplusPounds = random.nextInt(1, 2_001);
+            int alreadyPaidPounds = random.nextInt(0, 901);
+
+            assertCountingTheMonthAsPaidNeverLater(
+                    surplusPounds, alreadyPaidPounds, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    private void assertCountingTheMonthAsPaidNeverLater(
+            int surplusPounds, int alreadyPaidPounds, String context) {
         // Whatever was already paid towards the Visa this month (it booked the interest), a
         // check-in surplus on top of it — principal only — never moves its payoff later and never
         // adds interest.
         Money already = money(alreadyPaidPounds + ".00");
         Money surplus = money(surplusPounds + ".00");
         Money after = visa.balance().minus(surplus);
-        Assume.that(after.isPositive());
         LadderDebt before = withFirstMonth(visa, visa.balance(), new FirstMonth(true, already));
         LadderDebt with = withFirstMonth(visa, after, new FirstMonth(true, already));
 
@@ -692,22 +858,52 @@ class PayoffLadderTest {
                                 List.of(car, student, with),
                                 DECEMBER);
 
+        String input =
+                "%s: £%d surplus, £%d already paid"
+                        .formatted(context, surplusPounds, alreadyPaidPounds);
         assertThat(rungFor(then, visa.id()).payoffMonth())
+                .as(input)
                 .isBeforeOrEqualTo(rungFor(now, visa.id()).payoffMonth());
-        assertThat(then.totalInterest()).isLessThanOrEqualTo(now.totalInterest());
+        assertThat(then.totalInterest()).as(input).isLessThanOrEqualTo(now.totalInterest());
     }
 
-    @Property(tries = 200)
+    @ParameterizedTest
+    @CsvSource({
+        // already paid this month in pounds, extra logged in pounds
+        "0, 1",
+        "0, 3000",
+        "900, 1",
+        "900, 3000",
+        "444, 1",
+        "445, 1",
+        "0, 445",
+        "460, 445"
+    })
     void anExtraLoggedToTheFirstRungNeverMakesThePlanLaterOrDearer(
-            @ForAll @IntRange(min = 0, max = 900) int alreadyPaidPounds,
-            @ForAll @IntRange(min = 1, max = 3_000) int extraPounds) {
+            int alreadyPaidPounds, int extraPounds) {
+        assertExtraOnTheFirstRungNeverLaterOrDearer(alreadyPaidPounds, extraPounds, "edge case");
+    }
+
+    @Test
+    void anySampledExtraLoggedToTheFirstRungNeverMakesThePlanLaterOrDearer() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < 200; sample++) {
+            int alreadyPaidPounds = random.nextInt(0, 901);
+            int extraPounds = random.nextInt(1, 3_001);
+
+            assertExtraOnTheFirstRungNeverLaterOrDearer(
+                    alreadyPaidPounds, extraPounds, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    private void assertExtraOnTheFirstRungNeverLaterOrDearer(
+            int alreadyPaidPounds, int extraPounds, String context) {
         // Logging more against the plan's own rung 1 is the plan's own advice taken early: it is
         // counted as paid (decision 10), and it is principal on the debt the plan attacks first.
         // It can never cost more — unlike an extra on a cheaper debt (debt-plan.md decision 10).
         Money already = money(alreadyPaidPounds + ".00");
         Money extra = money(extraPounds + ".00");
         Money after = visa.balance().minus(extra);
-        Assume.that(after.isPositive());
         LadderDebt before = withFirstMonth(visa, visa.balance(), new FirstMonth(true, already));
         LadderDebt logged = withFirstMonth(visa, after, new FirstMonth(true, already.plus(extra)));
 
@@ -726,11 +922,15 @@ class PayoffLadderTest {
                                 List.of(car, student, logged),
                                 DECEMBER);
 
-        assertThat(then.rungs().get(0).debt().id()).isEqualTo(visa.id());
+        String input =
+                "%s: £%d already paid, £%d extra"
+                        .formatted(context, alreadyPaidPounds, extraPounds);
+        assertThat(then.rungs().get(0).debt().id()).as(input).isEqualTo(visa.id());
         assertThat(rungFor(then, visa.id()).payoffMonth())
+                .as(input)
                 .isBeforeOrEqualTo(rungFor(now, visa.id()).payoffMonth());
-        assertThat(then.debtFreeMonth()).isBeforeOrEqualTo(now.debtFreeMonth());
-        assertThat(then.totalInterest()).isLessThanOrEqualTo(now.totalInterest());
+        assertThat(then.debtFreeMonth()).as(input).isBeforeOrEqualTo(now.debtFreeMonth());
+        assertThat(then.totalInterest()).as(input).isLessThanOrEqualTo(now.totalInterest());
     }
 
     @Test

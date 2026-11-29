@@ -48,7 +48,7 @@ void main() {
         containsAll([
           'GET /api/debt-plan',
           'GET /api/debts?includeArchived=false',
-          'GET /api/debt-plan/projection?monthlyAmount=955.0000',
+          'GET /api/debt-plan/projection?extraAmount=310.0000',
         ]),
       );
       expect(p.server.served.where((s) => s.contains('household')), isEmpty);
@@ -70,7 +70,7 @@ void main() {
 
       for (final control in [
         'Add a debt',
-        'Change the monthly amount',
+        'Change the extra',
         'Edit terms',
         'Move down',
         'Your own order',
@@ -235,16 +235,44 @@ void main() {
       expect(p.writes, List.filled(4, 'PUT /api/debt-plan'));
     });
 
-    testWidgets('the monthly amount', (tester) async {
+    testWidgets('the extra, on top of the minimums', (tester) async {
       final p = await plan(tester, state: 'custom-moved');
 
-      await p.tap('Change the monthly amount');
-      await type(tester, 'Towards debt each month', '2000');
+      await p.tap('Change the extra');
+      expect(
+        find.text('On top of your minimums. Minimums are always paid.', skipOffstage: false),
+        findsOneWidget,
+      );
+      await type(tester, 'Extra towards debt each month', '1355');
       await p.tap('Save');
 
       expect(p.writes, ['PUT /api/debt-plan']);
       expect(p.server.state, 'amount');
-      expect(find.text('Monthly amount saved.', skipOffstage: false), findsOneWidget);
+      expect(find.text('Extra saved.', skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('draws minimums only beside the plan and says what the extra buys', (tester) async {
+      await plan(tester);
+
+      expect(find.text('Minimums only', skipOffstage: false), findsOneWidget);
+      expect(
+        find.textContaining('less interest than minimums alone', skipOffstage: false),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('names the paid-off debt whose minimum the plan kept', (tester) async {
+      await plan(tester, state: 'freed');
+
+      expect(find.textContaining('freed from Store card', skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('no extra draws no minimums-only line and claims no saving', (tester) async {
+      await plan(tester, state: 'minimums');
+
+      expect(find.text('Minimums only', skipOffstage: false), findsNothing);
+      expect(find.textContaining('than minimums alone', skipOffstage: false), findsNothing);
+      expect(find.textContaining('Debt-free', skipOffstage: false), findsWidgets);
     });
   });
 

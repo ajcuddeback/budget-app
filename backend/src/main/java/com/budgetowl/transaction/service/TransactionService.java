@@ -2,6 +2,8 @@ package com.budgetowl.transaction.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.persistence.BillOccurrenceRepository;
+import com.budgetowl.bill.persistence.PayingOccurrence;
 import com.budgetowl.category.domain.Category;
 import com.budgetowl.category.persistence.CategoryRepository;
 import com.budgetowl.common.AmountText;
@@ -13,6 +15,9 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.envelope.domain.EnvelopeEntry;
+import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
+import com.budgetowl.envelope.persistence.FiledEntry;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -21,8 +26,14 @@ import com.budgetowl.payee.persistence.PayeeRepository;
 import com.budgetowl.payee.service.PayeeService;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
+import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transaction.service.TransactionView.BillLink;
+import com.budgetowl.transaction.service.TransactionView.EnvelopeLink;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -62,6 +73,10 @@ import org.springframework.transaction.annotation.Transactional;
  *       an error, and that is the single biggest difference between a budget somebody keeps using
  *       and one they abandon.
  *   <li><b>The account cannot be edited.</b> See {@link TransactionChanges}.
+ *   <li><b>A transaction an envelope entry recorded is one purchase with it</b> ("Paid with",
+ *       docs/features/money-flow.md). Its date, amount and payee are kept the same on both, and
+ *       deleting either deletes both. A transaction a bill payment recorded is deleted when the
+ *       payment is undone; deleting it here leaves the payment standing, no longer linked.
  * </ul>
  *
  * <p><b>Nothing here logs an amount, a payee or a note.</b> Audit lines carry ids only. An amount
@@ -78,6 +93,8 @@ public class TransactionService {
     private final PayeeRepository payees;
     private final PayeeService payeeService;
     private final MembershipService memberships;
+    private final EnvelopeEntryRepository envelopeEntries;
+    private final BillOccurrenceRepository billOccurrences;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -85,13 +102,17 @@ public class TransactionService {
             CategoryRepository categories,
             PayeeRepository payees,
             PayeeService payeeService,
-            MembershipService memberships) {
+            MembershipService memberships,
+            EnvelopeEntryRepository envelopeEntries,
+            BillOccurrenceRepository billOccurrences) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
         this.payees = payees;
         this.payeeService = payeeService;
         this.memberships = memberships;
+        this.envelopeEntries = envelopeEntries;
+        this.billOccurrences = billOccurrences;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -230,6 +251,7 @@ public class TransactionService {
         if (changes.status() != null) {
             transaction.markAs(status(changes.status()));
         }
+        keepRecordingEntryInStep(householdId, transaction, account);
 
         Transaction saved = transactions.saveAndFlush(transaction);
         log.info(
@@ -301,6 +323,21 @@ public class TransactionService {
 
         requireNotHalfOfATransfer(transaction);
 
+        // A purchase logged with "Paid with" is one record in two places, so it goes from both. An
+        // entry merely put in an envelope is detached by fk_envelope_entries_transaction and keeps
+        // its amount, as a bill payment does: what the household recorded about its plan stands.
+        envelopeEntries
+                .findByTransaction(householdId, transactionId)
+                .filter(EnvelopeEntry::recordedTransaction)
+                .ifPresent(envelopeEntries::delete);
+        billOccurrences
+                .findByTransaction(householdId, transactionId)
+                .ifPresent(
+                        occurrence -> {
+                            occurrence.transactionRemoved();
+                            billOccurrences.saveAndFlush(occurrence);
+                        });
+
         transactions.delete(transaction);
         log.info(
                 "transaction deleted householdId={} transactionId={} byUserId={}",
@@ -331,7 +368,149 @@ public class TransactionService {
         return views(householdId, resolved);
     }
 
+    // ------------------------------------------------------------------ recorded by a plan item
+
+    /**
+     * Records the spending transaction an envelope entry or a bill payment writes in its own save
+     * ("Paid with", "Paid from" — docs/features/money-flow.md).
+     *
+     * <p>The caller has already resolved write access to {@code household}, and this joins the
+     * caller's own transaction, so the plan item and its transaction are written together or not at
+     * all. The account is resolved here, through the household: an id from a request is never
+     * evidence of ownership.
+     *
+     * @param field the request field that named the account, for the error
+     * @throws NotFoundException for an account that is not this household's
+     * @throws ConflictException {@code account-archived}
+     * @throws InvalidRequestException {@code validation-failed} with reason {@code
+     *     currency-mismatch}, when the account is not in the plan item's currency — relabelling one
+     *     as the other would be a conversion at a rate nobody agreed to (ADR-0022)
+     */
+    @Transactional
+    public Transaction recordSpending(Household household, PlannedSpending spending, String field) {
+        Account account =
+                accounts.findByIdAndHouseholdId(spending.accountId(), household.id())
+                        .orElseThrow(() -> new NotFoundException("no such account"));
+        if (account.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED,
+                    "the account is archived; un-archive it to record against it");
+        }
+        if (!account.currency().equals(spending.spent().currency())) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this account is in a different currency",
+                    Map.of("field", field, "reason", "currency-mismatch"));
+        }
+        Transaction transaction =
+                Transaction.of(
+                        account,
+                        spending.date(),
+                        spending.spent().negated(),
+                        TransactionStatus.CLEARED);
+        transaction.payTo(spending.payeeId());
+        transaction.fileUnder(spending.categoryId());
+
+        Transaction saved = transactions.saveAndFlush(transaction);
+        log.info(
+                "transaction recorded by a plan item householdId={} transactionId={} accountId={}",
+                household.id(),
+                saved.id(),
+                account.id());
+        return saved;
+    }
+
+    /**
+     * Whether this transaction is half of a transfer. A plan item that recorded it no longer owns
+     * it alone, so it treats it as merely linked: never amended, moved or deleted from the plan.
+     */
+    @Transactional(readOnly = true)
+    public boolean isTransferHalf(UUID householdId, UUID transactionId) {
+        return require(transactionId, householdId).isTransfer();
+    }
+
+    /**
+     * Keeps a transaction a plan item recorded in step with the plan item after it changed.
+     *
+     * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer, which the
+     *     caller should have treated as merely linked ({@link #isTransferHalf})
+     */
+    @Transactional
+    public void amendRecorded(
+            UUID householdId, UUID transactionId, LocalDate date, Money spent, UUID payeeId) {
+        Transaction transaction = require(transactionId, householdId);
+        requireNotHalfOfATransfer(transaction);
+        Account account = requireAccount(transaction.accountId(), householdId);
+        transaction.on(date);
+        transaction.correctAmount(
+                Money.of(spent.amount().negate(), account.currency()), account.currency());
+        transaction.payTo(payeeId);
+        transactions.saveAndFlush(transaction);
+    }
+
+    /**
+     * Deletes a transaction a plan item recorded, because the plan item was removed or undone.
+     *
+     * <p>Only ever called for a link the plan item made itself.
+     *
+     * @throws ConflictException {@code transfer-leg-not-separate} for half of a transfer: deleting
+     *     one leg would leave money that left one account and arrived nowhere
+     */
+    @Transactional
+    public void deleteRecorded(UUID householdId, UUID transactionId) {
+        Transaction transaction = require(transactionId, householdId);
+        requireNotHalfOfATransfer(transaction);
+        transactions.delete(transaction);
+        log.info(
+                "transaction deleted with its plan item householdId={} transactionId={}",
+                householdId,
+                transactionId);
+    }
+
+    /** The account each of these transactions is in, keyed by transaction id. One query. */
+    @Transactional(readOnly = true)
+    public Map<UUID, TransactionAccount> accountsOf(
+            UUID householdId, Collection<UUID> transactionIds) {
+        Map<UUID, TransactionAccount> byTransaction = new HashMap<>();
+        if (transactionIds.isEmpty()) {
+            return byTransaction;
+        }
+        for (TransactionAccount row : transactions.accountsOf(householdId, transactionIds)) {
+            byTransaction.put(row.transactionId(), row);
+        }
+        return byTransaction;
+    }
+
     // ------------------------------------------------------------------------------- internals
+
+    /**
+     * An entry that recorded this transaction follows its date, amount and payee: the two are one
+     * purchase, and an envelope that disagreed with its account would be wrong in one of them.
+     *
+     * @throws InvalidRequestException for an amount that is no longer money leaving the account —
+     *     an envelope entry is spending, and quietly flipping it would empty the envelope
+     */
+    private void keepRecordingEntryInStep(
+            UUID householdId, Transaction transaction, Account account) {
+        envelopeEntries
+                .findByTransaction(householdId, transaction.id())
+                .filter(EnvelopeEntry::recordedTransaction)
+                .ifPresent(
+                        entry -> {
+                            if (transaction.amount().signum() > 0) {
+                                throw new InvalidRequestException(
+                                        ErrorCode.VALIDATION_FAILED,
+                                        "this transaction is spending from an envelope",
+                                        Map.of("field", "amount"));
+                            }
+                            entry.on(transaction.date());
+                            entry.correctAmount(
+                                    Money.of(transaction.amount().negate(), account.currency()),
+                                    account.currency());
+                            entry.payTo(transaction.payeeId().orElse(null));
+                            envelopeEntries.saveAndFlush(entry);
+                        });
+    }
 
     /**
      * Resolves a typed payee name to an id, creating the payee if the household has not used it
@@ -449,9 +628,35 @@ public class TransactionService {
             }
         }
 
+        // What each row fulfils: two more queries for the page, never one per row.
+        List<UUID> ids = found.stream().map(Transaction::id).toList();
+        Map<UUID, EnvelopeLink> envelopesById = new HashMap<>();
+        for (FiledEntry filed : envelopeEntries.findFiled(householdId, ids)) {
+            envelopesById.put(
+                    filed.transactionId(),
+                    new EnvelopeLink(
+                            filed.envelopeId(),
+                            filed.entryId(),
+                            filed.envelopeName(),
+                            YearMonth.from(filed.period())));
+        }
+        Map<UUID, BillLink> billsById = new HashMap<>();
+        for (PayingOccurrence paying : billOccurrences.findPaying(householdId, ids)) {
+            billsById.put(
+                    paying.transactionId(),
+                    new BillLink(paying.billId(), paying.billName(), paying.dueDate()));
+        }
+
         List<TransactionView> views = new ArrayList<>(found.size());
         for (Transaction transaction : found) {
-            views.add(view(transaction, accountsById, categoriesById, payeeNames));
+            views.add(
+                    view(
+                            transaction,
+                            accountsById,
+                            categoriesById,
+                            payeeNames,
+                            envelopesById.get(transaction.id()),
+                            billsById.get(transaction.id())));
         }
         return views;
     }
@@ -460,7 +665,9 @@ public class TransactionService {
             Transaction transaction,
             Map<UUID, Account> accountsById,
             Map<UUID, Category> categoriesById,
-            Map<UUID, String> payeeNames) {
+            Map<UUID, String> payeeNames,
+            EnvelopeLink envelope,
+            BillLink bill) {
 
         Account account = accountsById.get(transaction.accountId());
         // Unreachable through the API — fk_transactions_account guarantees the row exists and
@@ -498,6 +705,8 @@ public class TransactionService {
                 transaction.status(),
                 transaction.transferGroupId().orElse(null),
                 transaction.isTransfer(),
+                envelope,
+                bill,
                 transaction.createdAt(),
                 transaction.updatedAt(),
                 transaction.version());

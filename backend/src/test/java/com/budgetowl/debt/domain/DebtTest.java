@@ -276,9 +276,16 @@ class DebtTest {
         assertThat(debt.isPaidOff()).isTrue();
         assertThat(debt.paidOffAt()).contains(when);
 
+        debt.settle(when.plusSeconds(86_400));
+        assertThat(debt.paidOffAt()).as("settling again keeps when it was").contains(when);
+
         debt.reopen();
         assertThat(debt.isPaidOff()).isFalse();
         assertThat(debt.paidOffAt()).isEmpty();
+
+        Instant again = Instant.parse("2027-06-01T00:00:00Z");
+        debt.settle(again);
+        assertThat(debt.paidOffAt()).as("paid off again after a reopen").contains(again);
     }
 
     @Test

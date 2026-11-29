@@ -120,6 +120,26 @@
       </select>
     </div>
 
+    @if (offersEnvelope()) {
+      <div class="field">
+        <label for="transaction-envelope">{{ 'transactions.envelope' | t }}</label>
+        <select
+          id="transaction-envelope"
+          class="input"
+          formControlName="envelopeId"
+          aria-describedby="transaction-envelope-hint"
+        >
+          <option value="">{{ 'transactions.noEnvelope' | t }}</option>
+          @for (envelope of envelopes(); track envelope.id) {
+            <option [value]="envelope.id">{{ envelope.name }}</option>
+          }
+        </select>
+        <p class="field-hint" id="transaction-envelope-hint">
+          {{ 'transactions.envelopeHint' | t }}
+        </p>
+      </div>
+    }
+
     <div class="field">
       <label for="transaction-note">{{ 'transactions.note' | t }}</label>
       <input

@@ -13,7 +13,7 @@
 
   <groupId>com.budgetowl</groupId>
   <artifactId>budget-owl-api</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <name>Budget Owl API</name>
   <description>Self-hosted budgeting for your household</description>
 
@@ -32,7 +32,6 @@
     <!-- Pin versions. No ranges, no latest (docs/architecture/tech-stack.md). -->
     <testcontainers.version>1.21.4</testcontainers.version>
     <archunit.version>1.5.1</archunit.version>
-    <jqwik.version>1.10.1</jqwik.version>
     <spotless.version>3.2.0</spotless.version>
     <jacoco.version>0.8.14</jacoco.version>
     <pitest.version>1.20.5</pitest.version>
@@ -158,13 +157,6 @@
       <groupId>com.tngtech.archunit</groupId>
       <artifactId>archunit-junit5</artifactId>
       <version>${archunit.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <!-- Property-based tests for money and dates, where the interesting inputs are unenumerated -->
-    <dependency>
-      <groupId>net.jqwik</groupId>
-      <artifactId>jqwik</artifactId>
-      <version>${jqwik.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

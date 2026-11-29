@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/session/last_account.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/envelopes/domain/requests.dart';
@@ -33,6 +39,9 @@ Future<String?> showEntrySheet(
 ///   Everything else says it is optional; nothing stands between somebody and a logged figure.
 /// - **The amount is text**, never a number field: what is typed is sent as typed (ADR-0006).
 /// - An entry taken from a transaction keeps the transaction's figure; the server says so.
+/// - **"Paid with" opens on the account this person used last**, so logging and recording the
+///   payment stays one save. "Not from an account" is always there and is a valid answer. An
+///   entry being corrected says which account paid it instead: a transaction stays in its account.
 class EntrySheet extends ConsumerStatefulWidget {
   const EntrySheet({required this.envelope, this.editing, super.key});
 
@@ -49,6 +58,10 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
   final _payee = TextEditingController();
   final _note = TextEditingController();
   late CalendarDate _date;
+
+  /// The account chosen for "Paid with", or null while the person has not chosen: then the
+  /// remembered one, which may arrive after the sheet opens.
+  String? _paidWith;
   String? _error;
   bool _busy = false;
 
@@ -84,14 +97,30 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     if (picked != null) setState(() => _date = CalendarDate.of(picked));
   }
 
+  /// "Paid with": what was chosen, or the account last used here while it is still offered.
+  String _paidWithNow(List<Account> payable) =>
+      _paidWith ??
+      ref.read(lastAccountProvider.notifier).pick(AccountAction.envelopeEntry, [
+        for (final account in payable) account.id,
+      ]);
+
+  List<Account> get _payable => payableAccounts(
+    ref.read(accountsProvider).data ?? const <Account>[],
+    widget.envelope.currency,
+  );
+
   Future<void> _save() async {
     if (!(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
+    final payable = _payable;
+    final offered = widget.editing == null && payable.isNotEmpty;
+    final paidWith = offered ? _paidWithNow(payable) : '';
     final form = EntryForm(
       amount: _amount.text,
       date: _date,
       payeeName: _payee.text,
       note: _note.text,
+      paidFromAccountId: paidWith,
     );
     setState(() {
       _busy = true;
@@ -102,6 +131,11 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
       final editing = widget.editing;
       if (editing == null) {
         await writer.logEntry(widget.envelope, form);
+        if (offered) {
+          unawaited(
+            ref.read(lastAccountProvider.notifier).remember(AccountAction.envelopeEntry, paidWith),
+          );
+        }
         if (mounted) Navigator.of(context).pop(l.envelopes_logged);
       } else {
         final sent = await writer.updateEntry(widget.envelope, editing, form);
@@ -122,6 +156,12 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     final online = canWriteNow(ref);
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s4);
+    ref.watch(lastAccountProvider);
+    final payable = payableAccounts(
+      ref.watch(accountsProvider).data ?? const <Account>[],
+      widget.envelope.currency,
+    );
+    final paidFrom = editing?.paidFromAccountName;
 
     return Scaffold(
       appBar: AppBar(
@@ -158,6 +198,26 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
                     (isEnvelopeAmount(v ?? '') ? null : l.validation_positiveAmount),
               ),
               gap,
+              if (editing != null) ...[
+                // Said rather than offered: a transaction stays in the account it was recorded in.
+                if (paidFrom != null) ...[
+                  Text(
+                    l.envelopes_paidFromFixed(paidFrom),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: context.colors.muted),
+                  ),
+                  gap,
+                ],
+              ] else if (payable.isNotEmpty) ...[
+                AccountChoiceField(
+                  label: l.envelopes_paidWith,
+                  hint: l.envelopes_paidWithHint,
+                  accounts: payable,
+                  value: _paidWithNow(payable),
+                  onChanged: (chosen) => setState(() => _paidWith = chosen),
+                ),
+                gap,
+              ],
               TextFormField(
                 controller: _payee,
                 maxLength: 80,

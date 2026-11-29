@@ -127,9 +127,17 @@ final class BillsWriter {
   Future<void> record(String billId, CalendarDate dueDate, Map<String, Object?> body) =>
       _write('PUT', _occurrence(billId, dueDate), body);
 
-  /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap.
-  Future<void> markPaid(String billId, CalendarDate dueDate) =>
-      record(billId, dueDate, markPaidBody(CalendarDate.of(_ref.read(clockProvider)())));
+  /// One-tap "I paid it", dated by the phone's own calendar as it is at the tap, and recorded in
+  /// [paidFromAccountId] too when one is given.
+  Future<void> markPaid(String billId, CalendarDate dueDate, {String paidFromAccountId = ''}) =>
+      record(
+        billId,
+        dueDate,
+        markPaidBody(
+          CalendarDate.of(_ref.read(clockProvider)()),
+          paidFromAccountId: paidFromAccountId,
+        ),
+      );
 
   /// Forgets what was recorded, so the date reads as its projection again. **Not** marking it due.
   Future<void> forget(String billId, CalendarDate dueDate) =>

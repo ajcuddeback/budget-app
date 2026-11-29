@@ -528,7 +528,9 @@ void main() {
       final store = [ca['CA2']!, ca['CA1']!]; // the MDM's CA first: order decides nothing
       final adapter = PhoneTrustAdapter(() async => List.of(store), systemRoots: systemWithCa0);
 
-      final pin = (await pinFor(adapter, address))! as CaPin;
+      final found = await pinFor(adapter, address);
+      expect(found, isA<CaPin>());
+      final pin = found! as CaPin;
       expect(pin.fingerprint, fingerprintByOpenssl['CA1']);
       expect(pin.subject, 'Budget Owl test CA1', reason: 'S1: its name, for the screen');
       adapter.pinTo(pin.fingerprint);
@@ -561,7 +563,9 @@ void main() {
         final adapter = PhoneTrustAdapter(() async => List.of(store), systemRoots: systemWithCa0);
         final server = await metaServer(await serverCert('localhost', 'CA1'));
         final address = at(server.port);
-        adapter.pinTo(((await pinFor(adapter, address))! as CaPin).fingerprint);
+        final pin = await pinFor(adapter, address);
+        expect(pin, isA<CaPin>());
+        adapter.pinTo((pin! as CaPin).fingerprint);
         expect(await check(adapter, address), isA<ServerIdentity>());
 
         store.clear();

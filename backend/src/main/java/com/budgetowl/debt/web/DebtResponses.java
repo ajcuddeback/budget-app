@@ -306,12 +306,23 @@ public final class DebtResponses {
         }
     }
 
-    /** The plan: the selection, the order, both projections and the comparison. */
+    /**
+     * The plan: the selection, the order, both projections and the comparison.
+     *
+     * @param monthlyAmount the plan's total, {@code minimums + freedAmount + extraAmount}, worked
+     *     out on read
+     * @param extraAmount what the household puts on top of its minimums each month
+     * @param freedAmount the minimums of the debts the plan has paid off, kept in it (ADR-0046)
+     * @param freedFrom the debts {@code freedAmount} came from
+     */
     public record PlanResponse(
             String strategy,
             String currency,
             BigDecimal monthlyAmount,
+            BigDecimal extraAmount,
             BigDecimal minimums,
+            BigDecimal freedAmount,
+            List<FreedMinimumResponse> freedFrom,
             int debtCount,
             boolean mixedCurrency,
             List<CurrencyGroupResponse> currencies,
@@ -322,11 +333,20 @@ public final class DebtResponses {
             for (PlanView.CurrencyGroup group : plan.groups()) {
                 groups.add(CurrencyGroupResponse.of(group));
             }
+            List<FreedMinimumResponse> freedFrom = new ArrayList<>(plan.freedFrom().size());
+            for (PlanView.FreedMinimum freed : plan.freedFrom()) {
+                freedFrom.add(
+                        new FreedMinimumResponse(
+                                freed.debtId(), freed.name(), plainAmount(freed.minimum())));
+            }
             return new PlanResponse(
                     plan.strategy(),
                     plan.monthlyAmount().currency().getCurrencyCode(),
                     plainAmount(plan.monthlyAmount()),
+                    plainAmount(plan.extraAmount()),
                     plainAmount(plan.minimums()),
+                    plainAmount(plan.freedAmount()),
+                    List.copyOf(freedFrom),
                     plan.debtCount(),
                     plan.isMixedCurrency(),
                     List.copyOf(groups),
@@ -340,12 +360,28 @@ public final class DebtResponses {
         }
     }
 
+    /** A paid-off debt whose minimum the plan keeps. */
+    public record FreedMinimumResponse(UUID debtId, String name, BigDecimal minimum) {
+
+        /** Redacted — a name and an amount. */
+        @Override
+        public String toString() {
+            return "FreedMinimumResponse[debtId=" + debtId + "]";
+        }
+    }
+
     /**
      * One currency's ladder.
      *
-     * @param monthlyAmount what <b>this group's</b> projection assumed: the plan's amount for the
-     *     household's own currency, that group's minimums for any other. Reported so the assumption
-     *     is visible rather than mysterious (ADR-0022)
+     * @param monthlyAmount what <b>this group's</b> projection assumed: its minimums, plus the
+     *     plan's extra for the household's own currency. Reported so the assumption is visible
+     *     rather than mysterious (ADR-0022)
+     * @param belowMinimums always false, since minimums are always planned; kept for a client that
+     *     reads it
+     * @param minimumsOnly the selected order with no extra, for the chart's comparison line. Null
+     *     where the group has no extra
+     * @param monthsSavedByExtra and {@code interestSavedByExtra}: how much sooner, and how much
+     *     cheaper, the extra makes the group debt-free than minimums alone. Null unless both clear
      */
     public record CurrencyGroupResponse(
             String currency,
@@ -357,7 +393,10 @@ public final class DebtResponses {
             boolean belowMinimums,
             StrategyResponse selected,
             StrategyResponse avalanche,
-            StrategyResponse snowball) {
+            StrategyResponse snowball,
+            StrategyResponse minimumsOnly,
+            Integer monthsSavedByExtra,
+            BigDecimal interestSavedByExtra) {
 
         static CurrencyGroupResponse of(PlanView.CurrencyGroup group) {
             return new CurrencyGroupResponse(
@@ -370,7 +409,10 @@ public final class DebtResponses {
                     group.belowMinimums(),
                     StrategyResponse.of(group.selected()),
                     StrategyResponse.of(group.avalanche()),
-                    StrategyResponse.of(group.snowball()));
+                    StrategyResponse.of(group.snowball()),
+                    group.minimumsOnly() == null ? null : StrategyResponse.of(group.minimumsOnly()),
+                    group.monthsSavedByExtra(),
+                    plainAmount(group.interestSavedByExtra()));
         }
 
         /** Redacted. */

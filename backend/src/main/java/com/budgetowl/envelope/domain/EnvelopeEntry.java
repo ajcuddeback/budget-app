@@ -78,12 +78,20 @@ public class EnvelopeEntry implements HouseholdOwned {
     /**
      * The transaction a person attached, for a {@link EntrySource#SYNCED} entry.
      *
-     * <p>Nullable even when the source is {@code SYNCED}: deleting the transaction detaches the
-     * entry and leaves the amount, because somebody decided that money came out of this envelope
-     * and the plan does not stop being true because the record of the purchase was removed.
+     * <p>Nullable even when the source is {@code SYNCED}: deleting a transaction that was put in
+     * the envelope detaches the entry and leaves the amount, because somebody decided that money
+     * came out of this envelope. A transaction this entry recorded takes the entry with it.
      */
     @Column(name = "transaction_id")
     private UUID transactionId;
+
+    /**
+     * Whether logging this entry wrote its transaction ("Paid with"). Such a pair is one purchase:
+     * deleting either deletes both. An entry merely put in the envelope from a transaction leaves
+     * the transaction alone when it goes.
+     */
+    @Column(name = "recorded_transaction", nullable = false, updatable = false)
+    private boolean recordedTransaction;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -139,6 +147,23 @@ public class EnvelopeEntry implements HouseholdOwned {
         return entry;
     }
 
+    /**
+     * An entry whose save also wrote its transaction ("Paid with") — one purchase, recorded once in
+     * the envelope and once in the account.
+     *
+     * @param spent positive: the transaction's amount negated
+     */
+    public static EnvelopeEntry recordedWith(
+            Envelope envelope,
+            UUID transactionId,
+            LocalDate date,
+            Money spent,
+            Currency baseCurrency) {
+        EnvelopeEntry entry = attachedTo(envelope, transactionId, date, spent, baseCurrency);
+        entry.recordedTransaction = true;
+        return entry;
+    }
+
     private static EnvelopeEntry blank(Envelope envelope, LocalDate date) {
         Objects.requireNonNull(envelope, "envelope");
         EnvelopeEntry entry = new EnvelopeEntry();
@@ -184,6 +209,11 @@ public class EnvelopeEntry implements HouseholdOwned {
 
     public Optional<UUID> transactionId() {
         return Optional.ofNullable(transactionId);
+    }
+
+    /** True only while the transaction it recorded still exists. */
+    public boolean recordedTransaction() {
+        return recordedTransaction && transactionId != null;
     }
 
     public Instant createdAt() {

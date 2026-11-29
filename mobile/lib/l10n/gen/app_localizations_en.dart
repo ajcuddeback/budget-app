@@ -558,6 +558,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This removes what was recorded for that date, so it reads as planned again. It is not the same as marking it due: that is you saying it is unpaid, and this is saying nothing at all.';
 
   @override
+  String bills_forgetRecordedMessage(String account) {
+    return 'This removes what was recorded for that date, so it reads as planned again, and deletes the transaction this payment recorded in $account.';
+  }
+
+  @override
   String get bills_forgotten => 'Forgotten. That date reads as planned again.';
 
   @override
@@ -798,7 +803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_lede =>
-      'The predictable half of your money: what arrives on a schedule, and what leaves on a date. With your envelopes, that is enough to say what is left.';
+      'Bills are what you plan to pay. Mark one paid from an account to record the payment.';
 
   @override
   String get bills_left => 'left to spend';
@@ -901,6 +906,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_paidDate => 'Date paid';
+
+  @override
+  String get bills_paidFrom => 'Paid from';
+
+  @override
+  String bills_paidFromFixed(String account) {
+    return 'Paid from $account, by the charge it was matched to.';
+  }
+
+  @override
+  String get bills_paidFromHint => 'Records the payment in that account too.';
 
   @override
   String get bills_paidLabel => 'Paid';
@@ -2155,9 +2171,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_addTitle => 'Add a debt';
 
   @override
-  String get debt_amountSaved => 'Monthly amount saved.';
-
-  @override
   String get debt_arrangeHint =>
       'Move a debt up or down to set the order yourself; the dates are worked out again each time.';
 
@@ -2220,15 +2233,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_belowMinimums(String amount, String minimums) {
-    return '$amount a month is less than the $minimums your debts ask for as minimums.';
-  }
-
-  @override
-  String get debt_belowMinimumsNote =>
-      'There is no order to build from that, so no dates are shown. Nothing here is a judgement — the figures are yours and this page will work the moment the monthly amount covers the minimums.';
-
-  @override
   String debt_card_debtFree(String month) {
     return 'Debt-free $month';
   }
@@ -2252,11 +2256,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_changeMonthlyAmount => 'Change the monthly amount';
+  String get debt_changeExtraAmount => 'Change the extra';
 
   @override
   String debt_chart_assumes(String amount) {
     return 'Every line assumes $amount a month.';
+  }
+
+  @override
+  String debt_chart_assumesWithExtra(String amount, String minimums, String extra) {
+    return 'With your extra, every order puts $amount a month towards debt: $minimums of minimums and $extra extra. Minimums only puts $minimums.';
   }
 
   @override
@@ -2292,6 +2301,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_chart_minimumsOnly => 'Minimums only';
+
+  @override
   String debt_chart_noLine(String reason) {
     return 'There is no line to draw, because $reason.';
   }
@@ -2315,6 +2327,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_chart_withExtra(String name) {
+    return '$name with your extra';
+  }
+
+  @override
   String get debt_chartHeading => 'Balance to zero';
 
   @override
@@ -2332,9 +2349,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_clears_never => 'Does not clear — the payment is under the interest';
-
-  @override
-  String get debt_clears_noPlan => 'No date — the monthly amount is under the minimums';
 
   @override
   String debt_clears_on(String month) {
@@ -2500,8 +2514,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_estimate_title => 'Is this still right?';
 
   @override
+  String get debt_extraAmount => 'Extra towards debt each month';
+
+  @override
+  String get debt_extraAmountHint => 'On top of your minimums. Minimums are always paid.';
+
+  @override
+  String get debt_extraAmountSaved => 'Extra saved.';
+
+  @override
   String debt_extraExceedsLeft(String extra, String left) {
     return 'This plan\'s extra of $extra a month is more than the $left left this month after your bills, envelopes and goals. Nothing changes automatically.';
+  }
+
+  @override
+  String debt_extraSaves_months(String months, String interest) {
+    return '$months months sooner and $interest less interest than minimums alone.';
+  }
+
+  @override
+  String debt_extraSaves_oneMonth(String interest) {
+    return 'A month sooner and $interest less interest than minimums alone.';
+  }
+
+  @override
+  String debt_extraSaves_sameMonth(String interest) {
+    return '$interest less interest than minimums alone, debt-free the same month.';
   }
 
   @override
@@ -2603,6 +2641,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_footer(String minimums) {
     return 'Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — $minimums';
+  }
+
+  @override
+  String debt_freed_many(String extra, String freed, String count) {
+    return 'Extra $extra · plus $freed freed from $count paid-off debts';
+  }
+
+  @override
+  String debt_freed_one(String extra, String freed, String name) {
+    return 'Extra $extra · plus $freed freed from $name';
   }
 
   @override
@@ -2711,10 +2759,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_monthlyAmount => 'Towards debt each month';
 
   @override
-  String get debt_monthlyAmountHint =>
-      'What you put against your debts in all, minimums included. Every date on this page is worked out from it.';
-
-  @override
   String get debt_moveDown => 'Move down';
 
   @override
@@ -2758,12 +2802,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_orderCustom => 'In the order you chose.';
 
   @override
-  String get debt_ownDatesNote =>
-      'No monthly amount is set yet, so each debt is dated on its own payment. Set one with Change the monthly amount, at the top of the page, to see your plan’s dates.';
+  String get debt_ownDatesNoteNothingPaid =>
+      'Nothing is put towards these debts each month, so each debt is dated on its own payment. Add an extra with Change the extra, at the top of the page, to see your plan’s dates.';
 
   @override
-  String get debt_ownDatesNoteReadOnly =>
-      'No monthly amount is set yet, so each debt is dated on its own payment.';
+  String get debt_ownDatesNoteNothingPaidReadOnly =>
+      'Nothing is put towards these debts each month, so each debt is dated on its own payment.';
 
   @override
   String debt_paying_clearsIt(String amount) {
@@ -2906,9 +2950,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debt_rationale_SNOWBALL =>
       'Smallest balance first, so the first debt is gone soonest — which some people need to keep going.';
-
-  @override
-  String get debt_reason_belowMinimums => 'the monthly amount is less than the minimums';
 
   @override
   String get debt_reason_neverClears =>
@@ -3227,6 +3268,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String envelopes_deleteRecordedEntryMessage(String name, String account) {
+    return 'The amount goes back to $name, and the transaction it recorded in $account is deleted with it.';
+  }
+
+  @override
   String get envelopes_deleted => 'Envelope deleted.';
 
   @override
@@ -3261,7 +3307,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get envelopes_lede =>
-      'Money you\'ve set aside for the spending that changes week to week. Log what you spend and see what\'s left, straight away.';
+      'Envelopes are what you\'ve decided to spend. Log spending paid with an account to record it there too.';
 
   @override
   String get envelopes_left => 'left';
@@ -3316,6 +3362,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get envelopes_over => 'over';
+
+  @override
+  String envelopes_paidFromFixed(String account) {
+    return 'Paid from $account. To use another account, delete this entry and log it again.';
+  }
+
+  @override
+  String get envelopes_paidWith => 'Paid with';
+
+  @override
+  String get envelopes_paidWithHint =>
+      'Records the spending in that account too. Choose Not from an account for cash.';
 
   @override
   String get envelopes_payee => 'Who it was with';
@@ -3393,6 +3451,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_bill_name_taken => 'You already have a bill with that name.';
+
+  @override
+  String get error_bill_payment_linked =>
+      'This payment is linked to a transaction that isn\'t only the bill\'s — a check-in\'s charge, or one half of a transfer — so it can\'t be moved or changed from here. Mark the bill due first, then record the payment again.';
 
   @override
   String get error_charge_rule_limit_reached =>
@@ -3666,12 +3728,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Somebody else changed this while you were editing it. Nothing has been saved.';
 
   @override
+  String get error_transaction_recorded_by_bill =>
+      'A bill payment recorded this transaction, so it already counts as that bill. It can\'t go in an envelope as well.';
+
+  @override
   String get error_transfer_leg_in_envelope =>
       'One of these rows is logged against an envelope. Moving money between your own accounts isn\'t spending, so take it out of the envelope first, then pair the rows.';
 
   @override
   String get error_transfer_leg_not_separate =>
       'This is one half of a transfer, and the two halves are always changed together. Edit or delete the transfer itself.';
+
+  @override
+  String get error_transfer_leg_pays_bill =>
+      'One of these rows is a bill\'s payment. Moving money between your own accounts isn\'t paying a bill, so a row can\'t be both.';
 
   @override
   String get error_transfer_pair_mismatch => 'Those two rows can\'t be one transfer.';
@@ -3691,6 +3761,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_validation_failed =>
       'Some of what you entered is not valid. Check the highlighted fields.';
+
+  @override
+  String get error_validation_failed_currency_mismatch =>
+      'That account is in a different currency. Choose one in your household\'s currency.';
 
   @override
   String get goals_add => 'Add a goal';
@@ -5269,6 +5343,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are the only owner. Make someone else an owner before you can leave.';
 
   @override
+  String get moneyFlow_notFromAnAccount => 'Not from an account';
+
+  @override
+  String moneyFlow_paidFrom(String account) {
+    return 'Paid from $account';
+  }
+
+  @override
   String get more_about => 'About';
 
   @override
@@ -5669,6 +5751,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactions_actionsHint => 'Double tap for actions';
+
+  @override
+  String get transactions_actionsTapHint => 'open actions';
+
+  @override
   String get transactions_add => 'Record a transaction';
 
   @override
@@ -5719,6 +5807,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactions_chooseCategory => 'Choose a category';
 
   @override
+  String get transactions_chooseEnvelope => 'Choose an envelope';
+
+  @override
   String get transactions_clearFilters => 'Clear filters';
 
   @override
@@ -5758,6 +5849,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ask an owner or member of your household to record some.';
 
   @override
+  String get transactions_envelope => 'Envelope';
+
+  @override
+  String get transactions_envelopeHint =>
+      'Counts this spending against one of that month\'s envelopes.';
+
+  @override
   String get transactions_filterButton => 'Filter';
 
   @override
@@ -5765,6 +5863,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_from => 'From';
+
+  @override
+  String transactions_fulfilsBill(String name) {
+    return 'Bill: $name';
+  }
+
+  @override
+  String transactions_fulfilsEnvelope(String name) {
+    return 'Envelope: $name';
+  }
 
   @override
   String get transactions_goToAccounts => 'Go to accounts';
@@ -5777,7 +5885,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactions_lede =>
-      'Everything that\'s happened to your money. Record what you spend as you go — you can always put a category on it later.';
+      'Transactions are what actually happened in your accounts. Put one in an envelope to count it against your plan.';
 
   @override
   String get transactions_mixedCurrencies => 'No total — this page mixes currencies.';
@@ -5791,6 +5899,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactions_noAccountsBody =>
       'A transaction has to go somewhere, so add an account first.';
+
+  @override
+  String get transactions_noEnvelope => 'No envelope';
 
   @override
   String get transactions_noMatches =>
@@ -5825,6 +5936,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactions_payeeHint =>
       'Optional. Start typing and we\'ll suggest ones you\'ve used before.';
+
+  @override
+  String get transactions_putInEnvelope => 'Put in envelope';
+
+  @override
+  String get transactions_putInEnvelopeDone => 'Put in the envelope.';
+
+  @override
+  String transactions_putInEnvelopeLede(String amount, String payee) {
+    return 'Count $amount at $payee against one of that month\'s envelopes. The account is not touched.';
+  }
+
+  @override
+  String get transactions_putInEnvelopeNone =>
+      'That month has no open envelopes. Add one on Envelopes first.';
 
   @override
   String get transactions_readOnlyRow =>

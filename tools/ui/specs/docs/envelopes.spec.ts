@@ -45,13 +45,19 @@ test('@doc logging spend and reading the log', async ({ page, doc }) => {
   await doc.capture('quick-add', 'The Log spend window with 18.40 typed into Amount and everything else empty.', {
     step: 3,
   });
+  await dialog.getByLabel('Paid with').selectOption({ label: 'Everyday Checking' });
+  await doc.capture(
+    'paid-with',
+    'The Paid with list under Amount, set to Everyday Checking, with Not from an account as the other choice.',
+    { highlight: dialog.getByLabel('Paid with'), step: 4 },
+  );
   await page.keyboard.press('Escape');
 
   await groceries.getByRole('button', { name: /Show 3 entries/ }).click();
   await doc.capture(
     'log',
-    'The Groceries log: three entries, each marked either Typed or From a transaction.',
-    { fullPage: true, step: 7 },
+    'The Groceries log: three entries, each marked either Typed or From a transaction, two of them Paid from Everyday Checking.',
+    { fullPage: true, step: 8 },
   );
 });
 
@@ -63,7 +69,7 @@ test('@doc an overspent envelope', async ({ page, doc }) => {
   await doc.capture(
     'overspent',
     'The Eating Out envelope showing -$11.20 over, with its bar full and marked.',
-    { step: 9 },
+    { step: 10 },
   );
   await expect(overspent).toBeVisible();
 });

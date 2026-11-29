@@ -196,14 +196,14 @@ class DemoFixtureIT extends ApiTestBase {
                 "GET /api/debt-plan/projection?strategy=SNOWBALL",
                 household
                         .owner()
-                        .get("/api/debt-plan/projection?strategy=SNOWBALL&monthlyAmount=905.00")
+                        .get("/api/debt-plan/projection?strategy=SNOWBALL&extraAmount=260.00")
                         .body());
-        // The what-if the page actually asks: the plan's amount plus fifty. It has to be a REAL
-        // projection at 955 — serving the 905 plan back makes the page say "adding $50 a month
-        // would not move the date", which is false and looks like an answer.
+        // The what-if the page actually asks: the plan's extra plus fifty. It has to be a REAL
+        // projection at $310 extra — serving the $260 plan back makes the page say "adding $50 a
+        // month would not move the date", which is false and looks like an answer.
         generated.put(
-                "GET /api/debt-plan/projection?monthlyAmount=955.00",
-                household.owner().get("/api/debt-plan/projection?monthlyAmount=955.00").body());
+                "GET /api/debt-plan/projection?extraAmount=310.00",
+                household.owner().get("/api/debt-plan/projection?extraAmount=310.00").body());
         for (Map.Entry<String, UUID> debt : seeded.debts().entrySet()) {
             generated.put(
                     "GET /api/debts/" + debt.getKey(),
@@ -275,9 +275,40 @@ class DemoFixtureIT extends ApiTestBase {
             // order, so the what-if for a household's own order is its own figure; serving the
             // avalanche what-if put "4 months sooner" under a plan that was not avalanche.
             generated.put(
-                    "GET /api/debt-plan/projection?monthlyAmount=955.00 CUSTOM " + key,
-                    household.owner().get("/api/debt-plan/projection?monthlyAmount=955.00").body());
+                    "GET /api/debt-plan/projection?extraAmount=310.00 CUSTOM " + key,
+                    household.owner().get("/api/debt-plan/projection?extraAmount=310.00").body());
         }
+
+        // And after them, the Visa paid off under the avalanche order: its minimum stays in the
+        // plan, and the page says where the strategic part now comes from.
+        clock.moveTo(DEMO_TODAY.plusSeconds(++change));
+        ApiResponse avalanche =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                "{\"strategy\":\"AVALANCHE\",\"version\":"
+                                        + household
+                                                .owner()
+                                                .get("/api/debt-plan")
+                                                .numberField("version")
+                                        + "}");
+        // The plan row was created while seeding at real time, which is after the demo's today. In
+        // the demo the household set its plan before paying the Visa off, so the plan dates from
+        // then and the payoff frees its minimum.
+        jdbc.update("UPDATE payoff_plans SET freed_since = ?", java.sql.Timestamp.from(DEMO_TODAY));
+        ApiResponse paidOff =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts/" + seeded.debts().get("deb-0001") + "/payments",
+                                "{\"paidDate\":\"2026-08-20\",\"amount\":\"6400.00\"}");
+        if (avalanche.status() != 200 || paidOff.status() != 201) {
+            throw new AssertionError("could not pay off the demo Visa: " + paidOff.body());
+        }
+        generated.put(
+                "GET /api/debt-plan VISA-PAID-OFF", household.owner().get("/api/debt-plan").body());
+        generated.put("GET /api/debts VISA-PAID-OFF", household.owner().get("/api/debts").body());
 
         String document = canonicalise(render(generated, "DEBT_API"), seeded);
 
@@ -762,7 +793,7 @@ class DemoFixtureIT extends ApiTestBase {
                 .owner()
                 .put(
                         "/api/debt-plan",
-                        "{\"strategy\":\"AVALANCHE\",\"monthlyAmount\":\"905.00\",\"version\":"
+                        "{\"strategy\":\"AVALANCHE\",\"extraAmount\":\"260.00\",\"version\":"
                                 + version
                                 + "}");
 
@@ -1541,6 +1572,12 @@ class DemoFixtureIT extends ApiTestBase {
         for (String typed : List.of("Co", "Gr", "Corner%20Kitchen")) {
             record.send(owner, "GET", "/api/transactions/payee-suggestions?typed=" + typed, null);
         }
+        // The record sheet's "Envelope" lists the month's envelopes; this household has none.
+        record.send(
+                owner,
+                "GET",
+                "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+                null);
         record.send(owner, "GET", "/api/transfers/" + demo.augustTransfer(), null);
         // Two rows going the same way cannot be one transfer — a real 422, rendered from its code.
         record.send(
@@ -1564,6 +1601,12 @@ class DemoFixtureIT extends ApiTestBase {
         nameRows(demo.stable());
         record.in("added");
         readTheLedger(record, owner, demo);
+        // The record sheet is still open as the save lands, so its envelopes are read again.
+        record.send(
+                owner,
+                "GET",
+                "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+                null);
         record.sendThen(
                 "deleted", owner, "DELETE", "/api/transactions/" + coffee.stringField("id"), null);
         record.in("deleted");

@@ -22,6 +22,10 @@ import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.payee.service.PayeeService;
+import com.budgetowl.transaction.persistence.TransactionAccount;
+import com.budgetowl.transaction.service.PlannedSpending;
+import com.budgetowl.transaction.service.TransactionService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -32,6 +36,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -51,9 +56,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Four rules are specific to this service:
  *
  * <ul>
- *   <li><b>Nothing here writes a transaction</b> (ADR-0025). Marking a bill paid records a plan
- *       fact. Only a real transaction is ever an expense, and this app is not the authority on
- *       whether money moved.
+ *   <li><b>A transaction is written only when the household names the account</b> (ADR-0045).
+ *       Marking a bill paid records a plan fact; "Paid from" also records the spending in that
+ *       account, in the same save. Un-paying deletes a transaction the payment recorded, and never
+ *       one it was merely linked to.
  *   <li><b>Occurrences are projected, not generated</b> (ADR-0032). Listing a period computes them
  *       from each bill's schedule and writes nothing; a row appears only when somebody records
  *       something. There is no job and no clock in the write path.
@@ -96,6 +102,8 @@ public class BillService {
     private final BillOccurrenceRepository occurrences;
     private final CategoryRepository categories;
     private final MembershipService memberships;
+    private final TransactionService transactions;
+    private final PayeeService payees;
     private final Clock clock;
 
     public BillService(
@@ -103,11 +111,15 @@ public class BillService {
             BillOccurrenceRepository occurrences,
             CategoryRepository categories,
             MembershipService memberships,
+            TransactionService transactions,
+            PayeeService payees,
             Clock clock) {
         this.bills = bills;
         this.occurrences = occurrences;
         this.categories = categories;
         this.memberships = memberships;
+        this.transactions = transactions;
+        this.payees = payees;
         this.clock = clock;
     }
 
@@ -303,21 +315,35 @@ public class BillService {
         Bill bill = require(billId, household.id());
         Currency currency = household.baseCurrency();
 
+        if (recorded.paidFromAccountId() != null && recorded.status() != OccurrenceStatus.PAID) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "only a payment is paid from an account",
+                    Map.of("field", "paidFromAccountId"));
+        }
+
         BillOccurrence occurrence = occurrenceToRecord(household, bill, dueDate);
 
         switch (recorded.status()) {
-            case DUE -> occurrence.markDue();
-            case SKIPPED -> occurrence.markSkipped();
+            case DUE -> {
+                undoRecordedPayment(household.id(), occurrence);
+                occurrence.markDue();
+            }
+            case SKIPPED -> {
+                undoRecordedPayment(household.id(), occurrence);
+                occurrence.markSkipped();
+            }
             case PAID ->
-                    occurrence.markPaid(
+                    markPaid(
+                            household,
+                            bill,
+                            occurrence,
                             recorded.actualAmount() == null
                                     // One tap: "I paid it" means "I paid what was budgeted".
                                     ? Money.of(occurrence.expectedAmount(), currency)
                                     : amount(recorded.actualAmount(), currency),
                             recorded.paidDate() == null ? day.markedPaidOn() : recorded.paidDate(),
-                            null,
-                            StatusSource.MANUAL,
-                            currency);
+                            recorded.paidFromAccountId());
         }
 
         BillOccurrence saved = saveOccurrenceDistinctly(occurrence);
@@ -329,7 +355,122 @@ public class BillService {
                 dueDate,
                 saved.status(),
                 actorId);
-        return occurrenceView(bill, new ProjectedOccurrence(saved.dueDate(), saved), currency);
+        return occurrenceView(
+                bill,
+                new ProjectedOccurrence(saved.dueDate(), saved),
+                currency,
+                paidFrom(household.id(), List.of(saved)));
+    }
+
+    /**
+     * Marks an occurrence paid, and keeps the transaction its payment recorded in step.
+     *
+     * <p>With {@code paidFromAccountId}, the spending is recorded in that account — or, when this
+     * payment already recorded one in another account, moved there by recording it afresh. Without
+     * one, whatever is linked stays linked, and a transaction this payment recorded follows the
+     * amount and date. A transaction linked some other way (a check-in's charge) is never
+     * re-recorded: un-pay first. One this payment recorded that is now half of a transfer is not
+     * the payment's alone, so it is neither moved nor re-stated: un-pay or split the transfer
+     * first.
+     *
+     * @throws ConflictException {@code bill-payment-linked}, rather than writing a second
+     *     transaction beside the one already linked
+     */
+    private void markPaid(
+            Household household,
+            Bill bill,
+            BillOccurrence occurrence,
+            Money actual,
+            LocalDate paidOn,
+            UUID paidFromAccountId) {
+        UUID transactionId = occurrence.transactionId().orElse(null);
+        boolean recordedHere = ownsTransaction(household.id(), occurrence);
+        boolean nowInTransfer = occurrence.recordedTransaction() && !recordedHere;
+        if (transactionId != null
+                && !recordedHere
+                && (paidFromAccountId != null || nowInTransfer)) {
+            throw new ConflictException(
+                    ErrorCode.BILL_PAYMENT_LINKED,
+                    "this payment's transaction is not the bill's alone");
+        }
+        if ((paidFromAccountId != null || recordedHere) && !actual.isPositive()) {
+            // Zero moves no money, and a transaction of zero is refused by the ledger too.
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a payment from an account is more than zero",
+                    Map.of("field", "actualAmount"));
+        }
+        UUID payeeId = recordedHere || paidFromAccountId != null ? payeeFor(household, bill) : null;
+
+        if (recordedHere
+                && paidFromAccountId != null
+                && !paidFromAccountId.equals(accountOf(household.id(), transactionId))) {
+            transactions.deleteRecorded(household.id(), transactionId);
+            transactionId = null;
+            recordedHere = false;
+        }
+        if (recordedHere) {
+            transactions.amendRecorded(household.id(), transactionId, paidOn, actual, payeeId);
+        } else if (paidFromAccountId != null) {
+            transactionId =
+                    transactions
+                            .recordSpending(
+                                    household,
+                                    new PlannedSpending(
+                                            paidFromAccountId,
+                                            paidOn,
+                                            actual,
+                                            payeeId,
+                                            bill.categoryId().orElse(null)),
+                                    "paidFromAccountId")
+                            .id();
+            recordedHere = true;
+        }
+        occurrence.markPaid(
+                actual,
+                paidOn,
+                transactionId,
+                recordedHere,
+                StatusSource.MANUAL,
+                household.baseCurrency());
+    }
+
+    /** Un-paying removes a transaction the payment recorded; a linked one is only unlinked. */
+    private void undoRecordedPayment(UUID householdId, BillOccurrence occurrence) {
+        if (ownsTransaction(householdId, occurrence)) {
+            transactions.deleteRecorded(householdId, occurrence.transactionId().orElseThrow());
+        }
+    }
+
+    /**
+     * Whether the payment still owns the transaction it recorded. One that has since become half of
+     * a transfer belongs to the transfer as well, and is treated as merely linked.
+     */
+    private boolean ownsTransaction(UUID householdId, BillOccurrence occurrence) {
+        return occurrence.recordedTransaction()
+                && !transactions.isTransferHalf(
+                        householdId, occurrence.transactionId().orElseThrow());
+    }
+
+    /** The ledger row a "Paid from" payment writes is paid to the bill, by name. */
+    private UUID payeeFor(Household household, Bill bill) {
+        return payees.getOrCreate(household, bill.name()).id();
+    }
+
+    private UUID accountOf(UUID householdId, UUID transactionId) {
+        TransactionAccount account =
+                transactions.accountsOf(householdId, List.of(transactionId)).get(transactionId);
+        return account == null ? null : account.accountId();
+    }
+
+    /** The account each recorded row's transaction is in, in one query. */
+    private Map<UUID, TransactionAccount> paidFrom(UUID householdId, List<BillOccurrence> rows) {
+        return transactions.accountsOf(
+                householdId,
+                rows.stream()
+                        .map(row -> row.transactionId().orElse(null))
+                        .filter(Objects::nonNull)
+                        .toList());
     }
 
     /**
@@ -383,6 +524,7 @@ public class BillService {
                                     : actual,
                             paidDate,
                             transactionId,
+                            false,
                             source,
                             currency);
             case DUE -> throw new IllegalArgumentException("a check-in settles an occurrence");
@@ -453,6 +595,7 @@ public class BillService {
                         .findOne(householdId, billId, dueDate)
                         .orElseThrow(
                                 () -> new NotFoundException("nothing is recorded for that date"));
+        undoRecordedPayment(householdId, occurrence);
         occurrences.delete(occurrence);
         log.info(
                 "bill occurrence forgotten householdId={} billId={} dueDate={} byUserId={}",
@@ -488,11 +631,14 @@ public class BillService {
         Currency currency = household.baseCurrency();
 
         Map<UUID, List<BillOccurrence>> recordedByBill = new HashMap<>();
-        if (period != null) {
-            for (BillOccurrence row : occurrences.findForPeriod(household.id(), period.atDay(1))) {
-                recordedByBill.computeIfAbsent(row.billId(), id -> new ArrayList<>()).add(row);
-            }
+        List<BillOccurrence> rows =
+                period == null
+                        ? List.of()
+                        : occurrences.findForPeriod(household.id(), period.atDay(1));
+        for (BillOccurrence row : rows) {
+            recordedByBill.computeIfAbsent(row.billId(), id -> new ArrayList<>()).add(row);
         }
+        Map<UUID, TransactionAccount> paidFrom = paidFrom(household.id(), rows);
 
         Map<UUID, Category> categoriesById = categoriesFor(household.id(), found);
 
@@ -509,7 +655,7 @@ public class BillService {
 
             List<OccurrenceView> occurrenceViews = new ArrayList<>(merged.size());
             for (ProjectedOccurrence occurrence : merged) {
-                occurrenceViews.add(occurrenceView(bill, occurrence, currency));
+                occurrenceViews.add(occurrenceView(bill, occurrence, currency, paidFrom));
             }
 
             Category category = bill.categoryId().map(categoriesById::get).orElse(null);
@@ -548,7 +694,10 @@ public class BillService {
      * one keeps the figure it was recorded against. That is the whole point of copying it in.
      */
     private OccurrenceView occurrenceView(
-            Bill bill, ProjectedOccurrence occurrence, Currency currency) {
+            Bill bill,
+            ProjectedOccurrence occurrence,
+            Currency currency,
+            Map<UUID, TransactionAccount> paidFrom) {
         BillOccurrence row = occurrence.recorded();
         if (row == null) {
             Money expected = Money.of(bill.expectedAmount(), currency);
@@ -560,6 +709,9 @@ public class BillService {
                     null,
                     null,
                     null,
+                    null,
+                    null,
+                    false,
                     StatusSource.MANUAL,
                     false,
                     occurrence.dueDate().isBefore(today()),
@@ -568,6 +720,7 @@ public class BillService {
         }
         Money expected = Money.of(row.expectedAmount(), currency);
         Money actual = row.actualAmount().map(figure -> Money.of(figure, currency)).orElse(null);
+        TransactionAccount account = row.transactionId().map(paidFrom::get).orElse(null);
         return new OccurrenceView(
                 bill.id(),
                 row.dueDate(),
@@ -576,6 +729,9 @@ public class BillService {
                 actual,
                 row.paidDate().orElse(null),
                 row.transactionId().orElse(null),
+                account == null ? null : account.accountId(),
+                account == null ? null : account.accountName(),
+                row.recordedTransaction(),
                 row.statusSource(),
                 true,
                 row.isOverdue(today()),

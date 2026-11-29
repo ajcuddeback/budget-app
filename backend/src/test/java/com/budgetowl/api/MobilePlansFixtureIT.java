@@ -315,6 +315,43 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 bills + plans.id("bil-0002"),
                 "{\"version\":" + phoneVersion + ",\"expectedAmount\":\"48\"}");
 
+        // Paid from an account (money-flow.md): the sheet's payment records its transaction, the
+        // row's "Paid from …" opens it in the ledger, and one-tap Mark paid sends the account the
+        // phone remembered.
+        String everyday = plans.id("acc-0001");
+        ApiResponse paidFrom =
+                billsStep(
+                        record,
+                        owner,
+                        "paycheck-undone",
+                        "paid-from",
+                        "PUT",
+                        occurrence(plans, "bil-0002", "2026-08-12"),
+                        "{\"status\":\"PAID\",\"actualAmount\":\"48\",\"paidDate\":\""
+                                + TODAY
+                                + "\",\"paidFromAccountId\":\""
+                                + everyday
+                                + "\"}");
+        record.send(
+                owner, "GET", "/api/transactions/" + paidFrom.stringField("transactionId"), null);
+        record.send(
+                owner,
+                "GET",
+                DemoFixtureIT.LEDGER + "&accountId=" + everyday + "&from=" + TODAY + "&to=" + TODAY,
+                null);
+        billsStep(
+                record,
+                owner,
+                "paid-from",
+                "marked-from",
+                "PUT",
+                occurrence(plans, "bil-0009", "2026-08-09"),
+                "{\"status\":\"PAID\",\"today\":\""
+                        + TODAY
+                        + "\",\"paidFromAccountId\":\""
+                        + everyday
+                        + "\"}");
+
         write(record, plans, "bills");
     }
 
@@ -545,15 +582,35 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 debts,
                 "custom-moved",
                 "amount",
-                "{\"version\":%d,\"monthlyAmount\":\"2000\"}");
+                "{\"version\":%d,\"extraAmount\":\"1355\"}");
         planStep(
                 record,
                 owner,
                 plans,
                 debts,
                 "amount",
-                "below",
-                "{\"version\":%d,\"monthlyAmount\":\"600\"}");
+                "minimums",
+                "{\"version\":%d,\"extraAmount\":\"0\"}");
+
+        // The Store card paid off: its minimum stays in the plan, and the plan says where from.
+        debtStep(
+                record,
+                owner,
+                plans,
+                debts,
+                "minimums",
+                "paid-off",
+                "POST",
+                "/api/debts/" + storeCard + "/payments",
+                "{\"paidDate\":\"" + TODAY + "\",\"amount\":\"1300\"}");
+        planStep(
+                record,
+                owner,
+                plans,
+                debts,
+                "paid-off",
+                "freed",
+                "{\"version\":%d,\"extraAmount\":\"100\"}");
 
         write(record, plans, "debt");
     }
@@ -601,24 +658,24 @@ class MobilePlansFixtureIT extends ApiTestBase {
                 "PUT",
                 PLAN,
                 body.formatted(planVersion(who.client())));
-        // A new monthly amount: the phone re-reads the what-if it was showing as the write lands,
-        // before the new plan moves it on to the new amount's. Answered as the real API answers it.
+        // A new extra: the phone re-reads the what-if it was showing as the write lands, before
+        // the new plan moves it on to the new extra's. Answered as the real API answers it.
         String now = whatIfAmount(JSON.readTree(who.client().get(PLAN).body()));
         if (shown != null && !shown.equals(now)) {
             record.in(to);
-            record.send(who, "GET", PLAN + "/projection?monthlyAmount=" + shown, null);
+            record.send(who, "GET", PLAN + "/projection?extraAmount=" + shown, null);
         }
     }
 
     /**
-     * The what-if the page asks: the plan's amount plus fifty, at the server's scale, as the web's
+     * The what-if the page asks: the plan's extra plus fifty, at the server's scale, as the web's
      * exact addition writes it. Null with no debt to ask about.
      */
     private static String whatIfAmount(JsonNode plan) {
         if (plan.get("debtCount").asLong() == 0) {
             return null;
         }
-        return new BigDecimal(plan.get("monthlyAmount").asString())
+        return new BigDecimal(plan.get("extraAmount").asString())
                 .add(new BigDecimal("50"))
                 .setScale(4)
                 .toPlainString();
@@ -633,7 +690,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
         // The what-if: a read that stores nothing.
         String more = whatIfAmount(JSON.readTree(plan.body()));
         if (more != null) {
-            record.send(who, "GET", PLAN + "/projection?monthlyAmount=" + more, null);
+            record.send(who, "GET", PLAN + "/projection?extraAmount=" + more, null);
         }
     }
 
@@ -1144,7 +1201,7 @@ class MobilePlansFixtureIT extends ApiTestBase {
         ok(
                 owner.put(
                         PLAN,
-                        "{\"strategy\":\"AVALANCHE\",\"monthlyAmount\":\"905.00\",\"version\":"
+                        "{\"strategy\":\"AVALANCHE\",\"extraAmount\":\"260.00\",\"version\":"
                                 + planVersion(owner)
                                 + "}"));
     }

@@ -17,10 +17,15 @@ import java.util.UUID;
  *
  * @param strategy the selection. <b>Both named strategies are projected whichever one is
  *     selected</b> — the comparison card is a product requirement, not a view of the selection
- * @param monthlyAmount what the household put towards debt, in its base currency
+ * @param monthlyAmount what the plan puts towards debt each month in the base currency: {@code
+ *     minimums + freedAmount + extraAmount}, worked out on every read
+ * @param extraAmount what the household chose to put on top of its minimums
  * @param minimums the sum of every ranked debt's minimum, in the base currency. The plan header's
  *     two terms are this and {@code monthlyAmount}; the designs' own figures do not reconcile, so
  *     the API defines them and the screen does not copy the numbers
+ * @param freedAmount the minimums of the base-currency debts the plan has paid off, which stay in
+ *     it and roll down (ADR-0046). Zero with no base-currency debt left to pay
+ * @param freedFrom the debts {@code freedAmount} is made of, so a screen can name them
  * @param debtCount how many debts are ranked. Zero is the empty state, and the screen says what the
  *     page is for rather than rendering a chart of nothing and a debt-free date of today
  * @param groups one per currency, the household's base currency first
@@ -29,13 +34,27 @@ import java.util.UUID;
 public record PlanView(
         String strategy,
         Money monthlyAmount,
+        Money extraAmount,
         Money minimums,
+        Money freedAmount,
+        List<FreedMinimum> freedFrom,
         int debtCount,
         List<CurrencyGroup> groups,
         long version) {
 
     public PlanView {
+        freedFrom = List.copyOf(freedFrom);
         groups = List.copyOf(groups);
+    }
+
+    /** A paid-off debt whose minimum the plan keeps. */
+    public record FreedMinimum(UUID debtId, String name, Money minimum) {
+
+        /** Redacted: a name and an amount. */
+        @Override
+        public String toString() {
+            return "FreedMinimum[debtId=" + debtId + "]";
+        }
     }
 
     /** True when the plan spans more than one currency, which is what makes the totals partial. */
@@ -46,18 +65,24 @@ public record PlanView(
     /**
      * One currency's ladder.
      *
-     * @param monthlyAmount what <b>this group's</b> projection assumed. For the plan's own currency
-     *     that is the household's monthly amount; for any other it is the sum of that group's
-     *     minimums, because the surplus exists in one currency and cannot be allocated in another
-     *     without a rate (ADR-0022). The field is reported so the assumption is visible rather than
-     *     mysterious
-     * @param belowMinimums the monthly amount is less than the minimums. <b>Accepted, not
-     *     refused</b> — a household that genuinely cannot meet its minimums exists, and {@code 422}
-     *     is the wrong thing to say to them — and no projection is computed, because every figure
-     *     from such an amount would be a fiction
+     * @param monthlyAmount what <b>this group's</b> projection assumed: its minimums and the
+     *     minimums its paid-off debts freed, plus the plan's extra for the plan's own currency. Any
+     *     other currency is projected without the extra, because the extra exists in one currency
+     *     and cannot be allocated in another without a rate (ADR-0022). The field is reported so
+     *     the assumption is visible rather than mysterious
+     * @param surplus what this group's projection allocates beyond its minimums: the freed
+     *     minimums, and the plan's extra for its own currency
+     * @param belowMinimums always false: minimums are always planned. Reported for a client that
+     *     still reads it
      * @param selected the full ladder for the selected strategy: this is where the rungs are
      * @param avalanche and {@code snowball}: the comparison, with <b>no rungs</b>. Both carry their
      *     own series so the chart can draw two lines from one request
+     * @param minimumsOnly the selected order at its minimums alone, with no rungs: the chart's
+     *     comparison line. Null where the group has no surplus, since it is then the plan itself
+     * @param monthsSavedByExtra how much sooner the surplus makes the group debt-free than {@code
+     *     minimumsOnly}; null unless both are debt-free within the cap
+     * @param interestSavedByExtra how much less interest the extra pays than {@code minimumsOnly};
+     *     null exactly when {@code monthsSavedByExtra} is
      */
     public record CurrencyGroup(
             String currency,
@@ -69,7 +94,10 @@ public record PlanView(
             boolean belowMinimums,
             StrategyProjection selected,
             StrategyProjection avalanche,
-            StrategyProjection snowball) {
+            StrategyProjection snowball,
+            StrategyProjection minimumsOnly,
+            Integer monthsSavedByExtra,
+            Money interestSavedByExtra) {
 
         /**
          * Redacted, like its two siblings in this file.
@@ -93,8 +121,8 @@ public record PlanView(
      *     does not clear within the cap. Null rather than a date that ignores the underwater debt
      * @param firstWinMonth when rung 1 clears. Reported on its own because it is snowball's whole
      *     argument
-     * @param reason why there is no projection, where there is none: {@code plan-below-minimums},
-     *     or {@code never-clears} for a ladder where a debt's payment does not cover its interest
+     * @param reason why a debt has no payoff month, where one has none: {@code never-clears}, for a
+     *     ladder where a debt's payment does not cover its interest or nothing is paid at all
      * @param rungs the order and the per-debt allocation. <b>Empty on the two comparison
      *     projections</b>: the table is drawn for the selected strategy, and shipping every rung
      *     three times would carry two copies nothing renders

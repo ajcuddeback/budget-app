@@ -70,19 +70,46 @@ the thing you'll do most, so it's built to be quick — and you never have to ti
    it — see [Give a transaction a category](give-a-transaction-a-category.md). Getting it written
    down matters more than getting it filed.
 
-9. Add a **Note** if you want one.
+9. Choose an **Envelope** if it came out of one.
+
+   ![The Envelope list under Category, set to Groceries.](../images/record-a-transaction--envelope.png)
+
+   Optional. It lists the envelopes for the month of the date you chose, and only appears for
+   **Money out** in an account in your household's currency. Choosing one counts this spending in
+   that envelope as well, in the same step.
+
+10. Add a **Note** if you want one.
 
    Anything that'll help you remember — "birthday present", "split with Sam".
 
-10. Leave **Status** as **Cleared**.
+11. Leave **Status** as **Cleared**.
 
     Change it to **Pending** only if you're recording something you expect to settle later, like a
     cheque you've posted.
 
-11. Select **Save**.
+12. Select **Save**.
 
     The window closes, your transaction appears at the top of the list, and the account's balance
     on the **Accounts** screen has already changed to match.
+
+## Put a transaction in an envelope
+
+Spending you've already recorded can still go in an envelope.
+
+1. Find the transaction and select **Put in envelope**.
+
+   ![The list: two Greenfield Market purchases marked Envelope: Groceries, the rent marked Bill: Rent, and Put in envelope on the spending that is in neither.](../images/record-a-transaction--chips.png)
+
+   Each transaction says what it's for: **Envelope:** and the envelope's name, or **Bill:** and
+   the bill's. Select one to see it on its own screen. **Put in envelope** is offered on money
+   out that isn't in an envelope or paying a bill yet.
+
+2. Choose the **Envelope** and select **Put in envelope**.
+
+   ![The Put in envelope window for the Corner Kitchen purchase, with Eating Out chosen.](../images/record-a-transaction--put-in-envelope.png)
+
+   The envelope's **left** figure goes down. The account doesn't change — the money had already
+   left it.
 
 ## What you'll notice
 

@@ -63,6 +63,8 @@ export interface EntryFormValue {
   date: string;
   payeeName: string;
   note: string;
+  /** "Paid with". `''` is "not from an account"; only a new entry sends it. */
+  paidFromAccountId: string;
 }
 
 export function buildEntryCreate(form: EntryFormValue): CreateEntryRequest {
@@ -77,6 +79,9 @@ export function buildEntryCreate(form: EntryFormValue): CreateEntryRequest {
   }
   if (form.note.trim() !== '') {
     request.note = form.note.trim();
+  }
+  if (form.paidFromAccountId !== '') {
+    request.paidFromAccountId = form.paidFromAccountId;
   }
   return request;
 }

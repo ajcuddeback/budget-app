@@ -34,7 +34,7 @@ Four layers, each answering a question the one below it cannot.
 | **Coverage** | Was this code executed by any test? | JaCoCo · Vitest · `flutter test --coverage` | Every gate run |
 | **Mutation testing** | Would a test *fail* if this code were wrong? | PIT (Java) · Stryker (TS) | Changed code on PRs; full run scheduled |
 | **Architecture tests** | Can the dangerous shape even be written? | ArchUnit (Java) | Every gate run — fast |
-| **Property-based tests** | Does this hold for inputs nobody thought to enumerate? | jqwik (Java) | Every gate run, for money and date logic |
+| **Property-based tests** | Does this hold for inputs nobody thought to enumerate? | JUnit 5: written-out edge cases plus a seeded random sample | Every gate run, for money and date logic |
 
 ### Mutation testing is the answer to the coverage critique
 
@@ -66,7 +66,9 @@ These run in milliseconds and fail with a message naming the violating class.
 ### Property-based tests for the things examples miss
 
 Money and dates are where example-based tests give false confidence, because the interesting
-inputs are the ones nobody thought of. jqwik generates them:
+inputs are the ones nobody thought of. Each invariant is asserted over its edge cases written out
+and over a sample drawn from a fixed seed, so the run is deterministic and a failure reproduces
+(`../guides/testing-style.md`):
 
 - A three-way split of any amount reconciles **exactly** to the original.
 - Converting and rounding never creates or destroys value.
@@ -108,7 +110,7 @@ machinery than a project this size would normally carry. It is justified here be
 codebase is largely AI-generated and the subject is other people's money — the two conditions
 that make assertion-free tests both likely and expensive.
 
-**Follow-ups:** wire PIT, ArchUnit and jqwik with the backend skeleton (slice 1) so the rules
+**Follow-ups:** wire PIT and ArchUnit with the backend skeleton (slice 1) so the rules
 exist before there is code to violate them. Stryker with the frontend. Start thresholds low and
 ratchet.
 

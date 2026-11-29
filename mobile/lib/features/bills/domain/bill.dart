@@ -133,6 +133,10 @@ final class BillOccurrence {
     required this.surprising,
     this.actualAmount,
     this.paidDate,
+    this.transactionId,
+    this.paidFromAccountId,
+    this.paidFromAccountName,
+    this.recordedTransaction = false,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -148,6 +152,11 @@ final class BillOccurrence {
       recorded: json.boolean('recorded'),
       overdue: json.boolean('overdue'),
       surprising: json.boolean('surprising'),
+      transactionId: json.stringOrNull('transactionId'),
+      // Absent from a server older than money-flow step 1: read as none.
+      paidFromAccountId: json.stringOrNull('paidFromAccountId'),
+      paidFromAccountName: json.stringOrNull('paidFromAccountName'),
+      recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
     );
   }
 
@@ -167,6 +176,19 @@ final class BillOccurrence {
   final bool recorded;
   final bool overdue;
   final bool surprising;
+
+  /// The transaction that paid it, recorded here ("Paid from") or matched by a check-in.
+  final String? transactionId;
+
+  /// The account that transaction is in: "Paid from Everyday Checking".
+  final String? paidFromAccountId;
+  final String? paidFromAccountName;
+
+  /// True when marking it paid wrote that transaction: un-paying it deletes it.
+  final bool recordedTransaction;
+
+  /// Linked to a transaction this payment did not record, so its account is not a choice here.
+  bool get linkedElsewhere => transactionId != null && !recordedTransaction;
 
   String get sourceKey => switch (statusSource) {
     'MANUAL' => 'bills.source.MANUAL',

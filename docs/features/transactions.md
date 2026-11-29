@@ -89,7 +89,7 @@ duplicate rows.
 | Method   | Path                                  | Notes                              |
 | -------- | ------------------------------------- | ---------------------------------- |
 | `GET`    | `/api/transactions`                   | The ledger, newest first, filtered |
-| `POST`   | `/api/transactions`                   | `OWNER` / `MEMBER`                 |
+| `POST`   | `/api/transactions`                   | `OWNER` / `MEMBER`; optional `envelopeId` |
 | `GET`    | `/api/transactions/{id}`              |                                    |
 | `PATCH`  | `/api/transactions/{id}`              | Requires `version`                 |
 | `DELETE` | `/api/transactions/{id}`              | `204`                              |
@@ -103,6 +103,10 @@ person actually acts on.
 The ledger's envelope adds `pageTotal` and `pageTotalCurrency` to the usual four paging fields.
 **It is `null` when the page mixes currencies**, never a converted figure: conversion is
 display-only (ADR-0022) and a cross-currency total is a number nobody could check.
+
+A row carries what it fulfils: `envelope` (`envelopeId`, `entryId`, `name`, `period`) and `bill`
+(`billId`, `name`, `dueDate`), each null when there is none. `envelopeId` on `POST` files money
+leaving in that envelope in the same save; either both are written or neither (`money-flow.md`).
 
 `payeeName`, `categoryId` and `note` are three-way on `PATCH`: absent leaves the value, `null`
 clears it, a value sets it. Without that, a client patching an amount would silently clear all
@@ -126,6 +130,12 @@ can see is a queue nobody empties.
 
 Row actions reserve a fixed width so the amounts line up in a column that can be scanned down,
 regardless of how many buttons a row carries.
+
+A row shows chips for what it fulfils — **Envelope: Groceries**, **Bill: Rent** — each opening the
+month it is planned in. Spending in the household's currency that fulfils nothing offers **Put in
+envelope**, listing that month's open envelopes. The record form offers **Envelope** for money
+leaving, and opens on the account this person recorded against last. `?transaction=<id>`, from a
+plan item's "Paid from …", opens the ledger on that transaction's account and day.
 
 ## Security considerations
 

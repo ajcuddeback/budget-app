@@ -68,10 +68,9 @@ String strategyKey(String wire) => switch (Strategy.parse(wire)) {
   null => 'debt.strategy.unknown',
 };
 
-/// Why there is no projection. **Neither is an error**.
+/// Why there is no projection. **Not an error**.
 String projectionReasonKey(String? reason) => switch (reason) {
   'never-clears' => 'debt.reason.neverClears',
-  'plan-below-minimums' => 'debt.reason.belowMinimums',
   _ => 'debt.reason.unknown',
 };
 
@@ -458,8 +457,9 @@ final class StrategyProjection {
   final int seriesMonthStride;
 }
 
-/// One currency's ladder: a surplus exists in one currency and cannot be allocated in another
-/// without a rate the instance may not have (ADR-0022).
+/// One currency's ladder: an extra exists in one currency and cannot be allocated in another
+/// without a rate the instance may not have (ADR-0022), so any other currency is projected at its
+/// minimums. `surplus` is the extra this group allocates.
 final class CurrencyGroup {
   const CurrencyGroup({
     required this.currency,
@@ -468,10 +468,12 @@ final class CurrencyGroup {
     required this.minimums,
     required this.surplus,
     required this.owed,
-    required this.belowMinimums,
     required this.selected,
     required this.avalanche,
     required this.snowball,
+    this.minimumsOnly,
+    this.monthsSavedByExtra,
+    this.interestSavedByExtra,
   });
 
   factory CurrencyGroup.fromJson(JsonMap json) => CurrencyGroup(
@@ -481,10 +483,15 @@ final class CurrencyGroup {
     minimums: json.amount('minimums'),
     surplus: json.amount('surplus'),
     owed: json.amount('owed'),
-    belowMinimums: json.boolean('belowMinimums'),
     selected: StrategyProjection.fromJson(json.object('selected')),
     avalanche: StrategyProjection.fromJson(json.object('avalanche')),
     snowball: StrategyProjection.fromJson(json.object('snowball')),
+    minimumsOnly: switch (json.objectOrNull('minimumsOnly')) {
+      final JsonMap line => StrategyProjection.fromJson(line),
+      null => null,
+    },
+    monthsSavedByExtra: json.integerOrNull('monthsSavedByExtra'),
+    interestSavedByExtra: json.amountOrNull('interestSavedByExtra'),
   );
 
   final String currency;
@@ -493,14 +500,34 @@ final class CurrencyGroup {
   final String minimums;
   final String surplus;
   final String owed;
-
-  /// Accepted, not refused — and no projection, because every figure from it would be a fiction.
-  final bool belowMinimums;
   final StrategyProjection selected;
   final StrategyProjection avalanche;
   final StrategyProjection snowball;
 
+  /// The selected order with no extra, as the server projects it — the chart's comparison line.
+  /// Null when there is no extra, since it is then the plan itself.
+  final StrategyProjection? minimumsOnly;
+
+  /// How much sooner, and cheaper, the extra clears the group. Null unless both clear.
+  final int? monthsSavedByExtra;
+  final String? interestSavedByExtra;
+
   Money money(String wire) => Money.fromWire(wire, currency);
+}
+
+/// A paid-off debt whose minimum the plan keeps.
+final class FreedMinimum {
+  const FreedMinimum({required this.debtId, required this.name, required this.minimum});
+
+  factory FreedMinimum.fromJson(JsonMap json) => FreedMinimum(
+    debtId: json.string('debtId'),
+    name: json.string('name'),
+    minimum: json.amount('minimum'),
+  );
+
+  final String debtId;
+  final String name;
+  final String minimum;
 }
 
 /// The plan: the selection, the order, both projections and the comparison. Singular: there is
@@ -510,28 +537,60 @@ final class Plan {
     required this.strategy,
     required this.currency,
     required this.monthlyAmount,
+    required this.extraAmount,
     required this.minimums,
     required this.debtCount,
     required this.mixedCurrency,
     required this.currencies,
     required this.version,
+    this.freedAmount = '0',
+    this.freedFrom = const [],
+    this.knowsExtra = true,
   });
 
-  factory Plan.fromJson(JsonMap json) => Plan(
-    strategy: json.string('strategy'),
-    currency: json.string('currency'),
-    monthlyAmount: json.amount('monthlyAmount'),
-    minimums: json.amount('minimums'),
-    debtCount: json.integer('debtCount'),
-    mixedCurrency: json.boolean('mixedCurrency'),
-    currencies: [for (final g in json.objects('currencies')) CurrencyGroup.fromJson(g)],
-    version: json.integer('version'),
-  );
+  /// Lenient about the extra: a server a release behind sends none, and its `monthlyAmount` is the
+  /// whole plan. The plan still shows; [knowsExtra] is false, so nothing offers to set an extra
+  /// that server would not store.
+  factory Plan.fromJson(JsonMap json) {
+    final knowsExtra = json['extraAmount'] != null;
+    return Plan(
+      strategy: json.string('strategy'),
+      currency: json.string('currency'),
+      monthlyAmount: json.amount('monthlyAmount'),
+      extraAmount: json.amount(knowsExtra ? 'extraAmount' : 'monthlyAmount'),
+      minimums: json.amount('minimums'),
+      freedAmount: json.amountOrNull('freedAmount') ?? '0',
+      freedFrom: [
+        if (json['freedFrom'] != null)
+          for (final freed in json.objects('freedFrom')) FreedMinimum.fromJson(freed),
+      ],
+      knowsExtra: knowsExtra,
+      debtCount: json.integer('debtCount'),
+      mixedCurrency: json.boolean('mixedCurrency'),
+      currencies: [for (final g in json.objects('currencies')) CurrencyGroup.fromJson(g)],
+      version: json.integer('version'),
+    );
+  }
 
   final String strategy;
   final String currency;
+
+  /// The minimums, the minimums paid-off debts freed, and [extraAmount], worked out by the server
+  /// on every read.
   final String monthlyAmount;
+
+  /// What the household puts towards debt each month on top of its minimums.
+  final String extraAmount;
   final String minimums;
+
+  /// The minimums of the debts the plan has paid off, kept in it and rolling down (ADR-0046).
+  final String freedAmount;
+
+  /// The debts [freedAmount] came from.
+  final List<FreedMinimum> freedFrom;
+
+  /// False from a server that predates the extra: it would ignore one sent to it.
+  final bool knowsExtra;
   final int debtCount;
   final bool mixedCurrency;
 

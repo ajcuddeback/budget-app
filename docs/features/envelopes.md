@@ -88,7 +88,8 @@ envelope exists to give. The UI should make splitting easy and merging unattract
 - `Envelope`: `id`, `householdId`, `name`, `categoryId`, `period`, `amount` (`Money`),
   `rollover`, `archived`
 - `EnvelopeEntry`: `id`, `envelopeId`, `date`, `amount` (`Money`), `payeeId` (**nullable**),
-  `note`, `source` (`MANUAL` | `SYNCED`), `transactionId` (nullable)
+  `note`, `source` (`MANUAL` | `SYNCED`), `transactionId` (nullable), `recordedTransaction`
+  (whether logging it wrote that transaction — "Paid with", `money-flow.md`)
 
 Money is `BigDecimal` / `NUMERIC(19,4)`, never a float, and an envelope's currency is its
 household's — cross-currency arithmetic throws rather than coercing (ADR-0006, ADR-0022).
@@ -108,7 +109,7 @@ the slice is built:
 | `POST` | `/api/envelopes/{id}/archive` · `/unarchive` | |
 | `DELETE` | `/api/envelopes/{id}` | Takes the log, no transactions |
 | `GET` | `/api/envelopes/{id}/entries` | The log |
-| `POST` | `/api/envelopes/{id}/entries` | Log spend — **either** an `amount` **or** a `transactionId` |
+| `POST` | `/api/envelopes/{id}/entries` | Log spend — **either** an `amount` (optionally `paidFromAccountId`) **or** a `transactionId` |
 | `PATCH` | `/api/envelopes/{id}/entries/{entryId}` | Correct |
 | `DELETE` | `/api/envelopes/{id}/entries/{entryId}` | Remove |
 
@@ -116,6 +117,11 @@ the slice is built:
 them separately. A retired envelope is not part of the month's plan; counting it would overstate
 the plan and understate what is left, and the figure would look perfectly reasonable. A UI test is
 what caught that.
+
+An entry carries `paidFromAccountId` and `paidFromAccountName` — the account its linked
+transaction is in — and `recordedTransaction`. "Paid with" (`paidFromAccountId` with an amount)
+writes the entry and a spending transaction in that account in one save, filed under the
+envelope's category; the pair then stays in step as `money-flow.md` "Linked pairs" says.
 
 An entry's path names its envelope as well as the entry: an entry of the right household but the
 wrong envelope is still the wrong entry for the request that asked for it, and the server answers
@@ -127,7 +133,8 @@ Three surfaces, each at both viewports (non-negotiable #10):
 
 1. **Quick add** — a sheet whose first field is the amount, `inputmode="decimal"` so a phone opens
    the keypad, and `type="text"` so the figure never passes through a double. Everything else says
-   it is optional. The 81-times-a-month action. **Shipped.**
+   it is optional. **Paid with** opens on the account this person used last, with "Not from an
+   account" always offered. The 81-times-a-month action. **Shipped.**
 2. **Envelope log** — remaining as the headline, running total beneath, entries listed with their
    source marked. Opened inline from the list; the toggle is hidden for an envelope with nothing
    logged, because a button that opens an empty list wastes a tap. **Shipped.**

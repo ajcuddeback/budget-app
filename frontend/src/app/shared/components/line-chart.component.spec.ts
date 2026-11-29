@@ -296,6 +296,31 @@ describe('LineChartComponent', () => {
     expect(root.textContent).toContain('These three are one line here');
   });
 
+  it('still collapses two orders that agree when a baseline is drawn beside them', () => {
+    // Minimums only is what the orders are measured against, not another order: it neither
+    // stops two coinciding orders folding into one key nor folds in with them.
+    host.coincidentLabel = 'one line';
+    const root = render([
+      avalanche,
+      { ...snowball, points: points(['1000.0000', '502.0000', '0.0000']) },
+      {
+        ...snowball,
+        id: 'm',
+        name: 'Minimums only',
+        role: 'baseline',
+        points: points(['1000.0000', '800.0000', '600.0000', '300.0000', '0.0000']),
+      },
+    ]);
+
+    expect(root.querySelectorAll('polyline')).toHaveLength(2);
+    expect(root.querySelectorAll('polyline.is-baseline')).toHaveLength(1);
+    expect(root.querySelectorAll('polyline.is-compared')).toHaveLength(0);
+    expect(
+      Array.from(root.querySelectorAll('.chart-legend li')).map((item) => item.textContent?.trim()),
+    ).toEqual(['Avalanche · Snowball', 'Minimums only']);
+    expect(root.querySelector('.chart-legend .chart-swatch.is-baseline')).not.toBeNull();
+  });
+
   it('collapses none of three when one of them diverges', () => {
     // A subset would key two together and leave the third keyed separately over the same pixels,
     // which is the original confusion rearranged.

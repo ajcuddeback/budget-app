@@ -23,6 +23,8 @@ export interface TransactionFormValue {
   categoryId: string;
   note: string;
   status: TransactionStatus;
+  /** "Envelope". `''` is none; only a new transaction sends it. */
+  envelopeId: string;
 }
 
 /**
@@ -64,6 +66,11 @@ export function buildTransactionCreate(form: TransactionFormValue): CreateTransa
   }
   if (form.note.trim() !== '') {
     request.note = form.note.trim();
+  }
+  // Only money leaving can be envelope spending; the field is not offered otherwise, and a value
+  // left behind by switching direction is not sent.
+  if (form.envelopeId !== '' && form.direction === 'out') {
+    request.envelopeId = form.envelopeId;
   }
   return request;
 }

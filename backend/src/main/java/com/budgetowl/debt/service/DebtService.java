@@ -433,7 +433,8 @@ public class DebtService {
                         confirmation.balance(), currency, AmountText.Sign.NOT_NEGATIVE, "balance");
         LocalDate asOf = requireNotInTheFuture(confirmation.balanceDate(), "balanceDate");
 
-        Money derived = balances.factsFor(debt).balance();
+        DebtFacts before = balances.factsFor(debt);
+        Money derived = before.balance();
         Money difference = confirmed.minus(derived);
         if (!difference.isZero()) {
             // This writes a payment row, so it is bound by the same cap as logging one. Checked
@@ -466,7 +467,8 @@ public class DebtService {
         if (confirmed.isPositive()) {
             debt.reopen();
         } else {
-            debt.settle(balances.now());
+            // A debt the estimate had already cleared left the ladder then, not now.
+            debt.settle(before.clearedAt().orElseGet(balances::now));
         }
         Debt saved = save(debt);
         log.info(
@@ -672,9 +674,8 @@ public class DebtService {
         Money paying = entered;
         TermSource payingSource = TermSource.ENTERED;
         if (paying == null) {
-            // From the plan, and the minimum where the plan has no order to give — a monthly
-            // amount below the minimums produces no projection, and the debt is still paying
-            // something.
+            // From the plan, and the minimum where the plan has no order to give — the debt is
+            // not in the ladder, or the ladder pays nothing at all.
             paying = allocation == null ? debt.minimumPayment() : allocation.monthlyAmount();
             payingSource = TermSource.FROM_PLAN;
         }
@@ -760,7 +761,8 @@ public class DebtService {
         Money notInBills = Money.zero(base);
         int count = 0;
         for (DebtFacts debt : facts) {
-            if (debt.debt().isArchived() || debt.debt().isPaidOff()) {
+            // The plan's own test, so this summary and the plan count the same minimums.
+            if (!debt.isInThePlan()) {
                 continue;
             }
             count++;

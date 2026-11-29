@@ -116,7 +116,8 @@ interface GroupView {
   /** What the order in force costs, when it is not one of the two cards below. */
   readonly selected: Said | null;
   readonly comparison: Said | null;
-  readonly belowMinimums: Said | null;
+  /** *"18 months sooner and $2,769.40 less interest than minimums alone"*, when there is one. */
+  readonly extraSaves: Said | null;
   readonly rows: readonly DebtRowView[];
   /** Whether any row is dated on its own payment, which the list then has to explain. */
   readonly ownDates: boolean;
@@ -126,7 +127,7 @@ interface GroupView {
  * The what-if's step, in the household's base currency.
  *
  * A round figure in whatever the household's money is, the way the designs put it — not a
- * converted one, and never read back from the server. It is added to the plan's monthly amount by
+ * converted one, and never read back from the server. It is added to the plan's extra by
  * `core/money.ts`'s exact `bigint` arithmetic and handed to a `GET` that **writes nothing**; every
  * figure the sentence then states comes back from the server.
  */
@@ -223,7 +224,7 @@ export class DebtPlanPage {
    * Unsigned `type="text"` with `inputmode="decimal"`, never `type="number"` (ADR-0006).
    */
   readonly amountForm = this.fb.group({
-    monthlyAmount: ['', [Validators.required, Validators.pattern(/^\d{1,15}(\.\d{1,4})?$/)]],
+    extraAmount: ['', [Validators.required, Validators.pattern(/^\d{1,15}(\.\d{1,4})?$/)]],
   });
 
   protected readonly canWrite = computed(() => {
@@ -286,6 +287,24 @@ export class DebtPlanPage {
         strategic: this.money(group.surplus, group.currency),
       },
     };
+  });
+
+  /**
+   * *"Extra $100 · plus $185 freed from Visa"* — what the strategic part is made of, once a payoff
+   * has left a minimum in the plan. Absent until one has, when the header already says it all.
+   */
+  protected readonly freedLine = computed<Said | null>(() => {
+    const plan = this.plan();
+    if (!plan || plan.freedFrom.length === 0) {
+      return null;
+    }
+    const params = {
+      extra: this.money(plan.extraAmount, plan.currency),
+      freed: this.money(plan.freedAmount, plan.currency),
+    };
+    return plan.freedFrom.length === 1
+      ? { key: 'debt.freed.one', params: { ...params, name: plan.freedFrom[0].name } }
+      : { key: 'debt.freed.many', params: { ...params, count: plan.freedFrom.length } };
   });
 
   protected readonly mixedCurrency = computed(() => this.plan()?.mixedCurrency === true);
@@ -453,17 +472,17 @@ export class DebtPlanPage {
   private async readWhatIf(plan: Plan): Promise<void> {
     this.whatIf.set(null);
     const group = this.planGroupOf(plan);
-    if (!group || plan.debtCount === 0 || group.belowMinimums) {
+    if (!group || plan.debtCount === 0) {
       return;
     }
     // Exact bigint addition of two decimal strings (core/money.ts). The result is a query
     // parameter on a read-only projection, never a figure sent to be stored as truth.
-    const more = addAmounts([plan.monthlyAmount, WHAT_IF_STEP]);
+    const more = addAmounts([plan.extraAmount, WHAT_IF_STEP]);
     if (more === null) {
       return;
     }
     try {
-      this.whatIf.set(await firstValueFrom(this.plans.projection({ monthlyAmount: more })));
+      this.whatIf.set(await firstValueFrom(this.plans.projection({ extraAmount: more })));
     } catch {
       this.whatIf.set(null);
     }
@@ -515,13 +534,13 @@ export class DebtPlanPage {
 
   // --------------------------------------------------------------------------------- the debts
 
-  /** Opens the amount for editing, filled with what the plan currently says. */
+  /** Opens the extra for editing, filled with what the plan currently says. */
   protected editAmount(): void {
     const plan = this.plan();
     if (!plan) {
       return;
     }
-    this.amountForm.reset({ monthlyAmount: trimAmount(plan.monthlyAmount) }, { emitEvent: false });
+    this.amountForm.reset({ extraAmount: trimAmount(plan.extraAmount) }, { emitEvent: false });
     this.actionError.set(null);
     this.notice.set(null);
     this.editingAmount.set(true);
@@ -532,7 +551,7 @@ export class DebtPlanPage {
   }
 
   /**
-   * Saves the monthly amount.
+   * Saves the extra. The minimums are always planned on top of nothing: the server adds them.
    *
    * The figure is a string from the first keystroke to the request body (ADR-0006) — nothing here
    * parses it, and every date that comes back is the server's.
@@ -546,8 +565,8 @@ export class DebtPlanPage {
       this.amountForm.markAllAsTouched();
       return;
     }
-    const monthlyAmount = this.amountForm.getRawValue().monthlyAmount.trim();
-    if (sameAmount(monthlyAmount, plan.monthlyAmount)) {
+    const extraAmount = this.amountForm.getRawValue().extraAmount.trim();
+    if (sameAmount(extraAmount, plan.extraAmount)) {
       this.editingAmount.set(false);
       return;
     }
@@ -555,9 +574,9 @@ export class DebtPlanPage {
     this.actionError.set(null);
     this.notice.set(null);
     try {
-      await firstValueFrom(this.plans.update({ version: plan.version, monthlyAmount }));
+      await firstValueFrom(this.plans.update({ version: plan.version, extraAmount }));
       this.editingAmount.set(false);
-      this.notice.set('debt.amountSaved');
+      this.notice.set('debt.extraAmountSaved');
       await this.reload();
     } catch (thrown) {
       this.actionError.set(asApiError(thrown));
@@ -739,28 +758,15 @@ export class DebtPlanPage {
         : this.i18n.t('debt.chart.noLine', {
             reason: this.i18n.t(projectionReasonKey(group.selected.reason ?? '')),
           }),
-      // Supplied whenever there is more than one line; the chart uses it only if they turn out to
-      // coincide. Under CUSTOM there are three, and choosing your own order from the avalanche
-      // order makes all three the same line.
-      coincidentLabel:
-        series.length > 1
-          ? this.i18n.t('debt.chart.coincide', {
-              lines: series.map((line) => line.name).join(' · '),
-            })
-          : '',
+      // Supplied whenever there is more than one order; the chart uses it only if they turn out
+      // to coincide. Under CUSTOM there are three, and choosing your own order from the avalanche
+      // order makes all three the same line. Minimums only is not an order and never folds in.
+      coincidentLabel: this.coincidentOf(series),
       marker: this.markerOf(group.selected),
       cards: this.cardsOf(plan, group),
       selected: this.selectedSaid(plan, group),
       comparison: this.comparisonOf(group),
-      belowMinimums: group.belowMinimums
-        ? {
-            key: 'debt.belowMinimums',
-            params: {
-              amount: this.money(group.monthlyAmount, group.currency),
-              minimums: this.money(group.minimums, group.currency),
-            },
-          }
-        : null,
+      extraSaves: this.extraSavesOf(group),
       rows,
       ownDates: rows.some((row) => row.clearsOnOwn),
     };
@@ -789,9 +795,15 @@ export class DebtPlanPage {
    * would mislabel the axis of exactly the long plan the server's cap exists for.
    */
   private assumptionOf(group: CurrencyGroup): string {
-    const assumes = this.i18n.t('debt.chart.assumes', {
-      amount: this.money(group.monthlyAmount, group.currency),
-    });
+    const assumes = group.minimumsOnly
+      ? this.i18n.t('debt.chart.assumesWithExtra', {
+          amount: this.money(group.monthlyAmount, group.currency),
+          minimums: this.money(group.minimums, group.currency),
+          extra: this.money(group.surplus, group.currency),
+        })
+      : this.i18n.t('debt.chart.assumes', {
+          amount: this.money(group.monthlyAmount, group.currency),
+        });
     const stride = Math.max(group.selected.seriesMonthStride, group.avalanche.seriesMonthStride);
     return stride > 1
       ? `${assumes} ${this.i18n.t('debt.chart.stride', { months: stride })}`
@@ -809,22 +821,33 @@ export class DebtPlanPage {
       lines.push(this.lineOf(group, group.selected, 'selected', 'CUSTOM'));
       lines.push(this.lineOf(group, group.avalanche, 'compared', 'AVALANCHE'));
       lines.push(this.lineOf(group, group.snowball, 'compared', 'SNOWBALL'));
-      return lines;
+    } else {
+      const chosen = plan.strategy === 'SNOWBALL' ? group.snowball : group.avalanche;
+      const other = plan.strategy === 'SNOWBALL' ? group.avalanche : group.snowball;
+      lines.push(this.lineOf(group, chosen, 'selected', chosen.strategy));
+      lines.push(this.lineOf(group, other, 'compared', other.strategy));
     }
-    const chosen = plan.strategy === 'SNOWBALL' ? group.snowball : group.avalanche;
-    const other = plan.strategy === 'SNOWBALL' ? group.avalanche : group.snowball;
-    lines.push(this.lineOf(group, chosen, 'selected', chosen.strategy));
-    lines.push(this.lineOf(group, other, 'compared', other.strategy));
+    // The same order with no extra, which is what the extra is measured against. The server
+    // projects it; nothing here works out what minimums alone would do.
+    if (group.minimumsOnly) {
+      lines.push(this.lineOf(group, group.minimumsOnly, 'baseline', plan.strategy));
+    }
     return lines;
   }
 
   private lineOf(
     group: CurrencyGroup,
     projection: StrategyProjection,
-    role: 'selected' | 'compared',
+    role: ChartSeries['role'],
     strategy: PayoffStrategy,
   ): ChartSeries {
-    const name = this.i18n.t(strategyKey(strategy));
+    const strategyName = this.i18n.t(strategyKey(strategy));
+    const name =
+      role === 'baseline'
+        ? this.i18n.t('debt.chart.minimumsOnly')
+        : role === 'selected' && group.minimumsOnly
+          ? this.i18n.t('debt.chart.withExtra', { name: strategyName })
+          : strategyName;
     const points = projection.series.map((point) => ({
       month: point.month,
       label: this.i18n.formatMonth(point.month),
@@ -845,7 +868,32 @@ export class DebtPlanPage {
             name,
             reason: this.i18n.t(projectionReasonKey(projection.reason ?? '')),
           });
-    return { id: `${group.currency}-${strategy}`, name, said, points, role };
+    return { id: `${group.currency}-${role}-${strategy}`, name, said, points, role };
+  }
+
+  private coincidentOf(series: readonly ChartSeries[]): string {
+    const orders = series.filter((line) => line.role !== 'baseline');
+    return orders.length > 1
+      ? this.i18n.t('debt.chart.coincide', {
+          lines: orders.map((line) => line.name).join(' · '),
+        })
+      : '';
+  }
+
+  /** What the extra buys against minimums alone — the server's two figures, said. */
+  private extraSavesOf(group: CurrencyGroup): Said | null {
+    const months = group.monthsSavedByExtra;
+    const saved = group.interestSavedByExtra;
+    if (months === null || saved === null) {
+      return null;
+    }
+    const interest = this.money(saved, group.currency);
+    if (months > 1) {
+      return { key: 'debt.extraSaves.months', params: { months, interest } };
+    }
+    return months === 1
+      ? { key: 'debt.extraSaves.oneMonth', params: { interest } }
+      : { key: 'debt.extraSaves.sameMonth', params: { interest } };
   }
 
   private markerOf(projection: StrategyProjection): ChartMarker | null {
@@ -1038,11 +1086,8 @@ export class DebtPlanPage {
     if (payoffMonth !== null) {
       return { key: 'debt.clears.on', params: { month: this.i18n.formatMonth(payoffMonth) } };
     }
-    if (reason === 'never-clears') {
-      return { key: 'debt.clears.never' };
-    }
-    return reason === 'plan-below-minimums'
-      ? { key: 'debt.clears.noPlan' }
+    return reason === 'never-clears'
+      ? { key: 'debt.clears.never' }
       : { key: 'debt.clears.unknown' };
   }
 

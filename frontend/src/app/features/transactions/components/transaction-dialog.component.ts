@@ -23,6 +23,7 @@ import {
 import { Account } from '../../accounts/data/account.models';
 import { Category } from '../../categories/data/category.models';
 import { pickableCategories } from '../../categories/data/category-tree';
+import { Envelope } from '../../envelopes/data/envelope.models';
 import { TransactionFormValue, directionOf, magnitudeOf } from '../data/transaction-patch';
 import {
   SETTABLE_TRANSACTION_STATUSES,
@@ -79,11 +80,15 @@ export class TransactionDialogComponent {
   /** Today, as `YYYY-MM-DD`, supplied by the page so this component has no clock of its own. */
   readonly today = input.required<string>();
   readonly payeeSuggestions = input<readonly string[]>([]);
+  /** The open envelopes of the month the date is in, for "Envelope". */
+  readonly envelopes = input<readonly Envelope[]>([]);
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
   readonly submitted = output<TransactionFormValue>();
   readonly payeeTyped = output<string>();
+  /** The month the date is in, `YYYY-MM`, whenever it changes — so the page can list its envelopes. */
+  readonly periodChosen = output<string>();
   readonly closed = output<void>();
 
   /** Not every status: see {@link SETTABLE_TRANSACTION_STATUSES}. */
@@ -107,6 +112,7 @@ export class TransactionDialogComponent {
     categoryId: [''],
     note: ['', [Validators.maxLength(NOTE_MAX_LENGTH)]],
     status: ['CLEARED' as TransactionStatus, [Validators.required]],
+    envelopeId: [''],
   });
 
   private readonly formValue = toSignal(this.form.valueChanges, {
@@ -125,6 +131,20 @@ export class TransactionDialogComponent {
   });
 
   /** What the person last typed into the payee box, debounced into a suggestion request. */
+  /**
+   * Whether "Envelope" is offered: a new transaction, money leaving, in an account whose currency
+   * is the envelopes' — the server refuses anything else, so it is not offered.
+   */
+  protected readonly offersEnvelope = computed(
+    () =>
+      !this.editing() &&
+      this.formValue().direction === 'out' &&
+      this.envelopes().length > 0 &&
+      this.currency() === this.envelopes()[0].currency,
+  );
+
+  private readonly period = computed(() => (this.formValue().date ?? '').slice(0, 7));
+
   private readonly typedPayee = signal('');
 
   constructor() {
@@ -142,6 +162,7 @@ export class TransactionDialogComponent {
               categoryId: transaction.categoryId ?? '',
               note: transaction.note ?? '',
               status: transaction.status,
+              envelopeId: '',
             }
           : {
               accountId: this.defaultAccountId() ?? this.accounts()[0]?.id ?? '',
@@ -154,6 +175,7 @@ export class TransactionDialogComponent {
               categoryId: '',
               note: '',
               status: 'CLEARED',
+              envelopeId: '',
             },
       );
     });
@@ -172,6 +194,21 @@ export class TransactionDialogComponent {
       const failure = this.error();
       if (failure) {
         applyServerFieldErrors(this.form, failure);
+      }
+    });
+
+    effect(() => {
+      const period = this.period();
+      if (!this.editing() && /^\d{4}-\d{2}$/.test(period)) {
+        this.periodChosen.emit(period);
+      }
+    });
+
+    effect(() => {
+      // An envelope of another month, or one no longer offered, is not left selected.
+      const chosen = this.formValue().envelopeId ?? '';
+      if (chosen !== '' && !this.envelopes().some((envelope) => envelope.id === chosen)) {
+        this.form.controls.envelopeId.setValue('');
       }
     });
 

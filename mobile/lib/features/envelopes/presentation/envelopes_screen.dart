@@ -13,6 +13,7 @@ import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/envelopes/presentation/entry_sheet.dart';
 import 'package:budget_owl/features/envelopes/presentation/envelope_sheet.dart';
+import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -27,7 +28,8 @@ import 'package:material_ui/material_ui.dart';
 ///   this screen does no arithmetic on money.
 /// - **Logging spend is one tap from the card**, and the sheet opens on the amount and asks for
 ///   nothing else. This is the action somebody takes eighty times a month.
-/// - **The log says where every row came from**: typed, or taken from a transaction.
+/// - **The log says where every row came from**: typed, or taken from a transaction — and, when a
+///   transaction is behind it, "Paid from …", which opens that transaction.
 /// - It opens on the current month, or on the most recent month that has envelopes when this one
 ///   has none, and names the month it is showing either way.
 /// - **A `VIEWER` sees no write control.** The API refuses one regardless.
@@ -190,10 +192,14 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
       case _EntryAction.edit:
         await _logSpend(envelope, editing: entry);
       case _EntryAction.delete:
+        final account = entry.paidFromAccountName;
         final confirmed = await confirmAction(
           context,
           heading: l.envelopes_deleteEntryHeading,
-          message: l.envelopes_deleteEntryMessage(envelope.name),
+          // Says that the transaction goes too, before a balance moves.
+          message: entry.recordedTransaction && account != null
+              ? l.envelopes_deleteRecordedEntryMessage(envelope.name, account)
+              : l.envelopes_deleteEntryMessage(envelope.name),
           action: l.common_delete,
           destructive: true,
         );
@@ -520,17 +526,22 @@ class _EnvelopeCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (stacked)
-                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [naming, headline])
-              else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: naming),
-                    const SizedBox(width: SpaceTokens.s2),
-                    headline,
-                  ],
-                ),
+              ActionsHeading(
+                onActions: canWrite ? onActions : null,
+                child: stacked
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [naming, headline],
+                      )
+                    : Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: naming),
+                          const SizedBox(width: SpaceTokens.s2),
+                          headline,
+                        ],
+                      ),
+              ),
               const SizedBox(height: SpaceTokens.s2),
               // Presentational only; the running total beneath says the real figures.
               Semantics(
@@ -647,7 +658,7 @@ class _EntryRow extends StatelessWidget {
     final payee = entry.payeeName;
     final note = entry.note;
     final tap = onTap;
-    return InkWell(
+    final row = InkWell(
       onTap: tap == null ? null : () => tap(entry),
       borderRadius: BorderRadius.circular(RadiusTokens.sm),
       child: Semantics(
@@ -695,6 +706,17 @@ class _EntryRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+    final transactionId = entry.transactionId;
+    final account = entry.paidFromAccountName;
+    if (transactionId == null || account == null) return row;
+    // Its own control beneath the row, not inside it: the row opens the entry's actions.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        PaidFromLink(account: account, transactionId: transactionId),
+      ],
     );
   }
 }

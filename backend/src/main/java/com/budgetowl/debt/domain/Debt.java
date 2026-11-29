@@ -425,9 +425,17 @@ public class Debt implements HouseholdOwned {
         this.billId = newBillId;
     }
 
-    /** The balance reached zero: it leaves the ladder and keeps its history. */
+    /**
+     * The balance reached zero: it leaves the ladder and keeps its history.
+     *
+     * <p>A debt already settled keeps the moment it was. That moment decides whether its minimum is
+     * freed into the plan (ADR-0046), so settling it again must not move it.
+     */
     public void settle(Instant when) {
-        this.paidOffAt = Objects.requireNonNull(when, "paidOffAt");
+        Objects.requireNonNull(when, "paidOffAt");
+        if (paidOffAt == null) {
+            this.paidOffAt = when;
+        }
     }
 
     /** A correction put a balance back on it. */

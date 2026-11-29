@@ -70,7 +70,11 @@ class AdminIT extends ApiTestBase {
                     .as(path)
                     .doesNotContain("balance")
                     .doesNotContain("Current")
-                    .doesNotContain("4321");
+                    // As a JSON value and a field name: a bare "4321" also turns up by chance
+                    // inside a timestamp's fraction of a second (2026-…T…:41.443218Z).
+                    .doesNotContain("\"4321\"")
+                    .doesNotContain("lastFour")
+                    .doesNotContain("100.0000");
         }
     }
 

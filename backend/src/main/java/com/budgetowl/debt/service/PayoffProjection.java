@@ -60,11 +60,8 @@ public sealed interface PayoffProjection {
     /**
      * No plan, and why.
      *
-     * <p>Only ever {@link Projection.Reason#BELOW_MINIMUMS} today: a monthly amount below the sum
-     * of the minimums is <b>accepted</b> — refused neither at the edge nor in the database, because
-     * a household that genuinely cannot meet its minimums exists and {@code 422} is the wrong thing
-     * to say to them — and produces no projection, because every figure computed from it would be a
-     * fiction.
+     * <p>Only ever {@link Projection.Reason#NEVER_CLEARS} today: a plan that pays nothing at all,
+     * because its debts have no minimums and it has no extra, has no dates to give.
      */
     record None(Projection.Reason reason) implements PayoffProjection {
 

@@ -612,6 +612,37 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
     }
 
     @Test
+    void aPlanInsertedWithoutTheNewColumnsFreesOnlyPayoffsAfterItsInsert() {
+        // How a release that predates V23 writes a plan, if an instance ever runs one again.
+        insertPlan(household, "AVALANCHE", "560.0000");
+
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT extra_amount::text || ' '"
+                                        + " || (freed_since > now() - interval '1 minute')::text"
+                                        + " FROM payoff_plans WHERE household_id = ?",
+                                String.class,
+                                household))
+                .isEqualTo("0.0000 true");
+    }
+
+    @Test
+    void refusesANegativeExtra() {
+        assertThatThrownBy(
+                        () ->
+                                jdbc.update(
+                                        """
+                                        INSERT INTO payoff_plans
+                                            (id, household_id, strategy, monthly_amount,
+                                             extra_amount)
+                                        VALUES (?, ?, 'AVALANCHE', 0, -1)
+                                        """,
+                                        UUID.randomUUID(),
+                                        household))
+                .hasMessageContaining("ck_payoff_plans_extra_amount_not_negative");
+    }
+
+    @Test
     void refusesAStrategyOutsideTheThree() {
         assertThatThrownBy(() -> insertPlan(household, "HIGHEST_BALANCE_FIRST", "560.0000"))
                 .hasMessageContaining("ck_payoff_plans_strategy");

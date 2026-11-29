@@ -11,6 +11,48 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+### What's new
+
+- **Pay once, record it everywhere**, on the web and on the phone. Logging spending in an envelope
+  can say which account it was **Paid with**, and marking a bill paid can say which account it was
+  **Paid from**: one save then records the payment in that account too. Leave it as "Not from an
+  account" and nothing changes.
+  Deleting or undoing the entry or payment removes the transaction it recorded, and never one that
+  was already there. (#23, #30)
+- **Put a transaction in an envelope** from its row, or choose an **Envelope** when you record one.
+  Each transaction shows what it pays for — "Envelope: Groceries", "Bill: Rent" — and each
+  envelope entry and paid bill shows "Paid from Everyday Checking", which opens the transaction.
+- Each account choice remembers the one you used last, for you, on this device. On the phone it
+  is forgotten when you sign out.
+- **The debt plan asks for your extra, not a total.** Enter what you put towards debt on top of
+  your minimums; minimums are always paid, so there is no "less than the minimums" any more. On
+  upgrade a total at or above today's minimums becomes the extra above them, so every date stays
+  where it was; a total below them is kept whole as the extra. When you pay a debt off after
+  setting your plan, its minimum stays in the plan and rolls down, so no other date slips: *"Extra $260 · plus $185 freed
+  from Visa"*. Archiving or deleting a debt takes its minimum out. **Balance to zero** adds
+  a dotted **Minimums only** line and says how much sooner and cheaper your extra makes it. Older
+  phones keep working, and a new phone still shows the plan from an older server. (#35, #28)
+- **On the phone, select a bill's, income source's or envelope's name for its actions.** Edit,
+  Retire, Archive and Delete open from the name as well as from the small ⋮. (#34)
+
+### Fixed
+
+- Dropped a third-party testing library we no longer trust. Nothing you see changes.
+
+### Upgrading
+
+- Nothing you recorded changes. Existing links between envelope entries or bills and transactions
+  stay links: undoing one never deletes the transaction. An older phone keeps working as before.
+- **On a phone that hasn't updated yet**, Mark due, Skip and Forget on a bill, and deleting an
+  envelope entry, now also delete the transaction that payment or entry recorded — even when the
+  web or a newer phone recorded it. The old phone doesn't say so; the transaction is simply gone
+  from the account. Update the app before undoing a payment you recorded from an account.
+- **Upgrade the server before installing the new phone build.** Against an older server, the new
+  app's **Paid with**, **Paid from** and **Envelope** are refused with "Some of what you entered is
+  not valid"; leaving them on "Not from an account" or "No envelope" still works.
+
 ## [0.2.0] - 2026-11-28
 
 ### What's new

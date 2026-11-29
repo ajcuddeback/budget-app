@@ -7,6 +7,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { LastAccountService } from '../../../core/last-account.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
@@ -16,6 +17,9 @@ import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
 import { pickableCategories } from '../../categories/data/category-tree';
+import { Envelope } from '../../envelopes/data/envelope.models';
+import { EnvelopesService } from '../../envelopes/data/envelopes.service';
+import { PutInEnvelopeComponent } from '../components/put-in-envelope.component';
 import { TransactionDialogComponent } from '../components/transaction-dialog.component';
 import { TransactionListComponent } from '../components/transaction-list.component';
 import { PairDialogComponent, PairFilter } from '../components/pair-dialog.component';
@@ -95,6 +99,7 @@ interface PendingTransferDelete {
     PairDialogComponent,
     ConfirmDialogComponent,
     CheckInPromptComponent,
+    PutInEnvelopeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transactions.page.html',
@@ -105,6 +110,8 @@ export class TransactionsPage {
   private readonly transfersService = inject(TransfersService);
   private readonly accountsService = inject(AccountsService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly envelopesService = inject(EnvelopesService);
+  private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
 
@@ -163,9 +170,26 @@ export class TransactionsPage {
   /** With the ledger filtered to one account, the per-row account column is noise. */
   protected readonly showAccountColumn = computed(() => this.filterAccountId() === '');
 
-  /** Pre-selects the filtered account when recording a new transaction. */
-  protected readonly defaultAccountId = computed(() =>
-    this.filterAccountId() === '' ? null : this.filterAccountId(),
+  /**
+   * Pre-selects the filtered account when recording a new transaction, else the one this person
+   * recorded against last on this device.
+   */
+  protected readonly defaultAccountId = computed(() => {
+    if (this.filterAccountId() !== '') {
+      return this.filterAccountId();
+    }
+    const remembered = this.lastAccount.pick('transaction', this.openAccounts());
+    return remembered === '' ? null : remembered;
+  });
+
+  /** The envelopes' currency, which is the household's. */
+  protected readonly baseCurrency = computed(() => this.auth.membership()?.baseCurrency ?? '');
+
+  /** Open envelopes per month, `YYYY-MM`, fetched as a form or a row asks for them. */
+  private readonly envelopesByPeriod = signal<Readonly<Record<string, readonly Envelope[]>>>({});
+  private readonly dialogPeriod = signal('');
+  protected readonly dialogEnvelopes = computed(
+    () => this.envelopesByPeriod()[this.dialogPeriod()] ?? [],
   );
 
   /** Today as `YYYY-MM-DD`, in the viewer's own zone — a date is a calendar question. */
@@ -232,15 +256,21 @@ export class TransactionsPage {
    * server scopes the query to the caller's household whatever id it is given.
    */
   constructor() {
-    const wanted = inject(ActivatedRoute).snapshot.queryParamMap.get('accountId');
+    const query = inject(ActivatedRoute).snapshot.queryParamMap;
+    const wanted = query.get('accountId');
     if (wanted) {
       this.filterAccountId.set(wanted);
     }
-    void this.load();
+    void this.load(query.get('transaction'));
   }
 
-  /** First load: the ledger plus the two lists the pickers and filters need. */
-  protected async load(): Promise<void> {
+  /**
+   * First load: the ledger plus the two lists the pickers and filters need.
+   *
+   * @param transactionId `?transaction=`, from a plan item's "Paid from …": the ledger opens on that
+   *     transaction's account and day, so it is the row in front of the person
+   */
+  protected async load(transactionId: string | null = null): Promise<void> {
     this.loading.set(true);
     this.loadError.set(null);
     await this.auth.ensureLoaded();
@@ -250,6 +280,12 @@ export class TransactionsPage {
       return;
     }
     try {
+      if (transactionId) {
+        const shown = await firstValueFrom(this.service.get(transactionId));
+        this.filterAccountId.set(shown.accountId);
+        this.filterFrom.set(shown.date);
+        this.filterTo.set(shown.date);
+      }
       const [ledger, accounts, categories] = await Promise.all([
         firstValueFrom(this.service.list(this.query())),
         firstValueFrom(this.accountsService.list()),
@@ -399,6 +435,7 @@ export class TransactionsPage {
     try {
       if (target.transaction === null) {
         await firstValueFrom(this.service.create(buildTransactionCreate(form)));
+        this.lastAccount.remember('transaction', form.accountId);
         this.notice.set('transactions.created');
       } else {
         const patch = buildTransactionPatch(target.transaction, form);
@@ -423,6 +460,80 @@ export class TransactionsPage {
 
   protected askToDelete(transaction: Transaction): void {
     this.pendingDelete.set(transaction);
+  }
+
+  // ------------------------------------------------------------------- envelopes (money flow)
+
+  /** The record form's date moved to another month: list that month's envelopes. */
+  protected async chooseDialogPeriod(period: string): Promise<void> {
+    this.dialogPeriod.set(period);
+    await this.ensureEnvelopes(period);
+  }
+
+  protected readonly putTarget = signal<Transaction | null>(null);
+  protected readonly putBusy = signal(false);
+  protected readonly putLoading = signal(false);
+  protected readonly putError = signal<ApiError | null>(null);
+  protected readonly putEnvelopes = computed(() => {
+    const target = this.putTarget();
+    return target ? (this.envelopesByPeriod()[target.date.slice(0, 7)] ?? []) : [];
+  });
+
+  /** "Put in envelope": lists the envelopes of the transaction's own month. */
+  protected async openPutInEnvelope(transaction: Transaction): Promise<void> {
+    this.resetDialogState();
+    this.dialog.set(null);
+    this.transferDialog.set(null);
+    this.putError.set(null);
+    this.putTarget.set(transaction);
+    this.putLoading.set(true);
+    try {
+      await this.ensureEnvelopes(transaction.date.slice(0, 7));
+    } catch (thrown) {
+      this.putError.set(asApiError(thrown));
+    } finally {
+      this.putLoading.set(false);
+    }
+  }
+
+  protected closePutInEnvelope(): void {
+    this.putTarget.set(null);
+    this.putError.set(null);
+  }
+
+  protected async putInEnvelope(envelopeId: string): Promise<void> {
+    const target = this.putTarget();
+    if (!target) {
+      return;
+    }
+    this.putBusy.set(true);
+    this.putError.set(null);
+    try {
+      await firstValueFrom(
+        this.envelopesService.logEntry(envelopeId, { transactionId: target.id }),
+      );
+      this.putTarget.set(null);
+      this.notice.set('transactions.putInEnvelopeDone');
+      await this.reloadLedger();
+    } catch (thrown) {
+      this.putError.set(asApiError(thrown));
+    } finally {
+      this.putBusy.set(false);
+    }
+  }
+
+  /** Fetches a month's open envelopes once; a failure leaves "Envelope" simply not offered. */
+  private async ensureEnvelopes(period: string): Promise<void> {
+    if (Object.hasOwn(this.envelopesByPeriod(), period)) {
+      return;
+    }
+    const page = await firstValueFrom(this.envelopesService.list(period, false)).catch(() => null);
+    if (page) {
+      this.envelopesByPeriod.update((known) => ({
+        ...known,
+        [period]: page.content.filter((envelope) => !envelope.archived),
+      }));
+    }
   }
 
   protected cancelDelete(): void {

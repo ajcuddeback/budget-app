@@ -6,10 +6,14 @@ import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/session/last_account.dart';
+import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/envelopes/data/envelopes.dart';
+import 'package:budget_owl/features/envelopes/domain/envelope.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/requests.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
@@ -50,6 +54,9 @@ Future<String?> showTransactionSheet(
 /// - **An edit cannot move the transaction to another account**, and says so instead of hiding it.
 /// - **An edit sends only what changed**; an untouched sheet sends nothing.
 /// - Archived accounts are not offered for a new entry, and archived categories not at all.
+/// - **"Envelope" files new spending in one of its month's envelopes in the same save**, offered
+///   only for money leaving an account in the household's currency — the server refuses the rest.
+///   Nothing is chosen for the person: a transaction never files itself.
 class TransactionSheet extends ConsumerStatefulWidget {
   const TransactionSheet({
     required this.accounts,
@@ -77,6 +84,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
   late CalendarDate _date;
   late Direction _direction;
   String? _categoryId;
+  String? _envelopeId;
   TransactionStatus _status = TransactionStatus.cleared;
   List<String> _suggestions = const [];
   Timer? _debounce;
@@ -128,6 +136,28 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     return null;
   }
 
+  /// The open envelopes "Envelope" may name for the sheet as it stands, or none when it is not
+  /// offered: an edit, money arriving, or an account outside the household's currency. Read for
+  /// the month the date is in, so moving the date to another month lists that month's.
+  List<Envelope> _offeredEnvelopes({required bool watch}) {
+    final base = ref.read(signedInProvider)?.membership?.baseCurrency;
+    if (_editing != null || _direction != Direction.out || _account?.currency != base) {
+      return const [];
+    }
+    final period = _date.iso.substring(0, 7);
+    final page = watch
+        ? ref.watch(envelopesProvider(period)).data
+        : ref.read(envelopesProvider(period)).data;
+    return [
+      for (final envelope in page?.envelopes ?? const <Envelope>[])
+        if (!envelope.archived) envelope,
+    ];
+  }
+
+  /// The chosen envelope while it is still offered: one of another month is not left chosen.
+  String? _envelopeIn(List<Envelope> offered) =>
+      offered.any((envelope) => envelope.id == _envelopeId) ? _envelopeId : null;
+
   void _payeeTyped(String typed) {
     _debounce?.cancel();
     if (typed.trim().length < 2) {
@@ -166,6 +196,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       categoryId: _categoryId,
       note: _note.text,
       status: _status,
+      envelopeId: _envelopeIn(_offeredEnvelopes(watch: false)),
     );
     final l = context.l10n;
     setState(() {
@@ -177,6 +208,9 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
       final editing = _editing;
       if (editing == null) {
         await writer.create(form);
+        unawaited(
+          ref.read(lastAccountProvider.notifier).remember(AccountAction.transaction, accountId),
+        );
         if (mounted) Navigator.of(context).pop(l.transactions_created);
       } else {
         final sent = await writer.update(editing, form);
@@ -200,6 +234,7 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
     final online = canWriteNow(ref);
     final account = _account;
     final choosable = pickableCategories(widget.categories);
+    final envelopes = _offeredEnvelopes(watch: true);
     final error = _error;
     const gap = SizedBox(height: SpaceTokens.s4);
 
@@ -331,6 +366,25 @@ class _TransactionSheetState extends ConsumerState<TransactionSheet> {
                 onChanged: (value) => setState(() => _categoryId = value),
               ),
               gap,
+              if (envelopes.isNotEmpty) ...[
+                DropdownButtonFormField<String?>(
+                  key: ValueKey('envelope-${_envelopeIn(envelopes)}'),
+                  initialValue: _envelopeIn(envelopes),
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l.transactions_envelope,
+                    helperText: l.transactions_envelopeHint,
+                    helperMaxLines: 6,
+                  ),
+                  items: [
+                    DropdownMenuItem<String?>(child: Text(l.transactions_noEnvelope)),
+                    for (final envelope in envelopes)
+                      DropdownMenuItem<String?>(value: envelope.id, child: Text(envelope.name)),
+                  ],
+                  onChanged: (value) => setState(() => _envelopeId = value),
+                ),
+                gap,
+              ],
               TextFormField(
                 controller: _note,
                 maxLength: 500,

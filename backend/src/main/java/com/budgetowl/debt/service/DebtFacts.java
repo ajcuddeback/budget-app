@@ -4,6 +4,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.BalanceSource;
 import com.budgetowl.debt.domain.Debt;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Objects;
@@ -50,6 +51,9 @@ import java.util.Optional;
  * @param paidThisMonth what was recorded against the debt in {@code currentMonth}, counted as paid
  *     towards it: statement corrections and check-in surpluses are not in it (see {@link
  *     FirstMonth})
+ * @param estimateClearedAt the start of the day the estimate's assumed minimums brought the balance
+ *     to zero, or null when the estimate did not. Such a debt has left the ladder without being
+ *     settled, and this is when
  */
 public record DebtFacts(
         Debt debt,
@@ -67,7 +71,8 @@ public record DebtFacts(
         YearMonth firstPaymentMonth,
         YearMonth currentMonth,
         boolean monthInterestBooked,
-        Money paidThisMonth) {
+        Money paidThisMonth,
+        Instant estimateClearedAt) {
 
     public DebtFacts {
         Objects.requireNonNull(debt, "debt");
@@ -121,7 +126,8 @@ public record DebtFacts(
                 firstPaymentMonth,
                 currentMonth,
                 monthInterestBooked || booksTheMonth,
-                paidThisMonth);
+                paidThisMonth,
+                estimateClearedAt);
     }
 
     public java.util.UUID id() {
@@ -137,6 +143,15 @@ public record DebtFacts(
      */
     public boolean isInThePlan() {
         return !debt.isArchived() && !debt.isPaidOff() && balance.isPositive();
+    }
+
+    /**
+     * When the debt left the ladder by reaching zero: its {@code paid_off_at}, or the day the
+     * estimate cleared it. Empty while it still owes. One answer for both, so a debt that leaves
+     * the ladder this way is freed into the plan exactly once (ADR-0046).
+     */
+    public Optional<Instant> clearedAt() {
+        return debt.paidOffAt().or(() -> Optional.ofNullable(estimateClearedAt));
     }
 
     /** <em>"$4,470 paid off"</em> — absent when there is no baseline to measure against. */

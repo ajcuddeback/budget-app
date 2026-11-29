@@ -464,14 +464,35 @@ describe('buildIncomeCreate and buildIncomePatch', () => {
 describe('buildPaidRecord', () => {
   it('records what really left and the date it went', () => {
     expect(
-      buildPaidRecord({ dueDate: '2026-08-15', actualAmount: '1300.50', paidDate: '2026-08-14' }),
+      buildPaidRecord({
+        dueDate: '2026-08-15',
+        actualAmount: '1300.50',
+        paidDate: '2026-08-14',
+        paidFromAccountId: '',
+      }),
     ).toEqual({ status: 'PAID', actualAmount: '1300.50', paidDate: '2026-08-14' });
   });
 
   it('omits what was left blank rather than sending an empty figure', () => {
-    expect(buildPaidRecord({ dueDate: '2026-08-15', actualAmount: '', paidDate: '' })).toEqual({
-      status: 'PAID',
-    });
+    expect(
+      buildPaidRecord({
+        dueDate: '2026-08-15',
+        actualAmount: '',
+        paidDate: '',
+        paidFromAccountId: '',
+      }),
+    ).toEqual({ status: 'PAID' });
+  });
+
+  it('names the account it was paid from', () => {
+    expect(
+      buildPaidRecord({
+        dueDate: '2026-08-15',
+        actualAmount: '',
+        paidDate: '',
+        paidFromAccountId: 'acc-1',
+      }),
+    ).toEqual({ status: 'PAID', paidFromAccountId: 'acc-1' });
   });
 });
 
@@ -482,6 +503,11 @@ describe('buildMarkPaidRecord', () => {
       status: 'PAID',
       today: '2026-09-01',
     });
+  });
+
+  it('pays from the account this person used last, when there is one', () => {
+    expect(buildMarkPaidRecord(new Date(2026, 8, 1), 'acc-1').paidFromAccountId).toBe('acc-1');
+    expect('paidFromAccountId' in buildMarkPaidRecord(new Date(2026, 8, 1), '')).toBe(false);
   });
 });
 

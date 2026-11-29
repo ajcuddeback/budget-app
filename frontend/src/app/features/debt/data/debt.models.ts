@@ -103,16 +103,15 @@ export function isPayoffStrategy(value: string): value is PayoffStrategy {
 }
 
 /**
- * Why there is no projection. **Neither of these is an error**: `never-clears` is a fact about the
- * terms, and `plan-below-minimums` is a fact about the household's month.
+ * Why there is no projection. **Not an error**: `never-clears` is a fact about the terms, or about
+ * a plan that pays nothing at all.
  */
-export const PROJECTION_REASONS = ['never-clears', 'plan-below-minimums'] as const;
+export const PROJECTION_REASONS = ['never-clears'] as const;
 
 export type ProjectionReason = (typeof PROJECTION_REASONS)[number];
 
 const REASON_KEY: Readonly<Record<ProjectionReason, MessageKey>> = {
   'never-clears': 'debt.reason.neverClears',
-  'plan-below-minimums': 'debt.reason.belowMinimums',
 };
 
 export function projectionReasonKey(reason: string): MessageKey {
@@ -360,9 +359,10 @@ export interface StrategyProjection {
 /**
  * One currency's ladder.
  *
- * `monthlyAmount` is what **this group's** projection assumed: the household's figure for its own
- * currency, that group's minimums for any other, because a surplus exists in one currency and
- * cannot be allocated in another without a rate the instance may not have (ADR-0022).
+ * `monthlyAmount` is what **this group's** projection assumed: its minimums, plus the household's
+ * extra for its own currency. Any other currency is projected at its minimums, because an extra
+ * exists in one currency and cannot be allocated in another without a rate the instance may not
+ * have (ADR-0022). `surplus` is the extra the group allocates.
  */
 export interface CurrencyGroup {
   currency: string;
@@ -371,20 +371,42 @@ export interface CurrencyGroup {
   minimums: string;
   surplus: string;
   owed: string;
-  /** Accepted, not refused — and no projection, because every figure from it would be a fiction. */
+  /** Always false: minimums are always planned. Sent for a client that still reads it. */
   belowMinimums: boolean;
   selected: StrategyProjection;
   avalanche: StrategyProjection;
   snowball: StrategyProjection;
+  /** The selected order with no extra — the chart's comparison line. Null with no extra. */
+  minimumsOnly: StrategyProjection | null;
+  /** How much sooner, and cheaper, the extra clears the group. Null unless both clear. */
+  monthsSavedByExtra: number | null;
+  interestSavedByExtra: string | null;
+}
+
+/** A paid-off debt whose minimum the plan keeps. */
+export interface FreedMinimum {
+  debtId: string;
+  name: string;
+  minimum: string;
 }
 
 /** The plan: the selection, the order, both projections and the comparison. */
 export interface Plan {
   strategy: PayoffStrategy;
   currency: string;
+  /**
+   * The total: the minimums, plus the minimums paid-off debts freed, plus `extraAmount`, worked out
+   * by the server on every read.
+   */
   monthlyAmount: string;
+  /** What the household puts towards debt each month on top of its minimums. */
+  extraAmount: string;
   /** The sum of every ranked debt's minimum, in the base currency. */
   minimums: string;
+  /** The minimums of the debts the plan has paid off, kept in it and rolling down (ADR-0046). */
+  freedAmount: string;
+  /** The debts `freedAmount` came from, so the page can name them. */
+  freedFrom: FreedMinimum[];
   /** Zero is the empty state: the page says what it is for rather than charting nothing. */
   debtCount: number;
   mixedCurrency: boolean;
@@ -522,7 +544,8 @@ export interface ConfirmBalanceRequest {
 export interface UpdatePlanRequest {
   version: number;
   strategy?: PayoffStrategy;
-  monthlyAmount?: string;
+  /** On top of the minimums. The server still reads an older client's `monthlyAmount`. */
+  extraAmount?: string;
   customOrder?: string[];
 }
 

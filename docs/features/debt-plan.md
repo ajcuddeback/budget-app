@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-27 (ADR-0043: interest is charged once per debt per month)
+- **Last updated:** 2026-11-29 (a paid-off debt's minimum stays in the plan)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -85,7 +85,7 @@ follows.
 "Supplied" means entered by the household — or, for `payment` only, assigned by the payoff plan.
 
 - With a plan in place, `payment` is the plan's allocation for that debt (its minimum, plus the
-  surplus if it is rung 1), so **the horizon is the default solve target**. With no plan yet — a
+  extra if it is rung 1), so **the horizon is the default solve target**. With no plan yet — a
   debt one minute old, created from onboarding's balance, APR and minimum — `payment` falls back to
   `minimumPayment`, which is what makes *"enough to rank them"* true.
 - Entering a horizon (*"I want this gone by Dec 2027"*) makes **`payment`** the solve target. The
@@ -199,7 +199,7 @@ named. The bisection is **iteration-bounded**, never run to convergence-or-forev
 | Balance | An **anchor**: `anchorBalance` + `anchorDate` + `balanceSource` | `balance` = anchor rolled forward by the payments recorded after `anchorDate` |
 | A payment's split | `interest`, `principal`, `balanceAfter` as at the time | — |
 | Rung | Only for `CUSTOM` (`customOrder`) | Derived from the strategy for `AVALANCHE` and `SNOWBALL` |
-| Plan | `strategy`, `monthlyAmount` | Order, per-debt allocation, per-debt payoff month, total interest, debt-free month, both strategies' comparison |
+| Plan | `strategy`, `extraAmount` | The monthly total, order, per-debt allocation, per-debt payoff month, total interest, debt-free month, both strategies' comparison, the minimums-only comparison |
 | The previous plan's projection | A **snapshot** per plan change | — |
 
 **A solved field is not stored, and nullability is the `entered` / `solved` flag.**
@@ -213,8 +213,9 @@ they are what was true under the rate in force on the day, and a statement may h
 Recomputing a payment from 2024 against today's APR would rewrite history to make it agree with
 the present, which is the one thing an audit trail must not do.
 
-**The plan's projection is snapshotted when the plan changes** (strategy, monthly amount, or custom
-order), carrying the strategy, the monthly amount, the debt-free month and the total interest.
+**The plan's projection is snapshotted when the plan changes** (strategy, extra, or custom order),
+carrying the strategy, the monthly total (minimums plus extra) at that moment, the debt-free month
+and the total interest.
 Without it the home screen's *"4 months earlier than last month's plan"* has nothing to compare
 against, and a snapshot cannot be backfilled. Slice 10 writes the snapshot; the screen that renders
 the delta is not in this slice.
@@ -259,14 +260,13 @@ thing a household sees after choosing it. The chart therefore collapses **any** 
 coincident lines to one key naming all of them, not just two — keying a subset together and
 leaving the rest keyed separately over the same pixels is the original confusion rearranged.
 
-**Allocation is the ladder.** Every active debt gets its minimum. The surplus
-(`monthlyAmount − Σ minimums`) goes entirely to rung 1. When rung 1 clears, its minimum **and** the
-surplus roll down to rung 2, and so on — *"Pay the top one hard. Everything below gets its minimum
+**Allocation is the ladder.** Every active debt gets its minimum. The extra goes entirely to
+rung 1. When rung 1 clears, its minimum **and** the extra roll down to rung 2, and so on — *"Pay the top one hard. Everything below gets its minimum
 until the rung above clears."* Both strategies use the same roll-down; the only difference between
 them is the order.
 
 **A plan never projects an overpayment.** No rung is allocated more than it owes that month; what a
-rung does not need flows down to the next one **in the same month**, so `monthlyAmount` is spent
+rung does not need flows down to the next one **in the same month**, so the monthly total is spent
 exactly until the month the last debt clears, and the roll-down starts in the month a rung clears
 rather than the month after. This is deliberately *not* the single-debt recurrence, where the last
 payment overshoots and is not clamped: a single debt's projection says what the household will
@@ -285,17 +285,37 @@ Testing notes.
 - the **first win** — when rung 1 clears, because that is snowball's whole argument;
 - the same five figures for **the other strategy**, so the comparison card can be rendered without
   a second request;
-- a **balance-to-zero series** for the chart, one point per month per strategy.
+- a **balance-to-zero series** for the chart, one point per month per strategy;
+- when it pays more than the minimums, **the selected order at its minimums alone**
+  (`minimumsOnly`), and how many months sooner and how much less interest that makes the plan
+  (`monthsSavedByExtra`, `interestSavedByExtra`), so no screen subtracts one projection from
+  another.
 
 **The what-if is computed, never stored.** *"Adding $50/mo to rung 1 moves the whole ladder up by 3
-months and saves $780 in interest"* is the plan re-run with `monthlyAmount + 50`. It is a `GET`
+months and saves $780 in interest"* is the plan re-run with `extraAmount + 50`. It is a `GET`
 with query parameters and it writes nothing.
 
-**A monthly amount below the sum of the minimums is accepted and produces no projection.** It is
-refused neither at the edge nor in the database, because a household that genuinely cannot meet its
-minimums exists and `422` is the wrong thing to say to them. The plan says plainly that the amount
-is less than the minimums and that it cannot build an order from it. Every projection computed from
-such an amount would be a fiction.
+**The household sets an extra; the monthly amount is worked out** (ADR-0046). The plan stores
+`extraAmount`: what goes towards debt each month on top of the minimums. The monthly total is
+`Σ minimums of the active debts + freedAmount + extraAmount`, computed on every read, so adding a
+debt raises the total by its minimum and leaves the extra alone. **A debt paid off frees its
+minimum**: `freedAmount` is the minimums of the unarchived debts that left the ladder by reaching
+zero — settled, or brought to zero by the balance estimate — at or after `freed_since`, while a debt
+in that currency is still ranked. It stays in the plan and rolls down like the extra, and the total
+and every later rung's date are unchanged by the payoff.
+`freedFrom` names those debts, and both clients say *"Extra $260 · plus $185 freed from Visa"*
+under the header strip. Archiving or deleting a debt frees nothing; reopening one takes its minimum
+back into the ladder. Minimums are always paid, so no total is below them. An extra of zero plans the minimums alone, and
+a household with no plan row is planned at its minimums. A debt with no minimum still gets the extra
+when it is its turn. A plan that pays nothing at all — no debt has a minimum and there is no extra —
+ranks nothing and dates each debt as `never-clears`. Another currency's group is planned at its own
+minimums, because the extra is in the base currency.
+
+`monthlyAmount` stays in every plan response as that total, for a client that predates the extra.
+Such a client may still write `monthlyAmount`, read as the extra `max(0, total − minimums −
+freedAmount)`. Sending
+both is `400`, and so is an extra whose total would not fit `numeric(19,4)`, naming the field. A
+phone on a server that predates the extra reads `monthlyAmount` as the plan and offers no extra.
 
 ### Payments
 
@@ -557,7 +577,9 @@ match bills to envelopes that way.
 
 So: `debtMinimumsNotInBills = Σ minimumPayment over active debts whose minimum **this month's
 bills term does not already carry**`, and that is the only debt figure the Bills & Income period
-summary adds to anything.
+summary adds to anything. The plan's extra is on top of every minimum, linked to a bill or not, so
+it never counts a minimum a second time; the summary reports it as `planExtra` beside `left` and
+does not subtract it (`goals.md`, decision 3).
 
 **"Already a bill" means the month's bills term actually carried it** — not that the debt names a
 bill. `PeriodSummaryService` reads the set of such bills off the very `BillsForPeriod` the bills
@@ -630,11 +652,21 @@ Finance*, *Nelnet*), `currency`, `apr` `NUMERIC(6,3)` (**nullable** — null mea
 not null), `note`, `version`.
 
 `payoff_plans`
-: one row per household (`household_id` unique — ADR-0026). `strategy`, `monthly_amount`,
-`version`.
+: one row per household (`household_id` unique — ADR-0026). `strategy`, `extra_amount` (`V23`,
+not negative), `freed_since`, `monthly_amount`, `version`. `monthly_amount` is the
+total when the row was last written, kept for a release that reads it and never read back. `V23`
+filled `extra_amount` from it: `monthly_amount − today's minimums` where that is not negative, so
+every existing plan reads as before, and the whole `monthly_amount` where it was below them,
+because such a total planned nothing and was the household's extra entered as a total. It rewrote
+`monthly_amount` as that total, and set `freed_since` to the upgrade: a debt paid off before it
+frees nothing, since the stored total already allowed for it. A plan created later takes its own
+creation, so a household's first plan frees no earlier payoff. SQL cannot roll an estimate forward,
+so a debt only an estimate had cleared before the upgrade counted as a minimum in that backfill, and
+that plan's total is lower by its minimum.
 
 `payoff_plan_snapshots`
-: `taken_at`, `strategy`, `monthly_amount`, `currency`, `debt_free_month`, `total_interest`.
+: `taken_at`, `strategy`, `monthly_amount` (the total, minimums plus extra), `currency`,
+`debt_free_month`, `total_interest`.
 Plan-level only: that is what *"4 months earlier"* compares. Per-debt snapshot rows can be added
 later without rewriting these.
 
@@ -697,8 +729,8 @@ existed:
 | `PATCH` · `DELETE` | `/api/debts/{id}/payments/{paymentId}` | Correct · remove |
 | `POST` | `/api/debts/{id}/balance` | Confirm or correct the balance. Writes the anchor, and a `STATEMENT_CORRECTION` row when it disagrees with the arithmetic |
 | `GET` | `/api/debt-plan` | Strategy, amount, order, **both** projections and the comparison |
-| `PUT` | `/api/debt-plan` | Set strategy, `monthlyAmount`, custom order. Requires `version` |
-| `GET` | `/api/debt-plan/projection?strategy=&monthlyAmount=` | The what-if. Writes nothing |
+| `PUT` | `/api/debt-plan` | Set strategy, `extraAmount`, custom order. Requires `version`. An older client's `monthlyAmount` is read as the extra above today's minimums and freed minimums |
+| `GET` | `/api/debt-plan/projection?strategy=&extraAmount=` | The what-if. Writes nothing. Also takes an older client's `monthlyAmount` |
 | `POST` | `/api/debt-terms/solve` | Solve a term set without saving it, for the editor and the add form |
 
 `/api/debt-plan` is **singular** because there is exactly one per household (ADR-0026), like
@@ -726,7 +758,7 @@ the instance may not have (ADR-0022); `debtCount` spans them all, because a coun
 currency.
 
 Error codes: `terms-over-determined` · `terms-unsolvable` · `never-clears` (a reason on a null
-projection, not an error) · `plan-below-minimums` (a flag on the plan, not an error) ·
+projection, not an error) ·
 `debt-paid-off` on a write to a cleared debt · `debt-limit-reached` · `stale-version` as
 everywhere.
 
@@ -747,7 +779,11 @@ Desktop (*Debt plan absorbs the debt table*), top to bottom:
 3. **Strategy tabs** — Avalanche · Snowball · Custom.
 4. **Balance to zero** — a chart with one line per strategy, labelled with the assumption (*"Both
    lines assume $560/mo"*), and the headline underneath: *"$26,480 → $0 · 31 months on the current
-   plan"*.
+   plan"*. With an extra, a dotted, muted **Minimums only** line — the server's projection of the
+   selected order with no extra — sits beside the plan's (named *"Avalanche with your extra"*), and
+   a sentence under the headline says what the extra buys: *"18 months sooner and $2,769.40 less
+   interest than minimums alone"*. Minimums only never folds into the orders that are too close
+   to draw: those still share one key, and it keeps its own.
 5. **Two comparison cards**, side by side, each with its one-line rationale, its debt-free month and
    its total interest; then the sentence that compares them and the what-if (*"adding $50/mo to
    whichever you pick moves the date up 3 months"*). Neither card is pre-blessed beyond showing
@@ -788,11 +824,11 @@ does not re-derive them:
   one is ever in the accessibility tree: nobody hears the ladder read out after the table.
 - **Progress is a bar and *"42.1% paid"*** in both structures; the amounts behind it are the detail
   page's. In the table the Clears cell is the month alone, under the column's own heading.
-- **A debt the plan has not dated** — no monthly amount is set, so nothing is ranked — shows the
+- **A debt the plan has not dated** — the plan pays nothing, so nothing is ranked — shows the
   server's `DebtResponse.payoffMonth` labelled with the payment behind it (*"March 2030 on
   minimums"*, or *"at $445.00 a month"* for an entered payment), never *"No date yet"*, and the card
-  carries one line pointing to **Change the monthly amount**. Once the plan dates a debt, only the
-  plan's date is shown.
+  carries one line pointing to **Change the extra**. Once the plan dates a debt, only the plan's
+  date is shown.
 - **The chart is a shared component** (`shared/components/line-chart.component.ts`): inline SVG,
   no library and no CDN, drawing any number of labelled series plus an optional marker, so the
   detail page's *Balance over time* reuses it. It **plots what it is given and never resamples** —
@@ -866,7 +902,8 @@ session does not re-derive them:
 - **A form field shows an amount without the wire's trailing zeros** (`core/money.ts#trimAmount`):
   the same figure, as somebody about to edit it would write it. `445.0000` in a text box reads as
   a glitch. It is string surgery, never a parse, and assumes nothing about a currency's scale.
-- **The monthly amount is editable beside the figure it changes**, on `/debt-plan`.
+- **The extra is editable beside the figure it changes**, on `/debt-plan`: *"Extra towards debt
+  each month"*, hinted *"On top of your minimums. Minimums are always paid."*
 - **A stale balance is read from the flag, never from the source.** Past twelve months the server
   stops extrapolating: the figure reverts to the anchor and comes back `CONFIRMED` with
   `balanceStale: true`. A screen that read `balanceSource` alone would present a fourteen-month-old
@@ -944,8 +981,8 @@ which become dialogs on desktop with identical fields in identical order:
    transports.
 
    **The plan's what-if still takes its amount in the query string**
-   (`GET /api/debt-plan/projection?monthlyAmount=`), and that is an accepted risk rather than an
-   oversight: it is the household's monthly figure, already shown on the page, and moving a
+   (`GET /api/debt-plan/projection?extraAmount=`), and that is an accepted risk rather than an
+   oversight: it is the household's own figure, already shown on the page, and moving a
    shipped read to a `POST` would refuse it to the `VIEWER` who may currently run it.
 
 2. **"Stop estimating" re-anchors on the last confirmed figure.** There is no endpoint that turns
@@ -993,7 +1030,7 @@ Debts are the most disclosing records this app holds, and more disclosing than t
   about somebody's health. One string, no amount attached, and it still discloses.
 - **The payment history** is a behavioural record — who pays late, who pays extra, and when money
   appeared.
-- **The plan** (`strategy`, `monthlyAmount`) is a statement of disposable income.
+- **The plan** (`strategy`, `extraAmount`) is a statement of disposable income.
 - **The chart series** is nothing but balances over time, so it carries everything above in a form
   that is easy to forget is sensitive because it renders as a line.
 
@@ -1037,10 +1074,10 @@ sentence is not real and is listed under *ruled out*.
 
    **This threat model was wrong about which endpoint is the expensive one, and the security
    review that followed implementation said so.** `GET /api/debt-plan/projection` also takes
-   `monthlyAmount` from the request, and that parameter drives the iteration count from one month
+   `extraAmount` from the request, and that parameter drives the iteration count from one month
    to the full cap — so it is strictly more expensive than the endpoint this control protects: the
-   plan runs the ladder two or three times (avalanche, snowball, and the selection when it is
-   `CUSTOM`), and the ladder **retains** a `ProjectionMonth` per rung per month. At the 50-debt
+   plan runs the ladder up to four times (avalanche, snowball, the selection when it is `CUSTOM`,
+   and the minimums-only line when there is an extra), and the ladder **retains** a `ProjectionMonth` per rung per month. At the 50-debt
    cap that is 50 × 600 × 3 retained rows, against the solver's 38,400 allocation-free steps.
    What was done about it, and what was not, is in **Known gaps** below.
 
@@ -1059,7 +1096,7 @@ bounded and these unbounded:
    **Control:** the page envelope `api-style.md` requires of every collection. Noted because the
    admin console already has the one unpaginated collection in the API and it should stay the
    only one.
-7. *A caller requests `GET /api/debt-plan` (or the what-if, with any `monthlyAmount`) and gets* a
+7. *A caller requests `GET /api/debt-plan` (or the what-if, with any `extraAmount`) and gets* a
    response carrying two strategies × every debt × up to 600 months of series data.
    **Control:** the series returned is bounded independently of the iteration bound — the
    projection may iterate 600 months internally while the response carries a capped series. A
@@ -1122,9 +1159,10 @@ bounded and these unbounded:
 - **0% APR** — a real promotional and car-loan rate. Interest is zero, the recurrence still
   terminates, and nothing divides by a rate.
 - **A payment larger than the balance** — clears the debt and shows the overpayment. Not clamped.
-- **A debt reaching zero** — `paid_off_at` is set, it leaves the ladder, the debt-free month becomes
-  the latest of the *remaining* debts, and it is listed under paid-off with its full history intact.
-  Writes to it are `409 debt-paid-off` until it is reopened by a correction.
+- **A debt reaching zero** — `paid_off_at` is set once (confirming $0 again keeps it), it leaves
+  the ladder, the debt-free month becomes the latest of the *remaining* debts, and it is listed
+  under paid-off with its full history intact. Writes to it are `409 debt-paid-off` until it is
+  reopened by a correction.
 - **Deleting the bill that a debt is linked to** — the link is nulled, so that minimum starts
   counting into the Bills & Income committed figure. **The committed total therefore rises when a
   bill is deleted**, which is correct and surprising; the page says why.
@@ -1187,14 +1225,13 @@ bounded and these unbounded:
 
 - **A plan read retains a row per rung per month, and is not rate-limited.** `PayoffLadder.run`
   keeps a `ProjectionMonth` for every rung in every month, so a plan read at the 50-debt cap over
-  a ladder that never clears retains 50 × 600 × 3 rows — roughly 25 MB, transient, from an
+  a ladder that never clears retains 50 × 600 × 4 rows — roughly 25 MB, transient, from an
   unmetered `GET` that any member or `VIEWER` can loop. Two things were done and one was not:
 
-  - **Done.** A plan that allocates nothing is no plan. A household whose minimums are all zero
-    has `minimums == 0`, so a monthly amount of zero was *not* "below the minimums" — every rung
-    was paid nothing, every balance grew, nothing ever cleared, and all 600 months were iterated
-    for all 50 rungs. `PayoffLadder.project` now answers `plan-below-minimums` for a non-positive
-    monthly amount, which removes the pathological case.
+  - **Done.** A plan that allocates nothing is no plan. With no minimums and no extra every rung
+    would be paid nothing, every balance would grow and all 600 months would be iterated for all
+    50 rungs, so `PayoffLadder.project` answers `never-clears` for a total of zero without
+    iterating.
   - **Done.** The 50-debt cap bounds the rest, and the response series is bounded independently
     (60 points per line).
   - **Not done, deliberately.** The obvious structural fix — accumulate the series as the ladder
@@ -1242,11 +1279,11 @@ bounded and these unbounded:
   the total for the payment being made and not for the minimum, and subtracting two figures in the
   browser is arithmetic on money whichever two they are.
 - **The what-if adds its £50 in the browser.** `GET /api/debt-plan/projection` takes an absolute
-  `monthlyAmount`, so *"what would £50 more do"* can only be asked by computing `monthlyAmount +
-  50` client-side. It is done through `core/money.ts`'s exact `bigint` path and sent to a read-only
+  `extraAmount`, so *"what would £50 more do"* can only be asked by computing `extraAmount + 50`
+  client-side. It is done through `core/money.ts`'s exact `bigint` path and sent to a read-only
   endpoint that writes nothing, and every figure in the answer comes back from the server — but it
-  is still the client doing arithmetic on money, which the style guide otherwise forbids. An
-  `extra=` parameter on that endpoint would remove it.
+  is still the client doing arithmetic on money, which the style guide otherwise forbids. A
+  `step=` parameter on that endpoint would remove it.
 - **The chart headline names the debt-free month, not a count of months.** The designs say
   *"$26,480 → $0 · 31 months on the current plan"*; no response field carries a month count, and
   deriving one from the series length is wrong once the line is thinned (`seriesMonthStride`). The
@@ -1315,14 +1352,15 @@ below is settled; the reasoning that was weighed is kept so it is not re-argued 
 
 **An eighth, decided during implementation rather than before it, and flagged for reversal.**
 Building the page surfaced a gap this doc had: its UI section gives **no control that sets
-`monthlyAmount`**. Every date on `/debt-plan` — the debt-free month, each rung's clear date, the
+the plan's amount**. Every date on `/debt-plan` — the debt-free month, each rung's clear date, the
 whole chart — derives from that one figure, and there was nowhere in the application to enter it.
 The three options were a field on `/debt-plan` beside the header strip that already displays the
 figure; a field in the Add-a-debt dialog, which is wrong because it is plan-level rather than
 per-debt; and deferring to slice 11, since this doc says the extra *"comes from what's left after
 your goals"* and goals may want to compute it.
 
-It is built as a plain editable amount on `/debt-plan`, because the alternative ships a page whose
+It is built as a plain editable amount on `/debt-plan` — the extra on top of the minimums, since
+nobody should have to subtract their minimums to set it — because the alternative ships a page whose
 every number comes from a value the household can neither see the source of nor change. **If
 slice 11 computes it from goals, this becomes the manual override rather than dead work** — which
 is the reason this was a safe call to make without waiting: the shapes do not conflict.
@@ -1494,8 +1532,8 @@ places where it cannot be taken literally.
   payments *and the interest in between*.**
 - **The plan header's totals do not add up either.** *"$645/mo committed · $560 of it strategic"*
   sits above a ladder paying $445 + $342 + $118 = $905/mo, and $645 is the sum of the three
-  minimums. Define the two terms in the API — `monthlyAmount` and `Σ minimums` — and do not copy the
-  figures.
+  minimums. The API defines the terms — `minimums`, `extraAmount` and their sum `monthlyAmount` —
+  and the screen does not copy the figures.
 - **The check-in implies day-precision payoff dates** — *"Pulls Apr 2027 in by 4 days"*, *"Apr 2027
   comes in 4 days"*. Monthly compounding cannot produce that. Express what-if deltas in **months**
   (*"moves the date up 3 months"*, which the debt plan artboards themselves use) and flag the
@@ -1685,13 +1723,15 @@ this is about it.
     solve endpoint is arithmetic over a request body and reads nothing.
   - Rounding: `interest + principal = amount` for every row, and the chain of `balanceAfter` equals
     the anchor minus the sum of principals, exactly, over a hundred-month simulation.
-- **`PayoffLadderTest`** — the ladder: the surplus goes to rung 1 only; a cleared debt's minimum
-  *and* the surplus roll down; `monthlyAmount` is spent exactly in every month but the last and no
+- **`PayoffLadderTest`** — the ladder: the extra goes to rung 1 only; a cleared debt's minimum
+  *and* the extra roll down, to a debt with no minimum as well; the monthly total is spent exactly
+  in every month but the last and no
   rung is ever paid more than it owes; `AVALANCHE` and `SNOWBALL` differ **only** in order (proved
   by replaying the snowball order as a `CUSTOM` one); ties break deterministically (two debts with
   the same APR, then the same balance, then the same name, then the id); avalanche's total interest
-  is never greater than snowball's for the same monthly amount, to within rounding (below); a `monthlyAmount` below the
-  minimums produces no projection rather than a nonsense one.
+  is never greater than snowball's for the same monthly amount, to within rounding (below); a
+  total below the minimums is refused as a programming error, and a total of zero (no minimums,
+  no extra) is `never-clears` without iterating.
   **Avalanche-never-worse holds because a plan never projects an overpayment** (see Strategies).
   Under a literal reading of the recurrence — where a clearing rung is paid its whole allocation
   and the excess is lost — it is false, and counterexamples are easy to find: a snowball that
@@ -1746,8 +1786,8 @@ this is about it.
 - **`DebtTest`, `DebtPaymentTest`, `PayoffPlanTest`** — the entities validating themselves with no
   database: releasing a field leaves `NULL` rather than a zero, entering one face of the horizon
   clears the other, the split reconciles by construction and a correction keeps the interest that
-  was true on the day, an overpayment is not clamped, a monthly amount below the minimums is
-  accepted, and no `toString` prints a name, a servicer, a balance or a rate.
+  was true on the day, an overpayment is not clamped, any extra from zero up is accepted and a
+  negative one is not, and no `toString` prints a name, a servicer, a balance or a rate.
 - **`debt-data.spec.ts`** — the request builders: the entered set is sent explicitly, a release is
   sent as a release and not as an omission, amounts and `apr` leave as strings, the what-if is a
   `GET` that writes nothing, and a payment's split is displayed from the response rather than

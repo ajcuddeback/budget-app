@@ -1,3 +1,4 @@
+import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -159,6 +160,43 @@ class RowLine extends StatelessWidget {
     style: Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: emphasis ? context.colors.accentText : context.colors.muted),
   );
+}
+
+/// The heading of a list item (its name, lines and figure) as the way into the item's actions.
+/// A small ⋮ is easy to miss, so the heading opens the same sheet, and the ⋮ beside it stays as
+/// a shortcut.
+///
+/// - **Wrap the heading only.** Rows and buttons under it, like an occurrence's Mark paid, sit
+///   outside this widget so their taps still reach them.
+/// - The heading reads as one button with a hint. TalkBack says "Double tap to open actions"
+///   (Android replaces its own tap hint). VoiceOver reads the hint after the label.
+/// - When [onActions] is null (a `VIEWER`, or a write in flight), the heading is plain text and
+///   is not a button.
+class ActionsHeading extends StatelessWidget {
+  const ActionsHeading({required this.onActions, required this.child, super.key});
+
+  final VoidCallback? onActions;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tap = onActions;
+    if (tap == null) return child;
+    final l = context.l10n;
+    final android = Theme.of(context).platform == TargetPlatform.android;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        hint: android ? null : l.transactions_actionsHint,
+        onTapHint: android ? l.transactions_actionsTapHint : null,
+        child: InkWell(
+          onTap: tap,
+          borderRadius: BorderRadius.circular(RadiusTokens.sm),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
 /// One choice in a row's actions sheet.

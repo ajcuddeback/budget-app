@@ -167,6 +167,9 @@ function groupOf(options: Partial<CurrencyGroup> = {}): CurrencyGroup {
       firstWinMonth: '2027-01',
       totalInterest: '3900.0000',
     }),
+    minimumsOnly: null,
+    monthsSavedByExtra: null,
+    interestSavedByExtra: null,
     ...options,
   };
 }
@@ -176,7 +179,10 @@ function planOf(options: Partial<Plan> = {}): Plan {
     strategy: 'AVALANCHE',
     currency: 'GBP',
     monthlyAmount: '905.0000',
+    extraAmount: '260.0000',
     minimums: '645.0000',
+    freedAmount: '0.0000',
+    freedFrom: [],
     debtCount: 3,
     mixedCurrency: false,
     currencies: [groupOf()],
@@ -312,6 +318,31 @@ describe('DebtPlanPage', () => {
     expect(text(fixture)).toContain(
       "This plan's extra of £400.00 a month is more than the £120.00 left this month",
     );
+  });
+
+  it('names the paid-off debt whose minimum the plan kept, beside the extra', async () => {
+    const none = await render();
+    expect(text(none)).not.toContain('freed from');
+
+    const one = await render({
+      plan: planOf({
+        minimums: '460.0000',
+        freedAmount: '185.0000',
+        freedFrom: [{ debtId: 'deb-1', name: 'Visa', minimum: '185.0000' }],
+      }),
+    });
+    expect(text(one)).toContain('Extra £260.00 · plus £185.00 freed from Visa');
+
+    const two = await render({
+      plan: planOf({
+        freedAmount: '303.0000',
+        freedFrom: [
+          { debtId: 'deb-1', name: 'Visa', minimum: '185.0000' },
+          { debtId: 'deb-3', name: 'Student loan', minimum: '118.0000' },
+        ],
+      }),
+    });
+    expect(text(two)).toContain('Extra £260.00 · plus £303.00 freed from 2 paid-off debts');
   });
 
   it('shows both strategies whichever one is selected', async () => {
@@ -597,24 +628,24 @@ describe('DebtPlanPage', () => {
   });
 
   describe('with no monthly amount set', () => {
-    // No plan row: the plan answers with nothing ranked, and each debt comes back dated on its own
-    // payment — its minimum, unless the household entered one.
+    // Debts with no minimums and no extra: the plan pays nothing, so it ranks nothing, and each
+    // debt comes back dated on its own payment — its minimum, unless the household entered one.
     const none = (strategy: StrategyProjection['strategy']): StrategyProjection =>
       projectionOf(strategy, {
         debtFreeMonth: null,
         firstWinMonth: null,
         totalInterest: null,
-        reason: 'plan-below-minimums',
+        reason: 'never-clears',
         rungs: [],
         series: [],
       });
     const unset = planOf({
       monthlyAmount: '0.0000',
+      extraAmount: '0.0000',
       currencies: [
         groupOf({
           monthlyAmount: '0.0000',
           surplus: '0.0000',
-          belowMinimums: true,
           selected: none('AVALANCHE'),
           avalanche: none('AVALANCHE'),
           snowball: none('SNOWBALL'),
@@ -654,12 +685,12 @@ describe('DebtPlanPage', () => {
       ]);
     });
 
-    it('points once to where the monthly amount is set', async () => {
+    it('points once to where the extra is set', async () => {
       const fixture = await render({ plan: unset, debts, list: listOf(debts) });
 
       const shown = text(fixture);
-      expect(shown.match(/No monthly amount is set yet/g)).toHaveLength(1);
-      expect(shown).toContain('Set one with Change the monthly amount');
+      expect(shown.match(/Nothing is put towards these debts each month/g)).toHaveLength(1);
+      expect(shown).toContain('Add an extra with Change the extra');
     });
 
     it('tells a VIEWER why, without pointing at a control they do not have', async () => {
@@ -667,13 +698,13 @@ describe('DebtPlanPage', () => {
 
       const shown = text(fixture);
       expect(shown).toContain('each debt is dated on its own payment');
-      expect(shown).not.toContain('Change the monthly amount');
+      expect(shown).not.toContain('Change the extra');
     });
 
     it('says nothing about it once the plan dates every debt', async () => {
       const fixture = await render();
 
-      expect(text(fixture)).not.toContain('No monthly amount is set yet');
+      expect(text(fixture)).not.toContain('Nothing is put towards these debts');
     });
   });
 
@@ -739,26 +770,54 @@ describe('DebtPlanPage', () => {
     expect(fill?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it('says plainly when the monthly amount cannot meet the minimums, and draws no line', async () => {
+  it('draws the server minimums-only line beside the plan and says what the extra buys', async () => {
     const fixture = await render({
       plan: planOf({
-        monthlyAmount: '400.0000',
         currencies: [
-          groupOf({ monthlyAmount: '400.0000', belowMinimums: true, surplus: '-245.0000' }),
+          groupOf({
+            minimumsOnly: projectionOf('AVALANCHE', {
+              debtFreeMonth: '2030-12',
+              totalInterest: '5000.0000',
+              series: [
+                { month: '2026-11', balance: '26480.0000' },
+                { month: '2028-11', balance: '16000.0000' },
+                { month: '2030-12', balance: '0.0000' },
+              ],
+            }),
+            monthsSavedByExtra: 18,
+            interestSavedByExtra: '1880.0000',
+          }),
         ],
       }),
     });
+    const root = fixture.nativeElement as HTMLElement;
 
-    expect(text(fixture)).toContain('£400.00 a month is less than the £645.00');
-    expect((fixture.nativeElement as HTMLElement).querySelector('svg')).toBeNull();
-    // And it does not ask the what-if about an amount that cannot produce a projection.
-    expect(plans.projection).not.toHaveBeenCalled();
+    // The two orders still coincide and are keyed as one; minimums only is keyed on its own.
+    expect(root.querySelectorAll('polyline')).toHaveLength(2);
+    expect(root.querySelectorAll('polyline.is-baseline')).toHaveLength(1);
+    const keys = Array.from(root.querySelectorAll('.chart-legend li')).map((key) =>
+      key.textContent?.trim(),
+    );
+    expect(keys).toEqual(['Avalanche with your extra · Snowball', 'Minimums only']);
+    expect(text(fixture)).toContain(
+      '18 months sooner and £1,880.00 less interest than minimums alone.',
+    );
+    expect(text(fixture)).toContain('£645.00 of minimums and £260.00 extra');
   });
 
-  it('asks the what-if about £50 more and reports the answer in months', async () => {
+  it('draws no minimums-only line and claims no saving when there is no extra', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('polyline.is-baseline')).toBeNull();
+    expect(text(fixture)).not.toContain('Minimums only');
+    expect(text(fixture)).not.toContain('than minimums alone');
+  });
+
+  it('asks the what-if about £50 more extra and reports the answer in months', async () => {
     const fixture = await render();
 
-    expect(plans.projection).toHaveBeenCalledWith({ monthlyAmount: '955.0000' });
+    expect(plans.projection).toHaveBeenCalledWith({ extraAmount: '310.0000' });
     expect(text(fixture)).toContain('Adding £50.00 a month would make you debt-free March 2029');
     expect(text(fixture)).toContain('3 months sooner');
   });
@@ -965,43 +1024,57 @@ describe('DebtPlanPage', () => {
     expect(Array.from(root.querySelectorAll('button'))).toEqual([]);
   });
 
-  it('lets a member set the figure every date on the page derives from', async () => {
+  it('lets a member set the extra, on top of the minimums', async () => {
     const fixture = await render({ role: 'MEMBER' });
     const root = fixture.nativeElement as HTMLElement;
-    plans.update.mockReturnValue(of(planOf({ monthlyAmount: '1005.0000', version: 5 })));
+    plans.update.mockReturnValue(of(planOf({ extraAmount: '360.0000', version: 5 })));
 
-    buttonNamed(root, 'Change the monthly amount').click();
+    buttonNamed(root, 'Change the extra').click();
     await settle(fixture);
 
-    // Filled with what the plan currently says, as a string.
-    expect(root.querySelector<HTMLInputElement>('#monthly-amount')?.value).toBe('905');
+    // Filled with the extra, not the total, as a string.
+    expect(root.querySelector<HTMLInputElement>('#extra-amount')?.value).toBe('260');
+    expect(text(fixture)).toContain('On top of your minimums. Minimums are always paid.');
 
-    type(root, '#monthly-amount', '1005.00');
+    type(root, '#extra-amount', '360.00');
     buttonNamed(root, 'Save').click();
     await settle(fixture);
 
-    expect(plans.update).toHaveBeenCalledWith({ version: 4, monthlyAmount: '1005.00' });
+    expect(plans.update).toHaveBeenCalledWith({ version: 4, extraAmount: '360.00' });
+  });
+
+  it('takes $0 as the minimums alone, never as a plan below them', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    buttonNamed(root, 'Change the extra').click();
+    await settle(fixture);
+    type(root, '#extra-amount', '0');
+    buttonNamed(root, 'Save').click();
+    await settle(fixture);
+
+    expect(plans.update).toHaveBeenCalledWith({ version: 4, extraAmount: '0' });
   });
 
   it('asks the server for nothing when the amount did not actually change', async () => {
     const fixture = await render();
     const root = fixture.nativeElement as HTMLElement;
 
-    buttonNamed(root, 'Change the monthly amount').click();
+    buttonNamed(root, 'Change the extra').click();
     await settle(fixture);
-    // 905 and 905.0000 are the same money; patching for no reason would bump the version.
-    type(root, '#monthly-amount', '905');
+    // 260 and 260.0000 are the same money; patching for no reason would bump the version.
+    type(root, '#extra-amount', '260');
     buttonNamed(root, 'Save').click();
     await settle(fixture);
 
     expect(plans.update).not.toHaveBeenCalled();
   });
 
-  it('offers a VIEWER no way to change the monthly amount', async () => {
+  it('offers a VIEWER no way to change the extra', async () => {
     const fixture = await render({ role: 'VIEWER' });
 
     expect(text(fixture)).toContain('a month committed');
-    expect(text(fixture)).not.toContain('Change the monthly amount');
+    expect(text(fixture)).not.toContain('Change the extra');
   });
 
   it('shows the same debts in both structures, so a phone and a desktop agree', async () => {

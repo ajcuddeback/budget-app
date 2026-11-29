@@ -52,7 +52,6 @@ Said clearsOf(String? payoffMonth, String? reason, Formats f) {
   if (payoffMonth != null) return Said('debt.clears.on', {'month': f.month(payoffMonth)});
   return switch (reason) {
     'never-clears' => const Said('debt.clears.never'),
-    'plan-below-minimums' => const Said('debt.clears.noPlan'),
     _ => const Said('debt.clears.unknown'),
   };
 }
@@ -118,6 +117,19 @@ Said headerOf(Plan plan, CurrencyGroup group, Formats f) => Said('debt.header', 
   'committed': f.money(plan.monthlyAmount, plan.currency),
   'strategic': f.money(group.surplus, group.currency),
 });
+
+/// "Extra $100.00 · plus $185.00 freed from Visa" — what the strategic part is made of, once a
+/// payoff has left a minimum in the plan. Null until one has.
+Said? freedLineOf(Plan plan, Formats f) {
+  if (plan.freedFrom.isEmpty) return null;
+  final params = {
+    'extra': f.money(plan.extraAmount, plan.currency),
+    'freed': f.money(plan.freedAmount, plan.currency),
+  };
+  return plan.freedFrom.length == 1
+      ? Said('debt.freed.one', {...params, 'name': plan.freedFrom.first.name})
+      : Said('debt.freed.many', {...params, 'count': f.count(plan.freedFrom.length)});
+}
 
 /// One comparison card's figures.
 final class StrategyCard {
@@ -219,12 +231,27 @@ Said? whatIfSaid(Plan plan, Plan? alternative, Formats f) {
   return Said(sooner == 1 ? 'debt.whatIf.oneMonth' : 'debt.whatIf.months', params);
 }
 
-/// The query amount the what-if asks about, or null when the page asks nothing: no debt, a plan
-/// below its minimums, or a figure that is not an amount.
+/// The extra the what-if asks about, or null when the page asks nothing: no debt, or a figure that
+/// is not an amount.
 String? whatIfAmount(Plan plan) {
-  final group = plan.planGroup;
-  if (group == null || plan.debtCount == 0 || group.belowMinimums) return null;
-  return addForQuery(plan.monthlyAmount, whatIfStep);
+  // A server that predates the extra would answer with the plan itself.
+  if (plan.planGroup == null || plan.debtCount == 0 || !plan.knowsExtra) return null;
+  return addForQuery(plan.extraAmount, whatIfStep);
+}
+
+/// "18 months sooner and $2,769.40 less interest than minimums alone." Both figures are the
+/// server's; null when it gave none.
+Said? extraSavesOf(CurrencyGroup group, Formats f) {
+  final months = group.monthsSavedByExtra;
+  final saved = group.interestSavedByExtra;
+  if (months == null || saved == null) return null;
+  final interest = f.money(saved, group.currency);
+  if (months > 1) {
+    return Said('debt.extraSaves.months', {'months': f.count(months), 'interest': interest});
+  }
+  return Said(months == 1 ? 'debt.extraSaves.oneMonth' : 'debt.extraSaves.sameMonth', {
+    'interest': interest,
+  });
 }
 
 /// One debt as the ladder shows it. **The dates come from the rung, not the debt**: a debt's own
