@@ -2525,6 +2525,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_bothDates(String own, String plan) {
+    return 'Gone by $own on its own payment · $plan in your plan';
+  }
+
+  @override
+  String debt_bothDatesRollOver(String own, String plan, String from) {
+    return 'Gone by $own on its own payment · $plan in your plan (roll-over from $from)';
+  }
+
+  @override
   String debt_card_debtFree(String month) {
     return 'Debt-free $month';
   }
@@ -2557,7 +2567,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_chart_assumesWithExtra(String amount, String minimums, String extra) {
-    return 'With your extra, every order puts $amount a month towards debt: $minimums of minimums and $extra extra. Minimums only puts $minimums.';
+    return 'With your extra, every order puts $amount a month towards debt: $minimums of minimums and $extra extra. No extra puts $minimums, and freed minimums still roll down.';
   }
 
   @override
@@ -2593,7 +2603,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_chart_minimumsOnly => 'Minimums only';
+  String get debt_chart_minimumsOnly => 'No extra (freed minimums still roll)';
 
   @override
   String debt_chart_noLine(String reason) {
@@ -2604,6 +2614,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_chart_pace => 'What you are paying';
 
   @override
+  String debt_chart_payoffMarker(String name, String month) {
+    return '$name · $month';
+  }
+
+  @override
+  String get debt_chart_payoffMarkers => 'When each debt clears';
+
+  @override
   String debt_chart_said(String name, String from, String fromMonth, String to, String toMonth) {
     return '$name: $from in $fromMonth, down to $to in $toMonth.';
   }
@@ -2612,6 +2630,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_chart_saidNothing(String name, String reason) {
     return '$name: no line, because $reason.';
   }
+
+  @override
+  String get debt_chart_snowballSame => 'Snowball gives the same date.';
 
   @override
   String debt_chart_stride(String months) {
@@ -2828,17 +2849,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_extraSaves_months(String months, String interest) {
-    return '$months months sooner and $interest less interest than minimums alone.';
+    return '$months months sooner and $interest less interest than with no extra, where freed minimums still roll.';
   }
 
   @override
   String debt_extraSaves_oneMonth(String interest) {
-    return 'A month sooner and $interest less interest than minimums alone.';
+    return 'A month sooner and $interest less interest than with no extra, where freed minimums still roll.';
   }
 
   @override
   String debt_extraSaves_sameMonth(String interest) {
-    return '$interest less interest than minimums alone, debt-free the same month.';
+    return '$interest less interest than with no extra, where freed minimums still roll, and debt-free the same month.';
   }
 
   @override
@@ -2900,6 +2921,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_currencyHint => 'Totals are worked out per currency, never converted.';
 
   @override
+  String get debt_field_escrow => 'Escrow, each payment';
+
+  @override
+  String get debt_field_extraPerMonth => 'Your own extra each month';
+
+  @override
+  String get debt_field_extraPerMonthHint =>
+      'Paid on top of the minimum every month, by you, outside the plan\'s extra. Leave empty for none.';
+
+  @override
+  String get debt_field_fees => 'Fees, each payment';
+
+  @override
+  String get debt_field_insurance => 'Mortgage insurance, each payment';
+
+  @override
   String get debt_field_minimum => 'Minimum payment';
 
   @override
@@ -2919,6 +2956,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_noBill => 'No bill covers it';
 
   @override
+  String get debt_field_noRollOver => 'Don\'t roll money onto this debt';
+
+  @override
+  String get debt_field_noRollOverHint =>
+      'It is paid its own amount; money freed by other debts and your extra go to the next one.';
+
+  @override
   String get debt_field_originalBalance => 'What it started at';
 
   @override
@@ -2926,10 +2970,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional, and only used to show progress. Left blank, no progress figure is shown rather than a misleading 0%.';
 
   @override
+  String get debt_field_originalTerm => 'Original term, in months';
+
+  @override
+  String get debt_field_originalTermHint =>
+      'From the loan papers — 360 for 30 years. Used only to check the minimum.';
+
+  @override
   String get debt_field_servicer => 'Who you owe it to';
 
   @override
   String get debt_field_servicerHint => 'Optional. The lender or servicer on the statement.';
+
+  @override
+  String get debt_field_splitHint =>
+      'Part of the bill that does not reduce the loan. Leave empty for none.';
 
   @override
   String get debt_field_type => 'Type';
@@ -2951,6 +3006,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_freed_one(String extra, String freed, String name) {
     return 'Extra $extra · plus $freed freed from $name';
+  }
+
+  @override
+  String debt_groups_debtFree(String month) {
+    return 'Debt-free $month';
+  }
+
+  @override
+  String get debt_groups_heading => 'By type';
+
+  @override
+  String debt_groups_named(String typeValue) {
+    return '$typeValue debts';
+  }
+
+  @override
+  String get debt_groups_never => 'Not cleared on this plan';
+
+  @override
+  String get debt_groups_note =>
+      'When each kind of debt is gone, soonest first. Grouping changes no order and no payment.';
+
+  @override
+  String debt_groups_owedMany(String owed, String count) {
+    return '$owed across $count debts';
+  }
+
+  @override
+  String debt_groups_owedOne(String owed) {
+    return '$owed on 1 debt';
+  }
+
+  @override
+  String debt_groups_paidOff(String month) {
+    return 'Paid off $month';
   }
 
   @override
@@ -3091,6 +3181,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_orderCustom => 'In the order you chose.';
+
+  @override
+  String debt_origination_agrees(String original, String term, String rate) {
+    return 'Your minimum matches the formula for $original over $term months at $rate%.';
+  }
+
+  @override
+  String debt_origination_differs(
+    String formula,
+    String original,
+    String term,
+    String rate,
+    String minimum,
+  ) {
+    return 'The formula gives $formula for $original over $term months at $rate%; your minimum is $minimum. Your minimum is what the plan uses.';
+  }
 
   @override
   String get debt_ownDatesNoteNothingPaid =>
@@ -3250,6 +3356,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_reason_unknown => 'there is no projection for it';
 
   @override
+  String debt_returned(String month, String amount) {
+    return 'From $month, $amount a month is no longer needed by the plan and stays in What\'s left.';
+  }
+
+  @override
+  String debt_rollOver_from(String month, String after, String amount, String own, String rolled) {
+    return 'From $month, when $after clears, $amount a month goes here: its own $own plus $rolled freed and your extra.';
+  }
+
+  @override
+  String get debt_rollOver_skips =>
+      'You roll nothing onto this debt: freed money and your extra go to the next one.';
+
+  @override
   String debt_rung(String rung) {
     return 'Rung $rung';
   }
@@ -3257,6 +3377,107 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_rungNamed(String rung, String name) {
     return '$rung $name';
+  }
+
+  @override
+  String get debt_saved_balanceChart => 'Still owed';
+
+  @override
+  String debt_saved_baseline(String interest, String month) {
+    return 'Each debt at its own minimum, nothing rolling over: $interest of interest, gone by $month.';
+  }
+
+  @override
+  String get debt_saved_estimate =>
+      'An estimate: interest is the balance × the rate ÷ 12, charged once a month.';
+
+  @override
+  String debt_saved_groupLine(String saved) {
+    return 'Saves $saved against each at its own minimum.';
+  }
+
+  @override
+  String get debt_saved_heading => 'Interest: before and after';
+
+  @override
+  String get debt_saved_interestChart => 'Interest paid so far';
+
+  @override
+  String get debt_saved_lineBaseline => 'Each debt at its own minimum';
+
+  @override
+  String get debt_saved_linePlan => 'Your plan';
+
+  @override
+  String debt_saved_months(String baseline, String plan, String saved, String months) {
+    return 'You save $baseline − $plan = $saved, and finish $months months sooner.';
+  }
+
+  @override
+  String debt_saved_oneMonth(String baseline, String plan, String saved) {
+    return 'You save $baseline − $plan = $saved, and finish a month sooner.';
+  }
+
+  @override
+  String debt_saved_plan(String interest, String month) {
+    return 'Your plan: $interest of interest, gone by $month.';
+  }
+
+  @override
+  String get debt_saved_reason_baseline_never_clears =>
+      'There is no saving to show: at its own minimum, a debt here never clears.';
+
+  @override
+  String get debt_saved_reason_never_clears =>
+      'There is no saving to show: this plan does not clear every debt.';
+
+  @override
+  String debt_saved_sameMonth(String baseline, String plan, String saved) {
+    return 'You save $baseline − $plan = $saved, finishing the same month.';
+  }
+
+  @override
+  String get debt_schedule_col_interest => 'Interest';
+
+  @override
+  String get debt_schedule_col_month => 'Month';
+
+  @override
+  String get debt_schedule_col_owed => 'Owed after';
+
+  @override
+  String get debt_schedule_col_paid => 'Paid';
+
+  @override
+  String get debt_schedule_col_principal => 'Principal';
+
+  @override
+  String get debt_schedule_heading => 'Schedule';
+
+  @override
+  String debt_schedule_none(String reason) {
+    return 'No schedule: $reason.';
+  }
+
+  @override
+  String get debt_schedule_noteOwn =>
+      'Month by month at what this debt pays on its own, by year. An estimate on the once-a-month interest rule.';
+
+  @override
+  String get debt_schedule_notePlan =>
+      'Month by month in your plan, by year. An estimate on the once-a-month interest rule.';
+
+  @override
+  String get debt_schedule_show => 'Show the schedule';
+
+  @override
+  String debt_schedule_total(String interest, String month) {
+    return '$interest of interest in all, gone by $month.';
+  }
+
+  @override
+  String debt_schedule_year(String year, String paid, String interest, String closing) {
+    return '$year: paid $paid, of which $interest interest — $closing owed at the end';
   }
 
   @override
@@ -3276,6 +3497,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_source_unknown => 'Source not known';
+
+  @override
+  String debt_split_ask(String bill, String unexplained, String minimum) {
+    return 'Your $bill bill is $unexplained more than the $minimum minimum. What is the rest?';
+  }
+
+  @override
+  String get debt_split_askNote =>
+      'Until you say, the plan counts only the minimum toward the loan. Whatever you do not name here is counted as extra.';
+
+  @override
+  String get debt_split_cadence_FORTNIGHTLY =>
+      'Paid every two weeks: 26 payments a year, so two months a year have three.';
+
+  @override
+  String get debt_split_cadence_MONTHLY => 'Paid once a month, on the bill\'s date.';
+
+  @override
+  String get debt_split_cadence_WEEKLY => 'Paid every week: 52 payments a year.';
+
+  @override
+  String debt_split_escrow(String amount) {
+    return '$amount escrow';
+  }
+
+  @override
+  String debt_split_exceeds(String bill) {
+    return 'The escrow, insurance and fees add up to more than the $bill bill, so none of it is counted toward the loan. Check the figures.';
+  }
+
+  @override
+  String debt_split_fees(String amount) {
+    return '$amount fees';
+  }
+
+  @override
+  String get debt_split_heading => 'What the bill pays';
+
+  @override
+  String debt_split_insurance(String amount) {
+    return '$amount mortgage insurance';
+  }
+
+  @override
+  String debt_split_line(String bill, String toward, String extra) {
+    return '$bill payment: $toward to the loan ($extra extra).';
+  }
+
+  @override
+  String debt_split_parts(String parts) {
+    return 'The rest of each payment: $parts.';
+  }
+
+  @override
+  String get debt_split_save => 'Save what the bill pays';
 
   @override
   String get debt_strategy_AVALANCHE => 'Avalanche';

@@ -442,7 +442,17 @@ scoped, and a `VIEWER` may read it. It is the rung's rows from the selected ladd
 interest is the rung's `totalInterest` and its last row is the payoff month at a balance of 0. A
 debt the ladder does not rank is scheduled by its own projection instead, and `source` says which.
 Rows are grouped by year with each year's interest, principal and closing balance, and the clients
-collapse each year. At most 600 rows.
+collapse each year. At most 600 rows. The phone asks for it only when *Show the schedule* is
+pressed, and only from a server whose debt response carries `interestSaved` (the release that serves
+the schedule); a server a release behind is never asked for a route it does not have.
+
+**On the phone**, the plan carries the same roll-over line on each rung, *By type*, *Interest:
+before and after* with both charts, the payoff markers (labelled in two rows above the plot,
+alternate ones when crowded, all listed under it and named for a screen reader as *"When each debt
+clears"*), and *"Snowball gives the same date"*. A debt's page carries both dates, the origination
+note, the bill's split or the question, and the schedule. The edit sheet takes the debt's own
+extra, its original term (not offered for a revolving type) and *Don't roll money onto this debt*;
+the bill's escrow, insurance and fees are answered on the debt's page.
 
 ### A mortgage's original terms
 

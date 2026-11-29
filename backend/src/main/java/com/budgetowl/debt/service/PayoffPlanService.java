@@ -642,9 +642,9 @@ public class PayoffPlanService {
     }
 
     /**
-     * The before-and-after lines: what is owed and the interest paid so far, each debt at its
-     * own minimum against the plan, from the plan's month 1. Each line is bounded and thinned on
-     * its own, as every chart line is.
+     * The before-and-after lines: what is owed and the interest paid so far, each debt at its own
+     * minimum against the plan, from the plan's month 1. Each line is bounded and thinned on its
+     * own, as every chart line is.
      */
     private static PlanView.BeforeAfter beforeAfter(
             YearMonth first,
@@ -798,9 +798,9 @@ public class PayoffPlanService {
     }
 
     /**
-     * One group per debt type with a debt the plan ranks in this currency, read off the
-     * selected strategy's ladder. Grouping changes no order and no payment: each group is the
-     * latest of its own rungs' payoff months, and its line is the sum of its own rungs.
+     * One group per debt type with a debt the plan ranks in this currency, read off the selected
+     * strategy's ladder. Grouping changes no order and no payment: each group is the latest of its
+     * own rungs' payoff months, and its line is the sum of its own rungs.
      */
     private static List<PlanView.TypeGroup> typeGroups(
             PayoffProjection projected,

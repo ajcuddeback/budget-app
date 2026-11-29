@@ -79,6 +79,9 @@ final class DebtForm {
     this.originalBalance = '',
     this.accountId,
     this.billId,
+    this.extraPerMonth = '',
+    this.originalTermMonths = '',
+    this.noRollOver = false,
   });
 
   /// The server's debt, for an edit. A solved rate opens empty with the box ticked, so the field
@@ -97,7 +100,19 @@ final class DebtForm {
     originalBalance: debt.originalBalance == null ? '' : trimAmount(debt.originalBalance!),
     accountId: debt.accountId,
     billId: debt.billId,
+    extraPerMonth: debt.extraPerMonth == null ? '' : trimAmount(debt.extraPerMonth!),
+    originalTermMonths: debt.originalTermMonths?.toString() ?? '',
+    noRollOver: debt.noRollOver,
   );
+
+  /// The household's own regular extra on this debt; empty means none.
+  final String extraPerMonth;
+
+  /// From the loan papers, in months; empty means none. Used only to check the minimum.
+  final String originalTermMonths;
+
+  /// Roll nothing onto this debt.
+  final bool noRollOver;
 
   final String name;
 
@@ -145,6 +160,27 @@ Map<String, Object?> createDebtBody(DebtForm form) => {
   if (form.originalBalance.trim().isNotEmpty) 'originalBalance': form.originalBalance.trim(),
   if (form.accountId != null) 'accountId': form.accountId,
   if (form.billId != null) 'billId': form.billId,
+  // Optional, and sent only when given: a server a release behind refuses no field it lacks, so
+  // a phone ahead of it stays as close as it can to what it sent before.
+  if (form.extraPerMonth.trim().isNotEmpty) 'extraPerMonth': form.extraPerMonth.trim(),
+  if (form.originalTermMonths.trim().isNotEmpty)
+    'originalTermMonths': int.parse(form.originalTermMonths.trim()),
+  if (form.noRollOver) 'noRollOver': true,
+};
+
+/// `PATCH /api/debts/{id}` answering the bill-split question: the parts given, the split
+/// confirmed, and whatever is left counted as extra (ADR-0047).
+Map<String, Object?> splitAnswerBody(
+  int version, {
+  String escrow = '',
+  String insurance = '',
+  String fees = '',
+}) => {
+  'version': version,
+  'billSplitConfirmed': true,
+  if (escrow.trim().isNotEmpty) 'escrowPerPayment': escrow.trim(),
+  if (insurance.trim().isNotEmpty) 'insurancePerPayment': insurance.trim(),
+  if (fees.trim().isNotEmpty) 'feesPerPayment': fees.trim(),
 };
 
 /// `PATCH /api/debts/{id}`: only what changed, with the rate's three-way answer made explicit.
@@ -171,6 +207,16 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   }
   if (form.accountId != original.accountId) patch['accountId'] = form.accountId;
   if (form.billId != original.billId) patch['billId'] = form.billId;
+  // The newer fields: sent only when changed, empty clearing what was there.
+  final extra = form.extraPerMonth.trim();
+  if (extra.isEmpty) {
+    if (original.extraPerMonth != null) patch['extraPerMonth'] = null;
+  } else if (original.extraPerMonth == null || !sameAmount(extra, original.extraPerMonth!)) {
+    patch['extraPerMonth'] = extra;
+  }
+  final term = int.tryParse(form.originalTermMonths.trim());
+  if (term != original.originalTermMonths) patch['originalTermMonths'] = term;
+  if (form.noRollOver != original.noRollOver) patch['noRollOver'] = form.noRollOver;
   return patch;
 }
 

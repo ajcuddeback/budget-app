@@ -64,6 +64,29 @@ final class ChartMarker {
   final String label;
 }
 
+/// One of [MonthsLineChart.markers], placed: where its month falls (0–1), whether its label is
+/// drawn on the plot, and on which of the two label rows.
+@immutable
+final class PlacedMarker {
+  const PlacedMarker({
+    required this.x,
+    required this.label,
+    required this.labelled,
+    required this.row,
+  });
+
+  final double x;
+  final String label;
+
+  /// When markers crowd, alternate ones are labelled on the plot; every one is in the list below.
+  final bool labelled;
+  final int row;
+}
+
+/// Closer than this, as a share of the plot's width, and two markers' labels would overlap at a
+/// phone's width; alternate ones are then labelled on the plot. A display threshold only.
+const double crowdedMarkers = 0.14;
+
 /// How close two lines have to be before drawing both is a lie: 0.5% of the largest value, under
 /// a pixel at this height. A **display** threshold only — the figures are unchanged and both
 /// sentences stay in the text alternative. All lines or none collapse.
@@ -94,6 +117,7 @@ final class ChartPlot {
     required this.lastMonth,
     required this.coincident,
     this.markerX,
+    this.markers = const [],
   });
 
   final List<PlottedLine> lines;
@@ -105,12 +129,19 @@ final class ChartPlot {
 
   /// Where the marker's month falls, 0–1, or null when it is off the chart.
   final double? markerX;
+
+  /// Each payoff mark on the chart, left to right.
+  final List<PlacedMarker> markers;
 }
 
 /// The plot for [series] and [marker], or null when nothing can be drawn: no line with two
 /// plottable points, every balance zero, or a single month. A chart of nothing is not drawn; the
 /// page says why instead.
-ChartPlot? plotOf(List<ChartSeries> series, ChartMarker? marker) {
+ChartPlot? plotOf(
+  List<ChartSeries> series,
+  ChartMarker? marker, {
+  List<ChartMarker> markers = const [],
+}) {
   final largest = _largest(series);
   if (largest == null) return null;
   final answers = [
@@ -166,7 +197,34 @@ ChartPlot? plotOf(List<ChartSeries> series, ChartMarker? marker) {
     lastMonth: last,
     coincident: coincident,
     markerX: markerX,
+    markers: _placed(markers, first, last, span),
   );
+}
+
+/// Each marker on the month scale, in order. When any two land within [crowdedMarkers] of each
+/// other, only alternate ones carry a label on the plot, and labels alternate between two rows.
+List<PlacedMarker> _placed(List<ChartMarker> markers, YearMonth first, YearMonth last, int span) {
+  final placed = <(double, String)>[];
+  for (final m in markers) {
+    final month = YearMonth.tryParse(m.month);
+    if (month == null || month < first || month > last) continue;
+    placed.add((first.monthsUntil(month) / span, m.label));
+  }
+  placed.sort((a, b) => a.$1.compareTo(b.$1));
+  var crowded = false;
+  for (var i = 1; i < placed.length; i++) {
+    if (placed[i].$1 - placed[i - 1].$1 < crowdedMarkers) crowded = true;
+  }
+  var labels = 0;
+  return [
+    for (var i = 0; i < placed.length; i++)
+      PlacedMarker(
+        x: placed[i].$1,
+        label: placed[i].$2,
+        labelled: !crowded || i.isEven,
+        row: !crowded || i.isEven ? labels++ % 2 : 0,
+      ),
+  ];
 }
 
 String? _largest(List<ChartSeries> series) {
@@ -206,6 +264,8 @@ class MonthsLineChart extends StatelessWidget {
     this.assumption = '',
     this.unavailable = '',
     this.coincidentLabel = '',
+    this.markers = const [],
+    this.markersLabel = '',
     super.key,
   });
 
@@ -213,6 +273,14 @@ class MonthsLineChart extends StatelessWidget {
   final String label;
   final List<ChartSeries> series;
   final ChartMarker? marker;
+
+  /// Any number of vertical marks — each debt's payoff month. Labelled on the plot where there is
+  /// room, and always listed in full under it, the list named by [markersLabel].
+  final List<ChartMarker> markers;
+  final String markersLabel;
+
+  /// Two rows of marker labels above the plot, so no label covers a line.
+  static const double markerBand = SpaceTokens.s4 * 2;
   final String assumption;
   final String unavailable;
 
@@ -224,7 +292,7 @@ class MonthsLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plot = plotOf(series, marker);
+    final plot = plotOf(series, marker, markers: markers);
     final c = context.colors;
     final text = Theme.of(context).textTheme;
     final muted = text.bodySmall?.copyWith(color: c.muted);
@@ -250,7 +318,7 @@ class MonthsLineChart extends StatelessWidget {
           image: true,
           excludeSemantics: true,
           child: SizedBox(
-            height: height,
+            height: height + (plot.markers.isEmpty ? 0 : markerBand),
             child: CustomPaint(
               painter: _ChartPainter(
                 plot: plot,
@@ -259,6 +327,9 @@ class MonthsLineChart extends StatelessWidget {
                 compared: c.muted,
                 baseline: c.divider,
                 mark: c.accent2,
+                band: plot.markers.isEmpty ? 0 : markerBand,
+                labelStyle: (text.labelSmall ?? const TextStyle()).copyWith(color: c.muted),
+                textScaler: MediaQuery.textScalerOf(context),
               ),
             ),
           ),
@@ -297,6 +368,30 @@ class MonthsLineChart extends StatelessWidget {
             ],
           ),
         ),
+        if (markers.isNotEmpty) ...[
+          const SizedBox(height: SpaceTokens.s2),
+          // Every marker, in full and in order, whatever the plot had room to label.
+          Semantics(
+            label: markersLabel,
+            container: true,
+            child: Wrap(
+              spacing: SpaceTokens.s4,
+              runSpacing: SpaceTokens.s1,
+              children: [
+                // The number apart from the label, so the reading direction orders the two.
+                for (var i = 0; i < markers.length; i++)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('${i + 1}.', style: muted),
+                      const SizedBox(width: SpaceTokens.s1),
+                      Flexible(child: Text(markers[i].label, style: muted)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
         if (coincident) CardNote(coincidentLabel),
         if (marker != null) CardNote(marker!.label),
         if (assumption.isNotEmpty) CardNote(assumption),
@@ -360,6 +455,9 @@ class _ChartPainter extends CustomPainter {
     required this.compared,
     required this.baseline,
     required this.mark,
+    this.band = 0,
+    this.labelStyle = const TextStyle(),
+    this.textScaler = TextScaler.noScaling,
   });
 
   final ChartPlot plot;
@@ -371,13 +469,52 @@ class _ChartPainter extends CustomPainter {
   final Color baseline;
   final Color mark;
 
+  /// Height above the plot that carries the payoff markers' labels.
+  final double band;
+  final TextStyle labelStyle;
+  final TextScaler textScaler;
+
   Offset _at(Offset fraction, Size size) {
     final x = rtl ? 1 - fraction.dx : fraction.dx;
     return Offset(x * size.width, fraction.dy * size.height);
   }
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(Canvas whole, Size full) {
+    if (band > 0) _paintMarkers(whole, full);
+    whole
+      ..save()
+      ..translate(0, band);
+    _paintPlot(whole, Size(full.width, full.height - band));
+    whole.restore();
+  }
+
+  /// Each payoff mark: a fine dotted line through the plot, and its label in the band above it,
+  /// hung to the left of its line past the middle so it stays inside the card.
+  void _paintMarkers(Canvas canvas, Size full) {
+    final paint = Paint()
+      ..color = mark
+      ..strokeWidth = 1;
+    final rowHeight = band / 2;
+    for (final m in plot.markers) {
+      final x = (rtl ? 1 - m.x : m.x) * full.width;
+      _stroke(canvas, [Offset(x, band), Offset(x, full.height)], paint, dash: (2, 3));
+      if (!m.labelled) continue;
+      final text = TextPainter(
+        text: TextSpan(text: m.label, style: labelStyle),
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        textScaler: textScaler,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: full.width);
+      final hangLeft = rtl ? m.x <= 0.5 : m.x > 0.5;
+      final left = (hangLeft ? x - text.width : x).clamp(0.0, full.width - text.width);
+      final top = m.row * rowHeight + (rowHeight - text.height) / 2;
+      text.paint(canvas, Offset(left, top));
+    }
+  }
+
+  void _paintPlot(Canvas canvas, Size size) {
     canvas.drawLine(
       Offset(0, size.height),
       Offset(size.width, size.height),
@@ -422,7 +559,12 @@ class _ChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChartPainter old) =>
-      old.plot != plot || old.rtl != rtl || old.line != line || old.compared != compared;
+      old.plot != plot ||
+      old.rtl != rtl ||
+      old.line != line ||
+      old.compared != compared ||
+      old.labelStyle != labelStyle ||
+      old.band != band;
 }
 
 /// A polyline, solid or dashed (`on`, `off` in logical pixels).

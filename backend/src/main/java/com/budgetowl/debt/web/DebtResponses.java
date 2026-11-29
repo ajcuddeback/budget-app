@@ -255,8 +255,8 @@ public final class DebtResponses {
     }
 
     /**
-     * The minimum checked against the annuity formula for the original terms. Null without a
-     * term, an original balance or a rate. It never replaces the minimum.
+     * The minimum checked against the annuity formula for the original terms. Null without a term,
+     * an original balance or a rate. It never replaces the minimum.
      */
     public record OriginationCheckResponse(
             BigDecimal originalBalance,
@@ -525,8 +525,8 @@ public final class DebtResponses {
     }
 
     /**
-     * One debt type the household has, in one currency, sorted soonest cleared first under
-     * the plan's own debt-free month. A reading of the ladder; it changes no order or payment.
+     * One debt type the household has, in one currency, sorted soonest cleared first under the
+     * plan's own debt-free month. A reading of the ladder; it changes no order or payment.
      *
      * @param debtFreeMonth when its last ranked debt clears; null when one never clears ({@code
      *     reason}) or the type has nothing left ({@code paidOffMonth})

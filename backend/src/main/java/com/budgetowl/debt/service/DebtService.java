@@ -588,8 +588,8 @@ public class DebtService {
     }
 
     /**
-     * The debt's amortization schedule: its rows in the plan, or its own projection where the
-     * plan does not rank it. Read-only, household-scoped, and a {@code VIEWER} may read it.
+     * The debt's amortization schedule: its rows in the plan, or its own projection where the plan
+     * does not rank it. Read-only, household-scoped, and a {@code VIEWER} may read it.
      *
      * @throws NotFoundException for a debt that is not this household's, as everywhere
      */

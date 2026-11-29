@@ -11,8 +11,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The amortization schedule, interest saved and the origination check
- * (docs/features/debt-plan.md, The schedule, Interest saved, A mortgage's original terms).
+ * The amortization schedule, interest saved and the origination check (docs/features/debt-plan.md,
+ * The schedule, Interest saved, A mortgage's original terms).
  */
 class DebtScheduleIT extends ApiTestBase {
 

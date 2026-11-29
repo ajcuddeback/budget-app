@@ -340,8 +340,8 @@ public final class PayoffLadder {
      * @param floors each rung's own payment this month: its minimum, or what its bill pays, plus
      *     its own extra
      * @param deductions what each rung has already had this month, off its floor; null for none
-     *     <p>A rung that takes no roll-over is paid its floor and nothing more: what is left
-     *     skips it to the next rung, and is left unspent when no rung takes it.
+     *     <p>A rung that takes no roll-over is paid its floor and nothing more: what is left skips
+     *     it to the next rung, and is left unspent when no rung takes it.
      */
     private static List<Money> allocate(
             List<LadderDebt> order,
@@ -439,9 +439,9 @@ public final class PayoffLadder {
     }
 
     /**
-     * When the plan's money starts rolling onto {@code rung}, or null: for the first rung
-     * that takes roll-over, which has the extra from month 1; for a rung that takes none; where a
-     * rung above it never clears; and where it clears before the money reaches it.
+     * When the plan's money starts rolling onto {@code rung}, or null: for the first rung that
+     * takes roll-over, which has the extra from month 1; for a rung that takes none; where a rung
+     * above it never clears; and where it clears before the money reaches it.
      *
      * <p>From the month the last rung above it that takes roll-over clears. The amount is the
      * rung's payment in the month after, or in that month if it clears then, read off its own rows.

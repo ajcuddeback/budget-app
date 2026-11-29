@@ -1,0 +1,234 @@
+import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/detail_view.dart';
+import 'package:budget_owl/features/debt/domain/plan_view.dart';
+import 'package:budget_owl/features/debt/domain/requests.dart';
+import 'package:budget_owl/shared/widgets/months_line_chart.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../recorded.dart';
+
+/// The roll-over, the two baselines, groups, payoff markers, the bill's split and the schedule,
+/// each worded from what the real API answered in `debt.generated.json`.
+void main() {
+  final recorded = Recorded('debt');
+  final f = Formats(
+    money: (wire, currency) => '$currency $wire',
+    month: (wire) => wire ?? '-',
+    rate: (wire) => '$wire%',
+    date: (date) => date.iso,
+    count: (n) => '$n',
+    message: (said) => said.key,
+  );
+
+  Plan plan(String state) => Plan.fromJson(recorded.answer(state, '/api/debt-plan'));
+  DebtDetail detail(String state, String id) =>
+      DebtDetail.fromJson(recorded.answer(state, '/api/debts/$id'));
+
+  group('the plan', () {
+    test('each payoff marker sits in the month its rung clears, named for it', () {
+      final p = plan('plans');
+      final group = p.planGroup!;
+      final markers = payoffMarkersOf(p, group, f);
+
+      expect(markers.map((m) => m.$1), [
+        for (final rung in group.selected.rungs)
+          if (rung.payoffMonth != null) rung.payoffMonth,
+      ]);
+      for (final (i, rung) in group.selected.rungs.indexed) {
+        expect(markers[i].$2.key, 'debt.chart.payoffMarker');
+        expect(markers[i].$2.params['name'], rung.name);
+        expect(markers[i].$2.params['month'], rung.payoffMonth);
+      }
+    });
+
+    test('a lower rung says when the roll-over reaches it, and from whom', () {
+      final group = plan('plans').planGroup!;
+      final second = group.selected.rungs[1];
+      final said = rollOverOf(second, group.currency, f)!;
+
+      expect(said.key, 'debt.rollOver.from');
+      expect(said.params['after'], group.selected.rungs[0].name);
+      expect(said.params['month'], group.selected.rungs[0].payoffMonth);
+      expect(rollOverOf(group.selected.rungs[0], group.currency, f), isNull);
+    });
+
+    test('interest saved is the server’s subtraction, written out', () {
+      final group = plan('plans').planGroup!;
+      final saved = group.interestSaved!;
+      final lines = savedOf(saved, group.currency, f);
+
+      expect(lines.map((s) => s.key), [
+        'debt.saved.baseline',
+        'debt.saved.plan',
+        'debt.saved.months',
+        'debt.saved.estimate',
+      ]);
+      expect(lines[2].params['baseline'], f.money(saved.baselineInterest!, group.currency));
+      expect(lines[2].params['plan'], f.money(saved.planInterest!, group.currency));
+      expect(lines[2].params['saved'], f.money(saved.saved!, group.currency));
+    });
+
+    test('types come in the server’s order, soonest first', () {
+      final p = plan('plans');
+      final rows = groupsOf(p, f);
+
+      expect(rows.map((r) => r.name.key), [for (final g in p.groups) debtTypeKey(g.type)]);
+      expect(rows.first.when.key, 'debt.groups.debtFree');
+    });
+
+    test('snowball is said to give the same date only when it does, and not under snowball', () {
+      final p = plan('plans');
+      final group = p.planGroup!;
+
+      expect(
+        snowballSameOf(p, group),
+        group.snowball.debtFreeMonth == group.selected.debtFreeMonth,
+      );
+      expect(snowballSameOf(plan('snowball'), plan('snowball').planGroup!), isFalse);
+    });
+
+    test('a plan from a server a release behind still reads, with nothing new', () {
+      final json = Map<String, Object?>.of(recorded.answer('plans', '/api/debt-plan'))
+        ..remove('groups');
+      final groups = [
+        for (final g in json.objects('currencies'))
+          Map<String, Object?>.of(g)
+            ..remove('interestSaved')
+            ..remove('beforeAfter'),
+      ];
+      json['currencies'] = groups;
+
+      final old = Plan.fromJson(json);
+      expect(old.groups, isEmpty);
+      expect(old.planGroup!.interestSaved, isNull);
+      expect(savedOf(old.planGroup!.interestSaved, old.currency, f), isEmpty);
+    });
+
+    test('the plan’s interest is held at its last figure, not dropped, once it clears', () {
+      const plan = [SeriesPoint('2026-08', '10.0000'), SeriesPoint('2026-09', '19.0000')];
+      const baseline = [
+        SeriesPoint('2026-08', '12.0000'),
+        SeriesPoint('2026-09', '23.0000'),
+        SeriesPoint('2026-10', '33.0000'),
+      ];
+
+      expect(heldFlat(plan, baseline).map((p) => (p.month, p.balance)), [
+        ('2026-08', '10.0000'),
+        ('2026-09', '19.0000'),
+        ('2026-10', '19.0000'),
+      ]);
+      expect(heldFlat(const [], baseline), isEmpty);
+    });
+  });
+
+  group('the chart', () {
+    test('crowded markers label alternate ones, on alternating rows, and keep every one', () {
+      final points = [
+        for (var m = 1; m <= 12; m++) ChartPoint('2027-${'$m'.padLeft(2, '0')}', '${13 - m}00'),
+      ];
+      final plot = plotOf(
+        [ChartSeries(id: 'a', name: 'a', said: 'a', points: points, compared: false)],
+        null,
+        markers: const [
+          ChartMarker('2027-02', 'Visa'),
+          ChartMarker('2027-03', 'Car'),
+          ChartMarker('2027-04', 'Loan'),
+        ],
+      )!;
+
+      expect(plot.markers.map((m) => m.label), ['Visa', 'Car', 'Loan']);
+      expect(plot.markers.map((m) => m.labelled), [true, false, true]);
+      expect([for (final m in plot.markers.where((m) => m.labelled)) m.row], [0, 1]);
+    });
+  });
+
+  group('a debt paid by a bill above its minimum', () {
+    test('asks what the rest is, and counts none of it until answered', () {
+      final mortgage = detail('mortgage', 'deb-0009').debt;
+      final question = splitQuestionOf(mortgage, f)!;
+
+      expect(question.key, 'debt.split.ask');
+      expect(question.params['unexplained'], 'USD 753.3200');
+      expect(question.params['minimum'], 'USD 1346.6800');
+      expect(splitOf(mortgage, f), isEmpty);
+      expect(mortgage.billPayment!.towardTheLoan, mortgage.billPayment!.minimumPerPayment);
+    });
+
+    test('the answer is the body the API took', () {
+      final mortgage = detail('mortgage', 'deb-0009').debt;
+      expect(
+        splitAnswerBody(mortgage.version, escrow: '600'),
+        recorded.sent('mortgage', 'PATCH', '/api/debts/deb-0009'),
+      );
+    });
+
+    test(r'once answered, the split: $1,500.00 to the loan, $153.32 of it extra', () {
+      final mortgage = detail('mortgage-answered', 'deb-0009').debt;
+      final lines = splitOf(mortgage, f);
+
+      expect(splitQuestionOf(mortgage, f), isNull);
+      expect(lines.first.key, 'debt.split.line');
+      expect(lines.first.params['toward'], 'USD 1500.0000');
+      expect(lines.first.params['extra'], 'USD 153.3200');
+      expect(lines[1].params['parts'], 'debt.split.escrow');
+      expect(lines.last.key, 'debt.split.cadence.MONTHLY');
+      expect(originationOf(mortgage, f)!.key, 'debt.origination.differs');
+    });
+
+    test('its page gives both dates when the plan clears it sooner', () {
+      final mortgage = detail('mortgage-answered', 'deb-0009').debt;
+      final said = bothDatesOf(mortgage, f);
+
+      expect(said, isNotNull);
+      expect(said!.params['own'], mortgage.payoffMonth);
+      expect(said.params['plan'], mortgage.planPayoffMonth);
+    });
+
+    test('the schedule ends at nothing owed, in the month it clears', () {
+      final schedule = DebtSchedule.fromJson(
+        recorded.answer('mortgage-answered', '/api/debts/deb-0009/schedule'),
+      );
+      final last = schedule.years.last.months.last;
+
+      expect(last.month, schedule.payoffMonth);
+      expect(double.parse(last.closingBalance), 0);
+      expect(scheduleNotesOf(schedule, f).map((s) => s.key), [
+        'debt.schedule.notePlan',
+        'debt.schedule.total',
+      ]);
+    });
+  });
+
+  group('the edit sheet', () {
+    test('sends the newer fields only when they change', () {
+      final mortgage = detail('mortgage-answered', 'deb-0009').debt;
+      final form = DebtForm.of(mortgage);
+
+      expect(patchIsEmpty(debtPatch(mortgage, form)), isTrue);
+      final edited = DebtForm(
+        name: form.name,
+        type: form.type,
+        servicer: form.servicer,
+        currency: form.currency,
+        balance: form.balance,
+        balanceDate: form.balanceDate,
+        apr: form.apr,
+        aprSolved: form.aprSolved,
+        minimumPayment: form.minimumPayment,
+        originalBalance: form.originalBalance,
+        accountId: form.accountId,
+        billId: form.billId,
+        // The original term left empty: cleared.
+        extraPerMonth: '50',
+        noRollOver: true,
+      );
+      expect(debtPatch(mortgage, edited), {
+        'version': mortgage.version,
+        'extraPerMonth': '50',
+        'originalTermMonths': null,
+        'noRollOver': true,
+      });
+    });
+  });
+}

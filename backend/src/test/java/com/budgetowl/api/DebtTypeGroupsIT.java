@@ -15,8 +15,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Debts grouped by type, each with its own debt-free month (docs/features/debt-plan.md, Groups
- * by type). A reading of the one ladder: it never changes the order or a payment.
+ * Debts grouped by type, each with its own debt-free month (docs/features/debt-plan.md, Groups by
+ * type). A reading of the one ladder: it never changes the order or a payment.
  */
 class DebtTypeGroupsIT extends ApiTestBase {
 

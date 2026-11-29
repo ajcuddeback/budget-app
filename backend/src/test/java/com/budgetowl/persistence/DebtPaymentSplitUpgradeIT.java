@@ -36,6 +36,7 @@ class DebtPaymentSplitUpgradeIT {
                     "extra_per_month",
                     "bill_split_confirmed",
                     "type",
+                    "balance_from_account",
                     "original_term_months",
                     "no_roll_over");
 
