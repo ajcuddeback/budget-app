@@ -120,6 +120,9 @@ export interface Bill {
   paidFromAccountName?: string | null;
   paidFromAccountArchived?: boolean;
   paidFromCard?: boolean;
+  /** The debt this bill pays off, named. Absent from an older server. */
+  debtId?: string | null;
+  debtName?: string | null;
   /** This month's, in date order. Empty is ordinary — see {@link BillOccurrence}. */
   occurrences: BillOccurrence[];
   /**
@@ -175,6 +178,20 @@ export interface CreateBillRequest {
   tolerance?: string;
   startDate?: string;
   paidFromAccountId?: string;
+  paysOffDebt?: PaysOffDebtRequest;
+}
+
+/** "This bill pays off a debt": link one, or create one from the bill. Exactly one. */
+export interface PaysOffDebtRequest {
+  debtId?: string;
+  create?: {
+    name?: string;
+    type: string;
+    servicer?: string;
+    balance: string;
+    balanceDate: string;
+    apr: string;
+  };
 }
 
 /**
@@ -196,6 +213,7 @@ export interface UpdateBillRequest {
   startDate?: string | null;
   /** Three-way, as `categoryId` is. */
   paidFromAccountId?: string | null;
+  paysOffDebt?: PaysOffDebtRequest;
 }
 
 /**

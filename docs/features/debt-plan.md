@@ -571,7 +571,9 @@ committed figure adds only **$303** of them — $185 + $118 — because the car 
 one of the seven bill rows.
 
 **The link is explicit, never inferred.** `debts.bill_id` names the bill whose occurrence is this
-debt's minimum, set by the household when it creates or edits the debt. Matching a debt to a bill by
+debt's minimum, set by the household when it creates or edits the debt, or from the bill form's
+**This bill pays off a debt**, which creates or links the debt in the same save
+(`bills-and-income.md`). Matching a debt to a bill by
 name, amount or category would be guessing, which is precisely why `bills-and-income.md` refuses to
 match bills to envelopes that way.
 

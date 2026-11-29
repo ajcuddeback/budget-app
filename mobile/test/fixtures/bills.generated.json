@@ -1406,6 +1406,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1434,6 +1436,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -1479,6 +1483,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -1524,6 +1530,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -1637,6 +1645,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -1688,6 +1698,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -1733,6 +1745,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -1778,6 +1792,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1806,6 +1822,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1849,6 +1867,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1877,6 +1897,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -1922,6 +1944,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -1967,6 +1991,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -2063,6 +2089,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -2114,6 +2142,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -2159,6 +2189,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -2204,6 +2236,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2232,6 +2266,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2997,6 +3033,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3025,6 +3063,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -3070,6 +3110,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -3115,6 +3157,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -3228,6 +3272,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -3279,6 +3325,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -3324,6 +3372,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -3369,6 +3419,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3397,6 +3449,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3588,6 +3642,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3616,6 +3672,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-07-05",
@@ -3661,6 +3719,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-07-18",
@@ -3706,6 +3766,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-07-06",
@@ -3802,6 +3864,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-07-25",
@@ -3853,6 +3917,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-07-12",
@@ -3898,6 +3964,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-07-01",
@@ -3943,6 +4011,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3971,6 +4041,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -4178,6 +4250,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -4206,6 +4280,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -4251,6 +4327,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -4296,6 +4374,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -4392,6 +4472,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -4443,6 +4525,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -4488,6 +4572,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -4533,6 +4619,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -4561,6 +4649,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5596,6 +5686,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5624,6 +5716,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -5669,6 +5763,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -5714,6 +5810,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -5827,6 +5925,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -5878,6 +5978,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -5923,6 +6025,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -5968,6 +6072,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5996,6 +6102,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6039,6 +6147,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6067,6 +6177,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -6112,6 +6224,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -6157,6 +6271,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -6253,6 +6369,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -6304,6 +6422,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -6349,6 +6469,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -6394,6 +6516,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6422,6 +6546,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7187,6 +7313,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7215,6 +7343,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -7260,6 +7390,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -7305,6 +7437,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -7418,6 +7552,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -7469,6 +7605,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -7514,6 +7652,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -7559,6 +7699,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7587,6 +7729,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -8640,6 +8784,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -8668,6 +8814,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -8713,6 +8861,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -8758,6 +8908,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -8871,6 +9023,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -8922,6 +9076,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -8967,6 +9123,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -9012,6 +9170,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9040,6 +9200,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9083,6 +9245,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9111,6 +9275,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -9156,6 +9322,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -9201,6 +9369,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -9297,6 +9467,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -9348,6 +9520,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -9393,6 +9567,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -9438,6 +9614,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9466,6 +9644,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10231,6 +10411,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10259,6 +10441,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -10304,6 +10488,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -10349,6 +10535,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -10462,6 +10650,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -10513,6 +10703,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -10558,6 +10750,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -10603,6 +10797,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -10631,6 +10827,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -11636,6 +11834,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -11664,6 +11864,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -11709,6 +11911,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -11754,6 +11958,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -11867,6 +12073,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -11918,6 +12126,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -11963,6 +12173,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -12008,6 +12220,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12036,6 +12250,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12079,6 +12295,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12107,6 +12325,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -12152,6 +12372,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -12197,6 +12419,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -12293,6 +12517,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -12344,6 +12570,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -12389,6 +12617,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -12434,6 +12664,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -12462,6 +12694,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13227,6 +13461,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13255,6 +13491,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -13300,6 +13538,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -13345,6 +13585,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -13458,6 +13700,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -13509,6 +13753,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -13554,6 +13800,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -13599,6 +13847,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13627,6 +13877,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14626,6 +14878,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -14654,6 +14908,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -14699,6 +14955,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -14744,6 +15002,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -14857,6 +15117,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -14908,6 +15170,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -14953,6 +15217,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -14998,6 +15264,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -15026,6 +15294,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -15069,6 +15339,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -15097,6 +15369,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -15142,6 +15416,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -15187,6 +15463,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -15283,6 +15561,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -15334,6 +15614,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -15379,6 +15661,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -15424,6 +15708,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -15452,6 +15738,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -16217,6 +16505,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -16245,6 +16535,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -16290,6 +16582,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -16335,6 +16629,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -16448,6 +16744,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -16499,6 +16797,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -16544,6 +16844,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -16589,6 +16891,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -16617,6 +16921,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17646,6 +17952,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17674,6 +17982,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -17719,6 +18029,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -17764,6 +18076,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -17877,6 +18191,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -17928,6 +18244,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -17973,6 +18291,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -18018,6 +18338,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -18046,6 +18368,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -18089,6 +18413,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -18117,6 +18443,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -18162,6 +18490,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -18207,6 +18537,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -18303,6 +18635,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -18354,6 +18688,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -18399,6 +18735,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -18444,6 +18782,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -18472,6 +18812,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19237,6 +19579,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19265,6 +19609,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -19310,6 +19656,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -19355,6 +19703,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -19468,6 +19818,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -19519,6 +19871,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -19564,6 +19918,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -19609,6 +19965,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19637,6 +19995,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -20677,6 +21037,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -20705,6 +21067,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -20750,6 +21114,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -20795,6 +21161,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -20908,6 +21276,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -20959,6 +21329,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -21004,6 +21376,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -21049,6 +21423,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21077,6 +21453,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21120,6 +21498,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21148,6 +21528,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -21193,6 +21575,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -21238,6 +21622,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -21334,6 +21720,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -21385,6 +21773,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -21430,6 +21820,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -21475,6 +21867,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21503,6 +21897,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22268,6 +22664,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22296,6 +22694,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -22341,6 +22741,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -22386,6 +22788,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -22499,6 +22903,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -22550,6 +22956,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -22595,6 +23003,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -22640,6 +23050,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22668,6 +23080,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23729,6 +24143,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23757,6 +24173,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -23802,6 +24220,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -23847,6 +24267,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -23960,6 +24382,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -24011,6 +24435,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -24056,6 +24482,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -24101,6 +24529,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -24129,6 +24559,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -24189,6 +24621,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -24217,6 +24651,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -24262,6 +24698,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -24307,6 +24745,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -24403,6 +24843,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -24454,6 +24896,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -24499,6 +24943,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -24544,6 +24990,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -24572,6 +25020,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25337,6 +25787,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25365,6 +25817,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -25410,6 +25864,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -25455,6 +25911,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -25568,6 +26026,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -25619,6 +26079,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -25664,6 +26126,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -25709,6 +26173,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25737,6 +26203,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -25951,6 +26419,8 @@
       "paidFromAccountName" : null,
       "paidFromAccountArchived" : false,
       "paidFromCard" : false,
+      "debtId" : null,
+      "debtName" : null,
       "occurrences" : [ ],
       "mappings" : [ ],
       "createdAt" : "2026-08-20T12:00:00Z",
@@ -26859,6 +27329,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -26887,6 +27359,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -26932,6 +27406,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -26977,6 +27453,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -27090,6 +27568,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -27141,6 +27621,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -27186,6 +27668,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -27231,6 +27715,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27259,6 +27745,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -27304,6 +27792,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -27364,6 +27854,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27392,6 +27884,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -27437,6 +27931,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -27482,6 +27978,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -27578,6 +28076,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -27629,6 +28129,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -27674,6 +28176,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -27719,6 +28223,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27747,6 +28253,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -27792,6 +28300,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28557,6 +29067,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28585,6 +29097,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -28630,6 +29144,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -28675,6 +29191,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -28788,6 +29306,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -28839,6 +29359,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -28884,6 +29406,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -28929,6 +29453,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -28957,6 +29483,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -29002,6 +29530,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -29212,6 +29742,8 @@
       "paidFromAccountName" : null,
       "paidFromAccountArchived" : false,
       "paidFromCard" : false,
+      "debtId" : null,
+      "debtName" : null,
       "occurrences" : [ ],
       "mappings" : [ ],
       "createdAt" : "2026-08-20T12:00:00Z",
@@ -30120,6 +30652,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30148,6 +30682,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -30193,6 +30729,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -30238,6 +30776,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -30351,6 +30891,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -30402,6 +30944,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -30447,6 +30991,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -30492,6 +31038,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30520,6 +31068,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -30565,6 +31115,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -30625,6 +31177,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30653,6 +31207,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -30698,6 +31254,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -30743,6 +31301,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -30839,6 +31399,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -30890,6 +31452,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -30935,6 +31499,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -30980,6 +31546,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -31008,6 +31576,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -31053,6 +31623,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -31818,6 +32390,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -31846,6 +32420,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -31891,6 +32467,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -31936,6 +32514,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -32049,6 +32629,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -32100,6 +32682,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -32145,6 +32729,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -32190,6 +32776,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -32218,6 +32806,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -32263,6 +32853,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -32473,6 +33065,8 @@
       "paidFromAccountName" : null,
       "paidFromAccountArchived" : false,
       "paidFromCard" : false,
+      "debtId" : null,
+      "debtName" : null,
       "occurrences" : [ ],
       "mappings" : [ ],
       "createdAt" : "2026-08-20T12:00:00Z",
@@ -33257,6 +33851,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33285,6 +33881,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -33330,6 +33928,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -33375,6 +33975,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -33454,6 +34056,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -33505,6 +34109,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -33550,6 +34156,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -33595,6 +34203,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33623,6 +34233,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -33668,6 +34280,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -33728,6 +34342,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33756,6 +34372,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -33801,6 +34419,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -33846,6 +34466,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -33874,6 +34496,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -33925,6 +34549,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -33970,6 +34596,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -34015,6 +34643,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34043,6 +34673,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -34088,6 +34720,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34853,6 +35487,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34881,6 +35517,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -34926,6 +35564,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -34971,6 +35611,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -35050,6 +35692,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -35101,6 +35745,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -35146,6 +35792,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -35191,6 +35839,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -35219,6 +35869,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -35264,6 +35916,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -35474,6 +36128,8 @@
       "paidFromAccountName" : null,
       "paidFromAccountArchived" : false,
       "paidFromCard" : false,
+      "debtId" : null,
+      "debtName" : null,
       "occurrences" : [ ],
       "mappings" : [ ],
       "createdAt" : "2026-08-20T12:00:00Z",
@@ -36318,6 +36974,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36346,6 +37004,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -36391,6 +37051,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -36436,6 +37098,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -36515,6 +37179,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -36566,6 +37232,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -36611,6 +37279,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -36656,6 +37326,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -36701,6 +37373,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -36746,6 +37420,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -36806,6 +37482,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36834,6 +37512,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -36879,6 +37559,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -36924,6 +37606,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36952,6 +37636,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -37003,6 +37689,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -37048,6 +37736,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -37093,6 +37783,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -37138,6 +37830,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -37183,6 +37877,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37948,6 +38644,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -37976,6 +38674,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -38021,6 +38721,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -38066,6 +38768,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -38145,6 +38849,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -38196,6 +38902,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -38241,6 +38949,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -38286,6 +38996,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -38331,6 +39043,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -38376,6 +39090,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -39399,6 +40115,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -39444,6 +40162,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -39489,6 +40209,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -39568,6 +40290,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -39619,6 +40343,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -39664,6 +40390,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -39709,6 +40437,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -39754,6 +40484,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -39799,6 +40531,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -39859,6 +40593,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -39904,6 +40640,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -39949,6 +40687,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -39977,6 +40717,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -40028,6 +40770,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -40073,6 +40817,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -40118,6 +40864,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -40163,6 +40911,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -40208,6 +40958,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -40973,6 +41725,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -41018,6 +41772,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -41063,6 +41819,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -41142,6 +41900,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -41193,6 +41953,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -41238,6 +42000,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -41283,6 +42047,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -41328,6 +42094,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -41373,6 +42141,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -42497,6 +43267,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -42542,6 +43314,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -42587,6 +43361,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -42666,6 +43442,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -42717,6 +43495,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -42762,6 +43542,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -42807,6 +43589,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -42852,6 +43636,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -42897,6 +43683,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -42957,6 +43745,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -43002,6 +43792,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -43047,6 +43839,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43075,6 +43869,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -43126,6 +43922,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -43171,6 +43969,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -43216,6 +44016,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -43261,6 +44063,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -43306,6 +44110,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -44071,6 +44877,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -44116,6 +44924,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -44161,6 +44971,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -44240,6 +45052,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -44291,6 +45105,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -44336,6 +45152,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -44381,6 +45199,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -44426,6 +45246,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -44471,6 +45293,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -45661,6 +46485,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -45706,6 +46532,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -45751,6 +46579,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -45830,6 +46660,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -45881,6 +46713,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -45926,6 +46760,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -45971,6 +46807,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -46016,6 +46854,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -46061,6 +46901,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -46121,6 +46963,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -46166,6 +47010,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -46211,6 +47057,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -46239,6 +47087,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -46290,6 +47140,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -46335,6 +47187,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -46380,6 +47234,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -46425,6 +47281,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -46470,6 +47328,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -47235,6 +48095,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -47280,6 +48142,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -47325,6 +48189,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -47404,6 +48270,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -47455,6 +48323,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -47500,6 +48370,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -47545,6 +48417,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -47590,6 +48464,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -47635,6 +48511,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -48808,6 +49686,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -48853,6 +49733,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -48898,6 +49780,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -48977,6 +49861,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -49028,6 +49914,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -49073,6 +49961,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -49118,6 +50008,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -49163,6 +50055,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -49208,6 +50102,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -49268,6 +50164,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -49313,6 +50211,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -49358,6 +50258,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -49386,6 +50288,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -49437,6 +50341,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -49482,6 +50388,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -49527,6 +50435,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -49572,6 +50482,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -49617,6 +50529,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -50382,6 +51296,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -50427,6 +51343,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -50472,6 +51390,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -50551,6 +51471,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -50602,6 +51524,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -50647,6 +51571,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -50692,6 +51618,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -50737,6 +51665,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -50782,6 +51712,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -51962,6 +52894,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -52007,6 +52941,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -52052,6 +52988,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -52131,6 +53069,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -52182,6 +53122,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -52227,6 +53169,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -52272,6 +53216,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -52317,6 +53263,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -52362,6 +53310,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -52422,6 +53372,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -52467,6 +53419,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -52512,6 +53466,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52540,6 +53496,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -52591,6 +53549,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -52636,6 +53596,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -52681,6 +53643,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -52726,6 +53690,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -52771,6 +53737,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -53536,6 +54504,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -53581,6 +54551,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -53626,6 +54598,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -53705,6 +54679,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -53756,6 +54732,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -53801,6 +54779,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -53846,6 +54826,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -53891,6 +54873,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -53936,6 +54920,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -55028,6 +56014,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -55073,6 +56061,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -55118,6 +56108,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -55197,6 +56189,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -55248,6 +56242,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -55293,6 +56289,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -55338,6 +56336,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -55383,6 +56383,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -55428,6 +56430,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -55488,6 +56492,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -55533,6 +56539,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -55578,6 +56586,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -55606,6 +56616,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -55657,6 +56669,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -55702,6 +56716,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -55747,6 +56763,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -55792,6 +56810,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -55837,6 +56857,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56602,6 +57624,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -56647,6 +57671,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -56692,6 +57718,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -56771,6 +57799,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -56822,6 +57852,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -56867,6 +57899,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -56912,6 +57946,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -56957,6 +57993,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -57002,6 +58040,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -58025,6 +59065,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -58070,6 +59112,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -58115,6 +59159,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -58194,6 +59240,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -58239,6 +59287,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -58284,6 +59334,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -58329,6 +59381,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -58374,6 +59428,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -58419,6 +59475,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -58479,6 +59537,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -58524,6 +59584,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -58569,6 +59631,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -58597,6 +59661,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -58642,6 +59708,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -58687,6 +59755,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -58732,6 +59802,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -58777,6 +59849,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -58822,6 +59896,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59587,6 +60663,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -59632,6 +60710,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -59677,6 +60757,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -59756,6 +60838,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -59801,6 +60885,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -59846,6 +60932,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -59891,6 +60979,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -59936,6 +61026,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -59981,6 +61073,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -61017,6 +62111,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -61062,6 +62158,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -61107,6 +62205,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -61186,6 +62286,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -61231,6 +62333,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -61276,6 +62380,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -61321,6 +62427,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -61366,6 +62474,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -61411,6 +62521,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -61471,6 +62583,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -61516,6 +62630,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -61561,6 +62677,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61589,6 +62707,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -61634,6 +62754,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -61679,6 +62801,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -61724,6 +62848,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -61769,6 +62895,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -61814,6 +62942,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -62579,6 +63709,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -62624,6 +63756,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -62669,6 +63803,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -62748,6 +63884,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -62793,6 +63931,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -62838,6 +63978,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -62883,6 +64025,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -62928,6 +64072,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -62973,6 +64119,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -63996,6 +65144,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -64041,6 +65191,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -64086,6 +65238,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -64165,6 +65319,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -64210,6 +65366,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -64255,6 +65413,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -64300,6 +65460,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -64345,6 +65507,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -64390,6 +65554,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -64450,6 +65616,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -64495,6 +65663,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -64540,6 +65710,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -64568,6 +65740,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -64613,6 +65787,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -64658,6 +65834,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -64703,6 +65881,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -64748,6 +65928,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -64793,6 +65975,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65558,6 +66742,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -65603,6 +66789,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -65648,6 +66836,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -65727,6 +66917,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -65772,6 +66964,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -65817,6 +67011,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -65862,6 +67058,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -65907,6 +67105,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -65952,6 +67152,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -67062,6 +68264,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -67107,6 +68311,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -67152,6 +68358,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -67231,6 +68439,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -67276,6 +68486,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -67321,6 +68533,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -67366,6 +68580,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -67411,6 +68627,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -67456,6 +68674,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -67516,6 +68736,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -67561,6 +68783,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -67606,6 +68830,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -67634,6 +68860,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -67679,6 +68907,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -67724,6 +68954,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -67769,6 +69001,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -67814,6 +69048,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -67859,6 +69095,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -68624,6 +69862,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -68669,6 +69909,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -68714,6 +69956,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -68793,6 +70037,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -68838,6 +70084,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -68883,6 +70131,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -68928,6 +70178,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -68973,6 +70225,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -69018,6 +70272,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -70213,6 +71469,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -70258,6 +71516,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -70303,6 +71563,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -70382,6 +71644,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -70427,6 +71691,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -70472,6 +71738,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -70517,6 +71785,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -70562,6 +71832,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -70607,6 +71879,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",
@@ -70667,6 +71941,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -70712,6 +71988,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -70757,6 +72035,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70785,6 +72065,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -70830,6 +72112,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -70875,6 +72159,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -70920,6 +72206,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-09-09",
@@ -70965,6 +72253,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-09-22",
@@ -71010,6 +72300,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -71775,6 +73067,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -71820,6 +73114,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -71865,6 +73161,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -71944,6 +73242,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -71989,6 +73289,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -72034,6 +73336,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -72079,6 +73383,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0009",
           "dueDate" : "2026-08-09",
@@ -72124,6 +73430,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0010",
           "dueDate" : "2026-08-22",
@@ -72169,6 +73477,8 @@
         "paidFromAccountName" : null,
         "paidFromAccountArchived" : false,
         "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
         "occurrences" : [ {
           "billId" : "bil-0008",
           "dueDate" : "2026-08-20",

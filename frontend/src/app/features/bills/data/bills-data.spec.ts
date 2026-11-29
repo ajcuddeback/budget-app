@@ -383,6 +383,47 @@ describe('Paid from on a bill', () => {
   });
 });
 
+describe('This bill pays off a debt', () => {
+  const debt = {
+    mode: 'create' as const,
+    debtId: '',
+    name: ' Car loan ',
+    type: 'CAR_LOAN',
+    balance: ' 18400 ',
+    balanceDate: '2026-11-29',
+    apr: '6.4',
+  };
+
+  it('creates the debt from the bill, sending only what the household adds', () => {
+    expect(buildBillCreate(billForm({ debt })).paysOffDebt).toEqual({
+      create: {
+        name: 'Car loan',
+        type: 'CAR_LOAN',
+        balance: '18400',
+        balanceDate: '2026-11-29',
+        apr: '6.4',
+      },
+    });
+  });
+
+  it('links an existing debt by id alone, and sends nothing when the box is not ticked', () => {
+    expect(
+      buildBillCreate(billForm({ debt: { ...debt, mode: 'link', debtId: 'd1' } })).paysOffDebt,
+    ).toEqual({
+      debtId: 'd1',
+    });
+    expect('paysOffDebt' in buildBillCreate(billForm({ debt: { ...debt, mode: 'none' } }))).toBe(
+      false,
+    );
+  });
+
+  it('is not offered again on an edit of a bill that already pays off a debt', () => {
+    const linked = { ...RENT, debtId: 'd1', debtName: 'Car loan' };
+    expect('paysOffDebt' in buildBillPatch(linked, billForm({ debt }))).toBe(false);
+    expect(buildBillPatch(RENT, billForm({ debt })).paysOffDebt?.create?.type).toBe('CAR_LOAN');
+  });
+});
+
 describe('buildBillPatch', () => {
   it('sets and clears a start date', () => {
     expect(buildBillPatch(RENT, billForm({ startDate: '2026-12-05' }))).toEqual({

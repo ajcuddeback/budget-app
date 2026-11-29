@@ -100,6 +100,25 @@ The vet, the dentist, the car. The bill is listed with no dates of its own, and 
 payment when one happens — see
 [Mark a bill paid](mark-a-bill-paid.md#a-bill-with-no-set-date).
 
+## A bill that pays off a debt
+
+A car payment or a loan repayment is a bill _and_ the minimum of a debt. Tick **This bill pays
+off a debt** in the same window and you enter the amount once.
+
+![This bill pays off a debt ticked, with Create the debt now: a car loan with its balance and rate.](../images/add-a-bill--pays-off-debt.png)
+
+- **Create the debt now** makes the debt from the bill: its name (change it if you like), a
+  minimum equal to the bill's amount, and payments on the bill's dates. Pick its **Type**, and
+  enter the **Balance now**, the date that balance was true and the **Annual rate**.
+- **Link a debt you already have** picks one from your [debt plan](add-a-debt.md) that no other
+  bill pays yet.
+
+![Link a debt you already have, with Which debt to choose from.](../images/add-a-bill--link-debt.png)
+
+Select **Save** and both are saved together; if the debt can't be saved, neither is. The debt's
+minimum is then counted once, as this bill, in what's left. Once linked, the window says **Pays off**
+the debt; change or remove the link from the debt's own page.
+
 ## Changing a bill
 
 Select **Edit** on the bill to change its name, its amount, its schedule, its category or how much

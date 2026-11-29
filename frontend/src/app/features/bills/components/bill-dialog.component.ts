@@ -7,9 +7,16 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -20,7 +27,8 @@ import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Category } from '../../categories/data/category.models';
 import { Account } from '../../accounts/data/account.models';
-import { BillFormValue } from '../data/bill-patch';
+import { DEBT_TYPES, Debt, debtTypeKey } from '../../debt/data/debt.models';
+import { BillDebtFormValue, BillFormValue } from '../data/bill-patch';
 import { Bill } from '../data/bills.models';
 import {
   applyScheduleKind,
@@ -36,6 +44,9 @@ const NAME_MAX_LENGTH = 80;
 
 /** Unsigned: a bill is money leaving, and the direction is the table, not the sign. */
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
+
+/** A percentage as a statement prints it, as the debt form takes it. */
+const RATE = /^\d{1,3}(\.\d{1,3})?$/;
 
 /**
  * Set a bill up, or change your mind about one.
@@ -59,6 +70,7 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
     FieldErrorComponent,
     ErrorAlertComponent,
     ScheduleFieldsComponent,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bill-dialog.component.html',
@@ -71,6 +83,10 @@ export class BillDialogComponent {
   /** Open accounts in the household's currency: what "Paid from" may newly name. */
   readonly accounts = input<readonly Account[]>([]);
   readonly currency = input.required<string>();
+  /** The household's debts, for "Link an existing debt". */
+  readonly debts = input<readonly Debt[]>([]);
+  /** `YYYY-MM-DD`, the device's own: a created debt's balance is as of today unless changed. */
+  readonly today = input('');
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -99,7 +115,31 @@ export class BillDialogComponent {
     schedule: buildScheduleGroup(this.fb),
     startDate: [''],
     paidFromAccountId: [''],
+    debt: this.fb.group({
+      mode: this.fb.control<BillDebtFormValue['mode']>('none'),
+      debtId: [''],
+      name: ['', [Validators.maxLength(NAME_MAX_LENGTH)]],
+      type: [''],
+      balance: [''],
+      balanceDate: [''],
+      apr: [''],
+    }),
   });
+
+  /** Debts a bill may newly pay off: not paid off, not a card's ledger, and not paid by a bill. */
+  protected readonly linkableDebts = computed(() =>
+    this.debts().filter(
+      (debt) =>
+        debt.billId === null &&
+        debt.paidOffAt === null &&
+        !debt.balanceFromAccount &&
+        !debt.archived,
+    ),
+  );
+  protected readonly debtTypes = DEBT_TYPES;
+  protected readonly debtTypeKey = debtTypeKey;
+  private readonly debtModeNow = signal<BillDebtFormValue['mode']>('none');
+  protected readonly debtMode = this.debtModeNow.asReadonly();
 
   /** Whether the tolerance field is on screen. Kept in step by {@link applyVaries}. */
   private readonly variesNow = signal(false);
@@ -133,6 +173,10 @@ export class BillDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((varies) => this.applyVaries(varies));
 
+    this.form.controls.debt.controls.mode.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((mode) => this.applyDebtMode(mode));
+
     effect(() => {
       const bill = this.bill();
       this.form.reset(
@@ -150,6 +194,19 @@ export class BillDialogComponent {
       resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(bill?.schedule ?? null));
       this.kindNow.set(bill?.schedule.kind ?? 'MONTHLY');
       this.applyVaries(bill?.amountVaries ?? false);
+      this.form.controls.debt.reset(
+        {
+          mode: 'none',
+          debtId: '',
+          name: '',
+          type: '',
+          balance: '',
+          balanceDate: untracked(this.today),
+          apr: '',
+        },
+        { emitEvent: false },
+      );
+      this.applyDebtMode('none');
     });
 
     effect(() => {
@@ -169,6 +226,35 @@ export class BillDialogComponent {
       return;
     }
     this.submitted.emit(this.form.getRawValue());
+  }
+
+  protected toggleDebt(event: Event): void {
+    const on = (event.target as HTMLInputElement).checked;
+    const debt = this.form.controls.debt.controls;
+    if (on && debt.name.value === '') {
+      // Prefilled from the bill: the name, editable. The minimum is the bill's amount.
+      debt.name.setValue(this.form.controls.name.value);
+    }
+    debt.mode.setValue(on ? 'create' : 'none');
+  }
+
+  /**
+   * Requires the fields the chosen way needs: a debt to link, or the type, balance, date and rate
+   * of one to create. The minimum, currency and payment day come from the bill itself.
+   */
+  private applyDebtMode(mode: BillDebtFormValue['mode']): void {
+    this.debtModeNow.set(mode);
+    const debt = this.form.controls.debt.controls;
+    const required = (on: boolean, more: ValidatorFn[] = []) =>
+      on ? [Validators.required, ...more] : [];
+    debt.debtId.setValidators(required(mode === 'link'));
+    debt.type.setValidators(required(mode === 'create'));
+    debt.balance.setValidators(required(mode === 'create', [Validators.pattern(AMOUNT)]));
+    debt.balanceDate.setValidators(required(mode === 'create'));
+    debt.apr.setValidators(required(mode === 'create', [Validators.pattern(RATE)]));
+    for (const control of Object.values(debt)) {
+      control.updateValueAndValidity({ emitEvent: false });
+    }
   }
 
   /** A tolerance is required exactly when the amount varies, and cleared when it does not. */

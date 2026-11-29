@@ -108,10 +108,14 @@ final class BillForm {
     this.tolerance = '',
     this.startDate,
     this.paidFromAccountId,
+    this.debt,
   });
 
   /// "Paid from": the account Mark paid preselects. Null for none.
   final String? paidFromAccountId;
+
+  /// "This bill pays off a debt", or null when it does not.
+  final BillDebtForm? debt;
 
   final String name;
   final String expectedAmount;
@@ -128,6 +132,46 @@ final class BillForm {
   bool get startsOnItsOwn => schedule.kind != ScheduleKind.fortnightly;
 }
 
+/// "This bill pays off a debt": link one by [debtId], or create one from the bill with the type,
+/// balance, its date and the rate. The minimum, currency and payment day come from the bill.
+final class BillDebtForm {
+  const BillDebtForm.link(String this.debtId)
+    : name = '',
+      type = null,
+      balance = '',
+      balanceDate = null,
+      apr = '';
+
+  const BillDebtForm.create({
+    required this.name,
+    required String this.type,
+    required this.balance,
+    required CalendarDate this.balanceDate,
+    required this.apr,
+  }) : debtId = null;
+
+  final String? debtId;
+  final String name;
+
+  /// As the API spells it, `CAR_LOAN`.
+  final String? type;
+  final String balance;
+  final CalendarDate? balanceDate;
+  final String apr;
+
+  Map<String, Object?> get body => debtId != null
+      ? {'debtId': debtId}
+      : {
+          'create': {
+            if (name.trim().isNotEmpty) 'name': name.trim(),
+            'type': type,
+            'balance': balance.trim(),
+            'balanceDate': balanceDate!.iso,
+            'apr': apr.trim(),
+          },
+        };
+}
+
 /// `POST /api/bills`. Optional fields are left out rather than sent empty; the amount varying and
 /// its tolerance are sent together or not at all.
 Map<String, Object?> createBillBody(BillForm form) => {
@@ -138,6 +182,7 @@ Map<String, Object?> createBillBody(BillForm form) => {
   if (form.amountVaries) ...{'amountVaries': true, 'tolerance': form.tolerance.trim()},
   if (form.startsOnItsOwn && form.startDate != null) 'startDate': form.startDate!.iso,
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
+  if (form.debt != null) 'paysOffDebt': form.debt!.body,
 };
 
 /// `PATCH /api/bills/{id}`: the version and only what changed.
@@ -164,6 +209,8 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
   if (form.paidFromAccountId != original.paidFromAccountId) {
     patch['paidFromAccountId'] = form.paidFromAccountId;
   }
+  // Only for a bill that pays off no debt yet: a linked one names its debt instead.
+  if (form.debt != null && original.debtId == null) patch['paysOffDebt'] = form.debt!.body;
   return patch;
 }
 

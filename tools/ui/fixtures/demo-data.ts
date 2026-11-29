@@ -1369,6 +1369,9 @@ export const DEMO_BILLS = [
     amountVaries: false,
     tolerance: null,
     active: true,
+    // The generated car loan's billId names this bill.
+    debtId: 'deb-0002',
+    debtName: 'Car loan',
     occurrences: [occurrence('bil-0008', '2026-08-05', '342.0000')],
     createdAt: '2026-07-01T09:00:00Z',
     updatedAt: '2026-07-01T09:00:00Z',

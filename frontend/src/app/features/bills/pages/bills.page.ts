@@ -15,6 +15,8 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
+import { Debt } from '../../debt/data/debt.models';
+import { DebtsService } from '../../debt/data/debts.service';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
@@ -131,6 +133,7 @@ export class BillsPage {
   private readonly summaries = inject(PeriodSummaryService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly accountsService = inject(AccountsService);
+  private readonly debtsService = inject(DebtsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly checkIns = inject(CheckInService);
@@ -158,6 +161,7 @@ export class BillsPage {
   protected readonly incomeTotal = signal<string | null>(null);
   protected readonly categories = signal<readonly Category[]>([]);
   protected readonly accounts = signal<readonly Account[]>([]);
+  protected readonly debts = signal<readonly Debt[]>([]);
 
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
@@ -274,12 +278,15 @@ export class BillsPage {
       return;
     }
     try {
-      const [categories, accounts] = await Promise.all([
+      const [categories, accounts, debts] = await Promise.all([
         firstValueFrom(this.categoriesService.list()),
         firstValueFrom(this.accountsService.list()),
+        // Only for "This bill pays off a debt": the page reads without it.
+        firstValueFrom(this.debtsService.list()).catch(() => null),
       ]);
       this.categories.set(categories.content);
       this.accounts.set(accounts.content);
+      this.debts.set(debts?.debts ?? []);
       await this.readPeriod();
       this.noHousehold.set(false);
     } catch (thrown) {
@@ -378,6 +385,11 @@ export class BillsPage {
       }
       this.billDialog.set(null);
       await this.reload();
+      if (form.debt && form.debt.mode !== 'none') {
+        // A debt was created or linked with the bill: the list the form offers has changed.
+        const debts = await firstValueFrom(this.debtsService.list()).catch(() => null);
+        this.debts.set(debts?.debts ?? this.debts());
+      }
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {

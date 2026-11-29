@@ -351,7 +351,12 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     switch (choice) {
       case _BillAction.edit:
         await _openSheet(
-          BillSheet(bill: bill, categories: categories, accounts: accounts, currency: bill.currency),
+          BillSheet(
+            bill: bill,
+            categories: categories,
+            accounts: accounts,
+            currency: bill.currency,
+          ),
         );
       case _BillAction.recordPayment:
         await _openSheet(RecordPaymentSheet(bill: bill));

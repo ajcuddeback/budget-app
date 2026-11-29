@@ -153,6 +153,24 @@ test('@doc adding a bill', async ({ page, doc }) => {
     highlight: paidFrom,
     step: 7,
   });
+  await dialog.getByLabel('This bill pays off a debt').check();
+  await dialog.getByLabel('Type').selectOption('CAR_LOAN');
+  await dialog.getByLabel('Balance now').fill('9800');
+  await dialog.getByLabel('Annual rate').fill('5.9');
+  const debtChoice = dialog.locator('.debt-choice');
+  await doc.capture(
+    'pays-off-debt',
+    'This bill pays off a debt ticked, with Create the debt now chosen: the name from the bill, a car loan of $9,800 at 5.9%.',
+    { highlight: debtChoice },
+  );
+  await dialog.getByLabel('Link a debt you already have').check();
+  await doc.capture(
+    'link-debt',
+    'Link a debt you already have, with Which debt listing the debts no bill pays yet.',
+    { highlight: debtChoice },
+  );
+  await dialog.getByLabel('This bill pays off a debt').uncheck();
+
   await dialog.getByLabel('The amount varies').check();
   await doc.capture('varies', 'The amount varies ticked, with a Give or take box underneath it.', {
     highlight: dialog.getByLabel('Give or take'),

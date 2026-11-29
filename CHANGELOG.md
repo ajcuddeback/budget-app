@@ -35,6 +35,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   card's page lists the bills paid with it. A bill paid on a card becomes an unpaid purchase on
   the card. If the account is archived, the bill still names it and Mark paid asks for another.
   (#52)
+- **Set up the debt a bill pays off from the bill itself**, on the web and on the phone: tick
+  **This bill pays off a debt**, then **Create the debt now** (its name and minimum come from the
+  bill; you add the type, balance and rate) or **Link a debt you already have**. The bill and the
+  debt are saved together, so the amount is entered once. (#45)
 
 ### Upgrading
 

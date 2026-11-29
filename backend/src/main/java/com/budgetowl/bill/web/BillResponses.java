@@ -6,6 +6,7 @@ import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.OccurrenceView;
 import com.budgetowl.common.schedule.web.ScheduleResponse;
+import com.budgetowl.debt.service.BillDebts.LinkedDebt;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -97,6 +98,8 @@ public final class BillResponses {
             String paidFromAccountName,
             boolean paidFromAccountArchived,
             boolean paidFromCard,
+            UUID debtId,
+            String debtName,
             List<OccurrenceResponse> occurrences,
             List<MappingResponse> mappings,
             Instant createdAt,
@@ -109,16 +112,17 @@ public final class BillResponses {
             return "BillResponse[id=" + id + ", active=" + active + "]";
         }
 
-        static BillResponse of(BillView view) {
-            return of(view, List.of());
+        static BillResponse of(BillView view, LinkedDebt debt) {
+            return of(view, List.of(), debt);
         }
 
         /**
          * @param mappings this bill's charge rules (slice 14), for <em>"Mapped · COMCAST XFINITY ·
          *     Chase •4412"</em> without a request per bill. Only the list fills them; a write
          *     answers with none, as it answers with no occurrences
+         * @param debt the debt this bill pays, or null
          */
-        static BillResponse of(BillView view, List<MappingResponse> mappings) {
+        static BillResponse of(BillView view, List<MappingResponse> mappings, LinkedDebt debt) {
             return new BillResponse(
                     view.id(),
                     view.name(),
@@ -136,6 +140,8 @@ public final class BillResponses {
                     view.paidFrom() == null ? null : view.paidFrom().accountName(),
                     view.paidFrom() != null && view.paidFrom().archived(),
                     view.paidFrom() != null && view.paidFrom().card(),
+                    debt == null ? null : debt.debtId(),
+                    debt == null ? null : debt.name(),
                     view.occurrences().stream().map(OccurrenceResponse::of).toList(),
                     List.copyOf(mappings),
                     view.createdAt(),
@@ -182,18 +188,18 @@ public final class BillResponses {
             return "BillsResponse[bills=" + content.size() + "]";
         }
 
-        static BillsResponse of(BillsForPeriod found) {
-            return of(found, Map.of());
-        }
-
-        static BillsResponse of(BillsForPeriod found, Map<UUID, List<MappingResponse>> mappings) {
+        static BillsResponse of(
+                BillsForPeriod found,
+                Map<UUID, List<MappingResponse>> mappings,
+                Map<UUID, LinkedDebt> debts) {
             return new BillsResponse(
                     found.bills().stream()
                             .map(
                                     bill ->
                                             BillResponse.of(
                                                     bill,
-                                                    mappings.getOrDefault(bill.id(), List.of())))
+                                                    mappings.getOrDefault(bill.id(), List.of()),
+                                                    debts.get(bill.id())))
                             .toList(),
                     found.total().amount(),
                     found.outstanding().amount(),

@@ -1022,6 +1022,54 @@ abstract class AppLocalizations {
   /// **'Day of the week'**
   String get bills_dayOfWeek;
 
+  /// Web en.json "bills.debt.create".
+  ///
+  /// In en, this message translates to:
+  /// **'Create the debt now'**
+  String get bills_debt_create;
+
+  /// Web en.json "bills.debt.createHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Its minimum is this bill\'s amount and it\'s paid on this bill\'s dates, so you enter the amount once. Add what you owe and the rate.'**
+  String get bills_debt_createHint;
+
+  /// Web en.json "bills.debt.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a debt you already have'**
+  String get bills_debt_link;
+
+  /// Web en.json "bills.debt.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays off {debt}.'**
+  String bills_debt_linked(String debt);
+
+  /// Web en.json "bills.debt.noneToLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Every debt is already paid by a bill, or there are none yet.'**
+  String get bills_debt_noneToLink;
+
+  /// Web en.json "bills.debt.openDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Change it on the debt'**
+  String get bills_debt_openDebt;
+
+  /// Web en.json "bills.debt.paysOff".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays off a debt'**
+  String get bills_debt_paysOff;
+
+  /// Web en.json "bills.debt.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Which debt'**
+  String get bills_debt_which;
+
   /// Web en.json "bills.debtExtraExceedsLeft".
   ///
   /// In en, this message translates to:

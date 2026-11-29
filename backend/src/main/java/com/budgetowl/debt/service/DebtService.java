@@ -485,6 +485,31 @@ public class DebtService {
         return detail(household, saved);
     }
 
+    /**
+     * Names the bill whose occurrence pays this debt, from the bill form ({@code BillDebts}).
+     *
+     * @throws ConflictException {@code debt-paid-off}, {@code debt-balance-from-account}, or {@code
+     *     conflict} when the bill already pays another debt
+     */
+    @Transactional
+    public void linkToBill(UUID actorId, UUID debtId, UUID billId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        Debt debt = require(debtId, household.id());
+        requireNotSettled(debt);
+        if (debt.isBalanceFromAccount()) {
+            throw fromItsCard();
+        }
+        debt.minimumPaidBy(links.requireBill(billId, household.id()));
+        save(debt);
+        log.info(
+                "debt linked to a bill householdId={} debtId={} billId={} byUserId={}",
+                household.id(),
+                debtId,
+                billId,
+                actorId);
+    }
+
     /** Takes the debt and its own payment history. No transactions, ever. */
     @Transactional
     public void delete(UUID actorId, UUID debtId) {

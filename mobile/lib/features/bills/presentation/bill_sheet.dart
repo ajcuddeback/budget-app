@@ -9,6 +9,8 @@ import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/debt/data/debt_repository.dart';
+import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -57,6 +59,15 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   late bool _varies = widget.bill?.amountVaries ?? false;
   late CalendarDate? _startDate = widget.bill?.startDate;
   late String? _paidFrom = widget.bill?.paidFromAccountId;
+
+  /// "This bill pays off a debt": null for no, else whether it creates one (true) or links one.
+  bool? _debtCreates;
+  String? _debtId;
+  DebtType? _debtType;
+  final TextEditingController _debtName = TextEditingController();
+  final TextEditingController _debtBalance = TextEditingController();
+  final TextEditingController _debtApr = TextEditingController();
+  late CalendarDate _debtBalanceDate = CalendarDate.of(DateTime.now());
   AppError? _error;
   bool _busy = false;
 
@@ -65,8 +76,23 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     _name.dispose();
     _amount.dispose();
     _tolerance.dispose();
+    _debtName.dispose();
+    _debtBalance.dispose();
+    _debtApr.dispose();
     super.dispose();
   }
+
+  BillDebtForm? get _debt => switch (_debtCreates) {
+    null => null,
+    true => BillDebtForm.create(
+      name: _debtName.text,
+      type: _debtType!.wire,
+      balance: _debtBalance.text,
+      balanceDate: _debtBalanceDate,
+      apr: _debtApr.text,
+    ),
+    false => BillDebtForm.link(_debtId!),
+  };
 
   Future<void> _save() async {
     if (!(_form.currentState?.validate() ?? false)) return;
@@ -80,6 +106,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       tolerance: _varies ? _tolerance.text : '',
       startDate: _startDate,
       paidFromAccountId: _paidFrom,
+      debt: _debt,
     );
     setState(() {
       _busy = true;
@@ -101,6 +128,121 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// "This bill pays off a debt": create it from the bill, or link one no bill pays yet. A bill
+  /// already paying a debt names it instead; the link is changed on the debt.
+  List<Widget> _debtFields(BuildContext context) {
+    final l = context.l10n;
+    final linked = widget.bill?.debtName;
+    if (linked != null) return [Text(l.bills_debt_linked(linked)), fieldGap];
+    final creates = _debtCreates;
+    // Read only once linking is chosen: the debts are this choice's alone.
+    final linkable = creates != false
+        ? const <Debt>[]
+        : [
+            for (final debt in ref.watch(debtsProvider).data?.debts ?? const <Debt>[])
+              if (debt.billId == null && !debt.archived && !debt.balanceFromAccount) debt,
+          ];
+    String? required(String? value) => (value ?? '').trim().isEmpty ? l.validation_required : null;
+    return [
+      CheckboxListTile(
+        value: creates != null,
+        contentPadding: EdgeInsetsDirectional.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text(l.bills_debt_paysOff),
+        onChanged: (on) => setState(() {
+          _debtCreates = (on ?? false) ? true : null;
+          // Prefilled from the bill: the name, editable. The minimum is the bill's amount.
+          if (_debtCreates == true && _debtName.text.isEmpty) _debtName.text = _name.text;
+        }),
+      ),
+      if (creates != null) ...[
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: true, label: Text(l.bills_debt_create)),
+            ButtonSegment(value: false, label: Text(l.bills_debt_link)),
+          ],
+          selected: {creates},
+          onSelectionChanged: (chosen) => setState(() => _debtCreates = chosen.first),
+        ),
+        fieldGap,
+      ],
+      if (creates == true) ...[
+        Text(l.bills_debt_createHint, style: Theme.of(context).textTheme.bodySmall),
+        fieldGap,
+        TextFormField(
+          controller: _debtName,
+          maxLength: 60,
+          decoration: InputDecoration(labelText: l.debt_field_name),
+        ),
+        fieldGap,
+        DropdownButtonFormField<DebtType>(
+          initialValue: _debtType,
+          isExpanded: true,
+          hint: Text(l.bills_choose),
+          decoration: InputDecoration(labelText: l.debt_field_type),
+          items: [
+            for (final type in DebtType.values)
+              DropdownMenuItem(value: type, child: Text(context.message(type.messageKey))),
+          ],
+          onChanged: (type) => setState(() => _debtType = type),
+          validator: (type) => type == null ? l.validation_required : null,
+        ),
+        fieldGap,
+        TextFormField(
+          controller: _debtBalance,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: l.debt_field_balance),
+          validator: (value) => amountProblem(context, value),
+        ),
+        fieldGap,
+        InkWell(
+          onTap: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: _debtBalanceDate.forPicker,
+              firstDate: DateTime(1970),
+              lastDate: DateTime.now(),
+            );
+            if (picked != null) setState(() => _debtBalanceDate = CalendarDate.of(picked));
+          },
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: l.debt_field_balanceDate,
+              suffixIcon: const Icon(Icons.calendar_today_outlined),
+            ),
+            child: Text(context.date(_debtBalanceDate)),
+          ),
+        ),
+        fieldGap,
+        TextFormField(
+          controller: _debtApr,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: l.debt_field_apr),
+          validator: required,
+        ),
+        fieldGap,
+      ],
+      if (creates == false) ...[
+        DropdownButtonFormField<String>(
+          initialValue: _debtId,
+          isExpanded: true,
+          hint: Text(l.bills_choose),
+          decoration: InputDecoration(
+            labelText: l.bills_debt_which,
+            helperText: linkable.isEmpty ? l.bills_debt_noneToLink : null,
+            helperMaxLines: 3,
+          ),
+          items: [
+            for (final debt in linkable) DropdownMenuItem(value: debt.id, child: Text(debt.name)),
+          ],
+          onChanged: (id) => setState(() => _debtId = id),
+          validator: (id) => id == null ? l.validation_required : null,
+        ),
+        fieldGap,
+      ],
+    ];
   }
 
   Widget _paidFromField(BuildContext context) {
@@ -200,13 +342,11 @@ class _BillSheetState extends ConsumerState<BillSheet> {
           onChanged: (next) => setState(() => _schedule = next),
         ),
         // A fortnightly bill starts on its first payment, so it has no separate "Starts on".
-        if (_schedule.kind != ScheduleKind.fortnightly) ...[
-          fieldGap,
-          _startField(context),
-        ],
+        if (_schedule.kind != ScheduleKind.fortnightly) ...[fieldGap, _startField(context)],
         fieldGap,
         _paidFromField(context),
         fieldGap,
+        ..._debtFields(context),
         DropdownButtonFormField<String?>(
           initialValue: categoryId,
           isExpanded: true,

@@ -5,6 +5,7 @@ import {
   CreateIncomeRequest,
   IncomeSource,
   PayKind,
+  PaysOffDebtRequest,
   PayTermsRequest,
   RecordStatusRequest,
   UpdateBillRequest,
@@ -51,6 +52,41 @@ export interface BillFormValue {
   startDate: string;
   /** "Paid from", or `''` for none. */
   paidFromAccountId: string;
+  /** "This bill pays off a debt". Optional so a caller with no debt section leaves it out. */
+  debt?: BillDebtFormValue;
+}
+
+/** The debt part of the bill form. Amounts and the rate stay strings (ADR-0006). */
+export interface BillDebtFormValue {
+  mode: 'none' | 'create' | 'link';
+  debtId: string;
+  name: string;
+  type: string;
+  balance: string;
+  balanceDate: string;
+  apr: string;
+}
+
+/** The `paysOffDebt` body for the form, or `undefined` when the bill pays off no debt. */
+export function buildPaysOffDebt(
+  debt: BillDebtFormValue | undefined,
+): PaysOffDebtRequest | undefined {
+  if (!debt || debt.mode === 'none') {
+    return undefined;
+  }
+  if (debt.mode === 'link') {
+    return { debtId: debt.debtId };
+  }
+  const create: NonNullable<PaysOffDebtRequest['create']> = {
+    type: debt.type,
+    balance: debt.balance.trim(),
+    balanceDate: debt.balanceDate,
+    apr: debt.apr.trim(),
+  };
+  if (debt.name.trim() !== '') {
+    create.name = debt.name.trim();
+  }
+  return { create };
 }
 
 /**
@@ -189,6 +225,10 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
   if (form.paidFromAccountId !== '') {
     request.paidFromAccountId = form.paidFromAccountId;
   }
+  const debt = buildPaysOffDebt(form.debt);
+  if (debt) {
+    request.paysOffDebt = debt;
+  }
   return request;
 }
 
@@ -256,6 +296,12 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
   const paidFrom = form.paidFromAccountId === '' ? null : form.paidFromAccountId;
   if (paidFrom !== (original.paidFromAccountId ?? null)) {
     patch.paidFromAccountId = paidFrom;
+  }
+
+  // Only for a bill that pays off no debt yet: a linked one names its debt instead.
+  const debt = original.debtId ? undefined : buildPaysOffDebt(form.debt);
+  if (debt) {
+    patch.paysOffDebt = debt;
   }
 
   return patch;

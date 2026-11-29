@@ -172,6 +172,26 @@ archived one a `409 account-archived`.
 - Deleting the account clears the bill's link (`ON DELETE SET NULL (paid_from_account_id)`).
   Upgrading gives every existing bill none, so nothing changes until a household sets one.
 
+### A bill can pay off a debt, set up from the bill
+
+The bill form has **This bill pays off a debt** (`paysOffDebt` on `POST` and `PATCH
+/api/bills`), so the amount is entered once and the link stays explicit (`debt-plan.md`, "The
+minimum is counted once"). Exactly one of:
+
+- **Create the debt now** (`create`): the debt is made from the bill — its name (editable), a
+  minimum equal to the bill's amount, the household's currency, and its payment day from the
+  bill's schedule, because a linked debt pays on its bill's next occurrence. The household adds
+  the **type**, the **balance** with the date it was true, and the **APR**; the debt's own rules
+  apply as for `POST /api/debts`.
+- **Link an existing debt** (`debtId`): one of the household's (`404` otherwise), not paid off
+  (`409 debt-paid-off`), not a card that takes its balance from its ledger, and not already paid
+  by another bill (`409 conflict`). A bill already paying a debt refuses a second (`409`).
+
+The bill and the debt are written in **one transaction**: a refused debt leaves no bill behind.
+A `VIEWER` can do neither (`403`). `GET /api/bills` reports the linked debt per bill (`debtId`,
+`debtName`), and the form then names it rather than offering the choice again; unlinking stays on
+the debt.
+
 ### Occurrences are projected, not generated
 
 ADR-0032. Reading a period computes each active bill's occurrences from its schedule; nothing is

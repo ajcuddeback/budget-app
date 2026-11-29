@@ -533,6 +533,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_dayOfWeek => 'Day of the week';
 
   @override
+  String get bills_debt_create => 'Create the debt now';
+
+  @override
+  String get bills_debt_createHint =>
+      'Its minimum is this bill\'s amount and it\'s paid on this bill\'s dates, so you enter the amount once. Add what you owe and the rate.';
+
+  @override
+  String get bills_debt_link => 'Link a debt you already have';
+
+  @override
+  String bills_debt_linked(String debt) {
+    return 'Pays off $debt.';
+  }
+
+  @override
+  String get bills_debt_noneToLink =>
+      'Every debt is already paid by a bill, or there are none yet.';
+
+  @override
+  String get bills_debt_openDebt => 'Change it on the debt';
+
+  @override
+  String get bills_debt_paysOff => 'This bill pays off a debt';
+
+  @override
+  String get bills_debt_which => 'Which debt';
+
+  @override
   String bills_debtExtraExceedsLeft(String extra, String left) {
     return 'Your debt plan puts $extra a month towards debt beyond the minimums, which is more than the $left left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.';
   }
