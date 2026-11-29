@@ -21,7 +21,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 /**
  * A place money sits — a current account, a savings pot, a credit card, cash in a tin, an
@@ -94,6 +96,28 @@ public class Account implements HouseholdOwned {
 
     @Column(name = "archived", nullable = false)
     private boolean archived;
+
+    /** A card's terms, all optional and only on a {@code CREDIT_CARD} ({@link CardTerms}). */
+    @Column(name = "credit_limit")
+    private BigDecimal creditLimit;
+
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    @Column(name = "statement_day")
+    private Integer statementDay;
+
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    @Column(name = "due_day")
+    private Integer dueDay;
+
+    @Column(name = "apr")
+    private BigDecimal apr;
+
+    /**
+     * Spending recorded before this instant is not a card item. Set by the migration on every
+     * account that existed when card items arrived, and never by the application.
+     */
+    @Column(name = "card_items_since", insertable = false, updatable = false)
+    private Instant cardItemsSince;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -198,9 +222,42 @@ public class Account implements HouseholdOwned {
         this.lastFour = requireValidLastFour(newLastFour);
     }
 
-    /** Always permitted. Nothing about stored money depends on the type. */
+    /**
+     * Always permitted. Nothing about stored money depends on the type. A card's terms go when it
+     * stops being a card: a credit limit on a savings account means nothing here.
+     */
     public void changeTypeTo(AccountType newType) {
         this.type = Objects.requireNonNull(newType, "type");
+        if (newType != AccountType.CREDIT_CARD) {
+            setCardTerms(CardTerms.NONE);
+        }
+    }
+
+    public boolean isCard() {
+        return type == AccountType.CREDIT_CARD;
+    }
+
+    public CardTerms cardTerms() {
+        return new CardTerms(creditLimit, statementDay, dueDay, apr);
+    }
+
+    /**
+     * @throws IllegalArgumentException for terms on an account that is not a card
+     */
+    public void setCardTerms(CardTerms terms) {
+        Objects.requireNonNull(terms, "terms");
+        if (!terms.isEmpty() && !isCard()) {
+            throw new IllegalArgumentException("only a credit card has card terms");
+        }
+        this.creditLimit = terms.creditLimit();
+        this.statementDay = terms.statementDay();
+        this.dueDay = terms.dueDay();
+        this.apr = terms.apr();
+    }
+
+    /** Empty for an account created since card items arrived: all its spending counts. */
+    public Optional<Instant> cardItemsSince() {
+        return Optional.ofNullable(cardItemsSince);
     }
 
     /**

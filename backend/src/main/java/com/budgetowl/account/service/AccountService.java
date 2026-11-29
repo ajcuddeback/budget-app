@@ -2,13 +2,17 @@ package com.budgetowl.account.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.domain.AccountType;
+import com.budgetowl.account.domain.CardTerms;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.common.AmountText;
+import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.RateText;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -121,6 +125,13 @@ public class AccountService {
                         type(requested.type()),
                         Money.of(amount(requested.openingBalance()), currency));
         account.identifyBy(requested.lastFour());
+        setCardTerms(
+                account,
+                new CardTerms(
+                        limit(requested.creditLimit(), currency),
+                        requested.statementDay(),
+                        requested.dueDay(),
+                        requested.apr() == null ? null : RateText.parse(requested.apr(), "apr")));
 
         Account saved = accounts.saveAndFlush(account);
         log.info(
@@ -170,6 +181,22 @@ public class AccountService {
             account.correctOpeningBalance(
                     Money.of(amount(changes.openingBalance()), account.currency()));
         }
+        // After the type, so a PATCH that makes an account a card can give its terms too, and after
+        // the currency, which the limit is denominated in.
+        CardTerms current = account.cardTerms();
+        setCardTerms(
+                account,
+                new CardTerms(
+                        changed(
+                                changes.creditLimit(),
+                                current.creditLimit(),
+                                text -> limit(text, account.currency())),
+                        changed(changes.statementDay(), current.statementDay(), day -> day),
+                        changed(changes.dueDay(), current.dueDay(), day -> day),
+                        changed(
+                                changes.apr(),
+                                current.apr(),
+                                text -> RateText.parse(text, "apr"))));
 
         // Flushed before the view is built: @Version is incremented at flush, so a response
         // assembled before it would hand the caller back the version they already had and their
@@ -268,6 +295,42 @@ public class AccountService {
         account.changeCurrencyTo(wanted);
     }
 
+    /**
+     * A card's terms, or a {@code 400} naming the first one given to an account that is not a card.
+     * The days are checked at the edge; {@link CardTerms} is the backstop.
+     */
+    private static void setCardTerms(Account account, CardTerms terms) {
+        if (!terms.isEmpty() && !account.isCard()) {
+            String field =
+                    terms.creditLimit() != null
+                            ? "creditLimit"
+                            : terms.statementDay() != null
+                                    ? "statementDay"
+                                    : terms.dueDay() != null ? "dueDay" : "apr";
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "only a credit card has card terms",
+                    Map.of("field", field, "reason", "not-a-card"));
+        }
+        account.setCardTerms(terms);
+    }
+
+    private static <T, R> R changed(
+            Change<T> change, R current, java.util.function.Function<T, R> parse) {
+        return switch (change) {
+            case Change.Unchanged<T> ignored -> current;
+            case Change.Cleared<T> ignored -> null;
+            case Change.SetTo<T> set -> parse.apply(set.value());
+        };
+    }
+
+    private static BigDecimal limit(String text, Currency currency) {
+        return text == null
+                ? null
+                : AmountText.parse(text, currency, AmountText.Sign.POSITIVE, "creditLimit")
+                        .amount();
+    }
+
     private Account require(UUID accountId, UUID householdId) {
         return accounts.findByIdAndHouseholdId(accountId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such account"));
@@ -331,6 +394,7 @@ public class AccountService {
                 opening.plus(posted),
                 !withHistory.contains(account.id()),
                 account.isArchived(),
+                account.cardTerms(),
                 account.createdAt(),
                 account.updatedAt(),
                 account.version());

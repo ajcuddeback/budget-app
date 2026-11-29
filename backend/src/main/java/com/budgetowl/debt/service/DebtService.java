@@ -8,6 +8,7 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.RateText;
 import com.budgetowl.debt.domain.BalanceSource;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
@@ -277,6 +278,92 @@ public class DebtService {
     }
 
     /**
+     * <b>Add to debt plan</b> on a card: a debt held at the card that takes its balance from the
+     * card's ledger (docs/features/money-flow.md, "Cards and the debt plan"). Named after the card,
+     * in its currency, owing what the card owes today.
+     *
+     * @param aprText the rate, or null to take the card's own APR; one of the two is required
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws NotFoundException if the account is not this household's card
+     * @throws ConflictException {@code card-in-debt-plan}, {@code account-archived}, {@code
+     *     debt-limit-reached}
+     * @throws InvalidRequestException {@code terms-unsolvable} for a card that owes nothing, or
+     *     {@code validation-failed} naming the field
+     */
+    @Transactional
+    public DebtDetailView addCard(
+            UUID actorId, UUID accountId, String minimumPayment, String aprText) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+
+        Account card = links.requireAccount(accountId, household.id());
+        if (!card.isCard()) {
+            throw new NotFoundException("no such card");
+        }
+        if (card.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED, "the card is archived; un-archive it first");
+        }
+        if (debts.existsByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
+                household.id(), card.id())) {
+            throw new ConflictException(
+                    ErrorCode.CARD_IN_DEBT_PLAN, "this card is already in the debt plan");
+        }
+        if (debts.countByHouseholdId(household.id()) >= MAXIMUM_PER_HOUSEHOLD) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_LIMIT_REACHED,
+                    "a household is limited to " + MAXIMUM_PER_HOUSEHOLD + " debts");
+        }
+        Currency currency = card.currency();
+        Money owed = balances.owedByCard(card);
+        if (!owed.isPositive()) {
+            throw new InvalidRequestException(
+                    ErrorCode.TERMS_UNSOLVABLE,
+                    "the card owes nothing to plan for",
+                    Map.of("field", "balance"));
+        }
+        BigDecimal apr = aprText != null ? rate(aprText) : card.cardTerms().apr();
+        if (apr == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "the card has no APR; give one",
+                    Map.of("field", "apr"));
+        }
+
+        String name =
+                card.name().length() > Debt.NAME_MAX_LENGTH
+                        ? card.name().substring(0, Debt.NAME_MAX_LENGTH).strip()
+                        : card.name();
+        Debt debt =
+                Debt.of(
+                        household,
+                        name,
+                        DebtKind.CREDIT_CARD,
+                        owed,
+                        balances.today(),
+                        AmountText.parse(
+                                minimumPayment,
+                                currency,
+                                AmountText.Sign.NOT_NEGATIVE,
+                                "minimumPayment"));
+        debt.enterApr(apr);
+        debt.heldAt(card.id());
+        debt.takeBalanceFromAccount();
+
+        requireWithinDegreesOfFreedom(debt);
+        requireDeterminedAtCreation(debt);
+        Debt saved = save(debt);
+        requireSolvableTerms(saved);
+        log.info(
+                "card added to the debt plan householdId={} debtId={} accountId={} byUserId={}",
+                household.id(),
+                saved.id(),
+                card.id(),
+                actorId);
+        return detail(household, saved);
+    }
+
+    /**
      * The terms editor: a three-way change per solver field.
      *
      * <p>Absent leaves a field alone, an explicit null <b>releases</b> it to the solver, and a
@@ -333,6 +420,13 @@ public class DebtService {
 
         boolean termsTouched = applyTerms(debt, changes, currency);
 
+        if (debt.isBalanceFromAccount()
+                && (!(changes.accountId() instanceof Change.Unchanged<UUID>)
+                        || changes.billId() instanceof Change.SetTo<UUID>)) {
+            // Its account is the record of what it owes, and a bill's payment would be a second
+            // record of a payment into the card.
+            throw fromItsCard();
+        }
         switch (changes.accountId()) {
             case Change.Unchanged<UUID> ignored -> {
                 // Not mentioned.
@@ -426,6 +520,9 @@ public class DebtService {
         // Locked as every payment write is: the correction is taken against the derived balance,
         // and a payment logged in between would leave the anchor disagreeing with the statement.
         Debt debt = locks.lock(debtId, household.id());
+        if (debt.isBalanceFromAccount()) {
+            throw fromItsCard();
+        }
         Currency currency = debt.currency();
 
         Money confirmed =
@@ -587,6 +684,7 @@ public class DebtService {
                 allocation == null ? null : allocation.minimum(),
                 allocation == null ? null : allocation.extra(),
                 debt.accountId().orElse(null),
+                debt.isBalanceFromAccount(),
                 debt.billId().orElse(null),
                 debt.customOrder().orElse(null),
                 debt.isArchived(),
@@ -998,28 +1096,7 @@ public class DebtService {
     }
 
     private static BigDecimal rate(String text) {
-        BigDecimal parsed;
-        try {
-            parsed = new BigDecimal(text.strip());
-        } catch (NumberFormatException malformed) {
-            // The rejected text is never echoed back: an APR is a statement about somebody's
-            // credit rating.
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED, "unparseable rate", Map.of("field", "apr"));
-        }
-        if (parsed.scale() > 3) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "a rate has at most three decimal places",
-                    Map.of("field", "apr"));
-        }
-        if (parsed.signum() < 0 || parsed.compareTo(new BigDecimal("1000")) >= 0) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "a rate is at least 0% and under 1000%",
-                    Map.of("field", "apr"));
-        }
-        return parsed;
+        return RateText.parse(text, "apr");
     }
 
     private static DebtKind kindNamed(String name) {
@@ -1083,6 +1160,13 @@ public class DebtService {
         }
     }
 
+    /** A card in the plan is paid, and its balance moved, from the card's own page. */
+    static ConflictException fromItsCard() {
+        return new ConflictException(
+                ErrorCode.DEBT_BALANCE_FROM_ACCOUNT,
+                "this debt's balance comes from its card; record the change there");
+    }
+
     /**
      * Saves and flushes, turning the degrees-of-freedom constraint's violation into the same {@code
      * 422} the edge gives.
@@ -1104,6 +1188,11 @@ public class DebtService {
             if (mentions(violation, "ux_debts_bill_id")) {
                 throw new ConflictException(
                         ErrorCode.CONFLICT, "that bill already pays another debt's minimum");
+            }
+            if (mentions(violation, "ux_debts_account_balance_from_account")) {
+                // Two members pressing Add to debt plan at once both passed the look-up.
+                throw new ConflictException(
+                        ErrorCode.CARD_IN_DEBT_PLAN, "this card is already in the debt plan");
             }
             throw violation;
         }

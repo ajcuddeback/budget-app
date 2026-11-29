@@ -117,6 +117,13 @@ public class Debt implements HouseholdOwned {
     @Column(name = "paid_off_at")
     private Instant paidOffAt;
 
+    /**
+     * A card added to the plan: what is owed is what its account's ledger owes. Set once, when the
+     * card is added, and never cleared — the account it reads is fixed with it.
+     */
+    @Column(name = "balance_from_account", nullable = false, updatable = false)
+    private boolean balanceFromAccount;
+
     @Column(name = "archived", nullable = false)
     private boolean archived;
 
@@ -418,6 +425,23 @@ public class Debt implements HouseholdOwned {
      */
     public void heldAt(UUID newAccountId) {
         this.accountId = newAccountId;
+    }
+
+    /**
+     * Makes a new debt read its balance from the account it is held at.
+     *
+     * @throws IllegalStateException without an account to read
+     */
+    public void takeBalanceFromAccount() {
+        if (accountId == null) {
+            throw new IllegalStateException(
+                    "a debt takes its balance from an account it is held at");
+        }
+        this.balanceFromAccount = true;
+    }
+
+    public boolean isBalanceFromAccount() {
+        return balanceFromAccount;
     }
 
     /** Names the bill whose occurrence pays this minimum — <b>never inferred</b>, always set. */

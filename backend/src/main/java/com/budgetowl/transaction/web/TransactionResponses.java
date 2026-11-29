@@ -1,5 +1,6 @@
 package com.budgetowl.transaction.web;
 
+import com.budgetowl.transaction.domain.CardCharge;
 import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.service.TransactionView;
 import java.math.BigDecimal;
@@ -53,6 +54,8 @@ public final class TransactionResponses {
             boolean transfer,
             EnvelopeChip envelope,
             BillChip bill,
+            CardItemChip cardItem,
+            CardCharge cardCharge,
             Instant createdAt,
             Instant updatedAt,
             long version) {
@@ -89,6 +92,8 @@ public final class TransactionResponses {
                     transaction.transfer(),
                     EnvelopeChip.of(transaction.envelope()),
                     BillChip.of(transaction.bill()),
+                    CardItemChip.of(transaction.cardItem()),
+                    transaction.cardCharge(),
                     transaction.createdAt(),
                     transaction.updatedAt(),
                     transaction.version());
@@ -117,6 +122,36 @@ public final class TransactionResponses {
     }
 
     /** The bill occurrence a transaction pays. */
+    /**
+     * A card item: what is still owed, whether that is nothing, and the latest payment that paid
+     * any of it (null while none has). Null on a row that is not a card item.
+     */
+    public record CardItemChip(
+            BigDecimal owed,
+            boolean paid,
+            LocalDate paidOn,
+            UUID paidFromAccountId,
+            String paidFromAccountName,
+            UUID transferGroupId) {
+
+        static CardItemChip of(TransactionView.CardItemLink link) {
+            return link == null
+                    ? null
+                    : new CardItemChip(
+                            link.owed().amount(),
+                            link.paid(),
+                            link.paidOn(),
+                            link.paidFromAccountId(),
+                            link.paidFromAccountName(),
+                            link.transferGroupId());
+        }
+
+        @Override
+        public String toString() {
+            return "CardItemChip[paid=" + paid + "]";
+        }
+    }
+
     public record BillChip(UUID billId, String name, LocalDate dueDate) {
 
         static BillChip of(TransactionView.BillLink link) {

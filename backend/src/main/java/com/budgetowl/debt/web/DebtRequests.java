@@ -63,6 +63,21 @@ public final class DebtRequests {
     private DebtRequests() {}
 
     /**
+     * <b>Add to debt plan</b> on a card. Everything else comes from the card.
+     *
+     * @param apr the rate, or null to take the card's own; one of the two is required
+     */
+    public record AddCardRequest(
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String minimumPayment,
+            @Pattern(regexp = RATE, message = RATE_MESSAGE) String apr) {
+
+        @Override
+        public String toString() {
+            return "AddCardRequest[redacted]";
+        }
+    }
+
+    /**
      * A debt to record.
      *
      * <p>{@code apr} is required <b>unless</b> {@code payment} and a horizon are both given — the

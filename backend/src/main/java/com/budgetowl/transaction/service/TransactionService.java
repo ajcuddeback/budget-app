@@ -4,6 +4,9 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.PayingOccurrence;
+import com.budgetowl.card.domain.CardItems;
+import com.budgetowl.card.persistence.CardItemPaymentRepository;
+import com.budgetowl.card.persistence.ItemPayment;
 import com.budgetowl.category.domain.Category;
 import com.budgetowl.category.persistence.CategoryRepository;
 import com.budgetowl.common.AmountText;
@@ -29,7 +32,9 @@ import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionView.BillLink;
+import com.budgetowl.transaction.service.TransactionView.CardItemLink;
 import com.budgetowl.transaction.service.TransactionView.EnvelopeLink;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -95,6 +100,7 @@ public class TransactionService {
     private final MembershipService memberships;
     private final EnvelopeEntryRepository envelopeEntries;
     private final BillOccurrenceRepository billOccurrences;
+    private final CardItemPaymentRepository cardItems;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -104,7 +110,8 @@ public class TransactionService {
             PayeeService payeeService,
             MembershipService memberships,
             EnvelopeEntryRepository envelopeEntries,
-            BillOccurrenceRepository billOccurrences) {
+            BillOccurrenceRepository billOccurrences,
+            CardItemPaymentRepository cardItems) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -113,6 +120,7 @@ public class TransactionService {
         this.memberships = memberships;
         this.envelopeEntries = envelopeEntries;
         this.billOccurrences = billOccurrences;
+        this.cardItems = cardItems;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -221,8 +229,11 @@ public class TransactionService {
             transaction.on(changes.date());
         }
         if (changes.amount() != null) {
-            transaction.correctAmount(
-                    money(changes.amount(), account.currency()), account.currency());
+            Money amount = money(changes.amount(), account.currency());
+            if (amount.amount().compareTo(transaction.amount()) != 0) {
+                requireNotPaidCardItem(householdId, transaction);
+            }
+            transaction.correctAmount(amount, account.currency());
         }
         switch (changes.payeeName()) {
             case Change.Unchanged<String> ignored -> {
@@ -322,6 +333,7 @@ public class TransactionService {
         Transaction transaction = require(transactionId, householdId);
 
         requireNotHalfOfATransfer(transaction);
+        requireNotPaidCardItem(householdId, transaction);
 
         // A purchase logged with "Paid with" is one record in two places, so it goes from both. An
         // entry merely put in an envelope is detached by fk_envelope_entries_transaction and keeps
@@ -557,6 +569,19 @@ public class TransactionService {
      * would leave money that left one account and arrived nowhere, or a same-currency pair whose
      * two halves disagree — and the latter is invisible to every later sum.
      */
+    /**
+     * A card item a payment paid any of keeps the amount it was paid at and stays. Undoing the
+     * payment is the way back. {@code V24}'s trigger and foreign key say the same for every other
+     * path.
+     */
+    private void requireNotPaidCardItem(UUID householdId, Transaction transaction) {
+        if (!cardItems.paymentsOf(householdId, List.of(transaction.id())).isEmpty()) {
+            throw new ConflictException(
+                    ErrorCode.CARD_ITEM_PAID,
+                    "a payment has paid this card item; undo the payment first");
+        }
+    }
+
     private static void requireNotHalfOfATransfer(Transaction transaction) {
         if (transaction.isTransfer()) {
             throw new ConflictException(
@@ -599,6 +624,7 @@ public class TransactionService {
         for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)) {
             accountsById.put(account.id(), account);
         }
+        Map<UUID, CardItemLink> cardItemsById = cardItemLinks(householdId, found, accountsById);
 
         Map<UUID, Category> categoriesById = new HashMap<>();
         if (!categoryIds.isEmpty()) {
@@ -656,9 +682,64 @@ public class TransactionService {
                             categoriesById,
                             payeeNames,
                             envelopesById.get(transaction.id()),
-                            billsById.get(transaction.id())));
+                            billsById.get(transaction.id()),
+                            cardItemsById.get(transaction.id())));
         }
         return views;
+    }
+
+    /**
+     * Each card item among {@code found}, with what is still owed and the latest payment that paid
+     * any of it: one query for the allocations and at most one for the accounts they came from.
+     * {@code accountsById} gains those accounts.
+     */
+    private Map<UUID, CardItemLink> cardItemLinks(
+            UUID householdId, List<Transaction> found, Map<UUID, Account> accountsById) {
+        Map<UUID, Transaction> items = new HashMap<>();
+        for (Transaction transaction : found) {
+            Account account = accountsById.get(transaction.accountId());
+            if (account != null && CardItems.isItem(account, transaction)) {
+                items.put(transaction.id(), transaction);
+            }
+        }
+        if (items.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, BigDecimal> paid = new HashMap<>();
+        Map<UUID, ItemPayment> latest = new HashMap<>();
+        Set<UUID> sources = new HashSet<>();
+        for (ItemPayment payment : cardItems.paymentsOf(householdId, items.keySet())) {
+            paid.merge(payment.itemId(), payment.amount(), BigDecimal::add);
+            latest.merge(
+                    payment.itemId(),
+                    payment,
+                    (one, other) -> other.paymentDate().isAfter(one.paymentDate()) ? other : one);
+            if (!accountsById.containsKey(payment.fromAccountId())) {
+                sources.add(payment.fromAccountId());
+            }
+        }
+        if (!sources.isEmpty()) {
+            for (Account source : accounts.findAllByHouseholdIdAndIdIn(householdId, sources)) {
+                accountsById.put(source.id(), source);
+            }
+        }
+        Map<UUID, CardItemLink> links = new HashMap<>();
+        for (Transaction item : items.values()) {
+            Account card = accountsById.get(item.accountId());
+            BigDecimal owed =
+                    item.amount().negate().subtract(paid.getOrDefault(item.id(), BigDecimal.ZERO));
+            ItemPayment last = latest.get(item.id());
+            Account source = last == null ? null : accountsById.get(last.fromAccountId());
+            links.put(
+                    item.id(),
+                    new CardItemLink(
+                            Money.of(owed, card.currency()),
+                            last == null ? null : last.paymentDate(),
+                            source == null ? null : source.id(),
+                            source == null ? null : source.name(),
+                            last == null ? null : last.transferGroupId()));
+        }
+        return links;
     }
 
     private static TransactionView view(
@@ -667,7 +748,8 @@ public class TransactionService {
             Map<UUID, Category> categoriesById,
             Map<UUID, String> payeeNames,
             EnvelopeLink envelope,
-            BillLink bill) {
+            BillLink bill,
+            CardItemLink cardItem) {
 
         Account account = accountsById.get(transaction.accountId());
         // Unreachable through the API — fk_transactions_account guarantees the row exists and
@@ -707,6 +789,8 @@ public class TransactionService {
                 transaction.isTransfer(),
                 envelope,
                 bill,
+                cardItem,
+                transaction.cardCharge().orElse(null),
                 transaction.createdAt(),
                 transaction.updatedAt(),
                 transaction.version());
