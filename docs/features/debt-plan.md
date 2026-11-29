@@ -5,11 +5,11 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-29 (a debt has a type: car loan, student loan, mortgage and others)
+- **Last updated:** 2026-11-29 (a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
-  generated), ADR-0033 (a linked pair), ADR-0043 (interest once per debt per month),
+  generated), ADR-0033 (a linked pair), ADR-0043 (interest once per debt per month), ADR-0047 (a bill pays on its cadence),
   `bills-and-income.md`, `transfers.md`,
   `../domain/model.md`
 - **Designs:** `design/canvas/` section `v1` — six artboards: *Debt plan, two structures* ·
@@ -260,8 +260,9 @@ thing a household sees after choosing it. The chart therefore collapses **any** 
 coincident lines to one key naming all of them, not just two — keying a subset together and
 leaving the rest keyed separately over the same pixels is the original confusion rearranged.
 
-**Allocation is the ladder.** Every active debt gets its minimum. The extra goes entirely to
-rung 1. When rung 1 clears, its minimum **and** the extra roll down to rung 2, and so on — *"Pay the top one hard. Everything below gets its minimum
+**Allocation is the ladder.** Every active debt gets its own payment: its minimum, or what its bill
+pays and its own extra ([What a debt pays each month](#what-a-debt-pays-each-month)). The extra
+goes entirely to rung 1, or to the first rung that takes roll-over. When rung 1 clears, its minimum **and** the extra roll down to rung 2, and so on — *"Pay the top one hard. Everything below gets its minimum
 until the rung above clears."* Both strategies use the same roll-down; the only difference between
 them is the order.
 
@@ -316,6 +317,142 @@ Such a client may still write `monthlyAmount`, read as the extra `max(0, total �
 freedAmount)`. Sending
 both is `400`, and so is an extra whose total would not fit `numeric(19,4)`, naming the field. A
 phone on a server that predates the extra reads `monthlyAmount` as the plan and offers no extra.
+
+### What a debt pays each month
+
+A debt's own payment in a month is its **floor** in the ladder and the payment its own projection
+makes (ADR-0047). Without a linked bill, or with a bill that has no cadence, it is the minimum, as
+it always was.
+
+**A debt linked to a bill is paid what the bill pays toward the loan, when the bill pays it.** The
+bill has a cadence when it is active, in the debt's currency, and `MONTHLY`, `FORTNIGHTLY` or
+`WEEKLY`. A `YEARLY` or `IRREGULAR` bill, a retired one, or one in another currency has none, and
+the debt is paid its minimum every month. With a cadence:
+
+| Figure | Rule |
+|---|---|
+| Payments a year | 12 monthly, 26 fortnightly, 52 weekly |
+| Minimum per payment | `round(minimum × 12 ÷ payments a year, minor unit, HALF_EVEN)`. Monthly: the minimum itself |
+| Parts | `escrowPerPayment + insurancePerPayment + feesPerPayment`, each optional, none meaning 0 |
+| Toward the loan, per payment | `max(0, bill − parts)`. **Until the split is confirmed** (below), the minimum per payment instead |
+| Extra, per payment | `max(0, toward − minimum per payment)`. Shown, never added again |
+| The debt's payment in month *m* | `toward × the bill's dates in m` (`Recurrence.datesIn`), plus `extraPerMonth` |
+
+So a fortnightly bill pays 26 times a year: two months a year carry three payments. **Interest
+within a month is the monthly rule, unchanged** (ADR-0043): interest is charged once, on the balance
+at the start of the month, and every payment dated in the month comes off after it. A second or
+third fortnightly payment earns no interest saving within its month; a biweekly schedule saves
+interest only because 26 half-payments pay one more month a year.
+
+**The split is confirmed before a difference counts as extra.** A bill above the minimum per
+payment may be carrying escrow, insurance or fees. Until the household says what the rest is
+(`billSplitConfirmed`), the debt is projected at the minimum per payment on the bill's cadence, and
+the page asks: *"Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the
+rest?"* with escrow, mortgage insurance and fees, and whatever is left counted as extra. Answering,
+or saving the split from the form, confirms it. A bill at or below the minimum per payment needs no
+answer and is treated as confirmed. Linking a debt to a different bill asks again. The owner's
+mortgage: minimum $1,346.68, bill $2,100.00, escrow $600.00 → toward $1,500.00, extra **$153.32**,
+and the page says *"$2,100.00 payment: $1,500.00 to the loan ($153.32 extra), $600.00 escrow"*.
+Parts above the bill are stored, the loan is paid nothing from it, and the page says so; it is not a
+`400`.
+
+**A debt can carry its own regular extra** (`extraPerMonth`), paid every month on top of the rest,
+linked to a bill or not. It is the household's, not the plan's: the plan's extra still goes to the
+top rung and is not reallocated. When the debt clears, its own payment rolls down like a minimum, and
+when it is paid off for real it frees its minimum **and** its own extra (ADR-0046). What its bill
+paid above the minimum is not freed: the bill stops.
+
+**The ladder's total follows.** A month's total is `Σ minimums + freedAmount + extraAmount`, plus each
+rung's own payment that month less its minimum, cleared rungs included, because their money rolls
+down. With no linked cadence and no own extra that is the total it always was. `monthlyAmount`
+still reports `Σ minimums + freed + extra`.
+
+**What's left still counts the whole bill once.** The bills term carries the whole $2,100.00,
+escrow included, and the minimum it carries is not counted again. A debt's own `extraPerMonth` is
+money paid outside any bill, so the summary's `planExtra` includes it, beside `left` and never
+subtracted, as the plan's extra is.
+
+**A payment recorded from a bill records what went to the loan.** The check-in's *"Also record this
+against …"* writes the occurrence's amount less the parts, or, unconfirmed and above the minimum per
+payment, the minimum per payment; nothing when that is zero. A payment logged by hand is the amount
+typed.
+
+### Rolling over, and a debt that takes none
+
+**The roll-over is said in words** (#56). Each rung below the first that takes roll-over says from
+which month, how much and from where: *"From Dec 2030, when Suncoast clears, $4,279.20 a month goes
+to the mortgage: its $1,346.68 minimum plus $2,932.52 freed and your extra."* The month is the one in
+which the last rung above it that takes roll-over clears; the amount is what the ladder pays it in
+the month after (in that month itself if it clears then); "freed and your extra" is that amount less
+its own payment. The first rung that takes roll-over gets the extra from month 1 and says so.
+
+**A debt can refuse roll-over** (`noRollOver`, off by default, so every existing plan is unchanged).
+It stays in the plan, paid its own payment, and the extra and freed money skip it to the next rung.
+When no rung that takes it is left, the plan stops spending it: the plan says *"From Mar 2031,
+$2,932.52 a month is no longer needed and stays in What's left"*, and from then the summary's
+`planExtra` no longer counts the plan's extra or freed minimums. The ladder spends the total exactly
+only while a rung takes it.
+
+### Groups by type
+
+`groups` on the plan response (#48): one per debt type the household has (unarchived), per currency,
+each with its debt-free month (the latest payoff month of its ranked debts under the selected
+strategy), what it owes, how many debts, its balance line, and its interest saved. A type whose
+debts are all paid off says *paid off &lt;month&gt;*, the latest `paid_off_at`. Groups are sorted by
+that month, soonest first, never-clears last, under the headline debt-free month, which stays.
+**Grouping is a reading of the one ladder and never changes the order or a payment.**
+
+### Interest saved, and the two baselines
+
+Two baselines, each named exactly where it appears (#50, #56):
+
+- **No extra**: the selected order at the minimums alone, with no plan extra and no own extra;
+  freed minimums still roll down. This is `minimumsOnly`, the dotted line on *Balance to zero*,
+  and the sentence under it says *"…than with no extra (freed minimums still roll)"*.
+- **Each debt at its own minimum**: every debt paid its minimum monthly, on its own, nothing rolling
+  anywhere. This is what *interest saved* compares against, per debt, per group and for the plan.
+
+Interest saved is `baseline interest − plan interest`, both shown with the subtraction, and the
+months between the baseline's payoff month and the plan's. Per debt the plan's interest is its rung's
+`totalInterest`; a group's and the plan's are sums, and their months compare the latest payoff
+months. A debt whose minimum alone never clears has no baseline, and a group or plan containing
+it shows no saving, with the reason. Everything is an estimate on the monthly-interest rule and is
+labelled so.
+
+**Before and after** is drawn twice: cumulative interest, and remaining balance, each baseline
+against the plan, on the plan page for the plan and on the debt page for the debt. The debt page's
+balance chart already carries the baseline as its at-minimum line.
+
+**A debt in the plan shows both dates** on its own page: *"Gone by May 2052 on its own minimum ·
+April 2035 in your plan (roll-over from Dec 2030)"*. *Gone by* is still the debt's own projection,
+which the chart's last point matches.
+
+### The schedule
+
+`GET /api/debts/{id}/schedule` (#50): the debt's month-by-month amortization, read-only, household
+scoped, and a `VIEWER` may read it. It is the rung's rows from the selected ladder, so its total
+interest is the rung's `totalInterest` and its last row is the payoff month at a balance of 0. A
+debt the ladder does not rank is scheduled by its own projection instead, and `source` says which.
+Rows are grouped by year with each year's interest, principal and closing balance, and the clients
+collapse each year. At most 600 rows.
+
+### A mortgage's original terms
+
+An optional `originalTermMonths` (with `originalBalance` and the rate) lets the page check the
+minimum against the annuity formula `P = B·r ÷ (1 − (1 + r)^−n)`, `r = apr ÷ 1200`, rounded to the
+minor unit. When the minimum differs from it by more than one minor unit, the page notes it: *"The
+formula gives $1,264.14 for $250,000.00 over 360 months at 5%; your minimum is $1,346.68."* It never
+replaces the minimum, which stays what the household entered. A debt has one rate, so the check
+uses it; an adjustable rate is out of scope.
+
+### Payoff markers on *Balance to zero*
+
+The plan's chart draws a vertical marker at each rung's payoff month, labelled *"Visa · Jan 2028"*
+(*"Credit cards · Jan 2028"* where that rung's month is also its type group's debt-free month). A
+marker's month is the rung's *Clears* month, from the same response. Where markers crowd on a phone,
+alternate labels are drawn and every one is listed under the chart; each marker has an accessible
+label. Colours are tokens (`design/README.md`, the `dataviz` guidance). Where snowball's line
+coincides with avalanche's, the key says *"Snowball gives the same date"*.
 
 ### Payments
 
@@ -666,6 +803,9 @@ Finance*, *Nelnet*), `currency`, `apr` `NUMERIC(6,3)` (**nullable** — null mea
 `balance_source`, `payment` (nullable — entered only), `months_left` (nullable — entered only),
 `payoff_month` (nullable — entered only), `custom_order` (nullable), `account_id` (nullable),
 `bill_id` (nullable, unique where not null), `paid_off_at` (nullable), `archived`, `version`.
+`V26` adds `escrow_per_payment`, `insurance_per_payment`, `fees_per_payment` and `extra_per_month`
+(nullable, not negative) and `bill_split_confirmed` (false); `V27` adds `original_term_months`
+(nullable, 1–600); `V28` adds `no_roll_over` (false).
 
 `debt_payments`
 : `debt_id`, `paid_date`, `amount`, `interest`, `principal`, `balance_after`, `provenance`,
@@ -753,6 +893,16 @@ existed:
 | `PUT` | `/api/debt-plan` | Set strategy, `extraAmount`, custom order. Requires `version`. An older client's `monthlyAmount` is read as the extra above today's minimums and freed minimums |
 | `GET` | `/api/debt-plan/projection?strategy=&extraAmount=` | The what-if. Writes nothing. Also takes an older client's `monthlyAmount` |
 | `POST` | `/api/debt-terms/solve` | Solve a term set without saving it, for the editor and the add form |
+| `GET` | `/api/debts/{id}/schedule` | The amortization schedule, by year. Read-only; a `VIEWER` may read it |
+
+**Optional fields added since** (an older client sends none and reads as before): on `POST` and
+`PATCH /api/debts`, `escrowPerPayment`, `insurancePerPayment`, `feesPerPayment`, `extraPerMonth`,
+`originalTermMonths` (absent keeps, null clears, a value sets), `billSplitConfirmed` and
+`noRollOver`. Sending any of the three parts, or `billSplitConfirmed: true`, confirms the split;
+changing `billId` without either unconfirms it. On every debt, those fields back, plus `billPayment`
+(the split, or null without a cadence), `planPayoffMonth`, `rollOver` and `originationCheck`. On the
+debt detail, `interestSaved` and the before/after series. On the plan, `groups`, and on each currency
+and rung `interestSaved`, `rollOver`, `noRollOver` and `returned`.
 
 `/api/debt-plan` is **singular** because there is exactly one per household (ADR-0026), like
 `/api/periods/{period}/summary`.
@@ -1207,11 +1357,28 @@ bounded and these unbounded:
 - `type` is optional on `POST` and `PATCH`, and responses keep `kind` beside it, so a phone a
   release behind adds and edits debts as it did. The server upgrades first: a phone that sends
   `type` needs a server that knows it, because unknown fields are refused.
+- `V26`–`V28` add only nullable columns and two flags that default to false, so every existing debt
+  has no escrow, no own extra, no original term and takes roll-over, as before.
+- **No "Gone by" moves because a bill is above its minimum.** An existing debt's split is
+  unconfirmed, so a bill above the minimum per payment is projected at the minimum per payment until
+  the household answers the page's question. The owner's mortgage ($1,346.68 minimum, $2,100.00
+  bill) keeps its date; after confirming $600.00 escrow its extra is exactly $153.32 and the date
+  moves (`DebtPaymentSplitUpgradeIT`).
+- **What does move: a debt linked to a fortnightly or weekly bill.** It is paid on the bill's dates,
+  so its payments arrive 26 or 52 times a year instead of 12 at the same yearly total until the
+  split is confirmed, and its *Gone by* can move by a month. A debt linked to a monthly bill at its
+  minimum, which is every demo debt with a bill, does not move.
+- The plan's dotted line keeps its data and is renamed *No extra*; its sentence names its baseline.
+- The server upgrades first. A phone a release behind reads every new field as absent and shows
+  what it showed; a new phone sends the new fields only to a server that has them.
 
 ## Out of scope
 
-- **A type's own rules**: a mortgage's escrow, a student loan's deferment, a car loan's balloon
-  payment. The type is a label; every debt has one rate and one recurrence.
+- **A type's own rules**: a student loan's deferment, a car loan's balloon payment. The type is a
+  label; every debt has one rate and one recurrence. Escrow, insurance and fees are recorded per
+  payment on any debt, not by type.
+- **Adjustable rates, mortgage insurance dropping off, and the escrow account's balance.** A part is
+  a fixed amount per payment for the life of the projection.
 - **Auto-matched payments and the "and always" standing rule** — needs a connected account
   (slice 16). The `AUTO_MATCHED` provenance and the `transaction_id` column exist from day one so
   that nothing has to be backfilled; the matching, the confirm sheet and the rule do not.
