@@ -3,9 +3,18 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -191,6 +200,135 @@ class CardIT extends ApiTestBase {
         assertThat(paid.status()).isEqualTo(201);
         assertThat(balanceOf(household.owner(), card)).isEqualTo("0.0000");
         assertThat(card(household.owner(), card).get("unpaidCount").asLong()).isZero();
+    }
+
+    @Test
+    void an_unknown_source_account_or_an_id_that_is_not_an_account_is_not_found() {
+        Household household = seedHousehold();
+        UUID card = card(household.owner(), "Travel Card", "0.00");
+        UUID item = createTransaction(household.owner(), card, "2026-08-01", "-9.00", null);
+
+        ApiResponse unknown = pay(household.owner(), card, UUID.randomUUID(), "9.00", item);
+        ApiResponse notAnAccount = pay(household.owner(), card, item, "9.00", item);
+
+        assertThat(unknown.status()).isEqualTo(404);
+        assertThat(notAnAccount.status()).isEqualTo(404);
+        assertThat(card(household.owner(), card).get("unpaidCount").asLong()).isEqualTo(1);
+    }
+
+    @Test
+    void paying_an_account_that_is_not_a_card_is_not_found_and_moves_nothing() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", null);
+        UUID savings = account(household.owner(), "Savings", "SAVINGS", "GBP", "100.00");
+
+        ApiResponse refused = pay(household.owner(), savings, checking, "10.00");
+
+        assertThat(refused.status()).isEqualTo(404);
+        assertThat(balanceOf(household.owner(), checking)).isEqualTo("100.0000");
+        assertThat(balanceOf(household.owner(), savings)).isEqualTo("100.0000");
+    }
+
+    // ----------------------------------------------------------------------------- concurrency
+
+    /**
+     * Two people pay the same item at once. The card's row lock queues them, and the second finds
+     * the item paid: {@code card-item-paid}, with nothing of its own written.
+     *
+     * <p>Deterministic, not a race: another transaction holds the card's row while both payments
+     * start, and lets go only once both are waiting on it. With the lock both wait at {@code Pay
+     * from}'s first read, and run one after the other. Without it both read the item unpaid first
+     * and only then wait (inserting a leg on the card takes a key-share lock), and the database's
+     * trigger is all that stands between them and two payments of one item: never {@code
+     * card-item-paid}.
+     */
+    @Test
+    void two_payments_of_one_item_at_once_pay_it_once_and_the_second_is_told_it_is_paid()
+            throws Exception {
+        Household household = seedHousehold();
+        UUID card = card(household.owner(), "Travel Card", "0.00");
+        UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
+        UUID item = createTransaction(household.owner(), card, "2026-08-01", "-40.00", null);
+
+        List<ApiResponse> answers = new ArrayList<>();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            hold(gate, "accounts", card);
+            Future<ApiResponse> first =
+                    pool.submit(() -> pay(household.owner(), card, checking, "40.00", item));
+            Future<ApiResponse> second =
+                    pool.submit(() -> pay(household.member(), card, checking, "40.00", item));
+            awaitBackendsBlockedBy(gate, 2);
+            gate.rollback();
+            answers.add(first.get(60, TimeUnit.SECONDS));
+            answers.add(second.get(60, TimeUnit.SECONDS));
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(answers).extracting(ApiResponse::status).containsExactlyInAnyOrder(201, 409);
+        ApiResponse refused =
+                answers.stream().filter(a -> a.status() == 409).findFirst().orElseThrow();
+        assertThat(refused.stringField("code")).as(refused.body()).isEqualTo("card-item-paid");
+        assertThat(stillOwed(item)).as("never paid more than it was").isEqualByComparingTo("0");
+        assertThat(balanceOf(household.owner(), checking))
+                .as("one payment left the checking account")
+                .isEqualTo("460.0000");
+    }
+
+    /**
+     * One member pays an item in full while another re-states it from 100.00 to 50.00. The edit
+     * must not land under a payment it cannot see: that would leave 100.00 paid on a 50.00 item.
+     *
+     * <p>Deterministic: another transaction holds a second, later item, so the payment — which puts
+     * its 10.00 left over there — stops after writing what it paid the first item, and before it
+     * commits. The edit is then sent. It must wait for the payment (the card's row, or the item row
+     * the trigger holds) and, once the payment commits, be refused {@code card-item-paid}. Without
+     * either lock the edit sees no payment yet, commits, and the payment commits after it.
+     */
+    @Test
+    void an_edit_of_an_item_while_a_payment_of_it_is_in_flight_waits_and_is_refused()
+            throws Exception {
+        Household household = seedHousehold();
+        UUID card = card(household.owner(), "Travel Card", "0.00");
+        UUID checking = account(household.owner(), "Checking", "CHECKING", "GBP", "500.00");
+        UUID item = createTransaction(household.owner(), card, "2026-08-01", "-100.00", null);
+        UUID later = createTransaction(household.owner(), card, "2026-08-02", "-10.00", null);
+        long version = transaction(household.owner(), item).get("version").asLong();
+
+        ApiResponse paid;
+        ApiResponse edited;
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try (Connection gate = jdbc.getDataSource().getConnection()) {
+            gate.setAutoCommit(false);
+            hold(gate, "transactions", later);
+            Future<ApiResponse> paying =
+                    pool.submit(() -> pay(household.owner(), card, checking, "110.00", item));
+            awaitBackendsBlockedBy(gate, 1);
+            Future<ApiResponse> editing =
+                    pool.submit(
+                            () ->
+                                    household
+                                            .member()
+                                            .patch(
+                                                    "/api/transactions/" + item,
+                                                    "{\"amount\":\"-50.00\",\"version\":%d}"
+                                                            .formatted(version)));
+            awaitDoneOrBlockedBehindAnother(editing, gate);
+            gate.rollback();
+            paid = paying.get(60, TimeUnit.SECONDS);
+            edited = editing.get(60, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(paid.status()).as(paid.body()).isEqualTo(201);
+        assertThat(edited.status()).as(edited.body()).isEqualTo(409);
+        assertThat(edited.stringField("code")).isEqualTo("card-item-paid");
+        assertThat(stillOwed(item)).as("never paid more than it is").isEqualByComparingTo("0");
+        assertThat(transaction(household.owner(), item).get("amount").asString())
+                .isEqualTo("-100.0000");
     }
 
     // ------------------------------------------------------------------------------------ undo
@@ -614,6 +752,66 @@ class CardIT extends ApiTestBase {
     }
 
     @Test
+    void the_phone_logs_a_charge_and_is_refused_as_a_viewer_exactly_as_the_web_is() {
+        Household household = seedHousehold();
+        UUID card = card(household.owner(), "Travel Card", "0.00");
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Phone");
+        ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Phone");
+
+        ApiResponse refused = charge(viewerPhone, card, "INTEREST", "1.00");
+        ApiResponse logged = charge(phone, card, "INTEREST", "1.00");
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(logged.status()).as(logged.body()).isEqualTo(201);
+        assertThat(card(household.owner(), card).get("unpaidCount").asLong()).isEqualTo(1);
+    }
+
+    @Test
+    void the_phone_adds_a_card_to_the_plan_and_is_refused_as_a_viewer_exactly_as_the_web_is() {
+        Household household = seedHousehold();
+        UUID card = card(household.owner(), "Travel Card", "-500.00");
+        ApiClient phone = mobile(OWNER_EMAIL, OWNER_SECRET, "Phone");
+        ApiClient viewerPhone = mobile(VIEWER_EMAIL, VIEWER_SECRET, "Phone");
+        String body = "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}";
+
+        ApiResponse refused = addToPlan(viewerPhone, card, body);
+        ApiResponse added = addToPlan(phone, card, body);
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(added.status()).as(added.body()).isEqualTo(201);
+        assertThat(card(household.owner(), card).get("debtId").asString())
+                .isEqualTo(added.stringField("id"));
+    }
+
+    @Test
+    void adding_a_card_to_the_plan_needs_a_csrf_token_on_the_session() {
+        Household household = seedHousehold();
+        UUID card = card(household.owner(), "Travel Card", "-500.00");
+
+        ApiResponse refused =
+                signIn(OWNER_EMAIL, OWNER_SECRET)
+                        .withoutCsrfToken()
+                        .post(
+                                "/api/accounts/" + card + "/debt",
+                                "{\"minimumPayment\":\"35.00\",\"apr\":\"22.9\"}");
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(card(household.owner(), card).get("debtId").isNull()).isTrue();
+    }
+
+    @Test
+    void a_charge_of_an_unknown_kind_is_refused_naming_the_field() {
+        Household household = seedHousehold();
+        UUID card = card(household.owner(), "Travel Card", "0.00");
+
+        ApiResponse refused = charge(household.owner(), card, "CASHBACK", "1.00");
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.stringField("field")).isEqualTo("kind");
+        assertThat(card(household.owner(), card).get("unpaidCount").asLong()).isZero();
+    }
+
+    @Test
     void a_malformed_payment_is_refused_naming_the_field() {
         Household household = seedHousehold();
         UUID card = card(household.owner(), "Travel Card", "0.00");
@@ -691,6 +889,90 @@ class CardIT extends ApiTestBase {
 
     private static String balanceOf(ApiClient client, UUID account) {
         return client.get("/api/accounts/" + account).stringField("balance");
+    }
+
+    /** What is still owed on an item, from the database: below zero is an item paid twice over. */
+    private BigDecimal stillOwed(UUID item) {
+        return jdbc.queryForObject(
+                """
+                SELECT -t.amount - COALESCE(SUM(p.amount), 0)
+                  FROM transactions t LEFT JOIN card_item_payments p ON p.item_id = t.id
+                 WHERE t.id = ?
+                 GROUP BY t.amount
+                """,
+                BigDecimal.class,
+                item);
+    }
+
+    /** Takes one row's lock on the gate's connection. The table name is a literal from a test. */
+    private static void hold(Connection gate, String table, UUID id) throws SQLException {
+        try (PreparedStatement select =
+                gate.prepareStatement("SELECT id FROM " + table + " WHERE id = ? FOR UPDATE")) {
+            select.setObject(1, id);
+            select.executeQuery().close();
+        }
+    }
+
+    private static int pidOf(Connection connection) throws SQLException {
+        try (PreparedStatement select = connection.prepareStatement("SELECT pg_backend_pid()");
+                ResultSet row = select.executeQuery()) {
+            row.next();
+            return row.getInt(1);
+        }
+    }
+
+    /**
+     * Waits until {@code count} backends are waiting on the gate, directly or in the queue behind
+     * it: a second waiter for one row waits on the first waiter, not on the row's holder.
+     */
+    private void awaitBackendsBlockedBy(Connection gate, int count) throws Exception {
+        int pid = pidOf(gate);
+        for (int poll = 0; poll < 200; poll++) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            """
+                            WITH RECURSIVE queued(pid) AS (
+                                SELECT pid FROM pg_stat_activity
+                                 WHERE ? = ANY(pg_blocking_pids(pid))
+                                UNION
+                                SELECT a.pid FROM pg_stat_activity a, queued q
+                                 WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
+                            SELECT count(*) FROM queued
+                            """,
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting >= count) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError(count + " requests never waited on the gate");
+    }
+
+    /**
+     * Waits until the request has answered, or is waiting on a lock held by someone other than the
+     * gate — the request the gate is holding up.
+     */
+    private void awaitDoneOrBlockedBehindAnother(Future<ApiResponse> request, Connection gate)
+            throws Exception {
+        int pid = pidOf(gate);
+        for (int poll = 0; poll < 200; poll++) {
+            if (request.isDone()) {
+                return;
+            }
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity"
+                                    + " WHERE cardinality(pg_blocking_pids(pid)) > 0"
+                                    + " AND NOT ? = ANY(pg_blocking_pids(pid))",
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("the request neither answered nor waited");
     }
 
     private void allocate(UUID item, UUID payment, String amount) {
