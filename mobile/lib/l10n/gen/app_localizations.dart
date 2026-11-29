@@ -3734,12 +3734,6 @@ abstract class AppLocalizations {
   /// **'Add a debt'**
   String get debt_addTitle;
 
-  /// Web en.json "debt.amountSaved".
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly amount saved.'**
-  String get debt_amountSaved;
-
   /// Web en.json "debt.arrangeHint".
   ///
   /// In en, this message translates to:
@@ -3824,18 +3818,6 @@ abstract class AppLocalizations {
   /// **'Balance as at {date}'**
   String debt_balanceSource_unknown(String date);
 
-  /// Web en.json "debt.belowMinimums".
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} a month is less than the {minimums} your debts ask for as minimums.'**
-  String debt_belowMinimums(String amount, String minimums);
-
-  /// Web en.json "debt.belowMinimumsNote".
-  ///
-  /// In en, this message translates to:
-  /// **'There is no order to build from that, so no dates are shown. Nothing here is a judgement — the figures are yours and this page will work the moment the monthly amount covers the minimums.'**
-  String get debt_belowMinimumsNote;
-
   /// Web en.json "debt.card.debtFree".
   ///
   /// In en, this message translates to:
@@ -3866,17 +3848,23 @@ abstract class AppLocalizations {
   /// **'{amount} of interest along the way'**
   String debt_card_totalInterest(String amount);
 
-  /// Web en.json "debt.changeMonthlyAmount".
+  /// Web en.json "debt.changeExtraAmount".
   ///
   /// In en, this message translates to:
-  /// **'Change the monthly amount'**
-  String get debt_changeMonthlyAmount;
+  /// **'Change the extra'**
+  String get debt_changeExtraAmount;
 
   /// Web en.json "debt.chart.assumes".
   ///
   /// In en, this message translates to:
   /// **'Every line assumes {amount} a month.'**
   String debt_chart_assumes(String amount);
+
+  /// Web en.json "debt.chart.assumesWithExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. Minimums only puts {minimums}.'**
+  String debt_chart_assumesWithExtra(String amount, String minimums, String extra);
 
   /// Web en.json "debt.chart.atMinimum".
   ///
@@ -3920,6 +3908,12 @@ abstract class AppLocalizations {
   /// **'Debt-free {month}'**
   String debt_chart_marker(String month);
 
+  /// Web en.json "debt.chart.minimumsOnly".
+  ///
+  /// In en, this message translates to:
+  /// **'Minimums only'**
+  String get debt_chart_minimumsOnly;
+
   /// Web en.json "debt.chart.noLine".
   ///
   /// In en, this message translates to:
@@ -3950,6 +3944,12 @@ abstract class AppLocalizations {
   /// **'Each point stands for {months} months.'**
   String debt_chart_stride(String months);
 
+  /// Web en.json "debt.chart.withExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} with your extra'**
+  String debt_chart_withExtra(String name);
+
   /// Web en.json "debt.chartHeading".
   ///
   /// In en, this message translates to:
@@ -3979,12 +3979,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Does not clear — the payment is under the interest'**
   String get debt_clears_never;
-
-  /// Web en.json "debt.clears.noPlan".
-  ///
-  /// In en, this message translates to:
-  /// **'No date — the monthly amount is under the minimums'**
-  String get debt_clears_noPlan;
 
   /// Web en.json "debt.clears.on".
   ///
@@ -4262,11 +4256,47 @@ abstract class AppLocalizations {
   /// **'Is this still right?'**
   String get debt_estimate_title;
 
+  /// Web en.json "debt.extraAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra towards debt each month'**
+  String get debt_extraAmount;
+
+  /// Web en.json "debt.extraAmountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'On top of your minimums. Minimums are always paid.'**
+  String get debt_extraAmountHint;
+
+  /// Web en.json "debt.extraAmountSaved".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra saved.'**
+  String get debt_extraAmountSaved;
+
   /// Web en.json "debt.extraExceedsLeft".
   ///
   /// In en, this message translates to:
   /// **'This plan\'s extra of {extra} a month is more than the {left} left this month after your bills, envelopes and goals. Nothing changes automatically.'**
   String debt_extraExceedsLeft(String extra, String left);
+
+  /// Web en.json "debt.extraSaves.months".
+  ///
+  /// In en, this message translates to:
+  /// **'{months} months sooner and {interest} less interest than minimums alone.'**
+  String debt_extraSaves_months(String months, String interest);
+
+  /// Web en.json "debt.extraSaves.oneMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'A month sooner and {interest} less interest than minimums alone.'**
+  String debt_extraSaves_oneMonth(String interest);
+
+  /// Web en.json "debt.extraSaves.sameMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'{interest} less interest than minimums alone, debt-free the same month.'**
+  String debt_extraSaves_sameMonth(String interest);
 
   /// Web en.json "debt.field.account".
   ///
@@ -4604,12 +4634,6 @@ abstract class AppLocalizations {
   /// **'Towards debt each month'**
   String get debt_monthlyAmount;
 
-  /// Web en.json "debt.monthlyAmountHint".
-  ///
-  /// In en, this message translates to:
-  /// **'What you put against your debts in all, minimums included. Every date on this page is worked out from it.'**
-  String get debt_monthlyAmountHint;
-
   /// Web en.json "debt.moveDown".
   ///
   /// In en, this message translates to:
@@ -4676,17 +4700,17 @@ abstract class AppLocalizations {
   /// **'In the order you chose.'**
   String get debt_orderCustom;
 
-  /// Web en.json "debt.ownDatesNote".
+  /// Web en.json "debt.ownDatesNoteNothingPaid".
   ///
   /// In en, this message translates to:
-  /// **'No monthly amount is set yet, so each debt is dated on its own payment. Set one with Change the monthly amount, at the top of the page, to see your plan’s dates.'**
-  String get debt_ownDatesNote;
+  /// **'Nothing is put towards these debts each month, so each debt is dated on its own payment. Add an extra with Change the extra, at the top of the page, to see your plan’s dates.'**
+  String get debt_ownDatesNoteNothingPaid;
 
-  /// Web en.json "debt.ownDatesNoteReadOnly".
+  /// Web en.json "debt.ownDatesNoteNothingPaidReadOnly".
   ///
   /// In en, this message translates to:
-  /// **'No monthly amount is set yet, so each debt is dated on its own payment.'**
-  String get debt_ownDatesNoteReadOnly;
+  /// **'Nothing is put towards these debts each month, so each debt is dated on its own payment.'**
+  String get debt_ownDatesNoteNothingPaidReadOnly;
 
   /// Web en.json "debt.paying.clearsIt".
   ///
@@ -4897,12 +4921,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smallest balance first, so the first debt is gone soonest — which some people need to keep going.'**
   String get debt_rationale_SNOWBALL;
-
-  /// Web en.json "debt.reason.belowMinimums".
-  ///
-  /// In en, this message translates to:
-  /// **'the monthly amount is less than the minimums'**
-  String get debt_reason_belowMinimums;
 
   /// Web en.json "debt.reason.neverClears".
   ///

@@ -9,8 +9,8 @@ answers would cost you, side by side.
 You need at least one debt. If the page says **Nothing owed here yet**, start with
 [Add a debt](add-a-debt.md).
 
-Everyone in your household can read this page. Changing the order or the monthly amount needs
-**Owner** or **Member**.
+Everyone in your household can read this page. Changing the order or the extra needs **Owner** or
+**Member**.
 
 ## Steps
 
@@ -50,10 +50,11 @@ a move, or a card you'd rather close first.
 
    ![The Avalanche or snowball card under Your own order: the line Your own order: debt-free April 2029, with $2,880.41 of interest along the way, above the Avalanche card at $2,880.41 and the Snowball card at $2,923.93, and a Use avalanche button at the foot.](../images/choose-how-to-clear-your-debts--own-order-compare.png)
 
-   The chart draws one line and labels it **Your own order · Avalanche · Snowball**, because all three
-   are the same line until you move something.
+   The chart draws one line and labels it **Your own order with your extra · Avalanche · Snowball**,
+   because all three are the same line until you move something. The dotted **Minimums only** line
+   keeps its own label.
 
-   ![The Balance to zero card with one line, labelled Your own order · Avalanche · Snowball, and the headline $26,480.00 to clear · debt-free April 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-chart.png)
+   ![The Balance to zero card with one solid line, labelled Your own order with your extra · Avalanche · Snowball, a dotted Minimums only line, and the headline $26,480.00 to clear · debt-free April 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-chart.png)
 
 2. In **Your debts**, select **Move up** or **Move down** on the debt you want to move.
 
@@ -85,33 +86,37 @@ does, and finishes a month later.
 That isn't a reason not to do it. It's what the choice costs, so you can decide whether your reason
 is worth it.
 
-![The Balance to zero card after the move: a solid line for Your own order and dashed lines for Avalanche and Snowball, close together, with the headline $26,480.00 to clear · debt-free May 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-moved-chart.png)
+![The Balance to zero card after the move: a solid line for Your own order with your extra, dashed lines for Avalanche and Snowball close together, a dotted Minimums only line, and the headline $26,480.00 to clear · debt-free May 2029 on this plan.](../images/choose-how-to-clear-your-debts--own-order-moved-chart.png)
 
 The chart now draws your order as a solid line, with **Avalanche** and **Snowball** dashed beside it.
 The headline under the chart follows your order: **$26,480.00 to clear · debt-free May 2029 on this
 plan**.
 
-## The figure everything is worked out from
+## The extra you put in
 
-![The strip at the top of the page: $905.00 a month committed, $260.00 of it strategic, with Change the monthly amount beside it.](../images/choose-how-to-clear-your-debts--commitment.png)
+![The strip at the top of the page: $905.00 a month committed, $260.00 of it strategic, with Change the extra beside it.](../images/choose-how-to-clear-your-debts--commitment.png)
 
-The strip at the top says what you put towards debt in all — here **$905.00 a month committed** —
-and how much of that is **strategic**: the part left over once every minimum is covered. That
-$260.00 is what goes at whichever debt is on rung 1. Everything else is holding the rest steady.
+Your minimums are always paid. What you choose is the **extra**: how much you put towards debt on top
+of them. The strip at the top adds the two up — here **$905.00 a month committed**, which is $645.00
+of minimums and **$260.00** of it **strategic**. That $260.00 goes at whichever debt is on rung 1.
 
 To change it:
 
-1. Select **Change the monthly amount**.
+1. Select **Change the extra**.
 
-2. Enter the new figure in **Towards debt each month**.
+2. Enter the new figure in **Extra towards debt each month**.
 
-   ![Towards debt each month open for editing, with the amount in a box and Save and Cancel beside it.](../images/choose-how-to-clear-your-debts--monthly-amount.png)
+   ![Extra towards debt each month open for editing, with 260 in the box, the hint On top of your minimums. Minimums are always paid., and Save and Cancel beside it.](../images/choose-how-to-clear-your-debts--extra-amount.png)
 
-   This is the total, minimums included — not the extra.
+   Enter only the extra, not your minimums. **0** is fine: the plan then pays your minimums alone.
+   A debt that has no minimum still gets the extra when its turn comes.
 
 3. Select **Save**.
 
-   Every date on the page moves.
+   You'll see **Extra saved.**, and every date on the page moves.
+
+When you add a debt, its minimum joins the total and your extra stays as it is. When a debt is paid
+off, its minimum leaves the total.
 
 ## What the two cards are telling you
 
@@ -144,15 +149,20 @@ The line below is the one worth acting on: _"Adding $50.00 a month would make yo
 
 ## The chart
 
-![The Balance to zero card: one line, labelled Avalanche · Snowball, falling from August 2026 to May 2029, with the headline $26,480.00 to clear · debt-free April 2029 on this plan.](../images/choose-how-to-clear-your-debts--chart.png)
+![The Balance to zero card: a solid line, labelled Avalanche with your extra · Snowball, reaching zero in April 2029, a dotted Minimums only line reaching zero in October 2030, the headline $26,480.00 to clear · debt-free April 2029 on this plan, and the sentence 18 months sooner and $2,769.40 less interest than minimums alone.](../images/choose-how-to-clear-your-debts--chart.png)
 
-**Balance to zero** draws what you owe, month by month, under each order. Here there's only one line
-visible, and the card says why: _"One line here stands for all of these orders: Avalanche · Snowball.
-Over this plan they stay closer together than the chart can draw."_ The cards below it still give each order its
-own figures.
+**Balance to zero** draws what you owe, month by month, under each order with your extra. Here
+there's only one solid line, and the card says why: _"One line here stands for all of these orders:
+Avalanche with your extra · Snowball. Over this plan they stay closer together than the chart can
+draw."_ The cards below it still give each order its own figures.
 
-The dotted marker is the month you're clear. The headline under the chart is the same thing in
-words: **$26,480.00 to clear · debt-free April 2029 on this plan**.
+The dotted **Minimums only** line is the same order with no extra: what would happen if you paid
+only your minimums. The gap between the two lines is what your extra buys, and the sentence under
+the chart says it in figures: _"18 months sooner and $2,769.40 less interest than minimums alone."_
+With no extra there's nothing to compare, so the dotted line isn't drawn.
+
+The upright dotted marker is the month you're clear. The headline under the chart is the same thing
+in words: **$26,480.00 to clear · debt-free April 2029 on this plan**.
 
 ## Your debts, in order
 
@@ -188,7 +198,7 @@ looks doubled, that link is what's missing: [Add a debt](add-a-debt.md), step 9.
 
 A **Viewer** sees the whole plan — both orders, every balance, every date — and has nothing to
 click. The order of attack is reported as a sentence instead: **Your plan uses Avalanche.** There's
-no **Add a debt**, no **Edit terms** and no way to change the monthly amount. **Open** still works.
+no **Add a debt**, no **Edit terms** and no way to change the extra. **Open** still works.
 
 When the household uses its own order, a viewer sees the debts in that order, with no **Move up** or
 **Move down**:
@@ -199,16 +209,11 @@ Only an **Owner** or **Member** can change the order.
 
 ## Things that can go wrong
 
-**"No dates are shown anywhere."**
-Your monthly amount is less than your minimums add up to, and the page says so. There's no order to
-build out of that, so Budget Owl shows no dates rather than invented ones. Nothing here is a
-judgement — the page works again the moment the amount covers the minimums.
-
 **"Every debt says on minimums."**
-No monthly amount is set yet, so the plan has nothing to put in order. Each debt is dated on its own
-payment instead — its minimum, or the payment you entered for it. Select **Change the monthly
-amount** at the top of the page and enter what you put towards debt each month. The dates then come
-from your plan.
+None of your debts has a minimum and there's no extra, so nothing is put towards them and the plan
+has nothing to put in order. Each debt is dated on its own payment instead. Select **Change the
+extra** at the top of the page and enter what you can put towards debt each month. The dates then
+come from your plan.
 
 **"One debt says it doesn't clear."**
 Its payment is smaller than the interest that balance builds up each month, so the balance grows.

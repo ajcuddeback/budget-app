@@ -1067,7 +1067,7 @@ class DebtIT extends ApiTestBase {
     }
 
     @Test
-    void a_monthly_amount_below_the_minimums_is_accepted_and_produces_no_projection() {
+    void the_extra_goes_on_top_of_the_minimums_and_the_total_follows_them() {
         Household household = seedHousehold();
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
         createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", null);
@@ -1078,15 +1078,139 @@ class DebtIT extends ApiTestBase {
                         .put(
                                 "/api/debt-plan",
                                 """
-                                {"strategy":"AVALANCHE","monthlyAmount":"100.0000","version":0}
+                                {"strategy":"AVALANCHE","extraAmount":"100.00","version":0}
                                 """);
 
-        // A household that genuinely cannot meet its minimums exists, and 422 is the wrong thing
-        // to say to them. Every projection from such an amount would be a fiction.
         assertThat(saved.status()).isEqualTo(200);
-        assertThat(saved.body()).contains("\"belowMinimums\":true");
-        assertThat(saved.body()).contains("\"reason\":\"plan-below-minimums\"");
-        assertThat(saved.body()).contains("\"debtFreeMonth\":null");
+        assertThat(saved.stringField("extraAmount")).isEqualTo("100.0000");
+        assertThat(saved.stringField("monthlyAmount")).isEqualTo("627.0000");
+        assertThat(saved.body()).contains("\"belowMinimums\":false");
+
+        // A third debt's minimum joins the total; the extra stays what the household chose.
+        createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
+        ApiResponse plan = household.owner().get("/api/debt-plan");
+        assertThat(plan.stringField("extraAmount")).isEqualTo("100.0000");
+        assertThat(plan.stringField("monthlyAmount")).isEqualTo("745.0000");
+        assertThat(jdbc.queryForObject("SELECT extra_amount::text FROM payoff_plans", String.class))
+                .isEqualTo("100.0000");
+    }
+
+    @Test
+    void the_chart_gets_the_same_order_at_its_minimums_from_the_server() {
+        Household household = seedHousehold();
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+        createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", null);
+        createDebt(household.owner(), "Nelnet", "9650.00", "4.500", "118.00", null);
+        household
+                .owner()
+                .put(
+                        "/api/debt-plan",
+                        """
+                        {"strategy":"AVALANCHE","extraAmount":"260.00","version":0}
+                        """);
+
+        var group =
+                CanvasWeek.json(household.owner().get("/api/debt-plan")).get("currencies").get(0);
+        var withExtra = group.get("selected");
+        var minimumsOnly = group.get("minimumsOnly");
+
+        assertThat(minimumsOnly.get("strategy").asText()).isEqualTo("AVALANCHE");
+        assertThat(minimumsOnly.get("rungs")).isEmpty();
+        assertThat(minimumsOnly.get("series").size()).isGreaterThan(1);
+        int months =
+                Math.toIntExact(
+                        java.time.temporal.ChronoUnit.MONTHS.between(
+                                YearMonth.parse(withExtra.get("debtFreeMonth").asText()),
+                                YearMonth.parse(minimumsOnly.get("debtFreeMonth").asText())));
+        assertThat(months).isPositive();
+        assertThat(group.get("monthsSavedByExtra").asInt()).isEqualTo(months);
+        assertThat(new java.math.BigDecimal(group.get("interestSavedByExtra").asText()))
+                .isEqualByComparingTo(
+                        new java.math.BigDecimal(minimumsOnly.get("totalInterest").asText())
+                                .subtract(
+                                        new java.math.BigDecimal(
+                                                withExtra.get("totalInterest").asText())))
+                .isPositive();
+
+        // At no extra the plan IS the minimums, and there is nothing to compare it with.
+        household
+                .owner()
+                .put(
+                        "/api/debt-plan",
+                        """
+                        {"extraAmount":"0","version":%d}
+                        """
+                                .formatted(
+                                        household
+                                                .owner()
+                                                .get("/api/debt-plan")
+                                                .numberField("version")));
+        var none =
+                CanvasWeek.json(household.owner().get("/api/debt-plan")).get("currencies").get(0);
+        assertThat(none.get("minimumsOnly").isNull()).isTrue();
+        assertThat(none.get("monthsSavedByExtra").isNull()).isTrue();
+        assertThat(none.get("selected").get("debtFreeMonth").isNull()).isFalse();
+    }
+
+    @Test
+    void an_older_clients_total_is_stored_as_the_extra_above_the_minimums() {
+        Household household = seedHousehold();
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+        createDebt(household.owner(), "Car loan", "10650.00", "6.400", "342.00", null);
+
+        ApiResponse above =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                """
+                                {"strategy":"AVALANCHE","monthlyAmount":"627.00","version":0}
+                                """);
+        assertThat(above.stringField("extraAmount")).isEqualTo("100.0000");
+        assertThat(above.stringField("monthlyAmount")).isEqualTo("627.0000");
+
+        // A total below the minimums from such a client still plans the minimums: they are always
+        // paid, and the screen it came from had no way to say "extra".
+        ApiResponse below =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                """
+                                {"monthlyAmount":"100.00","version":%d}
+                                """
+                                        .formatted(above.numberField("version")));
+        assertThat(below.status()).isEqualTo(200);
+        assertThat(below.stringField("extraAmount")).isEqualTo("0.0000");
+        assertThat(below.stringField("monthlyAmount")).isEqualTo("527.0000");
+        assertThat(below.body()).doesNotContain("plan-below-minimums");
+        assertThat(below.body()).contains("\"belowMinimums\":false");
+
+        ApiResponse whatIf =
+                household.owner().get("/api/debt-plan/projection?monthlyAmount=677.00");
+        assertThat(whatIf.stringField("extraAmount")).isEqualTo("150.0000");
+    }
+
+    @Test
+    void naming_both_the_total_and_the_extra_is_refused() {
+        Household household = seedHousehold();
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "185.00", null);
+
+        ApiResponse put =
+                household
+                        .owner()
+                        .put(
+                                "/api/debt-plan",
+                                """
+                                {"monthlyAmount":"300.00","extraAmount":"100.00","version":0}
+                                """);
+        ApiResponse get =
+                household
+                        .owner()
+                        .get("/api/debt-plan/projection?monthlyAmount=300&extraAmount=100");
+
+        assertThat(put.status()).isEqualTo(400);
+        assertThat(get.status()).isEqualTo(400);
     }
 
     @Test

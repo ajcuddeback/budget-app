@@ -31,15 +31,7 @@ public sealed interface Projection {
          * threat-model cap (docs/features/debt-plan.md, Security considerations): the refusal is
          * what keeps one request bounded, so it is never a longer loop.
          */
-        EXCEEDS_MONTH_CAP("terms-unsolvable"),
-
-        /**
-         * A plan's monthly amount is below the sum of the minimums. Accepted and reported rather
-         * than refused — a household that genuinely cannot meet its minimums exists, and {@code
-         * 422} is the wrong thing to say to them — but every projection computed from such an
-         * amount would be a fiction.
-         */
-        BELOW_MINIMUMS("plan-below-minimums");
+        EXCEEDS_MONTH_CAP("terms-unsolvable");
 
         private final String code;
 

@@ -19,10 +19,8 @@ import org.junit.jupiter.api.Test;
  * The plan and its snapshot: two figures the household chose, and what they projected at the moment
  * they last changed.
  *
- * <p>The property worth proving without a database is the one the schema cannot express on its own:
- * a monthly amount <b>below the sum of the minimums is accepted</b>. A household that genuinely
- * cannot meet its minimums exists, and refusing their plan — at the edge, here, or in the database
- * — tells somebody in trouble that their situation is invalid input.
+ * <p>The plan stores the extra the household chose on top of its minimums; the total is derived on
+ * every read and only written alongside for a release that reads it.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class PayoffPlanTest {
@@ -30,15 +28,14 @@ class PayoffPlanTest {
     private static final Currency GBP = Currency.getInstance("GBP");
 
     @Test
-    void a_new_plan_commits_what_it_was_given_and_derives_nothing() {
+    void a_new_plan_plans_its_minimums_and_no_extra() {
         Household household = household();
 
-        PayoffPlan plan = PayoffPlan.of(household, "AVALANCHE", Money.of("905.00", "GBP"));
+        PayoffPlan plan = PayoffPlan.of(household, "AVALANCHE", Money.of("645.00", "GBP"));
 
         assertThat(plan.householdId()).isEqualTo(household.id());
         assertThat(plan.strategy()).isEqualTo("AVALANCHE");
-        assertThat(plan.monthlyAmount()).isEqualByComparingTo("905.0000");
-        assertThat(plan.monthlyAmount(GBP)).isEqualTo(Money.of("905.00", "GBP"));
+        assertThat(plan.extraAmount(GBP)).isEqualTo(Money.zero(GBP));
         assertThat(plan.id()).isNull();
         assertThat(plan.version()).isZero();
         assertThat(plan.createdAt()).isNull();
@@ -46,16 +43,16 @@ class PayoffPlanTest {
     }
 
     @Test
-    void an_amount_below_the_minimums_is_accepted_and_a_negative_one_is_not() {
+    void any_extra_from_zero_up_is_accepted_and_a_negative_one_is_not() {
         PayoffPlan plan = PayoffPlan.of(household(), "AVALANCHE", Money.zero(GBP));
 
-        // Zero rather than the sum of the minimums for a household that has not set a plan: that
-        // would be a figure nobody chose, presented as one they had.
-        assertThat(plan.monthlyAmount()).isEqualByComparingTo("0.0000");
-        assertThatCode(() -> plan.commit(Money.of("1.00", "GBP"))).doesNotThrowAnyException();
+        assertThatCode(() -> plan.commit(Money.zero(GBP), Money.zero(GBP)))
+                .doesNotThrowAnyException();
+        plan.commit(Money.of("260.00", "GBP"), Money.of("645.00", "GBP"));
+        assertThat(plan.extraAmount(GBP)).isEqualTo(Money.of("260.00", "GBP"));
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> plan.commit(Money.of("-1.00", "GBP")));
-        assertThatNullPointerException().isThrownBy(() -> plan.commit(null));
+                .isThrownBy(() -> plan.commit(Money.of("-1.00", "GBP"), Money.zero(GBP)));
+        assertThatNullPointerException().isThrownBy(() -> plan.commit(null, Money.zero(GBP)));
     }
 
     @Test

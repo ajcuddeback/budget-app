@@ -17,6 +17,7 @@ import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import java.time.Instant;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Currency;
@@ -111,7 +112,7 @@ public class PayoffPlanService {
         return view(
                 household,
                 strategyOf(plan),
-                monthlyAmountOf(plan, household.baseCurrency()),
+                extraOf(plan, household.baseCurrency()),
                 plan == null ? 0L : plan.version(),
                 balances.factsFor(household.id(), false));
     }
@@ -123,30 +124,32 @@ public class PayoffPlanService {
      * nothing — not the amount it was asked about, not a snapshot, not an audit row.
      *
      * @param strategy null to keep the selected one
-     * @param monthlyAmount a decimal string, or null to keep the plan's
+     * @param monthlyAmount a total, minimums included, as a client that predates the extra sends
+     *     it; read as the extra above today's minimums. Null to keep the plan's
+     * @param extraAmount the extra on top of the minimums, or null to keep the plan's. At most one
+     *     of the two
      */
     @Transactional(readOnly = true)
-    public PlanView projection(UUID actorId, String strategy, String monthlyAmount) {
+    public PlanView projection(
+            UUID actorId, String strategy, String monthlyAmount, String extraAmount) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
         PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
         Currency currency = household.baseCurrency();
+        List<DebtFacts> facts = balances.factsFor(household.id(), false);
+        Money extra =
+                requestedExtra(currency, monthlyAmount, extraAmount, baseMinimums(facts, currency))
+                        .orElseGet(() -> extraOf(plan, currency));
         return view(
                 household,
                 strategy == null ? strategyOf(plan) : strategyNamed(strategy),
-                monthlyAmount == null
-                        ? monthlyAmountOf(plan, currency)
-                        : AmountText.parse(
-                                monthlyAmount,
-                                currency,
-                                AmountText.Sign.NOT_NEGATIVE,
-                                "monthlyAmount"),
+                extra,
                 plan == null ? 0L : plan.version(),
-                balances.factsFor(household.id(), false));
+                facts);
     }
 
     /**
-     * Sets the strategy, the monthly amount and the custom order.
+     * Sets the strategy, the extra and the custom order.
      *
      * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}. <b>Setting a strategy
      *     is a write</b>, even though it stores two values
@@ -158,6 +161,7 @@ public class PayoffPlanService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         Household household = membership.household();
         Currency currency = household.baseCurrency();
+        Money minimums = baseMinimums(balances.factsFor(household.id(), false), currency);
 
         PayoffPlan plan =
                 plans.findByHouseholdId(household.id())
@@ -166,27 +170,25 @@ public class PayoffPlanService {
                                         PayoffPlan.of(
                                                 household,
                                                 PayoffStrategy.AVALANCHE.name(),
-                                                Money.zero(currency)));
+                                                minimums));
         requireCurrentVersion(plan.version(), changes.version());
 
         PayoffStrategy before = strategyNamed(plan.strategy());
-        Money amountBefore = plan.monthlyAmount(currency);
+        Money extraBefore = plan.extraAmount(currency);
         if (changes.strategy() != null) {
             plan.attackIn(strategyNamed(changes.strategy()).name());
         }
-        if (changes.monthlyAmount() != null) {
-            plan.commit(
-                    AmountText.parse(
-                            changes.monthlyAmount(),
-                            currency,
-                            AmountText.Sign.NOT_NEGATIVE,
-                            "monthlyAmount"));
-        }
+        Money extra =
+                requestedExtra(currency, changes.monthlyAmount(), changes.extraAmount(), minimums)
+                        .orElse(extraBefore);
+        plan.commit(extra, minimums);
         boolean orderChanged = applyCustomOrder(household.id(), changes.customOrder());
+        // Read again so the view projects the order just written.
+        List<DebtFacts> facts = balances.factsFor(household.id(), false);
         boolean changed =
                 orderChanged
                         || before != strategyNamed(plan.strategy())
-                        || !amountBefore.equals(plan.monthlyAmount(currency));
+                        || !extraBefore.equals(plan.extraAmount(currency));
 
         // saveAndFlush, not save: @Version is bumped at flush, and flush would otherwise happen at
         // commit — AFTER the view is built. The response would carry the version the caller already
@@ -196,9 +198,9 @@ public class PayoffPlanService {
                 view(
                         household,
                         strategyNamed(saved.strategy()),
-                        saved.monthlyAmount(currency),
+                        saved.extraAmount(currency),
                         saved.version(),
-                        balances.factsFor(household.id(), false));
+                        facts);
 
         if (changed) {
             // Only on a real change. A snapshot per no-op PUT would fill the table with rows that
@@ -256,32 +258,19 @@ public class PayoffPlanService {
     }
 
     /**
-     * What the plan puts towards debt beyond the minimums, in the base currency: {@code
-     * monthlyAmount − Σ minimums}, with the minimums of exactly the debts the plan ranks.
+     * What the plan puts towards debt beyond the minimums, in the base currency.
      *
      * <p>For the Bills &amp; Income summary, which <b>reports it beside {@code left} and never
      * subtracts it</b> (docs/features/goals.md, decision 3): goals and the plan are not coupled by
      * arithmetic, and the only interaction is a sentence when the extra exceeds what is left. No
      * projection is computed, for the reason {@link #selectedStrategyFor} gives.
      *
-     * @return empty with no plan row, or with a plan below its minimums — there is no extra then,
-     *     and a negative one would read as money coming back
+     * @return empty with no plan row
      */
     @Transactional(readOnly = true)
-    public Optional<Money> extraFor(Household household, List<DebtFacts> facts) {
-        PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
-        if (plan == null) {
-            return Optional.empty();
-        }
-        Currency base = household.baseCurrency();
-        Money minimums = Money.zero(base);
-        for (DebtFacts debt : facts) {
-            if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
-                minimums = minimums.plus(debt.debt().minimumPayment());
-            }
-        }
-        Money extra = plan.monthlyAmount(base).minus(minimums);
-        return extra.isNegative() ? Optional.empty() : Optional.of(extra);
+    public Optional<Money> extraFor(Household household) {
+        return plans.findByHouseholdId(household.id())
+                .map(plan -> plan.extraAmount(household.baseCurrency()));
     }
 
     /**
@@ -391,10 +380,14 @@ public class PayoffPlanService {
 
     // ------------------------------------------------------------------------------- internals
 
+    /**
+     * @param extra on top of the minimums, in the base currency. The plan's monthly total is the
+     *     base currency's minimums plus this, worked out here and never stored as truth
+     */
     private PlanView view(
             Household household,
             PayoffStrategy strategy,
-            Money monthlyAmount,
+            Money extra,
             long version,
             List<DebtFacts> facts) {
         Currency base = household.baseCurrency();
@@ -408,24 +401,24 @@ public class PayoffPlanService {
             List<DebtFacts> inCurrency = entry.getValue();
             ranked += inCurrency.size();
             Money minimums = totalMinimums(inCurrency);
-            if (currency.equals(base)) {
+            boolean planCurrency = currency.equals(base);
+            if (planCurrency) {
                 minimumsInBase = minimums;
             }
-            boolean planCurrency = currency.equals(base);
-            Money amount = planCurrency ? monthlyAmount : minimums;
             groups.add(
                     group(
                             strategy,
                             currency,
                             planCurrency,
-                            amount,
+                            planCurrency ? extra : Money.zero(currency),
                             minimums,
                             inCurrency,
                             paidOutsideTheLadder(facts, currency)));
         }
         return new PlanView(
                 strategy.name(),
-                monthlyAmount,
+                minimumsInBase.plus(extra),
+                extra,
                 minimumsInBase,
                 ranked,
                 List.copyOf(groups),
@@ -436,10 +429,11 @@ public class PayoffPlanService {
             PayoffStrategy strategy,
             Currency currency,
             boolean planCurrency,
-            Money amount,
+            Money extra,
             Money minimums,
             List<DebtFacts> inCurrency,
             Money paidOutside) {
+        Money amount = minimums.plus(extra);
         List<LadderDebt> ladderDebts = ladderDebts(inCurrency);
         Map<UUID, DebtFacts> byId = new HashMap<>();
         for (DebtFacts facts : inCurrency) {
@@ -458,18 +452,35 @@ public class PayoffPlanService {
         for (DebtFacts facts : inCurrency) {
             owed = owed.plus(facts.balance());
         }
-        Money surplus = amount.minus(minimums);
-        boolean belowMinimums = amount.compareTo(minimums) < 0;
+
+        // The chart's comparison line: the same order with no extra. Only where there is an extra
+        // to compare, since at none it is the plan itself.
+        PlanView.StrategyProjection selected =
+                projection(strategy, runs.get(strategy), byId, currency, true);
+        PlanView.StrategyProjection minimumsOnly =
+                extra.isPositive()
+                        ? projection(
+                                strategy,
+                                ladder.project(
+                                        strategy, minimums, ladderDebts, firstMonth(), paidOutside),
+                                byId,
+                                currency,
+                                false)
+                        : null;
+        boolean bothClear =
+                minimumsOnly != null
+                        && selected.debtFreeMonth() != null
+                        && minimumsOnly.debtFreeMonth() != null;
 
         return new PlanView.CurrencyGroup(
                 currency.getCurrencyCode(),
                 planCurrency,
                 amount,
                 minimums,
-                belowMinimums ? Money.zero(currency) : surplus,
+                extra,
                 owed,
-                belowMinimums,
-                projection(strategy, runs.get(strategy), byId, currency, true),
+                false,
+                selected,
                 projection(
                         PayoffStrategy.AVALANCHE,
                         runs.get(PayoffStrategy.AVALANCHE),
@@ -481,7 +492,14 @@ public class PayoffPlanService {
                         runs.get(PayoffStrategy.SNOWBALL),
                         byId,
                         currency,
-                        false));
+                        false),
+                minimumsOnly,
+                bothClear
+                        ? Math.toIntExact(
+                                ChronoUnit.MONTHS.between(
+                                        selected.debtFreeMonth(), minimumsOnly.debtFreeMonth()))
+                        : null,
+                bothClear ? minimumsOnly.totalInterest().minus(selected.totalInterest()) : null);
     }
 
     /**
@@ -743,16 +761,57 @@ public class PayoffPlanService {
     /**
      * What a currency group's projection is driven by.
      *
-     * <p>The plan's monthly amount for the household's own currency, and that group's <b>own
-     * minimums</b> for any other. The surplus exists in one currency and cannot be allocated in
-     * another without a rate the instance may not have (ADR-0022), so a second currency is
-     * projected at its minimums and the group reports the amount it assumed.
+     * <p>The group's own minimums, plus the plan's extra for the household's own currency. The
+     * extra exists in one currency and cannot be allocated in another without a rate the instance
+     * may not have (ADR-0022), so a second currency is projected at its minimums and the group
+     * reports the amount it assumed.
      */
     private static Money groupAmount(
             PayoffPlan plan, Currency base, Currency currency, List<DebtFacts> facts) {
-        return plan != null && currency.equals(base)
-                ? plan.monthlyAmount(currency)
-                : totalMinimums(facts);
+        Money minimums = totalMinimums(facts);
+        return currency.equals(base) ? minimums.plus(extraOf(plan, currency)) : minimums;
+    }
+
+    /** The minimums of the base-currency debts the plan ranks: the plan's total, less its extra. */
+    private static Money baseMinimums(List<DebtFacts> facts, Currency base) {
+        Money minimums = Money.zero(base);
+        for (DebtFacts debt : facts) {
+            if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
+                minimums = minimums.plus(debt.debt().minimumPayment());
+            }
+        }
+        return minimums;
+    }
+
+    /**
+     * The extra a request names, if it names one.
+     *
+     * <p>{@code extraAmount} is the figure itself. {@code monthlyAmount} is a total, minimums
+     * included, from a client that predates the extra: what it puts on top of today's minimums is
+     * the extra, and a total at or below them is no extra at all. Naming both is refused rather
+     * than one silently chosen.
+     */
+    private static Optional<Money> requestedExtra(
+            Currency currency, String monthlyAmount, String extraAmount, Money minimums) {
+        if (monthlyAmount != null && extraAmount != null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "send the extra or the monthly amount, not both",
+                    Map.of("field", "extraAmount"));
+        }
+        if (extraAmount != null) {
+            return Optional.of(
+                    AmountText.parse(
+                            extraAmount, currency, AmountText.Sign.NOT_NEGATIVE, "extraAmount"));
+        }
+        if (monthlyAmount != null) {
+            Money total =
+                    AmountText.parse(
+                            monthlyAmount, currency, AmountText.Sign.NOT_NEGATIVE, "monthlyAmount");
+            Money extra = total.minus(minimums);
+            return Optional.of(extra.isNegative() ? Money.zero(currency) : extra);
+        }
+        return Optional.empty();
     }
 
     private YearMonth firstMonth() {
@@ -763,8 +822,9 @@ public class PayoffPlanService {
         return plan == null ? PayoffStrategy.AVALANCHE : strategyNamed(plan.strategy());
     }
 
-    private static Money monthlyAmountOf(PayoffPlan plan, Currency currency) {
-        return plan == null ? Money.zero(currency) : plan.monthlyAmount(currency);
+    /** No plan row plans the minimums alone. */
+    private static Money extraOf(PayoffPlan plan, Currency currency) {
+        return plan == null ? Money.zero(currency) : plan.extraAmount(currency);
     }
 
     private static PayoffStrategy strategyNamed(String name) {

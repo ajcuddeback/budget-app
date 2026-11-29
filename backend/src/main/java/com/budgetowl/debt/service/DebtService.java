@@ -182,7 +182,7 @@ public class DebtService {
                 facts,
                 household.baseCurrency(),
                 billsAlreadyCounted,
-                plans.extraFor(household, facts).orElse(null));
+                plans.extraFor(household).orElse(null));
     }
 
     /**
@@ -672,9 +672,8 @@ public class DebtService {
         Money paying = entered;
         TermSource payingSource = TermSource.ENTERED;
         if (paying == null) {
-            // From the plan, and the minimum where the plan has no order to give — a monthly
-            // amount below the minimums produces no projection, and the debt is still paying
-            // something.
+            // From the plan, and the minimum where the plan has no order to give — the debt is
+            // not in the ladder, or the ladder pays nothing at all.
             paying = allocation == null ? debt.minimumPayment() : allocation.monthlyAmount();
             payingSource = TermSource.FROM_PLAN;
         }

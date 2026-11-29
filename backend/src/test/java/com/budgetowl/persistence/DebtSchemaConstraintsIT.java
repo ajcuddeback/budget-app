@@ -612,6 +612,22 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
     }
 
     @Test
+    void refusesANegativeExtra() {
+        assertThatThrownBy(
+                        () ->
+                                jdbc.update(
+                                        """
+                                        INSERT INTO payoff_plans
+                                            (id, household_id, strategy, monthly_amount,
+                                             extra_amount)
+                                        VALUES (?, ?, 'AVALANCHE', 0, -1)
+                                        """,
+                                        UUID.randomUUID(),
+                                        household))
+                .hasMessageContaining("ck_payoff_plans_extra_amount_not_negative");
+    }
+
+    @Test
     void refusesAStrategyOutsideTheThree() {
         assertThatThrownBy(() -> insertPlan(household, "HIGHEST_BALANCE_FIRST", "560.0000"))
                 .hasMessageContaining("ck_payoff_plans_strategy");

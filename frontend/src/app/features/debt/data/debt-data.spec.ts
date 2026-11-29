@@ -477,12 +477,12 @@ describe('DebtPlanService', () => {
   });
 
   it('asks the what-if as a GET that writes nothing, with the amount as a string', () => {
-    service.projection({ monthlyAmount: '610.0000' }).subscribe();
+    service.projection({ extraAmount: '310.0000' }).subscribe();
 
     const request = http.expectOne((candidate) => candidate.url === '/api/debt-plan/projection');
     expect(request.request.method).toBe('GET');
     expect(request.request.body).toBeNull();
-    expect(request.request.params.get('monthlyAmount')).toBe('610.0000');
+    expect(request.request.params.get('extraAmount')).toBe('310.0000');
     expect(request.request.params.has('strategy')).toBe(false);
   });
 

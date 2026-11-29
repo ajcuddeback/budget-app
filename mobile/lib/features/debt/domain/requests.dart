@@ -238,10 +238,11 @@ Map<String, Object?> customOrderBody(int version, List<String> order) => {
   'customOrder': order,
 };
 
-/// `PUT /api/debt-plan`, the monthly amount every date on the page derives from.
-Map<String, Object?> monthlyAmountBody(int version, String amount) => {
+/// `PUT /api/debt-plan`, the extra on top of the minimums. The server adds the minimums, which are
+/// always paid; this phone needs a server that reads `extraAmount`.
+Map<String, Object?> extraAmountBody(int version, String amount) => {
   'version': version,
-  'monthlyAmount': amount.trim(),
+  'extraAmount': amount.trim(),
 };
 
 /// Whether a patch would change anything beyond the version it carries.

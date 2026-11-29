@@ -1453,7 +1453,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // The household's own order. Answered only for an order the generator produced — all six a
       // three-debt household can choose — and loudly refused otherwise, never answered with a
       // plan for some other order. A PUT that keeps CUSTOM without naming an order (changing the
-      // monthly amount, say) keeps the order already chosen.
+      // extra, say) keeps the order already chosen.
       const sent = field('customOrder');
       const order = Array.isArray(sent) ? sent.join(',') : customOrder;
       const answer = order ? generated(`PUT /api/debt-plan CUSTOM ${order}`) : undefined;
@@ -1503,13 +1503,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // not asked produces a screenshot that is a lie in the user guide, so an unknown amount is
       // a loud 501 instead.
       const strategy = url.searchParams.get('strategy');
-      const monthlyAmount = url.searchParams.get('monthlyAmount');
+      const extraAmount = url.searchParams.get('extraAmount');
       // Under a household's own order the real server projects THAT order, so the what-if is
       // keyed on it. Answering with the avalanche what-if put "debt-free February 2029 — 4 months
       // sooner" under a plan that is not avalanche.
-      if (customOrder !== null && strategy === null && monthlyAmount !== null) {
+      if (customOrder !== null && strategy === null && extraAmount !== null) {
         const own = generated(
-          `GET /api/debt-plan/projection?monthlyAmount=${canonicalAmount(monthlyAmount)} CUSTOM ${customOrder}`,
+          `GET /api/debt-plan/projection?extraAmount=${canonicalAmount(extraAmount)} CUSTOM ${customOrder}`,
         );
         return own === undefined
           ? json(
@@ -1518,19 +1518,19 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               {
                 title: 'Not mocked',
                 status: 501,
-                detail: `No generated what-if at ${monthlyAmount} for the custom order ${customOrder}. Add it to DemoFixtureIT and regenerate.`,
+                detail: `No generated what-if at ${extraAmount} extra for the custom order ${customOrder}. Add it to DemoFixtureIT and regenerate.`,
               },
               'application/problem+json',
             )
           : json(route, 200, own);
       }
-      if (monthlyAmount === '955.00' || monthlyAmount === '955.0000') {
+      if (extraAmount === '310.00' || extraAmount === '310.0000') {
         return json(route, 200, DEMO_DEBT_WHAT_IF_PLUS_FIFTY);
       }
       if (strategy === 'SNOWBALL') {
         return json(route, 200, DEMO_DEBT_WHAT_IF);
       }
-      if (monthlyAmount === null || monthlyAmount === DEMO_DEBT_PLAN.monthlyAmount) {
+      if (extraAmount === null || extraAmount === DEMO_DEBT_PLAN.extraAmount) {
         return json(route, 200, DEMO_DEBT_PLAN);
       }
       return json(
@@ -1539,7 +1539,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         {
           title: 'Not mocked',
           status: 501,
-          detail: `No generated projection for monthlyAmount=${monthlyAmount}. Add it to DemoFixtureIT and regenerate.`,
+          detail: `No generated projection for extraAmount=${extraAmount}. Add it to DemoFixtureIT and regenerate.`,
         },
         'application/problem+json',
       );

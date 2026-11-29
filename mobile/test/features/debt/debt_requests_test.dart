@@ -205,23 +205,33 @@ void main() {
       expect(movedOrder(p, list, p.currency, 'deb-0005', -1, f), isNull, reason: 'top rung');
     });
 
-    test('the monthly amount', () {
+    test('the extra, on top of the minimums', () {
       expect(
-        monthlyAmountBody(plan('custom-moved').version, ' 2000 '),
+        extraAmountBody(plan('custom-moved').version, ' 1355 '),
         recorded.sent('custom-moved', 'PUT', '/api/debt-plan'),
       );
       expect(
-        monthlyAmountBody(plan('amount').version, '600'),
+        extraAmountBody(plan('amount').version, '0'),
         recorded.sent('amount', 'PUT', '/api/debt-plan'),
       );
     });
   });
 
   group('what the plan asks and says', () {
-    test('the what-if asks for the plan plus fifty, exactly, as recorded', () {
-      expect(whatIfAmount(plan('plans')), '955.0000');
-      expect(whatIfAmount(plan('below')), isNull, reason: 'a plan below its minimums asks nothing');
+    test('the what-if asks for the extra plus fifty, exactly, as recorded', () {
+      expect(whatIfAmount(plan('plans')), '310.0000');
+      expect(whatIfAmount(plan('minimums')), '50.0000', reason: 'no extra still asks about fifty');
       expect(whatIfAmount(plan('empty')), isNull, reason: 'no debt, no question');
+    });
+
+    test('says what the extra buys against minimums alone, from the server', () {
+      final group = plan('plans').planGroup!;
+      expect(group.minimumsOnly, isNotNull);
+      final saves = extraSavesOf(group, f)!;
+      expect(saves.key, 'debt.extraSaves.months');
+      expect(saves.params['months'], f.count(group.monthsSavedByExtra!));
+      expect(plan('minimums').planGroup!.minimumsOnly, isNull, reason: 'no extra, no comparison');
+      expect(extraSavesOf(plan('minimums').planGroup!, f), isNull);
     });
 
     test('a rate nobody can work out is "not available" — never 0%', () {
@@ -232,7 +242,6 @@ void main() {
 
     test('a debt that never clears says why, not a blank', () {
       expect(clearsOf(null, 'never-clears', f).key, 'debt.clears.never');
-      expect(clearsOf(null, 'plan-below-minimums', f).key, 'debt.clears.noPlan');
       expect(clearsOf('2027-12', null, f).params, {'month': '2027-12'});
     });
 
