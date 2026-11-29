@@ -5,19 +5,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.domain.Samples;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.YearMonth;
 import java.util.Currency;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Assume;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
-import net.jqwik.api.constraints.IntRange;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * The terms solver as a unit: no Spring, no database, no clock (docs/features/debt-plan.md, Testing
@@ -32,6 +29,7 @@ class DebtTermsSolverTest {
 
     private static final Currency GBP = Currency.getInstance("GBP");
     private static final YearMonth DECEMBER = YearMonth.of(2026, 12);
+    private static final long SEED = 20261129L;
 
     /** Month 1's interest already carried by a recorded payment, and nothing counted as paid. */
     private static final FirstMonth BOOKED = new FirstMonth(true, money("0.00"));
@@ -101,25 +99,55 @@ class DebtTermsSolverTest {
         assertThat(interest).isEqualTo(Money.of(new BigDecimal("1.9084"), gold));
     }
 
-    @Property(tries = 500)
+    @ParameterizedTest
+    @CsvSource({
+        // balance, apr, payment
+        "50.00, 0.000, 50.00",
+        "50.00, 39.999, 0.01",
+        "120.00, 0.050, 0.01", // interest is exactly half a penny, rounds down to even
+        "360.00, 0.050, 50000.00", // interest is exactly one and a half pennies, rounds up
+        "6180.00, 22.900, 185.00",
+        "500000.00, 39.999, 0.01", // the payment is far below the interest: principal negative
+        "500000.00, 0.001, 50000.00"
+    })
     void aPaymentInPenniesSplitsIntoPenniesThatAddUpExactly(
-            @ForAll("balances") BigDecimal balance,
-            @ForAll("rates") BigDecimal rate,
-            @ForAll("payments") BigDecimal paid) {
+            BigDecimal balance, BigDecimal rate, BigDecimal paid) {
         // The property interest is rounded to the minor unit for: a payment in pennies against a
         // balance in pennies splits into an interest and a principal that are each whole pennies,
         // sum to the payment exactly, and leave a balance in whole pennies — so both halves can be
         // shown to the penny and still add up, and the next month starts on the grid too.
+        assertSplitsIntoPennies(balance, rate, paid, "edge case");
+    }
+
+    @Test
+    void everySampledPaymentInPenniesSplitsIntoPenniesThatAddUpExactly() {
+        Random random = new Random(SEED);
+        for (int sample = 0; sample < 500; sample++) {
+            BigDecimal balance = balance(random);
+            BigDecimal rate = rate(random);
+            BigDecimal paid = Samples.decimal(random, "0.01", "50000.00", 2);
+
+            assertSplitsIntoPennies(balance, rate, paid, "seed " + SEED + ", sample " + sample);
+        }
+    }
+
+    private void assertSplitsIntoPennies(
+            BigDecimal balance, BigDecimal rate, BigDecimal paid, String context) {
         Money owed = Money.of(balance, GBP);
         Money amount = Money.of(paid, GBP);
 
         ProjectionMonth row =
                 ProjectionMonth.of(1, DECEMBER, owed, amount, solver.interestFor(owed, rate));
 
-        assertThat(row.interest().plus(row.principal())).isEqualTo(amount);
-        assertThat(pennies(row.interest())).as("interest %s", row.interest()).isTrue();
-        assertThat(pennies(row.principal())).as("principal %s", row.principal()).isTrue();
-        assertThat(pennies(row.balanceAfter())).as("balance %s", row.balanceAfter()).isTrue();
+        String input = "%s: %s at %s%% paying %s".formatted(context, balance, rate, paid);
+        assertThat(row.interest().plus(row.principal())).as(input).isEqualTo(amount);
+        assertThat(pennies(row.interest())).as("%s, interest %s", input, row.interest()).isTrue();
+        assertThat(pennies(row.principal()))
+                .as("%s, principal %s", input, row.principal())
+                .isTrue();
+        assertThat(pennies(row.balanceAfter()))
+                .as("%s, balance %s", input, row.balanceAfter())
+                .isTrue();
     }
 
     @Test
@@ -194,21 +222,60 @@ class DebtTermsSolverTest {
         assertThat(previousClose).isEqualTo(money("10000.00").minus(principals));
     }
 
-    @Property(tries = 200)
-    void theIterationAndTheLedgerAgree(
-            @ForAll("balances") BigDecimal balance,
-            @ForAll("rates") BigDecimal rate,
-            @ForAll @IntRange(min = 2, max = 180) int fraction) {
+    @ParameterizedTest
+    @CsvSource({
+        // balance, apr, fraction of the balance paid each month
+        "50.00, 0.000, 2",
+        "50.00, 39.999, 2",
+        "500000.00, 39.999, 2",
+        "500000.00, 0.000, 180",
+        "6180.00, 22.900, 36",
+        "10000.00, 15.000, 60",
+        "120.00, 0.050, 180"
+    })
+    void theIterationAndTheLedgerAgree(BigDecimal balance, BigDecimal rate, int fraction) {
+        assertThat(iterationAgreesWithLedger(balance, rate, fraction, "edge case"))
+                .as("the edge case %s at %s%% over %d must clear", balance, rate, fraction)
+                .isTrue();
+    }
+
+    @Test
+    void theIterationAndTheLedgerAgreeForEverySampledDebtThatClears() {
+        Random random = new Random(SEED);
+        int cleared = 0;
+        for (int sample = 0; sample < 200; sample++) {
+            BigDecimal balance = balance(random);
+            BigDecimal rate = rate(random);
+            int fraction = random.nextInt(2, 181);
+
+            if (iterationAgreesWithLedger(
+                    balance, rate, fraction, "seed " + SEED + ", sample " + sample)) {
+                cleared++;
+            }
+        }
+        assertThat(cleared).as("seed %d: samples that cleared", SEED).isGreaterThan(90);
+    }
+
+    /**
+     * False, asserting nothing, when the payment never clears: there is no ledger to agree with.
+     */
+    private boolean iterationAgreesWithLedger(
+            BigDecimal balance, BigDecimal rate, int fraction, String context) {
         Money owed = Money.of(balance, GBP);
         Money payment =
                 Money.of(
                         balance.divide(BigDecimal.valueOf(fraction), 2, RoundingMode.CEILING), GBP);
         Projection projection = solver.project(owed, rate, payment, DECEMBER);
-        Assume.that(projection.clears());
+        if (!projection.clears()) {
+            return false;
+        }
 
         int rowsInALedger = rowsALoggedHistoryWouldProduce(balance, rate, payment.amount());
 
-        assertThat(((Projection.Cleared) projection).monthsLeft()).isEqualTo(rowsInALedger);
+        assertThat(((Projection.Cleared) projection).monthsLeft())
+                .as("%s: %s at %s%% paying %s", context, balance, rate, payment)
+                .isEqualTo(rowsInALedger);
+        return true;
     }
 
     // ------------------------------------------------- month 1 already booked (ADR-0043)
@@ -438,17 +505,52 @@ class DebtTermsSolverTest {
         assertThat(((Projection.Cleared) solved.projection()).horizon()).isEqualTo(horizon);
     }
 
-    @Property(tries = 100)
+    @ParameterizedTest
+    @CsvSource({
+        // balance, apr, months
+        "50.00, 0.000, 2",
+        "50.00, 39.999, 240",
+        "500000.00, 0.000, 240",
+        "500000.00, 39.999, 2",
+        "500000.00, 39.999, 240",
+        "6180.00, 22.900, 36",
+        "10000.00, 15.000, 107"
+    })
     void aSolvedPaymentIsAFixedPointOfTheRoundTrip(
-            @ForAll("balances") BigDecimal balance,
-            @ForAll("rates") BigDecimal rate,
-            @ForAll @IntRange(min = 2, max = 240) int months) {
+            BigDecimal balance, BigDecimal rate, int months) {
+        assertThat(paymentIsAFixedPoint(balance, rate, months, "edge case"))
+                .as("the edge case %s at %s%% over %d months must solve", balance, rate, months)
+                .isTrue();
+    }
+
+    @Test
+    void everySampledSolvedPaymentIsAFixedPointOfTheRoundTrip() {
+        Random random = new Random(SEED);
+        int solved = 0;
+        for (int sample = 0; sample < 100; sample++) {
+            BigDecimal balance = balance(random);
+            BigDecimal rate = rate(random);
+            int months = random.nextInt(2, 241);
+
+            if (paymentIsAFixedPoint(
+                    balance, rate, months, "seed " + SEED + ", sample " + sample)) {
+                solved++;
+            }
+        }
+        assertThat(solved).as("seed %d: samples that solved", SEED).isGreaterThan(80);
+    }
+
+    /** False, asserting nothing, when the terms have no solution to round-trip. */
+    private boolean paymentIsAFixedPoint(
+            BigDecimal balance, BigDecimal rate, int months, String context) {
         Money owed = Money.of(balance, GBP);
         TermsSolution first =
                 solver.solve(
                         DebtTerms.solvingPayment(owed, rate, Horizon.ofMonths(months), DECEMBER));
-        Assume.that(first instanceof TermsSolution.Solved);
-        Money payment = ((TermsSolution.Solved) first).terms().payment();
+        if (!(first instanceof TermsSolution.Solved solvedFirst)) {
+            return false;
+        }
+        Money payment = solvedFirst.terms().payment();
 
         Horizon reached =
                 ((Projection.Cleared) solver.project(owed, rate, payment, DECEMBER)).horizon();
@@ -456,9 +558,11 @@ class DebtTermsSolverTest {
 
         assertThat(((TermsSolution.Solved) again).terms().payment())
                 .as(
-                        "a solver that is not self-consistent produces a plan that changes on every"
-                                + " read")
+                        "%s: %s at %s%% over %d months. A solver that is not self-consistent"
+                                + " produces a plan that changes on every read",
+                        context, balance, rate, months)
                 .isEqualTo(payment);
+        return true;
     }
 
     // --------------------------------------------------------------------- solving the apr
@@ -493,11 +597,41 @@ class DebtTermsSolverTest {
                 .isGreaterThan(60);
     }
 
-    @Property(tries = 60)
-    void aSolvedAprIsAFixedPointOfTheRoundTrip(
-            @ForAll("balances") BigDecimal balance,
-            @ForAll @IntRange(min = 6, max = 240) int months,
-            @ForAll @IntRange(min = 7, max = 120) int fraction) {
+    @ParameterizedTest
+    @CsvSource({
+        // balance, months, fraction of the balance paid each month
+        "50.00, 240, 120",
+        "6180.00, 36, 30",
+        "6180.00, 240, 120",
+        "500000.00, 8, 7",
+        "500000.00, 240, 120",
+        "10000.00, 8, 7"
+    })
+    void aSolvedAprIsAFixedPointOfTheRoundTrip(BigDecimal balance, int months, int fraction) {
+        assertThat(aprIsAFixedPoint(balance, months, fraction, "edge case"))
+                .as("the edge case %s over %d months at 1/%d must solve", balance, months, fraction)
+                .isTrue();
+    }
+
+    @Test
+    void everySampledSolvedAprIsAFixedPointOfTheRoundTrip() {
+        Random random = new Random(SEED);
+        int solved = 0;
+        for (int sample = 0; sample < 60; sample++) {
+            BigDecimal balance = balance(random);
+            int months = random.nextInt(6, 241);
+            int fraction = random.nextInt(7, 121);
+
+            if (aprIsAFixedPoint(
+                    balance, months, fraction, "seed " + SEED + ", sample " + sample)) {
+                solved++;
+            }
+        }
+        assertThat(solved).as("seed %d: samples that solved", SEED).isGreaterThan(30);
+    }
+
+    /** False, asserting nothing, when the terms have no solution to round-trip. */
+    private boolean aprIsAFixedPoint(BigDecimal balance, int months, int fraction, String context) {
         Money owed = Money.of(balance, GBP);
         Money payment =
                 Money.of(
@@ -505,14 +639,19 @@ class DebtTermsSolverTest {
         TermsSolution first =
                 solver.solve(
                         DebtTerms.solvingApr(owed, payment, Horizon.ofMonths(months), DECEMBER));
-        Assume.that(first instanceof TermsSolution.Solved);
-        BigDecimal rate = ((TermsSolution.Solved) first).terms().apr();
+        if (!(first instanceof TermsSolution.Solved solvedFirst)) {
+            return false;
+        }
+        BigDecimal rate = solvedFirst.terms().apr();
 
         Horizon reached =
                 ((Projection.Cleared) solver.project(owed, rate, payment, DECEMBER)).horizon();
         TermsSolution again = solver.solve(DebtTerms.solvingApr(owed, payment, reached, DECEMBER));
 
-        assertThat(((TermsSolution.Solved) again).terms().apr()).isEqualByComparingTo(rate);
+        assertThat(((TermsSolution.Solved) again).terms().apr())
+                .as("%s: %s paying %s over %d months", context, balance, payment, months)
+                .isEqualByComparingTo(rate);
+        return true;
     }
 
     @Test
@@ -670,42 +809,64 @@ class DebtTermsSolverTest {
                 .contains(String.valueOf(DebtTermsSolver.MAX_BISECTION_STEPS));
     }
 
-    @Property(tries = 100)
-    void noSolveEverExceedsTheBisectionCap(
-            @ForAll("balances") BigDecimal balance,
-            @ForAll("rates") BigDecimal rate,
-            @ForAll @IntRange(min = 1, max = 600) int months) {
+    @ParameterizedTest
+    @CsvSource({
+        // balance, apr, months
+        "50.00, 0.000, 1",
+        "50.00, 39.999, 600",
+        "500000.00, 0.000, 1",
+        "500000.00, 39.999, 600",
+        "500000.00, 0.001, 600",
+        "6180.00, 22.900, 36"
+    })
+    void noSolveEverExceedsTheBisectionCap(BigDecimal balance, BigDecimal rate, int months) {
+        assertThat(staysWithinTheBisectionCap(balance, rate, months, "edge case"))
+                .as("the edge case %s at %s%% over %d months must solve", balance, rate, months)
+                .isTrue();
+    }
+
+    @Test
+    void noSampledSolveEverExceedsTheBisectionCap() {
+        Random random = new Random(SEED);
+        int solved = 0;
+        for (int sample = 0; sample < 100; sample++) {
+            BigDecimal balance = balance(random);
+            BigDecimal rate = rate(random);
+            int months = random.nextInt(1, 601);
+
+            if (staysWithinTheBisectionCap(
+                    balance, rate, months, "seed " + SEED + ", sample " + sample)) {
+                solved++;
+            }
+        }
+        assertThat(solved).as("seed %d: samples that solved", SEED).isGreaterThan(80);
+    }
+
+    /** False, asserting nothing, when the terms have no solution whose steps could be counted. */
+    private boolean staysWithinTheBisectionCap(
+            BigDecimal balance, BigDecimal rate, int months, String context) {
         TermsSolution solution =
                 solver.solve(
                         DebtTerms.solvingPayment(
                                 Money.of(balance, GBP), rate, Horizon.ofMonths(months), DECEMBER));
-        Assume.that(solution instanceof TermsSolution.Solved);
+        if (!(solution instanceof TermsSolution.Solved solved)) {
+            return false;
+        }
 
-        assertThat(((TermsSolution.Solved) solution).bisectionSteps())
+        assertThat(solved.bisectionSteps())
+                .as("%s: %s at %s%% over %d months", context, balance, rate, months)
                 .isLessThanOrEqualTo(DebtTermsSolver.MAX_BISECTION_STEPS);
+        return true;
     }
 
     // -------------------------------------------------------------------------- fixtures
 
-    @Provide
-    Arbitrary<BigDecimal> balances() {
-        return Arbitraries.bigDecimals()
-                .between(new BigDecimal("50.00"), new BigDecimal("500000.00"))
-                .ofScale(2);
+    private static BigDecimal balance(Random random) {
+        return Samples.decimal(random, "50.00", "500000.00", 2);
     }
 
-    @Provide
-    Arbitrary<BigDecimal> rates() {
-        return Arbitraries.bigDecimals()
-                .between(BigDecimal.ZERO, new BigDecimal("39.999"))
-                .ofScale(3);
-    }
-
-    @Provide
-    Arbitrary<BigDecimal> payments() {
-        return Arbitraries.bigDecimals()
-                .between(new BigDecimal("0.01"), new BigDecimal("50000.00"))
-                .ofScale(2);
+    private static BigDecimal rate(Random random) {
+        return Samples.decimal(random, "0.000", "39.999", 3);
     }
 
     /** No digit below the penny: what a lender's statement, and the screen, can show exactly. */

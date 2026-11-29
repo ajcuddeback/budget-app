@@ -994,7 +994,7 @@ background job, because parsing happens inside the request.
   `BigDecimal` exists, and text over 64 characters is refused before lexing. **Test:**
   `ImportAmountLexerTest` covers `1E5`, `1e+10000000`, `NaN`, `Infinity`, `0x1p3`, `١٢٣`, `１２３`
   (full-width), `12abc`, `1.2.3`, `--5`, `(5)-`, 16 integer digits and 5 decimal places, each refused
-  with its code. A jqwik property: for every `BigDecimal` within `NUMERIC(19,4)`, formatting it in
+  with its code. A property test: for every `BigDecimal` within `NUMERIC(19,4)`, formatting it in
   each allowed style and lexing it back is exact, and **nothing in `ImportAmountLexer` references
   `double`, `float`, `NumberFormat` or `DecimalFormat`** (an ArchUnit rule on the import package).
 - *A member scripts previews in a loop to pin the CPU.* **Control:** a per-user rate limit, one
@@ -1296,10 +1296,10 @@ does not fit there:
   file appears in `java.io.tmpdir`.
 - **Atomicity.** A commit made to fail on its last row (a constraint violation injected through a
   test seam) leaves zero rows, zero new payees and no batch.
-- **A jqwik property for duplicates:** for any list of rows, including generated identical
+- **A property test for duplicates:** for any list of rows, including generated identical
   duplicates, importing it and then importing any permutation of it adds zero rows the second time.
   Importing a prefix and then the whole list adds exactly the suffix.
-- **A jqwik property for amounts:** round-trip exactness across every allowed separator style,
+- **A property test for amounts:** round-trip exactness across every allowed separator style,
   sign style and the full `NUMERIC(19,4)` range.
 - **The size cap in nginx is tested, not just configured** (gotchas: "a tool that silently discards
   unknown configuration"). A CI step sends a body just under and just over the cap through the real

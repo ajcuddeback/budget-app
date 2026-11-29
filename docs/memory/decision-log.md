@@ -45,8 +45,8 @@ So three layers were added (ADR-0024), each answering a question the one below i
 - **ArchUnit** — makes the dangerous shape unwritable rather than reviewable: no repository
   method returning financial data without a `householdId`, no `web` → `persistence`, no `double`
   for money.
-- **jqwik property tests** — for money and dates, where the interesting inputs are the ones
-  nobody enumerated.
+- **Property tests** — for money and dates, where the interesting inputs are the ones nobody
+  enumerated: edge cases written out, plus a seeded sample (testing-style.md).
 
 Coverage stays a hard gate. What changed is that meeting it is no longer mistaken for evidence.
 
