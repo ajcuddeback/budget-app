@@ -40,7 +40,16 @@
       "Bash(tools/userguide-check.sh*)",
       "Edit(userguide/**)",
       "Bash(tools/update-skills.sh*)",
-      "Bash(npx --yes skills*)"
+      "Bash(npx --yes skills*)",
+      "Edit(mobile/**)",
+      "Bash(flutter *)",
+      "Bash(dart *)",
+      "Edit(.claude/worktrees/*/backend/**)",
+      "Edit(.claude/worktrees/*/frontend/**)",
+      "Edit(.claude/worktrees/*/mobile/**)",
+      "Edit(.claude/worktrees/*/docs/**)",
+      "Edit(.claude/worktrees/*/tools/**)",
+      "Edit(.claude/worktrees/*/userguide/**)"
     ],
     "deny": [
       "Read(./.env)",
@@ -53,10 +62,7 @@
       "Bash(git push --force*)",
       "Bash(git push -f*)"
     ],
-    "ask": [
-      "Bash(docker *)",
-      "Bash(psql *)"
-    ]
+    "ask": ["Bash(docker *)", "Bash(psql *)"]
   },
   "hooks": {
     "SessionStart": [
