@@ -5,11 +5,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.budgetowl.auth.service.DeviceService;
 import com.budgetowl.household.service.HouseholdService;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -35,10 +38,13 @@ class HouseholdDevicesIT extends ApiTestBase {
 
     private final ListAppender<ILoggingEvent> audit = new ListAppender<>();
     private final Logger auditLogger = (Logger) LoggerFactory.getLogger(HouseholdService.class);
+    private final ListAppender<ILoggingEvent> deviceLog = new ListAppender<>();
+    private final Logger deviceLogger = (Logger) LoggerFactory.getLogger(DeviceService.class);
 
     @AfterEach
     void restoreTheSingletonIndex() {
         auditLogger.detachAppender(audit);
+        deviceLogger.detachAppender(deviceLog);
         jdbc.update("DELETE FROM households WHERE name = ?", THEIR_HOUSEHOLD);
         jdbc.execute("DROP INDEX IF EXISTS uq_households_singleton");
         jdbc.execute("CREATE UNIQUE INDEX uq_households_singleton ON households ((true))");
@@ -94,6 +100,145 @@ class HouseholdDevicesIT extends ApiTestBase {
 
         assertThat(outsider.get(DEVICES).status()).isEqualTo(403);
         assertThat(outsider.get(DEVICES).stringField("code")).isEqualTo("not-a-member");
+    }
+
+    @Test
+    void refusesAUserWithNoMembershipTheSignOut() {
+        Household household = seedHousehold();
+        ApiClient gracesPhone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        ApiClient outsider = outsiderWithoutAMembership();
+
+        ApiResponse response = outsider.delete(DEVICES + "/" + handle);
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.stringField("code")).isEqualTo("not-a-member");
+        assertThat(gracesPhone.get("/api/auth/me").status()).isEqualTo(200);
+    }
+
+    @Test
+    void refusesAMemberAndAViewerOnTheirPhonesAsOnTheirBrowsers() {
+        Household household = seedHousehold();
+        String gracesBrowser = onlySessionOf(household.owner(), "Grace");
+
+        for (ApiClient phone :
+                List.of(
+                        mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone"),
+                        mobile(VIEWER_EMAIL, VIEWER_SECRET, "Alan's phone"))) {
+            ApiResponse list = phone.get(DEVICES);
+            ApiResponse revoke = phone.delete(DEVICES + "/" + gracesBrowser);
+
+            assertThat(list.status()).isEqualTo(403);
+            assertThat(list.stringField("code")).isEqualTo("owner-only");
+            assertThat(revoke.status()).isEqualTo(403);
+            assertThat(revoke.stringField("code")).isEqualTo("owner-only");
+        }
+        assertThat(household.member().get("/api/auth/me").status()).isEqualTo(200);
+    }
+
+    @Test
+    void refusesABrowserSignOutWithoutTheCsrfToken() {
+        Household household = seedHousehold();
+        ApiClient gracesPhone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+
+        ApiResponse response =
+                signIn(OWNER_EMAIL, OWNER_SECRET).withoutCsrfToken().delete(DEVICES + "/" + handle);
+
+        assertThat(response.status()).isEqualTo(403);
+        assertThat(response.stringField("code")).isEqualTo("csrf-token-required");
+        assertThat(gracesPhone.get("/api/auth/me").status()).isEqualTo(200);
+        assertThat(labels(memberNamed(list(household.owner()), "Grace"))).contains("Grace's phone");
+    }
+
+    // ------------------------------------------------------------------------- the phone
+
+    @Test
+    void showsTheOwnersPhoneTheSameDevicesAsTheirBrowser() {
+        Household household = seedHousehold();
+        mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        ApiClient adasPhone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+
+        ApiResponse fromThePhone = adasPhone.get(DEVICES);
+
+        assertThat(fromThePhone.status()).isEqualTo(200);
+        JsonNode members = JSON.readTree(fromThePhone.body()).get("content");
+        assertThat(names(members)).containsExactlyInAnyOrder("Ada", "Grace", "Alan");
+        assertThat(handles(members)).isEqualTo(handles(list(household.owner())));
+    }
+
+    @Test
+    void signsOutAMembersDeviceFromTheOwnersPhone() {
+        Household household = seedHousehold();
+        ApiClient gracesPhone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        ApiClient adasPhone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+
+        ApiResponse response = adasPhone.delete(DEVICES + "/" + handle);
+
+        assertThat(response.status()).isEqualTo(204);
+        assertThat(gracesPhone.get("/api/auth/me").status()).isEqualTo(401);
+        assertThat(household.member().get("/api/auth/me").status()).isEqualTo(200);
+    }
+
+    // ------------------------------------------------------------------------- the owner's own
+
+    /**
+     * The API lists every member, the owner included; the web and phone screens leave the owner's
+     * entry out because their own devices are already the first list.
+     */
+    @Test
+    void listsTheOwnersOwnDevicesUnderTheirOwnEntryMarkingTheOneInUse() {
+        Household household = seedHousehold();
+
+        JsonNode members = list(household.owner());
+
+        JsonNode ada = memberNamed(members, "Ada");
+        assertThat(ada.get("memberId").asString())
+                .isEqualTo(membershipIdOf(OWNER_EMAIL).toString());
+        List<String> current = new ArrayList<>();
+        for (JsonNode member : members) {
+            for (JsonNode device : member.get("devices")) {
+                if (device.get("current").asBoolean()) {
+                    current.add(member.get("displayName").asString());
+                }
+            }
+        }
+        assertThat(current).containsExactly("Ada");
+    }
+
+    @Test
+    void signsOutTheOwnersOwnPhoneAsItWouldAnyMembers() {
+        Household household = seedHousehold();
+        ApiClient adasPhone = mobile(OWNER_EMAIL, OWNER_SECRET, "Ada's phone");
+        String handle = handleLabelled(household.owner(), "Ada", "Ada's phone");
+
+        ApiResponse response = household.owner().delete(DEVICES + "/" + handle);
+
+        assertThat(response.status()).isEqualTo(204);
+        assertThat(adasPhone.get("/api/auth/me").status()).isEqualTo(401);
+        assertThat(household.owner().get("/api/auth/me").status()).isEqualTo(200);
+    }
+
+    @Test
+    void listsAndSignsOutACoOwnersDevice() {
+        Household household = seedHousehold();
+        ApiResponse promoted =
+                household
+                        .owner()
+                        .patch(
+                                "/api/households/current/members/" + membershipIdOf(MEMBER_EMAIL),
+                                "{\"role\":\"OWNER\"}");
+        assertThat(promoted.status()).isEqualTo(200);
+        ApiClient gracesPhone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+
+        JsonNode grace = memberNamed(list(household.owner()), "Grace");
+        String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        ApiResponse response = household.owner().delete(DEVICES + "/" + handle);
+
+        assertThat(grace.get("role").asString()).isEqualTo("OWNER");
+        assertThat(response.status()).isEqualTo(204);
+        assertThat(gracesPhone.get("/api/auth/me").status()).isEqualTo(401);
     }
 
     // ------------------------------------------------------------------------- signing out
@@ -161,6 +306,90 @@ class HouseholdDevicesIT extends ApiTestBase {
 
         assertThat(token.status()).isEqualTo(404);
         assertThat(session.status()).isEqualTo(404);
+    }
+
+    @Test
+    void answers404ForARealHandleUnderTheOtherKindsPrefix() {
+        Household household = seedHousehold();
+        ApiClient gracesPhone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        String phone = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        String browser = onlySessionOf(household.owner(), "Grace");
+
+        ApiResponse phoneAsSession = household.owner().delete(DEVICES + "/s-" + phone.substring(2));
+        ApiResponse browserAsToken =
+                household.owner().delete(DEVICES + "/t-" + browser.substring(2));
+
+        assertThat(phoneAsSession.status()).isEqualTo(404);
+        assertThat(browserAsToken.status()).isEqualTo(404);
+        assertThat(gracesPhone.get("/api/auth/me").status()).isEqualTo(200);
+        assertThat(household.member().get("/api/auth/me").status()).isEqualTo(200);
+    }
+
+    @Test
+    void answers404AndWritesNoAuditLineForAPhoneAlreadySignedOut() {
+        Household household = seedHousehold();
+        ApiClient gracesPhone = mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        assertThat(gracesPhone.post("/api/auth/logout", null).status()).isEqualTo(204);
+        audit.start();
+        auditLogger.addAppender(audit);
+
+        ApiResponse replayed = household.owner().delete(DEVICES + "/" + handle);
+
+        assertThat(replayed.status()).isEqualTo(404);
+        assertThat(replayed.stringField("code")).isEqualTo("not-found");
+        assertThat(audit.list).isEmpty();
+    }
+
+    @Test
+    void answers404AndWritesNoAuditLineForAnExpiredPhone() {
+        Household household = seedHousehold();
+        mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        jdbc.update(
+                """
+                UPDATE auth_tokens
+                   SET created_at = now() - interval '2 hours',
+                       expires_at = now() - interval '1 minute'
+                 WHERE id = ?
+                """,
+                UUID.fromString(handle.substring(2)));
+        audit.start();
+        auditLogger.addAppender(audit);
+
+        ApiResponse response = household.owner().delete(DEVICES + "/" + handle);
+
+        assertThat(response.status()).isEqualTo(404);
+        assertThat(audit.list).isEmpty();
+        assertThat(liveTokens()).as("an expired token is not revoked after the fact").isEqualTo(1L);
+    }
+
+    @Test
+    void refusesAMalformedHandleAsABadRequest() {
+        Household household = seedHousehold();
+
+        ApiResponse refused = household.owner().delete(DEVICES + "/not-a-handle");
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.stringField("code")).isEqualTo("validation-failed");
+    }
+
+    @Test
+    void logsTheRevocationOfAPhoneByKindAndNeverByHandle() {
+        Household household = seedHousehold();
+        mobile(MEMBER_EMAIL, MEMBER_SECRET, "Grace's phone");
+        String handle = handleLabelled(household.owner(), "Grace", "Grace's phone");
+        deviceLog.start();
+        deviceLogger.addAppender(deviceLog);
+
+        household.owner().delete(DEVICES + "/" + handle);
+
+        assertThat(deviceLog.list.stream().map(ILoggingEvent::getFormattedMessage).toList())
+                .singleElement()
+                .asString()
+                .startsWith("device revoked")
+                .contains("kind=BEARER")
+                .doesNotContain(handle.substring(2));
     }
 
     @Test
@@ -268,6 +497,14 @@ class HouseholdDevicesIT extends ApiTestBase {
         List<String> labels = new ArrayList<>();
         member.get("devices").forEach(device -> labels.add(device.get("label").asString()));
         return labels;
+    }
+
+    private static Set<String> handles(JsonNode members) {
+        Set<String> handles = new HashSet<>();
+        for (JsonNode member : members) {
+            member.get("devices").forEach(device -> handles.add(device.get("id").asString()));
+        }
+        return handles;
     }
 
     private static List<String> kinds(JsonNode member) {

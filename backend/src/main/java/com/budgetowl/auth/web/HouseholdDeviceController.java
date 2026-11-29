@@ -55,7 +55,10 @@ public class HouseholdDeviceController {
     }
 
     /**
-     * @param id a handle from the list, exactly as {@code DELETE /api/auth/devices/{id}} takes
+     * @param id a handle from the list, exactly as {@code DELETE /api/auth/devices/{id}} takes. The
+     *     {@code @Pattern} is enforced without {@code @Validated}: Spring MVC validates constrained
+     *     handler parameters itself, so a malformed handle is a {@code 400} before the service is
+     *     reached.
      */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

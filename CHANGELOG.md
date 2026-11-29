@@ -22,6 +22,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   phones they are signed in on, each with **Sign out**. Members and viewers see only their own, as
   before. Each sign-out by an owner is written to the server log. (#42)
 
+### Fixed
+
+- Signing out a phone that is already signed out, or whose sign-in has expired, now answers "not
+  found" instead of pretending to succeed, and no longer writes a sign-out to the server log. The
+  server log line for a phone's sign-out no longer includes the device's id.
+
 ### Upgrading
 
 - Home needs no migration and no API change. After upgrading, the web app lands on Home instead of
@@ -49,8 +55,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   your minimums; minimums are always paid, so there is no "less than the minimums" any more. On
   upgrade a total at or above today's minimums becomes the extra above them, so every date stays
   where it was; a total below them is kept whole as the extra. When you pay a debt off after
-  setting your plan, its minimum stays in the plan and rolls down, so no other date slips: *"Extra $260 · plus $185 freed
-  from Visa"*. Archiving or deleting a debt takes its minimum out. **Balance to zero** adds
+  setting your plan, its minimum stays in the plan and rolls down, so no other date slips: _"Extra $260 · plus $185 freed
+  from Visa"_. Archiving or deleting a debt takes its minimum out. **Balance to zero** adds
   a dotted **Minimums only** line and says how much sooner and cheaper your extra makes it. Older
   phones keep working, and a new phone still shows the plan from an older server. (#35, #28)
 - **On the phone, select a bill's, income source's or envelope's name for its actions.** Edit,

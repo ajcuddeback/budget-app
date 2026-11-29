@@ -104,7 +104,8 @@ public class DeviceService {
      *
      * <p>Scoped to {@code userId} on both branches, so a caller cannot revoke somebody else's
      * session by guessing a handle — and an unknown handle is a {@code 404} whether it never
-     * existed or belongs to another user, which is the same rule as everywhere else (ADR-0008).
+     * existed or belongs to another user, which is the same rule as everywhere else (ADR-0008). A
+     * token that is already revoked or expired is unknown too, as a session that has ended is.
      */
     @Transactional
     public void revoke(UUID userId, String deviceId) {
@@ -143,14 +144,25 @@ public class DeviceService {
         log.info("all credentials revoked userId={}", userId);
     }
 
+    /**
+     * Only a live token counts as held. A revoked or expired one is not in anybody's list, so a
+     * replayed sign-out of it is a {@code 404} like any other unknown handle — and, because the
+     * caller logs on success, writes no audit line claiming a revocation that did not happen.
+     *
+     * <p>The log line carries the user and the kind, never the handle: a token's handle is its row
+     * id, and the audit trail does not need it to say who lost which kind of device.
+     */
     private Optional<CredentialTransport> revokeToken(UUID userId, String rawId) {
-        Optional<UUID> tokenId = parseUuid(rawId);
-        Optional<AuthToken> held = tokenId.flatMap(id -> tokens.findByIdAndUserId(id, userId));
+        Instant now = clock.instant();
+        Optional<AuthToken> held =
+                parseUuid(rawId)
+                        .flatMap(id -> tokens.findByIdAndUserId(id, userId))
+                        .filter(token -> token.isLiveAt(now));
         if (held.isEmpty()) {
             return Optional.empty();
         }
-        held.get().revokeAt(clock.instant());
-        log.info("device revoked userId={} tokenId={}", userId, tokenId.get());
+        held.get().revokeAt(now);
+        log.info("device revoked userId={} kind={}", userId, CredentialTransport.BEARER);
         return Optional.of(CredentialTransport.BEARER);
     }
 

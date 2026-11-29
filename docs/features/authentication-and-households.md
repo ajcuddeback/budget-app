@@ -82,11 +82,15 @@ recovery path that works from the host shell, because that is all the user has.
   self-contained.
 - An **`OWNER`** also sees **Household devices**: every member of their household by name and role,
   with each member's devices (label, kind, signed in, last used), and can sign any one of them
-  out. Same handles as the own list, so nothing shown is a credential; the lookup is confined to
-  members of the owner's verified household, so any other handle is a `404`; each sign-out is
-  logged as `member device revoked householdId= memberId= byUserId= kind=`. `MEMBER` and `VIEWER`
-  get `403 owner-only`. It ends that device only: the member can sign in again with their
-  password — to keep someone out, remove them from the household.
+  out. The API includes the owner's own entry (and co-owners'), with the device in use marked
+  `current`; the screens leave the owner's own entry out. Same handles as the own list, so nothing
+  shown is a credential. The lookup is confined to members of the owner's verified household, so
+  any other handle is a `404` — as is a token already revoked or expired, on both device
+  endpoints, so a replayed sign-out writes no audit line. Each sign-out is logged as `member
+  device revoked householdId= memberId= byUserId= kind=`, and the underlying `device revoked
+  userId= kind=` line carries no handle either. `MEMBER` and `VIEWER` get `403 owner-only`. It
+  ends that device only: the member can sign in again with their password — to keep someone out,
+  remove them from the household.
 - Logout invalidates server-side and is idempotent: logging out when not logged in also succeeds,
   revealing nothing.
 
