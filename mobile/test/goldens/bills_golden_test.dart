@@ -94,6 +94,12 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('bills-paid-from', [light, dark, large], (tester, v) async {
+    final phone = await billsPhone(tester, v, state: 'paid-from');
+    await scrollTo(tester, 'Phone');
+    return phone;
+  }),
+
   Scenario('bills-irregular-record', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v);
     await scrollTo(tester, 'Window cleaner');

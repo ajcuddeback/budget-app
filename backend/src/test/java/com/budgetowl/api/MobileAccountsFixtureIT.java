@@ -403,6 +403,54 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         readEnvelopes(record, you, logs.subList(0, 2));
         record.send(you, "GET", entries(holiday), null);
 
+        // Money flow (money-flow.md), from both sides: spending logged "Paid with" an account,
+        // opened from its entry in the ledger, a purchase already recorded put in an envelope, and
+        // a new transaction recorded straight into one. The purchase is recorded off the record.
+        UUID kitchen = spend(owner, everyday, "2026-08-18", "-23.80", "Corner Kitchen", null);
+        name(stable);
+        List<UUID> open = logs.subList(0, 2);
+        record.in("money-flow");
+        readEnvelopes(record, you, open);
+
+        ApiResponse paidWith =
+                record.sendThen(
+                        "paid-with",
+                        you,
+                        "POST",
+                        "/api/envelopes/" + groceries + "/entries",
+                        "{\"amount\":\"12.50\",\"date\":\"2026-08-20\",\"paidFromAccountId\":\"%s\"}"
+                                .formatted(everyday));
+        name(stable);
+        record.in("paid-with");
+        readEnvelopes(record, you, open);
+        record.send(you, "GET", "/api/transactions/" + paidWith.stringField("transactionId"), null);
+        record.send(
+                you,
+                "GET",
+                DemoFixtureIT.LEDGER + "&accountId=" + everyday + "&from=2026-08-20&to=2026-08-20",
+                null);
+
+        record.sendThen(
+                "put-in",
+                you,
+                "POST",
+                "/api/envelopes/" + eating + "/entries",
+                "{\"transactionId\":\"%s\"}".formatted(kitchen));
+        record.in("put-in");
+        readEnvelopes(record, you, open);
+
+        record.sendThen(
+                "recorded-in-envelope",
+                you,
+                "POST",
+                "/api/transactions",
+                ("{\"accountId\":\"%s\",\"date\":\"2026-08-20\",\"amount\":\"-9.75\","
+                                + "\"status\":\"CLEARED\",\"envelopeId\":\"%s\"}")
+                        .formatted(everyday, eating));
+        name(stable);
+        record.in("recorded-in-envelope");
+        readEnvelopes(record, you, open);
+
         write(record, "envelopes", stable);
     }
 

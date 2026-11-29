@@ -4,10 +4,12 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
@@ -17,6 +19,7 @@ import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
 import 'package:budget_owl/shared/figures.dart';
@@ -42,6 +45,8 @@ import 'package:material_ui/material_ui.dart';
 /// - **A bill has 0..n occurrences this month**, each its own row addressed by its due date. **Mark
 ///   paid is the only control in the open**, on a `DUE` row; the corrections are behind *Correct
 ///   this*. *Forget* is offered only on a recorded occurrence, with a confirmation.
+/// - **Mark paid records the payment in the account this person last paid a bill from** (money-flow
+///   step 1), and a paid row says "Paid from …", which opens the transaction.
 /// - **Owed is a balance, not part of the subtraction**; the fourth term is the minimums not
 ///   already a bill row.
 /// - **A `VIEWER` sees every figure and no write control.**
@@ -128,6 +133,26 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     _said(await openSheet(context, sheet));
   }
 
+  /// The account one-tap Mark paid records the payment in: the one this person last paid a bill
+  /// from, while it is still open and in the bill's currency; else none.
+  String _lastPaidFrom(Bill bill) =>
+      ref.read(lastAccountProvider.notifier).pick(AccountAction.billPayment, [
+        for (final account in payableAccounts(
+          ref.read(accountsProvider).data ?? const <Account>[],
+          bill.currency,
+        ))
+          account.id,
+      ]);
+
+  Future<void> _markPaid(Bill bill, BillOccurrence occurrence) => _run(
+    _rowId(occurrence),
+    bill.name,
+    () => ref
+        .read(billsWriterProvider)
+        .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: _lastPaidFrom(bill)),
+    context.l10n.bills_markedPaid,
+  );
+
   Future<void> _refresh() => Future.wait([
     ref.read(billsProvider(_query).notifier).refresh(),
     ref.read(incomeProvider(_period).notifier).refresh(),
@@ -143,6 +168,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final summary = ref.watch(periodSummaryProvider(_period));
     final categories = ref.watch(categoriesProvider).data ?? const <Category>[];
     final accounts = ref.watch(accountsProvider).data ?? const <Account>[];
+    // Read now, so one-tap Mark paid finds the remembered account already loaded.
+    ref.watch(lastAccountProvider);
     final month = combineSnapshots<_Month>([
       bills,
       income,
@@ -207,12 +234,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     BillSheet(categories: categories, currency: data.summary.currency),
                   ),
                   onBillActions: (bill) => _billActions(bill, categories),
-                  onMarkPaid: (bill, o) => _run(
-                    _rowId(o),
-                    bill.name,
-                    () => ref.read(billsWriterProvider).markPaid(bill.id, o.dueDate),
-                    l.bills_markedPaid,
-                  ),
+                  onMarkPaid: _markPaid,
                   onCorrect: _correct,
                   onUnmap: (bill, mapping) => _run(
                     mapping.ruleId,
@@ -252,12 +274,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     final writer = ref.read(billsWriterProvider);
     switch (choice) {
       case _Correction.markPaid:
-        await _run(
-          _rowId(occurrence),
-          bill.name,
-          () => writer.markPaid(bill.id, occurrence.dueDate),
-          l.bills_markedPaid,
-        );
+        await _markPaid(bill, occurrence);
       case _Correction.otherAmount:
         await _openSheet(RecordPaymentSheet(bill: bill, occurrence: occurrence));
       case _Correction.skip:
@@ -276,10 +293,15 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
         );
       case _Correction.forget:
         if (_offline()) return;
+        final account = occurrence.paidFromAccountName;
         final confirmed = await confirmAction(
           context,
           heading: l.bills_forgetHeading,
-          message: l.bills_forgetMessage,
+          // Forgetting is the absence of an assertion, not an assertion that it is due. A payment
+          // that recorded its transaction takes it with it, and the person is told first.
+          message: occurrence.recordedTransaction && account != null
+              ? l.bills_forgetRecordedMessage(account)
+              : l.bills_forgetMessage,
           action: l.bills_forget,
           destructive: true,
         );
@@ -1045,6 +1067,8 @@ class _OccurrenceRow extends StatelessWidget {
                 style: text.bodySmall?.copyWith(color: c.muted),
               ),
             ),
+          if (o.transactionId != null && o.paidFromAccountName != null)
+            PaidFromLink(account: o.paidFromAccountName!, transactionId: o.transactionId!),
           if (canWrite)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),

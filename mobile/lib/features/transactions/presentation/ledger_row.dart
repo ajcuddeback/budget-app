@@ -2,6 +2,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart' show Tag;
 import 'package:material_ui/material_ui.dart';
 
 /// What a row says where a payee's name goes.
@@ -27,7 +28,8 @@ String rowCategory(BuildContext context, Transaction t) {
 /// category and account, and the amount in a column that lines up down the list.
 ///
 /// The amount keeps its sign and its own currency (ADR-0022). Incoming money is coloured **and**
-/// signed; "Needs a category" is coloured **and** worded — neither relies on colour alone.
+/// signed; "Needs a category" is coloured **and** worded — neither relies on colour alone. A row
+/// that fulfils something in the plan says what: "Envelope: Groceries", "Bill: Rent".
 class LedgerRow extends StatelessWidget {
   const LedgerRow({
     required this.transaction,
@@ -58,6 +60,11 @@ class LedgerRow extends StatelessWidget {
     final badges = [
       if (t.status != TransactionStatus.cleared) context.message(t.status.messageKey),
       if (t.transfer) l.transactions_transfer,
+    ];
+    final fulfils = [
+      if (t.envelope case final EnvelopeChip envelope)
+        l.transactions_fulfilsEnvelope(envelope.name),
+      if (t.bill case final BillChip bill) l.transactions_fulfilsBill(bill.name),
     ];
 
     const big = Radius.circular(RadiusTokens.md + 2);
@@ -104,7 +111,8 @@ class LedgerRow extends StatelessWidget {
             button: onTap != null,
             label:
                 '${rowTitle(context, t)}, $amount, $secondary, ${context.date(t.date)}'
-                '${badges.isEmpty ? '' : ', ${badges.join(', ')}'}',
+                '${badges.isEmpty ? '' : ', ${badges.join(', ')}'}'
+                '${fulfils.isEmpty ? '' : ', ${fulfils.join(', ')}'}',
             excludeSemantics: true,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
@@ -131,6 +139,15 @@ class LedgerRow extends StatelessWidget {
                       ),
                       if (t.note != null)
                         Text(t.note!, style: text.bodySmall?.copyWith(color: c.muted)),
+                      if (fulfils.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+                          child: Wrap(
+                            spacing: SpaceTokens.s2,
+                            runSpacing: SpaceTokens.s1,
+                            children: [for (final chip in fulfils) Tag(chip)],
+                          ),
+                        ),
                     ],
                   ),
                   figure: Column(

@@ -80,4 +80,38 @@ final List<Scenario> scenarios = [
     await tapText(tester, 'Add an envelope');
     return phone;
   }),
+
+  // Money flow (money-flow.md): what Paid with recorded, from both sides.
+  Scenario('envelopes-paid-from', _sheet, (tester, v) async {
+    final phone = await _envelopes(tester, v, state: 'paid-with');
+    await tapText(tester, 'Show 4 entries');
+    await revealIn(tester, find.text('Paid from Everyday Checking').first);
+    return phone;
+  }),
+
+  Scenario('transactions-chips', _sheet, (tester, v) {
+    return signedInPhone(tester, v, file: 'envelopes', state: 'paid-with');
+  }),
+
+  Scenario('transactions-put-in-envelope', _sheet, (tester, v) async {
+    final phone = await signedInPhone(tester, v, file: 'envelopes', state: 'paid-with');
+    await tapText(tester, 'Corner Kitchen');
+    await tapText(tester, 'Put in envelope');
+    return phone;
+  }),
+
+  Scenario('transaction-add-envelope', _sheet, (tester, v) async {
+    final phone = await signedInPhone(tester, v, file: 'envelopes', state: 'put-in');
+    await tapText(tester, 'Record a transaction');
+    // The sheet's own list, not a text field's horizontal scrollable.
+    await tester.scrollUntilVisible(
+      find.text('Envelope'),
+      200,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+    );
+    await settle(tester);
+    return phone;
+  }),
 ];
