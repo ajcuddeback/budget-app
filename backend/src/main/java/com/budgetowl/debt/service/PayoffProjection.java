@@ -63,7 +63,7 @@ public sealed interface PayoffProjection {
     }
 
     /**
-     * Money the plan stops spending (#56): from {@code from}, no rung that takes roll-over is left,
+     * Money the plan stops spending: from {@code from}, no rung that takes roll-over is left,
      * and {@code amount} a month goes back to What's left.
      */
     record Returned(YearMonth from, Money amount) {
@@ -80,7 +80,7 @@ public sealed interface PayoffProjection {
     }
 
     /**
-     * When the plan's money starts rolling onto a rung (#56): <em>"From Dec 2030, when Suncoast
+     * When the plan's money starts rolling onto a rung: <em>"From Dec 2030, when Suncoast
      * clears, $4,279.20 a month goes to the mortgage: its $1,346.68 minimum plus $2,932.52 freed
      * and your extra."</em>
      *

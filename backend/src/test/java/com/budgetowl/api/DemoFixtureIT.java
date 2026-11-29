@@ -222,6 +222,9 @@ class DemoFixtureIT extends ApiTestBase {
             generated.put(
                     "GET /api/debts/" + debt.getKey() + "/payments",
                     household.owner().get("/api/debts/" + debt.getValue() + "/payments").body());
+            generated.put(
+                    "GET /api/debts/" + debt.getKey() + "/schedule",
+                    household.owner().get("/api/debts/" + debt.getValue() + "/schedule").body());
         }
 
         // What the log-a-payment sheet asks before anything is recorded: each debt at the amount
@@ -388,6 +391,56 @@ class DemoFixtureIT extends ApiTestBase {
                 "GET /api/debts/deb-9001", household.owner().get("/api/debts/" + estimated).body());
         generated.put(
                 "GET /api/debts/deb-9002", household.owner().get("/api/debts/" + stale).body());
+
+        // A mortgage paid through a $2,100 bill that carries $600 of escrow (ADR-0047): first as
+        // an existing install sees it, asked what the rest of the bill is, then answered. Added
+        // after the list was read, so the two states above keep the household they were taken in.
+        UUID mortgageBill =
+                UUID.fromString(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Mortgage payment","expectedAmount":"2100.00",
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                                        """)
+                                .stringField("id"));
+        UUID mortgage =
+                createDemoDebt(
+                        household,
+                        "Mortgage",
+                        "MORTGAGE",
+                        "Rocket Mortgage",
+                        "218454.93",
+                        "5.625",
+                        "1346.68",
+                        "250000.00",
+                        DEMO_STATEMENT_DATE.toString(),
+                        mortgageBill);
+        names.put(mortgage, "deb-9003");
+        names.put(mortgageBill, "bil-9003");
+        generated.put(
+                "GET /api/debts/deb-9003", household.owner().get("/api/debts/" + mortgage).body());
+        long version = household.owner().get("/api/debts/" + mortgage).numberField("version");
+        ApiResponse answered =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + mortgage,
+                                "{\"escrowPerPayment\":\"600.00\",\"originalTermMonths\":360,"
+                                        + "\"version\":"
+                                        + version
+                                        + "}");
+        if (answered.status() != 200) {
+            throw new AssertionError("could not answer the demo split: " + answered.body());
+        }
+        generated.put(
+                "GET /api/debts/deb-9003 ANSWERED",
+                household.owner().get("/api/debts/" + mortgage).body());
+        generated.put(
+                "GET /api/debts/deb-9003/schedule",
+                household.owner().get("/api/debts/" + mortgage + "/schedule").body());
 
         compareOrWrite(
                 canonicalise(render(generated, "DEBT_STATES"), seeded),

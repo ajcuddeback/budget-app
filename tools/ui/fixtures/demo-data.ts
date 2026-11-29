@@ -1530,6 +1530,18 @@ export const DEMO_DEBT_STATES = DEBT_STATES['GET /api/debts'];
 export const DEMO_DEBT_STATE_DETAIL = {
   'deb-9001': DEBT_STATES['GET /api/debts/deb-9001'],
   'deb-9002': DEBT_STATES['GET /api/debts/deb-9002'],
+  // A mortgage whose $2,100 bill carries $600 of escrow, before the household says so (ADR-0047).
+  'deb-9003': DEBT_STATES['GET /api/debts/deb-9003'],
+} as const;
+/** The same mortgage once the escrow is answered: $1,500 to the loan, $153.32 of it extra. */
+export const DEMO_DEBT_SPLIT_ANSWERED = DEBT_STATES['GET /api/debts/deb-9003 ANSWERED'];
+
+/** Each debt's amortization schedule, by year. */
+export const DEMO_DEBT_SCHEDULES = {
+  'deb-0001': DEBT_API['GET /api/debts/deb-0001/schedule'],
+  'deb-0002': DEBT_API['GET /api/debts/deb-0002/schedule'],
+  'deb-0003': DEBT_API['GET /api/debts/deb-0003/schedule'],
+  'deb-9003': DEBT_STATES['GET /api/debts/deb-9003/schedule'],
 } as const;
 
 export const DEMO_DEBT_PAYMENTS = {

@@ -7,7 +7,7 @@ import java.util.Currency;
 import java.util.List;
 
 /**
- * A debt's amortization schedule, month by month, grouped by year (#50; docs/features/debt-plan.md,
+ * A debt's amortization schedule, month by month, grouped by year (docs/features/debt-plan.md,
  * The schedule). An estimate on the monthly-interest rule.
  *
  * @param source {@code PLAN}, the rung's rows from the selected ladder, so the total interest is

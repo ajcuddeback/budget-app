@@ -194,7 +194,7 @@ public class DebtController {
      * request over the maximum is clamped rather than rejected.
      */
     /**
-     * The amortization schedule, by year (#50). Read-only and household-scoped; a {@code VIEWER}
+     * The amortization schedule, by year. Read-only and household-scoped; a {@code VIEWER}
      * may read it. At most 600 rows, the projection's own cap.
      */
     @GetMapping("/{id}/schedule")

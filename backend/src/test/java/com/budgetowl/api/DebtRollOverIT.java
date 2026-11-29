@@ -11,8 +11,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The roll-over in words, both dates on a debt's page, and a debt that takes no roll-over (#56;
- * docs/features/debt-plan.md, Rolling over, and a debt that takes none).
+ * The roll-over in words, both dates on a debt's page, and a debt that takes no roll-over
+ * (docs/features/debt-plan.md, Rolling over, and a debt that takes none).
  */
 class DebtRollOverIT extends ApiTestBase {
 

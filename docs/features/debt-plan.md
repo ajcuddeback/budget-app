@@ -423,9 +423,17 @@ labelled so.
 against the plan, on the plan page for the plan and on the debt page for the debt. The debt page's
 balance chart already carries the baseline as its at-minimum line.
 
-**A debt in the plan shows both dates** on its own page: *"Gone by May 2052 on its own minimum ·
+**A debt in the plan shows both dates** on its own page: *"Gone by May 2052 on its own payment ·
 April 2035 in your plan (roll-over from Dec 2030)"*. *Gone by* is still the debt's own projection,
-which the chart's last point matches.
+which the chart's last point matches. It says *payment*, not *minimum*: the debt's own projection
+includes its own regular extra and the confirmed part of its bill above the minimum.
+
+**The baseline starts at the plan's month 1; *Gone by* starts at the debt's next payment month.**
+They can differ by a month for the same payments. A debt whose linked bill is already paid this
+month (the demo mortgage: bill on the 1st, read on the 20th) is dated from next month on its own,
+so its *Gone by* is February 2052, while *each debt at its own minimum* pays from this month, like
+the plan it is compared against, and reads January 2052 with the same total interest. The saving
+compares like with like. Both dates appear on the same page, each in its own sentence.
 
 ### The schedule
 
@@ -451,8 +459,10 @@ The plan's chart draws a vertical marker at each rung's payoff month, labelled *
 (*"Credit cards · Jan 2028"* where that rung's month is also its type group's debt-free month). A
 marker's month is the rung's *Clears* month, from the same response. Where markers crowd on a phone,
 alternate labels are drawn and every one is listed under the chart; each marker has an accessible
-label. Colours are tokens (`design/README.md`, the `dataviz` guidance). Where snowball's line
-coincides with avalanche's, the key says *"Snowball gives the same date"*.
+label. Colours are tokens (`design/README.md`, the `dataviz` guidance). Labels sit in a band above
+the plot, in two alternating rows, so no label covers a line. Under the headline, when the plan in
+force is not snowball and snowball's debt-free month is the same as the plan's, the page says
+*"Snowball gives the same date"*; under snowball there is nothing to compare it with.
 
 ### Payments
 

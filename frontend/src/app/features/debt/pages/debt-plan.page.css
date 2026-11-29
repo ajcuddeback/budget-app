@@ -381,3 +381,49 @@
 .card-note {
   font-variant-numeric: tabular-nums;
 }
+
+/* By type: one line per kind of debt, its month the figure to read. */
+.type-groups {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.type-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-divider);
+}
+
+.type-group .row-sub {
+  grid-column: 1 / -1;
+}
+
+.type-when {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Before and after: two small charts side by side where there is room, stacked where not. */
+.before-after {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin-block-start: var(--space-3);
+}
+
+.before-after-title {
+  margin: 0 0 var(--space-2);
+  font-size: 0.9375rem;
+}
+
+/* The roll-over line is a sentence; held to one line it pushed the table past the card. */
+.debt-table .paying .row-sub {
+  display: block;
+  white-space: normal;
+  margin-block-start: var(--space-1);
+}

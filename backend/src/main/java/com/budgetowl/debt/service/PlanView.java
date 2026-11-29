@@ -236,7 +236,7 @@ public record PlanView(
 
     /** One point on the chart: what is still owed at the start of that month. */
     /**
-     * Before and after (#50): each debt at its own minimum against the plan, as what is owed at the
+     * Before and after: each debt at its own minimum against the plan, as what is owed at the
      * start of each month and the interest paid by then. Every line starts at the plan's month 1.
      */
     public record BeforeAfter(

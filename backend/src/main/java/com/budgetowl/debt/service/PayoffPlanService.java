@@ -294,7 +294,7 @@ public class PayoffPlanService {
         Currency base = household.baseCurrency();
         Money own = ownExtras(facts, base);
         // With no ranked debt left that takes roll-over, the plan spends neither its extra nor
-        // what was freed: that money is back in What's left (#56).
+        // what was freed: that money is back in What's left.
         boolean anyRanked = false;
         boolean anyTakesIt = false;
         for (DebtFacts debt : facts) {
@@ -525,7 +525,7 @@ public class PayoffPlanService {
             owed = owed.plus(facts.balance());
         }
 
-        // "Each debt at its own minimum" (#50, #56): every debt paid its minimum monthly from the
+        // "Each debt at its own minimum": every debt paid its minimum monthly from the
         // plan's month 1, on its own. What interest saved compares the plan against.
         YearMonth first = firstMonth();
         Map<UUID, Projection> baselines = new HashMap<>();
@@ -642,7 +642,7 @@ public class PayoffPlanService {
     }
 
     /**
-     * The before-and-after lines (#50): what is owed and the interest paid so far, each debt at its
+     * The before-and-after lines: what is owed and the interest paid so far, each debt at its
      * own minimum against the plan, from the plan's month 1. Each line is bounded and thinned on
      * its own, as every chart line is.
      */
@@ -756,7 +756,7 @@ public class PayoffPlanService {
         return series(ranked.rungs(), currency);
     }
 
-    /** The same line over some of the rungs: a type group's (#48). */
+    /** The same line over some of the rungs: a type group's. */
     private static BalanceSeries.Series series(
             List<PayoffProjection.Rung> rungs, Currency currency) {
         int months = 0;
@@ -798,7 +798,7 @@ public class PayoffPlanService {
     }
 
     /**
-     * One group per debt type with a debt the plan ranks in this currency (#48), read off the
+     * One group per debt type with a debt the plan ranks in this currency, read off the
      * selected strategy's ladder. Grouping changes no order and no payment: each group is the
      * latest of its own rungs' payoff months, and its line is the sum of its own rungs.
      */
@@ -860,7 +860,7 @@ public class PayoffPlanService {
 
     /**
      * The types with nothing left in the plan, in a currency, that the household still has: each
-     * says when its last debt was paid off (#48). Archived debts are not the household's to show.
+     * says when its last debt was paid off. Archived debts are not the household's to show.
      */
     private static List<PlanView.TypeGroup> clearedTypeGroups(
             List<DebtFacts> facts, Set<String> rankedTypes) {

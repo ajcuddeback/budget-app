@@ -128,6 +128,15 @@ export interface DebtFormValue {
   accountId: string;
   /** `''` means no bill carries this minimum — so it counts into Bills &amp; Income. */
   billId: string;
+  /** Per payment of the bill; `''` means none (ADR-0047). Offered only with a bill. */
+  escrowPerPayment: string;
+  insurancePerPayment: string;
+  feesPerPayment: string;
+  /** The household's own extra each month; `''` means none. */
+  extraPerMonth: string;
+  /** `''` means no original term. */
+  originalTermMonths: string;
+  noRollOver: boolean;
 }
 
 /** A blank form for a debt that does not exist yet. */
@@ -145,6 +154,12 @@ export function newDebtForm(): DebtFormValue {
     originalBalance: '',
     accountId: '',
     billId: '',
+    escrowPerPayment: '',
+    insurancePerPayment: '',
+    feesPerPayment: '',
+    extraPerMonth: '',
+    originalTermMonths: '',
+    noRollOver: false,
   };
 }
 
@@ -165,8 +180,24 @@ export function debtFormFrom(debt: Debt): DebtFormValue {
     originalBalance: debt.originalBalance === null ? '' : trimAmount(debt.originalBalance),
     accountId: debt.accountId ?? '',
     billId: debt.billId ?? '',
+    escrowPerPayment: trimmedOrEmpty(debt.escrowPerPayment),
+    insurancePerPayment: trimmedOrEmpty(debt.insurancePerPayment),
+    feesPerPayment: trimmedOrEmpty(debt.feesPerPayment),
+    extraPerMonth: trimmedOrEmpty(debt.extraPerMonth),
+    originalTermMonths:
+      debt.originalTermMonths === null || debt.originalTermMonths === undefined
+        ? ''
+        : String(debt.originalTermMonths),
+    noRollOver: debt.noRollOver ?? false,
   };
 }
+
+function trimmedOrEmpty(amount: string | null | undefined): string {
+  return amount === null || amount === undefined ? '' : trimAmount(amount);
+}
+
+/** The bill's three parts, three-way: `''` on a figure that was set clears it. */
+const PARTS = ['escrowPerPayment', 'insurancePerPayment', 'feesPerPayment'] as const;
 
 /**
  * The body for a new debt.
@@ -204,6 +235,26 @@ export function buildDebtCreate(form: DebtFormValue): CreateDebtRequest {
   }
   if (form.billId !== '') {
     request.billId = form.billId;
+    // Saving a new debt with its bill is answering what the bill carries (ADR-0047): the parts
+    // typed, and whatever is left counted as extra.
+    for (const part of PARTS) {
+      const value = form[part].trim();
+      if (value !== '') {
+        request[part] = value;
+      }
+    }
+    request.billSplitConfirmed = true;
+  }
+  const extra = form.extraPerMonth.trim();
+  if (extra !== '') {
+    request.extraPerMonth = extra;
+  }
+  const term = form.originalTermMonths.trim();
+  if (term !== '') {
+    request.originalTermMonths = Number(term);
+  }
+  if (form.noRollOver) {
+    request.noRollOver = true;
   }
   return request;
 }
@@ -261,7 +312,36 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
     patch.billId = billId;
   }
 
+  // The optional figures, each sent only when it changed. A part sent confirms the bill's split.
+  for (const part of PARTS) {
+    const change = amountChange(form[part], original[part] ?? null);
+    if (change !== undefined) {
+      patch[part] = change;
+    }
+  }
+  const extra = amountChange(form.extraPerMonth, original.extraPerMonth ?? null);
+  if (extra !== undefined) {
+    patch.extraPerMonth = extra;
+  }
+  const term = form.originalTermMonths.trim();
+  const storedTerm = original.originalTermMonths ?? null;
+  if (term === '' ? storedTerm !== null : Number(term) !== storedTerm) {
+    patch.originalTermMonths = term === '' ? null : Number(term);
+  }
+  if (form.noRollOver !== (original.noRollOver ?? false)) {
+    patch.noRollOver = form.noRollOver;
+  }
+
   return patch;
+}
+
+/** `undefined` for no change, `null` to clear, a string to set. */
+function amountChange(typed: string, stored: string | null): string | null | undefined {
+  const value = typed.trim();
+  if (value === '') {
+    return stored === null ? undefined : null;
+  }
+  return stored !== null && sameAmount(value, stored) ? undefined : value;
 }
 
 /**

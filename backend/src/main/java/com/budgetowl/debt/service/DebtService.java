@@ -491,7 +491,7 @@ public class DebtService {
     }
 
     /**
-     * The debt's amortization schedule (#50): its rows in the plan, or its own projection where the
+     * The debt's amortization schedule: its rows in the plan, or its own projection where the
      * plan does not rank it. Read-only, household-scoped, and a {@code VIEWER} may read it.
      *
      * @throws NotFoundException for a debt that is not this household's, as everywhere
@@ -561,7 +561,7 @@ public class DebtService {
                                 PayoffPlanService.MAXIMUM_SERIES_POINTS);
         BalanceSeries.Series atMinimum = minimumSeries(facts);
 
-        // Against "each debt at its own minimum" (#50), from the plan's month 1, as the plan
+        // Against "each debt at its own minimum", from the plan's month 1, as the plan
         // compares it: only for a debt the plan ranks.
         InterestSaved saved = null;
         PlanView.BeforeAfter beforeAfter = null;

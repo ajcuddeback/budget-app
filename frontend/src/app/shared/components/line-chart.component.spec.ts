@@ -17,6 +17,8 @@ function points(amounts: readonly string[], from = 1): ChartSeries['points'] {
     <app-line-chart
       [series]="series"
       [marker]="marker"
+      [markers]="markers"
+      [markersLabel]="'When each debt clears'"
       [label]="'Balance to zero'"
       chartId="test-chart"
       [assumption]="assumption"
@@ -28,6 +30,7 @@ function points(amounts: readonly string[], from = 1): ChartSeries['points'] {
 class Host {
   series: readonly ChartSeries[] = [];
   marker: ChartMarker | null = null;
+  markers: readonly ChartMarker[] = [];
   assumption = '';
   coincidentLabel = '';
   unavailable = '';
@@ -369,6 +372,31 @@ describe('LineChartComponent', () => {
     const swatches = Array.from(root.querySelectorAll('.chart-swatch'));
     expect(swatches[0].classList).toContain('tone-accent-2');
     expect(swatches[1].classList).toContain('is-compared');
+  });
+
+  it('labels alternate markers when they crowd, on alternating rows, and lists every one', () => {
+    // A month apart on a twelve-month line: about 9% of the width each, so they crowd.
+    host.markers = [
+      { month: '2027-02', label: 'Visa · Feb 2027' },
+      { month: '2027-03', label: 'Car · Mar 2027' },
+      { month: '2027-04', label: 'Loan · Apr 2027' },
+    ];
+    const year = Array.from({ length: 12 }, (_, index) => `${(11 - index) * 100}.0000`);
+    const root = render([{ ...avalanche, points: points(year) }]);
+
+    const labels = Array.from(root.querySelectorAll<HTMLElement>('.chart-marker-label'));
+    expect(labels.map((label) => label.textContent?.trim())).toEqual([
+      'Visa · Feb 2027',
+      'Loan · Apr 2027',
+    ]);
+    // The two drawn labels never share a row, so they cannot run into each other.
+    expect(labels.map((label) => label.style.insetBlockStart)).toEqual(['0rem', '1.25rem']);
+    expect(
+      Array.from(root.querySelectorAll('.chart-markers li')).map((item) => item.textContent),
+    ).toEqual(['Visa · Feb 2027', 'Car · Mar 2027', 'Loan · Apr 2027']);
+    expect(root.querySelector('.chart-markers')?.getAttribute('aria-label')).toBe(
+      'When each debt clears',
+    );
   });
 
   it('applies no tone to a line that asks for none', () => {

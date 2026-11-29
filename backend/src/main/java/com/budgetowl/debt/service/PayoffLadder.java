@@ -276,7 +276,7 @@ public final class PayoffLadder {
             }
 
             // What the plan did not spend, while a rung is still left after this month: only
-            // possible when every rung left refuses roll-over (#56).
+            // possible when every rung left refuses roll-over.
             Money unspent = budget;
             for (Money given : paid) {
                 unspent = unspent.minus(given);
@@ -340,7 +340,7 @@ public final class PayoffLadder {
      * @param floors each rung's own payment this month: its minimum, or what its bill pays, plus
      *     its own extra
      * @param deductions what each rung has already had this month, off its floor; null for none
-     *     <p>A rung that takes no roll-over (#56) is paid its floor and nothing more: what is left
+     *     <p>A rung that takes no roll-over is paid its floor and nothing more: what is left
      *     skips it to the next rung, and is left unspent when no rung takes it.
      */
     private static List<Money> allocate(
@@ -439,7 +439,7 @@ public final class PayoffLadder {
     }
 
     /**
-     * When the plan's money starts rolling onto {@code rung} (#56), or null: for the first rung
+     * When the plan's money starts rolling onto {@code rung}, or null: for the first rung
      * that takes roll-over, which has the extra from month 1; for a rung that takes none; where a
      * rung above it never clears; and where it clears before the money reaches it.
      *

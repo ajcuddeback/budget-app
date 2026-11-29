@@ -7,8 +7,8 @@ import java.math.RoundingMode;
 import java.util.Currency;
 
 /**
- * A loan's minimum checked against the annuity formula for its original terms (#50;
- * docs/features/debt-plan.md, A mortgage's original terms).
+ * A loan's minimum checked against the annuity formula for its original terms
+ * (docs/features/debt-plan.md, A mortgage's original terms).
  *
  * <p>{@code P = B·r ÷ (1 − (1 + r)^−n)}, {@code r = apr ÷ 1200}, and {@code B ÷ n} at a zero rate,
  * rounded half-even to the minor unit, as the projection rounds. <b>It never replaces the

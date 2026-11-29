@@ -22,8 +22,8 @@ import java.util.Objects;
  *     what the debt's own projection adds to its own payment every month (ADR-0047)
  * @param payoffMonth when this debt reaches zero under the plan, or null when it does not within
  *     the cap. Null rather than a comfortable guess
- * @param months the rung's rows in the plan, month 1 first: its schedule (#50)
- * @param rollOver when the plan's money starts rolling onto it, or null (#56)
+ * @param months the rung's rows in the plan, month 1 first: its schedule
+ * @param rollOver when the plan's money starts rolling onto it, or null
  */
 public record PlanAllocation(
         int rung,

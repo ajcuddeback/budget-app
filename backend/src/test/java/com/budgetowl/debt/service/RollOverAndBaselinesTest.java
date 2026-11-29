@@ -10,8 +10,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /**
- * The roll-over in words, a debt that takes none, and the two baselines, each named exactly (#56;
- * docs/features/debt-plan.md, Rolling over, and Interest saved, and the two baselines).
+ * The roll-over in words, a debt that takes none, and the two baselines, each named exactly
+ * (docs/features/debt-plan.md, Rolling over, and Interest saved, and the two baselines).
  */
 class RollOverAndBaselinesTest {
 

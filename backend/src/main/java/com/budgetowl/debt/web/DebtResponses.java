@@ -204,7 +204,7 @@ public final class DebtResponses {
     }
 
     /**
-     * When the plan's money starts rolling onto a debt (#56): from {@code fromMonth}, when {@code
+     * When the plan's money starts rolling onto a debt: from {@code fromMonth}, when {@code
      * afterName} clears, {@code amount} a month, of which {@code ownPayment} is its own and {@code
      * rolledIn} is freed money and the extra. Null for the first rung that takes roll-over, for a
      * debt that takes none, and where nothing reaches it.
@@ -236,7 +236,7 @@ public final class DebtResponses {
         }
     }
 
-    /** From {@code fromMonth}, {@code amount} a month the plan no longer needs (#56). */
+    /** From {@code fromMonth}, {@code amount} a month the plan no longer needs. */
     public record ReturnedResponse(String fromMonth, BigDecimal amount) {
 
         static ReturnedResponse of(com.budgetowl.debt.service.PayoffProjection.Returned returned) {
@@ -253,7 +253,7 @@ public final class DebtResponses {
     }
 
     /**
-     * The minimum checked against the annuity formula for the original terms (#50). Null without a
+     * The minimum checked against the annuity formula for the original terms. Null without a
      * term, an original balance or a rate. It never replaces the minimum.
      */
     public record OriginationCheckResponse(
@@ -523,7 +523,7 @@ public final class DebtResponses {
     }
 
     /**
-     * One debt type the household has, in one currency (#48), sorted soonest cleared first under
+     * One debt type the household has, in one currency, sorted soonest cleared first under
      * the plan's own debt-free month. A reading of the ladder; it changes no order or payment.
      *
      * @param debtFreeMonth when its last ranked debt clears; null when one never clears ({@code
@@ -563,7 +563,7 @@ public final class DebtResponses {
     }
 
     /**
-     * Interest saved against each debt at its own minimum (#50): the two interest figures and the
+     * Interest saved against each debt at its own minimum: the two interest figures and the
      * difference, so a screen shows the subtraction without doing it, and the two payoff months. An
      * estimate on the monthly-interest rule.
      *
@@ -599,7 +599,7 @@ public final class DebtResponses {
         }
     }
 
-    /** Before and after (#50): each debt at its own minimum against the plan. */
+    /** Before and after: each debt at its own minimum against the plan. */
     public record BeforeAfterResponse(
             List<SeriesPointResponse> baselineBalance,
             List<SeriesPointResponse> planBalance,
@@ -627,7 +627,7 @@ public final class DebtResponses {
     }
 
     /**
-     * A debt's amortization schedule, by year (#50). Strings on the wire (ADR-0006).
+     * A debt's amortization schedule, by year. Strings on the wire (ADR-0006).
      *
      * @param source {@code PLAN} or {@code OWN}: whose rows these are
      */
