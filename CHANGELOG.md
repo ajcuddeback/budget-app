@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### What's new
 
 - **Pay once, record it everywhere**, on the web and on the phone. Logging spending in an envelope
@@ -35,11 +37,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **On the phone, select a bill's, income source's or envelope's name for its actions.** Edit,
   Retire, Archive and Delete open from the name as well as from the small ⋮. (#34)
 
-### Behind the scenes
+### Fixed
 
 - Dropped a third-party testing library we no longer trust. Nothing you see changes.
 
-### After upgrading
+### Upgrading
 
 - Nothing you recorded changes. Existing links between envelope entries or bills and transactions
   stay links: undoing one never deletes the transaction. An older phone keeps working as before.
