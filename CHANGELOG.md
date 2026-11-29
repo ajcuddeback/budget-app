@@ -11,12 +11,14 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
 ### What's new
 
 - **Home**, on the web: the app now opens on one page showing how the month is going. What's
   left, bills coming up in the next two weeks, the envelopes running lowest, your accounts, goals
   and debt, each opening its own page. The weekly check-in card moves here from the top of
-  Transactions. Home only reads; nothing on it changes your budget.
+  Transactions. Home only reads; nothing on it changes your budget. (#40)
 - **Home on the phone.** The app now opens on Home: this month's What's left, bills coming up in
   the next two weeks, the envelopes running lowest, your accounts, goals and debt plan, each one
   tap from its own screen, with the weekly check-in's prompt at the top. Check-in moved from the
@@ -26,7 +28,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   phones they are signed in on, each with **Sign out**. Members and viewers see only their own, as
   before. Each sign-out by an owner is written to the server log. (#42)
 
-### Changed
+### Fixed
 
 - **The check-in's What's new separates what needs you from what is only to know**, on the web
   and on the phone. The heading counts only the questions, under **Needs you**; the paychecks are
@@ -37,15 +39,14 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Moving money into a credit card, or into an account linked to a debt, says it is a card
   payment**: the purchases were counted as spending when you made them, and the payment just
   settles them, so it has no category. (#43)
-
-### Fixed
-
 - Signing out a phone that is already signed out, or whose sign-in has expired, now answers "not
   found" instead of pretending to succeed, and no longer writes a sign-out to the server log. The
   server log line for a phone's sign-out no longer includes the device's id.
 
 ### Upgrading
 
+- Upgrade the server before installing the 0.4.0 phone app: the new app's Household devices and
+  paycheck lines read what only a 0.4.0 server sends.
 - Home needs no migration and no API change. After upgrading, the web app lands on Home instead of
   Transactions; bookmarks to `/transactions` and every other page still work. An upgraded phone
   opens on Home and finds Check-in at the top of More; a phone a release behind is unchanged.
