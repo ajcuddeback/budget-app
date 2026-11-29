@@ -482,7 +482,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "empty",
@@ -496,7 +497,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "empty",
@@ -1036,7 +1038,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "member",
@@ -1050,7 +1053,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "member",

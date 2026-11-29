@@ -193,6 +193,49 @@ void main() {
       expect(patchIsEmpty(billPatch(rent, withStart(null))), isTrue);
     });
 
+    test("a bill's Paid from is sent, set and cleared, and Mark paid uses it first", () {
+      const monthly = ScheduleForm(dayOfMonth: 5);
+      expect(
+        createBillBody(
+          const BillForm(
+            name: 'Netflix',
+            expectedAmount: '15',
+            schedule: monthly,
+            paidFromAccountId: 'amex',
+          ),
+        )['paidFromAccountId'],
+        'amex',
+      );
+      final rent = bill('plans', 'bil-0001');
+      BillForm paidFrom(String? id) => BillForm(
+        name: rent.name,
+        expectedAmount: rent.expectedAmount,
+        schedule: ScheduleForm.of(rent.schedule),
+        categoryId: rent.categoryId,
+        paidFromAccountId: id,
+      );
+      expect(billPatch(rent, paidFrom('amex')), {
+        'version': rent.version,
+        'paidFromAccountId': 'amex',
+      });
+      expect(patchIsEmpty(billPatch(rent, paidFrom(null))), isTrue);
+
+      expect(rent.markPaidAccount('checking'), 'checking', reason: 'no account of its own');
+      final onAmex = Bill.fromJson({
+        ...recorded.answer('plans', billsPath).objects('content').first,
+        'paidFromAccountId': 'amex',
+        'paidFromAccountName': 'AMEX',
+      });
+      expect(onAmex.markPaidAccount('checking'), 'amex');
+      final archived = Bill.fromJson({
+        ...recorded.answer('plans', billsPath).objects('content').first,
+        'paidFromAccountId': 'amex',
+        'paidFromAccountName': 'AMEX',
+        'paidFromAccountArchived': true,
+      });
+      expect(archived.markPaidAccount('checking'), isNull, reason: 'ask for another');
+    });
+
     test('retiring and restoring send the version and the flag', () {
       expect(
         activePatch(bill('bill-edited', 'bil-0005').version, active: false),

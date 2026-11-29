@@ -151,6 +151,27 @@ account it was **Paid from**: then the payment and a spending transaction (payee
 category the bill's) are written in one save and linked, and undoing the payment deletes it
 (`money-flow.md`, "Linked pairs"). The app never decides on its own that money moved.
 
+### A bill says which account it is paid from
+
+A bill has an optional **Paid from** account (`paidFromAccountId`, `V31`): any of the household's
+accounts in its base currency, a card included. Setting it to another household's account is a
+`404`, to one in another currency a `400 validation-failed` (`currency-mismatch`), and to an
+archived one a `409 account-archived`.
+
+- **Mark paid preselects it**, ahead of the account this person last paid a bill from, and the
+  payment sheet can change it for that one payment. A paid occurrence keeps the account its
+  transaction is really in (`OccurrenceResponse.paidFromAccountId`), whatever the bill says later.
+- **An archived account keeps showing**, marked archived (`paidFromAccountArchived`). The next
+  Mark paid opens the payment sheet with no account chosen and asks for another one.
+- **The Bills page shows it per bill and filters by it.** `GET /api/bills` adds `byAccount`: per
+  account, the bills paid from it and what they come to this month by the same rule as `total`
+  (*"On AMEX: Netflix, Spotify, Phone · $187.00 this month"*).
+- **A bill paid on a card becomes a card item**, unpaid until the card is paid (`money-flow.md`,
+  "Card items"), and the card's page lists the bills charged to it. What's left is unchanged: the
+  bill counts once, as a bill, whatever account pays it.
+- Deleting the account clears the bill's link (`ON DELETE SET NULL (paid_from_account_id)`).
+  Upgrading gives every existing bill none, so nothing changes until a household sets one.
+
 ### Occurrences are projected, not generated
 
 ADR-0032. Reading a period computes each active bill's occurrences from its schedule; nothing is
@@ -235,7 +256,8 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).
 
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
-  `amountVaries`, `tolerance`, `active`, `startDate` (nullable, `V30`).
+  `amountVaries`, `tolerance`, `active`, `startDate` (nullable, `V30`), `paidFromAccountId`
+  (nullable, `V31`).
 - `bill_occurrences`: `(billId, dueDate)` unique, `period` as a month label, `expectedAmount`,
   `status`, `actualAmount`, `paidDate`, `transactionId`, `recordedTransaction`, `statusSource`.
 - `income_sources`: `name`, `schedule` + parameters, `accountId` (nullable), `sourceOfTruth`,

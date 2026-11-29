@@ -34,8 +34,11 @@ so.
    **Mark paid** means the amount you budgeted, paid today. That's the ordinary case, so it's the
    only button kept out in the open.
 
-   It's paid from the account you last paid a bill from, if you've chosen one before. The first
-   time, it's paid from no account — use **Paid a different amount…** (below) to choose one.
+   It's paid from the bill's own **Paid from** account, if you set one when you
+   [added the bill](add-a-bill.md). Otherwise it's the account you last paid a bill from, or no
+   account the first time — use **Paid a different amount…** (below) to choose one for this
+   payment only. If the bill's account has since been archived, **Mark paid** opens that window
+   instead and asks which account you paid from this time.
 
 4. Check the row.
 
@@ -51,6 +54,12 @@ so.
 ![The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.](../images/mark-a-bill-paid--paid-from-row.png)
 
 A row paid from an account says **Paid from** and the account. Select it to see the transaction.
+It keeps the account it was really paid from, even if you change the bill's account later.
+
+To see only the bills one account pays, choose it in **Show bills paid from** above the list. A
+line under it says what they come to this month: _On Travel Card: Phone · $163.10 this month_.
+
+![Show bills paid from set to Travel Card, with On Travel Card: Phone · $163.10 this month underneath.](../images/mark-a-bill-paid--by-account.png)
 
 **You recorded this** on a row means exactly that: somebody in your household said so. Budget Owl
 never fills a row in on its own, so you can always tell a figure a person entered from one that is

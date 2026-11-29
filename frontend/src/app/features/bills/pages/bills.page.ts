@@ -33,9 +33,11 @@ import {
   buildIncomePatch,
   buildMarkPaidRecord,
   buildPaidRecord,
+  markPaidAccount,
   patchIsEmpty,
 } from '../data/bill-patch';
 import {
+  AccountBills,
   Bill,
   BillOccurrence,
   IncomeSource,
@@ -306,6 +308,10 @@ export class BillsPage {
       firstValueFrom(this.summaries.get(period)),
     ]);
     this.allBills.set(bills.content);
+    this.byAccount.set(bills.byAccount ?? []);
+    if (!this.byAccount().some((group) => group.accountId === this.accountFilter())) {
+      this.accountFilter.set('');
+    }
     this.billTotals.set({
       total: bills.total,
       outstanding: bills.outstanding,
@@ -389,18 +395,50 @@ export class BillsPage {
    * a bank app.
    */
   protected async markPaid(bill: Bill, occurrence: BillOccurrence): Promise<void> {
+    const account = markPaidAccount(bill, this.lastPaidFrom());
+    if (account === null) {
+      // The bill's own account is archived: ask for another rather than guess.
+      this.openPayment(bill, occurrence);
+      return;
+    }
     await this.run(
       occurrenceId(occurrence),
       bill.name,
       () =>
-        this.bills.record(
-          bill.id,
-          occurrence.dueDate,
-          buildMarkPaidRecord(new Date(), this.lastPaidFrom()),
-        ),
+        this.bills.record(bill.id, occurrence.dueDate, buildMarkPaidRecord(new Date(), account)),
       'bills.markedPaid',
     );
   }
+
+  /** What the payment sheet preselects: the bill's own account, else this person's last one. */
+  protected readonly paymentAccount = computed(() => {
+    const target = this.paymentDialog();
+    return target ? (markPaidAccount(target.bill, this.lastPaidFrom()) ?? '') : '';
+  });
+
+  // ----------------------------------------------------------------------- bills by account
+
+  /** `''` for every bill; otherwise the account whose bills are shown. */
+  protected readonly accountFilter = signal('');
+  protected readonly byAccount = signal<readonly AccountBills[]>([]);
+  protected readonly shownBills = computed(() => {
+    const filter = this.accountFilter();
+    return filter === ''
+      ? this.activeBills()
+      : this.activeBills().filter((bill) => bill.paidFromAccountId === filter);
+  });
+  protected readonly filteredAccount = computed(
+    () => this.byAccount().find((group) => group.accountId === this.accountFilter()) ?? null,
+  );
+  protected filterBy(event: Event): void {
+    this.accountFilter.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected readonly filteredNames = computed(() =>
+    this.shownBills()
+      .map((bill) => bill.name)
+      .join(', '),
+  );
 
   protected async skip(bill: Bill, occurrence: BillOccurrence): Promise<void> {
     await this.run(

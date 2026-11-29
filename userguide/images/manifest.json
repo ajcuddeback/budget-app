@@ -14,7 +14,7 @@
     "guide": "add-a-bill",
     "caption": "The Your bills card, with its totals and the Add a bill button.",
     "capturedAt": "2026-11-29",
-    "commit": "f308c46",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -32,7 +32,7 @@
     "guide": "add-a-bill",
     "caption": "The Add a bill window with a name and an amount filled in, and When it is due beneath them.",
     "capturedAt": "2026-11-29",
-    "commit": "f308c46",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -41,7 +41,7 @@
     "guide": "add-a-bill",
     "caption": "When it is due set to Every other week, with First payment 24 December 2026 and Day of the week set to Thursday from it.",
     "capturedAt": "2026-11-29",
-    "commit": "f308c46",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -50,7 +50,7 @@
     "guide": "add-a-bill",
     "caption": "When it is due set to Irregular, with a note that it has no set date and you record each payment as it happens.",
     "capturedAt": "2026-11-29",
-    "commit": "f308c46",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -59,7 +59,16 @@
     "guide": "add-a-bill",
     "caption": "When it is due set to Every month, with Day of the month set to 5 and a note about shorter months.",
     "capturedAt": "2026-11-29",
-    "commit": "f308c46",
+    "commit": "4b511cd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-a-bill--paid-from",
+    "file": "userguide/images/add-a-bill--paid-from.png",
+    "guide": "add-a-bill",
+    "caption": "Paid from, with Travel Card chosen.",
+    "capturedAt": "2026-11-29",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -86,7 +95,7 @@
     "guide": "add-a-bill",
     "caption": "Starts on, under When it is due, left empty for a bill you already pay.",
     "capturedAt": "2026-11-29",
-    "commit": "f308c46",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -95,7 +104,7 @@
     "guide": "add-a-bill",
     "caption": "The amount varies ticked, with a Give or take box underneath it.",
     "capturedAt": "2026-11-29",
-    "commit": "f308c46",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -1485,6 +1494,15 @@
     "viewport": "1280x720"
   },
   {
+    "name": "mark-a-bill-paid--by-account",
+    "file": "userguide/images/mark-a-bill-paid--by-account.png",
+    "guide": "mark-a-bill-paid",
+    "caption": "Show bills paid from set to Travel Card, with what its bills come to this month underneath.",
+    "capturedAt": "2026-11-29",
+    "commit": "4b511cd",
+    "viewport": "1280x720"
+  },
+  {
     "name": "mark-a-bill-paid--correct-open",
     "file": "userguide/images/mark-a-bill-paid--correct-open.png",
     "guide": "mark-a-bill-paid",
@@ -1579,8 +1597,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-from-row.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.",
-    "capturedAt": "2026-11-28",
-    "commit": "5e732e1",
+    "capturedAt": "2026-11-29",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -1859,7 +1877,7 @@
     "guide": "pay-a-credit-card",
     "caption": "The Accounts screen, where a card’s name opens its own page.",
     "capturedAt": "2026-11-29",
-    "commit": "9097de3",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -1868,7 +1886,16 @@
     "guide": "pay-a-credit-card",
     "caption": "The Add to debt plan window. The APR comes from the card.",
     "capturedAt": "2026-11-29",
-    "commit": "9097de3",
+    "commit": "4b511cd",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-credit-card--bills",
+    "file": "userguide/images/pay-a-credit-card--bills.png",
+    "guide": "pay-a-credit-card",
+    "caption": "Bills paid with this card: the Phone bill, and what it comes to this month.",
+    "capturedAt": "2026-11-29",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -1877,7 +1904,7 @@
     "guide": "pay-a-credit-card",
     "caption": "The Travel Card’s page: what it owes against its limit, its unpaid items with their ages, and its payments.",
     "capturedAt": "2026-11-29",
-    "commit": "9097de3",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -1886,7 +1913,7 @@
     "guide": "pay-a-credit-card",
     "caption": "The Log interest window, with the amount from the statement.",
     "capturedAt": "2026-11-29",
-    "commit": "9097de3",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -1895,7 +1922,7 @@
     "guide": "pay-a-credit-card",
     "caption": "After paying: City Transit is paid, Corner Kitchen still owes what the $80 did not cover, and the payment is listed with Undo.",
     "capturedAt": "2026-11-29",
-    "commit": "9097de3",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {
@@ -1904,7 +1931,7 @@
     "guide": "pay-a-credit-card",
     "caption": "The Pay window with $80 entered: the oldest item it covers in full is ticked for you.",
     "capturedAt": "2026-11-29",
-    "commit": "9097de3",
+    "commit": "4b511cd",
     "viewport": "1280x720"
   },
   {

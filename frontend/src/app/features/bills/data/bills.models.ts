@@ -112,6 +112,14 @@ export interface Bill {
    * payment. Optional so an older server's response still type-checks; absent reads as none.
    */
   startDate?: string | null;
+  /**
+   * "Paid from": the account Mark paid preselects, a card included. Optional so an older server's
+   * response still type-checks; absent reads as none. An archived one is still named, and marked.
+   */
+  paidFromAccountId?: string | null;
+  paidFromAccountName?: string | null;
+  paidFromAccountArchived?: boolean;
+  paidFromCard?: boolean;
   /** This month's, in date order. Empty is ordinary — see {@link BillOccurrence}. */
   occurrences: BillOccurrence[];
   /**
@@ -143,6 +151,18 @@ export interface BillsPage {
   outstanding: string;
   overdue: string;
   currency: string;
+  /** The bills each account pays, and what they come to this month. Absent from an older server. */
+  byAccount?: AccountBills[];
+}
+
+/** "On AMEX: Netflix, Spotify, Phone · $187.00 this month". */
+export interface AccountBills {
+  accountId: string;
+  accountName: string;
+  archived: boolean;
+  billIds: string[];
+  /** By the rule `total` uses: paid at what was paid, skipped not at all. */
+  total: string;
 }
 
 export interface CreateBillRequest {
@@ -154,6 +174,7 @@ export interface CreateBillRequest {
   /** Required when `amountVaries`, refused when not: the server will not guess either way. */
   tolerance?: string;
   startDate?: string;
+  paidFromAccountId?: string;
 }
 
 /**
@@ -173,6 +194,8 @@ export interface UpdateBillRequest {
   active?: boolean;
   /** Three-way, as `categoryId` is. */
   startDate?: string | null;
+  /** Three-way, as `categoryId` is. */
+  paidFromAccountId?: string | null;
 }
 
 /**

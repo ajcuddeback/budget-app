@@ -378,11 +378,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-everyday-checking-out-500",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-emergency-fund-in-500",
+        "accountId" : "acc-emergency-fund",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -401,11 +401,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-emergency-fund-in-500",
-        "accountId" : "acc-emergency-fund",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-everyday-checking-out-500",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -553,17 +553,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-01-everyday-checking-out-1450",
+        "id" : "row-2026-08-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-08-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -576,17 +576,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-01-everyday-checking-in-3200",
+        "id" : "row-2026-08-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-08-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1767,7 +1767,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "demo",
@@ -1781,7 +1782,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "demo",
@@ -2836,11 +2838,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-everyday-checking-out-500",
-        "accountId" : "acc-everyday-checking",
-        "accountName" : "Everyday Checking",
+        "id" : "row-2026-08-16-emergency-fund-in-500",
+        "accountId" : "acc-emergency-fund",
+        "accountName" : "Emergency Fund",
         "date" : "2026-08-16",
-        "amount" : "-500.0000",
+        "amount" : "500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -2859,11 +2861,11 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-16-emergency-fund-in-500",
-        "accountId" : "acc-emergency-fund",
-        "accountName" : "Emergency Fund",
+        "id" : "row-2026-08-16-everyday-checking-out-500",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
         "date" : "2026-08-16",
-        "amount" : "500.0000",
+        "amount" : "-500.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
@@ -3011,17 +3013,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-01-everyday-checking-out-1450",
+        "id" : "row-2026-08-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-08-01",
-        "amount" : "-1450.0000",
+        "amount" : "3200.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-rent",
-        "categoryName" : "Rent",
-        "categoryParentName" : "Bills",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -3034,17 +3036,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-01-everyday-checking-in-3200",
+        "id" : "row-2026-08-01-everyday-checking-out-1450",
         "accountId" : "acc-everyday-checking",
         "accountName" : "Everyday Checking",
         "date" : "2026-08-01",
-        "amount" : "3200.0000",
+        "amount" : "-1450.0000",
         "currency" : "USD",
         "payeeId" : null,
         "payeeName" : null,
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "categoryId" : "cat-rent",
+        "categoryName" : "Rent",
+        "categoryParentName" : "Bills",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4225,7 +4227,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer",
@@ -4239,7 +4242,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer",

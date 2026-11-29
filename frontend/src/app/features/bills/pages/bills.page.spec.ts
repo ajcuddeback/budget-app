@@ -556,6 +556,43 @@ describe('BillsPage', () => {
     });
   });
 
+  it('pays from the bill’s own account, and says which on the row', async () => {
+    const fixture = await render({
+      bills: [{ ...RENT, paidFromAccountId: 'amex', paidFromAccountName: 'AMEX' }],
+    });
+    bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+    expect(text(fixture)).toContain('Paid from AMEX');
+    buttonNamed(root(fixture), /Mark paid/).click();
+    await settle(fixture);
+
+    expect(bills.record).toHaveBeenCalledWith(
+      'b1',
+      '2026-08-15',
+      expect.objectContaining({ status: 'PAID', paidFromAccountId: 'amex' }),
+    );
+  });
+
+  it('asks for another account when the bill’s own is archived, rather than using it', async () => {
+    const fixture = await render({
+      bills: [
+        {
+          ...RENT,
+          paidFromAccountId: 'amex',
+          paidFromAccountName: 'AMEX',
+          paidFromAccountArchived: true,
+        },
+      ],
+    });
+
+    expect(text(fixture)).toContain('Paid from AMEX · archived');
+    buttonNamed(root(fixture), /Mark paid/).click();
+    await settle(fixture);
+
+    expect(bills.record).not.toHaveBeenCalled();
+    expect(root(fixture).querySelector('dialog')).not.toBeNull();
+  });
+
   it('says an occurrence is overdue', async () => {
     const fixture = await render({
       bills: [{ ...RENT, occurrences: [due({ overdue: true })] }],

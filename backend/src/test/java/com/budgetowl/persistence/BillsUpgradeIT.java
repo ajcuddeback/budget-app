@@ -142,6 +142,14 @@ class BillsUpgradeIT {
     }
 
     @Test
+    void no_bill_is_paid_from_an_account_until_the_household_says_so() {
+        BillsForPeriod august = bills.list(OWNER, AUGUST, true);
+
+        assertThat(august.bills()).allMatch(bill -> bill.paidFrom() == null);
+        assertThat(august.byAccount()).isEmpty();
+    }
+
+    @Test
     void the_payment_recorded_before_it_is_kept_and_marked() {
         BillView childcare =
                 bills.list(OWNER, YearMonth.from(PAID_EARLY), false).bills().stream()

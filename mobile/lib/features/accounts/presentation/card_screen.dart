@@ -9,9 +9,12 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/data/cards.dart';
+import 'package:budget_owl/features/bills/data/bills_repository.dart';
+import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -223,6 +226,7 @@ class _CardBody extends ConsumerWidget {
               ),
           ],
         ),
+        _BillsOnCard(accountId: card.accountId, today: today),
       ],
     );
   }
@@ -244,6 +248,42 @@ class _CardBody extends ConsumerWidget {
 
   /// `22.900` is "22.9".
   static String _rate(String apr) => Decimal.parse(apr).toString();
+}
+
+/// The bills whose Paid from is this card, and what they come to this month (money-flow.md, "Card
+/// items"). Nothing at all while they load or when there are none.
+class _BillsOnCard extends ConsumerWidget {
+  const _BillsOnCard({required this.accountId, required this.today});
+
+  final String accountId;
+  final CalendarDate today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final period = YearMonth(today.year, today.month);
+    final page = ref.watch(billsProvider(BillsQuery(period, includeInactive: false))).data;
+    if (page == null) return const SizedBox.shrink();
+    final bills = [
+      for (final bill in page.content)
+        if (bill.paidFromAccountId == accountId) bill,
+    ];
+    if (bills.isEmpty) return const SizedBox.shrink();
+    final group = page.byAccount.where((g) => g.accountId == accountId).firstOrNull;
+    return PlanCard(
+      title: l.card_billsHeading,
+      children: [
+        for (final bill in bills)
+          _Line(
+            title: bill.name,
+            sub: scheduleSaid(l, bill.schedule, context.localeName),
+            figure: AmountText(bill.money(bill.expectedAmount)),
+          ),
+        if (group != null)
+          CardNote(l.card_billsTotal(context.money(Money.fromWire(group.total, page.currency)))),
+      ],
+    );
+  }
 }
 
 class _Line extends StatelessWidget {

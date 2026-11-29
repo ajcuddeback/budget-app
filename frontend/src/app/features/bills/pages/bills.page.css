@@ -46,6 +46,11 @@
   color: var(--color-muted);
 }
 
+.account-filter {
+  max-inline-size: 24rem;
+  margin-block-end: var(--space-3);
+}
+
 .terms dd {
   margin: 0;
   font-variant-numeric: tabular-nums;

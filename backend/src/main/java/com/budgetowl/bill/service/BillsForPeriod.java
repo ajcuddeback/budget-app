@@ -2,6 +2,7 @@ package com.budgetowl.bill.service;
 
 import com.budgetowl.common.Money;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * One month's bills and what they come to.
@@ -15,12 +16,50 @@ import java.util.List;
  * @param outstanding the part of {@code total} not yet settled. The secondary figure: "£340 of
  *     £1,200 still to pay"
  * @param overdue the part of {@code outstanding} whose due date has passed
+ * @param byAccount the listed bills with a Paid from account, grouped by it, in name order
  */
-public record BillsForPeriod(List<BillView> bills, Money total, Money outstanding, Money overdue) {
+public record BillsForPeriod(
+        List<BillView> bills,
+        Money total,
+        Money outstanding,
+        Money overdue,
+        List<AccountBills> byAccount) {
 
     /** Redacted — see {@code BillView}. */
     @Override
     public String toString() {
         return "BillsForPeriod[bills=" + bills.size() + "]";
+    }
+
+    /**
+     * What one bill adds to {@link #total}: a paid occurrence at what was paid, a due one at what
+     * was budgeted, a skipped one nothing.
+     */
+    public static Money monthAmount(BillView bill) {
+        Money sum = Money.zero(bill.expectedAmount().currency());
+        for (OccurrenceView occurrence : bill.occurrences()) {
+            sum =
+                    switch (occurrence.status()) {
+                        case SKIPPED -> sum;
+                        case PAID -> sum.plus(occurrence.actualAmount());
+                        case DUE -> sum.plus(occurrence.expectedAmount());
+                    };
+        }
+        return sum;
+    }
+
+    /**
+     * The bills one account pays: "On AMEX: Netflix, Spotify, Phone · $187.00 this month".
+     *
+     * @param total what those bills come to this month, by the rule {@link #total} uses
+     */
+    public record AccountBills(
+            UUID accountId, String accountName, boolean archived, List<UUID> billIds, Money total) {
+
+        /** Redacted — see {@code BillView}. */
+        @Override
+        public String toString() {
+            return "AccountBills[accountId=" + accountId + ", bills=" + billIds.size() + "]";
+        }
     }
 }

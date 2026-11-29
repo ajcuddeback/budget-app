@@ -93,6 +93,10 @@ public final class BillResponses {
             BigDecimal tolerance,
             boolean active,
             LocalDate startDate,
+            UUID paidFromAccountId,
+            String paidFromAccountName,
+            boolean paidFromAccountArchived,
+            boolean paidFromCard,
             List<OccurrenceResponse> occurrences,
             List<MappingResponse> mappings,
             Instant createdAt,
@@ -128,6 +132,10 @@ public final class BillResponses {
                     view.tolerance(),
                     view.active(),
                     view.startDate(),
+                    view.paidFrom() == null ? null : view.paidFrom().accountId(),
+                    view.paidFrom() == null ? null : view.paidFrom().accountName(),
+                    view.paidFrom() != null && view.paidFrom().archived(),
+                    view.paidFrom() != null && view.paidFrom().card(),
                     view.occurrences().stream().map(OccurrenceResponse::of).toList(),
                     List.copyOf(mappings),
                     view.createdAt(),
@@ -165,7 +173,8 @@ public final class BillResponses {
             BigDecimal total,
             BigDecimal outstanding,
             BigDecimal overdue,
-            String currency) {
+            String currency,
+            List<AccountBillsResponse> byAccount) {
 
         /** Redacted, for the reason {@code LedgerResponse} is. */
         @Override
@@ -189,7 +198,32 @@ public final class BillResponses {
                     found.total().amount(),
                     found.outstanding().amount(),
                     found.overdue().amount(),
-                    found.total().currency().getCurrencyCode());
+                    found.total().currency().getCurrencyCode(),
+                    found.byAccount().stream()
+                            .map(
+                                    group ->
+                                            new AccountBillsResponse(
+                                                    group.accountId(),
+                                                    group.accountName(),
+                                                    group.archived(),
+                                                    group.billIds(),
+                                                    group.total().amount()))
+                            .toList());
+        }
+    }
+
+    /** The bills one account pays this month, and what they come to by the rule total uses. */
+    public record AccountBillsResponse(
+            UUID accountId,
+            String accountName,
+            boolean archived,
+            List<UUID> billIds,
+            BigDecimal total) {
+
+        /** Redacted — amounts are financial data. */
+        @Override
+        public String toString() {
+            return "AccountBillsResponse[accountId=" + accountId + "]";
         }
     }
 }

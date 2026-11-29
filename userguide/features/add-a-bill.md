@@ -47,20 +47,28 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
    bill you already pay. An every-other-week bill doesn't ask: its **First payment** is when it
    starts.
 
-7. Choose a **Category** if you want one.
+7. Choose the account or card it's **Paid from**, if it's always the same one.
+
+   ![Paid from, with Travel Card chosen.](../images/add-a-bill--paid-from.png)
+
+   Optional. **Mark paid** then records the payment in that account without asking, and you can
+   still pick another one for a single payment. A bill paid with a card shows up on
+   [the card's page](pay-a-credit-card.md#bills-you-pay-with-the-card).
+
+8. Choose a **Category** if you want one.
 
    Optional. It's there so your bills and your transactions use the same words.
 
-8. Tick **The amount varies** if it's never quite the same twice.
+9. Tick **The amount varies** if it's never quite the same twice.
 
    ![The amount varies ticked, with a Give or take box underneath it.](../images/add-a-bill--varies.png)
 
-9. Enter how far from that amount is normal, in **Give or take**.
+10. Enter how far from that amount is normal, in **Give or take**.
 
-   Electricity at "about $120, give or take $22" isn't flagged at $134, and is at $300. Leave the
-   box unticked and anything other than the budgeted amount is flagged.
+    Electricity at "about $120, give or take $22" isn't flagged at $134, and is at $300. Leave
+    the box unticked and anything other than the budgeted amount is flagged.
 
-10. Select **Save**.
+11. Select **Save**.
 
    The window closes and your bill appears in **Your bills**, with a row for each date it falls on
    this month.

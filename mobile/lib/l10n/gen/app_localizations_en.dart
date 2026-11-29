@@ -495,8 +495,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_billPaidFromHint =>
+      'The account or card you usually pay it from. Mark paid uses it, and you can change it for one payment.';
+
+  @override
   String get bills_billsCountEitherWay =>
       'Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.';
+
+  @override
+  String get bills_byAccount_all => 'Every account';
+
+  @override
+  String get bills_byAccount_label => 'Show bills paid from';
+
+  @override
+  String bills_byAccount_summary(String account, String bills, String amount) {
+    return 'On $account: $bills · $amount this month';
+  }
 
   @override
   String get bills_category => 'Category';
@@ -946,12 +961,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_paidFrom => 'Paid from';
 
   @override
+  String bills_paidFromArchived(String account) {
+    return '$account (archived)';
+  }
+
+  @override
+  String bills_paidFromArchivedAsk(String account) {
+    return '$account is archived. Choose the account you paid it from this time.';
+  }
+
+  @override
+  String bills_paidFromArchivedLine(String account) {
+    return 'Paid from $account · archived';
+  }
+
+  @override
   String bills_paidFromFixed(String account) {
     return 'Paid from $account, by the charge it was matched to.';
   }
 
   @override
   String get bills_paidFromHint => 'Records the payment in that account too.';
+
+  @override
+  String get bills_paidFromNone => 'Not set';
 
   @override
   String get bills_paidLabel => 'Paid';
@@ -1159,6 +1192,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get card_back => 'Back to accounts';
+
+  @override
+  String get card_billsHeading => 'Bills paid with this card';
+
+  @override
+  String get card_billsLink => 'Open Bills';
+
+  @override
+  String card_billsTotal(String amount) {
+    return '$amount this month. Each one becomes an unpaid purchase here when you mark it paid.';
+  }
 
   @override
   String get card_chargeAmount => 'Amount';

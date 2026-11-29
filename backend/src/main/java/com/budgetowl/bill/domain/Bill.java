@@ -103,6 +103,9 @@ public class Bill implements HouseholdOwned {
     @Column(name = "start_date")
     private LocalDate startDate;
 
+    @Column(name = "paid_from_account_id")
+    private UUID paidFromAccountId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -172,6 +175,18 @@ public class Bill implements HouseholdOwned {
     /** The first day an occurrence can fall on; empty when the bill has always applied. */
     public Optional<LocalDate> startDate() {
         return Optional.ofNullable(startDate);
+    }
+
+    /** The account Mark paid preselects; empty when none is set. */
+    public Optional<UUID> paidFromAccountId() {
+        return Optional.ofNullable(paidFromAccountId);
+    }
+
+    /**
+     * @param accountId an account the service has resolved in this household, or null
+     */
+    public void paidFrom(UUID accountId) {
+        this.paidFromAccountId = accountId;
     }
 
     /** The dates the schedule puts in {@code period}, none of them before the start date. */

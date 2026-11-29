@@ -421,6 +421,44 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
     }
 
     @Test
+    void cannotPayOneOfOurBillsFromOneOfTheirAccounts() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15},
+                                 "paidFromAccountId":"%s"}
+                                """
+                                        .formatted(theirs.account()));
+        ApiResponse ours =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15}}
+                                """);
+        ApiResponse patched =
+                household
+                        .owner()
+                        .patch(
+                                "/api/bills/" + ours.stringField("id"),
+                                "{\"version\":0,\"paidFromAccountId\":\"%s\"}"
+                                        .formatted(theirs.account()));
+
+        // Paying from their account would leak its name through our bill's paidFromAccountName.
+        assertThat(created.status()).isEqualTo(404);
+        assertThat(patched.status()).isEqualTo(404);
+    }
+
+    @Test
     void cannotPointOneOfOurIncomeSourcesAtOneOfTheirAccounts() {
         Household household = seedHousehold();
         Theirs theirs = seedASecondHousehold();

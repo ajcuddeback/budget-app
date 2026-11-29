@@ -1295,6 +1295,11 @@ export const DEMO_BILLS = [
     amountVaries: true,
     tolerance: '22.0000',
     active: true,
+    // Paid on the Travel Card: listed on the card's page, and Mark paid preselects it.
+    paidFromAccountId: 'acc-0003',
+    paidFromAccountName: 'Travel Card',
+    paidFromAccountArchived: false,
+    paidFromCard: true,
     occurrences: [
       // £43.10 over a £120 plan that allows £22 of variation, so the app says so rather than
       // letting it pass as ordinary.
@@ -1406,6 +1411,20 @@ export const DEMO_BILLS = [
 ] as const;
 
 export const DEMO_BILLS_ACTIVE = DEMO_BILLS.filter((bill) => bill.active);
+
+/**
+ * `byAccount`, as `BillsResponse` sends it: the Phone bill is the only one with a Paid from, and
+ * August's figure is what was paid for it, by the rule `total` uses.
+ */
+export const DEMO_BILLS_BY_ACCOUNT = [
+  {
+    accountId: 'acc-0003',
+    accountName: 'Travel Card',
+    archived: false,
+    billIds: ['bil-0003'],
+    total: '163.1000',
+  },
+] as const;
 
 /** One paycheck, in the shape `PaycheckResponse` sends. */
 function paycheck(incomeSourceId: string, payDate: string, planned: string) {

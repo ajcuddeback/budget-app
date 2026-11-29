@@ -10,6 +10,7 @@ import java.util.UUID;
  * @param expectedAmount a decimal string (ADR-0006), parsed in the service
  * @param tolerance required when {@code amountVaries}, refused otherwise
  * @param startDate the first day an occurrence can fall on, or null
+ * @param paidFromAccountId the account Mark paid preselects, or null
  */
 public record NewBill(
         String name,
@@ -18,4 +19,5 @@ public record NewBill(
         UUID categoryId,
         boolean amountVaries,
         String tolerance,
-        LocalDate startDate) {}
+        LocalDate startDate,
+        UUID paidFromAccountId) {}

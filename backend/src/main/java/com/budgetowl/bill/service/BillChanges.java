@@ -17,6 +17,7 @@ import java.util.UUID;
  * @param active retiring a bill is an ordinary field change rather than its own endpoint: unlike
  *     archiving an account it closes nothing off, it only stops future projection
  * @param startDate three-way: absent leaves it, null clears it
+ * @param paidFromAccountId three-way, the same
  */
 public record BillChanges(
         String name,
@@ -27,4 +28,5 @@ public record BillChanges(
         String tolerance,
         Boolean active,
         Change<LocalDate> startDate,
+        Change<UUID> paidFromAccountId,
         long version) {}

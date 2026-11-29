@@ -2,6 +2,8 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
@@ -20,10 +22,19 @@ import 'package:material_ui/material_ui.dart';
 /// - **A tolerance appears only when the amount varies**, and the two are sent together.
 /// - **An edit sends only what changed**; an untouched sheet sends nothing.
 class BillSheet extends ConsumerStatefulWidget {
-  const BillSheet({required this.categories, required this.currency, this.bill, super.key});
+  const BillSheet({
+    required this.categories,
+    required this.currency,
+    this.accounts = const [],
+    this.bill,
+    super.key,
+  });
 
   final Bill? bill;
   final List<Category> categories;
+
+  /// Every account; "Paid from" offers the open ones in [currency].
+  final List<Account> accounts;
   final String currency;
 
   @override
@@ -45,6 +56,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   late String? _categoryId = widget.bill?.categoryId;
   late bool _varies = widget.bill?.amountVaries ?? false;
   late CalendarDate? _startDate = widget.bill?.startDate;
+  late String? _paidFrom = widget.bill?.paidFromAccountId;
   AppError? _error;
   bool _busy = false;
 
@@ -67,6 +79,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       amountVaries: _varies,
       tolerance: _varies ? _tolerance.text : '',
       startDate: _startDate,
+      paidFromAccountId: _paidFrom,
     );
     setState(() {
       _busy = true;
@@ -88,6 +101,34 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Widget _paidFromField(BuildContext context) {
+    final l = context.l10n;
+    final payable = payableAccounts(widget.accounts, widget.currency);
+    final bill = widget.bill;
+    // The bill's own account when it is archived: still named, so keeping it changes nothing.
+    final archived = bill != null && bill.paidFromAccountArchived ? bill : null;
+    return DropdownButtonFormField<String?>(
+      initialValue: _paidFrom,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: l.bills_paidFrom,
+        helperText: l.bills_billPaidFromHint,
+        helperMaxLines: 3,
+      ),
+      items: [
+        DropdownMenuItem<String?>(child: Text(l.bills_paidFromNone)),
+        for (final account in payable)
+          DropdownMenuItem<String?>(value: account.id, child: Text(account.name)),
+        if (archived != null)
+          DropdownMenuItem<String?>(
+            value: archived.paidFromAccountId,
+            child: Text(l.bills_paidFromArchived(archived.paidFromAccountName ?? '')),
+          ),
+      ],
+      onChanged: (id) => setState(() => _paidFrom = id),
+    );
   }
 
   Widget _startField(BuildContext context) {
@@ -163,6 +204,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
           fieldGap,
           _startField(context),
         ],
+        fieldGap,
+        _paidFromField(context),
         fieldGap,
         DropdownButtonFormField<String?>(
           initialValue: categoryId,

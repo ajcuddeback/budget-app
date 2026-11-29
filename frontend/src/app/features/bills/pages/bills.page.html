@@ -435,8 +435,48 @@
           </dl>
         }
 
+        @if (byAccount().length > 0) {
+          <div class="account-filter">
+            <div class="field">
+              <label for="bills-account-filter">{{ 'bills.byAccount.label' | t }}</label>
+              <select
+                id="bills-account-filter"
+                class="input"
+                [value]="accountFilter()"
+                (change)="filterBy($event)"
+              >
+                <option value="">{{ 'bills.byAccount.all' | t }}</option>
+                @for (group of byAccount(); track group.accountId) {
+                  <option [value]="group.accountId">
+                    @if (group.archived) {
+                      {{ 'bills.paidFromArchived' | t: { account: group.accountName } }}
+                    } @else {
+                      {{ group.accountName }}
+                    }
+                  </option>
+                }
+              </select>
+            </div>
+            @if (filteredAccount(); as group) {
+              <!-- "On AMEX: Netflix, Spotify, Phone · $187.00 this month". The figure is the
+                 server's, by the rule the bills total uses. -->
+              <p class="card-note" aria-live="polite">
+                {{
+                  'bills.byAccount.summary'
+                    | t
+                      : {
+                          account: group.accountName,
+                          bills: filteredNames(),
+                          amount: (group.total | money: currency()),
+                        }
+                }}
+              </p>
+            }
+          </div>
+        }
+
         <ul class="bills">
-          @for (bill of activeBills(); track bill.id) {
+          @for (bill of shownBills(); track bill.id) {
             <li class="bill">
               <div class="bill-head">
                 <div class="bill-naming">
@@ -445,6 +485,17 @@
                   @if (bill.startDate) {
                     <p class="row-sub">
                       {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
+                    </p>
+                  }
+                  @if (bill.paidFromAccountName) {
+                    <p class="row-sub">
+                      @if (bill.paidFromAccountArchived) {
+                        {{
+                          'bills.paidFromArchivedLine' | t: { account: bill.paidFromAccountName }
+                        }}
+                      } @else {
+                        {{ 'moneyFlow.paidFrom' | t: { account: bill.paidFromAccountName } }}
+                      }
                     </p>
                   }
                   @if (bill.categoryName) {
@@ -832,6 +883,7 @@
   <app-bill-dialog
     [bill]="target.bill"
     [categories]="categories()"
+    [accounts]="payableAccounts()"
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
@@ -880,7 +932,7 @@
     [bill]="target.bill"
     [occurrence]="target.occurrence"
     [accounts]="payableAccounts()"
-    [defaultAccountId]="lastPaidFrom()"
+    [defaultAccountId]="paymentAccount()"
     [today]="today()"
     [busy]="dialogBusy()"
     [error]="dialogError()"

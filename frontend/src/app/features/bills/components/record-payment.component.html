@@ -66,6 +66,12 @@
           }
         </select>
         <p class="field-hint" id="record-paid-from-hint">{{ 'bills.paidFromHint' | t }}</p>
+        @if (bill().paidFromAccountArchived && bill().paidFromAccountName) {
+          <!-- Kept on the bill, never used silently: the person picks another. -->
+          <p class="field-hint" role="status">
+            {{ 'bills.paidFromArchivedAsk' | t: { account: bill().paidFromAccountName ?? '' } }}
+          </p>
+        }
         <app-field-error
           [control]="form.controls.paidFromAccountId"
           errorId="record-paid-from-error"

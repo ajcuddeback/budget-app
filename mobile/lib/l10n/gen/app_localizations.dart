@@ -956,11 +956,35 @@ abstract class AppLocalizations {
   /// **'Recorded before it starts on {date} · kept'**
   String bills_beforeStart(String date);
 
+  /// Web en.json "bills.billPaidFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The account or card you usually pay it from. Mark paid uses it, and you can change it for one payment.'**
+  String get bills_billPaidFromHint;
+
   /// Web en.json "bills.billsCountEitherWay".
   ///
   /// In en, this message translates to:
   /// **'Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.'**
   String get bills_billsCountEitherWay;
+
+  /// Web en.json "bills.byAccount.all".
+  ///
+  /// In en, this message translates to:
+  /// **'Every account'**
+  String get bills_byAccount_all;
+
+  /// Web en.json "bills.byAccount.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Show bills paid from'**
+  String get bills_byAccount_label;
+
+  /// Web en.json "bills.byAccount.summary".
+  ///
+  /// In en, this message translates to:
+  /// **'On {account}: {bills} · {amount} this month'**
+  String bills_byAccount_summary(String account, String bills, String amount);
 
   /// Web en.json "bills.category".
   ///
@@ -1748,6 +1772,24 @@ abstract class AppLocalizations {
   /// **'Paid from'**
   String get bills_paidFrom;
 
+  /// Web en.json "bills.paidFromArchived".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} (archived)'**
+  String bills_paidFromArchived(String account);
+
+  /// Web en.json "bills.paidFromArchivedAsk".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} is archived. Choose the account you paid it from this time.'**
+  String bills_paidFromArchivedAsk(String account);
+
+  /// Web en.json "bills.paidFromArchivedLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {account} · archived'**
+  String bills_paidFromArchivedLine(String account);
+
   /// Web en.json "bills.paidFromFixed".
   ///
   /// In en, this message translates to:
@@ -1759,6 +1801,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records the payment in that account too.'**
   String get bills_paidFromHint;
+
+  /// Web en.json "bills.paidFromNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get bills_paidFromNone;
 
   /// Web en.json "bills.paidLabel".
   ///
@@ -2113,6 +2161,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to accounts'**
   String get card_back;
+
+  /// Web en.json "card.billsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills paid with this card'**
+  String get card_billsHeading;
+
+  /// Web en.json "card.billsLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bills'**
+  String get card_billsLink;
+
+  /// Web en.json "card.billsTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this month. Each one becomes an unpaid purchase here when you mark it paid.'**
+  String card_billsTotal(String amount);
 
   /// Web en.json "card.chargeAmount".
   ///

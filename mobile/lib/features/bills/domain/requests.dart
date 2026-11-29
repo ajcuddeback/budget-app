@@ -107,7 +107,11 @@ final class BillForm {
     this.amountVaries = false,
     this.tolerance = '',
     this.startDate,
+    this.paidFromAccountId,
   });
+
+  /// "Paid from": the account Mark paid preselects. Null for none.
+  final String? paidFromAccountId;
 
   final String name;
   final String expectedAmount;
@@ -133,6 +137,7 @@ Map<String, Object?> createBillBody(BillForm form) => {
   if (form.categoryId != null) 'categoryId': form.categoryId,
   if (form.amountVaries) ...{'amountVaries': true, 'tolerance': form.tolerance.trim()},
   if (form.startsOnItsOwn && form.startDate != null) 'startDate': form.startDate!.iso,
+  if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
 };
 
 /// `PATCH /api/bills/{id}`: the version and only what changed.
@@ -155,6 +160,9 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
   }
   if (form.startsOnItsOwn && form.startDate != original.startDate) {
     patch['startDate'] = form.startDate?.iso;
+  }
+  if (form.paidFromAccountId != original.paidFromAccountId) {
+    patch['paidFromAccountId'] = form.paidFromAccountId;
   }
   return patch;
 }

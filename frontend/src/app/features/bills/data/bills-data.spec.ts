@@ -16,6 +16,7 @@ import {
   buildPaidRecord,
   buildScheduleRequest,
   clearUnusedParameters,
+  markPaidAccount,
   patchIsEmpty,
   scheduleFormFrom,
 } from './bill-patch';
@@ -130,6 +131,7 @@ const billForm = (overrides: Partial<BillFormValue> = {}): BillFormValue => ({
   tolerance: '',
   schedule: schedule(),
   startDate: '',
+  paidFromAccountId: '',
   ...overrides,
 });
 
@@ -350,6 +352,34 @@ describe('buildBillCreate', () => {
       schedule: schedule({ kind: 'FORTNIGHTLY', dayOfWeek: 'THURSDAY', anchorDate: '2026-12-24' }),
     });
     expect('startDate' in buildBillCreate(fortnightly)).toBe(false);
+  });
+});
+
+describe('Paid from on a bill', () => {
+  it('is sent when chosen, and set and cleared by a patch', () => {
+    expect(buildBillCreate(billForm({ paidFromAccountId: 'amex' }))).toMatchObject({
+      paidFromAccountId: 'amex',
+    });
+    expect('paidFromAccountId' in buildBillCreate(billForm())).toBe(false);
+    expect(buildBillPatch(RENT, billForm({ paidFromAccountId: 'amex' }))).toEqual({
+      version: 1,
+      paidFromAccountId: 'amex',
+    });
+    expect(buildBillPatch({ ...RENT, paidFromAccountId: 'amex' }, billForm())).toEqual({
+      version: 1,
+      paidFromAccountId: null,
+    });
+  });
+
+  it('is what Mark paid uses, ahead of the last account, and asks again once archived', () => {
+    expect(markPaidAccount({ ...RENT, paidFromAccountId: 'amex' }, 'checking')).toBe('amex');
+    expect(markPaidAccount(RENT, 'checking')).toBe('checking');
+    expect(
+      markPaidAccount(
+        { ...RENT, paidFromAccountId: 'amex', paidFromAccountArchived: true },
+        'checking',
+      ),
+    ).toBeNull();
   });
 });
 

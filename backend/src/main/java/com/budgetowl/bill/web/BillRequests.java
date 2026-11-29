@@ -53,7 +53,9 @@ public final class BillRequests {
             Boolean amountVaries,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String tolerance,
             /** The first day an occurrence can fall on. Optional; checked in the service. */
-            LocalDate startDate) {
+            LocalDate startDate,
+            /** The account Mark paid preselects. Optional; resolved in the household. */
+            UUID paidFromAccountId) {
 
         /** Absent means a bill whose amount is what it says it is, which is the common case. */
         public boolean varies() {
@@ -112,6 +114,19 @@ public final class BillRequests {
 
         public Change<LocalDate> startDateChange() {
             return Change.of(startDate, startDateMentioned);
+        }
+
+        private UUID paidFromAccountId;
+
+        private boolean paidFromAccountIdMentioned;
+
+        public void setPaidFromAccountId(UUID paidFromAccountId) {
+            this.paidFromAccountId = paidFromAccountId;
+            this.paidFromAccountIdMentioned = true;
+        }
+
+        public Change<UUID> paidFromAccountIdChange() {
+            return Change.of(paidFromAccountId, paidFromAccountIdMentioned);
         }
 
         public void setName(String name) {

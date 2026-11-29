@@ -141,6 +141,33 @@
       </p>
     </section>
 
+    @if (bills().length > 0) {
+      <!-- The bills whose Paid from is this card: marking one paid records a card item. -->
+      <section class="card stack" aria-labelledby="card-bills-heading">
+        <h2 class="card-title" id="card-bills-heading">{{ 'card.billsHeading' | t }}</h2>
+        <ul class="rows">
+          @for (bill of bills(); track bill.id) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title" dir="auto">{{ bill.name }}</span>
+              </div>
+              <p class="row-balance">
+                <span class="amount">{{ bill.expectedAmount | money: bill.currency }}</span>
+              </p>
+            </li>
+          }
+        </ul>
+        @if (billsTotal(); as total) {
+          <p class="small">
+            {{ 'card.billsTotal' | t: { amount: (total | money: one.currency) } }}
+          </p>
+        }
+        <p class="small">
+          <a class="link" routerLink="/bills">{{ 'card.billsLink' | t }}</a>
+        </p>
+      </section>
+    }
+
     <!-- 3. What paid it. Deleting a payment returns its items to unpaid. -->
     <section class="card stack" aria-labelledby="card-payments-heading">
       <h2 class="card-title" id="card-payments-heading">{{ 'card.paymentsHeading' | t }}</h2>

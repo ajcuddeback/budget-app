@@ -15,6 +15,7 @@ import java.util.UUID;
  *     irregular one or a yearly one outside its month
  * @param tolerance null unless the amount varies
  * @param startDate the first day an occurrence can fall on, or null
+ * @param paidFrom the account Mark paid preselects, or null
  */
 public record BillView(
         UUID id,
@@ -28,6 +29,7 @@ public record BillView(
         BigDecimal tolerance,
         boolean active,
         LocalDate startDate,
+        PaidFrom paidFrom,
         List<OccurrenceView> occurrences,
         Instant createdAt,
         Instant updatedAt,
@@ -40,5 +42,19 @@ public record BillView(
     @Override
     public String toString() {
         return "BillView[id=" + id + ", occurrences=" + occurrences.size() + "]";
+    }
+
+    /**
+     * The account a bill is paid from.
+     *
+     * @param archived still shown, marked, so the next Mark paid asks for another one
+     */
+    public record PaidFrom(UUID accountId, String accountName, boolean archived, boolean card) {
+
+        /** Redacted: which account pays which bill is the household's business. */
+        @Override
+        public String toString() {
+            return "PaidFrom[accountId=" + accountId + "]";
+        }
     }
 }

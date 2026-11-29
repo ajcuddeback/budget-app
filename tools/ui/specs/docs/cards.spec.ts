@@ -30,6 +30,10 @@ test('@doc a card’s page, paying it, and logging interest', async ({ page, doc
         fullPage: true,
     });
 
+    await doc.capture('bills', 'Bills paid with this card: the Phone bill, and what it comes to this month.', {
+        highlight: page.getByRole('region', { name: 'Bills paid with this card' }),
+    });
+
     await page.getByRole('button', { name: 'Pay from…' }).click();
     const pay = page.getByRole('dialog', { name: 'Pay Travel Card' });
     await expect(pay).toBeVisible();

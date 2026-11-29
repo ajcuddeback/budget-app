@@ -147,10 +147,16 @@ test('@doc adding a bill', async ({ page, doc }) => {
 
   await dialog.getByLabel('How often').selectOption('MONTHLY');
   await dialog.getByLabel('Day of the month').selectOption('5');
+  const paidFrom = dialog.getByLabel('Paid from');
+  await paidFrom.selectOption({ label: 'Travel Card' });
+  await doc.capture('paid-from', 'Paid from, with Travel Card chosen.', {
+    highlight: paidFrom,
+    step: 7,
+  });
   await dialog.getByLabel('The amount varies').check();
   await doc.capture('varies', 'The amount varies ticked, with a Give or take box underneath it.', {
     highlight: dialog.getByLabel('Give or take'),
-    step: 9,
+    step: 10,
   });
 });
 
@@ -272,6 +278,15 @@ test('@doc a bill paid from an account', async ({ page, doc }) => {
     'paid-from-row',
     'The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.',
     { highlight: rent.getByRole('link', { name: 'Paid from Everyday Checking' }), focus: rent },
+  );
+
+  const filter = page.getByLabel('Show bills paid from');
+  await filter.selectOption({ label: 'Travel Card' });
+  await expect(page.getByText('On Travel Card: Phone')).toBeVisible();
+  await doc.capture(
+    'by-account',
+    'Show bills paid from set to Travel Card, with what its bills come to this month underneath.',
+    { highlight: filter, focus: page.locator('.account-filter') },
   );
 });
 

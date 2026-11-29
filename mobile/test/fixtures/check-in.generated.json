@@ -357,17 +357,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -380,17 +380,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1228,6 +1228,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -1269,6 +1273,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -1316,6 +1324,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -1357,6 +1369,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -1398,6 +1414,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -1424,7 +1444,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "not-started",
@@ -1453,6 +1474,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -1494,6 +1519,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -1541,6 +1570,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -1582,6 +1615,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -1623,6 +1660,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -1649,7 +1690,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "not-started",
@@ -3007,17 +3049,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -3030,17 +3072,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -3878,6 +3920,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -3919,6 +3965,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -3966,6 +4016,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -4007,6 +4061,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -4048,6 +4106,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -4074,7 +4136,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer-not-started",
@@ -4103,6 +4166,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -4144,6 +4211,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -4191,6 +4262,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -4232,6 +4307,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -4273,6 +4352,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -4299,7 +4382,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer-not-started",
@@ -6098,17 +6182,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -6121,17 +6205,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -6972,6 +7056,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -7013,6 +7101,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -7060,6 +7152,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -7101,6 +7197,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -7142,6 +7242,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -7168,7 +7272,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "draft",
@@ -7197,6 +7302,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -7238,6 +7347,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -7285,6 +7398,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -7326,6 +7443,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -7367,6 +7488,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -7393,7 +7518,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "draft",
@@ -8763,17 +8889,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8786,17 +8912,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -9634,6 +9760,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -9675,6 +9805,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -9722,6 +9856,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -9763,6 +9901,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -9804,6 +9946,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -9830,7 +9976,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "discarded",
@@ -9859,6 +10006,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -9900,6 +10051,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -9947,6 +10102,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -9988,6 +10147,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -10029,6 +10192,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -10055,7 +10222,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "discarded",
@@ -11838,17 +12006,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -11861,17 +12029,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -12712,6 +12880,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -12753,6 +12925,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -12800,6 +12976,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -12841,6 +13021,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -12882,6 +13066,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -12908,7 +13096,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "started",
@@ -12937,6 +13126,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -12978,6 +13171,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -13025,6 +13222,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -13066,6 +13267,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -13107,6 +13312,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -13133,7 +13342,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "started",
@@ -14939,17 +15149,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -14962,17 +15172,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -15831,6 +16041,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -15872,6 +16086,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -15919,6 +16137,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -15960,6 +16182,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -16001,6 +16227,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -16027,7 +16257,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "prepaid",
@@ -16056,6 +16287,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -16097,6 +16332,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -16144,6 +16383,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -16185,6 +16428,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -16226,6 +16473,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -16252,7 +16503,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "prepaid",
@@ -17650,17 +17902,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -17673,17 +17925,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -18545,6 +18797,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -18586,6 +18842,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -18633,6 +18893,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -18674,6 +18938,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -18715,6 +18983,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -18741,7 +19013,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "received",
@@ -18770,6 +19043,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -18811,6 +19088,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -18858,6 +19139,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -18899,6 +19184,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -18940,6 +19229,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -18966,7 +19259,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "received",
@@ -20813,17 +21107,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -20836,17 +21130,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -21723,6 +22017,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -21764,6 +22062,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -21811,6 +22113,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -21852,6 +22158,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -21893,6 +22203,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -21919,7 +22233,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "filed-blue",
@@ -21948,6 +22263,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -21989,6 +22308,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -22036,6 +22359,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -22077,6 +22404,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -22118,6 +22449,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -22144,7 +22479,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "filed-blue",
@@ -24007,17 +24343,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -24030,17 +24366,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -24917,6 +25253,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -24958,6 +25298,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -25005,6 +25349,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -25046,6 +25394,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -25087,6 +25439,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -25113,7 +25469,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "remembered",
@@ -25142,6 +25499,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -25183,6 +25544,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -25230,6 +25595,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -25271,6 +25640,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -25312,6 +25685,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -25338,7 +25715,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "remembered",
@@ -27302,17 +27680,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -27325,17 +27703,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -28314,6 +28692,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -28355,6 +28737,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -28402,6 +28788,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -28443,6 +28833,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -28484,6 +28878,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -28510,7 +28908,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "filed-whole",
@@ -28539,6 +28938,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -28580,6 +28983,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -28627,6 +29034,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -28668,6 +29079,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -28709,6 +29124,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -28735,7 +29154,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "filed-whole",
@@ -30819,17 +31239,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -30842,17 +31262,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -31849,6 +32269,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -31890,6 +32314,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -31937,6 +32365,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -31978,6 +32410,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -32019,6 +32455,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -32045,7 +32485,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "filed-ride",
@@ -32074,6 +32515,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -32115,6 +32560,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -32162,6 +32611,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -32203,6 +32656,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -32244,6 +32701,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -32270,7 +32731,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "filed-ride",
@@ -34392,17 +34854,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -34415,17 +34877,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -35440,6 +35902,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -35481,6 +35947,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -35528,6 +35998,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -35569,6 +36043,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -35610,6 +36088,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -35636,7 +36118,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mapped",
@@ -35665,6 +36148,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -35706,6 +36193,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -35753,6 +36244,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -35794,6 +36289,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -35835,6 +36334,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -35861,7 +36364,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mapped",
@@ -37416,17 +37920,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -37439,17 +37943,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -38485,6 +38989,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -38526,6 +39034,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -38573,6 +39085,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -38614,6 +39130,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -38655,6 +39175,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -38681,7 +39205,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "rolled",
@@ -38710,6 +39235,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -38751,6 +39280,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -38798,6 +39331,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -38839,6 +39376,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -38880,6 +39421,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -38906,7 +39451,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "rolled",
@@ -41087,17 +41633,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -41110,17 +41656,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -42156,6 +42702,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -42197,6 +42747,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -42244,6 +42798,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -42285,6 +42843,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -42326,6 +42888,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -42352,7 +42918,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "allocated",
@@ -42381,6 +42948,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -42422,6 +42993,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -42469,6 +43044,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -42510,6 +43089,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -42551,6 +43134,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -42577,7 +43164,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "allocated",
@@ -44133,17 +44721,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -44156,17 +44744,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -45202,6 +45790,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -45243,6 +45835,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -45290,6 +45886,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -45331,6 +45931,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -45372,6 +45976,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -45398,7 +46006,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer-draft",
@@ -45427,6 +46036,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -45468,6 +46081,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -45515,6 +46132,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -45556,6 +46177,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -45597,6 +46222,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -45623,7 +46252,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer-draft",
@@ -47198,17 +47828,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-94.1000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -47221,17 +47851,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "-94.1000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -48055,6 +48685,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -48096,6 +48730,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -48143,6 +48781,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -48184,6 +48826,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -48225,6 +48871,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -48251,7 +48901,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "next-week",
@@ -48280,6 +48931,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -48321,6 +48976,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -48368,6 +49027,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -48409,6 +49072,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -48450,6 +49117,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -48476,7 +49147,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "next-week",
@@ -50137,8 +50809,8 @@
       "correlationId" : "fixture-correlation",
       "params" : {
         "items" : [ {
-          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
-          "reason" : "subject-changed"
+          "reason" : "subject-changed",
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1"
         }, {
           "reason" : "basis-changed"
         } ]
@@ -50487,29 +51159,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -50532,6 +51181,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -51556,6 +52228,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -51597,6 +52273,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -51644,6 +52324,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -51685,6 +52369,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -51726,6 +52414,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -51752,7 +52444,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "stale",
@@ -51781,6 +52474,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -51822,6 +52519,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -51869,6 +52570,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -51910,6 +52615,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -51951,6 +52660,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -51977,7 +52690,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "stale",
@@ -54158,29 +54872,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : null,
-        "categoryName" : null,
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -54203,6 +54894,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -55227,6 +55941,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -55268,6 +55986,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -55315,6 +56037,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -55356,6 +56082,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -55397,6 +56127,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -55423,7 +56157,8 @@
       "total" : "2290.9900",
       "outstanding" : "640.9900",
       "overdue" : "42.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "reanswered",
@@ -55452,6 +56187,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -55493,6 +56232,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -55540,6 +56283,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -55581,6 +56328,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -55622,6 +56373,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -55648,7 +56403,8 @@
       "total" : "2290.9900",
       "outstanding" : "2290.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "reanswered",
@@ -57369,29 +58125,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
-      }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -57414,6 +58147,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -57987,6 +58743,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -58028,6 +58788,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -58075,6 +58839,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -58122,6 +58890,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -58163,6 +58935,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -58189,7 +58965,8 @@
       "total" : "2374.9900",
       "outstanding" : "527.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "completed",
@@ -58218,6 +58995,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -58259,6 +59040,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -58306,6 +59091,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -58353,6 +59142,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -58394,6 +59187,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -58420,7 +59217,8 @@
       "total" : "2248.9900",
       "outstanding" : "2248.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "completed",
@@ -59517,29 +60315,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-20-chase-out-94.1",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-94.1000",
-        "currency" : "USD",
-        "payeeId" : "payee-whole-foods",
-        "payeeName" : "Whole Foods",
-        "categoryId" : "cat-groceries",
-        "categoryName" : "Groceries",
-        "categoryParentName" : null,
-        "note" : "weekly shop",
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
-      }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -59562,6 +60337,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-94.1",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-94.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-whole-foods",
+        "payeeName" : "Whole Foods",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : "weekly shop",
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2
       }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -60135,6 +60933,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-08-24",
@@ -60176,6 +60978,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-08-18",
@@ -60223,6 +61029,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-08-25",
@@ -60270,6 +61080,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-08-01",
@@ -60311,6 +61125,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-08-28",
@@ -60337,7 +61155,8 @@
       "total" : "2374.9900",
       "outstanding" : "527.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer-completed",
@@ -60366,6 +61185,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-car-payment",
           "dueDate" : "2026-09-24",
@@ -60407,6 +61230,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-gym",
           "dueDate" : "2026-09-18",
@@ -60454,6 +61281,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-internet",
           "dueDate" : "2026-09-25",
@@ -60501,6 +61332,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-rent",
           "dueDate" : "2026-09-01",
@@ -60542,6 +61377,10 @@
         "tolerance" : null,
         "active" : true,
         "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
         "occurrences" : [ {
           "billId" : "bill-visa",
           "dueDate" : "2026-09-28",
@@ -60568,7 +61407,8 @@
       "total" : "2248.9900",
       "outstanding" : "2248.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "viewer-completed",

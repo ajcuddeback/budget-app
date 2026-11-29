@@ -118,7 +118,8 @@ public class BillController {
                                 body.categoryId(),
                                 body.varies(),
                                 body.tolerance(),
-                                body.startDate()));
+                                body.startDate(),
+                                body.paidFromAccountId()));
         return ResponseEntity.created(URI.create("/api/bills/" + created.id()))
                 .body(BillResponse.of(created));
     }
@@ -147,6 +148,7 @@ public class BillController {
                                 body.tolerance(),
                                 body.active(),
                                 body.startDateChange(),
+                                body.paidFromAccountIdChange(),
                                 body.version())));
     }
 

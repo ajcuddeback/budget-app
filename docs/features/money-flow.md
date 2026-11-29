@@ -105,6 +105,8 @@ that already existed (put in an envelope, a check-in's charge).
   **Log interest**, **Log annual fee** and **Add to debt plan** (or *In your debt plan*). A
   `VIEWER` sees everything and none of the actions. The accounts list links each card to its
   page, and a ledger row on a card shows *Unpaid · 6 days* or *Paid · SoFi Checking · Nov 3*.
+- The card's page also lists the **bills paid from it** (a bill's **Paid from**,
+  `bills-and-income.md`) and what they come to this month. Marking one paid records a card item.
 
 ### Data model (`V25`)
 

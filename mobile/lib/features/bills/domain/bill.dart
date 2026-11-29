@@ -258,6 +258,10 @@ final class Bill {
     this.categoryParentName,
     this.tolerance,
     this.startDate,
+    this.paidFromAccountId,
+    this.paidFromAccountName,
+    this.paidFromAccountArchived = false,
+    this.paidFromCard = false,
   });
 
   factory Bill.fromJson(JsonMap json) {
@@ -266,6 +270,11 @@ final class Bill {
     final start = json.stringOrNull('startDate');
     return Bill(
       startDate: start == null ? null : CalendarDate.parse(start),
+      // Absent from a server older than a bill's own Paid from: read as none.
+      paidFromAccountId: json.stringOrNull('paidFromAccountId'),
+      paidFromAccountName: json.stringOrNull('paidFromAccountName'),
+      paidFromAccountArchived: json.booleanOr('paidFromAccountArchived', fallback: false),
+      paidFromCard: json.booleanOr('paidFromCard', fallback: false),
       id: json.string('id'),
       name: json.string('name'),
       categoryId: json.stringOrNull('categoryId'),
@@ -307,6 +316,21 @@ final class Bill {
   /// Nothing falls before it. A fortnightly bill's is never before its first payment.
   final CalendarDate? startDate;
 
+  /// "Paid from": the account Mark paid preselects, a card included. An archived one is still
+  /// named, and Mark paid asks for another.
+  final String? paidFromAccountId;
+  final String? paidFromAccountName;
+  final bool paidFromAccountArchived;
+  final bool paidFromCard;
+
+  /// The account Mark paid uses: the bill's own, else [lastUsed]. Null when the bill's own is
+  /// archived, so the payment sheet asks for another rather than guessing.
+  String? markPaidAccount(String lastUsed) {
+    final own = paidFromAccountId;
+    if (own == null) return lastUsed;
+    return paidFromAccountArchived ? null : own;
+  }
+
   /// This month's, in date order. Empty is ordinary.
   final List<BillOccurrence> occurrences;
   final List<BillMapping> mappings;
@@ -323,6 +347,7 @@ final class BillsPage {
     required this.outstanding,
     required this.overdue,
     required this.currency,
+    this.byAccount = const [],
   });
 
   factory BillsPage.fromJson(JsonMap json) => BillsPage(
@@ -331,6 +356,10 @@ final class BillsPage {
     outstanding: json.amount('outstanding'),
     overdue: json.amount('overdue'),
     currency: json.string('currency'),
+    // Absent from an older server: read as none.
+    byAccount: json['byAccount'] == null
+        ? const []
+        : [for (final g in json.objects('byAccount')) AccountBills.fromJson(g)],
   );
 
   final List<Bill> content;
@@ -339,9 +368,38 @@ final class BillsPage {
   final String overdue;
   final String currency;
 
+  /// The bills each account pays, and what they come to this month.
+  final List<AccountBills> byAccount;
+
   List<Bill> get active => content.where((b) => b.active).toList();
 
   List<Bill> get retired => content.where((b) => !b.active).toList();
+}
+
+/// "On AMEX: Netflix, Spotify, Phone · $187.00 this month". The figure is the server's, by the
+/// rule the bills total uses.
+final class AccountBills {
+  const AccountBills({
+    required this.accountId,
+    required this.accountName,
+    required this.archived,
+    required this.billIds,
+    required this.total,
+  });
+
+  factory AccountBills.fromJson(JsonMap json) => AccountBills(
+    accountId: json.string('accountId'),
+    accountName: json.string('accountName'),
+    archived: json.boolean('archived'),
+    billIds: json.strings('billIds'),
+    total: json.amount('total'),
+  );
+
+  final String accountId;
+  final String accountName;
+  final bool archived;
+  final List<String> billIds;
+  final String total;
 }
 
 /// One paycheck of a source in the month: a projected row, like a bill occurrence (ADR-0044).

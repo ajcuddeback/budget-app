@@ -29,6 +29,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   so a bill that starts next month adds nothing to this month's bills, what's left, the check-in
   or Home. An every-other-week bill's date is now its **First payment**, and it is never due before
   it. (#47)
+- **A bill says which account or card it's paid from**, on the web and on the phone. **Mark paid**
+  uses it, and you can pick another for one payment; a payment keeps the account it really used.
+  **Show bills paid from** lists one account's bills and what they come to this month, and a
+  card's page lists the bills paid with it. A bill paid on a card becomes an unpaid purchase on
+  the card. If the account is archived, the bill still names it and Mark paid asks for another.
+  (#52)
 
 ### Upgrading
 
@@ -42,6 +48,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   every-other-week bill counted from a date still in the future: it now starts on that date, so
   the weeks before it stop showing it as due. A payment you recorded before it is kept and counted,
   and says so.
+- No existing bill has a **Paid from** account until you choose one, so Mark paid works as before.
 
 ## [0.4.0] - 2026-11-29
 

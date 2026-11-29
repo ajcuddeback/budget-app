@@ -17,6 +17,8 @@ import {
   type,
 } from '../../../testing/helpers';
 import { TransfersService } from '../../transactions/data/transfers.service';
+import { Bill, BillsPage } from '../../bills/data/bills.models';
+import { BillsService } from '../../bills/data/bills.service';
 import { Account } from '../data/account.models';
 import { AccountsService } from '../data/accounts.service';
 import { Card } from '../data/card.models';
@@ -102,13 +104,25 @@ describe('CardPage', () => {
   const cards = { get: vi.fn(), pay: vi.fn(), charge: vi.fn(), addToPlan: vi.fn() };
   const accounts = { list: vi.fn() };
   const transfers = { remove: vi.fn() };
+  const bills = { list: vi.fn() };
 
   async function render(
-    options: { role?: HouseholdRole; card?: Card } = {},
+    options: { role?: HouseholdRole; card?: Card; bills?: BillsPage } = {},
   ): Promise<ComponentFixture<CardPage>> {
-    for (const fn of [...Object.values(cards), accounts.list, transfers.remove]) {
+    for (const fn of [...Object.values(cards), accounts.list, transfers.remove, bills.list]) {
       fn.mockReset();
     }
+    bills.list.mockReturnValue(
+      of(
+        options.bills ?? {
+          content: [],
+          total: '0',
+          outstanding: '0',
+          overdue: '0',
+          currency: 'USD',
+        },
+      ),
+    );
     cards.get.mockReturnValue(of(options.card ?? TRAVEL));
     accounts.list.mockReturnValue(
       of({ content: [CHECKING, EUROS], page: 0, size: 200, totalElements: 2, totalPages: 1 }),
@@ -129,6 +143,7 @@ describe('CardPage', () => {
         { provide: CardsService, useValue: cards },
         { provide: AccountsService, useValue: accounts },
         { provide: TransfersService, useValue: transfers },
+        { provide: BillsService, useValue: bills },
         {
           provide: ActivatedRoute,
           useValue: { paramMap: of(new Map([['id', 'acc-0003']])) } as unknown as ActivatedRoute,
@@ -153,6 +168,53 @@ describe('CardPage', () => {
     expect(text).toContain('City Transit');
     expect(text).toMatch(/Unpaid \d+ days/);
     expect(text).toContain('From Everyday Checking');
+  });
+
+  it('lists the bills paid with this card and what they come to this month', async () => {
+    const netflix: Bill = {
+      id: 'bil-1',
+      name: 'Netflix',
+      categoryId: null,
+      categoryName: null,
+      categoryParentName: null,
+      expectedAmount: '15.0000',
+      currency: 'USD',
+      schedule: { kind: 'MONTHLY', dayOfMonth: 3, month: null, dayOfWeek: null, anchorDate: null },
+      amountVaries: false,
+      tolerance: null,
+      active: true,
+      paidFromAccountId: 'acc-0003',
+      paidFromAccountName: 'Travel Card',
+      occurrences: [],
+      createdAt: '2026-08-01T09:00:00Z',
+      updatedAt: '2026-08-01T09:00:00Z',
+      version: 0,
+    };
+    const rent: Bill = { ...netflix, id: 'bil-2', name: 'Rent', paidFromAccountId: null };
+    const fixture = await render({
+      bills: {
+        content: [netflix, rent],
+        total: '1215',
+        outstanding: '0',
+        overdue: '0',
+        currency: 'USD',
+        byAccount: [
+          {
+            accountId: 'acc-0003',
+            accountName: 'Travel Card',
+            archived: false,
+            billIds: ['bil-1'],
+            total: '15.0000',
+          },
+        ],
+      },
+    });
+    const text = root(fixture).textContent ?? '';
+
+    expect(text).toContain('Bills paid with this card');
+    expect(text).toContain('Netflix');
+    expect(text).not.toContain('Rent');
+    expect(text).toContain('$15.00 this month');
   });
 
   it('offers a viewer every figure and no action', async () => {

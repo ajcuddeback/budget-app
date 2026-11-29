@@ -70,6 +70,27 @@
     }
 
     <div class="field">
+      <label for="bill-paid-from">{{ 'bills.paidFrom' | t }}</label>
+      <select
+        id="bill-paid-from"
+        class="input"
+        formControlName="paidFromAccountId"
+        aria-describedby="bill-paid-from-hint"
+      >
+        <option value="">{{ 'bills.paidFromNone' | t }}</option>
+        @for (account of accounts(); track account.id) {
+          <option [value]="account.id">{{ account.name }}</option>
+        }
+        @if (archivedPaidFrom(); as archived) {
+          <option [value]="archived.id">
+            {{ 'bills.paidFromArchived' | t: { account: archived.name } }}
+          </option>
+        }
+      </select>
+      <p class="field-hint" id="bill-paid-from-hint">{{ 'bills.billPaidFromHint' | t }}</p>
+    </div>
+
+    <div class="field">
       <label for="bill-category">{{ 'bills.category' | t }}</label>
       <select id="bill-category" class="input" formControlName="categoryId">
         <!-- First, and named: a bill with no category is ordinary, not a missing choice. -->

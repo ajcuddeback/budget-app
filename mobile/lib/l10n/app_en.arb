@@ -627,9 +627,36 @@
       }
     }
   },
+  "bills_billPaidFromHint": "The account or card you usually pay it from. Mark paid uses it, and you can change it for one payment.",
+  "@bills_billPaidFromHint": {
+    "description": "Web en.json \"bills.billPaidFromHint\"."
+  },
   "bills_billsCountEitherWay": "Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.",
   "@bills_billsCountEitherWay": {
     "description": "Web en.json \"bills.billsCountEitherWay\"."
+  },
+  "bills_byAccount_all": "Every account",
+  "@bills_byAccount_all": {
+    "description": "Web en.json \"bills.byAccount.all\"."
+  },
+  "bills_byAccount_label": "Show bills paid from",
+  "@bills_byAccount_label": {
+    "description": "Web en.json \"bills.byAccount.label\"."
+  },
+  "bills_byAccount_summary": "On {account}: {bills} · {amount} this month",
+  "@bills_byAccount_summary": {
+    "description": "Web en.json \"bills.byAccount.summary\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "bills": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "bills_category": "Category",
   "@bills_category": {
@@ -1260,6 +1287,33 @@
   "@bills_paidFrom": {
     "description": "Web en.json \"bills.paidFrom\"."
   },
+  "bills_paidFromArchived": "{account} (archived)",
+  "@bills_paidFromArchived": {
+    "description": "Web en.json \"bills.paidFromArchived\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_paidFromArchivedAsk": "{account} is archived. Choose the account you paid it from this time.",
+  "@bills_paidFromArchivedAsk": {
+    "description": "Web en.json \"bills.paidFromArchivedAsk\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_paidFromArchivedLine": "Paid from {account} · archived",
+  "@bills_paidFromArchivedLine": {
+    "description": "Web en.json \"bills.paidFromArchivedLine\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "bills_paidFromFixed": "Paid from {account}, by the charge it was matched to.",
   "@bills_paidFromFixed": {
     "description": "Web en.json \"bills.paidFromFixed\".",
@@ -1272,6 +1326,10 @@
   "bills_paidFromHint": "Records the payment in that account too.",
   "@bills_paidFromHint": {
     "description": "Web en.json \"bills.paidFromHint\"."
+  },
+  "bills_paidFromNone": "Not set",
+  "@bills_paidFromNone": {
+    "description": "Web en.json \"bills.paidFromNone\"."
   },
   "bills_paidLabel": "Paid",
   "@bills_paidLabel": {
@@ -1579,6 +1637,23 @@
   "card_back": "Back to accounts",
   "@card_back": {
     "description": "Web en.json \"card.back\"."
+  },
+  "card_billsHeading": "Bills paid with this card",
+  "@card_billsHeading": {
+    "description": "Web en.json \"card.billsHeading\"."
+  },
+  "card_billsLink": "Open Bills",
+  "@card_billsLink": {
+    "description": "Web en.json \"card.billsLink\"."
+  },
+  "card_billsTotal": "{amount} this month. Each one becomes an unpaid purchase here when you mark it paid.",
+  "@card_billsTotal": {
+    "description": "Web en.json \"card.billsTotal\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "card_chargeAmount": "Amount",
   "@card_chargeAmount": {

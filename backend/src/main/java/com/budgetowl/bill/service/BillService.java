@@ -1,5 +1,7 @@
 package com.budgetowl.bill.service;
 
+import com.budgetowl.account.domain.Account;
+import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.domain.OccurrenceStatus;
@@ -35,6 +37,7 @@ import java.util.Comparator;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -102,6 +105,7 @@ public class BillService {
     private final BillRepository bills;
     private final BillOccurrenceRepository occurrences;
     private final CategoryRepository categories;
+    private final AccountRepository accounts;
     private final MembershipService memberships;
     private final TransactionService transactions;
     private final PayeeService payees;
@@ -111,6 +115,7 @@ public class BillService {
             BillRepository bills,
             BillOccurrenceRepository occurrences,
             CategoryRepository categories,
+            AccountRepository accounts,
             MembershipService memberships,
             TransactionService transactions,
             PayeeService payees,
@@ -118,6 +123,7 @@ public class BillService {
         this.bills = bills;
         this.occurrences = occurrences;
         this.categories = categories;
+        this.accounts = accounts;
         this.memberships = memberships;
         this.transactions = transactions;
         this.payees = payees;
@@ -162,7 +168,38 @@ public class BillService {
                 }
             }
         }
-        return new BillsForPeriod(views, total, outstanding, overdue);
+        return new BillsForPeriod(views, total, outstanding, overdue, byAccount(views, currency));
+    }
+
+    private static List<BillsForPeriod.AccountBills> byAccount(
+            List<BillView> views, Currency currency) {
+        Map<UUID, List<BillView>> grouped = new LinkedHashMap<>();
+        for (BillView view : views) {
+            if (view.paidFrom() != null) {
+                grouped.computeIfAbsent(view.paidFrom().accountId(), id -> new ArrayList<>())
+                        .add(view);
+            }
+        }
+        List<BillsForPeriod.AccountBills> found = new ArrayList<>(grouped.size());
+        for (List<BillView> paid : grouped.values()) {
+            Money sum = Money.zero(currency);
+            List<UUID> ids = new ArrayList<>(paid.size());
+            for (BillView view : paid) {
+                // A retired bill projects nothing, so only what was recorded counts, as in total.
+                sum = sum.plus(BillsForPeriod.monthAmount(view));
+                ids.add(view.id());
+            }
+            BillView.PaidFrom account = paid.getFirst().paidFrom();
+            found.add(
+                    new BillsForPeriod.AccountBills(
+                            account.accountId(),
+                            account.accountName(),
+                            account.archived(),
+                            List.copyOf(ids),
+                            sum));
+        }
+        found.sort(Comparator.comparing(BillsForPeriod.AccountBills::accountName));
+        return List.copyOf(found);
     }
 
     @Transactional(readOnly = true)
@@ -199,6 +236,9 @@ public class BillService {
                 requested.amountVaries(),
                 tolerance(requested.amountVaries(), requested.tolerance(), currency));
         bill.startOn(startDate(requested.startDate()));
+        if (requested.paidFromAccountId() != null) {
+            bill.paidFrom(requirePayingAccount(requested.paidFromAccountId(), household));
+        }
 
         Bill saved = saveDistinctly(bill);
         log.info(
@@ -245,6 +285,14 @@ public class BillService {
             }
             case Change.Cleared<LocalDate> ignored -> bill.startOn(null);
             case Change.SetTo<LocalDate> start -> bill.startOn(startDate(start.value()));
+        }
+        switch (changes.paidFromAccountId()) {
+            case Change.Unchanged<UUID> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<UUID> ignored -> bill.paidFrom(null);
+            case Change.SetTo<UUID> account ->
+                    bill.paidFrom(requirePayingAccount(account.value(), household));
         }
         switch (changes.categoryId()) {
             case Change.Unchanged<UUID> ignored -> {
@@ -686,6 +734,7 @@ public class BillService {
         Map<UUID, TransactionAccount> paidFrom = paidFrom(household.id(), rows);
 
         Map<UUID, Category> categoriesById = categoriesFor(household.id(), found);
+        Map<UUID, Account> payingAccounts = payingAccounts(household.id(), found);
 
         List<BillView> views = new ArrayList<>(found.size());
         for (Bill bill : found) {
@@ -724,6 +773,16 @@ public class BillService {
                             bill.tolerance().orElse(null),
                             bill.isActive(),
                             bill.startDate().orElse(null),
+                            bill.paidFromAccountId()
+                                    .map(payingAccounts::get)
+                                    .map(
+                                            account ->
+                                                    new BillView.PaidFrom(
+                                                            account.id(),
+                                                            account.name(),
+                                                            account.isArchived(),
+                                                            account.isCard()))
+                                    .orElse(null),
                             List.copyOf(occurrenceViews),
                             bill.createdAt(),
                             bill.updatedAt(),
@@ -829,6 +888,42 @@ public class BillService {
     private Bill require(UUID billId, UUID householdId) {
         return bills.findByIdAndHouseholdId(billId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such bill"));
+    }
+
+    /**
+     * An account a bill may name as Paid from: this household's ({@code 404} otherwise), open, and
+     * in the bill's currency, the rules "Paid from" on a payment already applies.
+     */
+    private UUID requirePayingAccount(UUID accountId, Household household) {
+        Account account =
+                accounts.findByIdAndHouseholdId(accountId, household.id())
+                        .orElseThrow(() -> new NotFoundException("no such account"));
+        if (account.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED,
+                    "the account is archived; un-archive it or choose another");
+        }
+        if (!account.currency().equals(household.baseCurrency())) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this account is in a different currency",
+                    Map.of("field", "paidFromAccountId", "reason", "currency-mismatch"));
+        }
+        return account.id();
+    }
+
+    private Map<UUID, Account> payingAccounts(UUID householdId, List<Bill> found) {
+        Set<UUID> ids = new HashSet<>();
+        for (Bill bill : found) {
+            bill.paidFromAccountId().ifPresent(ids::add);
+        }
+        Map<UUID, Account> byId = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, ids)) {
+                byId.put(account.id(), account);
+            }
+        }
+        return byId;
     }
 
     private Category requireCategory(UUID categoryId, UUID householdId) {

@@ -4,6 +4,7 @@ import {
   DEMO_CARD,
   DEMO_BILLS,
   DEMO_BILLS_ACTIVE,
+  DEMO_BILLS_BY_ACCOUNT,
   DEMO_ENVELOPES,
   DEMO_ENVELOPES_ACTIVE,
   DEMO_ENVELOPE_ENTRIES,
@@ -1134,6 +1135,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         outstanding: DEMO_PERIOD_SUMMARY.billsOutstanding,
         overdue: DEMO_PERIOD_SUMMARY.billsOverdue,
         currency: 'USD',
+        byAccount: DEMO_BILLS_BY_ACCOUNT,
       });
     }
     if (at === 'POST /api/bills') {

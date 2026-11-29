@@ -49,6 +49,8 @@ export interface BillFormValue {
    * payment is its start.
    */
   startDate: string;
+  /** "Paid from", or `''` for none. */
+  paidFromAccountId: string;
 }
 
 /**
@@ -184,7 +186,21 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
   if (startsOnItsOwn(form) && form.startDate !== '') {
     request.startDate = form.startDate;
   }
+  if (form.paidFromAccountId !== '') {
+    request.paidFromAccountId = form.paidFromAccountId;
+  }
   return request;
+}
+
+/**
+ * The account Mark paid uses for a bill: its own **Paid from**, else the one this person last paid
+ * a bill from. `null` when the bill's own is archived: the payment sheet asks for another.
+ */
+export function markPaidAccount(bill: Bill, lastUsed: string): string | null {
+  if (bill.paidFromAccountId) {
+    return bill.paidFromAccountArchived ? null : bill.paidFromAccountId;
+  }
+  return lastUsed;
 }
 
 /** Whether "Starts on" is the form's to send: a fortnightly bill starts on its first payment. */
@@ -235,6 +251,11 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
   const start = form.startDate === '' ? null : form.startDate;
   if (startsOnItsOwn(form) && start !== (original.startDate ?? null)) {
     patch.startDate = start;
+  }
+
+  const paidFrom = form.paidFromAccountId === '' ? null : form.paidFromAccountId;
+  if (paidFrom !== (original.paidFromAccountId ?? null)) {
+    patch.paidFromAccountId = paidFrom;
   }
 
   return patch;

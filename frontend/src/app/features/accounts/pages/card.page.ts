@@ -23,6 +23,9 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { TransfersService } from '../../transactions/data/transfers.service';
+import { Bill } from '../../bills/data/bills.models';
+import { BillsService } from '../../bills/data/bills.service';
+import { currentPeriod } from '../../../core/period';
 import { AddCardToPlanComponent } from '../components/add-card-to-plan.component';
 import { CardChargeComponent } from '../components/card-charge.component';
 import { PayCardComponent } from '../components/pay-card.component';
@@ -73,6 +76,7 @@ interface Said {
 export class CardPage {
   private readonly cards = inject(CardsService);
   private readonly accountsService = inject(AccountsService);
+  private readonly billsService = inject(BillsService);
   private readonly transfers = inject(TransfersService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
@@ -88,6 +92,9 @@ export class CardPage {
   protected readonly noHousehold = signal(false);
   protected readonly card = signal<Card | null>(null);
   private readonly accounts = signal<readonly Account[]>([]);
+  /** This month's bills whose Paid from is this card, and what they come to. */
+  protected readonly bills = signal<readonly Bill[]>([]);
+  protected readonly billsTotal = signal<string | null>(null);
 
   protected readonly paying = signal(false);
   protected readonly charging = signal<CardCharge | null>(null);
@@ -188,12 +195,17 @@ export class CardPage {
   }
 
   private async read(id: string): Promise<void> {
-    const [card, accounts] = await Promise.all([
+    const [card, accounts, bills] = await Promise.all([
       firstValueFrom(this.cards.get(id)),
       firstValueFrom(this.accountsService.list()),
+      firstValueFrom(this.billsService.list(currentPeriod(), false)),
     ]);
     this.card.set(card);
     this.accounts.set(accounts.content);
+    this.bills.set(bills.content.filter((bill) => bill.paidFromAccountId === id));
+    this.billsTotal.set(
+      (bills.byAccount ?? []).find((group) => group.accountId === id)?.total ?? null,
+    );
   }
 
   // ---------------------------------------------------------------------------- the actions

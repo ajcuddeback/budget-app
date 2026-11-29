@@ -19,6 +19,7 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Category } from '../../categories/data/category.models';
+import { Account } from '../../accounts/data/account.models';
 import { BillFormValue } from '../data/bill-patch';
 import { Bill } from '../data/bills.models';
 import {
@@ -67,6 +68,8 @@ export class BillDialogComponent {
 
   readonly bill = input<Bill | null>(null);
   readonly categories = input.required<readonly Category[]>();
+  /** Open accounts in the household's currency: what "Paid from" may newly name. */
+  readonly accounts = input<readonly Account[]>([]);
   readonly currency = input.required<string>();
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
@@ -79,6 +82,13 @@ export class BillDialogComponent {
     this.editing() ? 'bills.editTitle' : 'bills.addTitle',
   );
   protected readonly choosableCategories = computed(() => pickableCategories(this.categories()));
+  /** The bill's own account when it is archived: still named, so keeping it changes nothing. */
+  protected readonly archivedPaidFrom = computed(() => {
+    const bill = this.bill();
+    return bill?.paidFromAccountId && bill.paidFromAccountArchived
+      ? { id: bill.paidFromAccountId, name: bill.paidFromAccountName ?? '' }
+      : null;
+  });
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
@@ -88,6 +98,7 @@ export class BillDialogComponent {
     tolerance: [''],
     schedule: buildScheduleGroup(this.fb),
     startDate: [''],
+    paidFromAccountId: [''],
   });
 
   /** Whether the tolerance field is on screen. Kept in step by {@link applyVaries}. */
@@ -132,6 +143,7 @@ export class BillDialogComponent {
           amountVaries: bill?.amountVaries ?? false,
           tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
           startDate: bill?.startDate ?? '',
+          paidFromAccountId: bill?.paidFromAccountId ?? '',
         },
         { emitEvent: false },
       );
