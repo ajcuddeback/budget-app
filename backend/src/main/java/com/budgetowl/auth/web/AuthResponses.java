@@ -3,6 +3,7 @@ package com.budgetowl.auth.web;
 import com.budgetowl.auth.domain.CredentialTransport;
 import com.budgetowl.household.domain.HouseholdRole;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -65,4 +66,8 @@ public final class AuthResponses {
             Instant lastUsedAt,
             Instant expiresAt,
             boolean current) {}
+
+    /** One member of the household and their devices, for the owner. Name and role only. */
+    public record MemberDevicesResponse(
+            UUID memberId, String displayName, HouseholdRole role, List<DeviceResponse> devices) {}
 }

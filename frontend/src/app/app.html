@@ -7,6 +7,9 @@
 
   @if (signedIn()) {
     <nav class="nav" [attr.aria-label]="'nav.label' | t">
+      <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+        'nav.home' | t
+      }}</a>
       <a routerLink="/transactions" routerLinkActive="active" ariaCurrentWhenActive="page">{{
         'nav.transactions' | t
       }}</a>

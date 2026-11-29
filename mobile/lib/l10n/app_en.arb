@@ -2229,26 +2229,28 @@
   "@checkIn_finishing": {
     "description": "Web en.json \"checkIn.finishing\"."
   },
-  "checkIn_income_asExpected": "As expected. Nothing to do.",
-  "@checkIn_income_asExpected": {
-    "description": "Web en.json \"checkIn.income.asExpected\"."
-  },
-  "checkIn_income_expected": "Your plan expects {amount}. Nothing to do.",
-  "@checkIn_income_expected": {
-    "description": "Web en.json \"checkIn.income.expected\".",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "checkIn_income_heading": "Paycheck landed",
+  "checkIn_income_heading": "Paycheck received",
   "@checkIn_income_heading": {
     "description": "Web en.json \"checkIn.income.heading\"."
   },
-  "checkIn_income_headingNotYet": "Paycheck not seen yet",
+  "checkIn_income_headingNotYet": "Paycheck not marked received yet",
   "@checkIn_income_headingNotYet": {
     "description": "Web en.json \"checkIn.income.headingNotYet\"."
+  },
+  "checkIn_income_hint": "A deposit of {amount} on {date} in {account} looks like it.",
+  "@checkIn_income_hint": {
+    "description": "Web en.json \"checkIn.income.hint\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "checkIn_income_landed": "{name} · {date} · {amount}",
   "@checkIn_income_landed": {
@@ -2265,7 +2267,15 @@
       }
     }
   },
-  "checkIn_income_notYet": "{name}: expected {date}, not seen yet. Nothing to do.",
+  "checkIn_income_markReceived": "Mark received",
+  "@checkIn_income_markReceived": {
+    "description": "Web en.json \"checkIn.income.markReceived\"."
+  },
+  "checkIn_income_markReceivedNote": "Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn't part of this check-in's answers.",
+  "@checkIn_income_markReceivedNote": {
+    "description": "Web en.json \"checkIn.income.markReceivedNote\"."
+  },
+  "checkIn_income_notYet": "{name} · due {date} · {amount} planned",
   "@checkIn_income_notYet": {
     "description": "Web en.json \"checkIn.income.notYet\".",
     "placeholders": {
@@ -2273,6 +2283,9 @@
         "type": "String"
       },
       "date": {
+        "type": "String"
+      },
+      "amount": {
         "type": "String"
       }
     }
@@ -2590,6 +2603,10 @@
   "checkIn_prompt_label": "Weekly check-in",
   "@checkIn_prompt_label": {
     "description": "Web en.json \"checkIn.prompt.label\"."
+  },
+  "checkIn_prompt_open": "Open",
+  "@checkIn_prompt_open": {
+    "description": "Web en.json \"checkIn.prompt.open\"."
   },
   "checkIn_prompt_quiet": "A few minutes to see where the week went.",
   "@checkIn_prompt_quiet": {
@@ -2983,6 +3000,10 @@
   "@checkIn_weekInOneLine": {
     "description": "Web en.json \"checkIn.weekInOneLine\"."
   },
+  "checkIn_whatsNew_forYourInfo": "For your information",
+  "@checkIn_whatsNew_forYourInfo": {
+    "description": "Web en.json \"checkIn.whatsNew.forYourInfo\"."
+  },
   "checkIn_whatsNew_heading": "{count} things to look at",
   "@checkIn_whatsNew_heading": {
     "description": "Web en.json \"checkIn.whatsNew.heading\".",
@@ -2999,6 +3020,10 @@
   "checkIn_whatsNew_headingQuiet": "Nothing odd this week",
   "@checkIn_whatsNew_headingQuiet": {
     "description": "Web en.json \"checkIn.whatsNew.headingQuiet\"."
+  },
+  "checkIn_whatsNew_needsYou": "Needs you",
+  "@checkIn_whatsNew_needsYou": {
+    "description": "Web en.json \"checkIn.whatsNew.needsYou\"."
   },
   "checkIn_whatsNew_quiet": "Quiet week otherwise. Nothing else looks out of the ordinary.",
   "@checkIn_whatsNew_quiet": {
@@ -4801,6 +4826,18 @@
   "@devices_heading": {
     "description": "Web en.json \"devices.heading\"."
   },
+  "devices_householdEmpty": "Nobody else is in the household yet.",
+  "@devices_householdEmpty": {
+    "description": "Web en.json \"devices.householdEmpty\"."
+  },
+  "devices_householdHeading": "Household devices",
+  "@devices_householdHeading": {
+    "description": "Web en.json \"devices.householdHeading\"."
+  },
+  "devices_householdLede": "Where everyone else in the household is signed in. Sign one out and it stops working immediately. They can still sign in again with their password.",
+  "@devices_householdLede": {
+    "description": "Web en.json \"devices.householdLede\"."
+  },
   "devices_kindApp": "Mobile app",
   "@devices_kindApp": {
     "description": "Web en.json \"devices.kindApp\"."
@@ -6368,6 +6405,216 @@
   "goals_updated": "The goal is updated.",
   "@goals_updated": {
     "description": "Web en.json \"goals.updated\"."
+  },
+  "home_accounts_all": "All accounts ({count})",
+  "@home_accounts_all": {
+    "description": "Web en.json \"home.accounts.all\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_accounts_empty": "No accounts yet",
+  "@home_accounts_empty": {
+    "description": "Web en.json \"home.accounts.empty\"."
+  },
+  "home_accounts_heading": "Accounts",
+  "@home_accounts_heading": {
+    "description": "Web en.json \"home.accounts.heading\"."
+  },
+  "home_comingUp_dueToday": "Due today",
+  "@home_comingUp_dueToday": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.comingUp.dueToday\")."
+  },
+  "home_comingUp_dueTomorrow": "Due tomorrow",
+  "@home_comingUp_dueTomorrow": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.comingUp.dueTomorrow\")."
+  },
+  "home_comingUp_empty": "Nothing due in the next two weeks",
+  "@home_comingUp_empty": {
+    "description": "Web en.json \"home.comingUp.empty\"."
+  },
+  "home_comingUp_heading": "Coming up",
+  "@home_comingUp_heading": {
+    "description": "Web en.json \"home.comingUp.heading\"."
+  },
+  "home_comingUp_inDays": "In {count} days",
+  "@home_comingUp_inDays": {
+    "description": "Web en.json \"home.comingUp.inDays\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_comingUp_today": "Today",
+  "@home_comingUp_today": {
+    "description": "Web en.json \"home.comingUp.today\"."
+  },
+  "home_comingUp_tomorrow": "Tomorrow",
+  "@home_comingUp_tomorrow": {
+    "description": "Web en.json \"home.comingUp.tomorrow\"."
+  },
+  "home_debt_count": "{count} debts",
+  "@home_debt_count": {
+    "description": "Web en.json \"home.debt.count\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_debt_countOne": "1 debt",
+  "@home_debt_countOne": {
+    "description": "Web en.json \"home.debt.countOne\"."
+  },
+  "home_debt_heading": "Debt",
+  "@home_debt_heading": {
+    "description": "Web en.json \"home.debt.heading\"."
+  },
+  "home_debt_otherCurrencies": "and debts in {count} other currencies",
+  "@home_debt_otherCurrencies": {
+    "description": "Web en.json \"home.debt.otherCurrencies\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_debt_otherCurrencyOne": "and debts in 1 other currency",
+  "@home_debt_otherCurrencyOne": {
+    "description": "Web en.json \"home.debt.otherCurrencyOne\"."
+  },
+  "home_debt_owed": "owed",
+  "@home_debt_owed": {
+    "description": "Web en.json \"home.debt.owed\"."
+  },
+  "home_debt_owedAmount": "{owed} owed",
+  "@home_debt_owedAmount": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.debt.owedAmount\").",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "home_debt_seePlan": "See the plan",
+  "@home_debt_seePlan": {
+    "description": "Web en.json \"home.debt.seePlan\"."
+  },
+  "home_envelopes_all": "All envelopes ({count})",
+  "@home_envelopes_all": {
+    "description": "Web en.json \"home.envelopes.all\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_envelopes_empty": "No envelopes for {month}",
+  "@home_envelopes_empty": {
+    "description": "Web en.json \"home.envelopes.empty\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_envelopes_heading": "Envelopes",
+  "@home_envelopes_heading": {
+    "description": "Web en.json \"home.envelopes.heading\"."
+  },
+  "home_envelopes_leftOf": "{left} left of {amount}",
+  "@home_envelopes_leftOf": {
+    "description": "Web en.json \"home.envelopes.leftOf\".",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_envelopes_overBy": "Over by {amount}",
+  "@home_envelopes_overBy": {
+    "description": "Web en.json \"home.envelopes.overBy\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_failed": "Couldn't load this.",
+  "@home_failed": {
+    "description": "Web en.json \"home.failed\"."
+  },
+  "home_goals_all": "All goals ({count})",
+  "@home_goals_all": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.goals.all\").",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "home_goals_empty": "No goals yet",
+  "@home_goals_empty": {
+    "description": "Web en.json \"home.goals.empty\"."
+  },
+  "home_goals_heading": "Goals",
+  "@home_goals_heading": {
+    "description": "Web en.json \"home.goals.heading\"."
+  },
+  "home_heading": "{month} · day {day} of {days}",
+  "@home_heading": {
+    "description": "Web en.json \"home.heading\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "home_left_empty": "Nothing planned for {month} yet",
+  "@home_left_empty": {
+    "description": "Web en.json \"home.left.empty\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "home_left_heading": "What's left",
+  "@home_left_heading": {
+    "description": "Web en.json \"home.left.heading\"."
+  },
+  "home_left_stillToPay": "{outstanding} of {bills} still to pay",
+  "@home_left_stillToPay": {
+    "description": "Web en.json \"home.left.stillToPay\".",
+    "placeholders": {
+      "outstanding": {
+        "type": "String"
+      },
+      "bills": {
+        "type": "String"
+      }
+    }
+  },
+  "home_openCard": "Open {name}",
+  "@home_openCard": {
+    "description": "Mobile only (l10n/mobile.en.json \"home.openCard\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "household_baseCurrency": "Base currency",
   "@household_baseCurrency": {
@@ -8104,6 +8351,10 @@
   "@nav_goals": {
     "description": "Web en.json \"nav.goals\"."
   },
+  "nav_home": "Home",
+  "@nav_home": {
+    "description": "Web en.json \"nav.home\"."
+  },
   "nav_household": "Household",
   "@nav_household": {
     "description": "Web en.json \"nav.household\"."
@@ -8513,6 +8764,10 @@
   "title_goals": "Goals",
   "@title_goals": {
     "description": "Web en.json \"title.goals\"."
+  },
+  "title_home": "Home",
+  "@title_home": {
+    "description": "Web en.json \"title.home\"."
   },
   "title_household": "Household",
   "@title_household": {
@@ -9000,6 +9255,10 @@
         "type": "String"
       }
     }
+  },
+  "transfers_cardPaymentNote": "This is a card payment. The purchases on the card were already counted as spending when you made them, and this payment just settles them, so it has no category.",
+  "@transfers_cardPaymentNote": {
+    "description": "Web en.json \"transfers.cardPaymentNote\"."
   },
   "transfers_chooseAccount": "Choose an account",
   "@transfers_chooseAccount": {

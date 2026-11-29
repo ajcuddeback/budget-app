@@ -316,49 +316,63 @@ final class Item {
   bool get byRule => answer?.byRule ?? preAnswer != null;
 }
 
-/// Step 1's income line: information, never a question.
+/// Step 1's income line: information, never a question. [received] is the paycheck's receipt
+/// (ADR-0044); [landed], [date] and [actual] are the deposit that looks like it, a hint only.
 final class IncomeLine {
   const IncomeLine({
     required this.incomeSourceId,
     required this.name,
     required this.expectedDate,
     required this.expected,
+    this.received = false,
+    this.receivedAmount,
     this.landed = false,
     this.date,
     this.actual,
     this.actualWire,
     this.expectedWire,
+    this.accountName,
+    this.accountLastFour,
   });
 
   factory IncomeLine.fromJson(JsonMap json) {
     final actual = json.objectOrNull('actual');
     final expected = json.object('expected');
+    final receivedAmount = json.objectOrNull('receivedAmount');
     return IncomeLine(
       incomeSourceId: json.string('incomeSourceId'),
       name: json.string('name'),
       expectedDate: _date(json, 'expectedDate'),
       expected: _money(expected),
       expectedWire: expected.string('amount'),
+      // A server from before receipts were read here sends neither; the paycheck then reads as
+      // not received, which offers the same Mark received Bills & Income has.
+      received: json.booleanOr('received', fallback: false),
+      receivedAmount: receivedAmount == null ? null : _money(receivedAmount),
       landed: json.stringOrNull('transactionId') != null,
       date: _dateOrNull(json, 'date'),
       actual: actual == null ? null : _money(actual),
       actualWire: actual?.string('amount'),
+      accountName: json.stringOrNull('accountName'),
+      accountLastFour: json.stringOrNull('accountLastFour'),
     );
   }
 
   final String incomeSourceId;
   final String name;
   final CalendarDate expectedDate;
+
+  /// What the month counts: the receipt, else the plan.
   final Money expected;
   final String? expectedWire;
+  final bool received;
+  final Money? receivedAmount;
   final bool landed;
   final CalendarDate? date;
   final Money? actual;
   final String? actualWire;
-
-  /// "As expected": an exact equality of the two figures, never a difference worked out here.
-  bool get asExpected =>
-      actual != null && actual!.currency == expected.currency && actual!.amount == expected.amount;
+  final String? accountName;
+  final String? accountLastFour;
 }
 
 /// One row of step 3's table, from the set Bills & Income reads.

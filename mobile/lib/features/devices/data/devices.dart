@@ -2,6 +2,7 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/session/current_user.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,6 +58,61 @@ final class DevicesResource extends CachedResource<List<Device>> {
 final devicesProvider = NotifierProvider.autoDispose<DevicesResource, Snapshot<List<Device>>>(
   DevicesResource.new,
 );
+
+/// One member of the household and where they are signed in. Only an owner is sent these.
+final class MemberDevices {
+  const MemberDevices({
+    required this.memberId,
+    required this.displayName,
+    required this.role,
+    required this.devices,
+  });
+
+  factory MemberDevices.fromJson(JsonMap json) => MemberDevices(
+    memberId: json.string('memberId'),
+    displayName: json.string('displayName'),
+    role: Role.parse(json.string('role')),
+    devices: [for (final device in json.objects('devices')) Device.fromJson(device)],
+  );
+
+  final String memberId;
+  final String displayName;
+  final Role role;
+  final List<Device> devices;
+}
+
+/// `GET /api/households/current/devices` — `OWNER` only, so only an owner's screen watches it.
+final class HouseholdDevicesResource extends CachedResource<List<MemberDevices>> {
+  @override
+  String get path => '/api/households/current/devices';
+
+  @override
+  Map<String, String> get query => const {'page': '0', 'size': '50'};
+
+  /// Other people's devices are not kept on this phone: the list is read when it is shown.
+  @override
+  bool get cacheable => false;
+
+  @override
+  List<MemberDevices> decode(JsonMap json) => [
+    for (final member in json.objects('content')) MemberDevices.fromJson(member),
+  ];
+}
+
+final householdDevicesProvider =
+    NotifierProvider.autoDispose<HouseholdDevicesResource, Snapshot<List<MemberDevices>>>(
+      HouseholdDevicesResource.new,
+    );
+
+/// An owner signing out one member's device (`DELETE /api/households/current/devices/{id}`).
+/// Immediate on the server, like the member's own sign-out.
+Future<void> revokeMemberDevice(WidgetRef ref, Device device) async {
+  if (!ref.read(reachabilityProvider).canWrite) throw const AppError.offline();
+  final api = ref.read(apiClientProvider);
+  if (api == null) throw const AppError.unexpected();
+  await api.write('DELETE', '/api/households/current/devices/${Uri.encodeComponent(device.id)}');
+  await ref.read(householdDevicesProvider.notifier).refresh();
+}
 
 /// Signs one other device out (`DELETE /api/auth/devices/{id}`). Revocation is immediate on the
 /// server; this phone signs itself out through the session instead, which also wipes it.

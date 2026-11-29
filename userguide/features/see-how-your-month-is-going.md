@@ -1,0 +1,86 @@
+# See how your month is going
+
+**Home** is the screen Budget Owl opens on. It shows on one page how this month is going and
+whether anything needs you: what's left to spend, bills coming up, envelopes running low, your
+balances, your goals and your debt. Each card is a short summary of a page you already have, and
+opens that page.
+
+Home only shows things. To mark a bill paid, log some spending or change a goal, open the card's
+page and do it there.
+
+## Steps
+
+1. Sign in, or select **Home** at the start of the menu across the top.
+
+   Home opens on the month you're in, and its heading says which day of the month it is, such as
+   **August 2026 · day 20 of 31**.
+
+   ![Home for August 2026: the Weekly check-in card across the top, then What's left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.](../images/see-how-your-month-is-going--page.png)
+
+   On a phone the same cards are in one column, in the same order.
+
+2. Read **What's left** for the month.
+
+   It's the same figure as on **Bills & income**: what's left to spend once this month's bills,
+   envelopes, debt minimums and goals are taken off your expected income. Below it you see how
+   much of this month's bills is still to pay. If the month doesn't add up, the figure shows as
+   a minus amount and says **short this month**.
+
+   ![The What's left card: $25.90 left to spend, and $608.00 of $2,301.10 still to pay.](../images/see-how-your-month-is-going--whats-left.png)
+
+3. Check **Coming up** for bills you still have to pay.
+
+   Overdue bills come first, marked **Overdue** with the date they were due. After them come bills
+   due in the next two weeks, soonest first, such as **Tomorrow** or **In 8 days**. You see at
+   most five.
+
+   ![The Coming up card: Council tax, overdue since Aug 10, 2026, then Cleaner tomorrow and in 8 days.](../images/see-how-your-month-is-going--coming-up.png)
+
+4. Look at **Envelopes** to see which ones are running low.
+
+   It shows the three envelopes with the least left for how much you put in them. An envelope
+   you've spent past says **Over by** and the amount.
+
+   ![The Envelopes card: Eating Out over by $11.20, Groceries with $116.70 left of $400.00, Fuel with $58.00 left of $120.00, and a link to all 4 envelopes.](../images/see-how-your-month-is-going--envelopes.png)
+
+5. Select a card's heading, such as **Envelopes**, to open that page.
+
+   **All envelopes** and **All accounts** open those pages too, and selecting a goal opens that
+   goal.
+
+## What you'll see
+
+- **Weekly check-in**, across the top: when this week's check-in is due and how many charges are
+  waiting on a category, with **Start now**, or **Continue** if you've started it. Once the week's
+  check-in is finished, the card goes away until next week.
+- **Accounts**: up to six of your accounts and their balances. Accounts in different currencies
+  are listed under each currency, and never added together.
+- **Goals**: up to three goals you haven't reached yet, with how much you've saved of each.
+- **Debt**: what you owe, how many debts, and the month the debt plan says you'll be debt-free.
+  If you have no debts, this card isn't shown.
+
+When there's nothing to show yet, a card says so: for example **No accounts yet**, or
+**Nothing planned for August 2026 yet** in **What's left**.
+
+If someone in your household can only view things, they see the same Home. Their check-in button
+says **Open** instead of **Start now**.
+
+## Things that can go wrong
+
+**A card says "Couldn't load this."**
+Budget Owl couldn't get that card's figures just then. The other cards are fine. Select
+**Try again** on that card.
+
+**A bill from last month that's still unpaid isn't in Coming up.**
+Coming up only looks at this month and the next two weeks. Go to **Bills & income** and move back
+a month to see it there.
+
+**The Weekly check-in card isn't there.**
+This week's check-in is already done, or Budget Owl couldn't load it. You can always select
+**Check-in** in the menu across the top.
+
+## Related
+
+- [See what's left this month](see-whats-left-this-month.md)
+- [Do your weekly check-in](do-your-weekly-check-in.md)
+- [Mark a bill paid](mark-a-bill-paid.md)

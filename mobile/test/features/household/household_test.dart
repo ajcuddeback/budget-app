@@ -70,7 +70,7 @@ void main() {
       expect(find.text('Household saved.'), findsOneWidget);
       // The member is re-read for the new name, and every live read follows the new currency.
       expect(server.served.where((s) => s == 'GET /api/auth/me').length, 2);
-      expect(server.served.where((s) => s.startsWith('GET /api/transactions')).length, 2);
+      expect(server.served.where((s) => s.startsWith('GET /api/periods/')).length, 2);
       final container = containerOf(tester);
       expect(container.read(signedInProvider)?.membership?.householdName, 'Rivera Family');
     });

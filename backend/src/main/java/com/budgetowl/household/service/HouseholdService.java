@@ -1,5 +1,6 @@
 package com.budgetowl.household.service;
 
+import com.budgetowl.auth.domain.CredentialTransport;
 import com.budgetowl.auth.service.DeviceService;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -165,6 +166,56 @@ public class HouseholdService {
                 memberId,
                 actorId,
                 leaving);
+    }
+
+    /**
+     * Every member of the owner's household with their devices. {@code OWNER} only: an owner
+     * answers for who can reach the household's finances, and nobody else sees anyone's devices but
+     * their own.
+     *
+     * @param currentSessionId the caller's own session id, so their own entry can be marked
+     */
+    @Transactional(readOnly = true)
+    public List<MemberDevices> devicesOfEveryMember(
+            UUID actorId, String currentSessionId, UUID currentTokenId) {
+        HouseholdMember owner = memberships.requireOwnership(actorId);
+        return members.findSummariesByHouseholdId(owner.household().id()).stream()
+                .map(
+                        member ->
+                                new MemberDevices(
+                                        member.id(),
+                                        member.displayName(),
+                                        member.role(),
+                                        devices.devicesOf(
+                                                member.userId(), currentSessionId, currentTokenId)))
+                .toList();
+    }
+
+    /**
+     * Signs out one device held by any member of the owner's household. {@code OWNER} only.
+     *
+     * <p>The handle is looked up among this household's members alone, so a device held by anybody
+     * else — another household's member, a user with no membership — is a {@code 404} exactly like
+     * one that never existed.
+     */
+    @Transactional
+    public void revokeMemberDevice(UUID actorId, String deviceId) {
+        HouseholdMember owner = memberships.requireOwnership(actorId);
+        UUID householdId = owner.household().id();
+        for (HouseholdMemberSummary member : members.findSummariesByHouseholdId(householdId)) {
+            Optional<CredentialTransport> revoked =
+                    devices.revokeIfHeldBy(member.userId(), deviceId);
+            if (revoked.isPresent()) {
+                log.info(
+                        "member device revoked householdId={} memberId={} byUserId={} kind={}",
+                        householdId,
+                        member.id(),
+                        actorId,
+                        revoked.get());
+                return;
+            }
+        }
+        throw new NotFoundException("no such device");
     }
 
     private HouseholdMember require(UUID memberId, UUID householdId) {

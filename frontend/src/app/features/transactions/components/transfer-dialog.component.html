@@ -5,7 +5,7 @@
     <app-error-alert [error]="error()" />
 
     <!-- Said once, plainly: this is why there is no category and no payee on this form. -->
-    <p class="card-note">{{ 'transfers.noCategoryNote' | t }}</p>
+    <p class="card-note" aria-live="polite">{{ noteKey() | t }}</p>
 
     @if (transfer()) {
       <!-- The delete confirmation leads with "Both halves go"; editing said nothing, so the

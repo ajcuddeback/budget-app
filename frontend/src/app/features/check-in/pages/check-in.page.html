@@ -173,20 +173,8 @@
 
           @switch (step.step) {
             @case ('WHATS_NEW') {
-              @for (line of step.income ?? []; track line.incomeSourceId) {
-                <div class="info-card">
-                  <p class="info-title">
-                    {{
-                      (line.transactionId
-                        ? 'checkIn.income.heading'
-                        : 'checkIn.income.headingNotYet'
-                      ) | t
-                    }}
-                  </p>
-                  @for (part of incomeOf(line); track $index) {
-                    <p class="row-sub">{{ part.key | t: part.params }}</p>
-                  }
-                </div>
+              @if (step.items.length > 0) {
+                <h3 class="group-title">{{ 'checkIn.whatsNew.needsYou' | t }}</h3>
               }
               <ul class="rows items">
                 @for (item of step.items; track item.itemKey) {
@@ -311,6 +299,37 @@
               </ul>
               @if (step.items.length > 0) {
                 <p class="card-note">{{ 'checkIn.whatsNew.quiet' | t }}</p>
+              }
+              @if (step.income?.length) {
+                <h3 class="group-title">{{ 'checkIn.whatsNew.forYourInfo' | t }}</h3>
+                @for (line of step.income; track line.incomeSourceId + line.expectedDate) {
+                  <div class="info-card">
+                    <p class="info-title">
+                      {{
+                        (line.received ? 'checkIn.income.heading' : 'checkIn.income.headingNotYet')
+                          | t
+                      }}
+                    </p>
+                    @for (part of incomeOf(line); track $index) {
+                      <p class="row-sub">{{ part.key | t: part.params }}</p>
+                    }
+                    @if (editable() && !line.received) {
+                      <div class="cluster choices">
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-small"
+                          [disabled]="busy() !== null"
+                          (click)="openReceive(line)"
+                        >
+                          {{ 'checkIn.income.markReceived' | t }}
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (editable() && hasUnreceived(step)) {
+                  <p class="card-note">{{ 'checkIn.income.markReceivedNote' | t }}</p>
+                }
               }
             }
 
@@ -777,5 +796,16 @@
     tone="destructive"
     (confirmed)="discard()"
     (cancelled)="cancelDiscard()"
+  />
+}
+
+@if (receiving(); as target) {
+  <app-paycheck-dialog
+    [name]="target.name"
+    [paycheck]="target.paycheck"
+    [busy]="busy() === 'receive'"
+    [error]="receiveError()"
+    (submitted)="submitReceive($event)"
+    (closed)="closeReceive()"
   />
 }

@@ -166,6 +166,61 @@ export const DEMO_DEVICES = [
 ] as const;
 
 /**
+ * What an owner sees under Household devices: each member by name with their own devices. The
+ * owner's own entry is the list above; the page shows it once, in "Where you are signed in".
+ */
+export const DEMO_HOUSEHOLD_DEVICES = [
+  {
+    memberId: DEMO_MEMBERS[0].id,
+    displayName: DEMO_MEMBERS[0].displayName,
+    role: DEMO_MEMBERS[0].role,
+    devices: DEMO_DEVICES,
+  },
+  {
+    memberId: DEMO_MEMBERS[1].id,
+    displayName: DEMO_MEMBERS[1].displayName,
+    role: DEMO_MEMBERS[1].role,
+    devices: [
+      {
+        id: 's-2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a',
+        kind: 'SESSION',
+        label:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0',
+        createdAt: '2026-10-01T17:45:00Z',
+        lastUsedAt: '2026-10-01T21:10:00Z',
+        expiresAt: '2026-10-02T05:45:00Z',
+        current: false,
+      },
+      {
+        id: 't-66666666-6666-4666-8666-666666666666',
+        kind: 'BEARER',
+        label: "Sam's iPhone",
+        createdAt: '2026-07-02T08:00:00Z',
+        lastUsedAt: '2026-10-02T07:55:00Z',
+        expiresAt: '2026-11-01T08:00:00Z',
+        current: false,
+      },
+    ],
+  },
+  {
+    memberId: DEMO_MEMBERS[2].id,
+    displayName: DEMO_MEMBERS[2].displayName,
+    role: DEMO_MEMBERS[2].role,
+    devices: [
+      {
+        id: 't-99999999-9999-4999-8999-999999999999',
+        kind: 'BEARER',
+        label: "Jordan's Galaxy",
+        createdAt: '2026-07-12T12:30:00Z',
+        lastUsedAt: '2026-09-28T16:20:00Z',
+        expiresAt: '2026-10-28T12:30:00Z',
+        current: false,
+      },
+    ],
+  },
+] as const;
+
+/**
  * A freshly created invitation. The token is a placeholder that is obviously not one — a real
  * token is high-entropy and shown once. The link in a screenshot must never be mistakable for a
  * working credential.
@@ -1604,6 +1659,13 @@ export const DEMO_API: Record<string, unknown> = {
     page: 0,
     size: 50,
     totalElements: DEMO_DEVICES.length,
+    totalPages: 1,
+  },
+  '/api/households/current/devices': {
+    content: DEMO_HOUSEHOLD_DEVICES,
+    page: 0,
+    size: 200,
+    totalElements: DEMO_HOUSEHOLD_DEVICES.length,
     totalPages: 1,
   },
   '/api/households/current': { ...DEMO_HOUSEHOLD, role: 'OWNER' },

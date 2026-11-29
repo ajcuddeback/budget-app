@@ -80,6 +80,8 @@ export class TransferDialogComponent {
    * being archived is a `409 account-archived`, so they are not offered rather than refused.
    */
   readonly accounts = input.required<readonly Account[]>();
+  /** Accounts a debt is linked to, which make money moved into them a payment on it. */
+  readonly debtAccountIds = input<ReadonlySet<string>>(new Set());
   /** Today, as `YYYY-MM-DD`, supplied by the page so this component has no clock of its own. */
   readonly today = input.required<string>();
   readonly busy = input(false);
@@ -103,6 +105,17 @@ export class TransferDialogComponent {
     const dates = existing.fromDate !== existing.toDate;
     const notes = (existing.fromNote ?? '') !== (existing.toNote ?? '');
     return dates || notes ? { dates, notes, transfer: existing } : null;
+  });
+  /**
+   * Why there is no category. Money into a credit card or a debt's account settles purchases that
+   * were counted as spending when they were made, so it says that instead of "not spending".
+   */
+  protected readonly noteKey = computed<MessageKey>(() => {
+    const to = this.transfer()?.toAccountId ?? this.formValue().toAccountId ?? '';
+    const card =
+      this.debtAccountIds().has(to) ||
+      this.accounts().some((account) => account.id === to && account.type === 'CREDIT_CARD');
+    return card ? 'transfers.cardPaymentNote' : 'transfers.noCategoryNote';
   });
   protected readonly titleKey = computed<MessageKey>(() =>
     this.editing() ? 'transfers.editTitle' : 'transfers.addTitle',

@@ -91,10 +91,10 @@ test('@doc no Admin link for anybody else', async ({ page, doc }) => {
     },
   );
 
-  // Typing the address in by hand does not get there either. Not captured: it lands on the
-  // transactions screen, which says nothing a reader can learn from a picture of it.
+  // Typing the address in by hand does not get there either. Not captured: it lands on Home,
+  // which says nothing a reader can learn from a picture of it.
   await page.goto('/admin');
-  await expect(page).toHaveURL(/\/transactions$/);
+  await expect(page).toHaveURL(/\/home$/);
 });
 
 test('@doc Admin: let anyone create an account', async ({ page, doc }) => {

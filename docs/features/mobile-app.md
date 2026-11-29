@@ -2,7 +2,7 @@
 
 - **Status:** Done — slice 15. Every web screen is built on the phone; see the end of this doc. Still to check on a real device: the items under "Known gaps" marked as needing a device, and a first iOS build in Xcode (the Swift in `AppDelegate.swift` has not been compiled).
 - **Owner:** repository owner
-- **Last updated:** 2026-11-26
+- **Last updated:** 2026-11-29
 - **Related:** ADR-0006 (money), ADR-0016 (self-hosted), ADR-0017 (households and roles),
   ADR-0018 (bearer tokens), ADR-0019 (Flutter), ADR-0022 (currency), ADR-0023 (i18n),
   ADR-0042 (how the app reaches a server and what it keeps), every other feature doc
@@ -201,8 +201,9 @@ The one new API route. Public, so the app can identify a server before anyone si
 ### Screens (parity with the web)
 
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
-the five most-used destinations — **Transactions, Check-in, Bills, Accounts, More** — and *More*
-lists the rest in the web's order: Debt plan, Goals, Envelopes, Categories, Insights, Import,
+**Home, Transactions, Bills, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
+*More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
+rest in the web's order: Debt plan, Goals, Envelopes, Categories, Insights, Import,
 Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's
 version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
 from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
@@ -210,6 +211,7 @@ from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 | Area | Feature doc | Notes for mobile |
 |---|---|---|
 | Connect, sign in, setup, join | authentication-and-households | Connect screen is mobile-only |
+| Home | dashboard | Seven read-only cards, each through its own screen's provider and cached copy |
 | Transactions and transfers | transactions, transfers | Add sheet reachable from a floating button on Transactions; **Put in envelope** is in a row's actions, and a row's envelope and bill chips are labels, not links |
 | Check-in | weekly-check-in | Already designed one step per screen |
 | Bills & income | bills-and-income | |
@@ -220,7 +222,7 @@ from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 | Categories, payee rules | categories, weekly-check-in | |
 | Insights, CSV export | reporting | Export uses the platform share sheet; the file is written to the app's temporary directory and deleted after sharing |
 | Import | file-import | File picked with the platform picker; bytes read into memory and sent, never copied into app storage |
-| Household, Devices, Preferences | authentication-and-households | Devices marks *this phone* |
+| Household, Devices, Preferences | authentication-and-households | Devices marks *this phone*; an owner also gets Household devices, read live and never cached |
 | Admin | admin-console | Shown only when the user is an instance administrator |
 
 ### Language, money and dates
@@ -766,9 +768,10 @@ field with its reason. The archived and payee-rule goldens scroll to what they a
 #### Known gaps
 
 - **No per-currency subtotal** (above). It needs a server figure.
-- **These fixtures record the Transactions tab's launch reads** (`/api/auth/me`, accounts,
-  categories, the ledger) in every state, because every scenario starts there. If another area
-  changes what that tab reads at launch, `MobileAccountsFixtureIT` must be regenerated.
+- **Every fixture records the launch reads** (`/api/auth/me`, accounts, categories, the ledger,
+  and Home's, `DemoFixtureIT.HOME_READS`, on the demo day) in every state, because every scenario
+  starts on Home and it stays alive under the other tabs. A change to what Home or the ledger
+  reads means regenerating every `Mobile*FixtureIT` and `DemoFixtureIT`.
 - **Payee rules are seeded as stored state** in the fixture (SQL, as `CanvasWeek` seeds a charge
   rule); the API creates them only by completing a check-in.
 - An envelope's log shows its **first 50 entries**, as the web's does; there is no paging.
@@ -1025,7 +1028,7 @@ translations do not have this.
 **Built.** Three areas, at parity with the web, reading through `CachedResource` and writing
 online-only through writers that are never queued:
 
-- **Check-in** (bottom-nav tab, `features/check_in/`). One step per screen: What's new,
+- **Check-in** (first under More, `features/check_in/`). One step per screen: What's new,
   Categorize, Bills, Next week. Each screen names the next ("Next: categorize"), Back and forward
   keep every answer (the answers live on the server), and the step header shows progress. Not
   started: the computed week, read-only, with **Start check-in** (`PUT /api/check-ins/{week}`, no

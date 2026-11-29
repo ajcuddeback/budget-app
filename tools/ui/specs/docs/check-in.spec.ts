@@ -19,12 +19,14 @@ test.beforeEach(async ({ page }) => {
 test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   doc.guide('do-your-weekly-check-in');
 
-  await page.goto('/transactions');
+  // Home names the month: the demo's week 34, so the capture is the same every run.
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+  await page.goto('/home');
   const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
   await expect(prompt).toBeVisible();
   await doc.capture(
     'prompt',
-    'The Weekly check-in card at the top of Transactions: due Sunday, 3 charges waiting on a category, with a Start now button.',
+    'The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.',
     { highlight: prompt, step: 1 },
   );
 
@@ -47,7 +49,7 @@ test('@doc the weekly check-in, start to finish', async ({ page, doc }) => {
   );
   await doc.capture(
     'whats-new',
-    "Step 1, What's new: the paycheck from Northwind Systems landed as expected, and a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid.",
+    "Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.",
     { focus: whatsNew },
   );
 

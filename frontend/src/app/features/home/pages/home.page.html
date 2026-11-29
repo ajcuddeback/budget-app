@@ -1,0 +1,90 @@
+<div class="stack">
+  <h1 class="page-title">{{ heading() }}</h1>
+
+  @if (!household()) {
+    <app-no-household />
+  } @else {
+    <!-- Hidden when the week is done, or when it cannot be read: a convenience, never a gate. -->
+    <app-check-in-prompt />
+
+    <div class="columns">
+      <div class="stack">
+        <app-home-card
+          heading="home.left.heading"
+          headingId="home-left-heading"
+          link="/bills"
+          [state]="summaryState()"
+          (retry)="summary.reload()"
+        >
+          @if (summary.hasValue()) {
+            <app-whats-left-card [summary]="summary.value()" [monthName]="monthName()" />
+          }
+        </app-home-card>
+
+        <app-home-card
+          heading="home.comingUp.heading"
+          headingId="home-coming-up-heading"
+          link="/bills"
+          [state]="billsState()"
+          (retry)="bills.reload()"
+        >
+          @if (bills.hasValue()) {
+            <app-coming-up-card [bills]="bills.value()" [today]="today" />
+          }
+        </app-home-card>
+
+        <app-home-card
+          heading="home.envelopes.heading"
+          headingId="home-envelopes-heading"
+          link="/envelopes"
+          [state]="envelopesState()"
+          (retry)="envelopes.reload()"
+        >
+          @if (envelopes.hasValue()) {
+            <app-envelopes-card [page]="envelopes.value()" [monthName]="monthName()" />
+          }
+        </app-home-card>
+      </div>
+
+      <div class="stack">
+        <app-home-card
+          heading="home.accounts.heading"
+          headingId="home-accounts-heading"
+          link="/accounts"
+          [state]="accountsState()"
+          (retry)="accounts.reload()"
+        >
+          @if (accounts.hasValue()) {
+            <app-accounts-card [page]="accounts.value()" />
+          }
+        </app-home-card>
+
+        <app-home-card
+          heading="home.goals.heading"
+          headingId="home-goals-heading"
+          link="/goals"
+          [state]="goalsState()"
+          (retry)="goals.reload()"
+        >
+          @if (goals.hasValue()) {
+            <app-goals-card [page]="goals.value()" />
+          }
+        </app-home-card>
+
+        @if (debtShown()) {
+          <app-home-card
+            heading="home.debt.heading"
+            headingId="home-debt-heading"
+            link="/debt-plan"
+            [state]="debtState()"
+            (retry)="debt.reload()"
+          >
+            @if (debt.hasValue()) {
+              <app-debt-card [plan]="debt.value()" />
+            }
+          </app-home-card>
+        }
+      </div>
+    </div>
+  }
+</div>

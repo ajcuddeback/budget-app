@@ -14,13 +14,14 @@ a goal, you still make that payment or move that money at your bank.
 
 ## Steps
 
-1. Go to **Transactions**, and select **Start now** on the **Weekly check-in** card at the top.
+1. Go to **Home**, and select **Start now** on the **Weekly check-in** card at the top.
 
-   ![The Weekly check-in card at the top of Transactions: due Sunday, 3 charges waiting on a category, with a Start now button.](../images/do-your-weekly-check-in--prompt.png)
+   ![The Weekly check-in card at the top of Home: due Sunday, 3 charges waiting on a category, with a Start now button.](../images/do-your-weekly-check-in--prompt.png)
 
    The card says how many charges are waiting on a category. You can also select **Check-in** in
    the menu across the top. If you've already started this week's check-in, the button says
-   **Continue**.
+   **Continue**. On a phone, the card is at the top of **Home**, and **Check-in** is first under
+   **More**.
 
 2. Select **Start check-in**.
 
@@ -31,12 +32,18 @@ a goal, you still make that payment or move that money at your bank.
 
 3. In **What's new**, answer anything that looks out of the ordinary.
 
-   ![Step 1, What's new: the paycheck from Northwind Systems landed as expected, and a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid.](../images/do-your-weekly-check-in--whats-new.png)
+   ![Step 1, What's new: under Needs you, a $126.00 charge from Mountain Strength Co, three times the usual gym bill, answered Yes, prepaid; under For your information, the Northwind Systems paycheck due Aug 20, not marked received yet, with a Mark received button.](../images/do-your-weekly-check-in--whats-new.png)
 
-   Your paycheck is shown so you can see it landed. There's nothing to do about it. A charge
-   bigger than usual is asked about: here, $126.00 from the gym is three times the usual $42.00.
-   Select **Yes, prepaid** if you paid three months at once, and the next two months are skipped.
-   Select **Leave it** if not.
+   **Needs you** holds the questions, and the heading counts only these. A charge bigger than
+   usual is asked about: here, $126.00 from the gym is three times the usual $42.00. Select **Yes,
+   prepaid** if you paid three months at once, and the next two months are skipped. Select **Leave
+   it** if not.
+
+   **For your information** lists the paychecks due this week. Each one you haven't marked received
+   yet has a **Mark received** button. It's the same as **Received** on **Bills & Income**: enter
+   what arrived, and it counts straight away, without waiting for you to finish. When a deposit
+   looks like the paycheck, it's named under it to help you check. A paycheck you've already marked
+   received just says so.
 
 4. In **Categorize**, choose a category for each charge.
 

@@ -134,6 +134,14 @@ class MobileWeeklyFixtureIT extends ApiTestBase {
                 "prepaid",
                 "odd." + ids.get("gymCharge"),
                 "{\"choice\":\"PREPAID\"}");
+        // Mark received on step 1's paycheck, at the plan the sheet opens on, and the week read
+        // again. Undone off the record, so the story goes on from "prepaid" as it was.
+        String paycheck = "/api/income/" + ids.get("northwind") + "/paychecks/2026-08-20";
+        record.in("prepaid");
+        record.sendThen("received", owner, "PUT", paycheck, "{\"receivedAmount\":\"2620\"}");
+        record.in("received");
+        readCheckIn(record, owner);
+        CanvasWeek.ok(household.owner().send("DELETE", paycheck, null), 204);
         // Step 2: three categories, and "always file" ticked on the first.
         String blue = "cat." + ids.get("blueBottle");
         answer(
@@ -706,12 +714,18 @@ class MobileWeeklyFixtureIT extends ApiTestBase {
 
     // ============================================================================ shared
 
-    /** What every signed-in phone reads on arrival: who it is, and the ledger tab beneath. */
+    /**
+     * What every signed-in phone reads on arrival: who it is, Home, and the ledger tab beside it.
+     */
     private static void readTheApp(Recorder record, Caller who) {
         record.send(who, "GET", "/api/auth/me", null);
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
+        // Home, at whatever moment the scenario's clock stands: its check-in is the week's own.
+        for (String path : DemoFixtureIT.HOME_READS) {
+            record.send(who, "GET", path, null);
+        }
     }
 
     /** The demo household in USD, with an owner, a member and a viewer. */

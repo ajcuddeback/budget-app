@@ -286,3 +286,10 @@ Future<void> revealIn(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
 }
+
+/// Taps the bottom navigation's [label] tab. Signing in lands on Home; a test of another tab goes
+/// there as a person would.
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+  await settle(tester);
+}

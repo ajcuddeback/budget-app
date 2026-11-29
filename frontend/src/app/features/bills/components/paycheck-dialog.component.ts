@@ -8,7 +8,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
-import { IncomeSource, Paycheck } from '../data/bills.models';
+import { Paycheck } from '../data/bills.models';
 
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 
@@ -34,7 +34,8 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 export class PaycheckDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
 
-  readonly source = input.required<IncomeSource>();
+  /** The income source's name, for the title. */
+  readonly name = input.required<string>();
   readonly paycheck = input.required<Paycheck>();
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);

@@ -211,8 +211,13 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   onAdd: () =>
                       _openSheet(IncomeSheet(accounts: accounts, currency: data.summary.currency)),
                   onActions: (source) => _incomeActions(source, accounts, data.summary.currency),
-                  onReceive: (source, paycheck) =>
-                      _openSheet(ReceivePaycheckSheet(source: source, paycheck: paycheck)),
+                  onReceive: (source, paycheck) => _openSheet(
+                    ReceivePaycheckSheet(
+                      name: source.name,
+                      currency: source.currency,
+                      paycheck: paycheck,
+                    ),
+                  ),
                   onUndo: (source, paycheck) => _run(
                     _paycheckId(paycheck),
                     source.name,

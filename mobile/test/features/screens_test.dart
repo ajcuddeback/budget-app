@@ -26,6 +26,8 @@ void main() {
     final server = FixtureServer.load(file, state: state);
     final phone = TestPhone(server: server)..signedIn(who);
     await pumpApp(tester, phone);
+    // The ledger's tests start where they did before Home: on Transactions.
+    if (find.byType(NavigationBar).evaluate().isNotEmpty) await openTab(tester, 'Transactions');
     return (server, phone);
   }
 
@@ -107,6 +109,8 @@ void main() {
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Create account'));
 
     expect(server.served, contains('POST /api/setup/first-user'));
+    expect(find.text('No accounts yet'), findsOneWidget);
+    await openTab(tester, 'Transactions');
     expect(
       find.text('A transaction has to go somewhere, so add an account first.'),
       findsOneWidget,
@@ -361,6 +365,25 @@ void main() {
       expect(find.text('Money moved.'), findsOneWidget);
     });
 
+    testWidgets('money into a credit card is said to be a card payment, not a transfer', (
+      tester,
+    ) async {
+      await signedIn(tester, state: 'categorised');
+
+      await tapText(tester, 'Move money');
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).first);
+      await tapText(tester, 'Everyday Checking •4417 (USD)');
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
+      await tapText(tester, 'Travel Card •8820 (USD)');
+
+      expect(find.textContaining('This is a card payment'), findsOneWidget);
+      expect(find.textContaining("isn't spending and isn't income"), findsNothing);
+
+      await tapVisible(tester, find.byType(DropdownButtonFormField<String>).at(1));
+      await tapText(tester, 'Emergency Fund (USD)');
+      expect(find.textContaining('This is a card payment'), findsNothing);
+    });
+
     testWidgets('the same account twice is refused as it is chosen', (tester) async {
       final (server, _) = await signedIn(tester, state: 'categorised');
       final before = server.served.length;
@@ -487,6 +510,36 @@ void main() {
 
       expect(server.served, contains('DELETE /api/auth/devices/s-session-0001'));
       expect(find.text('That device has been signed out.'), findsOneWidget);
+    });
+
+    testWidgets("shows an owner the other members' devices, and signs one out", (tester) async {
+      final (server, _) = await signedIn(tester);
+      await tapText(tester, 'More');
+      await tapText(tester, 'Devices');
+
+      expect(server.served, contains('GET /api/households/current/devices?page=0&size=50'));
+      await tester.scrollUntilVisible(find.text('Alan'), 200);
+      expect(find.text('HOUSEHOLD DEVICES'), findsOneWidget);
+      expect(find.text('Viewer'), findsOneWidget);
+      // The owner's own devices are the list above, not repeated under their name.
+      expect(find.text('Ada'), findsNothing);
+
+      // Own list: two browsers, then this phone ("Sign out here"). Alan's phone comes next.
+      await tapVisible(tester, find.widgetWithText(OutlinedButton, 'Sign out').at(2));
+
+      expect(server.served, contains('DELETE /api/households/current/devices/t-gen-0002'));
+      expect(find.text('That device has been signed out.'), findsOneWidget);
+      expect(server.state, 'household-device-revoked');
+    });
+
+    testWidgets('shows a viewer their own devices and nobody else’s', (tester) async {
+      final (server, _) = await signedIn(tester, state: 'viewer', who: 'viewer');
+      await tapText(tester, 'More');
+      await tapText(tester, 'Devices');
+
+      expect(find.text('This phone'), findsOneWidget);
+      expect(find.text('HOUSEHOLD DEVICES'), findsNothing);
+      expect(server.served.where((r) => r.contains('/api/households/current/devices')), isEmpty);
     });
 
     testWidgets('signing this phone out revokes it and wipes it', (tester) async {

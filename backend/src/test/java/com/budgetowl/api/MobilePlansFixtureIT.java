@@ -1269,17 +1269,21 @@ class MobilePlansFixtureIT extends ApiTestBase {
     // ============================================================================== helpers
 
     /**
-     * What the phone reads on arrival, whatever tab it is on: the Transactions tab is built first.
+     * What the phone reads on arrival, whatever tab it is on: Home is built first, and the ledger
+     * tab once visited.
      */
     private static void readHome(MobileRecorder record, Caller who) {
         record.send(who, "GET", "/api/auth/me", null);
         record.send(who, "GET", DemoFixtureIT.ACCOUNTS, null);
         record.send(who, "GET", DemoFixtureIT.CATEGORIES, null);
         record.send(who, "GET", DemoFixtureIT.LEDGER, null);
+        for (String path : DemoFixtureIT.HOME_READS) {
+            record.send(who, "GET", path, null);
+        }
     }
 
     private static void write(MobileRecorder record, Plans plans, String area) throws IOException {
-        DemoFixtureIT.compareOrWriteMobile(
+        DemoFixtureIT.compareOrWrite(
                 DemoFixtureIT.canonicaliseMobile(
                         record.render("plans household — " + area), plans.stable()),
                 DemoFixtureIT.MOBILE_FIXTURES.resolve(area + ".generated.json"),

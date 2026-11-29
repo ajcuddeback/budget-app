@@ -268,8 +268,8 @@ public class CheckInPictures {
             List<StepView> steps = new ArrayList<>();
             List<Item> whatsNew = new ArrayList<>(overdue);
             whatsNew.addAll(unusual);
-            boolean incomeMissing = income.stream().anyMatch(line -> line.transactionId() == null);
-            if (hasQuestion(whatsNew) || incomeMissing) {
+            boolean incomeOutstanding = income.stream().anyMatch(line -> !line.received());
+            if (hasQuestion(whatsNew) || incomeOutstanding) {
                 steps.add(step(Step.WHATS_NEW, whatsNew, names, income, null, null));
             }
             if (hasQuestion(categorize)) {
@@ -783,8 +783,9 @@ public class CheckInPictures {
         // -------------------------------------------------------------------------- income
 
         /**
-         * Information only (decision 7): for each expected arrival in the window, the positive row
-         * nearest its amount, ties to the earlier date. Each row pairs with one arrival at most.
+         * Information only (decision 7): each paycheck in the window with its receipt, and as a
+         * hint the positive row nearest its amount, ties to the earlier date. Each row pairs with
+         * one paycheck at most.
          */
         private List<IncomeLine> incomeLines() {
             List<LedgerRow> inflows =
@@ -793,8 +794,7 @@ public class CheckInPictures {
             for (YearMonth month = YearMonth.from(from);
                     !month.isAfter(endMonth);
                     month = month.plusMonths(1)) {
-                // Every paycheck the month counts — a retired source's up to its end date included
-                // —
+                // Every paycheck the month counts, a retired source's up to its end date included,
                 // at the figure Bills & Income counts it at.
                 for (IncomeView source : sources.income(actorId, month).sources()) {
                     if (!source.amount().currency().equals(base)) {
@@ -803,14 +803,12 @@ public class CheckInPictures {
                     for (PaycheckView paycheck : source.paychecks()) {
                         LocalDate date = paycheck.payDate();
                         if (!date.isBefore(from) && !date.isAfter(to)) {
-                            expected.add(new Expected(source, date, paycheck.counted()));
+                            expected.add(new Expected(source, paycheck));
                         }
                     }
                 }
             }
-            expected.sort(
-                    Comparator.comparing(Expected::date)
-                            .thenComparing(arrival -> arrival.source().id()));
+            expected.sort(Expected.ORDER);
             Set<UUID> used = new HashSet<>();
             List<IncomeLine> lines = new ArrayList<>(expected.size());
             for (Expected arrival : expected) {
@@ -838,6 +836,8 @@ public class CheckInPictures {
                                 source.name(),
                                 arrival.date(),
                                 arrival.amount(),
+                                arrival.paycheck().received(),
+                                arrival.paycheck().receivedAmount(),
                                 best == null ? null : best.id(),
                                 best == null ? null : best.date(),
                                 best == null ? null : Money.of(best.amount(), base),
@@ -849,6 +849,7 @@ public class CheckInPictures {
                         source.id(),
                         arrival.date(),
                         arrival.amount(),
+                        arrival.paycheck().received(),
                         best == null ? null : best.id(),
                         best == null ? null : best.version());
             }
@@ -1555,7 +1556,28 @@ public class CheckInPictures {
     /** A payee in one account: what a charge rule and a payee's history are keyed by. */
     private record PairKey(UUID payeeId, UUID accountId) {}
 
-    private record Expected(IncomeView source, LocalDate date, Money amount) {}
+    /** One paycheck the window expects, with the source it belongs to. */
+    record Expected(IncomeView source, PaycheckView paycheck) {
+
+        /**
+         * By pay date, then by source name with case ignored, then by id. Paychecks on one day read
+         * in an order a person can follow, the same on every read, and the hint's each-row-once
+         * pairing is made in that order too. The id only separates two sources with the same name.
+         */
+        static final Comparator<Expected> ORDER =
+                Comparator.comparing(Expected::date)
+                        .thenComparing(
+                                arrival -> arrival.source().name(), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(arrival -> arrival.source().id());
+
+        LocalDate date() {
+            return paycheck.payDate();
+        }
+
+        Money amount() {
+            return paycheck.counted();
+        }
+    }
 
     /** Step 4's working figures, filled in as they are derived. */
     private static final class Figures {

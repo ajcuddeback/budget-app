@@ -122,8 +122,9 @@ abstract class CachedResource<T> extends Notifier<Snapshot<T>> {
   /// for a scope that has since changed is dropped, neither shown nor cached.
   Future<void> refresh() async {
     final scope = _scope;
+    if (scope == null || !ref.mounted) return;
     final api = ref.read(apiClientProvider);
-    if (scope == null || api == null || !ref.mounted) return;
+    if (api == null) return;
     state = state.refreshing();
     final String body;
     final T value;

@@ -27,7 +27,7 @@ import { amountFraction, compareAmounts } from '../../core/money';
   template: `
     <div class="goal-progress" [class.is-large]="large()">
       <p class="goal-line">
-        <span class="goal-name">
+        <span class="goal-name" dir="auto">
           @if (targetMonth(); as month) {
             {{ 'goals.row.nameAndMonth' | t: { name: name(), month: month | period } }}
           } @else {

@@ -11,6 +11,54 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
+### What's new
+
+- **Home**, on the web: the app now opens on one page showing how the month is going. What's
+  left, bills coming up in the next two weeks, the envelopes running lowest, your accounts, goals
+  and debt, each opening its own page. The weekly check-in card moves here from the top of
+  Transactions. Home only reads; nothing on it changes your budget. (#40)
+- **Home on the phone.** The app now opens on Home: this month's What's left, bills coming up in
+  the next two weeks, the envelopes running lowest, your accounts, goals and debt plan, each one
+  tap from its own screen, with the weekly check-in's prompt at the top. Check-in moved from the
+  tab bar to the top of More. Home only reads; nothing on it changes your budget. (#40)
+- **Owners can see and sign out every member's devices**, on the web and on the phone. Devices now
+  has a **Household devices** section for an owner: each member by name with the browsers and
+  phones they are signed in on, each with **Sign out**. Members and viewers see only their own, as
+  before. Each sign-out by an owner is written to the server log. (#42)
+
+### Fixed
+
+- **Paychecks due on the same day keep their order in the weekly check-in.** They now read by
+  income name, so the check-in shows them the same way every time you open it.
+- **The check-in's What's new separates what needs you from what is only to know**, on the web
+  and on the phone. The heading counts only the questions, under **Needs you**; the paychecks are
+  listed under **For your information**. A paycheck you marked received on Bills & Income says
+  so, and one not received yet offers **Mark received** right there, instead of "Paycheck not
+  seen yet … Nothing to do". (#41)
+- The phone's check-in cards no longer touch each other. (#41)
+- **Moving money into a credit card, or into an account linked to a debt, says it is a card
+  payment**: the purchases were counted as spending when you made them, and the payment just
+  settles them, so it has no category. (#43)
+- Signing out a phone that is already signed out, or whose sign-in has expired, now answers "not
+  found" instead of pretending to succeed, and no longer writes a sign-out to the server log. The
+  server log line for a phone's sign-out no longer includes the device's id.
+
+### Upgrading
+
+- Upgrade the server before installing the 0.4.0 phone app: the new app's Household devices and
+  paycheck lines read what only a 0.4.0 server sends.
+- Home needs no migration and no API change. After upgrading, the web app lands on Home instead of
+  Transactions; bookmarks to `/transactions` and every other page still work. An upgraded phone
+  opens on Home and finds Check-in at the top of More; a phone a release behind is unchanged.
+- No migration for devices: two new owner-only endpoints. A phone a release behind keeps working
+  and simply does not show Household devices.
+- No migration for the check-in: its paycheck lines gain two optional fields, `received` and
+  `receivedAmount`. A phone a release behind ignores them. What changes: the check-in's first step
+  now appears in any week with a paycheck not yet marked received, where before a matching deposit
+  was enough to hide it.
+
 ## [0.3.0] - 2026-11-29
 
 ### What's new
@@ -30,8 +78,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   your minimums; minimums are always paid, so there is no "less than the minimums" any more. On
   upgrade a total at or above today's minimums becomes the extra above them, so every date stays
   where it was; a total below them is kept whole as the extra. When you pay a debt off after
-  setting your plan, its minimum stays in the plan and rolls down, so no other date slips: *"Extra $260 · plus $185 freed
-  from Visa"*. Archiving or deleting a debt takes its minimum out. **Balance to zero** adds
+  setting your plan, its minimum stays in the plan and rolls down, so no other date slips: _"Extra $260 · plus $185 freed
+  from Visa"_. Archiving or deleting a debt takes its minimum out. **Balance to zero** adds
   a dotted **Minimums only** line and says how much sooner and cheaper your extra makes it. Older
   phones keep working, and a new phone still shows the plan from an older server. (#35, #28)
 - **On the phone, select a bill's, income source's or envelope's name for its actions.** Edit,

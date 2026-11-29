@@ -30,6 +30,9 @@ abstract interface class CheckInActions {
 
   void pickBill(Item item);
 
+  /// Bills & Income's Mark received, outside the draft (ADR-0044).
+  void receive(IncomeLine line);
+
   void allocate(Choice choice);
 
   void finish();
@@ -85,12 +88,17 @@ class StepSection extends StatelessWidget {
           const SizedBox(height: SpaceTokens.s2),
           Semantics(header: true, child: Text(words.heading(step), style: text.titleLarge)),
           const SizedBox(height: SpaceTokens.s3),
-          ...switch (step.step) {
-            StepName.whatsNew => _whatsNew(context, words),
-            StepName.categorize => _categorize(context, words),
-            StepName.bills => _bills(context, words),
-            StepName.nextWeek => _nextWeek(context, words),
-          },
+          // The theme gives cards no margin, so the step spaces its parts.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: SpaceTokens.s3,
+            children: switch (step.step) {
+              StepName.whatsNew => _whatsNew(context, words),
+              StepName.categorize => _categorize(context, words),
+              StepName.bills => _bills(context, words),
+              StepName.nextWeek => _nextWeek(context, words),
+            },
+          ),
         ],
       ),
     );
@@ -100,12 +108,9 @@ class StepSection extends StatelessWidget {
 
   List<Widget> _whatsNew(BuildContext context, CheckInWords words) {
     final l = context.l10n;
+    final income = step.income ?? const <IncomeLine>[];
     return [
-      for (final line in step.income ?? const <IncomeLine>[])
-        InfoCard(
-          title: line.landed ? l.checkIn_income_heading : l.checkIn_income_headingNotYet,
-          lines: words.income(line),
-        ),
+      if (step.items.isNotEmpty) GroupTitle(l.checkIn_whatsNew_needsYou),
       for (final item in step.items)
         ItemCard(
           item: item,
@@ -145,6 +150,20 @@ class StepSection extends StatelessWidget {
           ],
         ),
       if (step.items.isNotEmpty) Muted(l.checkIn_whatsNew_quiet),
+      if (income.isNotEmpty) GroupTitle(l.checkIn_whatsNew_forYourInfo),
+      for (final line in income)
+        InfoCard(
+          title: line.received ? l.checkIn_income_heading : l.checkIn_income_headingNotYet,
+          lines: words.income(line),
+          action: actions.editable && !line.received
+              ? OutlinedButton(
+                  onPressed: actions.enabled ? () => actions.receive(line) : null,
+                  child: Text(l.checkIn_income_markReceived),
+                )
+              : null,
+        ),
+      if (actions.editable && income.any((line) => !line.received))
+        Muted(l.checkIn_income_markReceivedNote),
     ];
   }
 
@@ -156,7 +175,6 @@ class StepSection extends StatelessWidget {
     final spending = step.weekSpending;
     return [
       Muted(l.checkIn_categorize_placed(words.count(placed), words.count(step.items.length))),
-      const SizedBox(height: SpaceTokens.s2),
       for (final item in step.items)
         ItemCard(
           item: item,
@@ -337,7 +355,6 @@ class StepSection extends StatelessWidget {
     return [
       if (words.targetLine(figures) case final target?) Muted(target),
       if (offers) ...[
-        const SizedBox(height: SpaceTokens.s2),
         Semantics(header: true, child: Text(l.checkIn_next_where, style: text.titleMedium)),
         if (!figures.surplusAllocatable) Muted(l.checkIn_next_short),
         if (actions.staleFor(allocation) case final stale?) StaleMark(stale),
@@ -349,6 +366,7 @@ class StepSection extends StatelessWidget {
             if (choice != null && actions.enabled) actions.allocate(choice);
           },
           child: Column(
+            spacing: SpaceTokens.s2,
             children: [
               for (final choice in step.choices ?? const <Choice>[])
                 Card(
@@ -405,7 +423,6 @@ class StepSection extends StatelessWidget {
       if (words.dueNextWeek(step.dueNextWeek ?? const []) case final due?) Muted(due),
       if (words.streak(step.streak) case final streak?) Muted(streak),
       if (actions.editable) ...[
-        const SizedBox(height: SpaceTokens.s3),
         FilledButton(
           onPressed: actions.enabled ? actions.finish : null,
           child: Text(l.checkIn_finishMobile),
@@ -589,11 +606,12 @@ class ChoiceRow extends StatelessWidget {
 }
 
 class InfoCard extends StatelessWidget {
-  const InfoCard({required this.title, this.lines = const [], this.amount, super.key});
+  const InfoCard({required this.title, this.lines = const [], this.amount, this.action, super.key});
 
   final String title;
   final List<String> lines;
   final Money? amount;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -611,6 +629,7 @@ class InfoCard extends StatelessWidget {
                 children: [
                   Text(title, style: text.titleMedium),
                   for (final line in lines) Text(line, style: text.bodyMedium),
+                  if (action != null) ...[const SizedBox(height: SpaceTokens.s2), action!],
                 ],
               ),
             ),
@@ -654,6 +673,22 @@ class Tag extends StatelessWidget {
       border: Border.all(color: context.colors.divider),
     ),
     child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+  );
+}
+
+/// A group's label inside a step: what needs an answer, apart from what is only to know.
+class GroupTitle extends StatelessWidget {
+  const GroupTitle(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(
+      label.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.colors.muted),
+    ),
   );
 }
 

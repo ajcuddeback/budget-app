@@ -22,7 +22,9 @@ abstract final class Routes {
   static const String setup = '/setup';
   static const String join = '/join';
   static const String noHousehold = '/no-household';
+  static const String home = '/home';
   static const String transactions = '/transactions';
+  static const String checkIn = '/more/check-in';
   static const String more = '/more';
 
   /// Reachable without signing in, once a server is chosen.
@@ -52,7 +54,7 @@ String? redirectFor(SessionState session, String location) {
         return at(Routes.noHousehold) ? null : Routes.noHousehold;
       }
       if (at(Routes.starting) || at(Routes.noHousehold) || Routes.signedOut.any(at)) {
-        return Routes.transactions;
+        return Routes.home;
       }
       if (at('/more/admin') && !user.instanceAdmin) return Routes.more;
       return null;
@@ -137,7 +139,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// The bottom navigation: Transactions, Check-in, Bills, Accounts, More.
+/// The bottom navigation: Home, Transactions, Bills, Accounts, More.
 class _TabShell extends StatelessWidget {
   const _TabShell({required this.shell});
 

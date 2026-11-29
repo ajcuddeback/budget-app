@@ -15,8 +15,9 @@ import {
   fakeAuth,
   settle,
 } from '../../../testing/helpers';
+import { IncomeService } from '../../bills/data/income.service';
 import { CategoriesService } from '../../categories/data/categories.service';
-import { Item, Money, Step, Week } from '../data/check-in.models';
+import { IncomeLine, Item, Money, Step, Week } from '../data/check-in.models';
 import { CheckInService } from '../data/check-in.service';
 import { CheckInPage } from './check-in.page';
 
@@ -147,11 +148,12 @@ describe('CheckInPage', () => {
     discard: vi.fn(),
   };
   const categories = { list: vi.fn() };
+  const income = { receive: vi.fn() };
 
   async function render(
     options: { week?: Week; role?: HouseholdRole } = {},
   ): Promise<ComponentFixture<CheckInPage>> {
-    for (const fn of [...Object.values(service), categories.list]) {
+    for (const fn of [...Object.values(service), categories.list, income.receive]) {
       fn.mockReset();
     }
     service.current.mockReturnValue(of(options.week ?? DRAFT));
@@ -202,6 +204,7 @@ describe('CheckInPage', () => {
         },
         { provide: CheckInService, useValue: service },
         { provide: CategoriesService, useValue: categories },
+        { provide: IncomeService, useValue: income },
       ],
     });
     await TestBed.inject(I18nService).use('en-US');
@@ -295,6 +298,85 @@ describe('CheckInPage', () => {
       amount: '63.0000',
     });
     expect(root(fixture).querySelector('[aria-live="polite"]')?.textContent).toContain('$543.00');
+  });
+
+  describe('step 1 keeps questions apart from information', () => {
+    const paycheck: IncomeLine = {
+      incomeSourceId: 'i1',
+      name: 'Northwind Systems',
+      expectedDate: '2026-08-20',
+      expected: usd('2620.0000'),
+      received: false,
+      receivedAmount: null,
+      transactionId: 't9',
+      date: '2026-08-20',
+      actual: usd('2620.0000'),
+      accountId: 'a1',
+      accountName: 'Chase',
+      accountLastFour: '4412',
+    };
+    const overdue: Item = {
+      ...ITEM,
+      itemKey: 'bill.b1.2026-08-18',
+      kind: 'OVERDUE_BILL',
+      payeeName: null,
+      billName: 'Internet',
+    };
+    const whatsNew = (lines: IncomeLine[]): Week => ({
+      ...DRAFT,
+      steps: [step('WHATS_NEW', { questions: 1, items: [overdue], income: lines }), NEXT_WEEK],
+    });
+
+    it('counts only the questions, and lists the paychecks under For your information', async () => {
+      const fixture = await render({
+        week: whatsNew([paycheck, { ...paycheck, incomeSourceId: 'i2', name: 'Side gig' }]),
+      });
+
+      const section = root(fixture).querySelector('#step-whats-new') ?? root(fixture);
+      const headings = [...section.querySelectorAll('h3')].map((h) => h.textContent?.trim());
+      expect(headings).toEqual(['Needs you', 'For your information']);
+      expect(section.textContent).toContain('One thing to look at');
+      expect(section.textContent).not.toContain('Nothing to do');
+      expect(section.textContent).toContain('A deposit of $2,620.00 on Aug 20, 2026');
+    });
+
+    it('shows a received paycheck as received, with no action', async () => {
+      const fixture = await render({
+        week: whatsNew([{ ...paycheck, received: true, receivedAmount: usd('2580.0000') }]),
+      });
+
+      expect(text(fixture)).toContain('Paycheck received');
+      expect(text(fixture)).toContain('$2,580.00');
+      expect(root(fixture).textContent).not.toContain('Mark received');
+    });
+
+    it('marks a paycheck received through Bills & Income’s action, then reads the week again', async () => {
+      const fixture = await render({ week: whatsNew([paycheck]) });
+      income.receive.mockReturnValue(of({}));
+      service.current.mockReturnValue(
+        of(whatsNew([{ ...paycheck, received: true, receivedAmount: usd('2620.0000') }])),
+      );
+
+      buttonNamed(root(fixture), 'Mark received').click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('app-paycheck-dialog form');
+      expect(dialog).not.toBeNull();
+      dialog?.dispatchEvent(new Event('submit'));
+      await settle(fixture);
+
+      expect(income.receive).toHaveBeenCalledWith('i1', '2026-08-20', {
+        receivedAmount: '2620',
+      });
+      expect(service.current).toHaveBeenCalledTimes(2);
+      expect(text(fixture)).toContain('Paycheck received');
+    });
+
+    it('gives a viewer the paychecks and no Mark received', async () => {
+      const fixture = await render({ week: whatsNew([paycheck]), role: 'VIEWER' });
+
+      expect(text(fixture)).toContain('Paycheck not marked received yet');
+      expect(text(fixture)).not.toContain('Mark received');
+    });
   });
 
   it('finishes with the version and basis it last read', async () => {

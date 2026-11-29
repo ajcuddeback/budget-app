@@ -1536,3 +1536,15 @@ In this container Flutter then needs a root-owned copy of the SDK (`PATH` pointe
 because the stock one is owned by `ubuntu` and Flutter writes into its own cache on start.
 
 _Added 2026-11-28 — the first CI runs of the Mobile job._
+
+## Fixture recorders: rows that tie on the sort key come back in random order
+
+Entities get random UUIDs, and the demo is seeded through the API. So any query that breaks a
+tie with `id` (same-day transactions ordered `date desc, id desc`, check-in items) returns tied
+rows in a different order on every run. A committed fixture then fails compare mode at random,
+locally and in CI. Where a natural key exists, the product sorts by it: same-day paychecks sort
+by income name. Where none exists, the recorder's `orderTiesByCanonicalId` (`DemoFixtureIT`)
+puts tied rows in the server's own direction under their canonical ids. Never splice a fixture
+by hand to keep an old order: the next run flips it back.
+
+_Added 2026-11-29 — PR #44's Backend check._

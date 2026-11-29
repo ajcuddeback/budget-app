@@ -2732,29 +2732,23 @@ abstract class AppLocalizations {
   /// **'Finishing…'**
   String get checkIn_finishing;
 
-  /// Web en.json "checkIn.income.asExpected".
-  ///
-  /// In en, this message translates to:
-  /// **'As expected. Nothing to do.'**
-  String get checkIn_income_asExpected;
-
-  /// Web en.json "checkIn.income.expected".
-  ///
-  /// In en, this message translates to:
-  /// **'Your plan expects {amount}. Nothing to do.'**
-  String checkIn_income_expected(String amount);
-
   /// Web en.json "checkIn.income.heading".
   ///
   /// In en, this message translates to:
-  /// **'Paycheck landed'**
+  /// **'Paycheck received'**
   String get checkIn_income_heading;
 
   /// Web en.json "checkIn.income.headingNotYet".
   ///
   /// In en, this message translates to:
-  /// **'Paycheck not seen yet'**
+  /// **'Paycheck not marked received yet'**
   String get checkIn_income_headingNotYet;
+
+  /// Web en.json "checkIn.income.hint".
+  ///
+  /// In en, this message translates to:
+  /// **'A deposit of {amount} on {date} in {account} looks like it.'**
+  String checkIn_income_hint(String amount, String date, String account);
 
   /// Web en.json "checkIn.income.landed".
   ///
@@ -2762,11 +2756,23 @@ abstract class AppLocalizations {
   /// **'{name} · {date} · {amount}'**
   String checkIn_income_landed(String name, String date, String amount);
 
+  /// Web en.json "checkIn.income.markReceived".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark received'**
+  String get checkIn_income_markReceived;
+
+  /// Web en.json "checkIn.income.markReceivedNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn\'t part of this check-in\'s answers.'**
+  String get checkIn_income_markReceivedNote;
+
   /// Web en.json "checkIn.income.notYet".
   ///
   /// In en, this message translates to:
-  /// **'{name}: expected {date}, not seen yet. Nothing to do.'**
-  String checkIn_income_notYet(String name, String date);
+  /// **'{name} · due {date} · {amount} planned'**
+  String checkIn_income_notYet(String name, String date, String amount);
 
   /// Web en.json "checkIn.keptAsYouGo".
   ///
@@ -3049,6 +3055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly check-in'**
   String get checkIn_prompt_label;
+
+  /// Web en.json "checkIn.prompt.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get checkIn_prompt_open;
 
   /// Web en.json "checkIn.prompt.quiet".
   ///
@@ -3440,6 +3452,12 @@ abstract class AppLocalizations {
   /// **'Week in one line'**
   String get checkIn_weekInOneLine;
 
+  /// Web en.json "checkIn.whatsNew.forYourInfo".
+  ///
+  /// In en, this message translates to:
+  /// **'For your information'**
+  String get checkIn_whatsNew_forYourInfo;
+
   /// Web en.json "checkIn.whatsNew.heading".
   ///
   /// In en, this message translates to:
@@ -3457,6 +3475,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing odd this week'**
   String get checkIn_whatsNew_headingQuiet;
+
+  /// Web en.json "checkIn.whatsNew.needsYou".
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get checkIn_whatsNew_needsYou;
 
   /// Web en.json "checkIn.whatsNew.quiet".
   ///
@@ -5258,6 +5282,24 @@ abstract class AppLocalizations {
   /// **'Where you are signed in'**
   String get devices_heading;
 
+  /// Web en.json "devices.householdEmpty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else is in the household yet.'**
+  String get devices_householdEmpty;
+
+  /// Web en.json "devices.householdHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Household devices'**
+  String get devices_householdHeading;
+
+  /// Web en.json "devices.householdLede".
+  ///
+  /// In en, this message translates to:
+  /// **'Where everyone else in the household is signed in. Sign one out and it stops working immediately. They can still sign in again with their password.'**
+  String get devices_householdLede;
+
   /// Web en.json "devices.kindApp".
   ///
   /// In en, this message translates to:
@@ -7027,6 +7069,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The goal is updated.'**
   String get goals_updated;
+
+  /// Web en.json "home.accounts.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All accounts ({count})'**
+  String home_accounts_all(String count);
+
+  /// Web en.json "home.accounts.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get home_accounts_empty;
+
+  /// Web en.json "home.accounts.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get home_accounts_heading;
+
+  /// Mobile only (l10n/mobile.en.json "home.comingUp.dueToday").
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get home_comingUp_dueToday;
+
+  /// Mobile only (l10n/mobile.en.json "home.comingUp.dueTomorrow").
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get home_comingUp_dueTomorrow;
+
+  /// Web en.json "home.comingUp.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due in the next two weeks'**
+  String get home_comingUp_empty;
+
+  /// Web en.json "home.comingUp.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get home_comingUp_heading;
+
+  /// Web en.json "home.comingUp.inDays".
+  ///
+  /// In en, this message translates to:
+  /// **'In {count} days'**
+  String home_comingUp_inDays(String count);
+
+  /// Web en.json "home.comingUp.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get home_comingUp_today;
+
+  /// Web en.json "home.comingUp.tomorrow".
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get home_comingUp_tomorrow;
+
+  /// Web en.json "home.debt.count".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} debts'**
+  String home_debt_count(String count);
+
+  /// Web en.json "home.debt.countOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 debt'**
+  String get home_debt_countOne;
+
+  /// Web en.json "home.debt.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get home_debt_heading;
+
+  /// Web en.json "home.debt.otherCurrencies".
+  ///
+  /// In en, this message translates to:
+  /// **'and debts in {count} other currencies'**
+  String home_debt_otherCurrencies(String count);
+
+  /// Web en.json "home.debt.otherCurrencyOne".
+  ///
+  /// In en, this message translates to:
+  /// **'and debts in 1 other currency'**
+  String get home_debt_otherCurrencyOne;
+
+  /// Web en.json "home.debt.owed".
+  ///
+  /// In en, this message translates to:
+  /// **'owed'**
+  String get home_debt_owed;
+
+  /// Mobile only (l10n/mobile.en.json "home.debt.owedAmount").
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} owed'**
+  String home_debt_owedAmount(String owed);
+
+  /// Web en.json "home.debt.seePlan".
+  ///
+  /// In en, this message translates to:
+  /// **'See the plan'**
+  String get home_debt_seePlan;
+
+  /// Web en.json "home.envelopes.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All envelopes ({count})'**
+  String home_envelopes_all(String count);
+
+  /// Web en.json "home.envelopes.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No envelopes for {month}'**
+  String home_envelopes_empty(String month);
+
+  /// Web en.json "home.envelopes.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes'**
+  String get home_envelopes_heading;
+
+  /// Web en.json "home.envelopes.leftOf".
+  ///
+  /// In en, this message translates to:
+  /// **'{left} left of {amount}'**
+  String home_envelopes_leftOf(String left, String amount);
+
+  /// Web en.json "home.envelopes.overBy".
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String home_envelopes_overBy(String amount);
+
+  /// Web en.json "home.failed".
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this.'**
+  String get home_failed;
+
+  /// Mobile only (l10n/mobile.en.json "home.goals.all").
+  ///
+  /// In en, this message translates to:
+  /// **'All goals ({count})'**
+  String home_goals_all(String count);
+
+  /// Web en.json "home.goals.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get home_goals_empty;
+
+  /// Web en.json "home.goals.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get home_goals_heading;
+
+  /// Web en.json "home.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · day {day} of {days}'**
+  String home_heading(String month, String day, String days);
+
+  /// Web en.json "home.left.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for {month} yet'**
+  String home_left_empty(String month);
+
+  /// Web en.json "home.left.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s left'**
+  String get home_left_heading;
+
+  /// Web en.json "home.left.stillToPay".
+  ///
+  /// In en, this message translates to:
+  /// **'{outstanding} of {bills} still to pay'**
+  String home_left_stillToPay(String outstanding, String bills);
+
+  /// Mobile only (l10n/mobile.en.json "home.openCard").
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String home_openCard(String name);
 
   /// Web en.json "household.baseCurrency".
   ///
@@ -9013,6 +9247,12 @@ abstract class AppLocalizations {
   /// **'Goals'**
   String get nav_goals;
 
+  /// Web en.json "nav.home".
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get nav_home;
+
   /// Web en.json "nav.household".
   ///
   /// In en, this message translates to:
@@ -9558,6 +9798,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goals'**
   String get title_goals;
+
+  /// Web en.json "title.home".
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get title_home;
 
   /// Web en.json "title.household".
   ///
@@ -10152,6 +10398,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These two accounts are in different currencies, so what arrived isn\'t the same number as what left — and only your statement knows it. Copy it from there, in {received}.'**
   String transfers_amountReceivedHint(String received);
+
+  /// Web en.json "transfers.cardPaymentNote".
+  ///
+  /// In en, this message translates to:
+  /// **'This is a card payment. The purchases on the card were already counted as spending when you made them, and this payment just settles them, so it has no category.'**
+  String get transfers_cardPaymentNote;
 
   /// Web en.json "transfers.chooseAccount".
   ///

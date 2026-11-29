@@ -1544,18 +1544,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_finishing => 'Finishing…';
 
   @override
-  String get checkIn_income_asExpected => 'As expected. Nothing to do.';
+  String get checkIn_income_heading => 'Paycheck received';
 
   @override
-  String checkIn_income_expected(String amount) {
-    return 'Your plan expects $amount. Nothing to do.';
+  String get checkIn_income_headingNotYet => 'Paycheck not marked received yet';
+
+  @override
+  String checkIn_income_hint(String amount, String date, String account) {
+    return 'A deposit of $amount on $date in $account looks like it.';
   }
-
-  @override
-  String get checkIn_income_heading => 'Paycheck landed';
-
-  @override
-  String get checkIn_income_headingNotYet => 'Paycheck not seen yet';
 
   @override
   String checkIn_income_landed(String name, String date, String amount) {
@@ -1563,8 +1560,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String checkIn_income_notYet(String name, String date) {
-    return '$name: expected $date, not seen yet. Nothing to do.';
+  String get checkIn_income_markReceived => 'Mark received';
+
+  @override
+  String get checkIn_income_markReceivedNote =>
+      'Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn\'t part of this check-in\'s answers.';
+
+  @override
+  String checkIn_income_notYet(String name, String date, String amount) {
+    return '$name · due $date · $amount planned';
   }
 
   @override
@@ -1751,6 +1755,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_prompt_label => 'Weekly check-in';
+
+  @override
+  String get checkIn_prompt_open => 'Open';
 
   @override
   String get checkIn_prompt_quiet => 'A few minutes to see where the week went.';
@@ -2004,6 +2011,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_weekInOneLine => 'Week in one line';
 
   @override
+  String get checkIn_whatsNew_forYourInfo => 'For your information';
+
+  @override
   String checkIn_whatsNew_heading(String count) {
     return '$count things to look at';
   }
@@ -2013,6 +2023,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_whatsNew_headingQuiet => 'Nothing odd this week';
+
+  @override
+  String get checkIn_whatsNew_needsYou => 'Needs you';
 
   @override
   String get checkIn_whatsNew_quiet =>
@@ -3143,6 +3156,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devices_heading => 'Where you are signed in';
 
   @override
+  String get devices_householdEmpty => 'Nobody else is in the household yet.';
+
+  @override
+  String get devices_householdHeading => 'Household devices';
+
+  @override
+  String get devices_householdLede =>
+      'Where everyone else in the household is signed in. Sign one out and it stops working immediately. They can still sign in again with their password.';
+
+  @override
   String get devices_kindApp => 'Mobile app';
 
   @override
@@ -4242,6 +4265,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_updated => 'The goal is updated.';
+
+  @override
+  String home_accounts_all(String count) {
+    return 'All accounts ($count)';
+  }
+
+  @override
+  String get home_accounts_empty => 'No accounts yet';
+
+  @override
+  String get home_accounts_heading => 'Accounts';
+
+  @override
+  String get home_comingUp_dueToday => 'Due today';
+
+  @override
+  String get home_comingUp_dueTomorrow => 'Due tomorrow';
+
+  @override
+  String get home_comingUp_empty => 'Nothing due in the next two weeks';
+
+  @override
+  String get home_comingUp_heading => 'Coming up';
+
+  @override
+  String home_comingUp_inDays(String count) {
+    return 'In $count days';
+  }
+
+  @override
+  String get home_comingUp_today => 'Today';
+
+  @override
+  String get home_comingUp_tomorrow => 'Tomorrow';
+
+  @override
+  String home_debt_count(String count) {
+    return '$count debts';
+  }
+
+  @override
+  String get home_debt_countOne => '1 debt';
+
+  @override
+  String get home_debt_heading => 'Debt';
+
+  @override
+  String home_debt_otherCurrencies(String count) {
+    return 'and debts in $count other currencies';
+  }
+
+  @override
+  String get home_debt_otherCurrencyOne => 'and debts in 1 other currency';
+
+  @override
+  String get home_debt_owed => 'owed';
+
+  @override
+  String home_debt_owedAmount(String owed) {
+    return '$owed owed';
+  }
+
+  @override
+  String get home_debt_seePlan => 'See the plan';
+
+  @override
+  String home_envelopes_all(String count) {
+    return 'All envelopes ($count)';
+  }
+
+  @override
+  String home_envelopes_empty(String month) {
+    return 'No envelopes for $month';
+  }
+
+  @override
+  String get home_envelopes_heading => 'Envelopes';
+
+  @override
+  String home_envelopes_leftOf(String left, String amount) {
+    return '$left left of $amount';
+  }
+
+  @override
+  String home_envelopes_overBy(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String get home_failed => 'Couldn\'t load this.';
+
+  @override
+  String home_goals_all(String count) {
+    return 'All goals ($count)';
+  }
+
+  @override
+  String get home_goals_empty => 'No goals yet';
+
+  @override
+  String get home_goals_heading => 'Goals';
+
+  @override
+  String home_heading(String month, String day, String days) {
+    return '$month · day $day of $days';
+  }
+
+  @override
+  String home_left_empty(String month) {
+    return 'Nothing planned for $month yet';
+  }
+
+  @override
+  String get home_left_heading => 'What\'s left';
+
+  @override
+  String home_left_stillToPay(String outstanding, String bills) {
+    return '$outstanding of $bills still to pay';
+  }
+
+  @override
+  String home_openCard(String name) {
+    return 'Open $name';
+  }
 
   @override
   String get household_baseCurrency => 'Base currency';
@@ -5411,6 +5558,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_goals => 'Goals';
 
   @override
+  String get nav_home => 'Home';
+
+  @override
   String get nav_household => 'Household';
 
   @override
@@ -5713,6 +5863,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_goals => 'Goals';
+
+  @override
+  String get title_home => 'Home';
 
   @override
   String get title_household => 'Household';
@@ -6053,6 +6206,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String transfers_amountReceivedHint(String received) {
     return 'These two accounts are in different currencies, so what arrived isn\'t the same number as what left — and only your statement knows it. Copy it from there, in $received.';
   }
+
+  @override
+  String get transfers_cardPaymentNote =>
+      'This is a card payment. The purchases on the card were already counted as spending when you made them, and this payment just settles them, so it has no category.';
 
   @override
   String get transfers_chooseAccount => 'Choose an account';

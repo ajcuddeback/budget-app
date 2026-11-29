@@ -119,5 +119,11 @@
   "insights.shareFailed": "The share sheet could not open, so nothing was shared. Try again.",
   "import.chooseFile": "Choose a file",
   "import.readFailedPhone": "This phone couldn't open that file. Try choosing it again.",
-  "import.kilobytes": "{count} kB"
+  "import.kilobytes": "{count} kB",
+
+  "home.openCard": "Open {name}",
+  "home.comingUp.dueToday": "Due today",
+  "home.comingUp.dueTomorrow": "Due tomorrow",
+  "home.goals.all": "All goals ({count})",
+  "home.debt.owedAmount": "{owed} owed"
 }

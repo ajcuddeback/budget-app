@@ -151,11 +151,22 @@ class DemoFixtureIT extends ApiTestBase {
 
         @Override
         public Instant instant() {
-            return instant;
+            Instant still = instant;
+            return still == null ? Instant.now() : still;
         }
 
         void moveTo(Instant when) {
             this.instant = when;
+        }
+
+        /** Runs with real time again, as the application's own clock does. */
+        void followRealTime() {
+            this.instant = null;
+        }
+
+        /** Where the clock stands still, or null while it follows real time. */
+        Instant standing() {
+            return instant;
         }
     }
 
@@ -1383,6 +1394,42 @@ class DemoFixtureIT extends ApiTestBase {
     static final String CATEGORIES = "/api/categories?includeArchived=true&page=0&size=200";
 
     /**
+     * What the phone's Home tab reads besides {@link #ACCOUNTS}, on the phone's demo day (20 August
+     * 2026): this month's summary, bills and envelopes, next month's bills because two weeks from
+     * the 20th crosses month end, goals, the debt plan and this week's check-in. Home is the first
+     * tab and stays alive under the others, so every state a signed-in phone is in needs these.
+     */
+    static final List<String> HOME_READS =
+            List.of(
+                    "/api/check-ins/current",
+                    "/api/periods/2026-08/summary",
+                    "/api/bills?period=2026-08&includeInactive=true",
+                    "/api/bills?period=2026-09&includeInactive=true",
+                    "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+                    "/api/goals?includeArchived=true&page=0&size=200",
+                    "/api/debt-plan");
+
+    /**
+     * {@link #HOME_READS} as the server answers them on the demo day. The check-in's week and every
+     * overdue flag come from the server's clock, so the clock is still while they are read and then
+     * put back where the scenario had it.
+     */
+    static void readHomeOnTheDemoDay(MobileRecorder record, Caller who, SettableClock clock) {
+        readOnTheDemoDay(record, who, clock, HOME_READS);
+    }
+
+    /** Each of {@code paths}, read with the server's clock on the demo day. */
+    static void readOnTheDemoDay(
+            MobileRecorder record, Caller who, SettableClock clock, List<String> paths) {
+        Instant was = clock.standing();
+        clock.moveTo(DEMO_TODAY);
+        for (String path : paths) {
+            record.send(who, "GET", path, null);
+        }
+        clock.moveTo(was);
+    }
+
+    /**
      * A payee for each kind of row, so the phone's ledger reads like a ledger. The figures are
      * {@link #DEMO_LEDGER}'s own — the mobile household is its July and August, not a third copy of
      * anybody's arithmetic.
@@ -1593,6 +1640,8 @@ class DemoFixtureIT extends ApiTestBase {
         record.in("viewer");
         readTheLedger(record, viewer, demo);
         record.send(viewer, "POST", "/api/transactions", coffee(demo));
+        // A viewer's Devices screen is their own list alone; the household's is an owner's.
+        record.send(viewer, "GET", "/api/auth/devices?page=0&size=50", null);
 
         // ---- record a coffee, then delete it.
         record.in("demo");
@@ -1737,15 +1786,42 @@ class DemoFixtureIT extends ApiTestBase {
         // Their way out is signing out, which ends their token like anybody else's.
         record.sendThen("connect", removed, "POST", "/api/auth/logout", null);
 
+        // ---- household devices: the owner sees the viewer's, and signs their phone out.
+        record.in("demo");
+        String householdDevices = "/api/households/current/devices?page=0&size=50";
+        ApiResponse everyone = record.send(owner, "GET", householdDevices, null);
+        java.util.regex.Matcher theirPhone =
+                java.util.regex.Pattern.compile("\"id\":\"(t-[0-9a-f-]{36})\",\"kind\":\"BEARER\"")
+                        .matcher(
+                                everyone.body()
+                                        .substring(
+                                                everyone.body()
+                                                        .indexOf("\"displayName\":\"Alan\"")));
+        if (!theirPhone.find()) {
+            throw new AssertionError("the viewer's phone is not on the household devices list");
+        }
+        record.sendThen(
+                "household-device-revoked",
+                owner,
+                "DELETE",
+                "/api/households/current/devices/" + theirPhone.group(1),
+                null);
+        record.in("household-device-revoked");
+        record.send(owner, "GET", householdDevices, null);
+
         // ---- devices: the phone sees itself, and signs a browser out.
         record.in("demo");
         ApiResponse devices = record.send(owner, "GET", "/api/auth/devices?page=0&size=50", null);
         java.util.regex.Matcher session =
-                java.util.regex.Pattern.compile("\"(s-[0-9a-f]{64})\"").matcher(devices.body());
+                java.util.regex.Pattern.compile("\"(s-[0-9a-f]{64})\"")
+                        .matcher(devices.body() + everyone.body());
         int sessions = 0;
         while (session.find()) {
-            record.secret(session.group(1), String.format("s-session-%04d", ++sessions));
+            if (!record.secrets.containsKey(session.group(1))) {
+                record.secret(session.group(1), String.format("s-session-%04d", ++sessions));
+            }
         }
+        session = java.util.regex.Pattern.compile("\"(s-[0-9a-f]{64})\"").matcher(devices.body());
         session.reset();
         if (!session.find()) {
             throw new AssertionError("the owner's browser session is not on the devices list");
@@ -1761,7 +1837,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.in("revoked");
         readTheLedger(record, owner, demo);
 
-        compareOrWriteMobile(
+        compareOrWrite(
                 canonicaliseMobile(record.render("demo household"), demo.stable()),
                 MOBILE_FIXTURES.resolve("demo.generated.json"),
                 Path.of("target", "mobile-demo.generated.json"));
@@ -1812,53 +1888,6 @@ class DemoFixtureIT extends ApiTestBase {
     }
 
     /**
-     * {@link #compareOrWrite}, insensitive to the order of rows that share a date.
-     *
-     * <p>The ledger's order among same-date rows is the order of their random ids, so it is real
-     * and arbitrary: a regeneration may flip a salary and the rent. The committed file keeps
-     * whichever real order it was written with; the comparison sorts each page's rows by date and
-     * stable id first, so a flip is not drift, while any other change — a figure, a field, a row —
-     * still fails. Writing works the same way: a regeneration that differs only by a flip leaves
-     * the committed file alone, so the goldens drawn from it do not churn.
-     */
-    static void compareOrWriteMobile(String document, Path committed, Path regenerated)
-            throws IOException {
-        if (Files.exists(committed)) {
-            JsonNode now = tieOrderFree(MobileRecorder.JSON.readTree(document));
-            JsonNode then = tieOrderFree(MobileRecorder.JSON.readTree(Files.readString(committed)));
-            if (now.equals(then)) {
-                return;
-            }
-        }
-        compareOrWrite(document, committed, regenerated);
-    }
-
-    private static JsonNode tieOrderFree(JsonNode node) {
-        if (node.isObject()) {
-            ObjectNode copy = MobileRecorder.JSON.createObjectNode();
-            for (Map.Entry<String, JsonNode> field : node.properties()) {
-                copy.set(field.getKey(), tieOrderFree(field.getValue()));
-            }
-            return copy;
-        }
-        if (node.isArray()) {
-            List<JsonNode> items = new java.util.ArrayList<>();
-            node.forEach(item -> items.add(tieOrderFree(item)));
-            if (items.stream().allMatch(item -> item.has("date") && item.has("id"))) {
-                items.sort(
-                        java.util.Comparator.comparing(
-                                        (JsonNode item) -> item.get("date").asString())
-                                .reversed()
-                                .thenComparing(item -> item.get("id").asString()));
-            }
-            ArrayNode copy = MobileRecorder.JSON.createArrayNode();
-            items.forEach(copy::add);
-            return copy;
-        }
-        return node;
-    }
-
-    /**
      * A fresh instance, as a phone meets it: set up the first account, sign in to an empty
      * household, then accept an invitation as a second person.
      */
@@ -1903,6 +1932,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(owner, "GET", ACCOUNTS, null);
         record.send(owner, "GET", CATEGORIES, null);
         record.send(owner, "GET", LEDGER, null);
+        readHomeOnTheDemoDay(record, owner, clock);
         Map<UUID, String> stable = new LinkedHashMap<>();
         stable.put(seededCategoryId("Groceries"), "cat-0006");
 
@@ -1953,6 +1983,7 @@ class DemoFixtureIT extends ApiTestBase {
         record.send(member, "GET", ACCOUNTS, null);
         record.send(member, "GET", CATEGORIES, null);
         record.send(member, "GET", LEDGER, null);
+        readHomeOnTheDemoDay(record, member, clock);
 
         compareOrWrite(
                 canonicaliseMobile(record.render("first run"), stable),
@@ -1995,13 +2026,19 @@ class DemoFixtureIT extends ApiTestBase {
                 .formatted(demo.account("acc-0001"), demo.category("cat-0008"));
     }
 
-    /** What the transactions screen reads on arrival, and with the first account chosen. */
-    private static void readTheLedger(MobileRecorder record, Caller who, MobileDemo demo) {
+    /**
+     * What the phone reads on arrival — Home, and the ledger tab beside it — and with the first
+     * account chosen.
+     */
+    private void readTheLedger(MobileRecorder record, Caller who, MobileDemo demo) {
         record.send(who, "GET", "/api/auth/me", null);
         record.send(who, "GET", ACCOUNTS, null);
         record.send(who, "GET", CATEGORIES, null);
         record.send(who, "GET", LEDGER, null);
         record.send(who, "GET", LEDGER + "&accountId=" + demo.account("acc-0001"), null);
+        readHomeOnTheDemoDay(record, who, clock);
+        // The Move money sheet reads which accounts carry a debt, for its note.
+        record.send(who, "GET", "/api/debts?includeArchived=false", null);
     }
 
     private static void ok204(ApiResponse response) {
@@ -2096,7 +2133,96 @@ class DemoFixtureIT extends ApiTestBase {
                                 "\"correlationId\"(\\s*):(\\s*)\"[^\"]+\"",
                                 "\"correlationId\"$1:$2\"fixture-correlation\"")
                         .replaceAll("Java-http-client/[0-9._A-Za-z-]+", "Java-http-client");
-        return canonicalise(pinned, new Fixture(Map.of(), null, stable));
+        // Home's check-in read carries a basis, a digest taken over ids, so it differs every run
+        // although nothing a person sees does: each distinct one is numbered, as the weekly
+        // fixture's are.
+        java.util.regex.Matcher bases =
+                java.util.regex.Pattern.compile("\"basis\"\\s*:\\s*\"([0-9a-f]{64})\"")
+                        .matcher(pinned);
+        Map<String, String> basisNames = new LinkedHashMap<>();
+        while (bases.find()) {
+            basisNames.computeIfAbsent(
+                    bases.group(1), d -> String.format("%064d", basisNames.size() + 1));
+        }
+        for (Map.Entry<String, String> basis : basisNames.entrySet()) {
+            pinned = pinned.replace(basis.getKey(), basis.getValue());
+        }
+        return orderTiesByCanonicalId(canonicalise(pinned, new Fixture(Map.of(), null, stable)));
+    }
+
+    /**
+     * Same-date rows in the order the server's own {@code ORDER BY} gives them, under canonical
+     * ids.
+     *
+     * <p>The ledger sorts {@code t.date desc, t.id desc}, and so does every query the check-in's
+     * transaction items come from (CheckInLedgerRepository). The demo is seeded through the API, so
+     * ids are random UUIDs, and two rows on one date came back in either order: compare mode failed
+     * on some runs. Sorting each run of rows that tie on the server's key by its canonical id, in
+     * the server's direction ({@code desc}), is exactly what that {@code ORDER BY} returns when the
+     * ids are the canonical ones, so the file is still the server's order, only now the same on
+     * every run. Rows on different dates never move, and no other list is touched: one whose tie
+     * has a meaningful order (paychecks by source name, debt payments by when they were recorded)
+     * is ordered by the server, never here.
+     */
+    static String orderTiesByCanonicalId(String document) {
+        JsonNode root = MobileRecorder.JSON.readTree(document);
+        for (JsonNode exchange : root.get("exchanges")) {
+            String path = exchange.get("path").asString();
+            JsonNode body = exchange.get("body");
+            if (!body.isObject()) {
+                continue;
+            }
+            if (path.startsWith("/api/transactions?") && body.get("content") instanceof ArrayNode) {
+                newestIdFirstWithinTies((ArrayNode) body.get("content"), "id", List.of("date"));
+            }
+            if (path.startsWith("/api/check-ins") && body.get("steps") instanceof ArrayNode) {
+                for (JsonNode step : body.get("steps")) {
+                    if (step.get("items") instanceof ArrayNode items) {
+                        newestIdFirstWithinTies(items, "transactionId", List.of("kind", "date"));
+                    }
+                }
+            }
+        }
+        return MobileRecorder.JSON.writerWithDefaultPrettyPrinter().writeValueAsString(root) + "\n";
+    }
+
+    /** Each run of adjacent rows equal on every {@code key} field, re-sorted by {@code id} desc. */
+    private static void newestIdFirstWithinTies(ArrayNode rows, String id, List<String> key) {
+        int start = 0;
+        while (start < rows.size()) {
+            String tie = tieKey(rows.get(start), id, key);
+            int end = start + 1;
+            while (tie != null && end < rows.size() && tie.equals(tieKey(rows.get(end), id, key))) {
+                end++;
+            }
+            List<JsonNode> run = new java.util.ArrayList<>();
+            for (int i = start; i < end; i++) {
+                run.add(rows.get(i));
+            }
+            run.sort(
+                    java.util.Comparator.comparing((JsonNode row) -> row.get(id).asString())
+                            .reversed());
+            for (int i = start; i < end; i++) {
+                rows.set(i, run.get(i - start));
+            }
+            start = end;
+        }
+    }
+
+    /** The row's sort key, or null when it has no id or a key field is missing or null. */
+    private static String tieKey(JsonNode row, String id, List<String> key) {
+        if (row.get(id) == null || !row.get(id).isString()) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder();
+        for (String field : key) {
+            JsonNode value = row.get(field);
+            if (value == null || !value.isString()) {
+                return null;
+            }
+            out.append(value.asString()).append('\u0000');
+        }
+        return out.toString();
     }
 
     /**

@@ -17,7 +17,8 @@ test.beforeEach(async ({ page }) => {
 
 test('@doc create your account on a new instance', async ({ page, doc }) => {
     doc.guide('create-your-account');
-    await mockApi(page, { session: 'anonymous', freshInstance: true });
+    await mockApi(page, { session: 'anonymous', freshInstance: true, today: '2026-08-20' });
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Set up Budget Owl', level: 1 })).toBeVisible();
     await doc.capture('setup-form', 'The Set up Budget Owl screen with an empty form.', { fullPage: true });
@@ -39,10 +40,10 @@ test('@doc create your account on a new instance', async ({ page, doc }) => {
 
     await page.getByLabel('Password').fill('a long fixture passphrase');
     await page.getByRole('button', { name: 'Create account' }).click();
-    // Signing in lands on the ledger now: it is the screen somebody opens Budget Owl to use.
-    await expect(page).toHaveURL(/\/transactions$/);
-    await expect(page.getByRole('heading', { name: 'Transactions', level: 1 })).toBeVisible();
-    await doc.capture('setup-done', 'The Transactions screen you land on after creating your account, with nothing recorded yet.', { fullPage: true });
+    // Signing in lands on Home, which names the month: the demo's, so the capture is the same twice.
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByRole('heading', { name: "What's left" })).toBeVisible();
+    await doc.capture('setup-done', 'The Home screen you land on after creating your account.');
 });
 
 test('@doc sign in', async ({ page, doc }) => {
@@ -230,15 +231,35 @@ test('@doc your signed-in devices', async ({ page, doc }) => {
     doc.guide('your-devices');
     await page.goto('/devices');
     await expect(page.getByRole('heading', { name: 'Devices', level: 1 })).toBeVisible();
-    await doc.capture('devices', 'The Devices screen listing this browser, another browser, and a phone.', { fullPage: true });
+    const mine = page.getByRole('region', { name: 'Where you are signed in' });
+    await doc.capture('devices', 'The Devices screen listing this browser, another browser, and a phone.', { focus: mine });
 
     await page.getByRole('button', { name: /Sign out\s+Safari/ }).click();
     await expect(page.getByText('That device has been signed out.')).toBeVisible();
-    await doc.capture('devices-revoked', 'The Devices screen after signing the other browser out.', { fullPage: true });
+    await doc.capture('devices-revoked', 'The Devices screen after signing the other browser out.', { focus: mine });
 
     await page.getByRole('button', { name: /Sign out here/ }).click();
     await expect(page.getByRole('dialog', { name: 'Sign out of this browser?' })).toBeVisible();
     await doc.capture('devices-confirm-current', 'The window warning that you are about to sign out of the browser you are using.');
+});
+
+test('@doc an owner signs out a household member’s device', async ({ page, doc }) => {
+    doc.guide('your-devices');
+    await page.goto('/devices');
+    const household = page.getByRole('region', { name: 'Household devices' });
+    await expect(household.getByRole('heading', { name: /Sam Rivera/ })).toBeVisible();
+    const samsPhone = household.getByRole('button', { name: /Sign out\s+Sam's iPhone/ });
+    await doc.capture('devices-household', 'The Household devices list: Sam Rivera with a browser and a phone, and Jordan Rivera with a phone.', {
+        focus: household,
+        highlight: samsPhone,
+        step: 3,
+    });
+
+    await samsPhone.click();
+    await expect(household.getByText('That device has been signed out.')).toBeVisible();
+    await doc.capture('devices-household-revoked', "Household devices after signing out Sam's iPhone: a green message, and Sam's browser left.", {
+        focus: household,
+    });
 });
 
 test('@doc your display currency and language', async ({ page, doc }) => {
