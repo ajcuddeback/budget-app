@@ -332,7 +332,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -355,30 +356,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -401,7 +380,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -424,7 +428,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -447,7 +452,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -470,30 +476,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -516,7 +500,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -539,7 +548,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -562,7 +572,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -585,7 +596,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -608,7 +620,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -631,7 +644,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -654,7 +668,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -677,7 +692,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -700,7 +716,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -723,7 +740,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -746,7 +764,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -1834,7 +1853,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -1843,7 +1864,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "not-started",
@@ -3972,7 +3994,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -3995,30 +4018,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -4041,7 +4042,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -4064,7 +4090,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -4087,7 +4114,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -4110,30 +4138,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -4156,7 +4162,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -4179,7 +4210,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -4202,7 +4234,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -4225,7 +4258,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -4248,7 +4282,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -4271,7 +4306,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -4294,7 +4330,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -4317,7 +4354,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -4340,7 +4378,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -4363,7 +4402,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -4386,7 +4426,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -5474,7 +5515,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -5483,7 +5526,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "viewer-not-started",
@@ -8063,7 +8107,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -8086,30 +8131,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -8132,7 +8155,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -8155,7 +8203,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -8178,7 +8227,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -8201,30 +8251,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -8247,7 +8275,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -8270,7 +8323,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -8293,7 +8347,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -8316,7 +8371,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -8339,7 +8395,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -8362,7 +8419,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -8385,7 +8443,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -8408,7 +8467,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -8431,7 +8491,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -8454,7 +8515,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -8477,7 +8539,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -9568,7 +9631,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -9577,7 +9642,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "draft",
@@ -11718,7 +11784,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -11741,30 +11808,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -11787,7 +11832,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -11810,7 +11880,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -11833,7 +11904,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -11856,30 +11928,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -11902,7 +11952,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -11925,7 +12000,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -11948,7 +12024,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -11971,7 +12048,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -11994,7 +12072,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -12017,7 +12096,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -12040,7 +12120,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -12063,7 +12144,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -12086,7 +12168,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -12109,7 +12192,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -12132,7 +12216,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -13220,7 +13305,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -13229,7 +13316,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "discarded",
@@ -15793,7 +15881,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -15816,30 +15905,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -15862,7 +15929,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -15885,7 +15977,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -15908,7 +16001,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -15931,30 +16025,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -15977,7 +16049,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -16000,7 +16097,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -16023,7 +16121,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -16046,7 +16145,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -16069,7 +16169,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -16092,7 +16193,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -16115,7 +16217,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -16138,7 +16241,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -16161,7 +16265,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -16184,7 +16289,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -16207,7 +16313,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -17298,7 +17405,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -17307,7 +17416,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "started",
@@ -19894,7 +20004,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -19917,30 +20028,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -19963,7 +20052,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -19986,7 +20100,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -20009,7 +20124,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -20032,30 +20148,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -20078,7 +20172,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -20101,7 +20220,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -20124,7 +20244,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -20147,7 +20268,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -20170,7 +20292,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -20193,7 +20316,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -20216,7 +20340,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -20239,7 +20364,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -20262,7 +20388,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -20285,7 +20412,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -20308,7 +20436,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -21417,7 +21546,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -21426,7 +21557,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "prepaid",
@@ -23595,7 +23727,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -23618,30 +23751,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -23664,7 +23775,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -23687,7 +23823,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -23710,7 +23847,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -23733,30 +23871,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -23779,7 +23895,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -23802,7 +23943,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -23825,7 +23967,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -23848,7 +23991,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -23871,7 +24015,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -23894,7 +24039,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -23917,7 +24063,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -23940,7 +24087,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -23963,7 +24111,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -23986,7 +24135,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -24009,7 +24159,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -25121,7 +25272,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -25130,7 +25283,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "received",
@@ -27758,7 +27912,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -27781,30 +27936,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -27827,7 +27960,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -27850,7 +28008,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -27873,7 +28032,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -27896,30 +28056,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -27942,7 +28080,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -27965,7 +28128,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -27988,7 +28152,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -28011,7 +28176,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -28034,7 +28200,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -28057,7 +28224,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -28080,7 +28248,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -28103,7 +28272,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -28126,7 +28296,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -28149,7 +28320,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -28172,7 +28344,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -29299,7 +29472,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -29308,7 +29483,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "filed-blue",
@@ -31952,7 +32128,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -31975,30 +32152,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -32021,7 +32176,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -32044,7 +32224,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -32067,7 +32248,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -32090,30 +32272,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -32136,7 +32296,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -32159,7 +32344,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -32182,7 +32368,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -32205,7 +32392,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -32228,7 +32416,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -32251,7 +32440,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -32274,7 +32464,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -32297,7 +32488,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -32320,7 +32512,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -32343,7 +32536,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -32366,7 +32560,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -33493,7 +33688,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -33502,7 +33699,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "remembered",
@@ -36247,7 +36445,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -36270,30 +36469,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -36316,7 +36493,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -36339,7 +36541,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -36362,7 +36565,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -36385,30 +36589,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -36431,7 +36613,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -36454,7 +36661,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -36477,7 +36685,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -36500,7 +36709,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -36523,7 +36733,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -36546,7 +36757,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -36569,7 +36781,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -36592,7 +36805,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -36615,7 +36829,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -36638,7 +36853,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -36661,7 +36877,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -37890,7 +38107,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -37899,7 +38118,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "filed-whole",
@@ -40764,7 +40984,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -40787,30 +41008,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -40833,7 +41032,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -40856,7 +41080,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -40879,7 +41104,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -40902,30 +41128,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -40948,7 +41152,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -40971,7 +41200,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -40994,7 +41224,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -41017,7 +41248,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -41040,7 +41272,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -41063,7 +41296,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -41086,7 +41320,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -41109,7 +41344,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -41132,7 +41368,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -41155,7 +41392,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -41178,7 +41416,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -42425,7 +42664,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -42434,7 +42675,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "filed-ride",
@@ -45337,7 +45579,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -45360,30 +45603,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -45406,7 +45627,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -45429,7 +45675,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -45452,7 +45699,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -45475,30 +45723,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -45521,7 +45747,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -45544,7 +45795,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -45567,7 +45819,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -45590,7 +45843,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -45613,7 +45867,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -45636,7 +45891,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -45659,7 +45915,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -45682,7 +45939,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -45705,7 +45963,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -45728,7 +45987,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -45751,7 +46011,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -47016,7 +47277,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -47025,7 +47288,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "mapped",
@@ -49351,7 +49615,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -49374,30 +49639,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -49420,7 +49663,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -49443,7 +49711,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -49466,7 +49735,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -49489,30 +49759,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -49535,7 +49783,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -49558,7 +49831,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -49581,7 +49855,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -49604,7 +49879,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -49627,7 +49903,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -49650,7 +49927,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -49673,7 +49951,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -49696,7 +49975,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -49719,7 +49999,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -49742,7 +50023,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -49765,7 +50047,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -51051,7 +51334,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -51060,7 +51345,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "rolled",
@@ -54022,7 +54308,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -54045,30 +54332,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -54091,7 +54356,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -54114,7 +54404,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -54137,7 +54428,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -54160,30 +54452,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -54206,7 +54476,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -54229,7 +54524,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -54252,7 +54548,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -54275,7 +54572,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -54298,7 +54596,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -54321,7 +54620,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -54344,7 +54644,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -54367,7 +54668,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -54390,7 +54692,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -54413,7 +54716,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -54436,7 +54740,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -55722,7 +56027,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -55731,7 +56038,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "allocated",
@@ -58058,7 +58366,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -58081,30 +58390,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -58127,7 +58414,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -58150,7 +58462,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -58173,7 +58486,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -58196,30 +58510,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -58242,7 +58534,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -58265,7 +58582,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -58288,7 +58606,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -58311,7 +58630,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -58334,7 +58654,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -58357,7 +58678,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -58380,7 +58702,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -58403,7 +58726,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -58426,7 +58750,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -58449,7 +58774,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -58472,7 +58798,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -59758,7 +60085,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -59767,7 +60096,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "viewer-draft",
@@ -62113,7 +62443,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -62136,30 +62467,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -62182,7 +62491,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -62205,7 +62539,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -62228,7 +62563,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -62251,30 +62587,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -62297,7 +62611,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -62320,7 +62659,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -62343,7 +62683,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -62366,7 +62707,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -62389,7 +62731,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -62412,7 +62755,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -62435,7 +62779,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -62458,7 +62803,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -62481,7 +62827,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -62504,7 +62851,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -62527,7 +62875,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -63601,7 +63950,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -63610,7 +63961,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "next-week",
@@ -66402,7 +66754,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -66425,30 +66778,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -66471,7 +66802,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -66494,7 +66850,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -66517,7 +66874,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -66540,30 +66898,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -66586,7 +66922,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -66609,7 +66970,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -66632,7 +66994,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -66655,7 +67018,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -66678,7 +67042,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -66701,7 +67066,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -66724,7 +67090,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -66747,7 +67114,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -66770,7 +67138,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -66793,7 +67162,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -66816,7 +67186,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -68102,7 +68473,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -68111,7 +68484,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "stale",
@@ -71073,7 +71447,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -71096,30 +71471,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -71142,7 +71495,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -71165,7 +71543,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -71188,7 +71567,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -71211,30 +71591,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -71257,7 +71615,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -71280,7 +71663,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -71303,7 +71687,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -71326,7 +71711,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -71349,7 +71735,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -71372,7 +71759,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -71395,7 +71783,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -71418,7 +71807,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -71441,7 +71831,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -71464,7 +71855,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -71487,7 +71879,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -72773,7 +73166,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -72782,7 +73177,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "reanswered",
@@ -75274,7 +75670,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -75297,30 +75694,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 1,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -75343,7 +75718,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -75366,7 +75766,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -75393,7 +75794,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -75416,30 +75818,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 1,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -75466,7 +75846,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -75489,7 +75894,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -75512,7 +75918,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -75535,7 +75942,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -75558,7 +75966,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -75581,7 +75990,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -75604,7 +76014,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -75627,7 +76038,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -75650,7 +76062,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -75673,7 +76086,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -75696,7 +76110,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -76525,7 +76940,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -76534,7 +76951,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "completed",
@@ -78392,7 +78810,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-21-chase-out-81.4",
         "accountId" : "acc-chase",
@@ -78415,30 +78834,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
-        "id" : "row-2026-08-20-chase-in-2620",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "2620.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 1,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-94.1",
         "accountId" : "acc-chase",
@@ -78461,7 +78858,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-20-chase-in-2620",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "2620.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
@@ -78484,7 +78906,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -78511,7 +78934,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -78534,30 +78958,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 1,
+        "goal" : null
       }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
@@ -78584,7 +78986,32 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-17-chase-out-42.3",
         "accountId" : "acc-chase",
@@ -78607,7 +79034,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-14-chase-out-80",
         "accountId" : "acc-chase",
@@ -78630,7 +79058,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-09-chase-out-230",
         "accountId" : "acc-chase",
@@ -78653,7 +79082,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-06-chase-out-210",
         "accountId" : "acc-chase",
@@ -78676,7 +79106,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-05-chase-in-2000",
         "accountId" : "acc-chase",
@@ -78699,7 +79130,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-03-chase-out-120.44",
         "accountId" : "acc-chase",
@@ -78722,7 +79154,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-08-01-chase-out-1650",
         "accountId" : "acc-chase",
@@ -78745,7 +79178,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-chase-in-2620",
         "accountId" : "acc-chase",
@@ -78768,7 +79202,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -78791,7 +79226,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-19-chase-out-71.99",
         "accountId" : "acc-chase",
@@ -78814,7 +79250,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "4026.4900",
       "pageTotalCurrency" : "USD",
@@ -79643,7 +80080,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "600.0000",
       "totalSpent" : "0.0000",
@@ -79652,7 +80091,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "viewer-completed",

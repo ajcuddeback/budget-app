@@ -199,10 +199,15 @@ public class EnvelopeService {
         fillInto(memberships.requireMembership(actorId).household().id(), period);
     }
 
-    /** The months this household has envelopes for, newest first. */
-    @Transactional(readOnly = true)
+    /**
+     * The months this household has envelopes for, newest first. The current month's repeats are
+     * copied in first, so a client choosing the month to open on sees this one when a repeat
+     * reaches it.
+     */
+    @Transactional
     public List<YearMonth> periods(UUID actorId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
+        fillInto(membership.household().id(), YearMonth.now(clock));
         return envelopes.periodsWithEnvelopes(membership.household().id()).stream()
                 .map(YearMonth::from)
                 .toList();

@@ -424,7 +424,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -447,7 +448,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -470,7 +472,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -493,7 +496,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -669,7 +673,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "accounts",
@@ -1139,7 +1144,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -1162,7 +1168,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -1185,7 +1192,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -1208,7 +1216,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -1384,7 +1393,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "accounts-viewer",
@@ -1899,7 +1909,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -1922,7 +1933,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -1945,7 +1957,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -1968,7 +1981,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -2144,7 +2158,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "account-added",
@@ -2637,7 +2652,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -2660,7 +2676,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -2683,7 +2700,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -2706,7 +2724,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -2882,7 +2901,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "account-edited",
@@ -3371,7 +3391,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -3394,7 +3415,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -3417,7 +3439,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -3440,7 +3463,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -3616,7 +3640,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "account-archived",
@@ -4105,7 +4130,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -4128,7 +4154,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -4151,7 +4178,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -4174,7 +4202,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -4350,7 +4379,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "account-unarchived",
@@ -4805,7 +4835,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -4828,7 +4859,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -4851,7 +4883,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -4874,7 +4907,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -5050,7 +5084,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "account-deleted",
@@ -5516,7 +5551,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -5539,7 +5575,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -5562,7 +5599,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -5585,7 +5623,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -5761,7 +5800,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "account-conflict",
@@ -6262,7 +6302,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-03-everyday-checking-86-4000",
         "accountId" : "acc-everyday-checking",
@@ -6285,7 +6326,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-01-everyday-checking-3200-0000",
         "accountId" : "acc-everyday-checking",
@@ -6308,7 +6350,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-07-15-old-joint-account-310-0000",
         "accountId" : "acc-old-joint-account",
@@ -6331,7 +6374,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "2762.4000",
       "pageTotalCurrency" : "USD",
@@ -6507,7 +6551,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "account-overwritten",

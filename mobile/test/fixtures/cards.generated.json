@@ -356,7 +356,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -386,7 +387,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-103.2000",
       "pageTotalCurrency" : "USD",
@@ -754,7 +756,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "card",
@@ -1245,7 +1248,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -1275,7 +1279,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-103.2000",
       "pageTotalCurrency" : "USD",
@@ -1643,7 +1648,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "card-viewer",
@@ -2171,7 +2177,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-80-0000",
         "accountId" : "acc-everyday-checking",
@@ -2194,7 +2201,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -2224,7 +2232,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -2254,7 +2263,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-103.2000",
       "pageTotalCurrency" : "USD",
@@ -2622,7 +2632,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "card-paid",
@@ -2813,7 +2824,8 @@
       "cardCharge" : "INTEREST",
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "goal" : null
     },
     "then" : "card-interest"
   }, {
@@ -3160,7 +3172,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-20-travel-card-4-8500",
         "accountId" : "acc-travel-card",
@@ -3190,7 +3203,8 @@
         "cardCharge" : "INTEREST",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-80-0000",
         "accountId" : "acc-everyday-checking",
@@ -3213,7 +3227,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -3243,7 +3258,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -3273,7 +3289,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-108.0500",
       "pageTotalCurrency" : "USD",
@@ -3641,7 +3658,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "card-interest",
@@ -4412,7 +4430,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-20-travel-card-4-8500",
         "accountId" : "acc-travel-card",
@@ -4442,7 +4461,8 @@
         "cardCharge" : "INTEREST",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-80-0000",
         "accountId" : "acc-everyday-checking",
@@ -4465,7 +4485,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -4495,7 +4516,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -4525,7 +4547,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-108.0500",
       "pageTotalCurrency" : "USD",
@@ -4899,7 +4922,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "card-in-plan",
@@ -5766,7 +5790,8 @@
         "cardCharge" : "INTEREST",
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-09-travel-card-41-2000",
         "accountId" : "acc-travel-card",
@@ -5796,7 +5821,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-05-travel-card-62-0000",
         "accountId" : "acc-travel-card",
@@ -5826,7 +5852,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-108.0500",
       "pageTotalCurrency" : "USD",
@@ -6200,7 +6227,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "card-undone",

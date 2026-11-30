@@ -47,6 +47,13 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './envelope-dialog.component.html',
+  styles: `
+    .choices {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+  `,
 })
 export class EnvelopeDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);

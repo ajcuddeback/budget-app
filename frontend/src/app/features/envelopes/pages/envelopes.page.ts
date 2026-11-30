@@ -226,12 +226,9 @@ export class EnvelopesPage {
       if (this.askedPeriod && isPeriod(this.askedPeriod)) {
         this.period.set(this.askedPeriod);
       } else if (!this.askedToAdd && periods.length > 0 && !periods.includes(this.period())) {
-        // A repeating envelope reaches this month as soon as it is listed, so only a month
-        // nothing repeats into falls back to the latest one that has envelopes.
-        const page = await firstValueFrom(this.service.list(this.period()));
-        if (page.content.length === 0) {
-          this.period.set(periods[0]);
-        }
+        // The server copies this month's repeats in before it answers, so a month listed here is
+        // one with envelopes in it.
+        this.period.set(periods[0]);
       }
 
       const [page, categories, accounts] = await Promise.all([

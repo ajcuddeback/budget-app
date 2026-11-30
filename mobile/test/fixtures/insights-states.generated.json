@@ -468,7 +468,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "empty",
@@ -1025,7 +1026,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-20-berlin-savings-in-450",
         "accountId" : "acc-berlin-savings",
@@ -1048,7 +1050,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-11-everyday-checking-out-61.2",
         "accountId" : "acc-everyday-checking",
@@ -1071,7 +1074,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-08-berlin-savings-out-84.3",
         "accountId" : "acc-berlin-savings",
@@ -1094,7 +1098,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-03-everyday-checking-out-198.6",
         "accountId" : "acc-everyday-checking",
@@ -1117,7 +1122,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-07-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -1140,7 +1146,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-20-berlin-savings-in-450",
         "accountId" : "acc-berlin-savings",
@@ -1163,7 +1170,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-04-everyday-checking-out-212.4",
         "accountId" : "acc-everyday-checking",
@@ -1186,7 +1194,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "row-2026-06-01-everyday-checking-in-3200",
         "accountId" : "acc-everyday-checking",
@@ -1209,7 +1218,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : null,
       "pageTotalCurrency" : null,
@@ -1385,7 +1395,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "two-currencies",

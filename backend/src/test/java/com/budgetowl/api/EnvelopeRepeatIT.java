@@ -96,6 +96,16 @@ class EnvelopeRepeatIT extends ApiTestBase {
     }
 
     @Test
+    void the_months_listed_include_this_one_once_a_repeat_reaches_it() {
+        Household household = seedHousehold();
+        create(household.owner(), "Groceries", now.minusMonths(1), "2000.00", true);
+
+        ApiResponse periods = household.owner().get("/api/envelopes/periods");
+
+        assertThat(periods.body()).isEqualTo("[\"%s\",\"%s\"]".formatted(now, now.minusMonths(1)));
+    }
+
+    @Test
     void racing_reads_never_make_two_copies_of_one_month() throws Exception {
         Household household = seedHousehold();
         UUID groceries = id(create(household.owner(), "Groceries", now, "2000.00", true));

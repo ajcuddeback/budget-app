@@ -337,7 +337,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -472,7 +473,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -541,7 +543,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -558,7 +562,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -575,7 +581,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -592,7 +600,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -609,7 +619,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "478.8900",
@@ -618,7 +630,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelopes",
@@ -687,7 +700,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -704,7 +719,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -721,7 +738,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -738,7 +757,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -755,7 +776,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "478.8900",
@@ -764,7 +787,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelopes",
@@ -965,7 +989,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "550.0000",
       "totalSpent" : "498.3000",
@@ -974,7 +1000,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 1,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelopes",
@@ -1023,7 +1050,84 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ {
+        "id" : "env-2026-08-01-adhoc",
+        "name" : "Adhoc",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "200.0000",
+        "spent" : "34.9900",
+        "remaining" : "165.0100",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "161.2000",
+        "remaining" : "-11.2000",
+        "currency" : "USD",
+        "entryCount" : 2,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-fuel",
+        "name" : "Fuel",
+        "period" : "2026-08",
+        "categoryId" : "cat-transport-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "amount" : "120.0000",
+        "spent" : "0.0000",
+        "remaining" : "120.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "600.0000",
+        "spent" : "282.7000",
+        "remaining" : "317.3000",
+        "currency" : "USD",
+        "entryCount" : 3,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      } ]
     }
   }, {
     "state" : "envelopes",
@@ -1064,19 +1168,23 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-adhoc",
             "name" : "Adhoc",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "env-2026-08-01-eating-out",
             "name" : "Eating Out",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "env-2026-08-01-groceries",
             "name" : "Groceries",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -1122,7 +1230,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelopes-viewer",
@@ -1446,7 +1555,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -1581,7 +1691,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -1650,7 +1761,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -1667,7 +1780,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -1684,7 +1799,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -1701,7 +1818,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -1718,7 +1837,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "478.8900",
@@ -1727,7 +1848,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelopes-viewer",
@@ -1796,7 +1918,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -1813,7 +1937,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -1830,7 +1956,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -1847,7 +1975,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -1864,7 +1994,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "478.8900",
@@ -1873,7 +2005,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelopes-viewer",
@@ -2420,7 +2553,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -2555,7 +2689,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -2624,7 +2759,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -2641,7 +2778,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -2658,7 +2797,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -2675,7 +2816,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -2692,7 +2835,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "491.3900",
@@ -2701,7 +2846,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "entry-logged",
@@ -2770,7 +2916,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -2787,7 +2935,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -2804,7 +2954,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -2821,7 +2973,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -2838,7 +2992,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "491.3900",
@@ -2847,7 +3003,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "entry-logged",
@@ -3392,7 +3549,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -3527,7 +3685,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -3596,7 +3755,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -3613,7 +3774,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -3630,7 +3793,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -3647,7 +3812,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -3664,7 +3831,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "491.3900",
@@ -3673,7 +3842,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "entry-edited",
@@ -3742,7 +3912,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -3759,7 +3931,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -3776,7 +3950,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -3793,7 +3969,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -3810,7 +3988,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "491.3900",
@@ -3819,7 +3999,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "entry-edited",
@@ -4344,7 +4525,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -4479,7 +4661,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -4548,7 +4731,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -4565,7 +4750,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -4582,7 +4769,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -4599,7 +4788,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -4616,7 +4807,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "478.8900",
@@ -4625,7 +4818,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "entry-deleted",
@@ -4694,7 +4888,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -4711,7 +4907,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -4728,7 +4926,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -4745,7 +4945,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -4762,7 +4964,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1070.0000",
       "totalSpent" : "478.8900",
@@ -4771,7 +4975,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "entry-deleted",
@@ -4975,7 +5180,9 @@
       "archived" : false,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "repeats" : false,
+      "repeatsUntil" : null
     },
     "then" : "envelope-added"
   }, {
@@ -5300,7 +5507,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -5439,7 +5647,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -5508,7 +5717,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -5525,7 +5736,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -5542,7 +5755,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -5559,7 +5774,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -5576,7 +5793,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -5593,7 +5812,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1110.0000",
       "totalSpent" : "478.8900",
@@ -5602,7 +5823,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-added",
@@ -5671,7 +5893,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -5688,7 +5912,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -5705,7 +5931,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -5722,7 +5950,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -5739,7 +5969,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -5756,7 +5988,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1110.0000",
       "totalSpent" : "478.8900",
@@ -5765,7 +5999,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-added",
@@ -5968,7 +6203,9 @@
       "archived" : false,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "repeats" : false,
+      "repeatsUntil" : null
     },
     "then" : "envelope-edited"
   }, {
@@ -6293,7 +6530,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -6432,7 +6670,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -6501,7 +6740,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -6518,7 +6759,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -6535,7 +6778,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -6552,7 +6797,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -6569,7 +6816,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -6586,7 +6835,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1160.0000",
       "totalSpent" : "478.8900",
@@ -6595,7 +6846,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-edited",
@@ -6664,7 +6916,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -6681,7 +6935,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -6698,7 +6954,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -6715,7 +6973,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -6732,7 +6992,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -6749,7 +7011,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1160.0000",
       "totalSpent" : "478.8900",
@@ -6758,7 +7022,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-edited",
@@ -6958,7 +7223,9 @@
       "archived" : true,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 1
+      "version" : 1,
+      "repeats" : false,
+      "repeatsUntil" : null
     },
     "then" : "envelope-archived"
   }, {
@@ -7283,7 +7550,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -7418,11 +7686,13 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "env-2026-08-01-holiday",
             "name" : "Holiday",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -7491,7 +7761,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -7508,7 +7780,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -7525,7 +7799,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -7542,7 +7818,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -7559,7 +7837,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -7576,7 +7856,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1040.0000",
       "totalSpent" : "478.8900",
@@ -7585,7 +7867,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-archived",
@@ -7654,7 +7937,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -7671,7 +7956,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -7688,7 +7975,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -7705,7 +7994,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -7722,7 +8013,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -7739,7 +8032,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1040.0000",
       "totalSpent" : "478.8900",
@@ -7748,7 +8043,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-archived",
@@ -7948,7 +8244,9 @@
       "archived" : false,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 2
+      "version" : 2,
+      "repeats" : false,
+      "repeatsUntil" : null
     },
     "then" : "envelope-unarchived"
   }, {
@@ -8273,7 +8571,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -8412,7 +8711,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -8481,7 +8781,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -8498,7 +8800,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -8515,7 +8819,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -8532,7 +8838,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -8549,7 +8857,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -8566,7 +8876,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1340.0000",
       "totalSpent" : "558.8900",
@@ -8575,7 +8887,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-unarchived",
@@ -8644,7 +8957,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-coffee",
         "name" : "Coffee",
@@ -8661,7 +8976,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -8678,7 +8995,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -8695,7 +9014,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -8712,7 +9033,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -8729,7 +9052,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1340.0000",
       "totalSpent" : "558.8900",
@@ -8738,7 +9063,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 6,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-unarchived",
@@ -9246,7 +9572,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-54.2000",
       "pageTotalCurrency" : "USD",
@@ -9381,7 +9708,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -9450,7 +9778,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -9467,7 +9797,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -9484,7 +9816,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -9501,7 +9835,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -9518,7 +9854,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "523.9000",
@@ -9527,7 +9865,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-deleted",
@@ -9596,7 +9935,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -9613,7 +9954,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -9630,7 +9973,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -9647,7 +9992,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -9664,7 +10011,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "523.9000",
@@ -9673,7 +10022,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "envelope-deleted",
@@ -10136,7 +10486,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -10164,7 +10515,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-78.0000",
       "pageTotalCurrency" : "USD",
@@ -10348,7 +10700,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -10417,7 +10770,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -10434,7 +10789,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -10451,7 +10808,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -10468,7 +10827,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -10485,7 +10846,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "523.9000",
@@ -10494,7 +10857,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "money-flow",
@@ -10563,7 +10927,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -10580,7 +10946,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -10597,7 +10965,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -10614,7 +10984,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -10631,7 +11003,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "523.9000",
@@ -10640,7 +11014,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "money-flow",
@@ -11107,7 +11482,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -11130,7 +11506,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -11158,7 +11535,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-90.5000",
       "pageTotalCurrency" : "USD",
@@ -11342,7 +11720,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -11411,7 +11790,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -11428,7 +11809,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -11445,7 +11828,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -11462,7 +11847,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -11479,7 +11866,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "536.4000",
@@ -11488,7 +11877,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "paid-with",
@@ -11557,7 +11947,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -11574,7 +11966,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -11591,7 +11985,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -11608,7 +12004,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -11625,7 +12023,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "536.4000",
@@ -11634,7 +12034,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "paid-with",
@@ -11800,7 +12201,8 @@
       "cardCharge" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "goal" : null
     }
   }, {
     "state" : "paid-with",
@@ -11837,7 +12239,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-12.5000",
       "pageTotalCurrency" : "USD",
@@ -12196,7 +12599,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -12224,7 +12628,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -12252,7 +12657,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-90.5000",
       "pageTotalCurrency" : "USD",
@@ -12436,7 +12842,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -12505,7 +12912,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -12522,7 +12931,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -12539,7 +12950,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -12556,7 +12969,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -12573,7 +12988,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "560.2000",
@@ -12582,7 +12999,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "put-in",
@@ -12651,7 +13069,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -12668,7 +13088,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -12685,7 +13107,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -12702,7 +13126,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -12719,7 +13145,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "560.2000",
@@ -12728,7 +13156,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "put-in",
@@ -12917,7 +13346,8 @@
       "cardCharge" : null,
       "createdAt" : "2026-08-20T12:00:00Z",
       "updatedAt" : "2026-08-20T12:00:00Z",
-      "version" : 0
+      "version" : 0,
+      "goal" : null
     },
     "then" : "recorded-in-envelope"
   }, {
@@ -13242,7 +13672,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-20-everyday-checking-12-5000",
         "accountId" : "acc-everyday-checking",
@@ -13270,7 +13701,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-18-everyday-checking-23-8000",
         "accountId" : "acc-everyday-checking",
@@ -13298,7 +13730,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-15-everyday-checking-54-2000",
         "accountId" : "acc-everyday-checking",
@@ -13326,7 +13759,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-100.2500",
       "pageTotalCurrency" : "USD",
@@ -13540,7 +13974,8 @@
           "notCounted" : [ {
             "id" : "env-2026-08-01-fuel",
             "name" : "Fuel",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "debtPayments" : {
@@ -13609,7 +14044,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -13626,7 +14063,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -13643,7 +14082,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -13660,7 +14101,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -13677,7 +14120,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "569.9500",
@@ -13686,7 +14131,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "recorded-in-envelope",
@@ -13755,7 +14201,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-eating-out",
         "name" : "Eating Out",
@@ -13772,7 +14220,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-fuel",
         "name" : "Fuel",
@@ -13789,7 +14239,9 @@
         "archived" : true,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-groceries",
         "name" : "Groceries",
@@ -13806,7 +14258,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 1
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
       }, {
         "id" : "env-2026-08-01-holiday",
         "name" : "Holiday",
@@ -13823,7 +14277,9 @@
         "archived" : false,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 2
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
       } ],
       "totalAllocated" : "1140.0000",
       "totalSpent" : "569.9500",
@@ -13832,7 +14288,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 5,
-      "totalPages" : 1
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "recorded-in-envelope",
@@ -13997,6 +14454,3658 @@
       "size" : 50,
       "totalElements" : 4,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/auth/me",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "id" : "gen-0001",
+      "email" : "ada@example.com",
+      "displayName" : "Ada",
+      "instanceAdmin" : true,
+      "household" : {
+        "householdId" : "gen-0002",
+        "name" : "Rivera Household",
+        "baseCurrency" : "USD",
+        "role" : "OWNER",
+        "membershipId" : "gen-0003",
+        "displayCurrency" : null,
+        "locale" : null
+      }
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/accounts?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "acc-everyday-checking",
+        "name" : "Everyday Checking",
+        "lastFour" : "4417",
+        "type" : "CHECKING",
+        "currency" : "USD",
+        "openingBalance" : "1641.7500",
+        "balance" : "1541.5000",
+        "empty" : false,
+        "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/categories?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "cat-bills",
+        "name" : "Bills",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-car",
+        "name" : "Car",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-eating-out",
+        "name" : "Eating Out",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-entertainment",
+        "name" : "Entertainment",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-fuel",
+        "name" : "Fuel",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-groceries",
+        "name" : "Groceries",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health",
+        "name" : "Health",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-home",
+        "name" : "Home",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-insurance",
+        "name" : "Insurance",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health-medical",
+        "name" : "Medical",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-other",
+        "name" : "Other",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health-pharmacy",
+        "name" : "Pharmacy",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-phone-and-internet",
+        "name" : "Phone and internet",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-rent-or-mortgage",
+        "name" : "Rent or mortgage",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-shopping",
+        "name" : "Shopping",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-subscriptions",
+        "name" : "Subscriptions",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-transit",
+        "name" : "Transit",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport",
+        "name" : "Transport",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-utilities",
+        "name" : "Utilities",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income",
+        "name" : "Income",
+        "kind" : "INCOME",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income-other-income",
+        "name" : "Other income",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income-salary",
+        "name" : "Salary",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 22,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-9-7500",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-9.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-20-9-7500",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-20-everyday-checking-12-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-12.5000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-20-12-5000-2",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-18-everyday-checking-23-8000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-18",
+        "amount" : "-23.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-18-23-8000",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-15-everyday-checking-54-2000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-54.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-grocer",
+        "payeeName" : "Corner Grocer",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-15-54-2000",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      } ],
+      "pageTotal" : "-100.2500",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000009",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.txn-2026-08-20-everyday-checking-9-7500",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-20-everyday-checking-9-7500",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-9.7500",
+            "currency" : "USD"
+          },
+          "payeeName" : null,
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.txn-2026-08-18-everyday-checking-23-8000",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+          "transactionVersion" : 0,
+          "date" : "2026-08-18",
+          "amount" : {
+            "amount" : "-23.8000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Corner Kitchen",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "0.0000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1140.0000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-997.5000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-142.5000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "1140.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-1140.0000",
+      "currency" : "USD",
+      "committed" : "1140.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1140.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-fuel",
+        "name" : "Fuel",
+        "period" : "2026-08",
+        "categoryId" : "cat-transport-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "amount" : "120.0000",
+        "spent" : "0.0000",
+        "remaining" : "120.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      } ],
+      "totalAllocated" : "1140.0000",
+      "totalSpent" : "569.9500",
+      "totalRemaining" : "570.0500",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 5,
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/envelopes/periods",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : [ "2026-08", "2026-07" ]
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-fuel",
+        "name" : "Fuel",
+        "period" : "2026-08",
+        "categoryId" : "cat-transport-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "amount" : "120.0000",
+        "spent" : "0.0000",
+        "remaining" : "120.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      } ],
+      "totalAllocated" : "1140.0000",
+      "totalSpent" : "569.9500",
+      "totalRemaining" : "570.0500",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 5,
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/envelopes/env-2026-08-01-groceries/entries?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "ent-2026-08-20-12-5000-2",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-20",
+        "amount" : "12.5000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-20-everyday-checking-12-5000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-15-54-2000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-15",
+        "amount" : "54.2000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-15-everyday-checking-54-2000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-12-142-1000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-12",
+        "amount" : "142.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "note" : "big shop",
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-03-86-4000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-03",
+        "amount" : "86.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "note" : null,
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
+    "path" : "/api/envelopes/env-2026-08-01-eating-out/entries?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "ent-2026-08-20-9-7500",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-20",
+        "amount" : "9.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-20-everyday-checking-9-7500",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-18-23-8000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-18",
+        "amount" : "23.8000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-14-120-0000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-14",
+        "amount" : "120.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-harbour-grill",
+        "payeeName" : "Harbour Grill",
+        "note" : "anniversary",
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-09-41-2000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-09",
+        "amount" : "41.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "note" : null,
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "POST",
+    "path" : "/api/envelopes",
+    "auth" : "owner",
+    "request" : {
+      "name" : "Pet food",
+      "period" : "2026-08",
+      "amount" : "80.00",
+      "repeats" : true
+    },
+    "status" : 201,
+    "body" : {
+      "id" : "env-2026-08-01-pet-food",
+      "name" : "Pet food",
+      "period" : "2026-08",
+      "categoryId" : null,
+      "categoryName" : null,
+      "categoryParentName" : null,
+      "amount" : "80.0000",
+      "spent" : "0.0000",
+      "remaining" : "80.0000",
+      "currency" : "USD",
+      "entryCount" : 0,
+      "empty" : true,
+      "archived" : false,
+      "createdAt" : "2026-08-20T12:00:00Z",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 1,
+      "repeats" : true,
+      "repeatsUntil" : null
+    },
+    "then" : "repeat-added"
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/auth/me",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "id" : "gen-0001",
+      "email" : "ada@example.com",
+      "displayName" : "Ada",
+      "instanceAdmin" : true,
+      "household" : {
+        "householdId" : "gen-0002",
+        "name" : "Rivera Household",
+        "baseCurrency" : "USD",
+        "role" : "OWNER",
+        "membershipId" : "gen-0003",
+        "displayCurrency" : null,
+        "locale" : null
+      }
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/accounts?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "acc-everyday-checking",
+        "name" : "Everyday Checking",
+        "lastFour" : "4417",
+        "type" : "CHECKING",
+        "currency" : "USD",
+        "openingBalance" : "1641.7500",
+        "balance" : "1541.5000",
+        "empty" : false,
+        "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/categories?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "cat-bills",
+        "name" : "Bills",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-car",
+        "name" : "Car",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-eating-out",
+        "name" : "Eating Out",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-entertainment",
+        "name" : "Entertainment",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-fuel",
+        "name" : "Fuel",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-groceries",
+        "name" : "Groceries",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health",
+        "name" : "Health",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-home",
+        "name" : "Home",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-insurance",
+        "name" : "Insurance",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health-medical",
+        "name" : "Medical",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-other",
+        "name" : "Other",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health-pharmacy",
+        "name" : "Pharmacy",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-phone-and-internet",
+        "name" : "Phone and internet",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-rent-or-mortgage",
+        "name" : "Rent or mortgage",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-shopping",
+        "name" : "Shopping",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-subscriptions",
+        "name" : "Subscriptions",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-transit",
+        "name" : "Transit",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport",
+        "name" : "Transport",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-utilities",
+        "name" : "Utilities",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income",
+        "name" : "Income",
+        "kind" : "INCOME",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income-other-income",
+        "name" : "Other income",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income-salary",
+        "name" : "Salary",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 22,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-9-7500",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-9.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-20-9-7500",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-20-everyday-checking-12-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-12.5000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-20-12-5000-2",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-18-everyday-checking-23-8000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-18",
+        "amount" : "-23.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-18-23-8000",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-15-everyday-checking-54-2000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-54.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-grocer",
+        "payeeName" : "Corner Grocer",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-15-54-2000",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      } ],
+      "pageTotal" : "-100.2500",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000010",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.txn-2026-08-20-everyday-checking-9-7500",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-20-everyday-checking-9-7500",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-9.7500",
+            "currency" : "USD"
+          },
+          "payeeName" : null,
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.txn-2026-08-18-everyday-checking-23-8000",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+          "transactionVersion" : 0,
+          "date" : "2026-08-18",
+          "amount" : {
+            "amount" : "-23.8000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Corner Kitchen",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "0.0000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1220.0000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1067.5000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-152.5000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "1220.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-1220.0000",
+      "currency" : "USD",
+      "committed" : "1220.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1220.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          }, {
+            "id" : "env-2026-08-01-pet-food",
+            "name" : "Pet food",
+            "amount" : "80.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-fuel",
+        "name" : "Fuel",
+        "period" : "2026-08",
+        "categoryId" : "cat-transport-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "amount" : "120.0000",
+        "spent" : "0.0000",
+        "remaining" : "120.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-pet-food",
+        "name" : "Pet food",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "80.0000",
+        "spent" : "0.0000",
+        "remaining" : "80.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : true,
+        "repeatsUntil" : null
+      } ],
+      "totalAllocated" : "1220.0000",
+      "totalSpent" : "569.9500",
+      "totalRemaining" : "650.0500",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 6,
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/envelopes/periods",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : [ "2026-08", "2026-07" ]
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-fuel",
+        "name" : "Fuel",
+        "period" : "2026-08",
+        "categoryId" : "cat-transport-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "amount" : "120.0000",
+        "spent" : "0.0000",
+        "remaining" : "120.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-pet-food",
+        "name" : "Pet food",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "80.0000",
+        "spent" : "0.0000",
+        "remaining" : "80.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : true,
+        "repeatsUntil" : null
+      } ],
+      "totalAllocated" : "1220.0000",
+      "totalSpent" : "569.9500",
+      "totalRemaining" : "650.0500",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 6,
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/envelopes/env-2026-08-01-groceries/entries?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "ent-2026-08-20-12-5000-2",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-20",
+        "amount" : "12.5000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-20-everyday-checking-12-5000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-15-54-2000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-15",
+        "amount" : "54.2000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-15-everyday-checking-54-2000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-12-142-1000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-12",
+        "amount" : "142.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "note" : "big shop",
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-03-86-4000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-03",
+        "amount" : "86.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "note" : null,
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/envelopes/env-2026-08-01-eating-out/entries?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "ent-2026-08-20-9-7500",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-20",
+        "amount" : "9.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-20-everyday-checking-9-7500",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-18-23-8000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-18",
+        "amount" : "23.8000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-14-120-0000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-14",
+        "amount" : "120.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-harbour-grill",
+        "payeeName" : "Harbour Grill",
+        "note" : "anniversary",
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-09-41-2000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-09",
+        "amount" : "41.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "note" : null,
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-09&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-2026-09-01-pet-food",
+        "name" : "Pet food",
+        "period" : "2026-09",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "80.0000",
+        "spent" : "0.0000",
+        "remaining" : "80.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : true,
+        "repeatsUntil" : null
+      } ],
+      "totalAllocated" : "80.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "80.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1,
+      "couldRepeat" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      } ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "POST",
+    "path" : "/api/envelopes/env-2026-08-01-pet-food/stop-repeating",
+    "auth" : "owner",
+    "request" : {
+      "from" : "2026-09"
+    },
+    "status" : 204,
+    "body" : null,
+    "then" : "repeat-stopped"
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/auth/me",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "id" : "gen-0001",
+      "email" : "ada@example.com",
+      "displayName" : "Ada",
+      "instanceAdmin" : true,
+      "household" : {
+        "householdId" : "gen-0002",
+        "name" : "Rivera Household",
+        "baseCurrency" : "USD",
+        "role" : "OWNER",
+        "membershipId" : "gen-0003",
+        "displayCurrency" : null,
+        "locale" : null
+      }
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/accounts?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "acc-everyday-checking",
+        "name" : "Everyday Checking",
+        "lastFour" : "4417",
+        "type" : "CHECKING",
+        "currency" : "USD",
+        "openingBalance" : "1641.7500",
+        "balance" : "1541.5000",
+        "empty" : false,
+        "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 1,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/categories?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "cat-bills",
+        "name" : "Bills",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-car",
+        "name" : "Car",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-eating-out",
+        "name" : "Eating Out",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-entertainment",
+        "name" : "Entertainment",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-fuel",
+        "name" : "Fuel",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-groceries",
+        "name" : "Groceries",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health",
+        "name" : "Health",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-home",
+        "name" : "Home",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-insurance",
+        "name" : "Insurance",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health-medical",
+        "name" : "Medical",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-other",
+        "name" : "Other",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-health-pharmacy",
+        "name" : "Pharmacy",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-health",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-phone-and-internet",
+        "name" : "Phone and internet",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-rent-or-mortgage",
+        "name" : "Rent or mortgage",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-shopping",
+        "name" : "Shopping",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-subscriptions",
+        "name" : "Subscriptions",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport-transit",
+        "name" : "Transit",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-transport",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-transport",
+        "name" : "Transport",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-bills-utilities",
+        "name" : "Utilities",
+        "kind" : "EXPENSE",
+        "parentId" : "cat-bills",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income",
+        "name" : "Income",
+        "kind" : "INCOME",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income-other-income",
+        "name" : "Other income",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "cat-income-salary",
+        "name" : "Salary",
+        "kind" : "INCOME",
+        "parentId" : "cat-income",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 22,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "txn-2026-08-20-everyday-checking-9-7500",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-9.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-20-9-7500",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-20-everyday-checking-12-5000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-20",
+        "amount" : "-12.5000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-20-12-5000-2",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-18-everyday-checking-23-8000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-18",
+        "amount" : "-23.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-eating-out",
+          "entryId" : "ent-2026-08-18-23-8000",
+          "name" : "Eating Out",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      }, {
+        "id" : "txn-2026-08-15-everyday-checking-54-2000",
+        "accountId" : "acc-everyday-checking",
+        "accountName" : "Everyday Checking",
+        "date" : "2026-08-15",
+        "amount" : "-54.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-grocer",
+        "payeeName" : "Corner Grocer",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : {
+          "envelopeId" : "env-2026-08-01-groceries",
+          "entryId" : "ent-2026-08-15-54-2000",
+          "name" : "Groceries",
+          "period" : "2026-08"
+        },
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "goal" : null
+      } ],
+      "pageTotal" : "-100.2500",
+      "pageTotalCurrency" : "USD",
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000010",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.txn-2026-08-20-everyday-checking-9-7500",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-20-everyday-checking-9-7500",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "-9.7500",
+            "currency" : "USD"
+          },
+          "payeeName" : null,
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.txn-2026-08-18-everyday-checking-23-8000",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+          "transactionVersion" : 0,
+          "date" : "2026-08-18",
+          "amount" : {
+            "amount" : "-23.8000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Corner Kitchen",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "0.0000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "-1220.0000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "-1067.5000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "-152.5000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "1220.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-1220.0000",
+      "currency" : "USD",
+      "committed" : "1220.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1220.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          }, {
+            "id" : "env-2026-08-01-pet-food",
+            "name" : "Pet food",
+            "amount" : "80.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-fuel",
+        "name" : "Fuel",
+        "period" : "2026-08",
+        "categoryId" : "cat-transport-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "amount" : "120.0000",
+        "spent" : "0.0000",
+        "remaining" : "120.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-pet-food",
+        "name" : "Pet food",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "80.0000",
+        "spent" : "0.0000",
+        "remaining" : "80.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : true,
+        "repeatsUntil" : "2026-08"
+      } ],
+      "totalAllocated" : "1220.0000",
+      "totalSpent" : "569.9500",
+      "totalRemaining" : "650.0500",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 6,
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/envelopes/periods",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : [ "2026-08", "2026-07" ]
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-fuel",
+        "name" : "Fuel",
+        "period" : "2026-08",
+        "categoryId" : "cat-transport-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "amount" : "120.0000",
+        "spent" : "0.0000",
+        "remaining" : "120.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-pet-food",
+        "name" : "Pet food",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "80.0000",
+        "spent" : "0.0000",
+        "remaining" : "80.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : true,
+        "repeatsUntil" : "2026-08"
+      } ],
+      "totalAllocated" : "1220.0000",
+      "totalSpent" : "569.9500",
+      "totalRemaining" : "650.0500",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 6,
+      "totalPages" : 1,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/envelopes/env-2026-08-01-groceries/entries?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "ent-2026-08-20-12-5000-2",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-20",
+        "amount" : "12.5000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-20-everyday-checking-12-5000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : true,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-15-54-2000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-15",
+        "amount" : "54.2000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-15-everyday-checking-54-2000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-12-142-1000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-12",
+        "amount" : "142.1000",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "note" : "big shop",
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-03-86-4000",
+        "envelopeId" : "env-2026-08-01-groceries",
+        "date" : "2026-08-03",
+        "amount" : "86.4000",
+        "currency" : "USD",
+        "payeeId" : "payee-greenfield-market",
+        "payeeName" : "Greenfield Market",
+        "note" : null,
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/envelopes/env-2026-08-01-eating-out/entries?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "ent-2026-08-20-9-7500",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-20",
+        "amount" : "9.7500",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-20-everyday-checking-9-7500",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-18-23-8000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-18",
+        "amount" : "23.8000",
+        "currency" : "USD",
+        "payeeId" : null,
+        "payeeName" : null,
+        "note" : null,
+        "source" : "SYNCED",
+        "transactionId" : "txn-2026-08-18-everyday-checking-23-8000",
+        "paidFromAccountId" : "acc-everyday-checking",
+        "paidFromAccountName" : "Everyday Checking",
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-14-120-0000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-14",
+        "amount" : "120.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-harbour-grill",
+        "payeeName" : "Harbour Grill",
+        "note" : "anniversary",
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "ent-2026-08-09-41-2000",
+        "envelopeId" : "env-2026-08-01-eating-out",
+        "date" : "2026-08-09",
+        "amount" : "41.2000",
+        "currency" : "USD",
+        "payeeId" : "payee-corner-kitchen",
+        "payeeName" : "Corner Kitchen",
+        "note" : null,
+        "source" : "MANUAL",
+        "transactionId" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "recordedTransaction" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 4,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-09&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "couldRepeat" : [ {
+        "id" : "env-2026-08-01-coffee",
+        "name" : "Coffee",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "40.0000",
+        "spent" : "0.0000",
+        "remaining" : "40.0000",
+        "currency" : "USD",
+        "entryCount" : 0,
+        "empty" : true,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-eating-out",
+        "name" : "Eating Out",
+        "period" : "2026-08",
+        "categoryId" : "cat-eating-out",
+        "categoryName" : "Eating Out",
+        "categoryParentName" : null,
+        "amount" : "150.0000",
+        "spent" : "194.7500",
+        "remaining" : "-44.7500",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-groceries",
+        "name" : "Groceries",
+        "period" : "2026-08",
+        "categoryId" : "cat-groceries",
+        "categoryName" : "Groceries",
+        "categoryParentName" : null,
+        "amount" : "650.0000",
+        "spent" : "295.2000",
+        "remaining" : "354.8000",
+        "currency" : "USD",
+        "entryCount" : 4,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 1,
+        "repeats" : false,
+        "repeatsUntil" : null
+      }, {
+        "id" : "env-2026-08-01-holiday",
+        "name" : "Holiday",
+        "period" : "2026-08",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "amount" : "300.0000",
+        "spent" : "80.0000",
+        "remaining" : "220.0000",
+        "currency" : "USD",
+        "entryCount" : 1,
+        "empty" : false,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 2,
+        "repeats" : false,
+        "repeatsUntil" : null
+      } ]
     }
   } ]
 }

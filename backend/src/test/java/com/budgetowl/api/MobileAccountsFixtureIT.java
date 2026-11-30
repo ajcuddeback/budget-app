@@ -597,6 +597,34 @@ class MobileAccountsFixtureIT extends ApiTestBase {
         record.in("recorded-in-envelope");
         readEnvelopes(record, you, open);
 
+        // Repeats every month (ADR-0051): "Add envelope to this month" saved with the switch on,
+        // September with its copy, and stopping it from September. On the demo day, because which
+        // months a repeat reaches is counted from the server's month.
+        clock.moveTo(DemoFixtureIT.DEMO_TODAY);
+        record.in("repeating");
+        readEnvelopes(record, you, open);
+        ApiResponse repeating =
+                record.sendThen(
+                        "repeat-added",
+                        you,
+                        "POST",
+                        "/api/envelopes",
+                        "{\"name\":\"Pet food\",\"period\":\"2026-08\",\"amount\":\"80.00\","
+                                + "\"repeats\":true}");
+        record.in("repeat-added");
+        readEnvelopes(record, you, open);
+        record.send(you, "GET", envelopes("2026-09"), null);
+        name(stable);
+        record.sendThen(
+                "repeat-stopped",
+                you,
+                "POST",
+                "/api/envelopes/" + repeating.stringField("id") + "/stop-repeating",
+                "{\"from\":\"2026-09\"}");
+        record.in("repeat-stopped");
+        readEnvelopes(record, you, open);
+        record.send(you, "GET", envelopes("2026-09"), null);
+
         write(record, "envelopes", stable);
     }
 

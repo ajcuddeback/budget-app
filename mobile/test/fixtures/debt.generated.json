@@ -468,7 +468,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "empty",
@@ -940,7 +941,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -1479,15 +1481,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -1532,11 +1537,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -2516,7 +2523,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "plans",
@@ -6258,15 +6266,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -6311,11 +6322,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -10791,7 +10804,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -11330,15 +11344,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -11383,11 +11400,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -12367,7 +12386,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "viewer",
@@ -16109,15 +16129,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -16162,11 +16185,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -20450,7 +20475,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -20989,15 +21015,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -21042,11 +21071,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -22026,7 +22057,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "payment-logged",
@@ -25738,15 +25770,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -25791,11 +25826,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -30630,7 +30667,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -31169,15 +31207,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -31222,11 +31263,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -32206,7 +32249,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "terms-edited",
@@ -35918,15 +35962,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -35971,11 +36018,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -40696,7 +40745,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -41235,15 +41285,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -41294,11 +41347,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -42278,7 +42333,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "debt-added",
@@ -46136,15 +46192,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -46195,11 +46254,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -54177,7 +54238,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -54716,15 +54778,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -54775,11 +54840,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -55759,7 +55826,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "estimate-corrected",
@@ -59617,15 +59685,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -59676,11 +59747,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -64672,7 +64745,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -65211,15 +65285,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -65276,11 +65353,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -66260,7 +66339,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "stale-added",
@@ -69238,15 +69318,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -69303,11 +69386,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -77352,7 +77437,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -77891,15 +77977,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -77956,11 +78045,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -78940,7 +79031,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "stale-confirmed",
@@ -81918,15 +82010,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -81983,11 +82078,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -87709,7 +87806,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -88248,15 +88346,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -88313,11 +88414,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -89297,7 +89400,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "snowball",
@@ -92323,15 +92427,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -92388,11 +92495,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -98156,7 +98265,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -98695,15 +98805,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -98760,11 +98873,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -99744,7 +99859,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "avalanche",
@@ -102722,15 +102838,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -102787,11 +102906,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -108490,7 +108611,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -109029,15 +109151,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -109094,11 +109219,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -110078,7 +110205,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "custom",
@@ -113056,15 +113184,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -113121,11 +113252,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -118827,7 +118960,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -119366,15 +119500,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -119431,11 +119568,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -120415,7 +120554,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "custom-moved",
@@ -123399,15 +123539,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -123464,11 +123607,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -128731,7 +128876,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -129270,15 +129416,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -129335,11 +129484,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -130319,7 +130470,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "amount",
@@ -132703,15 +132855,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -132768,11 +132923,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -138879,7 +139036,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -139418,15 +139576,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -139483,11 +139644,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -140467,7 +140630,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "minimums",
@@ -143698,15 +143862,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -143763,11 +143930,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -149879,7 +150048,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -150418,15 +150588,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -150477,11 +150650,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -151461,7 +151636,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "paid-off",
@@ -154801,15 +154977,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -154860,11 +155039,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -160437,7 +160618,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -160976,15 +161158,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -161035,11 +161220,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -162019,7 +162206,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "freed",
@@ -165110,15 +165298,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -165169,11 +165360,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -170530,7 +170723,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -171135,15 +171329,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -171200,11 +171397,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -172284,7 +172483,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "mortgage",
@@ -176231,15 +176431,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -176296,11 +176499,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -180150,7 +180355,8 @@
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-60.0000",
       "pageTotalCurrency" : "USD",
@@ -180755,15 +180961,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -180820,11 +181029,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
@@ -181904,7 +182115,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "mortgage-answered",
@@ -185731,15 +185943,18 @@
           "notCounted" : [ {
             "id" : "bil-0007",
             "name" : "Car insurance",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0008",
             "name" : "Window cleaner",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           }, {
             "id" : "bil-0009",
             "name" : "Streaming",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           } ]
         },
         "envelopes" : {
@@ -185796,11 +186011,13 @@
           "notCounted" : [ {
             "id" : "gol-0004",
             "name" : "Wedding gift",
-            "reason" : "ARCHIVED"
+            "reason" : "ARCHIVED",
+            "repeatsFrom" : null
           }, {
             "id" : "gol-0003",
             "name" : "New laptop",
-            "reason" : "NOTHING_THIS_MONTH"
+            "reason" : "NOTHING_THIS_MONTH",
+            "repeatsFrom" : null
           } ]
         }
       }
