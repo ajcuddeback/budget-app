@@ -94,7 +94,7 @@ test('@doc one goal, setting money aside and taking it out', async ({ page, doc 
   await expect(aside.getByLabel('Amount')).toHaveValue('100');
   await doc.capture(
     'set-aside-dialog',
-    'The Set money aside window, filled in with the $100.00 still to come for August 2026, today’s date, and a note saying no account is touched.',
+    'The Set money aside window, filled in with the $100.00 still to come for August 2026, then Date, Note (optional), and From set to Not from an account.',
     { focus: aside },
   );
   await aside.getByRole('button', { name: 'Set aside' }).click();

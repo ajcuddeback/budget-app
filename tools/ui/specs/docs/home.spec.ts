@@ -27,7 +27,7 @@ test('@doc Home, and what each card shows', async ({ page, doc }) => {
 
   await doc.capture(
     'page',
-    'Home for August 2026: the Weekly check-in card across the top, then What’s left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.',
+    'Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What’s left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.',
     { fullPage: true },
   );
 

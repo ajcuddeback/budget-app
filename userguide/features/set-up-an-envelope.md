@@ -33,8 +33,9 @@ bill instead.
 
 4. Check the **Month**.
 
-   It starts on the month you're looking at. An envelope belongs to one month — next month you
-   decide again, which is what lets you compare the two.
+   It starts on the month you're looking at. Each month's envelope is its own, which is what lets
+   you compare one month with the next. To have it come back every month, tick **Repeats every
+   month** before you save.
 
 5. Enter the **Amount** you're setting aside.
 
@@ -49,10 +50,54 @@ bill instead.
 
    Your envelope appears in the list with the whole amount still to spend.
 
+## Add an envelope to this month, and repeat it
+
+The quickest way to set one up is **Add envelope to this month**, at the top of the Envelopes
+screen. **Home** has the same button.
+
+1. Select **Add envelope to this month**.
+
+   It is always for this month, whichever month you were looking at.
+
+2. Enter the **Amount**, then a **Name**, and a **Category** if you want one.
+
+3. Leave **Repeats every month** ticked, or untick it for this month only.
+
+   ![The Add an envelope to August 2026 window: Amount first, then Name and Category, and Repeats every month ticked.](../images/set-up-an-envelope--add-to-this-month.png)
+
+4. Select **Save**.
+
+An envelope that repeats every month says so under its name. Each month gets its own copy, with the
+same name, category and amount, and its own spending, so next month starts with the whole amount
+to spend. A repeat shows up in a month as soon as you look at it, including months ahead, so
+**What's left** on Bills & income and Home already counts it.
+
+![The Groceries envelope saying Repeats every month, with Stop repeating among its buttons, and Repeat this every month? offering last month’s Gifts above the list.](../images/set-up-an-envelope--repeating.png)
+
+**Repeat one you already have.** On this month, an envelope from last month that you didn't set to
+repeat is offered under **Repeat this every month?**. Select **Repeat … every month** and it
+carries on from now. To make any other envelope repeat, select **Edit** and tick **Repeats every
+month**. A repeat never adds itself to a month that has already gone by.
+
+**Change the amount.** Select **Edit** on a repeating envelope and choose **This month only** or
+**This month and later**. Later months take the new amount; earlier months keep theirs.
+
+![Editing Groceries: Change which months? with This month only and This month and later, the second chosen.](../images/set-up-an-envelope--change-which-months.png)
+
+**Stop repeating.** Select **Stop repeating** and choose the first month without it. From that
+month on, a copy you haven't spent anything from is removed, and one you have spent from is kept on
+its own. Earlier months are never changed. You can't stop it from a month that has already gone
+by.
+
+![The Stop repeating Groceries? window, with First month without it set to September 2026.](../images/set-up-an-envelope--stop-repeating.png)
+
+Deleting one month's copy removes only that month; it doesn't come back, and the other months
+carry on.
+
 ## Moving between months
 
 **Previous month** and **Next month** move the whole screen. Each month has its own envelopes and
-its own totals.
+its own totals. **This month** brings you back.
 
 When you open the screen, Budget Owl shows this month — unless you haven't set any up for this
 month yet, in which case it shows the most recent month that has some, so you're not looking at an

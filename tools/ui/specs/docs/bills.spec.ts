@@ -129,6 +129,24 @@ test('@doc a committed part at zero says why', async ({ page, doc }) => {
   );
 });
 
+test('@doc envelopes at zero in a month before a repeat starts', async ({ page, doc }) => {
+  doc.guide('see-whats-left-this-month');
+  // July is the month before the demo's repeating Groceries envelope starts.
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+
+  await page.goto('/bills');
+  await page.getByRole('button', { name: /Previous month/ }).click();
+  await expect(page.getByText('No envelopes for July 2026.')).toBeVisible();
+  await doc.capture(
+    'envelopes-zero',
+    'July 2026, with Envelopes at $0.00 and No envelopes for July 2026., then Groceries repeats from August 2026 and Add one.',
+    {
+      focus: whatsLeft(page),
+      highlight: page.getByRole('link', { name: 'Groceries repeats from August 2026' }),
+    },
+  );
+});
+
 test('@doc the bills page as a viewer', async ({ page, doc }) => {
   doc.guide('see-whats-left-this-month');
   await mockApi(page, { session: 'viewer' });

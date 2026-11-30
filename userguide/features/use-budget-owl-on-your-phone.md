@@ -371,10 +371,11 @@ person who runs the server.
 (your income less what's committed, as on the
 [Bills tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
 left, your **Accounts**, **Goals** and **Debt plan**. Select a card to open its screen, or a goal
-to open that goal. Home only shows; you change things on each card's own screen. While a weekly
-check-in is waiting, its card is at the top: select **Start now** or **Continue** to do it.
+to open that goal. You change things on each card's own screen; the one thing Home does itself is
+**Add envelope to this month**, at the top (see [Set up an envelope](set-up-an-envelope.md)). While
+a weekly check-in is waiting, its card is next: select **Start now** or **Continue** to do it.
 
-![Home: the weekly check-in, What's left this month with the income and committed figures it is the difference of, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
+![Home: Add envelope to this month, the weekly check-in, What's left this month with the income and committed figures it is the difference of, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
 
 ![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 

@@ -56,11 +56,16 @@ the same as every other thing you record here.
 
 7. Scroll down inside the window to **Note**, and add one if you want.
 
-   ![The lower half of the window: Date, then Note, circled, with the hint "Optional. Both halves of the transfer get it."](../images/move-money-between-accounts--note.png)
+   ![The lower half of the window, reached by scrolling inside it: Date, then Note, circled, with the hint "Optional. Both halves of the transfer get it.", and Counts toward a goal set to No goal beneath it.](../images/move-money-between-accounts--note.png)
 
    It's optional, and both halves of the transfer get what you type. It's the one place to say
    _why_ — "to cover the car insurance" — and it's also how the list ends up saying where the
    money went (see below).
+
+   If you're saving for a goal, choose it in **Counts toward a goal**. What arrives is set aside
+   for that goal too, and the row it arrives in is marked **Goal:** and the goal's name. Only goals
+   in the currency the money arrives in are offered. Delete the transfer and the money comes off
+   the goal again.
 
 8. Select **Save**.
 

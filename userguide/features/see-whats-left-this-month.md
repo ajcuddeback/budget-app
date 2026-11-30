@@ -72,6 +72,15 @@ here this month**, one line each:
 Select a name to go to where you change it. A part that isn't $0.00 lists the same things under
 **Not counted this month** when you open it.
 
+**Envelopes at $0.00** says so for the month — _No envelopes for July 2026._ — with **Add one**,
+which opens **Envelopes** on that month. If an envelope that repeats every month starts later, it
+says that too, such as **Groceries repeats from August 2026**, and takes you there.
+
+![July 2026, with Envelopes at $0.00 and No envelopes for July 2026., then Groceries repeats from August 2026 and Add one.](../images/see-whats-left-this-month--envelopes-zero.png)
+
+An envelope that repeats every month counts in every month it repeats into, including months
+ahead, as soon as you look at them. See [Set up an envelope](set-up-an-envelope.md).
+
 ## What changed, and why
 
 ### One committed figure, and debts shown as debts

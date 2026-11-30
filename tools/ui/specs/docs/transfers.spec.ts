@@ -72,7 +72,7 @@ test('@doc transfers: moving money between your own accounts', async ({ page, do
   await dialog.getByLabel('Note').scrollIntoViewIfNeeded();
   await doc.capture(
     'note',
-    'The lower half of the window, reached by scrolling inside it: Date, then Note with a hint saying it is optional and both halves of the transfer get it.',
+    'The lower half of the window, reached by scrolling inside it: Date, then Note with a hint saying it is optional and both halves of the transfer get it, and Counts toward a goal set to No goal beneath it.',
     { highlight: dialog.getByLabel('Note'), step: 7 },
   );
 

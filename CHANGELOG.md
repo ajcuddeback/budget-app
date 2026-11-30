@@ -76,6 +76,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   payments with its debt, beside every other debt's minimum. A part at $0.00 with goals, envelopes,
   bills or debts behind it says why — nothing planned this month, another currency, or archived —
   and links to where to change it. (#53)
+- **Envelopes can repeat every month**, on the web and on the phone. **Add envelope to this
+  month**, on Envelopes and Home, asks for the amount, then the name and category, with
+  **Repeats every month** ticked. Each month gets its own copy as soon as you look at it, months
+  ahead included. Change the amount for **This month only** or **This month and later**, and
+  **Stop repeating** from a month you choose; earlier months never change. Envelopes has a
+  **This month** button, and on Bills & income an Envelopes line at $0.00 says why and links to
+  the month. (#51)
+- **Set money aside for a goal From an account**, and **a transfer can count toward a goal**, on
+  the web and on the phone. Choosing another account records the transfer into the goal's account
+  too, so it is entered once; removing either removes both. A transfer's goal is marked on the row
+  the money arrived in. What's left still counts each goal once: its plan, or what was set aside
+  if that is more. (#24)
 
 - **The Android app now comes from GitHub Releases, and Obtainium keeps it up to date.** Each
   release attaches `budget-owl-<version>.apk`, signed with the project's own release key, and its
@@ -128,6 +140,13 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   nothing on the server changes, and signing out first ends that phone's old sign-in (otherwise
   sign it out from Devices on the web). From then on each release updates the last. As before,
   upgrade the server before accepting a phone update. (#38)
+- Every envelope you already have stays in its own month and does not repeat, so **What's left
+  is unchanged** after upgrading. On this month, Envelopes offers **Repeat this every month?** for
+  last month's envelopes that have no copy yet. Goal contributions and transfers already recorded
+  stay as they are; none is linked to the other. Upgrade the server before the phone: a new phone
+  can send **Repeats every month**, **From** and **Counts toward a goal**, which an older server
+  refuses. An older phone keeps working, and sees repeating copies as ordinary
+  envelopes. (#51, #24)
 
 ## [0.4.0] - 2026-11-29
 
