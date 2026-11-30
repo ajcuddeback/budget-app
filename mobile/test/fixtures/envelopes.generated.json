@@ -15529,6 +15529,24 @@
   }, {
     "state" : "repeating",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1541.5000",
+      "assets" : "0.0000",
+      "accounts" : "1541.5000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "repeating",
+    "method" : "GET",
     "path" : "/api/envelopes/periods",
     "auth" : "owner",
     "request" : null,
@@ -16686,6 +16704,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "repeat-added",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1541.5000",
+      "assets" : "0.0000",
+      "accounts" : "1541.5000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "repeat-added",
@@ -17958,6 +17994,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "repeat-stopped",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1541.5000",
+      "assets" : "0.0000",
+      "accounts" : "1541.5000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "repeat-stopped",
