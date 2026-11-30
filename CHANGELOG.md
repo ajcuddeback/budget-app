@@ -25,6 +25,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   and **What's left** is lower by that amount, on the web and on the phone. The warning that the extra
   was more than what is left is gone: a month that cannot pay it simply reads as short.
 
+- **The Bills page is now called Budget.** It is where income, bills, envelopes, debt payments, goals
+  and Committed this month come together, so the web menu, the page title and the phone's tab now say
+  **Budget**. Nothing moves: `/bills` still opens it on the web, and old bookmarks keep working.
+
 ### Fixed
 
 - **A debt paid by a bill no longer looks as if its extra is missing.** On a monthly bill whose split

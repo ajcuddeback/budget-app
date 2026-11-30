@@ -40,6 +40,8 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/check-in/check-in.routes').then((m) => m.CHECK_IN_ROUTES),
       },
+      // The page is called Budget; /bills stays, so bookmarks keep working.
+      { path: 'budget', pathMatch: 'full', redirectTo: 'bills' },
       {
         path: 'bills',
         title: 'title.bills',

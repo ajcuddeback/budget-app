@@ -109,7 +109,7 @@ describe('App', () => {
       'Transactions',
       'Check-in',
       'Accounts',
-      'Bills',
+      'Budget',
       'Debt plan',
       'Goals',
       'Assets',
@@ -119,6 +119,7 @@ describe('App', () => {
       'Household',
       'Devices',
       'Preferences',
+      "What's new",
       'Admin',
     ]);
 

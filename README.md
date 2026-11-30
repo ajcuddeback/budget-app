@@ -26,7 +26,7 @@ your machine and we have no path to it is worth the same regardless of what we i
 one thing a spreadsheet does badly, because the total that matters arrives at month end when it
 can no longer change a decision.
 
-**Bills & income** — everything scheduled, in and out. Enter what you owe and when; mark it paid
+**Budget** — everything scheduled, in and out. Enter what you owe and when; mark it paid
 as the month goes on. If you have connected an account, a matching charge marks it for you.
 
 **Debt plan** — every balance, its terms, and one order of attack. Highest rate first or smallest

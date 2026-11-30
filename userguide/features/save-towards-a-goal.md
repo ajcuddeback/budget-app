@@ -138,7 +138,7 @@ the word **Withdrawal**.
 **The plan** says what you're putting aside this month and when that gets you there. To change the
 monthly amount, see [Change what you set aside each month](change-what-you-set-aside.md).
 
-**Each goal's monthly amount comes off what's left to spend this month**, on the **Bills & income**
+**Each goal's monthly amount comes off what's left to spend this month**, on the **Budget**
 page. It counts in full whether or not you've set it aside yet. See
 [See what's left this month](see-whats-left-this-month.md).
 

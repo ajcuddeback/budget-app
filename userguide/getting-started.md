@@ -232,9 +232,9 @@ Full steps: [Set up an envelope](features/set-up-an-envelope.md) and
 Rent, subscriptions and payday are the predictable half of your money. Put them in once and they
 appear in every month they fall in — and Budget Owl can tell you what's left.
 
-1. Select **Bills** in the menu across the top.
+1. Select **Budget** in the menu across the top.
 
-   You'll see **Bills & income**, opened on the month you're in.
+   You'll see **Budget**, opened on the month you're in.
 
 2. Select **Add an income source**, and enter a name, what arrives **each time**, and when.
 

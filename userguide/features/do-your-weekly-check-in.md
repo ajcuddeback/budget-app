@@ -40,7 +40,7 @@ a goal, you still make that payment or move that money at your bank.
    it** if not.
 
    **For your information** lists the paychecks due this week. Each one you haven't marked received
-   yet has a **Mark received** button. It's the same as **Received** on **Bills & Income**: enter
+   yet has a **Mark received** button. It's the same as **Received** on **Budget**: enter
    what arrived, and it counts straight away, without waiting for you to finish. When a deposit
    looks like the paycheck, it's named under it to help you check. A paycheck you've already marked
    received just says so.
@@ -104,7 +104,7 @@ category, and a bill you didn't answer stays due.
 
    You'll see _"The rule was removed."_ The next check-in asks about that payee again.
 
-A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Bills**, with an
+A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Budget**, with an
 **Unmap** button that does the same for bills.
 
 ## Things that can go wrong

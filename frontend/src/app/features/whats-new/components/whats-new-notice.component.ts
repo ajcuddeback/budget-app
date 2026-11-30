@@ -20,7 +20,9 @@ const STORAGE_KEY = 'budgetowl.whatsNewDismissed';
       <div class="alert notice" role="status">
         <p>
           {{ 'whatsNew.notice' | t: { version: current } }} ·
-          <a class="link" routerLink="/whats-new" (click)="dismiss(current)">{{ 'whatsNew.seeIt' | t }}</a>
+          <a class="link" routerLink="/whats-new" (click)="dismiss(current)">{{
+            'whatsNew.seeIt' | t
+          }}</a>
         </p>
         <button type="button" class="btn btn-secondary btn-small" (click)="dismiss(current)">
           {{ 'common.dismiss' | t }}

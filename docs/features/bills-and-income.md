@@ -1,5 +1,8 @@
 # Feature: Bills and income
 
+> The page is called **Budget** on screen (the web menu, the page title, the phone's tab). The routes
+> `/bills`, and `/budget` as an alias on the web, are unchanged, and so are the i18n keys.
+
 - **Slice:** 7
 - **Status:** Shipped. **Amended by slice 10** — `left` lost a fourth term — and **by slice 11**,
   which took a fifth, the goals; see [What is left to spend](#what-is-left-to-spend)

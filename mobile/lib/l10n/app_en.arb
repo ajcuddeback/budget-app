@@ -2081,7 +2081,7 @@
   "@bills_termIncome": {
     "description": "Web en.json \"bills.termIncome\"."
   },
-  "bills_title": "Bills & income",
+  "bills_title": "Budget",
   "@bills_title": {
     "description": "Web en.json \"bills.title\"."
   },
@@ -2169,7 +2169,7 @@
   "@card_billsHeading": {
     "description": "Web en.json \"card.billsHeading\"."
   },
-  "card_billsLink": "Open Bills",
+  "card_billsLink": "Open Budget",
   "@card_billsLink": {
     "description": "Web en.json \"card.billsLink\"."
   },
@@ -3331,7 +3331,7 @@
   "@checkIn_income_markReceived": {
     "description": "Web en.json \"checkIn.income.markReceived\"."
   },
-  "checkIn_income_markReceivedNote": "Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn't part of this check-in's answers.",
+  "checkIn_income_markReceivedNote": "Marking a paycheck received counts it straight away, as it does on Budget. It isn't part of this check-in's answers.",
   "@checkIn_income_markReceivedNote": {
     "description": "Web en.json \"checkIn.income.markReceivedNote\"."
   },
@@ -3791,7 +3791,7 @@
       }
     }
   },
-  "checkIn_stale_already_recorded": "This was recorded on Bills & income in the meantime.",
+  "checkIn_stale_already_recorded": "This was recorded on Budget in the meantime.",
   "@checkIn_stale_already_recorded": {
     "description": "Web en.json \"checkIn.stale.already-recorded\"."
   },
@@ -5210,7 +5210,7 @@
   "@debt_field_typeHint": {
     "description": "Web en.json \"debt.field.typeHint\"."
   },
-  "debt_footer": "Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — {minimums}",
+  "debt_footer": "Minimums · each counted once in Budget, so a debt whose minimum is already a bill row is not asked for twice — {minimums}",
   "@debt_footer": {
     "description": "Web en.json \"debt.footer\".",
     "placeholders": {
@@ -7112,7 +7112,7 @@
   "@error_card_payment_allocated": {
     "description": "Web en.json \"error.card-payment-allocated\"."
   },
-  "error_charge_rule_limit_reached": "This household has as many bill mappings as it can hold. Unmap one on Bills & income first.",
+  "error_charge_rule_limit_reached": "This household has as many bill mappings as it can hold. Unmap one on Budget first.",
   "@error_charge_rule_limit_reached": {
     "description": "Web en.json \"error.charge-rule-limit-reached\"."
   },
@@ -7638,7 +7638,7 @@
   "@goals_contribute_recordedOut": {
     "description": "Web en.json \"goals.contribute.recordedOut\"."
   },
-  "goals_countsTowardsLeft": "Each goal's monthly amount is taken off what's left to spend this month, on Bills & income. It counts in full whether or not you have set it aside yet.",
+  "goals_countsTowardsLeft": "Each goal's monthly amount is taken off what's left to spend this month, on Budget. It counts in full whether or not you have set it aside yet.",
   "@goals_countsTowardsLeft": {
     "description": "Web en.json \"goals.countsTowardsLeft\"."
   },
@@ -10257,7 +10257,7 @@
   "@nav_assets": {
     "description": "Web en.json \"nav.assets\"."
   },
-  "nav_bills": "Bills",
+  "nav_bills": "Budget",
   "@nav_bills": {
     "description": "Web en.json \"nav.bills\"."
   },
@@ -10774,7 +10774,7 @@
   "@title_assets": {
     "description": "Web en.json \"title.assets\"."
   },
-  "title_bills": "Bills & income",
+  "title_bills": "Budget",
   "@title_bills": {
     "description": "Web en.json \"title.bills\"."
   },

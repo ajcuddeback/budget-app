@@ -14,7 +14,7 @@ past months show what came in, not what you expected.
 
 ## Steps
 
-1. Select **Bills** in the menu across the top.
+1. Select **Budget** in the menu across the top.
 
 2. Select **Add an income source**, at the top of **Income**.
 

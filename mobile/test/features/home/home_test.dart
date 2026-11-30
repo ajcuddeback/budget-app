@@ -55,7 +55,7 @@ void main() {
       final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
       expect(
         [for (final d in bar.destinations) (d as NavigationDestination).label],
-        ['Home', 'Transactions', 'Bills', 'Accounts', 'More'],
+        ['Home', 'Transactions', 'Budget', 'Accounts', 'More'],
       );
       expect(bar.selectedIndex, 0);
     });

@@ -1487,7 +1487,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_termIncome => 'Income expected';
 
   @override
-  String get bills_title => 'Bills & income';
+  String get bills_title => 'Budget';
 
   @override
   String get bills_tolerance => 'Give or take';
@@ -1546,7 +1546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get card_billsHeading => 'Bills paid with this card';
 
   @override
-  String get card_billsLink => 'Open Bills';
+  String get card_billsLink => 'Open Budget';
 
   @override
   String card_billsTotal(String amount) {
@@ -2260,7 +2260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_income_markReceivedNote =>
-      'Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn\'t part of this check-in\'s answers.';
+      'Marking a paycheck received counts it straight away, as it does on Budget. It isn\'t part of this check-in\'s answers.';
 
   @override
   String checkIn_income_notYet(String name, String date, String amount) {
@@ -2534,8 +2534,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkIn_stale_already_recorded =>
-      'This was recorded on Bills & income in the meantime.';
+  String get checkIn_stale_already_recorded => 'This was recorded on Budget in the meantime.';
 
   @override
   String get checkIn_stale_basis_changed =>
@@ -3439,7 +3438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_footer(String minimums) {
-    return 'Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — $minimums';
+    return 'Minimums · each counted once in Budget, so a debt whose minimum is already a bill row is not asked for twice — $minimums';
   }
 
   @override
@@ -4617,7 +4616,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_charge_rule_limit_reached =>
-      'This household has as many bill mappings as it can hold. Unmap one on Bills & income first.';
+      'This household has as many bill mappings as it can hold. Unmap one on Budget first.';
 
   @override
   String get error_check_in_completed =>
@@ -5061,7 +5060,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_countsTowardsLeft =>
-      'Each goal\'s monthly amount is taken off what\'s left to spend this month, on Bills & income. It counts in full whether or not you have set it aside yet.';
+      'Each goal\'s monthly amount is taken off what\'s left to spend this month, on Budget. It counts in full whether or not you have set it aside yet.';
 
   @override
   String goals_created(String name) {
@@ -6749,7 +6748,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_assets => 'Assets';
 
   @override
-  String get nav_bills => 'Bills';
+  String get nav_bills => 'Budget';
 
   @override
   String get nav_categories => 'Categories';
@@ -7126,7 +7125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_assets => 'Assets';
 
   @override
-  String get title_bills => 'Bills & income';
+  String get title_bills => 'Budget';
 
   @override
   String get title_card => 'Card';
