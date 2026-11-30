@@ -57,8 +57,11 @@ what they are for existing data, and an older phone must keep working.
 8. **Writing a copy during a `VIEWER`'s read is not a `VIEWER` write.** It brings the household's own
    plan, set by an `OWNER` or `MEMBER`, into a month; the viewer chose nothing. Creating, changing,
    repeating and stopping a series are writes and are refused to a `VIEWER` (`403`), checked before
-   any lookup. At most 100 series repeat at once per household (`409 envelope-limit-reached`), so the
-   rows one read can write are bounded by 100 × 24 plus the months since each series last filled.
+   any lookup. At most 100 series repeat at once per household (`409 envelope-limit-reached`): a
+   series counts while it still copies into the current month or a later one, a stopped one
+   included until its last month passes, and the count is taken under a lock on the household row
+   on create and on repeat, so concurrent requests cannot pass it. The rows one read can write are
+   then bounded by 100 × 24 plus the months since each series last filled.
 
 ## Alternatives considered
 

@@ -351,6 +351,34 @@ public abstract class ApiTestBase extends PostgresTestBase {
                 "SELECT id FROM users WHERE email = CAST(? AS citext)", UUID.class, email);
     }
 
+    /**
+     * Waits until a backend is waiting on a lock that {@code holder} holds: the request under test,
+     * blocked. Scoped to the holder's own process id, so a lock waiter anywhere else in the
+     * database cannot satisfy it.
+     */
+    protected void awaitABackendBlockedBy(java.sql.Connection holder) throws Exception {
+        int pid;
+        try (java.sql.PreparedStatement select =
+                        holder.prepareStatement("SELECT pg_backend_pid()");
+                java.sql.ResultSet row = select.executeQuery()) {
+            row.next();
+            pid = row.getInt(1);
+        }
+        for (int poll = 0; poll < 200; poll++) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity"
+                                    + " WHERE ? = ANY(pg_blocking_pids(pid))",
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("nothing ever waited on the held row");
+    }
+
     /** The three roles, each signed in. */
     protected record Household(ApiClient owner, ApiClient member, ApiClient viewer) {}
 }

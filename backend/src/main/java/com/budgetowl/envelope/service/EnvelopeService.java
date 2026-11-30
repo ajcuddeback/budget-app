@@ -447,16 +447,22 @@ public class EnvelopeService {
                 };
         boolean recategorised = !(changes.categoryId() instanceof Change.Unchanged<UUID>);
 
+        // The series is locked before any of its months is written: the order fillInto and
+        // stopRepeating take them in, so none of the three waits on another holding a month. A
+        // fill of the later months then waits for this and copies the new figures, or this waits
+        // for the fill and changes the copies it wrote. A copy stopRepeating removed or detached
+        // meanwhile fails its version check: 409 stale-version.
+        EnvelopeSeries repeat =
+                changes.laterMonthsToo() && envelope.seriesId().isPresent()
+                        ? series.lock(envelope.seriesId().get(), household.id())
+                                .orElseThrow(() -> new NotFoundException("no such envelope"))
+                        : null;
+
         change(envelope, changes.name(), amount, recategorised, categoryId, household);
         Envelope saved = saveDistinctly(envelope);
 
         int later = 0;
-        if (changes.laterMonthsToo() && saved.seriesId().isPresent()) {
-            // Held first, so a fill of the later months waits for this and then copies the new
-            // figures, or this waits for the fill and then changes the copies it wrote.
-            EnvelopeSeries repeat =
-                    series.lock(saved.seriesId().get(), household.id())
-                            .orElseThrow(() -> new NotFoundException("no such envelope"));
+        if (repeat != null) {
             for (Envelope copy :
                     envelopes.findCopiesAfter(
                             household.id(), repeat.id(), saved.period().atDay(1))) {
@@ -508,7 +514,10 @@ public class EnvelopeService {
      * when that is later, so it never copies itself into a month already lived through.
      */
     private Envelope startRepeating(UUID householdId, Envelope envelope) {
-        if (series.countRepeating(householdId) >= MAXIMUM_REPEATING_PER_HOUSEHOLD) {
+        // Counted under the household's lock: two requests at 99 would otherwise both see room.
+        series.lockHousehold(householdId);
+        if (series.countRepeating(householdId, YearMonth.now(clock).atDay(1))
+                >= MAXIMUM_REPEATING_PER_HOUSEHOLD) {
             throw new ConflictException(
                     ErrorCode.ENVELOPE_LIMIT_REACHED,
                     "at most " + MAXIMUM_REPEATING_PER_HOUSEHOLD + " envelopes repeat at once");

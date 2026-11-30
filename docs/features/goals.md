@@ -8,7 +8,7 @@
   [Decisions](#decisions), and [Known gaps](#known-gaps). The open questions were answered on
   2026-11-25.
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-11-30
 - **Depends on:** transactions (5) for the optional link from a contribution to a ledger row.
   Accounts (3) for the optional "where it is kept". Bills & income (7) and the debt plan (10),
   because goals feed the same left-over figure they do.
@@ -116,6 +116,9 @@ ADR-0035 gives for debt payments, which carry over unchanged:
   truth**. It is unique where not null, and deleting the transaction leaves the contribution
   standing with the link cleared: `ON DELETE SET NULL (transaction_id)`, in the column-list form
   `transactions.md` established.
+- **One movement, recorded once.** A transfer's two legs are one movement, so a `transactionId`
+  that is a leg of a transfer whose other leg already carries a contribution, to this goal or
+  another, is `409 conflict`, and pairing two rows that each carry one is too (`money-flow.md`).
 - **Nothing is recorded on its own.** No job posts the monthly contribution when a month turns.
   Every figure in `saved` traces to something a person recorded. This is the line envelopes
   (ADR-0025's principle) and debt payments (ADR-0035) already hold, and it is why there is no
@@ -1070,7 +1073,8 @@ write. The arithmetic is the part that will be wrong silently.
   - An archived goal refuses contributions and plan changes.
   - Deleting a goal takes its steps and contributions and **no transactions**.
   - Deleting a linked transaction leaves the contribution and `saved`.
-  - A transaction cannot be attached to two contributions.
+  - A transaction cannot be attached to two contributions, nor the two legs of one transfer
+    (`GoalFromAccountIT`).
   - Amounts keep every digit across the wire, and a JSON number is a `400`.
   - **Each preview returns exactly what saving the same plan then reports.**
 - **`GoalIT.everyRoute()`** sweeps all fifteen routes for `401`, CSRF, `VIEWER` `403` (with an
@@ -1079,8 +1083,8 @@ write. The arithmetic is the part that will be wrong silently.
   as `404` on every route, plus the wrong-parent contribution.
 - **`GoalLimitsIT`**: past 50 goals, `409 goal-limit-reached` writes nothing. Past 2,000
   contributions, refused. Collections honour the page envelope with more rows than a page holds.
-- **`GoalDisclosureIT`**: at `INFO` and at `DEBUG`, across create, list, update, contribute, a
-  refused `VIEWER` write, a `404`, a `409 stale-version`, an unparseable body and a `CHECK`
+- **`GoalDisclosureIT`**: at `INFO` and at `DEBUG`, across create, list, update, contribute, set
+  aside From an account, a transfer that counts toward the goal, a refused `VIEWER` write, a `404`, a `409 stale-version`, an unparseable body and a `CHECK`
   violation written straight to the table. No goal name, amount or note appears in the captured
   log.
 - **`GoalTest`, `GoalContributionTest`**, entities with no database:

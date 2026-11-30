@@ -1046,22 +1046,34 @@ public class GoalService {
      * attack 2), and attached to no other contribution. The look-up is the readable answer; {@code
      * ux_goal_contributions_transaction_id} is the control.
      *
+     * <p><b>One movement, recorded once</b> (money-flow.md): a transfer's two legs are one
+     * movement, so a leg whose other leg already carries a contribution is refused too. Both legs
+     * are locked before the check, as pairing locks its rows, so a link to the other leg or a
+     * pairing racing this one waits and is then seen.
+     *
      * @param self the contribution being corrected, which may keep its own link; null on create
      */
     private UUID requireUnattachedTransaction(UUID transactionId, UUID householdId, UUID self) {
-        UUID resolved =
+        Transaction named =
                 transactions
-                        .findByIdAndHouseholdId(transactionId, householdId)
-                        .orElseThrow(() -> new NotFoundException("no such transaction"))
-                        .id();
-        contributions
-                .findByTransaction(householdId, resolved)
-                .filter(existing -> !existing.id().equals(self))
-                .ifPresent(
-                        existing -> {
-                            throw alreadyAttached();
-                        });
-        return resolved;
+                        .findByIdAndHouseholdIdForUpdate(transactionId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such transaction"));
+        List<UUID> movement = new ArrayList<>(List.of(named.id()));
+        if (named.transferGroupId().isPresent()) {
+            for (Transaction leg :
+                    transactions.findTransferLegs(householdId, named.transferGroupId().get())) {
+                if (!leg.id().equals(named.id())) {
+                    transactions.findByIdAndHouseholdIdForUpdate(leg.id(), householdId);
+                    movement.add(leg.id());
+                }
+            }
+        }
+        for (GoalContribution existing : contributions.findByTransactions(householdId, movement)) {
+            if (!existing.id().equals(self)) {
+                throw alreadyAttached();
+            }
+        }
+        return named.id();
     }
 
     private static ConflictException alreadyAttached() {

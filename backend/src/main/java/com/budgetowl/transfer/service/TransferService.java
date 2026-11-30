@@ -347,6 +347,13 @@ public class TransferService {
                         ErrorCode.TRANSFER_LEG_PAYS_BILL, "one of these rows pays a bill");
             }
         }
+        // One movement, recorded once: two rows that each count toward a goal would make one
+        // transfer count twice (GoalService refuses linking the second leg for the same reason).
+        if (goalContributions.findByTransactions(householdId, List.of(one.id(), other.id())).size()
+                > 1) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "both of these rows already count toward a goal");
+        }
         if (one.version() != request.version() || other.version() != request.withVersion()) {
             throw new ConflictException(
                     ErrorCode.STALE_VERSION, "one of these rows changed since it was read");

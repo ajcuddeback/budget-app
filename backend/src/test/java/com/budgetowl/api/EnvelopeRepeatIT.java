@@ -4,15 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.envelope.service.EnvelopeService;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -29,6 +34,8 @@ import tools.jackson.databind.json.JsonMapper;
 class EnvelopeRepeatIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
+    private static final int MAXIMUM = EnvelopeService.MAXIMUM_REPEATING_PER_HOUSEHOLD;
+    private static final int LEAD = EnvelopeService.FILL_LEAD_MONTHS;
 
     @Autowired private EnvelopeService envelopes;
 
@@ -346,18 +353,7 @@ class EnvelopeRepeatIT extends ApiTestBase {
     @Test
     void at_most_a_hundred_envelopes_repeat_at_once() {
         Household household = seedHousehold();
-        UUID householdId = jdbc.queryForObject("SELECT id FROM households LIMIT 1", UUID.class);
-        for (int i = 0; i < EnvelopeService.MAXIMUM_REPEATING_PER_HOUSEHOLD; i++) {
-            jdbc.update(
-                    """
-                    INSERT INTO envelope_series (id, household_id, name, amount, first_period,
-                                                 filled_through)
-                    VALUES (gen_random_uuid(), ?, ?, 1, date_trunc('month', now() + interval '5 years'),
-                            date_trunc('month', now() + interval '5 years'))
-                    """,
-                    householdId,
-                    "Repeat " + i);
-        }
+        repeatsAlready(MAXIMUM, now.plusYears(5));
 
         ApiResponse refused = create(household.owner(), "One more", now, "10.00", true);
 
@@ -366,7 +362,176 @@ class EnvelopeRepeatIT extends ApiTestBase {
         assertThat(list(household.owner(), now).get("content")).isEmpty();
     }
 
+    @Test
+    void a_repeat_stopped_from_a_later_month_counts_toward_the_cap_until_then() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        repeatsAlready(MAXIMUM - 1, now);
+        UUID groceries = id(create(owner, "Groceries", now, "2000.00", true));
+        assertThat(stop(owner, groceries, now.plusMonths(LEAD)).status()).isEqualTo(204);
+
+        ApiResponse created = create(owner, "Fuel", now, "180.00", true);
+        UUID rent = id(create(owner, "Rent", now, "900.00", false));
+        ApiResponse repeated = owner.post("/api/envelopes/" + rent + "/repeat", null);
+
+        for (ApiResponse refused : List.of(created, repeated)) {
+            assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+            assertThat(refused.stringField("code")).isEqualTo("envelope-limit-reached");
+        }
+        assertThat(stop(owner, groceries, now).status()).isEqualTo(204);
+        assertThat(create(owner, "Fuel", now, "180.00", true).status())
+                .as("a repeat that copies into no month from this one on has freed its place")
+                .isEqualTo(201);
+    }
+
+    @Test
+    void racing_creates_never_take_a_household_past_the_cap() throws Exception {
+        seedHousehold();
+        repeatsAlready(MAXIMUM - 1, now);
+        List<ApiClient> owners = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            owners.add(signIn(OWNER_EMAIL, OWNER_SECRET));
+        }
+
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(owners.size());
+        List<Integer> statuses = new ArrayList<>();
+        try {
+            List<Future<ApiResponse>> answers = new ArrayList<>();
+            for (int i = 0; i < owners.size(); i++) {
+                ApiClient owner = owners.get(i);
+                String name = "Race " + i;
+                answers.add(
+                        pool.submit(
+                                () -> {
+                                    start.await();
+                                    return create(owner, name, now, "10.00", true);
+                                }));
+            }
+            start.countDown();
+            for (Future<ApiResponse> answer : answers) {
+                statuses.add(answer.get(60, TimeUnit.SECONDS).status());
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(statuses).containsOnlyOnce(201).containsOnly(201, 409);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM envelope_series", Long.class))
+                .isEqualTo(MAXIMUM);
+    }
+
+    @Test
+    void one_read_never_writes_more_than_the_cap_times_the_lead() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        int stopped = 5;
+        repeatsAlready(MAXIMUM - stopped, now);
+        for (int i = 0; i < stopped; i++) {
+            UUID made = id(create(owner, "Stopped " + i, now, "10.00", true));
+            assertThat(stop(owner, made, now.plusMonths(LEAD)).status()).isEqualTo(204);
+        }
+        for (int i = 0; i < stopped; i++) {
+            create(owner, "Extra " + i, now, "10.00", true);
+        }
+        long before = jdbc.queryForObject("SELECT count(*) FROM envelopes", Long.class);
+
+        list(owner, now.plusMonths(LEAD));
+
+        long written = jdbc.queryForObject("SELECT count(*) FROM envelopes", Long.class) - before;
+        assertThat(written)
+                .as("ADR-0051 decision 8: a repeat made this month copies into %d more", LEAD)
+                .isLessThanOrEqualTo((long) MAXIMUM * LEAD)
+                .isEqualTo((long) (MAXIMUM - stopped) * LEAD + (long) stopped * (LEAD - 1));
+    }
+
+    /**
+     * A "this month and later" change takes the series before it writes any month, the order a stop
+     * and a fill take them in. Deterministic, as {@code DebtLockingIT} is: the other transaction
+     * holds the series, as a stop does first, waits until the change is blocked, then takes the
+     * month the change is writing, as a stop does next. A change that wrote the month before
+     * locking the series would hold it, and PostgreSQL would break the deadlock.
+     */
+    @Test
+    void this_and_later_locks_the_series_before_any_month_so_a_stop_cannot_cross_it()
+            throws Exception {
+        Household household = seedHousehold();
+        UUID first = id(create(household.owner(), "Groceries", now, "2000.00", true));
+        list(household.owner(), now.plusMonths(2));
+        JsonNode next = only(list(household.owner(), now.plusMonths(1)), "Groceries");
+        UUID copy = UUID.fromString(next.get("id").asString());
+        UUID repeat =
+                jdbc.queryForObject(
+                        "SELECT series_id FROM envelopes WHERE id = ?", UUID.class, first);
+        String body =
+                "{\"amount\":\"2500.00\",\"applyTo\":\"THIS_AND_LATER\",\"version\":%d}"
+                        .formatted(next.get("version").asLong());
+
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        boolean tookTheMonth;
+        ApiResponse changed;
+        try (Connection stopping = jdbc.getDataSource().getConnection()) {
+            stopping.setAutoCommit(false);
+            lockRow(stopping, "envelope_series", repeat);
+            Future<ApiResponse> changing =
+                    pool.submit(() -> household.owner().patch("/api/envelopes/" + copy, body));
+            awaitABackendBlockedBy(stopping);
+
+            tookTheMonth = tryLockRow(stopping, "envelopes", copy);
+            stopping.rollback();
+            changed = changing.get(60, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(tookTheMonth).as("the month was free while the change waited").isTrue();
+        assertThat(changed.status()).as(changed.body()).isEqualTo(200);
+        assertThat(amountIn(household, now.plusMonths(2))).isEqualTo("2500.0000");
+    }
+
     // ------------------------------------------------------------------------------- fixtures
+
+    /** Repeats written straight to the table, each starting in and filled through {@code from}. */
+    private void repeatsAlready(int count, YearMonth from) {
+        UUID householdId = jdbc.queryForObject("SELECT id FROM households LIMIT 1", UUID.class);
+        for (int i = 0; i < count; i++) {
+            jdbc.update(
+                    """
+                    INSERT INTO envelope_series (id, household_id, name, amount, first_period,
+                                                 filled_through)
+                    VALUES (gen_random_uuid(), ?, ?, 1, ?::date, ?::date)
+                    """,
+                    householdId,
+                    "Repeat " + i,
+                    from.atDay(1).toString(),
+                    from.atDay(1).toString());
+        }
+    }
+
+    private static ApiResponse stop(ApiClient client, UUID envelopeId, YearMonth from) {
+        return client.post(
+                "/api/envelopes/" + envelopeId + "/stop-repeating",
+                "{\"from\":\"%s\"}".formatted(from));
+    }
+
+    private static void lockRow(Connection connection, String table, UUID id) throws SQLException {
+        try (PreparedStatement select =
+                connection.prepareStatement(
+                        "SELECT id FROM " + table + " WHERE id = ? FOR UPDATE")) {
+            select.setObject(1, id);
+            select.executeQuery().close();
+        }
+    }
+
+    /** Takes the row lock, or reports that PostgreSQL broke a deadlock by refusing it. */
+    private static boolean tryLockRow(Connection connection, String table, UUID id) {
+        try {
+            lockRow(connection, table, id);
+            return true;
+        } catch (SQLException refused) {
+            return false;
+        }
+    }
 
     private ApiResponse create(
             ApiClient client, String name, YearMonth period, String amount, boolean repeats) {

@@ -82,12 +82,14 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   ahead included. Change the amount for **This month only** or **This month and later**, and
   **Stop repeating** from a month you choose; earlier months never change. Envelopes has a
   **This month** button, and on Bills & income an Envelopes line at $0.00 says why and links to
-  the month. (#51)
+  the month. Up to 100 envelopes can repeat at once; one stopped from a later month counts until
+  that month. (#51)
 - **Set money aside for a goal From an account**, and **a transfer can count toward a goal**, on
   the web and on the phone. Choosing another account records the transfer into the goal's account
   too, so it is entered once; removing either removes both. A transfer's goal is marked on the row
   the money arrived in. What's left still counts each goal once: its plan, or what was set aside
-  if that is more. (#24)
+  if that is more. A transfer counts toward one goal only: linking its other half to a second
+  goal, or pairing two rows that each count toward a goal, is refused. (#24)
 
 - **The Android app now comes from GitHub Releases, and Obtainium keeps it up to date.** Each
   release attaches `budget-owl-<version>.apk`, signed with the project's own release key, and its

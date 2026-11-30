@@ -61,7 +61,14 @@ envelope in every other way.
 - **Existing envelopes are single-month** after upgrading; nothing is guessed. When this month has
   no envelope named like one of last month's single envelopes, that one is offered **Repeat this
   every month?**, which makes it the first month of a repeat.
-- At most 100 envelopes repeat at once per household (`409 envelope-limit-reached`).
+- At most 100 envelopes repeat at once per household (`409 envelope-limit-reached`), on create and
+  on **Repeat**. A repeat counts while it still copies into this month or a later one, so one
+  stopped from a later month counts until then. The count is taken under a lock on the household,
+  so racing requests cannot pass 100.
+- A change to this month and later locks the repeat before writing any month, the order a stop and
+  a fill take them in, so none of them waits on another (`EnvelopeRepeatIT`).
+- **No envelope name or amount is logged**, through repeat, fill, change and stop
+  (`EnvelopeDisclosureIT`, at `INFO` and `DEBUG`).
 - A `VIEWER` cannot create, change, repeat or stop one (`403`, checked before any lookup). A copy
   written while a `VIEWER` reads a month is the household's own plan arriving, not their write.
 - Rollover is still out of scope (ADR-0031): each copy starts at the series' amount.

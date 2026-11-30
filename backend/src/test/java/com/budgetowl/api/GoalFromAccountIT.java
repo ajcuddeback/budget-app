@@ -139,6 +139,89 @@ class GoalFromAccountIT extends ApiTestBase {
     }
 
     @Test
+    void a_transfer_counted_toward_one_goal_cannot_be_linked_to_another_by_its_other_leg() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID first = goalKeptIn(household.owner(), savings);
+        UUID second = goal(household.owner(), "Holiday", null);
+        transfer(household.owner(), checking, savings, "120.00", first);
+        UUID left = leg("amount < 0");
+        String other = contributionTo(household.owner(), second, "40.00", null).stringField("id");
+
+        ApiResponse linked = contributionTo(household.owner(), second, "120.00", left);
+        ApiResponse corrected =
+                household
+                        .owner()
+                        .patch(
+                                "/api/goals/" + second + "/contributions/" + other,
+                                "{\"transactionId\":\"%s\",\"version\":%d}"
+                                        .formatted(left, contributionVersion(other)));
+
+        for (ApiResponse refused : java.util.List.of(linked, corrected)) {
+            assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+            assertThat(refused.stringField("code")).isEqualTo("conflict");
+        }
+        assertThat(household.owner().get("/api/goals/" + second).stringField("saved"))
+                .isEqualTo("40.0000");
+        assertThat(household.owner().delete("/api/transfers/" + transferGroup()).status())
+                .isEqualTo(204);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM goal_contributions"
+                                        + " WHERE transaction_id IS NULL AND amount = 120",
+                                Long.class))
+                .as("undoing the transfer leaves no contribution of it behind")
+                .isZero();
+        assertThat(contributions()).isEqualTo(1);
+    }
+
+    @Test
+    void a_leg_linked_by_hand_keeps_the_other_leg_out_of_every_other_goal() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID first = goalKeptIn(household.owner(), savings);
+        UUID second = goal(household.owner(), "Holiday", null);
+        transfer(household.owner(), checking, savings, "80.00", null);
+        assertThat(contributionTo(household.owner(), first, "80.00", leg("amount > 0")).status())
+                .isEqualTo(201);
+
+        ApiResponse refused = contributionTo(household.owner(), second, "80.00", leg("amount < 0"));
+
+        assertThat(refused.status()).as(refused.body()).isEqualTo(409);
+        assertThat(contributions()).isEqualTo(1);
+    }
+
+    @Test
+    void two_rows_that_each_count_toward_a_goal_cannot_be_paired_into_one_transfer() {
+        Household household = seedHousehold();
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        UUID first = goalKeptIn(household.owner(), savings);
+        UUID second = goal(household.owner(), "Holiday", null);
+        UUID out = createTransaction(household.owner(), checking, TODAY.toString(), "-60.00", null);
+        UUID in = createTransaction(household.owner(), savings, TODAY.toString(), "60.00", null);
+        contributionTo(household.owner(), first, "60.00", in);
+        contributionTo(household.owner(), second, "60.00", out);
+
+        ApiResponse paired =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions/" + out + "/pair",
+                                "{\"withTransactionId\":\"%s\",\"version\":%d,\"withVersion\":%d}"
+                                        .formatted(in, version(out), version(in)));
+
+        assertThat(paired.status()).as(paired.body()).isEqualTo(409);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE transfer_group_id IS NOT NULL",
+                                Long.class))
+                .isZero();
+    }
+
+    @Test
     void changing_the_transfer_moves_the_contribution_and_it_is_not_changed_directly() {
         Household household = seedHousehold();
         UUID checking = createAccount(household.owner(), "Checking", "1111");
@@ -338,6 +421,29 @@ class GoalFromAccountIT extends ApiTestBase {
     private UUID transferGroup() {
         return jdbc.queryForObject(
                 "SELECT DISTINCT transfer_group_id FROM transactions", UUID.class);
+    }
+
+    private static ApiResponse contributionTo(
+            ApiClient client, UUID goal, String amount, UUID transaction) {
+        return client.post(
+                "/api/goals/" + goal + "/contributions",
+                "{\"amount\":\"%s\",\"date\":\"%s\"%s}"
+                        .formatted(
+                                amount,
+                                TODAY,
+                                transaction == null
+                                        ? ""
+                                        : ",\"transactionId\":\"" + transaction + "\""));
+    }
+
+    /** The one transaction matching {@code condition}: a transfer's leaving or arriving leg. */
+    private UUID leg(String condition) {
+        return jdbc.queryForObject("SELECT id FROM transactions WHERE " + condition, UUID.class);
+    }
+
+    private long version(UUID transaction) {
+        return jdbc.queryForObject(
+                "SELECT version FROM transactions WHERE id = ?", Long.class, transaction);
     }
 
     private long contributionVersion(String id) {

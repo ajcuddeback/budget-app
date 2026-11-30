@@ -191,6 +191,10 @@ can now record the real movement with it, in one save.
   through the transfer (`409 conflict`); its note is its own. Splitting the transfer leaves the
   contribution linked to the arriving row, no longer owning it. A contribution merely **linked** to a
   transaction (`transactionId`) is unlinked when that goes, as before.
+- **A transfer counts toward one goal, once.** Linking a `transactionId` that is a leg of a transfer
+  whose other leg already carries a contribution is `409 conflict`, on create and on correction, and
+  so is pairing two rows that each carry one. Both legs are locked before the check, so racing
+  requests cannot both pass it.
 - **What's left counts it once.** `goalsSetAside` counts a contribution the same however it was
   recorded, `max(planned, recorded)`; the transfer is neither income nor spending.
 - A contribution adds `recordedTransaction`, `fromAccountId` and `fromAccountName` (the account the

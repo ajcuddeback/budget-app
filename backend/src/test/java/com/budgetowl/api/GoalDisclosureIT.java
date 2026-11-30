@@ -38,6 +38,8 @@ class GoalDisclosureIT extends ApiTestBase {
     private static final String WITHDRAWAL = "-246.81";
     private static final String PLAN = "137.29";
     private static final String REJECTED = "98765.4321";
+    private static final String FROM_ACCOUNT = "321.87";
+    private static final String TOWARD = "543.29";
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
@@ -96,9 +98,10 @@ class GoalDisclosureIT extends ApiTestBase {
     }
 
     /**
-     * Create, list, read, update, set the plan, preview, contribute, withdraw, correct, and the
-     * refusals: a {@code VIEWER} write, a {@code 404}, a stale version, an unparseable body, and a
-     * rejected amount. Every path that logs or renders.
+     * Create, list, read, update, set the plan, preview, contribute, withdraw, correct, set aside
+     * From an account, a transfer that counts toward the goal, and the refusals: a {@code VIEWER}
+     * write, a {@code 404}, a stale version, an unparseable body, and a rejected amount. Every path
+     * that logs or renders.
      */
     private void walkThrough() {
         Household household = seedHousehold();
@@ -122,6 +125,8 @@ class GoalDisclosureIT extends ApiTestBase {
         }
         UUID goal = UUID.fromString(created.stringField("id"));
         String path = "/api/goals/" + goal;
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
 
         household.owner().get("/api/goals");
         household.owner().get(path);
@@ -129,8 +134,8 @@ class GoalDisclosureIT extends ApiTestBase {
                 .owner()
                 .patch(
                         path,
-                        "{\"name\":\"%s\",\"version\":%d}"
-                                .formatted(RENAMED, created.numberField("version")));
+                        "{\"name\":\"%s\",\"accountId\":\"%s\",\"version\":%d}"
+                                .formatted(RENAMED, savings, created.numberField("version")));
         long version = household.owner().get(path).numberField("version");
         household
                 .owner()
@@ -164,6 +169,24 @@ class GoalDisclosureIT extends ApiTestBase {
                         path + "/contributions/" + contribution.stringField("id"),
                         "{\"note\":\"%s again\",\"version\":%d}"
                                 .formatted(NOTE, contribution.numberField("version")));
+        // Set aside From an account, and a transfer that counts toward the goal: each writes a
+        // transfer and a contribution in one save.
+        household
+                .owner()
+                .post(
+                        path + "/contributions",
+                        "{\"amount\":\"%s\",\"date\":\"%s\",\"fromAccountId\":\"%s\"}"
+                                .formatted(FROM_ACCOUNT, TODAY, checking));
+        household
+                .owner()
+                .post(
+                        "/api/transfers",
+                        """
+                        {"fromAccountId":"%s","toAccountId":"%s","date":"%s","amount":"%s",
+                         "goalId":"%s"}
+                        """
+                                .formatted(checking, savings, TODAY, TOWARD, goal));
+        household.owner().get("/api/transactions?accountId=" + savings);
         household.owner().get(path + "/contributions");
         household.owner().get(path + "/contribution-plan");
         household.owner().get("/api/periods/" + YearMonth.from(TODAY) + "/summary");
@@ -208,12 +231,16 @@ class GoalDisclosureIT extends ApiTestBase {
                 .noneMatch(line -> line.contains(CONTRIBUTION))
                 .noneMatch(line -> line.contains("246.81"))
                 .noneMatch(line -> line.contains(PLAN))
-                .noneMatch(line -> line.contains("98765"));
+                .noneMatch(line -> line.contains("98765"))
+                .noneMatch(line -> line.contains(FROM_ACCOUNT))
+                .noneMatch(line -> line.contains(TOWARD));
 
         assertThat(logged)
                 .as("the journey really did run, so the assertions above had something to find")
                 .anyMatch(line -> line.contains("goal created"))
-                .anyMatch(line -> line.contains("goal contribution recorded"));
+                .anyMatch(line -> line.contains("goal contribution recorded"))
+                .anyMatch(line -> line.contains("recordedTransfer=true"))
+                .anyMatch(line -> line.contains("transfer counted toward a goal"));
     }
 
     private void captureLogs(Level level) {

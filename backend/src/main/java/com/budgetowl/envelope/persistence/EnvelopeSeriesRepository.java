@@ -36,13 +36,28 @@ public interface EnvelopeSeriesRepository extends Repository<EnvelopeSeries, UUI
 
     List<EnvelopeSeries> findAllByHouseholdIdAndIdIn(UUID householdId, Collection<UUID> ids);
 
-    /** How many go on repeating, for the cap. */
+    /**
+     * The household's row, held for the rest of the transaction, so two requests starting a repeat
+     * count and insert one after the other. {@code FOR NO KEY UPDATE}, not {@code FOR UPDATE}: a
+     * fill inserting envelopes takes a key-share lock on this row, and must not wait on it.
+     */
+    @Query(
+            value = "select h.id from households h where h.id = :householdId for no key update",
+            nativeQuery = true)
+    UUID lockHousehold(@Param("householdId") UUID householdId);
+
+    /**
+     * How many still copy into {@code currentMonth} or a later one, for the cap: one stopped from a
+     * later month goes on filling until then, so it counts until then.
+     */
     @Query(
             """
             select count(s) from EnvelopeSeries s
-            where s.householdId = :householdId and s.lastPeriod is null
+            where s.householdId = :householdId
+              and (s.lastPeriod is null or s.lastPeriod >= :currentMonth)
             """)
-    long countRepeating(@Param("householdId") UUID householdId);
+    long countRepeating(
+            @Param("householdId") UUID householdId, @Param("currentMonth") LocalDate currentMonth);
 
     /**
      * The series that still have months to copy up to {@code through}, held in id order so two
