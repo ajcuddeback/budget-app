@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  effect,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -23,7 +16,9 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
   template: `
     <dialog class="dialog" appModal aria-labelledby="stop-title" (dismissed)="closed.emit()">
       <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
-        <h2 class="dialog-title" id="stop-title">{{ 'envelopes.stopTitle' | t: { name: name() } }}</h2>
+        <h2 class="dialog-title" id="stop-title">
+          {{ 'envelopes.stopTitle' | t: { name: name() } }}
+        </h2>
         <app-error-alert [error]="error()" />
         <div class="field">
           <label for="stop-from">{{ 'envelopes.stopFrom' | t }}</label>
@@ -38,7 +33,12 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
           <p class="field-hint" id="stop-from-hint">{{ 'envelopes.stopHint' | t }}</p>
         </div>
         <div class="cluster dialog-actions">
-          <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="busy()"
+            (click)="closed.emit()"
+          >
             {{ 'common.cancel' | t }}
           </button>
           <button type="submit" class="btn btn-primary" [disabled]="busy()">

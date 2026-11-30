@@ -60,9 +60,7 @@
             <ul class="offer-list">
               @for (offered of couldRepeat(); track offered.id) {
                 <li class="cluster offer-row">
-                  <span>
-                    {{ offered.name }} · {{ offered.amount | money: offered.currency }}
-                  </span>
+                  <span> {{ offered.name }} · {{ offered.amount | money: offered.currency }} </span>
                   <button
                     type="button"
                     class="btn btn-secondary btn-small"
