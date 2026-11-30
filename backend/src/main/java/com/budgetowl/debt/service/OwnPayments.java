@@ -54,6 +54,27 @@ public record OwnPayments(Money minimum, Recurrence cadence, BillSplit split, Mo
     }
 
     /**
+     * The most {@link #paymentIn} can be in any month: a monthly bill falls once, a fortnightly one
+     * at most three times and a weekly one at most five. An upper bound, for deciding before
+     * iterating that a plan can pay nothing.
+     */
+    public Money mostInAMonth() {
+        Money base = minimum;
+        if (cadence != null) {
+            int most =
+                    switch (split.kind()) {
+                        case MONTHLY -> 1;
+                        case FORTNIGHTLY -> 3;
+                        case WEEKLY -> 5;
+                        // No cadence is built for these; bound them as generously as weekly.
+                        case YEARLY, IRREGULAR -> 5;
+                    };
+            base = split.towardTheLoan().times(most);
+        }
+        return base.plus(extraPerMonth);
+    }
+
+    /**
      * The minimum every month with nothing on top: the ordinary recurrence. A monthly bill that
      * puts exactly the minimum toward the loan is that too, since it falls once in every month.
      */

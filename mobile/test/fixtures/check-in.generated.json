@@ -357,17 +357,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -403,17 +403,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -472,16 +472,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -495,16 +495,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -1941,7 +1941,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -1967,7 +1968,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -2442,7 +2444,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -3100,7 +3103,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -3215,7 +3219,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -3992,17 +3997,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4038,17 +4043,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -4107,16 +4112,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -4130,16 +4135,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -5576,7 +5581,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -5602,7 +5608,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -6077,7 +6084,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -6735,7 +6743,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -6850,7 +6859,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -8078,17 +8088,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8124,17 +8134,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -8193,16 +8203,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -8216,16 +8226,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -9665,7 +9675,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -9691,7 +9702,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -10166,7 +10178,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -10824,7 +10837,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -10939,7 +10953,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -11728,17 +11743,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -11774,17 +11789,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -11843,16 +11858,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -11866,16 +11881,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -13312,7 +13327,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -13338,7 +13354,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -13813,7 +13830,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -14471,7 +14489,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -14586,7 +14605,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -15798,17 +15818,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -15844,17 +15864,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -15913,16 +15933,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -15936,16 +15956,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -17385,7 +17405,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -17411,7 +17432,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -17886,7 +17908,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -18544,7 +18567,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -18659,7 +18683,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -19894,17 +19919,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -19940,17 +19965,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -20009,16 +20034,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -20032,16 +20057,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -21499,7 +21524,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -21525,7 +21551,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -22000,7 +22027,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -22658,7 +22686,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -22773,7 +22802,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -23590,17 +23620,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -23636,17 +23666,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -23705,16 +23735,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -23728,16 +23758,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -25198,7 +25228,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -25224,7 +25255,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -25699,7 +25731,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -26357,7 +26390,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -26472,7 +26506,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -27748,17 +27783,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -27794,17 +27829,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -27863,16 +27898,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -27886,16 +27921,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -29371,7 +29406,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -29397,7 +29433,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -29872,7 +29909,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -30530,7 +30568,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -30645,7 +30684,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -31937,17 +31977,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -31983,17 +32023,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -32052,16 +32092,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -32075,16 +32115,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -33560,7 +33600,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -33586,7 +33627,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -34061,7 +34103,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -34719,7 +34762,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -34834,7 +34878,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -36227,17 +36272,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -36273,17 +36318,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -36342,16 +36387,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -36365,16 +36410,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -37952,7 +37997,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -37978,7 +38024,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -38453,7 +38500,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -39111,7 +39159,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -39226,7 +39275,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -40739,17 +40789,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -40785,17 +40835,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -40854,16 +40904,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -40877,16 +40927,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -42482,7 +42532,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -42508,7 +42559,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -42983,7 +43035,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -43641,7 +43694,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -43756,7 +43810,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -45307,17 +45362,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -45353,17 +45408,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -45422,16 +45477,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -45445,16 +45500,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -47068,7 +47123,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -47094,7 +47150,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -47569,7 +47626,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -48227,7 +48285,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -48342,7 +48401,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -49316,17 +49376,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -49362,17 +49422,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -49431,16 +49491,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -49454,16 +49514,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -51098,7 +51158,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -51124,7 +51185,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -51599,7 +51661,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -52257,7 +52320,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -52372,7 +52436,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -53982,17 +54047,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -54028,17 +54093,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -54097,16 +54162,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -54120,16 +54185,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -55764,7 +55829,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -55790,7 +55856,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -56265,7 +56332,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -56923,7 +56991,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -57038,7 +57107,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -58013,17 +58083,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -58059,17 +58129,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -58128,16 +58198,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -58151,16 +58221,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -59795,7 +59865,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -59821,7 +59892,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -60296,7 +60368,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -60954,7 +61027,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -61069,7 +61143,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -62063,17 +62138,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -62109,17 +62184,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -62178,16 +62253,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -62201,16 +62276,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -63633,7 +63708,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -63659,7 +63735,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -64134,7 +64211,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -64792,7 +64870,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -64907,7 +64986,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -66347,17 +66427,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -66393,17 +66473,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -66462,16 +66542,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -66485,16 +66565,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -68129,7 +68209,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -68155,7 +68236,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -68630,7 +68712,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -69288,7 +69371,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -69403,7 +69487,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -71013,17 +71098,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -71059,17 +71144,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -71128,16 +71213,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-126",
+        "id" : "row-2026-08-18-chase-out-250.8",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-126.0000",
+        "amount" : "-250.8000",
         "currency" : "USD",
-        "payeeId" : "payee-mountain-strength-co",
-        "payeeName" : "Mountain Strength Co",
-        "categoryId" : "cat-health",
-        "categoryName" : "Health",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -71151,16 +71236,16 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
+        "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-18",
-        "amount" : "-250.8000",
+        "amount" : "-126.0000",
         "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
+        "payeeId" : "payee-mountain-strength-co",
+        "payeeName" : "Mountain Strength Co",
+        "categoryId" : "cat-health",
+        "categoryName" : "Health",
         "categoryParentName" : null,
         "note" : null,
         "status" : "CLEARED",
@@ -72795,7 +72880,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -72821,7 +72907,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -73296,7 +73383,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -73954,7 +74042,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -74069,7 +74158,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -75209,17 +75299,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -75255,17 +75345,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 2
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -75328,6 +75418,29 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -75349,29 +75462,6 @@
           "name" : "Gym",
           "dueDate" : "2026-08-18"
         },
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
         "cardItem" : null,
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -76542,7 +76632,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -76568,7 +76659,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -77043,7 +77135,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -77701,7 +77794,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -77816,7 +77910,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -78322,17 +78417,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
+        "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "-56.0000",
+        "amount" : "2620.0000",
         "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
+        "payeeId" : "payee-northwind-systems",
+        "payeeName" : "Northwind Systems",
+        "categoryId" : "cat-salary",
+        "categoryName" : "Salary",
+        "categoryParentName" : "Income",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -78368,17 +78463,17 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 2
       }, {
-        "id" : "row-2026-08-20-chase-in-2620",
+        "id" : "row-2026-08-20-chase-out-56",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
         "date" : "2026-08-20",
-        "amount" : "2620.0000",
+        "amount" : "-56.0000",
         "currency" : "USD",
-        "payeeId" : "payee-northwind-systems",
-        "payeeName" : "Northwind Systems",
-        "categoryId" : "cat-salary",
-        "categoryName" : "Salary",
-        "categoryParentName" : "Income",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -78441,6 +78536,29 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
       }, {
+        "id" : "row-2026-08-18-chase-out-250.8",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-18",
+        "amount" : "-250.8000",
+        "currency" : "USD",
+        "payeeId" : "payee-target",
+        "payeeName" : "Target",
+        "categoryId" : "cat-shopping",
+        "categoryName" : "Shopping",
+        "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
         "id" : "row-2026-08-18-chase-out-126",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -78462,29 +78580,6 @@
           "name" : "Gym",
           "dueDate" : "2026-08-18"
         },
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
-        "id" : "row-2026-08-18-chase-out-250.8",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-18",
-        "amount" : "-250.8000",
-        "currency" : "USD",
-        "payeeId" : "payee-target",
-        "payeeName" : "Target",
-        "categoryId" : "cat-shopping",
-        "categoryName" : "Shopping",
-        "categoryParentName" : null,
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
         "cardItem" : null,
         "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -79655,7 +79750,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -79681,7 +79777,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -80156,7 +80253,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -80814,7 +80912,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -80929,7 +81028,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }

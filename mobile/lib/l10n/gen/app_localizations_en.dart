@@ -3549,8 +3549,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'An estimate: interest is the balance × the rate ÷ 12, charged once a month.';
 
   @override
+  String debt_saved_excludesMany(String count) {
+    return 'This excludes $count debts with no rate.';
+  }
+
+  @override
+  String get debt_saved_excludesOne => 'This excludes 1 debt with no rate.';
+
+  @override
   String debt_saved_groupLine(String saved) {
     return 'Saves $saved against each at its own minimum.';
+  }
+
+  @override
+  String debt_saved_groupLineExcludesMany(String saved, String count) {
+    return 'Saves $saved against each at its own minimum (excludes $count debts with no rate).';
+  }
+
+  @override
+  String debt_saved_groupLineExcludesOne(String saved) {
+    return 'Saves $saved against each at its own minimum (excludes 1 debt with no rate).';
   }
 
   @override
@@ -3587,6 +3605,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debt_saved_reason_never_clears =>
       'There is no saving to show: this plan does not clear every debt.';
+
+  @override
+  String get debt_saved_reason_rate_unknown => 'Add the interest rate to see interest saved.';
 
   @override
   String debt_saved_sameMonth(String baseline, String plan, String saved) {

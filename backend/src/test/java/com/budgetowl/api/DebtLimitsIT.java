@@ -3,6 +3,7 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.debt.service.DebtService;
+import com.budgetowl.debt.service.PayoffLadder;
 import com.budgetowl.debt.service.PayoffPlanService;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
 import java.time.Duration;
@@ -206,6 +207,69 @@ class DebtLimitsIT extends ApiTestBase {
         assertThat(countOf(detail, "\"month\":"))
                 .isLessThanOrEqualTo(lines(detail) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
         assertThat(detail.numberField("seriesMonthStride")).isGreaterThan(1L);
+    }
+
+    @Test
+    void a_zero_percent_debt_paid_a_penny_has_a_schedule_of_at_most_600_rows() throws Exception {
+        Household household = seedHousehold();
+        // 0% on 10,000 at a penny a month would take a million months. The ladder iterates its
+        // cap and keeps every row it iterated, and the schedule hands them back: the bound on the
+        // response is the cap, not the arithmetic.
+        UUID debt = createDebt(household.owner(), "Penny", "10000.00", "0.000", "0.01", null);
+
+        Instant started = Instant.now();
+        ApiResponse schedule = household.owner().get("/api/debts/" + debt + "/schedule");
+        Duration took = Duration.between(started, Instant.now());
+
+        assertThat(schedule.status()).isEqualTo(200);
+        int rows = 0;
+        for (tools.jackson.databind.JsonNode year :
+                tools.jackson.databind.json.JsonMapper.builder()
+                        .build()
+                        .readTree(schedule.body())
+                        .get("years")) {
+            rows += year.get("months").size();
+        }
+        assertThat(rows).isPositive().isLessThanOrEqualTo(PayoffLadder.MAX_MONTHS);
+        assertThat(schedule.body()).contains("\"payoffMonth\":null");
+        assertThat(took).isLessThan(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void a_plan_of_zero_minimums_and_a_hundredth_of_a_penny_extra_is_bounded_and_prompt() {
+        Household household = seedHousehold();
+        UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
+        // Every debt at the cap with no minimum, and one with an extra of its own far below a
+        // penny. The plan's total is zero, so only that extra is ever paid. At 1% every balance's
+        // interest outgrows it, so nothing can clear and the ladder answers without iterating.
+        seedDebts(householdId, DebtService.MAXIMUM_PER_HOUSEHOLD - 1);
+        jdbc.update("UPDATE debts SET minimum_payment = 0");
+        jdbc.update(
+                "UPDATE debts SET extra_per_month = 0.0001 WHERE id = (SELECT id FROM debts"
+                        + " ORDER BY name LIMIT 1)");
+
+        Instant started = Instant.now();
+        ApiResponse plan = household.owner().get("/api/debt-plan");
+        Duration took = Duration.between(started, Instant.now());
+
+        assertThat(plan.status()).as(plan.body()).isEqualTo(200);
+        assertThat(plan.body()).contains("\"debtFreeMonth\":null");
+        assertThat(took).isLessThan(Duration.ofSeconds(5));
+
+        // At 0% the extra does reduce a balance, by a hundredth of a penny a month, so there is no
+        // early exit: the ladder iterates its 600 months, and the read is still bounded.
+        createDebt(household.owner(), "Interest-free", "100.00", "0.000", "0.00", null);
+        jdbc.update("UPDATE debts SET extra_per_month = 0.0001 WHERE name = 'Interest-free'");
+
+        started = Instant.now();
+        ApiResponse slow = household.owner().get("/api/debt-plan");
+        took = Duration.between(started, Instant.now());
+
+        assertThat(slow.status()).as(slow.body()).isEqualTo(200);
+        assertThat(slow.body()).contains("\"debtFreeMonth\":null");
+        assertThat(countOf(slow, "\"month\":"))
+                .isLessThanOrEqualTo(lines(slow) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+        assertThat(took).isLessThan(Duration.ofSeconds(5));
     }
 
     // ---------------------------------------------------------------------------- the solver

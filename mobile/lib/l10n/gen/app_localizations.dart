@@ -5876,11 +5876,35 @@ abstract class AppLocalizations {
   /// **'An estimate: interest is the balance × the rate ÷ 12, charged once a month.'**
   String get debt_saved_estimate;
 
+  /// Web en.json "debt.saved.excludesMany".
+  ///
+  /// In en, this message translates to:
+  /// **'This excludes {count} debts with no rate.'**
+  String debt_saved_excludesMany(String count);
+
+  /// Web en.json "debt.saved.excludesOne".
+  ///
+  /// In en, this message translates to:
+  /// **'This excludes 1 debt with no rate.'**
+  String get debt_saved_excludesOne;
+
   /// Web en.json "debt.saved.groupLine".
   ///
   /// In en, this message translates to:
   /// **'Saves {saved} against each at its own minimum.'**
   String debt_saved_groupLine(String saved);
+
+  /// Web en.json "debt.saved.groupLineExcludesMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Saves {saved} against each at its own minimum (excludes {count} debts with no rate).'**
+  String debt_saved_groupLineExcludesMany(String saved, String count);
+
+  /// Web en.json "debt.saved.groupLineExcludesOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Saves {saved} against each at its own minimum (excludes 1 debt with no rate).'**
+  String debt_saved_groupLineExcludesOne(String saved);
 
   /// Web en.json "debt.saved.heading".
   ///
@@ -5935,6 +5959,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is no saving to show: this plan does not clear every debt.'**
   String get debt_saved_reason_never_clears;
+
+  /// Web en.json "debt.saved.reason.rate-unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Add the interest rate to see interest saved.'**
+  String get debt_saved_reason_rate_unknown;
 
   /// Web en.json "debt.saved.sameMonth".
   ///

@@ -702,27 +702,25 @@ public class DebtService {
                                 PayoffPlanService.MAXIMUM_SERIES_POINTS);
         BalanceSeries.Series atMinimum = minimumSeries(facts);
 
-        // Against "each debt at its own minimum", from the plan's month 1, as the plan
-        // compares it: only for a debt the plan ranks.
+        // Against "each debt at its own minimum", from the debt's next payment month, where Gone by
+        // starts too, exactly as the plan compares it: only for a debt the plan ranks, and never
+        // for one with no rate, which is ranked at 0% and would show a $0 saving.
         InterestSaved saved = null;
         PlanView.BeforeAfter beforeAfter = null;
-        if (allocation != null && facts.balance().isPositive()) {
-            YearMonth first = YearMonth.from(balances.today());
-            Projection baseline =
-                    balances.solver()
-                            .project(
-                                    facts.balance(),
-                                    facts.apr(),
-                                    facts.debt().minimumPayment(),
-                                    first,
-                                    facts.firstMonthAt(first));
+        if (allocation != null && facts.balance().isPositive() && !facts.aprDerivable()) {
+            saved = InterestSaved.rateUnknown();
+        } else if (allocation != null && facts.balance().isPositive()) {
+            Projection baseline = plans.baseline(facts);
             saved =
                     InterestSaved.of(
                             baseline, allocation.totalInterest(), allocation.payoffMonth());
             if (baseline instanceof Projection.Cleared cleared && !allocation.months().isEmpty()) {
                 beforeAfter =
                         beforeAfterOf(
-                                first, cleared.months(), allocation.months(), debt.currency());
+                                YearMonth.from(balances.today()),
+                                cleared.months(),
+                                allocation.months(),
+                                debt.currency());
             }
         }
         return new DebtDetailView(
@@ -740,22 +738,26 @@ public class DebtService {
             List<ProjectionMonth> baseline,
             List<ProjectionMonth> plan,
             Currency currency) {
+        // Each line from its own first month: the plan's from the plan's month 1, the baseline's
+        // from the debt's next payment month.
         int cap = PayoffPlanService.MAXIMUM_SERIES_POINTS;
+        YearMonth baselineFirst = baseline.get(0).month();
         BalanceSeries.Series baselineBalance =
-                BalanceSeries.of(first, BalanceSeries.openings(baseline), cap);
+                BalanceSeries.of(baselineFirst, BalanceSeries.openings(baseline), cap);
         BalanceSeries.Series planBalance =
                 BalanceSeries.of(first, BalanceSeries.openings(plan), cap);
         return new PlanView.BeforeAfter(
                 baselineBalance.points(),
                 planBalance.points(),
                 BalanceSeries.of(
-                                first,
-                                InterestSaved.cumulativeInterest(List.of(baseline), currency),
+                                baselineFirst,
+                                InterestSaved.cumulativeInterest(
+                                        baselineFirst, List.of(baseline), currency),
                                 cap)
                         .points(),
                 BalanceSeries.of(
                                 first,
-                                InterestSaved.cumulativeInterest(List.of(plan), currency),
+                                InterestSaved.cumulativeInterest(first, List.of(plan), currency),
                                 cap)
                         .points(),
                 Math.max(baselineBalance.stride(), planBalance.stride()));

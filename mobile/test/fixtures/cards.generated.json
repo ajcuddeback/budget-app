@@ -3927,38 +3927,39 @@
         "baselineInterest" : "20.2800",
         "planInterest" : "20.2800",
         "saved" : "0.0000",
-        "baselinePayoffMonth" : "2027-06",
+        "baselinePayoffMonth" : "2027-07",
         "planPayoffMonth" : "2027-06",
-        "monthsSooner" : 0,
-        "reason" : null
+        "monthsSooner" : 1,
+        "reason" : null,
+        "excludedNoRate" : 0
       },
       "beforeAfter" : {
         "baselineBalance" : [ {
-          "month" : "2026-11",
+          "month" : "2026-12",
           "balance" : "243.2900"
         }, {
-          "month" : "2026-12",
+          "month" : "2027-01",
           "balance" : "212.9300"
         }, {
-          "month" : "2027-01",
+          "month" : "2027-02",
           "balance" : "181.9900"
         }, {
-          "month" : "2027-02",
+          "month" : "2027-03",
           "balance" : "150.4600"
         }, {
-          "month" : "2027-03",
+          "month" : "2027-04",
           "balance" : "118.3300"
         }, {
-          "month" : "2027-04",
+          "month" : "2027-05",
           "balance" : "85.5900"
         }, {
-          "month" : "2027-05",
+          "month" : "2027-06",
           "balance" : "52.2200"
         }, {
-          "month" : "2027-06",
+          "month" : "2027-07",
           "balance" : "18.2200"
         }, {
-          "month" : "2027-07",
+          "month" : "2027-08",
           "balance" : "0.0000"
         } ],
         "planBalance" : [ {
@@ -3990,31 +3991,31 @@
           "balance" : "0.0000"
         } ],
         "baselineInterest" : [ {
-          "month" : "2026-11",
+          "month" : "2026-12",
           "balance" : "0.0000"
         }, {
-          "month" : "2026-12",
+          "month" : "2027-01",
           "balance" : "4.6400"
         }, {
-          "month" : "2027-01",
+          "month" : "2027-02",
           "balance" : "8.7000"
         }, {
-          "month" : "2027-02",
+          "month" : "2027-03",
           "balance" : "12.1700"
         }, {
-          "month" : "2027-03",
+          "month" : "2027-04",
           "balance" : "15.0400"
         }, {
-          "month" : "2027-04",
+          "month" : "2027-05",
           "balance" : "17.3000"
         }, {
-          "month" : "2027-05",
+          "month" : "2027-06",
           "balance" : "18.9300"
         }, {
-          "month" : "2027-06",
+          "month" : "2027-07",
           "balance" : "19.9300"
         }, {
-          "month" : "2027-07",
+          "month" : "2027-08",
           "balance" : "20.2800"
         } ],
         "planInterest" : [ {
@@ -4949,7 +4950,8 @@
               "baselinePayoffMonth" : "2027-04",
               "planPayoffMonth" : "2027-04",
               "monthsSooner" : 0,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -5080,7 +5082,8 @@
           "baselinePayoffMonth" : "2027-04",
           "planPayoffMonth" : "2027-04",
           "monthsSooner" : 0,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -5258,7 +5261,8 @@
           "baselinePayoffMonth" : "2027-04",
           "planPayoffMonth" : "2027-04",
           "monthsSooner" : 0,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -6247,7 +6251,8 @@
               "baselinePayoffMonth" : "2027-06",
               "planPayoffMonth" : "2027-06",
               "monthsSooner" : 0,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -6396,7 +6401,8 @@
           "baselinePayoffMonth" : "2027-06",
           "planPayoffMonth" : "2027-06",
           "monthsSooner" : 0,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -6604,7 +6610,8 @@
           "baselinePayoffMonth" : "2027-06",
           "planPayoffMonth" : "2027-06",
           "monthsSooner" : 0,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }

@@ -117,6 +117,12 @@ frontend/.angular/
 *.pem
 *.p12
 *.jks
+# The Android release key (docs/guides/android-release-signing.md) lives only in GitHub secrets
+# and the owner's own backup, never in a checkout.
+*.keystore
+*.keystore.b64
+*.jks.b64
+key.properties
 id_rsa*
 
 # --- Local Claude overrides ---

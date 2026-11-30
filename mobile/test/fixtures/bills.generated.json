@@ -2677,7 +2677,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -2700,10 +2701,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -2736,7 +2738,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -3256,7 +3259,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -3264,55 +3268,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -3518,55 +3522,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -3845,7 +3849,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -3939,10 +3944,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -4063,7 +4069,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -8325,7 +8332,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -8348,10 +8356,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -8384,7 +8393,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -8904,7 +8914,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -8912,55 +8923,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -9166,55 +9177,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -9493,7 +9504,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -9587,10 +9599,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -9711,7 +9724,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -12555,7 +12569,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -12578,10 +12593,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -12614,7 +12630,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -13134,7 +13151,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -13142,55 +13160,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -13396,55 +13414,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -13723,7 +13741,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -13817,10 +13836,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -13941,7 +13961,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -16737,7 +16758,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -16760,10 +16782,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -16796,7 +16819,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -17316,7 +17340,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -17324,55 +17349,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -17578,55 +17603,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -17905,7 +17930,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -17999,10 +18025,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -18123,7 +18150,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -20913,7 +20941,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -20936,10 +20965,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -20972,7 +21002,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -21492,7 +21523,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -21500,55 +21532,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -21754,55 +21786,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -22081,7 +22113,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -22175,10 +22208,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -22299,7 +22333,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -25119,7 +25154,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -25142,10 +25178,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -25178,7 +25215,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -25698,7 +25736,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -25706,55 +25745,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -25960,55 +25999,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -26287,7 +26326,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -26381,10 +26421,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -26505,7 +26546,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -29336,7 +29378,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -29359,10 +29402,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -29395,7 +29439,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -29915,7 +29960,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -29923,55 +29969,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -30177,55 +30223,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -30504,7 +30550,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -30598,10 +30645,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -30722,7 +30770,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -33591,7 +33640,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -33614,10 +33664,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -33650,7 +33701,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -34170,7 +34222,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -34178,55 +34231,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -34432,55 +34485,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -34759,7 +34812,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -34853,10 +34907,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -34977,7 +35032,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -38016,7 +38072,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -38039,10 +38096,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -38075,7 +38133,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -38595,7 +38654,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -38603,55 +38663,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -38857,55 +38917,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -39184,7 +39244,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -39278,10 +39339,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -39402,7 +39464,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -42491,7 +42554,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -42514,10 +42578,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -42550,7 +42615,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -43070,7 +43136,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -43078,55 +43145,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -43332,55 +43399,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -43659,7 +43726,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -43753,10 +43821,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -43877,7 +43946,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -46740,7 +46810,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -46763,10 +46834,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -46799,7 +46871,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -47319,7 +47392,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -47327,55 +47401,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -47581,55 +47655,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -47908,7 +47982,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -48002,10 +48077,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -48126,7 +48202,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -51049,7 +51126,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -51072,10 +51150,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -51108,7 +51187,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -51628,7 +51708,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -51636,55 +51717,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -51890,55 +51971,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -52217,7 +52298,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -52311,10 +52393,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -52435,7 +52518,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -55269,7 +55353,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -55292,10 +55377,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -55328,7 +55414,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -55848,7 +55935,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -55856,55 +55944,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -56110,55 +56198,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -56437,7 +56525,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -56531,10 +56620,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -56655,7 +56745,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -59553,7 +59644,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -59576,10 +59668,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -59612,7 +59705,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -60132,7 +60226,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -60140,55 +60235,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -60394,55 +60489,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -60721,7 +60816,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -60815,10 +60911,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -60939,7 +61036,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -63903,7 +64001,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -63926,10 +64025,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -63962,7 +64062,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -64482,7 +64583,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -64490,55 +64592,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -64744,55 +64846,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -65071,7 +65173,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -65165,10 +65268,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -65289,7 +65393,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -68236,7 +68341,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -68259,10 +68365,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -68295,7 +68402,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -68815,7 +68923,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -68823,55 +68932,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -69077,55 +69186,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -69404,7 +69513,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -69498,10 +69608,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -69622,7 +69733,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -72576,7 +72688,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -72599,10 +72712,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -72635,7 +72749,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -73155,7 +73270,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -73163,55 +73279,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -73417,55 +73533,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -73744,7 +73860,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -73838,10 +73955,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -73962,7 +74080,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -76828,7 +76947,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -76851,10 +76971,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -76887,7 +77008,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -77407,7 +77529,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -77415,55 +77538,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -77669,55 +77792,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -77996,7 +78119,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -78090,10 +78214,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -78214,7 +78339,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -80999,7 +81125,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -81022,10 +81149,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -81058,7 +81186,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -81578,7 +81707,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -81586,55 +81716,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -81840,55 +81970,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -82167,7 +82297,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -82261,10 +82392,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -82385,7 +82517,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -85177,7 +85310,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -85200,10 +85334,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -85236,7 +85371,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -85756,7 +85892,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -85764,55 +85901,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -86018,55 +86155,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -86345,7 +86482,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -86439,10 +86577,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -86563,7 +86702,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -89342,7 +89482,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -89365,10 +89506,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -89401,7 +89543,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -89921,7 +90064,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -89929,55 +90073,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -90183,55 +90327,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -90510,7 +90654,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -90604,10 +90749,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -90728,7 +90874,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -93594,7 +93741,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -93617,10 +93765,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -93653,7 +93802,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -94173,7 +94323,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -94181,55 +94332,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -94435,55 +94586,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -94762,7 +94913,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -94856,10 +95008,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -94980,7 +95133,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -97931,7 +98085,8 @@
               "baselinePayoffMonth" : "2031-02",
               "planPayoffMonth" : "2028-01",
               "monthsSooner" : 37,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -97954,10 +98109,11 @@
               "baselineInterest" : "1027.5000",
               "planInterest" : "882.1800",
               "saved" : "145.3200",
-              "baselinePayoffMonth" : "2029-06",
+              "baselinePayoffMonth" : "2029-07",
               "planPayoffMonth" : "2028-08",
-              "monthsSooner" : 10,
-              "reason" : null
+              "monthsSooner" : 11,
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -97990,7 +98146,8 @@
               "baselinePayoffMonth" : "2034-09",
               "planPayoffMonth" : "2029-04",
               "monthsSooner" : 65,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -98510,7 +98667,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -98518,55 +98676,55 @@
             "balance" : "26480.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "25677.0900"
+            "balance" : "25963.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "24795.8900"
+            "balance" : "25085.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "23901.9500"
+            "balance" : "24194.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "22995.0000"
+            "balance" : "23291.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "22074.7300"
+            "balance" : "22373.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "21140.8600"
+            "balance" : "21443.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "20193.0700"
+            "balance" : "20498.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "19231.0500"
+            "balance" : "19539.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "18254.4700"
+            "balance" : "18566.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "17263.0000"
+            "balance" : "17578.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "16256.2800"
+            "balance" : "16575.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "15233.9500"
+            "balance" : "15556.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "14195.6600"
+            "balance" : "14521.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "13141.0200"
+            "balance" : "13470.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "12069.6200"
+            "balance" : "12402.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "10981.0600"
+            "balance" : "11317.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "9874.9300"
+            "balance" : "10214.8500"
           }, {
             "month" : "2029-08",
             "balance" : "9386.8300"
@@ -98772,55 +98930,55 @@
             "balance" : "0.0000"
           }, {
             "month" : "2026-10",
-            "balance" : "302.0900"
+            "balance" : "246.8100"
           }, {
             "month" : "2026-12",
-            "balance" : "710.8900"
+            "balance" : "658.6800"
           }, {
             "month" : "2027-02",
-            "balance" : "1106.9500"
+            "balance" : "1057.8400"
           }, {
             "month" : "2027-04",
-            "balance" : "1490.0000"
+            "balance" : "1444.0200"
           }, {
             "month" : "2027-06",
-            "balance" : "1859.7300"
+            "balance" : "1816.9200"
           }, {
             "month" : "2027-08",
-            "balance" : "2215.8600"
+            "balance" : "2176.2500"
           }, {
             "month" : "2027-10",
-            "balance" : "2558.0700"
+            "balance" : "2521.6900"
           }, {
             "month" : "2027-12",
-            "balance" : "2886.0500"
+            "balance" : "2852.9400"
           }, {
             "month" : "2028-02",
-            "balance" : "3199.4700"
+            "balance" : "3169.6600"
           }, {
             "month" : "2028-04",
-            "balance" : "3498.0000"
+            "balance" : "3471.5300"
           }, {
             "month" : "2028-06",
-            "balance" : "3781.2800"
+            "balance" : "3758.1900"
           }, {
             "month" : "2028-08",
-            "balance" : "4048.9500"
+            "balance" : "4029.2700"
           }, {
             "month" : "2028-10",
-            "balance" : "4300.6600"
+            "balance" : "4284.4200"
           }, {
             "month" : "2028-12",
-            "balance" : "4536.0200"
+            "balance" : "4523.2700"
           }, {
             "month" : "2029-02",
-            "balance" : "4754.6200"
+            "balance" : "4745.3900"
           }, {
             "month" : "2029-04",
-            "balance" : "4956.0600"
+            "balance" : "4950.3900"
           }, {
             "month" : "2029-06",
-            "balance" : "5139.9300"
+            "balance" : "5137.8500"
           }, {
             "month" : "2029-08",
             "balance" : "5307.3300"
@@ -99099,7 +99257,8 @@
           "baselinePayoffMonth" : "2031-02",
           "planPayoffMonth" : "2028-01",
           "monthsSooner" : 37,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "CAR_LOAN",
@@ -99193,10 +99352,11 @@
           "baselineInterest" : "1027.5000",
           "planInterest" : "882.1800",
           "saved" : "145.3200",
-          "baselinePayoffMonth" : "2029-06",
+          "baselinePayoffMonth" : "2029-07",
           "planPayoffMonth" : "2028-08",
-          "monthsSooner" : 10,
-          "reason" : null
+          "monthsSooner" : 11,
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "STUDENT_LOAN",
@@ -99317,7 +99477,8 @@
           "baselinePayoffMonth" : "2034-09",
           "planPayoffMonth" : "2029-04",
           "monthsSooner" : 65,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }

@@ -1304,4 +1304,58 @@ describe('DebtPlanPage', () => {
     );
     expect(text(fixture)).toContain('An estimate');
   });
+
+  it('leaves a debt with no rate out of the totals and says so, never as a saving', async () => {
+    const total = {
+      baselineInterest: '9100.0000',
+      planInterest: '3120.0000',
+      saved: '5980.0000',
+      baselinePayoffMonth: '2034-09',
+      planPayoffMonth: '2029-06',
+      monthsSooner: 63,
+      reason: null,
+      excludedNoRate: 1,
+    };
+    const noRate = {
+      baselineInterest: null,
+      planInterest: null,
+      saved: null,
+      baselinePayoffMonth: null,
+      planPayoffMonth: null,
+      monthsSooner: null,
+      reason: 'rate-unknown',
+      excludedNoRate: 1,
+    };
+    const type = (name: string, interestSaved: typeof total | typeof noRate) => ({
+      type: name,
+      currency: 'GBP',
+      debtCount: 1,
+      owed: '6180.0000',
+      debtFreeMonth: '2029-06',
+      paidOffMonth: null,
+      reason: null,
+      series: [],
+      seriesMonthStride: 1,
+      interestSaved,
+    });
+    const fixture = await render({
+      plan: planOf({
+        groups: [type('CREDIT_CARD', total), type('PERSONAL_LOAN', noRate)],
+        currencies: [groupOf({ interestSaved: total, beforeAfter: null })],
+      }),
+    });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(text(fixture)).toContain('This excludes 1 debt with no rate.');
+    const groups = Array.from(root.querySelectorAll('.type-group')).map((item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(groups.find((group) => group?.includes('Credit card'))).toContain(
+      'Saves £5,980.00 against each at its own minimum (excludes 1 debt with no rate).',
+    );
+    expect(groups.find((group) => group?.includes('Personal loan'))).toContain(
+      'Add the interest rate to see interest saved.',
+    );
+    expect(groups.find((group) => group?.includes('Personal loan'))).not.toContain('£0.00');
+  });
 });

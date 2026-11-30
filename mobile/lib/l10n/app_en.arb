@@ -5459,9 +5459,43 @@
   "@debt_saved_estimate": {
     "description": "Web en.json \"debt.saved.estimate\"."
   },
+  "debt_saved_excludesMany": "This excludes {count} debts with no rate.",
+  "@debt_saved_excludesMany": {
+    "description": "Web en.json \"debt.saved.excludesMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_excludesOne": "This excludes 1 debt with no rate.",
+  "@debt_saved_excludesOne": {
+    "description": "Web en.json \"debt.saved.excludesOne\"."
+  },
   "debt_saved_groupLine": "Saves {saved} against each at its own minimum.",
   "@debt_saved_groupLine": {
     "description": "Web en.json \"debt.saved.groupLine\".",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_groupLineExcludesMany": "Saves {saved} against each at its own minimum (excludes {count} debts with no rate).",
+  "@debt_saved_groupLineExcludesMany": {
+    "description": "Web en.json \"debt.saved.groupLineExcludesMany\".",
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_saved_groupLineExcludesOne": "Saves {saved} against each at its own minimum (excludes 1 debt with no rate).",
+  "@debt_saved_groupLineExcludesOne": {
+    "description": "Web en.json \"debt.saved.groupLineExcludesOne\".",
     "placeholders": {
       "saved": {
         "type": "String"
@@ -5536,6 +5570,10 @@
   "debt_saved_reason_never_clears": "There is no saving to show: this plan does not clear every debt.",
   "@debt_saved_reason_never_clears": {
     "description": "Web en.json \"debt.saved.reason.never-clears\"."
+  },
+  "debt_saved_reason_rate_unknown": "Add the interest rate to see interest saved.",
+  "@debt_saved_reason_rate_unknown": {
+    "description": "Web en.json \"debt.saved.reason.rate-unknown\"."
   },
   "debt_saved_sameMonth": "You save {baseline} − {plan} = {saved}, finishing the same month.",
   "@debt_saved_sameMonth": {

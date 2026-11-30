@@ -21,10 +21,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   longer turns it into **Other loan**; the type is sent only when you choose a new one. (#37)
 - **A debt paid by a bill follows that bill.** A fortnightly bill pays 26 times a year, so two
   months a year have three payments. A mortgage's escrow, mortgage insurance and fees can be
-  named for each payment, and the page shows the split: *"$2,100.00 payment: $1,500.00 to the
-  loan ($153.32 extra)"*. A debt can also carry a regular extra of its own each month. Until you
-  say what a bill above the minimum pays, only the minimum counts: the debt's page asks *"Your
-  $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?"* (#46)
+  named for each payment, and the page shows the split: _"$2,100.00 payment: $1,500.00 to the
+  loan ($153.32 extra)"_. A debt can also carry a regular extra of its own each month. Until you
+  say what a bill above the minimum pays, only the minimum counts: the debt's page asks _"Your
+  $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?"_ (#46)
 - **Debts grouped by type.** The debt plan shows when each kind of debt is gone, soonest first,
   with what is owed on it. Grouping changes no order and no payment. (#48)
 - **Interest saved, and the schedule.** The plan and each debt show the interest saved against
@@ -39,6 +39,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   onto this debt**, and the plan says when snowball gives the same date. (#56)
 - **Payoff markers on Balance to zero**: each debt's payoff month is marked on the chart and
   listed under it.
+- **Interest saved needs a rate.** A debt with no interest rate now says _Add the interest rate to
+  see interest saved_ instead of showing $0, and the totals for its type and the plan leave it out
+  and say so (_excludes 1 debt with no rate_). On a debt's page, _each debt at its own minimum_ now
+  starts from the debt's next payment, as _Gone by_ does, so a debt paying only its minimum shows
+  the same month for both.
 - **Credit cards have a page of their own**, on the web and on the phone: what the card owes, how
   much of your limit that is, each purchase not yet paid with how long it has waited, and recent
   payments. **Pay from…** records one transfer from the account you choose and ticks off the
@@ -72,6 +77,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   bills or debts behind it says why — nothing planned this month, another currency, or archived —
   and links to where to change it. (#53)
 
+- **The Android app now comes from GitHub Releases, and Obtainium keeps it up to date.** Each
+  release attaches `budget-owl-<version>.apk`, signed with the project's own release key, and its
+  SHA-256 checksum. Install Obtainium and add `https://github.com/ajcuddeback/budget-app`; the
+  phone page of the user guide has the steps. A build of your own still works, and says it is
+  signed with your computer's key. (#38)
+
 ### Upgrading
 
 - Upgrade the server before installing the new phone app: a new phone sends a debt's type, which
@@ -83,6 +94,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   by one either way for the same yearly total.
 - New phone builds read the new plan figures only from an upgraded server; an older phone keeps
   working against the new server.
+- After upgrading, a debt whose payment day has passed this month can read its _each at its own
+  minimum_ date a month later than before, now matching its _Gone by_. An older phone shows a debt
+  with no rate as _this plan does not clear every debt_ rather than asking for the rate.
 - Purchases on a card recorded before this version are not listed as unpaid; the card's balance is
   unchanged and paying the whole balance still pays them. Debts already linked to a card keep their
   own balance. Update the server before the phone.
@@ -96,6 +110,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **What's left is unchanged to the cent** after upgrading; it is only grouped differently. A bill
   linked to a debt moves from Bills to Debt payments, so Bills goes down by what Debt payments
   goes up. An older phone keeps showing the five figures it showed before.
+- **once, on each Android phone, sign out, uninstall Budget Owl and install it again
+  with Obtainium.** Every earlier APK was signed with the key of the computer that built it, so the
+  signed release cannot install over it. Uninstalling erases only the app's copy on the phone;
+  nothing on the server changes, and signing out first ends that phone's old sign-in (otherwise
+  sign it out from Devices on the web). From then on each release updates the last. As before,
+  upgrade the server before accepting a phone update. (#38)
 
 ## [0.4.0] - 2026-11-29
 

@@ -51,6 +51,7 @@ import {
   TypeGroup,
   balanceSourceKey,
   debtTypeKey,
+  excludedNoRateKey,
   projectionReasonKey,
   heldFlat,
   savedReasonKey,
@@ -413,14 +414,28 @@ export class DebtPlanPage {
         group.debtCount === 1
           ? { key: 'debt.groups.owedOne', params: { owed } }
           : { key: 'debt.groups.owedMany', params: { owed, count: group.debtCount } },
-      saved:
-        saved && saved.reason === null && saved.saved !== null
-          ? {
-              key: 'debt.saved.groupLine',
-              params: { saved: this.money(saved.saved, group.currency) },
-            }
-          : null,
+      saved: this.groupSaved(saved ?? null, group.currency),
     };
+  }
+
+  /**
+   * A type's saving in one line: the figure, saying when it leaves out a debt with no rate, or
+   * the ask for a rate where that is all the type has.
+   */
+  private groupSaved(saved: InterestSaved | null, currency: string): Said | null {
+    if (saved?.reason === 'rate-unknown') {
+      return { key: 'debt.saved.reason.rate-unknown' };
+    }
+    if (!saved || saved.reason !== null || saved.saved === null) {
+      return null;
+    }
+    const params = { saved: this.money(saved.saved, currency) };
+    const excluded = saved.excludedNoRate ?? 0;
+    return excluded === 0
+      ? { key: 'debt.saved.groupLine', params }
+      : excluded === 1
+        ? { key: 'debt.saved.groupLineExcludesOne', params }
+        : { key: 'debt.saved.groupLineExcludesMany', params: { ...params, count: excluded } };
   }
 
   /** Debts outside every ladder — settled, or at zero. Listed, never silently dropped. */
@@ -925,9 +940,10 @@ export class DebtPlanPage {
     if (saved === null) {
       return null;
     }
+    const excluded = excludedNoRateKey(saved);
     if (saved.reason !== null || saved.saved === null) {
       return {
-        lines: [{ key: savedReasonKey(saved.reason) }],
+        lines: [{ key: savedReasonKey(saved.reason) }, ...(excluded ? [excluded] : [])],
         interest: [],
         balance: [],
       };
@@ -965,6 +981,7 @@ export class DebtPlanPage {
           },
         },
         sum,
+        ...(excluded ? [excluded] : []),
         { key: 'debt.saved.estimate' },
       ],
       interest: lines

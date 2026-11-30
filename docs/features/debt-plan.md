@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-29 (a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words)
+- **Last updated:** 2026-11-29 (a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -308,8 +308,11 @@ and every later rung's date are unchanged by the payoff.
 under the header strip. Archiving or deleting a debt frees nothing; reopening one takes its minimum
 back into the ladder. Minimums are always paid, so no total is below them. An extra of zero plans the minimums alone, and
 a household with no plan row is planned at its minimums. A debt with no minimum still gets the extra
-when it is its turn. A plan that pays nothing at all — no debt has a minimum and there is no extra —
-ranks nothing and dates each debt as `never-clears`. Another currency's group is planned at its own
+when it is its turn. A plan that pays nothing at all — no debt has a minimum, there is no extra, and
+no debt pays anything of its own — ranks nothing and dates each debt as `never-clears`, decided
+before iterating (`PayoffLadder.clearsNothingEver`). So does one whose most in any month is under
+one minor unit (a debt's own extra of `0.0001`) when every balance's interest outgrows it; at 0%
+such dust does reduce a balance, so that plan is iterated to the 600-month cap like any other. Another currency's group is planned at its own
 minimums, because the extra is in the base currency.
 
 `monthlyAmount` stays in every plan response as that total, for a client that predates the extra.
@@ -419,6 +422,17 @@ months. A debt whose minimum alone never clears has no baseline, and a group or 
 it shows no saving, with the reason. Everything is an estimate on the monthly-interest rule and is
 labelled so.
 
+**A debt with no rate has no saving** (`reason: rate-unknown`, every figure null). A rate that was
+neither entered nor derivable is ranked as 0% ([Known gaps](#known-gaps)), and at 0% both the
+baseline and the plan charge it nothing, so its saving would read as a confident $0. Both clients
+say *"Add the interest rate to see interest saved."* instead. A group's or the plan's total
+**leaves it out** — its interest, its months and its lines on both before-and-after charts — and
+says so: `excludedNoRate` counts what was left out, and the clients add *"This excludes 1 debt with
+no rate."* (*"Saves $5,980.00 against each at its own minimum (excludes 1 debt with no rate)."* on
+a type's line). A total whose every debt has no rate is `rate-unknown` itself. An older client
+ignores `excludedNoRate` and words `rate-unknown` as its catch-all *"this plan does not clear every
+debt"*: wrong words, no wrong figure.
+
 **Before and after** is drawn twice: cumulative interest, and remaining balance, each baseline
 against the plan, on the plan page for the plan and on the debt page for the debt. The debt page's
 balance chart already carries the baseline as its at-minimum line.
@@ -428,12 +442,20 @@ April 2035 in your plan (roll-over from Dec 2030)"*. *Gone by* is still the debt
 which the chart's last point matches. It says *payment*, not *minimum*: the debt's own projection
 includes its own regular extra and the confirmed part of its bill above the minimum.
 
-**The baseline starts at the plan's month 1; *Gone by* starts at the debt's next payment month.**
-They can differ by a month for the same payments. A debt whose linked bill is already paid this
-month (the demo mortgage: bill on the 1st, read on the 20th) is dated from next month on its own,
-so its *Gone by* is February 2052, while *each debt at its own minimum* pays from this month, like
-the plan it is compared against, and reads January 2052 with the same total interest. The saving
-compares like with like. Both dates appear on the same page, each in its own sentence.
+**The baseline starts where *Gone by* does: the debt's next payment month** ([Payoff dates are
+months, not days](#payoff-dates-are-months-not-days)), on the plan and on the debt's page alike, so
+a debt has one saving wherever it is shown. A debt that pays only its minimum therefore has its
+baseline in its *Gone by* month, with the same total interest, and saves $0 against a plan that
+gives it nothing extra (`DebtInterestSavedIT`). Before the audit follow-up of 2026-11-29 the
+baseline started at the plan's month 1, and the demo mortgage (bill on the 1st, read on the 20th) read *Gone by* February 2052 against a
+January 2052 baseline. On the plan's before-and-after charts the lines are summed by calendar month,
+and a debt whose baseline starts next month is owed its balance until then.
+
+*In your plan* still starts at the plan's month 1, which is this month for every rung. A debt
+whose payment day has passed this month with nothing recorded is paid again in month 1 by the plan
+and not by its own projection, so *in your plan* can be a month before *Gone by* for the same
+payments, and the saving's months then say *a month sooner* at $0. Recorded as a known gap; moving
+the ladder's month 1 would move every such debt's plan date on upgrade.
 
 ### The schedule
 
@@ -924,7 +946,9 @@ existed:
 changing `billId` without either unconfirms it. On every debt, those fields back, plus `billPayment`
 (the split, or null without a cadence), `planPayoffMonth`, `rollOver` and `originationCheck`. On the
 debt detail, `interestSaved` and the before/after series. On the plan, `groups`, and on each currency
-and rung `interestSaved`, `rollOver`, `noRollOver` and `returned`.
+and rung `interestSaved`, `rollOver`, `noRollOver` and `returned`. Every `interestSaved` also
+carries `excludedNoRate` (0 for one debt), and its `reason` may be `rate-unknown`; both are added
+fields, and a client a release behind ignores the first.
 
 `/api/debt-plan` is **singular** because there is exactly one per household (ADR-0026), like
 `/api/periods/{period}/summary`.
@@ -1540,6 +1564,11 @@ bounded and these unbounded:
   available rather than showing a figure nobody can check. Ranking it at 0% puts it last under
   avalanche, which is the wrong end for a card: the alternative — dropping it from the plan — would
   understate the household's commitments, which is worse. Fixed by the household entering the rate.
+  Its interest saved is `rate-unknown`, never a figure worked out at 0%, and totals leave it out
+  and say so ([Interest saved](#interest-saved-and-the-two-baselines)).
+- **The plan's month 1 pays a debt whose payment day has already passed this month** when nothing
+  was recorded, while its own projection starts next month. So *in your plan* can be a month before
+  *Gone by* for a debt with no extra, and its saving read *a month sooner* at $0.
 - **A back-dated payment's split is taken against today's balance.** The interest on a payment the
   household forgot last month is `round(balance_now × apr ÷ 1200)`, not the balance as it stood on
   that date: reconstructing a balance as at an arbitrary past day needs a per-day ledger this slice
