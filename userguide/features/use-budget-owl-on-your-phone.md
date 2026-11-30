@@ -363,14 +363,14 @@ Most of Budget Owl works the same way on your phone, and the other guides apply 
 are the differences.
 
 **Five tabs along the bottom: Home, Transactions, Bills, Accounts and More.** Everything else is
-under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Envelopes**, **Categories**,
+under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Assets**, **Net worth**, **Envelopes**, **Categories**,
 **Insights**, **Import**, **Household**, **Devices** and **Preferences**, plus **Admin** for the
 person who runs the server.
 
 **Home is where the app opens.** It shows how this month is going: **What's left this month**
 (your income less what's committed, as on the
 [Bills tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
-left, your **Accounts**, **Goals** and **Debt plan**. Select a card to open its screen, or a goal
+left, your **Accounts**, **Goals**, **Debt plan** and, once you have an asset, **Net worth**. Select a card to open its screen, or a goal
 to open that goal. You change things on each card's own screen; the one thing Home does itself is
 **Add envelope to this month**, at the top (see [Set up an envelope](set-up-an-envelope.md)). While
 a weekly check-in is waiting, its card is next: select **Start now** or **Continue** to do it.
@@ -379,7 +379,7 @@ a weekly check-in is waiting, its card is next: select **Start now** or **Contin
 
 ![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 
-![The More tab: Check-in, Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
+![The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
 
 - **Record a transaction** is a round button at the bottom right of **Transactions**. **Move money**
   is at the top.

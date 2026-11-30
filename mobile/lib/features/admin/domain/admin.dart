@@ -51,9 +51,15 @@ final class InstanceSettings {
     this.oidcIssuerUri,
     this.oidcClientId,
     this.oidcOwnerLoginAt,
+    this.metalPricesEnabled,
+    this.metalPricesSource,
   });
 
   factory InstanceSettings.fromJson(JsonMap json) => InstanceSettings(
+    metalPricesEnabled: json['metalPricesEnabled'] == null
+        ? null
+        : json.boolean('metalPricesEnabled'),
+    metalPricesSource: json.stringOrNull('metalPricesSource'),
     registrationOpen: json.boolean('registrationOpen'),
     passwordLoginEnabled: json.boolean('passwordLoginEnabled'),
     passwordLoginLocked: json.boolean('passwordLoginLocked'),
@@ -82,6 +88,12 @@ final class InstanceSettings {
 
   /// When an `OWNER` last signed in through the provider. Null is never.
   final DateTime? oidcOwnerLoginAt;
+
+  /// Live metal prices (ADR-0050). Null from a server a release behind, which gets no switch.
+  final bool? metalPricesEnabled;
+
+  /// The host the server would ask, from its environment.
+  final String? metalPricesSource;
 
   /// Sent back on every write: optimistic locking only works if the caller says what it read.
   final int version;

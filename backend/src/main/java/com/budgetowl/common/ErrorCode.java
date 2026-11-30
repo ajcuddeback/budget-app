@@ -271,6 +271,25 @@ public enum ErrorCode {
     GOAL_CURRENCY_MISMATCH(
             "goal-currency-mismatch", 422, "This account is in a different currency"),
 
+    /**
+     * A household is capped at {@code AssetService.MAXIMUM_PER_HOUSEHOLD} assets, and an asset at
+     * {@code AssetService.MAXIMUM_VALUES_PER_ASSET} recorded values. A cost control: net worth and
+     * its trend read every asset and every value.
+     */
+    ASSET_LIMIT_REACHED("asset-limit-reached", 409, "This household has too many assets"),
+
+    /**
+     * The debt already secures another asset. A loan counted against two homes would show equity
+     * that does not exist in one of them.
+     */
+    ASSET_DEBT_TAKEN("asset-debt-taken", 409, "This debt already secures another asset"),
+
+    /**
+     * A holding can follow the spot price only while the instance administrator has live metal
+     * prices switched on (ADR-0050). A manual value is always available.
+     */
+    METAL_PRICES_OFF("metal-prices-off", 422, "Live metal prices are switched off"),
+
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),
 

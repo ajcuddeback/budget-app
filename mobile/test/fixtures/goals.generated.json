@@ -509,6 +509,24 @@
   }, {
     "state" : "empty",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
     "path" : "/api/goals?includeArchived=true&page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -4018,6 +4036,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "plans",
@@ -9251,6 +9287,24 @@
   }, {
     "state" : "viewer",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
     "path" : "/api/goals?includeArchived=true&page=0&size=200",
     "auth" : "viewer",
     "request" : null,
@@ -14176,6 +14230,24 @@
   }, {
     "state" : "goal-added",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "goal-added",
+    "method" : "GET",
     "path" : "/api/goals?includeArchived=true&page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -19066,6 +19138,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "goal-added",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "goal-added",
@@ -24052,6 +24142,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "set-aside",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "set-aside",
@@ -29054,6 +29162,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "taken-out",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "taken-out",
@@ -34145,6 +34271,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "goal-edited",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "goal-edited",
@@ -39242,6 +39386,24 @@
   }, {
     "state" : "plan-changed",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "plan-changed",
+    "method" : "GET",
     "path" : "/api/goals?includeArchived=true&page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -44217,6 +44379,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "contribution-removed",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "contribution-removed",
@@ -49214,6 +49394,24 @@
   }, {
     "state" : "archived",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "archived",
+    "method" : "GET",
     "path" : "/api/goals?includeArchived=true&page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -54207,6 +54405,24 @@
   }, {
     "state" : "unarchived",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "unarchived",
+    "method" : "GET",
     "path" : "/api/goals?includeArchived=true&page=0&size=200",
     "auth" : "owner",
     "request" : null,
@@ -59133,6 +59349,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "deleted",

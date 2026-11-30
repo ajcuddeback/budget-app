@@ -580,6 +580,24 @@
       "groups" : [ ]
     }
   }, {
+    "state" : "empty",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
     "state" : "invited",
     "method" : "GET",
     "path" : "/api/setup/status",
@@ -1161,6 +1179,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "member",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   } ]
 }

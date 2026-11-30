@@ -509,6 +509,24 @@
   }, {
     "state" : "empty",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
     "path" : "/api/reports/income-and-spending?from=2025-09&to=2026-08",
     "auth" : "owner",
     "requestHeaders" : {
@@ -1432,6 +1450,30 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "two-currencies",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "5927.8000",
+      "assets" : "0.0000",
+      "accounts" : "5927.8000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-berlin-savings",
+        "name" : "Berlin Savings",
+        "amount" : "1978.2000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "two-currencies",

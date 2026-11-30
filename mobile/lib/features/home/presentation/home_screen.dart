@@ -13,6 +13,8 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
     show accountTitle, groupByCurrency;
+import 'package:budget_owl/features/assets/data/assets_repository.dart';
+import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
@@ -69,8 +71,10 @@ class HomeScreen extends ConsumerWidget {
     final accounts = ref.watch(accountsProvider);
     final goals = ref.watch(goalsProvider);
     final debt = ref.watch(debtPlanProvider);
+    final worth = ref.watch(netWorthProvider);
 
     Future<void> refresh() => Future.wait([
+      ref.read(netWorthProvider.notifier).refresh(),
       ref.read(checkInProvider(null).notifier).refresh(),
       ref.read(periodSummaryProvider(period).notifier).refresh(),
       ref.read(billsProvider(BillsQuery(period)).notifier).refresh(),
@@ -138,6 +142,7 @@ class HomeScreen extends ConsumerWidget {
           _AccountsCard(snapshot: accounts),
           _GoalsCard(snapshot: goals),
           _DebtCard(snapshot: debt),
+          _NetWorthCard(snapshot: worth),
         ],
       ),
     );
@@ -597,6 +602,30 @@ class _GoalRow extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// 8. Net worth, restated from `GET /api/net-worth`. Shown only once the household has an asset,
+/// and never while unknown: a household that records no assets sees Home as it was.
+class _NetWorthCard extends StatelessWidget {
+  const _NetWorthCard({required this.snapshot});
+
+  final Snapshot<NetWorth> snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = snapshot.data;
+    if (w == null || w.assetCount == 0) return const SizedBox.shrink();
+    final l = context.l10n;
+    String m(String wire) => context.money(Money.fromWire(wire, w.currency));
+    return _HomeCard(
+      title: l.home_netWorth_heading,
+      onOpen: () => context.go('/more/net-worth'),
+      children: [
+        Sentence(m(w.netWorth), style: Theme.of(context).textTheme.titleMedium),
+        CardNote(l.home_netWorth_parts(m(w.assets), m(w.accounts), m(w.debts))),
+      ],
+    );
+  }
 }
 
 /// 7. Debt: the plan currency's group — what is owed, how many debts, and when they clear.

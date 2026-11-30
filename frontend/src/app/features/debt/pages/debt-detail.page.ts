@@ -30,6 +30,9 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { Asset } from '../../assets/data/asset.models';
+import { debtEquitySaid } from '../../assets/data/asset-text';
+import { AssetsService } from '../../assets/data/assets.service';
 import { Bill } from '../../bills/data/bills.models';
 import { BillsService } from '../../bills/data/bills.service';
 import { ConfirmEstimateComponent } from '../components/confirm-estimate.component';
@@ -151,6 +154,7 @@ interface PaymentRow {
 })
 export class DebtDetailPage {
   private readonly debtsService = inject(DebtsService);
+  private readonly assetsService = inject(AssetsService);
   private readonly accountsService = inject(AccountsService);
   private readonly billsService = inject(BillsService);
   private readonly auth = inject(AuthService);
@@ -167,6 +171,20 @@ export class DebtDetailPage {
   protected readonly noHousehold = signal(false);
 
   protected readonly detail = signal<DebtDetail | null>(null);
+  private readonly securedAsset = signal<Asset | null>(null);
+
+  /** "Home equity $142,000.00 · value $410,000.00, owed $268,000.00, updated Nov 2026". */
+  protected readonly equity = computed(() => {
+    const asset = this.securedAsset();
+    return asset === null
+      ? null
+      : debtEquitySaid(asset, {
+          money: (amount, currency) => this.i18n.formatMoney(amount, currency),
+          month: (period) => this.i18n.formatMonth(period),
+          date: (iso) => this.i18n.formatDate(iso),
+          duration: (seconds) => this.i18n.duration(seconds),
+        });
+  });
   private readonly payments = signal<readonly DebtPayment[]>([]);
   private readonly paymentTotal = signal(0);
   private readonly siblings = signal<readonly Debt[]>([]);
@@ -897,6 +915,13 @@ export class DebtDetailPage {
     // Its own request, and never a reason to fail the page: a server that predates it has none.
     this.schedule.set(
       await firstValueFrom(this.debtsService.schedule(id)).catch((): Schedule | null => null),
+    );
+    // The asset this debt secures, for the equity line. Its own request, and never a reason to fail
+    // the page: a server a release behind has no assets.
+    this.securedAsset.set(
+      await firstValueFrom(this.assetsService.securing(id))
+        .then((page) => page.content[0] ?? null)
+        .catch((): Asset | null => null),
     );
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);

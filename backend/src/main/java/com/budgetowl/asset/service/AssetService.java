@@ -1,0 +1,563 @@
+package com.budgetowl.asset.service;
+
+import com.budgetowl.asset.domain.Asset;
+import com.budgetowl.asset.domain.AssetKind;
+import com.budgetowl.asset.domain.AssetValuation;
+import com.budgetowl.asset.domain.AssetValue;
+import com.budgetowl.asset.domain.MassUnit;
+import com.budgetowl.asset.persistence.AssetRepository;
+import com.budgetowl.asset.persistence.AssetValueRepository;
+import com.budgetowl.asset.service.AssetCommands.AssetChanges;
+import com.budgetowl.asset.service.AssetCommands.NewAsset;
+import com.budgetowl.asset.service.AssetValuer.Valued;
+import com.budgetowl.asset.service.AssetViews.AssetView;
+import com.budgetowl.asset.service.AssetViews.EquityReason;
+import com.budgetowl.asset.service.AssetViews.Page;
+import com.budgetowl.asset.service.AssetViews.ValueView;
+import com.budgetowl.common.AmountText;
+import com.budgetowl.common.CalendarRange;
+import com.budgetowl.common.Change;
+import com.budgetowl.common.ConflictException;
+import com.budgetowl.common.ErrorCode;
+import com.budgetowl.common.InvalidRequestException;
+import com.budgetowl.common.Money;
+import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.web.PageResponse;
+import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.persistence.DebtRepository;
+import com.budgetowl.debt.service.DebtBalanceService;
+import com.budgetowl.debt.service.DebtFacts;
+import com.budgetowl.household.domain.Household;
+import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.instance.domain.Metal;
+import com.budgetowl.instance.service.MetalPriceService;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Assets: what a household owns that is not an account, and the equity in the ones a debt secures
+ * (docs/features/assets.md).
+ *
+ * <p>Scoping and roles work as everywhere else. Membership is resolved first and every repository
+ * call is given that household's id; another household's asset or debt is a {@code 404}. <b>On
+ * every write the role is checked before the asset is looked up</b>, so a {@code VIEWER} learns
+ * nothing about which ids exist. {@code fk_assets_debt} is composite on {@code (debt_id,
+ * household_id)}, so the database refuses a cross-household link too.
+ *
+ * <p><b>Nothing here logs a name, a value, a quantity or a note.</b> Audit lines carry ids.
+ */
+@Service
+public class AssetService {
+
+    /** A cost control: net worth and its trend read every asset. */
+    public static final int MAXIMUM_PER_HOUSEHOLD = 100;
+
+    /** Bounds the history the trend reads. */
+    public static final int MAXIMUM_VALUES_PER_ASSET = 1_000;
+
+    private static final Logger log = LoggerFactory.getLogger(AssetService.class);
+
+    private final MembershipService memberships;
+    private final AssetRepository assets;
+    private final AssetValueRepository values;
+    private final AssetValuer valuer;
+    private final DebtRepository debts;
+    private final DebtBalanceService debtBalances;
+    private final MetalPriceService metalPrices;
+    private final Clock clock;
+
+    public AssetService(
+            MembershipService memberships,
+            AssetRepository assets,
+            AssetValueRepository values,
+            AssetValuer valuer,
+            DebtRepository debts,
+            DebtBalanceService debtBalances,
+            MetalPriceService metalPrices,
+            Clock clock) {
+        this.memberships = memberships;
+        this.assets = assets;
+        this.values = values;
+        this.valuer = valuer;
+        this.debts = debts;
+        this.debtBalances = debtBalances;
+        this.metalPrices = metalPrices;
+        this.clock = clock;
+    }
+
+    // ------------------------------------------------------------------------------------ reads
+
+    /**
+     * The household's assets: kind, then name, then id. A {@code VIEWER} may read.
+     *
+     * @param debtId narrows the list to the asset securing this debt; an unknown or foreign debt
+     *     gives an empty page, never another household's asset
+     */
+    @Transactional(readOnly = true)
+    public Page<AssetView> list(UUID actorId, UUID debtId, int page, int size) {
+        Household household = memberships.requireMembership(actorId).household();
+        if (debtId != null) {
+            List<Asset> found =
+                    assets.findByHouseholdIdAndDebtId(household.id(), debtId)
+                            .map(List::of)
+                            .orElse(List.of());
+            return new Page<>(views(household.id(), found), 0, 1, found.size(), found.size());
+        }
+        org.springframework.data.domain.Page<Asset> found =
+                assets.findForHousehold(household.id(), pageable(page, size));
+        return new Page<>(
+                views(household.id(), found.getContent()),
+                found.getNumber(),
+                found.getSize(),
+                found.getTotalElements(),
+                found.getTotalPages());
+    }
+
+    @Transactional(readOnly = true)
+    public AssetView get(UUID actorId, UUID assetId) {
+        Household household = memberships.requireMembership(actorId).household();
+        return view(household.id(), require(assetId, household.id()));
+    }
+
+    /** The values typed for one asset, newest first. A {@code VIEWER} may read. */
+    @Transactional(readOnly = true)
+    public Page<ValueView> history(UUID actorId, UUID assetId, int page, int size) {
+        Household household = memberships.requireMembership(actorId).household();
+        Asset asset = require(assetId, household.id());
+        org.springframework.data.domain.Page<AssetValue> found =
+                values.findHistory(household.id(), asset.id(), pageable(page, size));
+        List<ValueView> content = new ArrayList<>(found.getNumberOfElements());
+        for (AssetValue row : found.getContent()) {
+            content.add(
+                    new ValueView(
+                            Money.of(row.value(), asset.currency()),
+                            row.valueAsOf(),
+                            row.createdAt()));
+        }
+        return new Page<>(
+                content,
+                found.getNumber(),
+                found.getSize(),
+                found.getTotalElements(),
+                found.getTotalPages());
+    }
+
+    // ----------------------------------------------------------------------------------- writes
+
+    /**
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws ConflictException {@code asset-limit-reached}, {@code asset-debt-taken}
+     * @throws NotFoundException if the debt is not this household's
+     * @throws InvalidRequestException {@code validation-failed} naming the field, or {@code
+     *     metal-prices-off}
+     */
+    @Transactional
+    public AssetView create(UUID actorId, NewAsset requested) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        if (assets.countByHouseholdId(household.id()) >= MAXIMUM_PER_HOUSEHOLD) {
+            throw new ConflictException(
+                    ErrorCode.ASSET_LIMIT_REACHED,
+                    "a household is limited to " + MAXIMUM_PER_HOUSEHOLD + " assets");
+        }
+        AssetKind kind = required(requested.kind(), "kind");
+        AssetValuation valuation = required(requested.valuation(), "valuation");
+        Currency currency = currencyFor(requested, household, valuation);
+
+        Asset asset;
+        try {
+            asset = Asset.of(household, required(requested.name(), "name"), kind, currency);
+            asset.annotate(requested.note());
+        } catch (IllegalArgumentException refused) {
+            throw invalid(refused.getMessage(), "name");
+        }
+        if (kind == AssetKind.PRECIOUS_METAL) {
+            hold(
+                    asset,
+                    requested.metal(),
+                    requested.quantity(),
+                    requested.unit(),
+                    requested.purity());
+        } else if (requested.metal() != null
+                || requested.quantity() != null
+                || requested.unit() != null
+                || requested.purity() != null) {
+            throw invalid("only a metal holding has a metal, quantity, unit or purity", "metal");
+        }
+        applyValuation(asset, valuation);
+        if (requested.debtId() != null) {
+            asset.secures(requireFreeDebt(requested.debtId(), household.id(), null));
+        }
+
+        Money value = null;
+        LocalDate asOf = null;
+        if (valuation == AssetValuation.MANUAL) {
+            value = amount(required(requested.value(), "value"), asset.currency(), "value");
+            asOf = requireDate(requested.valueAsOf());
+        } else if (requested.value() != null || requested.valueAsOf() != null) {
+            throw invalid("a live-priced holding takes its value from the spot price", "value");
+        }
+
+        Asset saved = save(asset);
+        if (value != null) {
+            values.saveAndFlush(AssetValue.of(saved, value, asOf));
+        }
+        log.info(
+                "asset created householdId={} assetId={} byUserId={}",
+                household.id(),
+                saved.id(),
+                actorId);
+        return view(household.id(), saved);
+    }
+
+    /**
+     * A partial update. The kind and currency never change.
+     *
+     * @throws ConflictException {@code stale-version}, {@code asset-debt-taken}, {@code
+     *     asset-limit-reached} past the history cap
+     */
+    @Transactional
+    public AssetView update(UUID actorId, UUID assetId, AssetChanges changes) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Asset asset = require(assetId, household.id());
+        if (asset.version() != changes.version()) {
+            throw new ConflictException(
+                    ErrorCode.STALE_VERSION, "the asset changed since it was read");
+        }
+
+        if (changes.name() != null) {
+            try {
+                asset.rename(changes.name());
+            } catch (IllegalArgumentException refused) {
+                throw invalid(refused.getMessage(), "name");
+            }
+        }
+        switch (changes.note()) {
+            case Change.Unchanged<String> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<String> ignored -> asset.annotate(null);
+            case Change.SetTo<String> given -> {
+                try {
+                    asset.annotate(given.value());
+                } catch (IllegalArgumentException refused) {
+                    throw invalid(refused.getMessage(), "note");
+                }
+            }
+        }
+        if (changes.metal() != null
+                || changes.quantity() != null
+                || changes.unit() != null
+                || changes.purity() != null) {
+            if (asset.kind() != AssetKind.PRECIOUS_METAL) {
+                throw invalid(
+                        "only a metal holding has a metal, quantity, unit or purity", "metal");
+            }
+            hold(
+                    asset,
+                    changes.metal() == null ? asset.metal().orElse(null) : changes.metal(),
+                    changes.quantity() == null
+                            ? asset.quantity().map(BigDecimal::toPlainString).orElse(null)
+                            : changes.quantity(),
+                    changes.unit() == null ? asset.unit().orElse(null) : changes.unit(),
+                    changes.purity() == null
+                            ? asset.purity().map(BigDecimal::toPlainString).orElse(null)
+                            : changes.purity());
+        }
+        if (changes.valuation() != null && changes.valuation() != asset.valuation()) {
+            applyValuation(asset, changes.valuation());
+        }
+        switch (changes.debtId()) {
+            case Change.Unchanged<UUID> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<UUID> ignored -> asset.secures(null);
+            case Change.SetTo<UUID> linked ->
+                    asset.secures(requireFreeDebt(linked.value(), household.id(), asset.id()));
+        }
+
+        if (changes.value() != null || changes.valueAsOf() != null) {
+            if (asset.isLivePriced()) {
+                throw invalid("a live-priced holding takes its value from the spot price", "value");
+            }
+            recordValue(
+                    asset,
+                    amount(required(changes.value(), "value"), asset.currency(), "value"),
+                    requireDate(changes.valueAsOf()));
+        } else if (!asset.isLivePriced()
+                && values.countByHouseholdIdAndAssetId(household.id(), asset.id()) == 0) {
+            throw invalid("a manual asset needs a value", "value");
+        }
+
+        Asset saved = save(asset);
+        log.info(
+                "asset updated householdId={} assetId={} byUserId={}",
+                household.id(),
+                assetId,
+                actorId);
+        return view(household.id(), saved);
+    }
+
+    /** Deletes the asset and its history. The debt it secured is untouched. */
+    @Transactional
+    public void delete(UUID actorId, UUID assetId) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Asset asset = require(assetId, household.id());
+        assets.delete(asset);
+        log.info(
+                "asset deleted householdId={} assetId={} byUserId={}",
+                household.id(),
+                assetId,
+                actorId);
+    }
+
+    // ------------------------------------------------------------------------------- internals
+
+    private void recordValue(Asset asset, Money value, LocalDate asOf) {
+        Optional<AssetValue> sameDay =
+                values.findByHouseholdIdAndAssetIdAndValueAsOf(
+                        asset.householdId(), asset.id(), asOf);
+        // The asset's own row may not change, but its value does, and the version is what a client
+        // holds to say which value it read.
+        asset.touch(clock.instant());
+        if (sameDay.isPresent()) {
+            sameDay.get().revalue(asset, value);
+            values.saveAndFlush(sameDay.get());
+            return;
+        }
+        if (values.countByHouseholdIdAndAssetId(asset.householdId(), asset.id())
+                >= MAXIMUM_VALUES_PER_ASSET) {
+            throw new ConflictException(
+                    ErrorCode.ASSET_LIMIT_REACHED,
+                    "an asset is limited to " + MAXIMUM_VALUES_PER_ASSET + " values");
+        }
+        values.saveAndFlush(AssetValue.of(asset, value, asOf));
+    }
+
+    private void applyValuation(Asset asset, AssetValuation valuation) {
+        if (valuation == AssetValuation.MANUAL) {
+            asset.valueManually();
+            return;
+        }
+        if (asset.kind() != AssetKind.PRECIOUS_METAL) {
+            throw invalid("only a metal holding can follow a spot price", "valuation");
+        }
+        if (!asset.currency().equals(Asset.LIVE_PRICE_CURRENCY)) {
+            throw invalid("a live price is in USD, and this holding is not", "valuation");
+        }
+        if (!metalPrices.isEnabled()) {
+            throw new InvalidRequestException(
+                    ErrorCode.METAL_PRICES_OFF,
+                    "live metal prices are switched off on this instance",
+                    Map.of("field", "valuation"));
+        }
+        asset.followSpotPrice();
+    }
+
+    private static void hold(
+            Asset asset, Metal metal, String quantity, MassUnit unit, String purity) {
+        required(metal, "metal");
+        required(unit, "unit");
+        BigDecimal parsedQuantity = decimal(required(quantity, "quantity"), "quantity");
+        BigDecimal parsedPurity = decimal(required(purity, "purity"), "purity");
+        try {
+            asset.holding(metal, parsedQuantity, unit, parsedPurity);
+        } catch (IllegalArgumentException refused) {
+            throw invalid(
+                    refused.getMessage(),
+                    refused.getMessage().startsWith("a purity") ? "purity" : "quantity");
+        }
+    }
+
+    private Currency currencyFor(
+            NewAsset requested, Household household, AssetValuation valuation) {
+        if (valuation == AssetValuation.LIVE_PRICE) {
+            if (requested.currency() != null
+                    && !Asset.LIVE_PRICE_CURRENCY
+                            .getCurrencyCode()
+                            .equalsIgnoreCase(requested.currency().strip())) {
+                throw invalid("a live price is in USD", "currency");
+            }
+            return Asset.LIVE_PRICE_CURRENCY;
+        }
+        if (requested.currency() == null) {
+            return household.baseCurrency();
+        }
+        try {
+            return Currency.getInstance(requested.currency().strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            throw invalid("unknown currency", "currency");
+        }
+    }
+
+    /**
+     * The debt an asset secures, resolved through the household, and secured by no other asset. The
+     * look-up is the readable answer; {@code ux_assets_debt_id} is the control.
+     */
+    private UUID requireFreeDebt(UUID debtId, UUID householdId, UUID self) {
+        Debt debt =
+                debts.findByIdAndHouseholdId(debtId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such debt"));
+        assets.findByHouseholdIdAndDebtId(householdId, debt.id())
+                .filter(existing -> !existing.id().equals(self))
+                .ifPresent(
+                        existing -> {
+                            throw debtTaken();
+                        });
+        return debt.id();
+    }
+
+    private static ConflictException debtTaken() {
+        return new ConflictException(
+                ErrorCode.ASSET_DEBT_TAKEN, "this debt already secures another asset");
+    }
+
+    private Asset save(Asset asset) {
+        try {
+            return assets.saveAndFlush(asset);
+        } catch (DataIntegrityViolationException violation) {
+            for (Throwable cause = violation; cause != null; cause = cause.getCause()) {
+                String message = cause.getMessage();
+                if (message != null && message.contains("ux_assets_debt_id")) {
+                    throw debtTaken();
+                }
+            }
+            throw violation;
+        }
+    }
+
+    private AssetView view(UUID householdId, Asset asset) {
+        return views(householdId, List.of(asset)).getFirst();
+    }
+
+    private List<AssetView> views(UUID householdId, List<Asset> found) {
+        if (found.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, Valued> valued = valuer.valueAll(householdId, found);
+        Map<UUID, DebtFacts> secured = new HashMap<>();
+        if (found.stream().anyMatch(asset -> asset.debtId().isPresent())) {
+            for (DebtFacts facts : debtBalances.factsFor(householdId, true)) {
+                secured.put(facts.debt().id(), facts);
+            }
+        }
+        List<AssetView> views = new ArrayList<>(found.size());
+        for (Asset asset : found) {
+            views.add(view(asset, valued.get(asset.id()), secured));
+        }
+        return List.copyOf(views);
+    }
+
+    private static AssetView view(Asset asset, Valued valued, Map<UUID, DebtFacts> secured) {
+        DebtFacts debt = asset.debtId().map(secured::get).orElse(null);
+        Money equity = null;
+        EquityReason reason = null;
+        if (debt == null) {
+            reason = EquityReason.NO_DEBT;
+        } else if (valued.value() == null) {
+            reason = EquityReason.NO_VALUE;
+        } else if (!debt.balance().currency().equals(valued.value().currency())) {
+            reason = EquityReason.CURRENCY_DIFFERS;
+        } else {
+            equity = valued.value().minus(debt.balance());
+        }
+        return new AssetView(
+                asset.id(),
+                asset.name(),
+                asset.kind(),
+                asset.currency().getCurrencyCode(),
+                asset.valuation(),
+                valued.value(),
+                valued.valueAsOf(),
+                asset.metal().orElse(null),
+                asset.quantity().orElse(null),
+                asset.unit().orElse(null),
+                asset.purity().orElse(null),
+                valued.price(),
+                debt == null ? null : debt.debt().id(),
+                debt == null ? null : debt.debt().name(),
+                debt == null ? null : debt.balance(),
+                equity,
+                reason,
+                asset.note().orElse(null),
+                asset.createdAt(),
+                asset.updatedAt(),
+                asset.version());
+    }
+
+    private Asset require(UUID assetId, UUID householdId) {
+        return assets.findByIdAndHouseholdId(assetId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such asset"));
+    }
+
+    /**
+     * A value is a record of something known, so it is dated no later than tomorrow on the server's
+     * clock — the day of slack is for a household east of the server.
+     */
+    private LocalDate requireDate(LocalDate date) {
+        required(date, "valueAsOf");
+        if (date.isAfter(LocalDate.now(clock).plusDays(1))) {
+            throw invalid("a value cannot be dated in the future", "valueAsOf");
+        }
+        return CalendarRange.within(date, "valueAsOf");
+    }
+
+    /** Not negative, and no more precise than the currency: cents for dollars, none for yen. */
+    private static Money amount(String text, Currency currency, String field) {
+        Money parsed = AmountText.parse(text, currency, AmountText.Sign.NOT_NEGATIVE, field);
+        int digits = currency.getDefaultFractionDigits();
+        int allowed = digits < 0 ? Money.SCALE : Math.min(digits, Money.SCALE);
+        if (new BigDecimal(text.strip()).stripTrailingZeros().scale() > allowed) {
+            throw invalid(
+                    "an amount in "
+                            + currency.getCurrencyCode()
+                            + " has at most "
+                            + allowed
+                            + " decimal places",
+                    field);
+        }
+        return parsed;
+    }
+
+    private static BigDecimal decimal(String text, String field) {
+        try {
+            return new BigDecimal(text.strip());
+        } catch (NumberFormatException malformed) {
+            throw invalid("not a decimal number", field);
+        }
+    }
+
+    private static <T> T required(T value, String field) {
+        if (value == null) {
+            throw invalid(field + " is required", field);
+        }
+        return value;
+    }
+
+    private static InvalidRequestException invalid(String detail, String field) {
+        return new InvalidRequestException(
+                ErrorCode.VALIDATION_FAILED, detail, Map.of("field", field));
+    }
+
+    private static Pageable pageable(int page, int size) {
+        int clamped =
+                Math.clamp(
+                        size <= 0 ? PageResponse.DEFAULT_SIZE : size, 1, PageResponse.MAXIMUM_SIZE);
+        return PageRequest.of(Math.max(page, 0), clamped);
+    }
+}

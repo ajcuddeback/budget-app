@@ -203,7 +203,7 @@ The one new API route. Public, so the app can identify a server before anyone si
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
 **Home, Transactions, Bills, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
 *More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
-rest in the web's order: Debt plan, Goals, Envelopes, Categories, Insights, Import,
+rest in the web's order: Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import,
 Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's
 version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
 from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
@@ -218,6 +218,7 @@ from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 | Accounts | accounts | |
 | Debt plan, debt detail | debt-plan | |
 | Goals, goal detail | goals | |
+| Assets, net worth | assets | The trend is a list of month-end figures, not a chart; the debt page's equity line is its own read and shows nothing against an older server |
 | Envelopes | envelopes | |
 | Categories, payee rules | categories, weekly-check-in | |
 | Insights, CSV export | reporting | Export uses the platform share sheet; the file is written to the app's temporary directory and deleted after sharing |

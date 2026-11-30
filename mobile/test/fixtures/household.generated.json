@@ -522,6 +522,24 @@
   }, {
     "state" : "household",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
     "path" : "/api/households/current",
     "auth" : "owner",
     "request" : null,
@@ -1063,6 +1081,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "household",
@@ -1612,6 +1648,24 @@
   }, {
     "state" : "household",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
     "path" : "/api/households/current",
     "auth" : "viewer",
     "request" : null,
@@ -1695,6 +1749,8 @@
       "oidcClientSecretSet" : false,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 0
     }
@@ -2430,6 +2486,24 @@
   }, {
     "state" : "renamed",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "EUR",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "renamed",
+    "method" : "GET",
     "path" : "/api/households/current",
     "auth" : "owner",
     "request" : null,
@@ -3012,6 +3086,24 @@
     }
   }, {
     "state" : "prefs-saved",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "prefs-saved",
     "method" : "PATCH",
     "path" : "/api/households/current/members/me",
     "auth" : "viewer",
@@ -3582,6 +3674,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "grace-owner",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "grace-owner",
@@ -4198,6 +4308,24 @@
   }, {
     "state" : "grace-demoted",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "grace-demoted",
+    "method" : "GET",
     "path" : "/api/households/current",
     "auth" : "member",
     "request" : null,
@@ -4323,6 +4451,8 @@
       "oidcClientSecretSet" : false,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 1
     },
@@ -4344,6 +4474,8 @@
       "oidcClientSecretSet" : false,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 1
     }
@@ -4385,6 +4517,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 2
     },
@@ -4883,6 +5017,24 @@
   }, {
     "state" : "oidc-on",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "oidc-on",
+    "method" : "GET",
     "path" : "/api/admin/instance",
     "auth" : "owner",
     "request" : null,
@@ -4912,6 +5064,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 2
     }
@@ -4967,6 +5121,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 3
     },
@@ -4988,6 +5144,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 3
     }
@@ -5500,6 +5658,24 @@
   }, {
     "state" : "admin-stale",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "admin-stale",
+    "method" : "GET",
     "path" : "/api/admin/instance",
     "auth" : "owner",
     "request" : null,
@@ -5529,6 +5705,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 3
     }
@@ -5602,6 +5780,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 4
     }
@@ -5627,6 +5807,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     },
@@ -5648,6 +5830,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -6160,6 +6344,24 @@
   }, {
     "state" : "oidc-proven",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "oidc-proven",
+    "method" : "GET",
     "path" : "/api/admin/instance",
     "auth" : "owner",
     "request" : null,
@@ -6189,6 +6391,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -6718,6 +6922,24 @@
   }, {
     "state" : "proof-withdrawn",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "proof-withdrawn",
+    "method" : "GET",
     "path" : "/api/admin/instance",
     "auth" : "owner",
     "request" : null,
@@ -6747,6 +6969,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -6819,6 +7043,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -6842,6 +7068,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 6
     },
@@ -6863,6 +7091,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 6
     }

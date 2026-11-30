@@ -1,0 +1,245 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { ApiError, asApiError } from '../../../core/api-error';
+import { AuthService } from '../../../core/auth.service';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { MessageKey } from '../../../core/i18n/messages';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
+import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { Debt } from '../../debt/data/debt.models';
+import { DebtsService } from '../../debt/data/debts.service';
+import { AssetDialogComponent } from '../components/asset-dialog.component';
+import { ASSET_KINDS, Asset, AssetKind } from '../data/asset.models';
+import {
+  AssetFormValue,
+  Formatters,
+  KIND_KEY,
+  METAL_KEY,
+  Said,
+  buildCreateAsset,
+  buildUpdateAsset,
+  equitySaid,
+  holdingSaid,
+  valueSource,
+} from '../data/asset-text';
+import { AssetsService } from '../data/assets.service';
+
+/** One asset on the list, with its sentences already chosen. */
+interface AssetRow {
+  readonly asset: Asset;
+  readonly source: Said;
+  readonly holding: Said | null;
+  readonly metal: MessageKey | null;
+  readonly equity: Said | null;
+  /** A value in another currency: shown, and left out of the base-currency net worth. */
+  readonly otherCurrency: boolean;
+}
+
+interface KindGroup {
+  readonly kind: AssetKind;
+  readonly heading: MessageKey;
+  readonly rows: readonly AssetRow[];
+}
+
+/**
+ * `/assets` — what the household owns that is not an account (docs/features/assets.md).
+ *
+ * Grouped by kind, in the server's order within each. Each row states its value and where the
+ * value came from — the date it was typed, or the spot price and its age — and, for an asset that
+ * secures a debt, its equity. **Every figure is the server's.** A `VIEWER` sees every figure and no
+ * control.
+ */
+@Component({
+  selector: 'app-assets-page',
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MoneyPipe,
+    ErrorAlertComponent,
+    NoHouseholdComponent,
+    ConfirmDialogComponent,
+    AssetDialogComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './assets.page.html',
+  styleUrl: './assets.page.css',
+})
+export class AssetsPage {
+  private readonly assetsService = inject(AssetsService);
+  private readonly debtsService = inject(DebtsService);
+  private readonly auth = inject(AuthService);
+  private readonly i18n = inject(I18nService);
+
+  protected readonly loading = signal(true);
+  protected readonly loadError = signal<ApiError | null>(null);
+  protected readonly noHousehold = signal(false);
+
+  private readonly assets = signal<readonly Asset[]>([]);
+  protected readonly debts = signal<readonly Debt[]>([]);
+  protected readonly livePrices = signal(false);
+
+  /** `undefined` while closed; `null` to add; an asset to edit it. */
+  protected readonly editing = signal<Asset | null | undefined>(undefined);
+  protected readonly dialogBusy = signal(false);
+  protected readonly dialogError = signal<ApiError | null>(null);
+  protected readonly deleting = signal<Asset | null>(null);
+  protected readonly deleteError = signal<ApiError | null>(null);
+  protected readonly notice = signal<Said | null>(null);
+
+  protected readonly canWrite = computed(() => {
+    const role = this.auth.membership()?.role;
+    return role === 'OWNER' || role === 'MEMBER';
+  });
+
+  protected readonly baseCurrency = computed(() => this.auth.membership()?.baseCurrency ?? '');
+  protected readonly empty = computed(() => this.assets().length === 0);
+  protected readonly dialogOpen = computed(() => this.editing() !== undefined);
+  protected readonly dialogAsset = computed(() => this.editing() ?? null);
+
+  /** Debts another asset already secures: a debt secures one asset. */
+  protected readonly takenDebtIds = computed(() => {
+    const self = this.editing()?.id;
+    return this.assets()
+      .filter((asset) => asset.debtId !== null && asset.id !== self)
+      .map((asset) => asset.debtId as string);
+  });
+
+  protected readonly groups = computed<readonly KindGroup[]>(() => {
+    const now = new Date();
+    return ASSET_KINDS.map((kind) => ({
+      kind,
+      heading: KIND_KEY[kind],
+      rows: this.assets()
+        .filter((asset) => asset.kind === kind)
+        .map((asset) => this.row(asset, now)),
+    })).filter((group) => group.rows.length > 0);
+  });
+
+  protected readonly deleteText = computed(() => {
+    const asset = this.deleting();
+    return {
+      heading: this.i18n.t('assets.delete.heading'),
+      message: this.i18n.t('assets.delete.message', { name: asset?.name ?? '' }),
+      action: this.i18n.t('assets.delete.confirm'),
+    };
+  });
+
+  private readonly formatters: Formatters = {
+    money: (amount, currency) => this.i18n.formatMoney(amount, currency),
+    month: (period) => this.i18n.formatMonth(period),
+    date: (iso) => this.i18n.formatDate(iso),
+    duration: (seconds) => this.i18n.duration(seconds),
+  };
+
+  constructor() {
+    void this.load();
+  }
+
+  protected async load(): Promise<void> {
+    this.loading.set(true);
+    this.loadError.set(null);
+    try {
+      await this.read();
+      this.noHousehold.set(false);
+    } catch (thrown) {
+      const error = asApiError(thrown);
+      if (error.status === 403) {
+        this.noHousehold.set(true);
+      } else {
+        this.loadError.set(error);
+      }
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private async read(): Promise<void> {
+    const [assets, debts, prices] = await Promise.all([
+      firstValueFrom(this.assetsService.list()),
+      firstValueFrom(this.debtsService.list(true)),
+      firstValueFrom(this.assetsService.metalPrices()),
+    ]);
+    this.assets.set(assets.content);
+    this.debts.set(debts.debts);
+    this.livePrices.set(prices.enabled);
+  }
+
+  protected openAdd(): void {
+    this.dialogError.set(null);
+    this.editing.set(null);
+  }
+
+  protected openEdit(asset: Asset): void {
+    this.dialogError.set(null);
+    this.editing.set(asset);
+  }
+
+  protected closeDialog(): void {
+    this.editing.set(undefined);
+    this.dialogBusy.set(false);
+    this.dialogError.set(null);
+  }
+
+  protected async submit(form: AssetFormValue): Promise<void> {
+    const editing = this.editing();
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      if (editing) {
+        await firstValueFrom(
+          this.assetsService.update(editing.id, buildUpdateAsset(editing, form)),
+        );
+        this.notice.set({ key: 'assets.saved', params: { name: form.name.trim() } });
+      } else {
+        await firstValueFrom(this.assetsService.create(buildCreateAsset(form)));
+        this.notice.set({ key: 'assets.created', params: { name: form.name.trim() } });
+      }
+      this.closeDialog();
+      await this.read();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  protected askDelete(asset: Asset): void {
+    this.deleteError.set(null);
+    this.deleting.set(asset);
+  }
+
+  protected cancelDelete(): void {
+    this.deleting.set(null);
+  }
+
+  protected async confirmDelete(): Promise<void> {
+    const asset = this.deleting();
+    if (!asset) {
+      return;
+    }
+    try {
+      await firstValueFrom(this.assetsService.remove(asset.id));
+      this.deleting.set(null);
+      this.notice.set({ key: 'assets.deleted', params: { name: asset.name } });
+      await this.read();
+    } catch (thrown) {
+      this.deleting.set(null);
+      this.deleteError.set(asApiError(thrown));
+    }
+  }
+
+  private row(asset: Asset, now: Date): AssetRow {
+    return {
+      asset,
+      source: valueSource(asset, this.formatters, now),
+      holding: holdingSaid(asset),
+      metal: asset.metal === null ? null : METAL_KEY[asset.metal],
+      equity: equitySaid(asset, this.formatters),
+      otherCurrency: asset.currency !== this.baseCurrency(),
+    };
+  }
+}

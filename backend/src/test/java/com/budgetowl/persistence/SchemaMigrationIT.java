@@ -62,6 +62,9 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V30__bill_start_date.sql",
                         "V31__bill_paid_from_account.sql",
                         "V32__pay_urls.sql",
+                        "V40__metal_prices_setting.sql",
+                        "V41__assets.sql",
+                        "V42__metal_prices.sql",
                         "V43__envelope_series.sql",
                         "V44__goal_contributions_record_transfers.sql");
 

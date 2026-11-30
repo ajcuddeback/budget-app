@@ -378,6 +378,9 @@ export const DEMO_INSTANCE_SETTINGS = {
   oidcClientSecretSet: false,
   oidcProvisioningEnabled: false,
   oidcOwnerLoginAt: null,
+  // Live metal prices (ADR-0050): off by default, and the host is the shipped default.
+  metalPricesEnabled: false as boolean,
+  metalPricesSource: 'api.gold-api.com',
   updatedAt: '2026-06-01T08:55:00Z',
   version: 3,
 } as const;

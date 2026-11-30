@@ -620,6 +620,60 @@ abstract class AppLocalizations {
   /// **'Who can sign in to this server, and how. Everything else an operator does — backups, upgrades, the database — is done on the machine, because the machine is yours.'**
   String get admin_lede;
 
+  /// Web en.json "admin.metalPrices.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices'**
+  String get admin_metalPrices_heading;
+
+  /// Web en.json "admin.metalPrices.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server looks nothing up.'**
+  String get admin_metalPrices_off;
+
+  /// Web en.json "admin.metalPrices.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. This server looks up metal prices.'**
+  String get admin_metalPrices_on;
+
+  /// Web en.json "admin.metalPrices.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices are off. Nothing more is sent.'**
+  String get admin_metalPrices_savedOff;
+
+  /// Web en.json "admin.metalPrices.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices are on. The first prices arrive within a few minutes.'**
+  String get admin_metalPrices_savedOn;
+
+  /// Web en.json "admin.metalPrices.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off live metal prices'**
+  String get admin_metalPrices_turnOff;
+
+  /// Web en.json "admin.metalPrices.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on live metal prices'**
+  String get admin_metalPrices_turnOn;
+
+  /// Web en.json "admin.metalPrices.whatIsSent".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, your server asks {host} for the spot price of gold, silver, platinum and palladium: one request per metal, carrying only its symbol (XAU, XAG, XPT, XPD), at most every 4 hours. Nothing about your holdings, accounts or household is sent. {host} sees your server\'s IP address.'**
+  String admin_metalPrices_whatIsSent(String host);
+
+  /// Web en.json "admin.metalPrices.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is sent anywhere. Holdings already following the price keep the last one stored, with its date, and any asset can be valued by hand.'**
+  String get admin_metalPrices_whenOff;
+
   /// Web en.json "admin.nothingChanged".
   ///
   /// In en, this message translates to:
@@ -889,6 +943,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip to main content'**
   String get app_skipToContent;
+
+  /// Web en.json "assets.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an asset'**
+  String get assets_add;
+
+  /// Web en.json "assets.created".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added.'**
+  String assets_created(String name);
+
+  /// Web en.json "assets.delete.confirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get assets_delete_confirm;
+
+  /// Web en.json "assets.delete.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this asset?'**
+  String get assets_delete_heading;
+
+  /// Web en.json "assets.delete.message".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and every value you recorded for it will be deleted. A loan it secured stays.'**
+  String assets_delete_message(String name);
+
+  /// Web en.json "assets.deleted".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted.'**
+  String assets_deleted(String name);
+
+  /// Web en.json "assets.dialog.addTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an asset'**
+  String get assets_dialog_addTitle;
+
+  /// Web en.json "assets.dialog.editTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit asset'**
+  String get assets_dialog_editTitle;
+
+  /// Web en.json "assets.empty.body".
+  ///
+  /// In en, this message translates to:
+  /// **'Add your home or car at a value you choose, or a metal holding by its weight and purity. Link a home to its mortgage to see your equity.'**
+  String get assets_empty_body;
+
+  /// Web en.json "assets.empty.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet'**
+  String get assets_empty_heading;
+
+  /// Web en.json "assets.equity".
+  ///
+  /// In en, this message translates to:
+  /// **'Equity {equity} · owes {owed} on {debt}'**
+  String assets_equity(String equity, String owed, String debt);
+
+  /// Web en.json "assets.equityCurrency".
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {owed} on {debt}, in another currency, so no equity is worked out.'**
+  String assets_equityCurrency(String owed, String debt);
+
+  /// Web en.json "assets.equityNoValue".
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {owed} on {debt}. Equity appears once this has a value.'**
+  String assets_equityNoValue(String owed, String debt);
+
+  /// Web en.json "assets.field.chooseMetal".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a metal'**
+  String get assets_field_chooseMetal;
+
+  /// Web en.json "assets.field.currency".
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get assets_field_currency;
+
+  /// Web en.json "assets.field.currencyDefault".
+  ///
+  /// In en, this message translates to:
+  /// **'Your household\'s currency ({currency})'**
+  String assets_field_currencyDefault(String currency);
+
+  /// Web en.json "assets.field.currencyHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The currency this value is in.'**
+  String get assets_field_currencyHint;
+
+  /// Web en.json "assets.field.debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Loan it secures'**
+  String get assets_field_debt;
+
+  /// Web en.json "assets.field.debtHint".
+  ///
+  /// In en, this message translates to:
+  /// **'A mortgage for a home, a car loan for a car. Your equity is the value less what that loan owes.'**
+  String get assets_field_debtHint;
+
+  /// Web en.json "assets.field.kind".
+  ///
+  /// In en, this message translates to:
+  /// **'What it is'**
+  String get assets_field_kind;
+
+  /// Web en.json "assets.field.liveHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server looks up the spot price every few hours. The value is in US dollars.'**
+  String get assets_field_liveHint;
+
+  /// Web en.json "assets.field.liveOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Live spot prices are off on this server. Your administrator can turn them on in Admin.'**
+  String get assets_field_liveOff;
+
+  /// Web en.json "assets.field.metal".
+  ///
+  /// In en, this message translates to:
+  /// **'Metal'**
+  String get assets_field_metal;
+
+  /// Web en.json "assets.field.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get assets_field_name;
+
+  /// Web en.json "assets.field.noDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get assets_field_noDebt;
+
+  /// Web en.json "assets.field.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get assets_field_note;
+
+  /// Web en.json "assets.field.purity".
+  ///
+  /// In en, this message translates to:
+  /// **'Purity'**
+  String get assets_field_purity;
+
+  /// Web en.json "assets.field.purityHint".
+  ///
+  /// In en, this message translates to:
+  /// **'As a fraction: 0.9999 for fine gold, 0.9167 for 22 carat, 0.925 for sterling silver.'**
+  String get assets_field_purityHint;
+
+  /// Web en.json "assets.field.quantity".
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get assets_field_quantity;
+
+  /// Web en.json "assets.field.unit".
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get assets_field_unit;
+
+  /// Web en.json "assets.field.valuation".
+  ///
+  /// In en, this message translates to:
+  /// **'Value it at'**
+  String get assets_field_valuation;
+
+  /// Web en.json "assets.field.value".
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get assets_field_value;
+
+  /// Web en.json "assets.field.valueAsOf".
+  ///
+  /// In en, this message translates to:
+  /// **'Value as of'**
+  String get assets_field_valueAsOf;
+
+  /// Web en.json "assets.holdingGrams".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} g, purity {purity}'**
+  String assets_holdingGrams(String quantity, String purity);
+
+  /// Web en.json "assets.holdingOunces".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} troy oz, purity {purity}'**
+  String assets_holdingOunces(String quantity, String purity);
+
+  /// Web en.json "assets.kind.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Other assets'**
+  String get assets_kind_OTHER;
+
+  /// Web en.json "assets.kind.PRECIOUS_METAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Precious metals'**
+  String get assets_kind_PRECIOUS_METAL;
+
+  /// Web en.json "assets.kind.PROPERTY".
+  ///
+  /// In en, this message translates to:
+  /// **'Homes and property'**
+  String get assets_kind_PROPERTY;
+
+  /// Web en.json "assets.kind.VEHICLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get assets_kind_VEHICLE;
+
+  /// Web en.json "assets.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What you own that isn\'t in an account: a home, a car, gold and silver. Linked to the loan it secures, an asset shows your equity.'**
+  String get assets_lede;
+
+  /// Web en.json "assets.metal.GOLD".
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get assets_metal_GOLD;
+
+  /// Web en.json "assets.metal.PALLADIUM".
+  ///
+  /// In en, this message translates to:
+  /// **'Palladium'**
+  String get assets_metal_PALLADIUM;
+
+  /// Web en.json "assets.metal.PLATINUM".
+  ///
+  /// In en, this message translates to:
+  /// **'Platinum'**
+  String get assets_metal_PLATINUM;
+
+  /// Web en.json "assets.metal.SILVER".
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get assets_metal_SILVER;
+
+  /// Web en.json "assets.noPriceYet".
+  ///
+  /// In en, this message translates to:
+  /// **'No spot price yet. It appears within a few minutes of live prices being turned on.'**
+  String get assets_noPriceYet;
+
+  /// Web en.json "assets.noValue".
+  ///
+  /// In en, this message translates to:
+  /// **'No value yet'**
+  String get assets_noValue;
+
+  /// Web en.json "assets.noValueShort".
+  ///
+  /// In en, this message translates to:
+  /// **'No value yet'**
+  String get assets_noValueShort;
+
+  /// Web en.json "assets.notInTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'In {currency}: shown here, not added to your net worth.'**
+  String assets_notInTotal(String currency);
+
+  /// Web en.json "assets.notSpendable".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets count towards net worth. They are never part of what\'s left to spend.'**
+  String get assets_notSpendable;
+
+  /// Web en.json "assets.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved.'**
+  String assets_saved(String name);
+
+  /// Web en.json "assets.seeNetWorth".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get assets_seeNetWorth;
+
+  /// Web en.json "assets.spotAgo".
+  ///
+  /// In en, this message translates to:
+  /// **'Spot {price}/oz, {age} ago'**
+  String assets_spotAgo(String price, String age);
+
+  /// Web en.json "assets.spotOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Spot {price}/oz on {date}'**
+  String assets_spotOn(String price, String date);
+
+  /// Web en.json "assets.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get assets_title;
+
+  /// Web en.json "assets.unit.GRAM".
+  ///
+  /// In en, this message translates to:
+  /// **'grams'**
+  String get assets_unit_GRAM;
+
+  /// Web en.json "assets.unit.TROY_OUNCE".
+  ///
+  /// In en, this message translates to:
+  /// **'troy oz'**
+  String get assets_unit_TROY_OUNCE;
+
+  /// Web en.json "assets.updated".
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {month}'**
+  String assets_updated(String month);
+
+  /// Web en.json "assets.valuation.LIVE_PRICE".
+  ///
+  /// In en, this message translates to:
+  /// **'The live spot price'**
+  String get assets_valuation_LIVE_PRICE;
+
+  /// Web en.json "assets.valuation.MANUAL".
+  ///
+  /// In en, this message translates to:
+  /// **'A value I type'**
+  String get assets_valuation_MANUAL;
 
   /// Web en.json "bills.actualAmount".
   ///
@@ -4880,6 +5288,18 @@ abstract class AppLocalizations {
   /// **'Confirm the balance'**
   String get debt_detail_confirmBalance;
 
+  /// Web en.json "debt.detail.equity".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} equity {equity} · value {value}, owed {owed}, updated {month}'**
+  String debt_detail_equity(String name, String equity, String value, String owed, String month);
+
+  /// Web en.json "debt.detail.equityLive".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} equity {equity} · value {value} at today\'s spot price, owed {owed}'**
+  String debt_detail_equityLive(String name, String equity, String value, String owed);
+
   /// Web en.json "debt.detail.fromCard".
   ///
   /// In en, this message translates to:
@@ -7136,6 +7556,18 @@ abstract class AppLocalizations {
   /// **'This account has transactions recorded against it, so it cannot be deleted. Archive it instead — it keeps its history and disappears from your lists.'**
   String get error_account_not_empty;
 
+  /// Web en.json "error.asset-debt-taken".
+  ///
+  /// In en, this message translates to:
+  /// **'That debt already secures another asset. A debt can secure one asset.'**
+  String get error_asset_debt_taken;
+
+  /// Web en.json "error.asset-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.'**
+  String get error_asset_limit_reached;
+
   /// Web en.json "error.authentication-failed".
   ///
   /// In en, this message translates to:
@@ -7489,6 +7921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That request could not be understood. Reload the page and try again.'**
   String get error_malformed_request;
+
+  /// Web en.json "error.metal-prices-off".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.'**
+  String get error_metal_prices_off;
 
   /// Web en.json "error.network".
   ///
@@ -8677,6 +9115,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{outstanding} of {bills} still to pay'**
   String home_left_stillToPay(String outstanding, String bills);
+
+  /// Web en.json "home.netWorth.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get home_netWorth_heading;
+
+  /// Web en.json "home.netWorth.parts".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets {assets} · accounts {accounts} · debts {debts}'**
+  String home_netWorth_parts(String assets, String accounts, String debts);
 
   /// Mobile only (l10n/mobile.en.json "home.openCard").
   ///
@@ -10639,6 +11089,12 @@ abstract class AppLocalizations {
   /// **'Admin'**
   String get nav_admin;
 
+  /// Web en.json "nav.assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get nav_assets;
+
   /// Web en.json "nav.bills".
   ///
   /// In en, this message translates to:
@@ -10734,6 +11190,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get nav_transactions;
+
+  /// Web en.json "netWorth.accounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get netWorth_accounts;
+
+  /// Web en.json "netWorth.assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_assets;
+
+  /// Web en.json "netWorth.byKind".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets by kind'**
+  String get netWorth_byKind;
+
+  /// Web en.json "netWorth.countedOnce".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are your open accounts\' balances, cards included. Debts are what the debt plan owes, except a card already counted as an account.'**
+  String get netWorth_countedOnce;
+
+  /// Web en.json "netWorth.debts".
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get netWorth_debts;
+
+  /// Web en.json "netWorth.headlineLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth today'**
+  String get netWorth_headlineLabel;
+
+  /// Web en.json "netWorth.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What you own minus what you owe, with each thing counted once.'**
+  String get netWorth_lede;
+
+  /// Web en.json "netWorth.notInTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this total'**
+  String get netWorth_notInTotal;
+
+  /// Web en.json "netWorth.notInTotalBody".
+  ///
+  /// In en, this message translates to:
+  /// **'These are in another currency, so they are shown in their own and not added to your total in {currency}.'**
+  String netWorth_notInTotalBody(String currency);
+
+  /// Web en.json "netWorth.part.ACCOUNT".
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get netWorth_part_ACCOUNT;
+
+  /// Web en.json "netWorth.part.ASSET".
+  ///
+  /// In en, this message translates to:
+  /// **'Asset'**
+  String get netWorth_part_ASSET;
+
+  /// Web en.json "netWorth.part.DEBT".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get netWorth_part_DEBT;
+
+  /// Web en.json "netWorth.seeAssets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_seeAssets;
+
+  /// Web en.json "netWorth.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get netWorth_title;
+
+  /// Web en.json "netWorth.trend.body".
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of each month, from the values you recorded and the spot prices stored. Accounts and debts keep no history, so this is your assets alone.'**
+  String get netWorth_trend_body;
+
+  /// Web en.json "netWorth.trend.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'What your assets were worth'**
+  String get netWorth_trend_heading;
+
+  /// Web en.json "netWorth.trend.line".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_trend_line;
+
+  /// Web en.json "netWorth.trend.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get netWorth_trend_month;
+
+  /// Web en.json "netWorth.trend.notYet".
+  ///
+  /// In en, this message translates to:
+  /// **'A line appears once your assets have values in two different months.'**
+  String get netWorth_trend_notYet;
+
+  /// Web en.json "netWorth.trend.said".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets: {from} in {fromMonth} to {to} in {toMonth}'**
+  String netWorth_trend_said(String from, String fromMonth, String to, String toMonth);
+
+  /// Web en.json "netWorth.trend.value".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_trend_value;
 
   /// Web en.json "noHousehold.body".
   ///
@@ -11179,6 +11761,12 @@ abstract class AppLocalizations {
   /// **'Admin'**
   String get title_admin;
 
+  /// Web en.json "title.assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get title_assets;
+
   /// Web en.json "title.bills".
   ///
   /// In en, this message translates to:
@@ -11274,6 +11862,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get title_login;
+
+  /// Web en.json "title.netWorth".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get title_netWorth;
 
   /// Web en.json "title.preferences".
   ///

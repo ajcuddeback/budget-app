@@ -797,6 +797,24 @@
   }, {
     "state" : "card",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1323.3100",
+      "assets" : "0.0000",
+      "accounts" : "1323.3100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "card",
+    "method" : "GET",
     "path" : "/api/accounts/acc-travel-card/card",
     "auth" : "owner",
     "request" : null,
@@ -1685,6 +1703,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "card-viewer",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1323.3100",
+      "assets" : "0.0000",
+      "accounts" : "1323.3100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "card-viewer",
@@ -2669,6 +2705,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "card-paid",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1323.3100",
+      "assets" : "0.0000",
+      "accounts" : "1323.3100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "card-paid",
@@ -3695,6 +3749,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "card-interest",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1318.4600",
+      "assets" : "0.0000",
+      "accounts" : "1318.4600",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "card-interest",
@@ -5311,6 +5383,24 @@
   }, {
     "state" : "card-in-plan",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1318.4600",
+      "assets" : "0.0000",
+      "accounts" : "1318.4600",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "card-in-plan",
+    "method" : "GET",
     "path" : "/api/accounts/acc-travel-card/card",
     "auth" : "owner",
     "request" : null,
@@ -6660,6 +6750,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "card-undone",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1318.4600",
+      "assets" : "0.0000",
+      "accounts" : "1318.4600",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "card-undone",

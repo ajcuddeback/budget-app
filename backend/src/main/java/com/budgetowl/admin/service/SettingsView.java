@@ -14,6 +14,8 @@ import java.time.Instant;
  * @param passwordLoginLocked whether password login cannot currently be turned off, because no
  *     {@code OWNER} has completed an OIDC login yet. The console states the rule beside the switch
  *     rather than offering a control that fails
+ * @param metalPricesSource the host the server would ask for spot prices, which the console names
+ *     beside the switch (ADR-0050). From the environment, never from a request
  */
 public record SettingsView(
         boolean registrationOpen,
@@ -25,5 +27,7 @@ public record SettingsView(
         boolean oidcClientSecretSet,
         boolean oidcProvisioningEnabled,
         Instant oidcOwnerLoginAt,
+        boolean metalPricesEnabled,
+        String metalPricesSource,
         Instant updatedAt,
         long version) {}

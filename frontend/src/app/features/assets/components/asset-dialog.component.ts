@@ -1,0 +1,246 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  untracked,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { map } from 'rxjs';
+import { ApiError } from '../../../core/api-error';
+import { MessageKey } from '../../../core/i18n/messages';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { trimAmount } from '../../../core/money';
+import { currentDate } from '../../../core/period';
+import { CurrencyFieldComponent } from '../../../shared/components/currency-field.component';
+import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
+import { FieldErrorComponent } from '../../../shared/components/field-error.component';
+import { ModalDirective } from '../../../shared/components/modal.directive';
+import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import { Debt } from '../../debt/data/debt.models';
+import {
+  ASSET_KINDS,
+  Asset,
+  AssetKind,
+  AssetValuation,
+  MASS_UNITS,
+  METALS,
+  MassUnit,
+  Metal,
+} from '../data/asset.models';
+import { AssetFormValue, KIND_KEY, METAL_KEY, UNIT_KEY, trimDecimal } from '../data/asset-text';
+
+/** Mirrors `AssetRequests`; the server is the check, this is the early word. */
+const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
+const QUANTITY = /^\d{1,9}(\.\d{1,6})?$/;
+const PURITY = /^(0(\.\d{1,4})?|1(\.0{1,4})?)$/;
+const NOT_BLANK = /\S/u;
+
+/**
+ * Add an asset, or edit one.
+ *
+ * - **The kind is chosen once.** A metal holding asks for its metal, weight, unit and purity; the
+ *   other kinds never see those fields.
+ * - **A live price is offered only for a metal**, and only while the administrator has live prices
+ *   switched on; otherwise the field says why. A live holding is in USD, so no currency is asked.
+ * - **The secured debt is picked from a list**, never guessed from a name or a type.
+ */
+@Component({
+  selector: 'app-asset-dialog',
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    ModalDirective,
+    FieldErrorComponent,
+    ErrorAlertComponent,
+    CurrencyFieldComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './asset-dialog.component.html',
+  styles: `
+    .metal-weight {
+      align-items: flex-start;
+    }
+
+    .metal-weight > .field {
+      flex: 1 1 10rem;
+    }
+
+    fieldset.field {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      gap: var(--space-2);
+    }
+
+    .checkbox input[type='radio'] {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      margin: 0;
+      accent-color: var(--color-primary);
+    }
+  `,
+})
+export class AssetDialogComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  /** The asset being edited, or `null` to add one. */
+  readonly asset = input<Asset | null>(null);
+  readonly debts = input.required<readonly Debt[]>();
+  /** Debts other assets already secure; not offered, since a debt secures one asset. */
+  readonly takenDebtIds = input<readonly string[]>([]);
+  readonly baseCurrency = input.required<string>();
+  readonly livePricesEnabled = input(false);
+  readonly busy = input(false);
+  readonly error = input<ApiError | null>(null);
+
+  readonly submitted = output<AssetFormValue>();
+  readonly closed = output<void>();
+
+  protected readonly kinds = ASSET_KINDS;
+  protected readonly metals = METALS;
+  protected readonly units = MASS_UNITS;
+  protected readonly kindKey = KIND_KEY;
+  protected readonly metalKey = METAL_KEY;
+  protected readonly unitKey = UNIT_KEY;
+
+  readonly form = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(60), Validators.pattern(NOT_BLANK)]],
+    kind: this.fb.control<AssetKind>('PROPERTY'),
+    valuation: this.fb.control<AssetValuation>('MANUAL'),
+    value: ['', [Validators.pattern(AMOUNT)]],
+    valueAsOf: [''],
+    currency: [''],
+    metal: this.fb.control<Metal | ''>(''),
+    quantity: ['', [Validators.pattern(QUANTITY)]],
+    unit: this.fb.control<MassUnit>('TROY_OUNCE'),
+    purity: ['', [Validators.pattern(PURITY)]],
+    debtId: [''],
+    note: ['', [Validators.maxLength(500)]],
+  });
+
+  /** The raw value: the kind control is disabled while editing, and still decides the fields. */
+  private readonly formValue = toSignal(
+    this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
+  );
+
+  protected readonly adding = computed(() => this.asset() === null);
+  protected readonly isMetal = computed(() => this.formValue().kind === 'PRECIOUS_METAL');
+  protected readonly isManual = computed(
+    () => !this.isMetal() || this.formValue().valuation === 'MANUAL',
+  );
+  /** A holding already live keeps the choice even when prices are switched off since. */
+  protected readonly liveOffered = computed(
+    () => this.livePricesEnabled() || this.asset()?.valuation === 'LIVE_PRICE',
+  );
+
+  protected readonly choosableDebts = computed(() => {
+    const own = this.asset()?.debtId ?? null;
+    const taken = new Set(this.takenDebtIds());
+    return this.debts().filter(
+      (debt) => debt.id === own || (!debt.archived && !taken.has(debt.id)),
+    );
+  });
+
+  protected readonly submitLabel = computed<MessageKey>(() =>
+    this.busy() ? 'common.saving' : this.adding() ? 'assets.add' : 'common.save',
+  );
+
+  constructor() {
+    effect(() => {
+      const asset = this.asset();
+      untracked(() => this.fill(asset));
+    });
+    effect(() => {
+      const failure = this.error();
+      if (failure) {
+        applyServerFieldErrors(this.form, failure);
+      }
+    });
+  }
+
+  private fill(asset: Asset | null): void {
+    this.form.reset(
+      asset === null
+        ? {
+            name: '',
+            kind: 'PROPERTY',
+            valuation: 'MANUAL',
+            value: '',
+            valueAsOf: currentDate(),
+            currency: '',
+            metal: '',
+            quantity: '',
+            unit: 'TROY_OUNCE',
+            purity: '',
+            debtId: '',
+            note: '',
+          }
+        : {
+            name: asset.name,
+            kind: asset.kind,
+            valuation: asset.valuation,
+            value:
+              asset.value !== null && asset.valuation === 'MANUAL' ? trimAmount(asset.value) : '',
+            valueAsOf: asset.valueAsOf ?? currentDate(),
+            currency: asset.currency,
+            metal: asset.metal ?? '',
+            quantity: asset.quantity === null ? '' : trimDecimal(asset.quantity),
+            unit: asset.unit ?? 'TROY_OUNCE',
+            purity: asset.purity === null ? '' : trimDecimal(asset.purity),
+            debtId: asset.debtId ?? '',
+            note: asset.note ?? '',
+          },
+    );
+    if (asset !== null) {
+      this.form.controls.kind.disable();
+    } else {
+      this.form.controls.kind.enable();
+    }
+  }
+
+  protected submit(): void {
+    if (this.busy()) {
+      return;
+    }
+    const value = this.form.getRawValue();
+    const missing = this.missingFields(value);
+    for (const field of missing) {
+      this.form.controls[field].setErrors({ required: true });
+      this.form.controls[field].markAsTouched();
+    }
+    if (this.form.invalid || missing.length > 0) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.submitted.emit(value);
+  }
+
+  /** What the chosen kind and valuation require, which a static validator cannot know. */
+  private missingFields(value: AssetFormValue): (keyof AssetFormValue)[] {
+    const missing: (keyof AssetFormValue)[] = [];
+    if (this.isManual() && value.value.trim() === '') {
+      missing.push('value');
+    }
+    if (this.isManual() && value.valueAsOf === '') {
+      missing.push('valueAsOf');
+    }
+    if (value.kind === 'PRECIOUS_METAL') {
+      if (value.metal === '') {
+        missing.push('metal');
+      }
+      if (value.quantity.trim() === '') {
+        missing.push('quantity');
+      }
+      if (value.purity.trim() === '') {
+        missing.push('purity');
+      }
+    }
+    return missing;
+  }
+}
