@@ -4,6 +4,7 @@ import com.budgetowl.common.Money;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * What a payoff plan projects: the ladder, when each rung clears, when the household is debt-free,
@@ -28,7 +29,11 @@ public sealed interface PayoffProjection {
      *     arithmetic (ADR-0022)
      */
     record Ranked(
-            List<Rung> rungs, YearMonth debtFreeMonth, YearMonth firstWinMonth, Money totalInterest)
+            List<Rung> rungs,
+            YearMonth debtFreeMonth,
+            YearMonth firstWinMonth,
+            Money totalInterest,
+            Returned returned)
             implements PayoffProjection {
 
         public Ranked {
@@ -58,6 +63,48 @@ public sealed interface PayoffProjection {
     }
 
     /**
+     * Money the plan stops spending: from {@code from}, no rung that takes roll-over is left, and
+     * {@code amount} a month goes back to What's left.
+     */
+    record Returned(YearMonth from, Money amount) {
+
+        public Returned {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(amount, "amount");
+        }
+
+        @Override
+        public String toString() {
+            return "Returned[from=" + from + "]";
+        }
+    }
+
+    /**
+     * When the plan's money starts rolling onto a rung: <em>"From Dec 2030, when Suncoast clears,
+     * $4,279.20 a month goes to the mortgage: its $1,346.68 minimum plus $2,932.52 freed and your
+     * extra."</em>
+     *
+     * @param from the month the last rung above it that takes roll-over clears
+     * @param after that rung
+     * @param amount what the ladder pays this rung the month after, or that month if it clears then
+     * @param ownPayment its own payment in that month
+     * @param rolledIn {@code amount − ownPayment}: freed money and the extra
+     */
+    record RollOver(
+            YearMonth from,
+            UUID afterDebtId,
+            String afterName,
+            Money amount,
+            Money ownPayment,
+            Money rolledIn) {
+
+        @Override
+        public String toString() {
+            return "RollOver[from=" + from + ", afterDebtId=" + afterDebtId + "]";
+        }
+    }
+
+    /**
      * No plan, and why.
      *
      * <p>Only ever {@link Projection.Reason#NEVER_CLEARS} today: a plan that pays nothing at all,
@@ -81,6 +128,8 @@ public sealed interface PayoffProjection {
      *     $260 extra"</em> is this pair. Negative in the one case where a debt owes less than its
      *     own minimum and clears in month 1 — nothing is ever paid more than it owes, so {@code
      *     minimum + extra} is always what was actually allocated
+     * @param planExtra the part of {@code extra} that is the plan's, beyond the debt's own payment
+     *     in the first month (ADR-0047): never negative
      * @param payoffMonth the month this debt reaches zero, or null when it does not within the cap
      * @param totalInterest this debt's interest over the plan
      * @param months the row-by-row ledger, which is where the roll-down is visible: the amount
@@ -91,14 +140,17 @@ public sealed interface PayoffProjection {
             LadderDebt debt,
             Money minimum,
             Money extra,
+            Money planExtra,
             YearMonth payoffMonth,
             Money totalInterest,
-            List<ProjectionMonth> months) {
+            List<ProjectionMonth> months,
+            RollOver rollOver) {
 
         public Rung {
             Objects.requireNonNull(debt, "debt");
             Objects.requireNonNull(minimum, "minimum");
             Objects.requireNonNull(extra, "extra");
+            Objects.requireNonNull(planExtra, "planExtra");
             Objects.requireNonNull(totalInterest, "totalInterest");
             months = List.copyOf(months);
             if (rung < 1) {

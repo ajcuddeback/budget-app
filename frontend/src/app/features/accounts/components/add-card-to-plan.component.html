@@ -1,0 +1,61 @@
+<dialog appModal class="dialog" aria-labelledby="add-to-plan-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack" novalidate>
+    <h2 class="dialog-title" id="add-to-plan-title">
+      {{ 'card.addToPlanTitle' | t: { name: card().name } }}
+    </h2>
+    <p>{{ 'card.addToPlanBody' | t: { owed: (card().owed | money: card().currency) } }}</p>
+
+    <app-error-alert [error]="error()" />
+
+    <div class="field">
+      <label for="add-to-plan-minimum">{{ 'card.minimumPayment' | t }}</label>
+      <input
+        id="add-to-plan-minimum"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        dir="ltr"
+        formControlName="minimumPayment"
+        aria-describedby="add-to-plan-minimum-hint add-to-plan-minimum-error"
+        [attr.aria-invalid]="
+          form.controls.minimumPayment.invalid && form.controls.minimumPayment.touched
+            ? 'true'
+            : null
+        "
+      />
+      <p class="field-hint" id="add-to-plan-minimum-hint">{{ 'card.minimumPaymentHint' | t }}</p>
+      <app-field-error
+        [control]="form.controls.minimumPayment"
+        errorId="add-to-plan-minimum-error"
+      />
+    </div>
+
+    <div class="field">
+      <label for="add-to-plan-apr">{{ 'accounts.apr' | t }}</label>
+      <input
+        id="add-to-plan-apr"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        spellcheck="false"
+        dir="ltr"
+        formControlName="apr"
+        aria-describedby="add-to-plan-apr-error"
+        [attr.aria-invalid]="form.controls.apr.invalid && form.controls.apr.touched ? 'true' : null"
+      />
+      <app-field-error [control]="form.controls.apr" errorId="add-to-plan-apr-error" />
+    </div>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'card.addToPlan') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

@@ -18,6 +18,7 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { PaycheckDialogComponent } from '../../bills/components/paycheck-dialog.component';
 import { Paycheck } from '../../bills/data/bills.models';
 import { IncomeService } from '../../bills/data/income.service';
@@ -132,6 +133,7 @@ interface BillPick {
     NoHouseholdComponent,
     ConfirmDialogComponent,
     PaycheckDialogComponent,
+    PayLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-in.page.html',

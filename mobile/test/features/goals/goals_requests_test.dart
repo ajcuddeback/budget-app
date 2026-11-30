@@ -93,6 +93,28 @@ void main() {
       );
     });
 
+    test('From is sent when setting money aside from an account, never to take it out', () {
+      final date = CalendarDate.parse('2026-08-20');
+      expect(
+        contributionBody(
+          amount: '110',
+          date: date,
+          direction: ContributionDirection.into,
+          fromAccountId: 'acc-everyday',
+        ),
+        {'amount': '110', 'date': '2026-08-20', 'fromAccountId': 'acc-everyday'},
+      );
+      expect(
+        contributionBody(
+          amount: '50',
+          date: date,
+          direction: ContributionDirection.out,
+          fromAccountId: 'acc-everyday',
+        ).containsKey('fromAccountId'),
+        isFalse,
+      );
+    });
+
     test("the plan sends its amount with the goal's version", () {
       expect(
         planBody(monthlyAmount: '165', version: goal('goal-edited', 'gol-0001').version),

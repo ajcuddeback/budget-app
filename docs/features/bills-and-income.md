@@ -55,6 +55,44 @@ skipped one contributes nothing. The outstanding figure is reported alongside, s
 left = income − bills − envelopesAllocated − debtMinimumsNotInBills − goalsSetAside
 ```
 
+### Committed this month
+
+ADR-0049. The page states the same subtraction as one figure and its parts:
+
+```
+committed           = billsExcludingDebts + envelopesAllocated + debtPayments + goalsSetAside
+left                = income − committed
+debtPayments        = debtMinimumsNotInBills + Σ month amount of each moved bill
+billsExcludingDebts = bills − Σ month amount of each moved bill
+```
+
+- **A moved bill** is one this month's `bills` term carries (a non-skipped occurrence) and that an
+  unarchived, unpaid debt in the base currency names as its `bill_id`. Those are exactly the debts
+  `debtMinimumsNotInBills` leaves out. It moves at what `bills` counted for it, paid at what was
+  paid, so `committed` and `left` are unchanged to the cent. A bill linked to any other debt stays
+  under Bills.
+- **Debt payments lists every unarchived, unpaid base-currency debt**: a moved bill's debt at the
+  bill's amount, named with the bill, and every other at its minimum.
+- **Each line has a breakdown** (`breakdown.bills`, `.envelopes`, `.debtPayments`, `.goals`): its
+  `amount`, the `items` that make it up (each `id`, `name`, `amount`, and for a debt payment the
+  `billId` and `billName`), and `notCounted`: items of that kind that add nothing, each with a
+  `reason`. Items sum to the line.
+
+| Line          | `NOTHING_THIS_MONTH`                                                    | `OTHER_CURRENCY`      | `ARCHIVED`         |
+| ------------- | ----------------------------------------------------------------------- | --------------------- | ------------------ |
+| Bills         | listed, and nothing due or every date skipped                           | —                     | a retired bill     |
+| Envelopes     | an amount of zero; or none this month, listing the latest earlier month's and each repeat that starts later (`repeatsFrom`) | — | an archived one |
+| Debt payments | a minimum of zero and no bill moved                                     | a debt in another one | an archived debt   |
+| Goals         | the month's share is zero (no plan yet, a plan from a later month, reached) | a goal in another one | an archived goal |
+
+- **A $0 line with `notCounted` says why**, each item with its reason and a link to where it is
+  changed: a bill on this page, `/envelopes`, the debt's page, the goal's page. A $0 line with
+  nothing behind it says nothing more. The Envelopes line links to `/envelopes?period=` its month
+  and, at $0, says *"No envelopes for December. Groceries repeats from January"* (a repeat's
+  `repeatsFrom`) or *"No envelopes for December — add one"*.
+- **The fields are new and optional.** `bills`, `envelopesAllocated`, `debtMinimumsNotInBills`,
+  `goalsSetAside` and `left` keep their meaning, so an older phone shows what it showed.
+
 **The fifth term arrived with slice 11** (`goals.md`, decision 2):
 
 ```
@@ -151,6 +189,69 @@ account it was **Paid from**: then the payment and a spending transaction (payee
 category the bill's) are written in one save and linked, and undoing the payment deletes it
 (`money-flow.md`, "Linked pairs"). The app never decides on its own that money moved.
 
+### A bill says which account it is paid from
+
+A bill has an optional **Paid from** account (`paidFromAccountId`, `V31`): any of the household's
+accounts in its base currency, a card included. Setting it to another household's account is a
+`404`, to one in another currency a `400 validation-failed` (`currency-mismatch`), and to an
+archived one a `409 account-archived`.
+
+- **Mark paid preselects it**, ahead of the account this person last paid a bill from, and the
+  payment sheet can change it for that one payment. A paid occurrence keeps the account its
+  transaction is really in (`OccurrenceResponse.paidFromAccountId`), whatever the bill says later.
+- **An archived account keeps showing**, marked archived (`paidFromAccountArchived`). The next
+  Mark paid opens the payment sheet with no account chosen and asks for another one.
+- **The Bills page shows it per bill and filters by it.** `GET /api/bills` adds `byAccount`: per
+  account, the bills paid from it and what they come to this month by the same rule as `total`
+  (*"On AMEX: Netflix, Spotify, Phone · $187.00 this month"*).
+- **A bill paid on a card becomes a card item**, unpaid until the card is paid (`money-flow.md`,
+  "Card items"), and the card's page lists the bills charged to it. What's left is unchanged: the
+  bill counts once, as a bill, whatever account pays it.
+- Deleting the account clears the bill's link (`ON DELETE SET NULL (paid_from_account_id)`).
+  Upgrading gives every existing bill none, so nothing changes until a household sets one.
+
+### A bill can pay off a debt, set up from the bill
+
+The bill form has **This bill pays off a debt** (`paysOffDebt` on `POST` and `PATCH
+/api/bills`), so the amount is entered once and the link stays explicit (`debt-plan.md`, "The
+minimum is counted once"). Exactly one of:
+
+- **Create the debt now** (`create`): the debt is made from the bill — its name (editable), a
+  minimum equal to the bill's amount, the household's currency, and its payment day from the
+  bill's schedule, because a linked debt pays on its bill's next occurrence. The household adds
+  the **type**, the **balance** with the date it was true, and the **APR**; the debt's own rules
+  apply as for `POST /api/debts`.
+- **Link an existing debt** (`debtId`): one of the household's (`404` otherwise), not paid off
+  (`409 debt-paid-off`), not a card that takes its balance from its ledger, and not already paid
+  by another bill (`409 conflict`). A bill already paying a debt refuses a second (`409`).
+
+The bill and the debt are written in **one transaction**: a refused debt leaves no bill behind.
+A `VIEWER` can do neither (`403`). `GET /api/bills` reports the linked debt per bill (`debtId`,
+`debtName`), and the form then names it rather than offering the choice again; unlinking stays on
+the debt.
+
+### Where to pay
+
+A bill and a debt each take an optional **Where to pay** web address (`payUrl`, `V32`). It shows
+as *"Pay at tesla.com ↗"* on the bill's row, the debt's page, Home's Coming up and the check-in's
+bills step. A linked bill and debt share it when only one has it: responses carry the stored
+`payUrl` and the one to show, `payAtUrl` with its `payAtHost`.
+
+- **Only `https://`**, or `http://` to a local or private host: `localhost`, a single-label name, a
+  name ending `.local`, `.lan`, `.internal` or `.home.arpa`, or a loopback, private or link-local
+  IP literal. An IPv4 literal counts only in its plain form, four decimal numbers with no leading
+  zero. A browser reads `010.8.8.8` as octal, and `167772161` or `0x0a.0.0.1` as numbers, so it
+  can land on a public address. Over `http` those spellings are refused, and so is any host whose
+  last label is a number. Never `javascript:`, `data:`, `file:` or anything else, and never with a
+  user name or password in it. Checked at the edge by `@PayUrl` with `java.net.URI` (not a prefix regex),
+  at most 2,048 characters; `400 validation-failed` names the field. No name is looked up.
+- **The visible text is the host** (a leading `www.` dropped), never the address itself.
+- **The server never fetches it**: no preview, no favicon, no check that it exists.
+- The web opens it with `target="_blank" rel="noopener noreferrer"`, bound through Angular with no
+  `innerHTML` or `bypassSecurityTrust`. The phone opens it in the external browser, never an
+  in-app web view, and only for `https` or `http`.
+- A `VIEWER` sees it and cannot change it. Upgrading leaves every bill and debt with none.
+
 ### Occurrences are projected, not generated
 
 ADR-0032. Reading a period computes each active bill's occurrences from its schedule; nothing is
@@ -162,6 +263,26 @@ A period nobody has touched reads exactly like one where every occurrence is sti
 The key is the **due date**, not the month: a weekly bill falls four or five times in a month and
 each payment is ticked off separately. ADR-0032 also sets out how a period that was settled before
 the schedule changed is read back.
+
+### A bill starts on a date
+
+A bill has an optional **Starts on** date (`startDate`), for every cadence. It projects no
+occurrence before it, so a bill starting next month adds nothing to this month: not to the bills
+total, `left`, the check-in or Home's Coming up. An `IRREGULAR` bill refuses a new record dated
+before it (`404`, as for any date the bill cannot fall on).
+
+- **A fortnightly bill's counting-from date is its first payment**, and the forms label it
+  **First payment**. Whenever a fortnightly schedule is created or changed, or its start date is
+  sent, the start date becomes the later of the one sent and that first payment, so every other
+  Thursday counted from 24 December 2026 has nothing in November or on 10 December. On web and
+  phone the first payment also sets the weekday.
+- **A recorded occurrence is never removed by a start date.** One dated before it (paid,
+  skipped, or linked to a transaction) is still listed, counted as before, and marked
+  `beforeStart` — *"Recorded before this bill starts on 24 Dec · kept"*. It never takes the place
+  of an occurrence on or after the start date.
+- **Upgrading** (`V30`) gives existing bills no start date, except a fortnightly bill whose
+  anchor is still in the future, which takes the anchor: that is the only case whose occurrences
+  change, and they are the ones the bill was never due on.
 
 ### Planned and actual are both kept
 
@@ -215,7 +336,8 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).
 
 - `bills`: `name`, `categoryId` (nullable), `expectedAmount`, `schedule` + its parameters,
-  `amountVaries`, `tolerance`, `active`.
+  `amountVaries`, `tolerance`, `active`, `startDate` (nullable, `V30`), `paidFromAccountId`
+  (nullable, `V31`).
 - `bill_occurrences`: `(billId, dueDate)` unique, `period` as a month label, `expectedAmount`,
   `status`, `actualAmount`, `paidDate`, `transactionId`, `recordedTransaction`, `statusSource`.
 - `income_sources`: `name`, `schedule` + parameters, `accountId` (nullable), `sourceOfTruth`,
@@ -278,8 +400,10 @@ day an undated pay change or retirement takes effect) take the same field, and a
 `/bills` — headed **Bills & income**, reached from **Bills** in the nav, with four blocks in the order the designs show them, under a month
 picker (previous / next) that every block follows at once:
 
-1. **What's left** — the one figure the page is for, with its three terms beneath it, and a
-   secondary line reading "£266.00 of £1,200.00 still to pay" — a sentence rather than the two
+1. **What's left** — the one figure the page is for, with **Income** and **Committed this month**
+   beneath it, and the four parts of committed (**Bills**, **Envelopes**, **Debt payments**,
+   **Goals**), each opening its breakdown in place (see
+   [Committed this month](#committed-this-month)). Then a secondary line reading "£266.00 of £1,200.00 still to pay" — a sentence rather than the two
    figures with a slash between them, which reads as a ratio. The card also says in so many words
    that bills count whether or not they are paid: the headline not moving when you tick one off
    is correct, and is the thing people misread. It comes from
@@ -316,12 +440,12 @@ picker (previous / next) that every block follows at once:
 5. **Owed** — the fourth block, added by slice 10 and linking to `/debt-plan`: `owed`, `debtCount`,
    and the counted-once sentence in the household's own language (*"Minimums · each counted once
    here (the car payment is its bill row) — £645"*). The **What's left** card shows
-   `debtMinimumsNotInBills` as its fourth term beside the other three, so the subtraction is
-   visible rather than mysterious. The card and the headline both come from
+   `debtPayments` as **Debt payments**, so the car payment is listed with its debt. The card and
+   the headline both come from
    `GET /api/periods/{period}/summary`, which composes them from the debt service — so the page
    cannot show an Owed card its own headline disagrees with.
 6. **Goals** — slice 11 adds no block, only the fifth term. The **What's left** card shows
-   `goalsSetAside` as **Goals** beside the other four, with a one-line note on how a goal counts.
+   `goalsSetAside` as **Goals**, with a one-line note on how a goal counts.
    When `debtPlanExtraExceedsLeft` is set, the card says so in a sentence. The goals themselves
    are on `/goals`.
 
@@ -353,8 +477,8 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
 - **No amounts in logs.** A bill's amount is somebody's rent.
 - The `period` in a path is parsed, not interpolated: a malformed one is a `400`, never a query.
 - Every date an income request carries (`startDate`, `effectiveFrom`, `endDate`, the `{payDate}`
-  path) and a bill occurrence's `{date}` path fall in 1900–9999, or are a `400` naming the field
-  (`dueDate` for the occurrence).
+  path), a bill's `startDate` and a bill occurrence's `{date}` path fall in 1900–9999, or are a
+  `400` naming the field (`dueDate` for the occurrence).
 
 ## Out of scope
 

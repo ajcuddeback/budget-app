@@ -3,6 +3,7 @@ package com.budgetowl.debt.domain;
 import com.budgetowl.common.CurrencyMismatchException;
 import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.household.domain.Household;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -68,6 +69,11 @@ public class Debt implements HouseholdOwned {
     @Column(name = "kind", nullable = false)
     private DebtKind kind;
 
+    /** Always one of {@link #kind}'s types: {@code ck_debts_type_kind}. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false)
+    private DebtType type;
+
     @Column(name = "servicer")
     private String servicer;
 
@@ -114,8 +120,44 @@ public class Debt implements HouseholdOwned {
     @Column(name = "bill_id")
     private UUID billId;
 
+    @Column(name = "pay_url")
+    private String payUrl;
+
+    /** Per payment of the linked bill, none of which reduces the balance (ADR-0047). */
+    @Column(name = "escrow_per_payment")
+    private BigDecimal escrowPerPayment;
+
+    @Column(name = "insurance_per_payment")
+    private BigDecimal insurancePerPayment;
+
+    @Column(name = "fees_per_payment")
+    private BigDecimal feesPerPayment;
+
+    /** The household's own regular extra, every month, on top of the rest. */
+    @Column(name = "extra_per_month")
+    private BigDecimal extraPerMonth;
+
+    /** The household said what a bill above the minimum carries; until then none of it is extra. */
+    @Column(name = "bill_split_confirmed", nullable = false)
+    private boolean billSplitConfirmed;
+
+    /** The loan's original term, for the origination check alone. */
+    @Column(name = "original_term_months")
+    private Integer originalTermMonths;
+
+    /** Paid its own payment and nothing more: the extra and freed money skip it. */
+    @Column(name = "no_roll_over", nullable = false)
+    private boolean noRollOver;
+
     @Column(name = "paid_off_at")
     private Instant paidOffAt;
+
+    /**
+     * A card added to the plan: what is owed is what its account's ledger owes. Set once, when the
+     * card is added, and never cleared — the account it reads is fixed with it.
+     */
+    @Column(name = "balance_from_account", nullable = false, updatable = false)
+    private boolean balanceFromAccount;
 
     @Column(name = "archived", nullable = false)
     private boolean archived;
@@ -161,7 +203,7 @@ public class Debt implements HouseholdOwned {
         debt.householdId = household.id();
         debt.currency = anchorBalance.currency().getCurrencyCode();
         debt.rename(name);
-        debt.kind = Objects.requireNonNull(kind, "kind");
+        debt.reclassify(kind);
         debt.anchorAt(anchorBalance, anchorDate, BalanceSource.CONFIRMED);
         debt.setMinimumPayment(minimumPayment);
         return debt;
@@ -182,6 +224,10 @@ public class Debt implements HouseholdOwned {
 
     public DebtKind kind() {
         return kind;
+    }
+
+    public DebtType type() {
+        return type;
     }
 
     public Optional<String> servicer() {
@@ -247,6 +293,22 @@ public class Debt implements HouseholdOwned {
         return Optional.ofNullable(billId);
     }
 
+    /** Where it is paid, a web address; empty when none is set. Never fetched. */
+    public Optional<String> payUrl() {
+        return Optional.ofNullable(payUrl);
+    }
+
+    /**
+     * @param url null for none
+     * @throws IllegalArgumentException for an address {@link PayUrls} refuses
+     */
+    public void payAt(String url) {
+        if (url != null && !PayUrls.isAcceptable(url)) {
+            throw new IllegalArgumentException("not an address a debt may be paid at");
+        }
+        this.payUrl = url;
+    }
+
     public Optional<Instant> paidOffAt() {
         return Optional.ofNullable(paidOffAt);
     }
@@ -295,8 +357,20 @@ public class Debt implements HouseholdOwned {
         this.name = trimmed;
     }
 
+    /**
+     * A new kind keeps the type where it is one of that kind's, and takes the kind's own if not.
+     */
     public void reclassify(DebtKind newKind) {
         this.kind = Objects.requireNonNull(newKind, "kind");
+        if (type == null || type.kind() != newKind) {
+            this.type = DebtType.of(newKind);
+        }
+    }
+
+    /** A new type, and the kind it decides. */
+    public void retype(DebtType newType) {
+        this.type = Objects.requireNonNull(newType, "type");
+        this.kind = newType.kind();
     }
 
     /** A blank servicer is cleared rather than stored: {@code ck_debts_servicer} refuses one. */
@@ -420,9 +494,109 @@ public class Debt implements HouseholdOwned {
         this.accountId = newAccountId;
     }
 
-    /** Names the bill whose occurrence pays this minimum — <b>never inferred</b>, always set. */
+    /**
+     * Makes a new debt read its balance from the account it is held at.
+     *
+     * @throws IllegalStateException without an account to read
+     */
+    public void takeBalanceFromAccount() {
+        if (accountId == null) {
+            throw new IllegalStateException(
+                    "a debt takes its balance from an account it is held at");
+        }
+        this.balanceFromAccount = true;
+    }
+
+    public boolean isBalanceFromAccount() {
+        return balanceFromAccount;
+    }
+
+    /**
+     * Names the bill whose occurrence pays this minimum — <b>never inferred</b>, always set. A
+     * different bill is a different split, so it has to be confirmed again (ADR-0047).
+     */
     public void minimumPaidBy(UUID newBillId) {
+        if (!Objects.equals(billId, newBillId)) {
+            this.billSplitConfirmed = false;
+        }
         this.billId = newBillId;
+    }
+
+    public Optional<Money> escrowPerPayment() {
+        return amountOrEmpty(escrowPerPayment);
+    }
+
+    public Optional<Money> insurancePerPayment() {
+        return amountOrEmpty(insurancePerPayment);
+    }
+
+    public Optional<Money> feesPerPayment() {
+        return amountOrEmpty(feesPerPayment);
+    }
+
+    public Optional<Money> extraPerMonth() {
+        return amountOrEmpty(extraPerMonth);
+    }
+
+    public boolean billSplitConfirmed() {
+        return billSplitConfirmed;
+    }
+
+    /** Escrow per payment, or null for none. Not negative: {@code ck_debts_escrow_per_payment}. */
+    public void setEscrowPerPayment(Money amount) {
+        this.escrowPerPayment = notNegativeOrNull(amount, "escrow");
+    }
+
+    public void setInsurancePerPayment(Money amount) {
+        this.insurancePerPayment = notNegativeOrNull(amount, "insurance");
+    }
+
+    public void setFeesPerPayment(Money amount) {
+        this.feesPerPayment = notNegativeOrNull(amount, "fees");
+    }
+
+    public void setExtraPerMonth(Money amount) {
+        this.extraPerMonth = notNegativeOrNull(amount, "extra");
+    }
+
+    public boolean noRollOver() {
+        return noRollOver;
+    }
+
+    public void takeNoRollOver(boolean refuses) {
+        this.noRollOver = refuses;
+    }
+
+    public Optional<Integer> originalTermMonths() {
+        return Optional.ofNullable(originalTermMonths);
+    }
+
+    /** One to 600 months, or null: {@code ck_debts_original_term_months}. */
+    public void setOriginalTermMonths(Integer months) {
+        if (months != null && (months < 1 || months > 600)) {
+            throw new IllegalArgumentException("an original term is 1 to 600 months");
+        }
+        this.originalTermMonths = months;
+    }
+
+    /** The household has said what its bill carries beyond the minimum (ADR-0047). */
+    public void confirmBillSplit() {
+        this.billSplitConfirmed = true;
+    }
+
+    private BigDecimal notNegativeOrNull(Money amount, String what) {
+        if (amount == null) {
+            return null;
+        }
+        requireSameCurrency(amount);
+        if (amount.isNegative()) {
+            throw new IllegalArgumentException("a " + what + " amount cannot be negative");
+        }
+        return amount.amount();
+    }
+
+    private Optional<Money> amountOrEmpty(BigDecimal amount) {
+        return Optional.ofNullable(amount).map(figure -> Money.of(figure, currency()));
     }
 
     /**

@@ -104,6 +104,7 @@ final class TransferForm {
     required this.amount,
     this.amountReceived,
     this.note = '',
+    this.goalId = '',
   });
 
   final String fromAccountId;
@@ -114,6 +115,9 @@ final class TransferForm {
   /// Only across currencies, where it is required; never sent within one (ADR-0033).
   final ValidAmount? amountReceived;
   final String note;
+
+  /// "Counts toward a goal", on a new transfer: `''` is none (money-flow.md, step 3).
+  final String goalId;
 }
 
 /// `POST /api/transfers`. `amountReceived` is included **when and only when** [crossCurrency]:
@@ -125,6 +129,7 @@ Map<String, Object?> createTransferBody(TransferForm form, {required bool crossC
   'amount': form.amount.text,
   if (crossCurrency && form.amountReceived != null) 'amountReceived': form.amountReceived!.text,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
+  if (form.goalId.isNotEmpty) 'goalId': form.goalId,
 };
 
 /// The patch for a transfer edit: the pair's version and only what changed. The date compares

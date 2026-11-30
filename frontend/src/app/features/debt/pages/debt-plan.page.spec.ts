@@ -32,6 +32,7 @@ const CARD: Debt = {
   id: 'd1',
   name: 'Visa',
   kind: 'CREDIT_CARD',
+  type: 'CREDIT_CARD',
   servicer: 'Chase',
   currency: 'GBP',
   balance: '6180.0000',
@@ -72,6 +73,7 @@ const CAR: Debt = {
   id: 'd2',
   name: 'Car loan',
   kind: 'INSTALLMENT',
+  type: 'CAR_LOAN',
   servicer: 'Alpine Auto Finance',
   balance: '10650.0000',
   apr: '6.400',
@@ -92,6 +94,7 @@ const STUDENT: Debt = {
   id: 'd3',
   name: 'Student loan',
   kind: 'INSTALLMENT',
+  type: 'STUDENT_LOAN',
   servicer: 'Nelnet',
   balance: '9650.0000',
   apr: '4.500',
@@ -798,9 +801,12 @@ describe('DebtPlanPage', () => {
     const keys = Array.from(root.querySelectorAll('.chart-legend li')).map((key) =>
       key.textContent?.trim(),
     );
-    expect(keys).toEqual(['Avalanche with your extra · Snowball', 'Minimums only']);
+    expect(keys).toEqual([
+      'Avalanche with your extra · Snowball',
+      'No extra (freed minimums still roll)',
+    ]);
     expect(text(fixture)).toContain(
-      '18 months sooner and £1,880.00 less interest than minimums alone.',
+      '18 months sooner and £1,880.00 less interest than with no extra, where freed minimums still roll.',
     );
     expect(text(fixture)).toContain('£645.00 of minimums and £260.00 extra');
   });
@@ -810,8 +816,8 @@ describe('DebtPlanPage', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelector('polyline.is-baseline')).toBeNull();
-    expect(text(fixture)).not.toContain('Minimums only');
-    expect(text(fixture)).not.toContain('than minimums alone');
+    expect(text(fixture)).not.toContain('No extra');
+    expect(text(fixture)).not.toContain('than with no extra');
   });
 
   it('asks the what-if about £50 more extra and reports the answer in months', async () => {
@@ -878,6 +884,43 @@ describe('DebtPlanPage', () => {
 
     expect(debtsService.update).toHaveBeenCalledWith('d1', { version: 3, apr: null });
     expect(text(fixture)).toContain('now worked out from your other figures');
+  });
+
+  it('names each debt by its type and its servicer', async () => {
+    const shown = text(await render());
+
+    expect(shown).toContain('Credit card · Chase');
+    expect(shown).toContain('Car loan · Alpine Auto Finance');
+    expect(shown).toContain('Student loan · Nelnet');
+  });
+
+  it('offers every type when editing a debt, and sends the one picked', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    debtsService.update.mockReturnValue(of({}));
+
+    buttonNamed(root, 'Edit terms').click();
+    await settle(fixture);
+
+    const type = root.querySelector<HTMLSelectElement>('#debt-type')!;
+    expect([...type.options].map((option) => option.textContent?.trim())).toEqual([
+      'Credit card',
+      'Line of credit / overdraft',
+      'Car loan',
+      'Student loan',
+      'Mortgage',
+      'Personal loan',
+      'Medical',
+      'Other loan',
+    ]);
+    type.value = 'MORTGAGE';
+    type.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(fixture);
+
+    buttonNamed(root, 'Save').click();
+    await settle(fixture);
+
+    expect(debtsService.update).toHaveBeenCalledWith('d1', { version: 3, type: 'MORTGAGE' });
   });
 
   it('names what the household’s own order costs, which neither card shows', async () => {
@@ -1089,5 +1132,230 @@ describe('DebtPlanPage', () => {
     );
     expect(inLadder).toEqual(['Visa', 'Car loan', 'Student loan']);
     expect(inTable.length).toBe(inLadder.length);
+  });
+
+  // ------------------------------------------------- payoff markers, roll-over, groups, saving
+
+  it('marks each rung on Balance to zero in the month of its Clears, and lists them all', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    const listed = Array.from(root.querySelectorAll('.chart-markers li')).map((item) =>
+      item.textContent?.trim(),
+    );
+    const clears = Array.from(root.querySelectorAll('.debt-table .clears-month')).map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(listed).toEqual([
+      'Visa · April 2027',
+      'Car loan · February 2029',
+      'Student loan · June 2029',
+    ]);
+    expect(listed.map((label) => label?.split(' · ')[1])).toEqual(clears);
+    expect(root.querySelectorAll('line.chart-mark.is-many')).toHaveLength(3);
+    expect(root.querySelector('.chart-markers')?.getAttribute('aria-label')).toBe(
+      'When each debt clears',
+    );
+  });
+
+  it('names a group of several on the marker of the last of them to clear', async () => {
+    const fixture = await render({
+      plan: planOf({
+        groups: [
+          {
+            type: 'CAR_LOAN',
+            currency: 'GBP',
+            debtCount: 2,
+            owed: '20300.0000',
+            debtFreeMonth: '2029-02',
+            paidOffMonth: null,
+            reason: null,
+            series: [],
+            seriesMonthStride: 1,
+            interestSaved: null,
+          },
+        ],
+        currencies: [
+          groupOf({
+            selected: projectionOf('AVALANCHE', {
+              rungs: [
+                rungOf(CARD, '260.0000', '445.0000'),
+                { ...rungOf(CAR, '0.0000', '342.0000'), type: 'CAR_LOAN' },
+              ],
+            }),
+          }),
+        ],
+      }),
+    });
+
+    expect(text(fixture)).toContain('Car loan debts · February 2029');
+  });
+
+  it('says from when and from where money rolls onto a rung, and which takes none', async () => {
+    const fixture = await render({
+      plan: planOf({
+        currencies: [
+          groupOf({
+            selected: projectionOf('AVALANCHE', {
+              rungs: [
+                rungOf(CARD, '260.0000', '445.0000'),
+                {
+                  ...rungOf(CAR, '0.0000', '342.0000'),
+                  rollOver: {
+                    fromMonth: '2027-04',
+                    afterDebtId: CARD.id,
+                    afterName: 'Visa',
+                    amount: '787.0000',
+                    ownPayment: '342.0000',
+                    rolledIn: '445.0000',
+                  },
+                },
+                { ...rungOf(STUDENT, '0.0000', '118.0000'), noRollOver: true },
+              ],
+              returned: { fromMonth: '2029-02', amount: '787.0000' },
+            }),
+          }),
+        ],
+      }),
+    });
+
+    expect(text(fixture)).toContain(
+      'From April 2027, when Visa clears, £787.00 a month goes here: its own £342.00 plus' +
+        ' £445.00 freed and your extra.',
+    );
+    expect(text(fixture)).toContain('You roll nothing onto this debt');
+    expect(text(fixture)).toContain(
+      "From February 2029, £787.00 a month is no longer needed by the plan and stays in What's left.",
+    );
+  });
+
+  it('says when snowball gives the same date', async () => {
+    const fixture = await render({
+      plan: planOf({
+        currencies: [groupOf({ snowball: projectionOf('SNOWBALL', { debtFreeMonth: '2029-06' }) })],
+      }),
+    });
+
+    expect(text(fixture)).toContain('Snowball gives the same date.');
+  });
+
+  it('compares snowball with the plan in force, not with avalanche', async () => {
+    // Your own order finishes later than both named orders, which agree with each other.
+    const own = await render({
+      plan: planOf({
+        strategy: 'CUSTOM',
+        currencies: [
+          groupOf({
+            selected: projectionOf('CUSTOM', { debtFreeMonth: '2029-09' }),
+            snowball: projectionOf('SNOWBALL', { debtFreeMonth: '2029-06' }),
+          }),
+        ],
+      }),
+    });
+    expect(text(own)).not.toContain('Snowball gives the same date.');
+
+    const snowball = await render({ plan: planOf({ strategy: 'SNOWBALL' }) });
+    expect(text(snowball)).not.toContain('Snowball gives the same date.');
+  });
+
+  it('lists each type soonest first and shows the saving as the server’s subtraction', async () => {
+    const saved = {
+      baselineInterest: '9100.0000',
+      planInterest: '3120.0000',
+      saved: '5980.0000',
+      baselinePayoffMonth: '2034-09',
+      planPayoffMonth: '2029-06',
+      monthsSooner: 63,
+      reason: null,
+    };
+    const type = (name: string, debtFreeMonth: string | null, paidOffMonth: string | null) => ({
+      type: name,
+      currency: 'GBP',
+      debtCount: 1,
+      owed: '6180.0000',
+      debtFreeMonth,
+      paidOffMonth,
+      reason: null,
+      series: [],
+      seriesMonthStride: 1,
+      interestSaved: null,
+    });
+    const fixture = await render({
+      plan: planOf({
+        groups: [
+          type('PERSONAL_LOAN', null, '2026-06'),
+          type('CREDIT_CARD', '2027-04', null),
+          type('STUDENT_LOAN', '2029-06', null),
+        ],
+        currencies: [groupOf({ interestSaved: saved, beforeAfter: null })],
+      }),
+    });
+    const root = fixture.nativeElement as HTMLElement;
+
+    const groups = Array.from(root.querySelectorAll('.type-group')).map((item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(groups[0]).toContain('Personal loan');
+    expect(groups[0]).toContain('Paid off June 2026');
+    expect(groups[1]).toContain('Debt-free April 2027');
+    expect(groups[2]).toContain('Debt-free June 2029');
+    expect(text(fixture)).toContain(
+      'You save £9,100.00 − £3,120.00 = £5,980.00, and finish 63 months sooner.',
+    );
+    expect(text(fixture)).toContain('An estimate');
+  });
+
+  it('leaves a debt with no rate out of the totals and says so, never as a saving', async () => {
+    const total = {
+      baselineInterest: '9100.0000',
+      planInterest: '3120.0000',
+      saved: '5980.0000',
+      baselinePayoffMonth: '2034-09',
+      planPayoffMonth: '2029-06',
+      monthsSooner: 63,
+      reason: null,
+      excludedNoRate: 1,
+    };
+    const noRate = {
+      baselineInterest: null,
+      planInterest: null,
+      saved: null,
+      baselinePayoffMonth: null,
+      planPayoffMonth: null,
+      monthsSooner: null,
+      reason: 'rate-unknown',
+      excludedNoRate: 1,
+    };
+    const type = (name: string, interestSaved: typeof total | typeof noRate) => ({
+      type: name,
+      currency: 'GBP',
+      debtCount: 1,
+      owed: '6180.0000',
+      debtFreeMonth: '2029-06',
+      paidOffMonth: null,
+      reason: null,
+      series: [],
+      seriesMonthStride: 1,
+      interestSaved,
+    });
+    const fixture = await render({
+      plan: planOf({
+        groups: [type('CREDIT_CARD', total), type('PERSONAL_LOAN', noRate)],
+        currencies: [groupOf({ interestSaved: total, beforeAfter: null })],
+      }),
+    });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(text(fixture)).toContain('This excludes 1 debt with no rate.');
+    const groups = Array.from(root.querySelectorAll('.type-group')).map((item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(groups.find((group) => group?.includes('Credit card'))).toContain(
+      'Saves £5,980.00 against each at its own minimum (excludes 1 debt with no rate).',
+    );
+    expect(groups.find((group) => group?.includes('Personal loan'))).toContain(
+      'Add the interest rate to see interest saved.',
+    );
+    expect(groups.find((group) => group?.includes('Personal loan'))).not.toContain('£0.00');
   });
 });

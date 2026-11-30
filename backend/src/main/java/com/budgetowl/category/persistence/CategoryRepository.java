@@ -115,4 +115,17 @@ public interface CategoryRepository extends Repository<Category, UUID> {
 
     /** For the per-household cap, and for the empty state on first run. */
     long countByHouseholdId(UUID householdId);
+
+    /**
+     * A top-level category by name, compared as {@code ux_categories_household_parent_name} does.
+     */
+    @Query(
+            """
+            select c from Category c
+            where c.householdId = :householdId
+              and c.parentId is null
+              and lower(c.name) = lower(:name)
+            """)
+    Optional<Category> findTopLevelByName(
+            @Param("householdId") UUID householdId, @Param("name") String name);
 }

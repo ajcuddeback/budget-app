@@ -137,6 +137,7 @@ final class BillOccurrence {
     this.paidFromAccountId,
     this.paidFromAccountName,
     this.recordedTransaction = false,
+    this.beforeStart = false,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
@@ -157,8 +158,12 @@ final class BillOccurrence {
       paidFromAccountId: json.stringOrNull('paidFromAccountId'),
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
       recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+      beforeStart: json.booleanOr('beforeStart', fallback: false),
     );
   }
+
+  /// Recorded before the bill's start date, and kept: a start date never removes a record.
+  final bool beforeStart;
 
   final String billId;
   final CalendarDate dueDate;
@@ -252,11 +257,34 @@ final class Bill {
     this.categoryName,
     this.categoryParentName,
     this.tolerance,
+    this.startDate,
+    this.paidFromAccountId,
+    this.paidFromAccountName,
+    this.paidFromAccountArchived = false,
+    this.paidFromCard = false,
+    this.debtId,
+    this.debtName,
+    this.payUrl,
+    this.payAtUrl,
+    this.payAtHost,
   });
 
   factory Bill.fromJson(JsonMap json) {
     final currency = json.string('currency');
+    // Absent from a server older than start dates: read as none.
+    final start = json.stringOrNull('startDate');
     return Bill(
+      startDate: start == null ? null : CalendarDate.parse(start),
+      // Absent from a server older than a bill's own Paid from: read as none.
+      paidFromAccountId: json.stringOrNull('paidFromAccountId'),
+      paidFromAccountName: json.stringOrNull('paidFromAccountName'),
+      paidFromAccountArchived: json.booleanOr('paidFromAccountArchived', fallback: false),
+      paidFromCard: json.booleanOr('paidFromCard', fallback: false),
+      debtId: json.stringOrNull('debtId'),
+      debtName: json.stringOrNull('debtName'),
+      payUrl: json.stringOrNull('payUrl'),
+      payAtUrl: json.stringOrNull('payAtUrl'),
+      payAtHost: json.stringOrNull('payAtHost'),
       id: json.string('id'),
       name: json.string('name'),
       categoryId: json.stringOrNull('categoryId'),
@@ -295,6 +323,34 @@ final class Bill {
   /// A retired bill stops projecting and keeps everything already recorded.
   final bool active;
 
+  /// Nothing falls before it. A fortnightly bill's is never before its first payment.
+  final CalendarDate? startDate;
+
+  /// "Paid from": the account Mark paid preselects, a card included. An archived one is still
+  /// named, and Mark paid asks for another.
+  final String? paidFromAccountId;
+  final String? paidFromAccountName;
+  final bool paidFromAccountArchived;
+  final bool paidFromCard;
+
+  /// The debt this bill pays off, named. Absent from an older server.
+  final String? debtId;
+  final String? debtName;
+
+  /// "Where to pay", as stored; and the address to show (the bill's own, else its debt's) with its
+  /// host, the visible text. Absent from an older server.
+  final String? payUrl;
+  final String? payAtUrl;
+  final String? payAtHost;
+
+  /// The account Mark paid uses: the bill's own, else [lastUsed]. Null when the bill's own is
+  /// archived, so the payment sheet asks for another rather than guessing.
+  String? markPaidAccount(String lastUsed) {
+    final own = paidFromAccountId;
+    if (own == null) return lastUsed;
+    return paidFromAccountArchived ? null : own;
+  }
+
   /// This month's, in date order. Empty is ordinary.
   final List<BillOccurrence> occurrences;
   final List<BillMapping> mappings;
@@ -311,6 +367,7 @@ final class BillsPage {
     required this.outstanding,
     required this.overdue,
     required this.currency,
+    this.byAccount = const [],
   });
 
   factory BillsPage.fromJson(JsonMap json) => BillsPage(
@@ -319,6 +376,10 @@ final class BillsPage {
     outstanding: json.amount('outstanding'),
     overdue: json.amount('overdue'),
     currency: json.string('currency'),
+    // Absent from an older server: read as none.
+    byAccount: json['byAccount'] == null
+        ? const []
+        : [for (final g in json.objects('byAccount')) AccountBills.fromJson(g)],
   );
 
   final List<Bill> content;
@@ -327,9 +388,38 @@ final class BillsPage {
   final String overdue;
   final String currency;
 
+  /// The bills each account pays, and what they come to this month.
+  final List<AccountBills> byAccount;
+
   List<Bill> get active => content.where((b) => b.active).toList();
 
   List<Bill> get retired => content.where((b) => !b.active).toList();
+}
+
+/// "On AMEX: Netflix, Spotify, Phone · $187.00 this month". The figure is the server's, by the
+/// rule the bills total uses.
+final class AccountBills {
+  const AccountBills({
+    required this.accountId,
+    required this.accountName,
+    required this.archived,
+    required this.billIds,
+    required this.total,
+  });
+
+  factory AccountBills.fromJson(JsonMap json) => AccountBills(
+    accountId: json.string('accountId'),
+    accountName: json.string('accountName'),
+    archived: json.boolean('archived'),
+    billIds: json.strings('billIds'),
+    total: json.amount('total'),
+  );
+
+  final String accountId;
+  final String accountName;
+  final bool archived;
+  final List<String> billIds;
+  final String total;
 }
 
 /// One paycheck of a source in the month: a projected row, like a bill occurrence (ADR-0044).
@@ -485,7 +575,7 @@ final class IncomeList {
   List<IncomeSource> get retired => content.where((s) => !s.active).toList();
 }
 
-/// The **five** terms and the subtraction — the figure the page exists for, from
+/// The terms and the subtraction — the figure the page exists for, from
 /// `GET /api/periods/{period}/summary`. `left` goes negative and is never clamped; `owed` is never
 /// part of the subtraction.
 final class PeriodSummary {
@@ -506,6 +596,8 @@ final class PeriodSummary {
     required this.left,
     required this.currency,
     this.debtPlanExtra,
+    this.committed,
+    this.breakdown,
   });
 
   factory PeriodSummary.fromJson(JsonMap json) => PeriodSummary(
@@ -525,7 +617,19 @@ final class PeriodSummary {
     debtPlanExtraExceedsLeft: json.boolean('debtPlanExtraExceedsLeft'),
     left: json.amount('left'),
     currency: json.string('currency'),
+    // Absent from a server older than 0.5.0: the screen then shows the five terms.
+    committed: json.amountOrNull('committed'),
+    breakdown: switch (json.objectOrNull('breakdown')) {
+      final JsonMap parts => CommittedBreakdown.fromJson(parts),
+      null => null,
+    },
   );
+
+  /// `income − left` as one figure (ADR-0049), or null from an older server.
+  final String? committed;
+
+  /// The four parts of [committed], item by item, or null from an older server.
+  final CommittedBreakdown? breakdown;
 
   final String period;
   final String income;
@@ -549,4 +653,84 @@ final class PeriodSummary {
   final String currency;
 
   Money money(String wire) => Money.fromWire(wire, currency);
+}
+
+/// Bills, envelopes, debt payments and goals: the parts of what is committed this month.
+final class CommittedBreakdown {
+  const CommittedBreakdown({
+    required this.bills,
+    required this.envelopes,
+    required this.debtPayments,
+    required this.goals,
+  });
+
+  factory CommittedBreakdown.fromJson(JsonMap json) => CommittedBreakdown(
+    bills: CommittedLine.fromJson(json.object('bills')),
+    envelopes: CommittedLine.fromJson(json.object('envelopes')),
+    debtPayments: CommittedLine.fromJson(json.object('debtPayments')),
+    goals: CommittedLine.fromJson(json.object('goals')),
+  );
+
+  final CommittedLine bills;
+  final CommittedLine envelopes;
+  final CommittedLine debtPayments;
+  final CommittedLine goals;
+}
+
+/// One part: its amount, the items that sum to it, and the items of its kind that add nothing.
+final class CommittedLine {
+  const CommittedLine({required this.amount, required this.items, required this.notCounted});
+
+  factory CommittedLine.fromJson(JsonMap json) => CommittedLine(
+    amount: json.amount('amount'),
+    items: [for (final item in json.objects('items')) CommittedItem.fromJson(item)],
+    notCounted: [for (final item in json.objects('notCounted')) NotCountedItem.fromJson(item)],
+  );
+
+  final String amount;
+  final List<CommittedItem> items;
+  final List<NotCountedItem> notCounted;
+}
+
+/// One thing a part adds up. A debt payment made by a bill names the bill.
+final class CommittedItem {
+  const CommittedItem({required this.id, required this.name, required this.amount, this.billName});
+
+  factory CommittedItem.fromJson(JsonMap json) => CommittedItem(
+    id: json.string('id'),
+    name: json.string('name'),
+    amount: json.amount('amount'),
+    billName: json.stringOrNull('billName'),
+  );
+
+  final String id;
+  final String name;
+  final String amount;
+  final String? billName;
+}
+
+/// One thing that adds nothing this month, and why: `NOTHING_THIS_MONTH`, `OTHER_CURRENCY` or
+/// `ARCHIVED`. A reason this phone does not know is shown as the name alone.
+final class NotCountedItem {
+  const NotCountedItem({
+    required this.id,
+    required this.name,
+    required this.reason,
+    this.repeatsFrom,
+  });
+
+  factory NotCountedItem.fromJson(JsonMap json) => NotCountedItem(
+    id: json.string('id'),
+    name: json.string('name'),
+    reason: json.string('reason'),
+    // Absent from a server older than repeating envelopes.
+    repeatsFrom: json.stringOrNull('repeatsFrom'),
+  );
+
+  final String id;
+  final String name;
+  final String reason;
+
+  /// An envelope that repeats every month from this later month, `YYYY-MM`; else null.
+  final String? repeatsFrom;
 }

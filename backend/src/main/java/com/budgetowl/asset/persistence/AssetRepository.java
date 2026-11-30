@@ -1,0 +1,52 @@
+package com.budgetowl.asset.persistence;
+
+import com.budgetowl.asset.domain.Asset;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+/**
+ * Assets. Every method takes a {@code householdId} or the entity itself — see {@code
+ * AccountRepository} for the reasoning and {@code ArchitectureTest} for what fails the build if one
+ * does not. The order is fixed in the query, never taken from a parameter.
+ */
+public interface AssetRepository extends Repository<Asset, UUID> {
+
+    /** {@code @Version} is bumped at flush; see {@code AccountRepository.saveAndFlush}. */
+    Asset saveAndFlush(Asset asset);
+
+    /** Deletes the asset and, by {@code ON DELETE CASCADE}, its value history. Not its debt. */
+    void delete(Asset asset);
+
+    Optional<Asset> findByIdAndHouseholdId(UUID id, UUID householdId);
+
+    long countByHouseholdId(UUID householdId);
+
+    /** The asset that secures a debt, if any: {@code ux_assets_debt_id} allows one. */
+    Optional<Asset> findByHouseholdIdAndDebtId(UUID householdId, UUID debtId);
+
+    /** One household's assets in the list's order: kind, then name, then id. */
+    @Query(
+            value =
+                    """
+                    select a from Asset a
+                    where a.householdId = :householdId
+                    order by a.kind asc, lower(a.name) asc, a.id asc
+                    """,
+            countQuery = "select count(a) from Asset a where a.householdId = :householdId")
+    Page<Asset> findForHousehold(@Param("householdId") UUID householdId, Pageable pageable);
+
+    /** Every asset, for net worth. Bounded by {@code AssetService.MAXIMUM_PER_HOUSEHOLD}. */
+    @Query(
+            """
+            select a from Asset a
+            where a.householdId = :householdId
+            order by a.kind asc, lower(a.name) asc, a.id asc
+            """)
+    List<Asset> findAllForHousehold(@Param("householdId") UUID householdId);
+}

@@ -28,6 +28,49 @@ test('@doc the envelopes screen, and setting one up', async ({ page, doc }) => {
   });
 });
 
+test('@doc an envelope that repeats every month', async ({ page, doc }) => {
+  doc.guide('set-up-an-envelope');
+  // "This month" is the month the fixtures describe.
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+
+  await page.goto('/envelopes');
+  await page.getByRole('button', { name: 'Add envelope to this month' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Amount').fill('2000');
+  await dialog.getByLabel('Name').fill('Groceries');
+  await doc.capture(
+    'add-to-this-month',
+    'The Add an envelope to August 2026 window: Amount first, then Name and Category, and Repeats every month ticked.',
+    { highlight: dialog.getByLabel('Repeats every month'), step: 3 },
+  );
+  await page.keyboard.press('Escape');
+
+  const groceries = page.locator('.envelope').filter({ hasText: 'Groceries' });
+  await doc.capture(
+    'repeating',
+    'The Groceries envelope saying Repeats every month, with Stop repeating among its buttons, and Repeat this every month? offering last month’s Gifts above the list.',
+    { fullPage: true, highlight: groceries.getByText('Repeats every month') },
+  );
+
+  await groceries.getByRole('button', { name: 'Edit' }).click();
+  const later = page.getByRole('dialog').getByLabel('This month and later');
+  await later.check();
+  const months = page.getByRole('dialog').getByRole('group', { name: 'Change which months?' });
+  await months.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'change-which-months',
+    'Editing Groceries: Change which months? with This month only and This month and later, the second chosen.',
+    { highlight: months },
+  );
+  await page.keyboard.press('Escape');
+
+  await groceries.getByRole('button', { name: 'Stop repeating' }).click();
+  await doc.capture(
+    'stop-repeating',
+    'The Stop repeating Groceries? window, with First month without it set to September 2026.',
+  );
+});
+
 test('@doc logging spend and reading the log', async ({ page, doc }) => {
   doc.guide('log-spend-in-an-envelope');
 

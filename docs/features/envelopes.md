@@ -2,9 +2,10 @@
 
 - **Status:** Shipped — slice 6. Mobile app: slice 15, phase 2 (`mobile-app.md`)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-20
+- **Last updated:** 2026-11-30
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0023 (i18n),
-  ADR-0025 (bills are occurrences), ADR-0031 (periods and rollover)
+  ADR-0025 (bills are occurrences), ADR-0031 (periods and rollover), ADR-0051 (repeating
+  envelopes, #51)
 - **Designs:** `design/canvas/` section `spend` — Quick add, Envelope log, and Envelopes in
   Bills & Income, each at 390 and at desktop width
 
@@ -37,6 +38,40 @@ weekly check-in — an envelope must work on an instance that has never talked t
   sits underneath it, not above.
 - Envelopes are **household-scoped** like everything else (ADR-0017). Every query filters by a
   household the caller is a verified member of, and a `VIEWER` may read but never log an entry.
+
+### Repeats every month
+
+ADR-0051. An envelope can be set to **Repeats every month**. Each month then has its own copy —
+the same name, category and amount — with its own entries and remaining; a copy is an ordinary
+envelope in every other way.
+
+- **A month gets its copy when it is looked at or planned**: listing its envelopes or reading its
+  summary writes any copy it is missing, future months included (at most 24 months ahead), so
+  What's left and Home are right ahead of time. The check-in's own read counts the same copies
+  without writing them. `UNIQUE (series_id, period)` means two requests can never make two.
+- **It fills forward only.** A new repeat is copied into the month it was made in and later months,
+  never into an earlier month. A copy deleted on purpose stays deleted. A month that already has an
+  envelope of the same name gets no copy.
+- **Changing a copy** asks **This month only** (the default, and what an older client's edit means)
+  or **This month and later**, which changes that copy, every later copy and what future months
+  copy. Earlier months keep their figures.
+- **Stop repeating** from a month at or after this one: the copies from then on that have nothing
+  logged are deleted, any with spending are kept as single envelopes, and earlier months are never
+  changed. A month before this one is a `422 envelope-period-past`.
+- **Existing envelopes are single-month** after upgrading; nothing is guessed. When this month has
+  no envelope named like one of last month's single envelopes, that one is offered **Repeat this
+  every month?**, which makes it the first month of a repeat.
+- At most 100 envelopes repeat at once per household (`409 envelope-limit-reached`), on create and
+  on **Repeat**. A repeat counts while it still copies into this month or a later one, so one
+  stopped from a later month counts until then. The count is taken under a lock on the household,
+  so racing requests cannot pass 100.
+- A change to this month and later locks the repeat before writing any month, the order a stop and
+  a fill take them in, so none of them waits on another (`EnvelopeRepeatIT`).
+- **No envelope name or amount is logged**, through repeat, fill, change and stop
+  (`EnvelopeDisclosureIT`, at `INFO` and `DEBUG`).
+- A `VIEWER` cannot create, change, repeat or stop one (`403`, checked before any lookup). A copy
+  written while a `VIEWER` reads a month is the household's own plan arriving, not their write.
+- Rollover is still out of scope (ADR-0031): each copy starts at the series' amount.
 
 ### Logging an entry
 
@@ -86,7 +121,9 @@ envelope exists to give. The UI should make splitting easy and merging unattract
 `Envelope` and `EnvelopeEntry` as defined in `../domain/model.md`. In summary:
 
 - `Envelope`: `id`, `householdId`, `name`, `categoryId`, `period`, `amount` (`Money`),
-  `rollover`, `archived`
+  `archived`, `seriesId` (nullable: the repeat it is a month of)
+- `EnvelopeSeries` (`V43`): `id`, `householdId`, `name`, `categoryId`, `amount`, `firstPeriod`,
+  `lastPeriod` (nullable), `filledThrough` (the latest month copied into)
 - `EnvelopeEntry`: `id`, `envelopeId`, `date`, `amount` (`Money`), `payeeId` (**nullable**),
   `note`, `source` (`MANUAL` | `SYNCED`), `transactionId` (nullable), `recordedTransaction`
   (whether logging it wrote that transaction — "Paid with", `money-flow.md`)
@@ -96,16 +133,17 @@ household's — cross-currency arithmetic throws rather than coercing (ADR-0006,
 
 ## API
 
-Endpoints are household-scoped and follow `../guides/api-style.md`. Sketch, to be firmed up when
-the slice is built:
+Endpoints are household-scoped and follow `../guides/api-style.md`:
 
 | Method | Path | Notes |
 |---|---|---|
-| `GET` | `/api/envelopes?period=2026-08` | List with computed `remaining`, plus the period's totals |
+| `GET` | `/api/envelopes?period=2026-08` | List with computed `remaining`, plus the period's totals and `couldRepeat` (below). Writes the month's missing copies first |
 | `GET` | `/api/envelopes/periods` | The months that have envelopes, newest first |
-| `POST` | `/api/envelopes` | Create |
+| `POST` | `/api/envelopes` | Create. Optional `repeats` (default `false`) |
 | `GET` | `/api/envelopes/{id}` | One |
-| `PATCH` | `/api/envelopes/{id}` | Rename, re-amount, re-categorise. **No `period`** |
+| `PATCH` | `/api/envelopes/{id}` | Rename, re-amount, re-categorise. **No `period`**. Optional `applyTo`: `THIS_MONTH` (default) or `THIS_AND_LATER` |
+| `POST` | `/api/envelopes/{id}/repeat` | Repeat it every month from its own month. `409 conflict` if it already does |
+| `POST` | `/api/envelopes/{id}/stop-repeating` | `{"from": "2027-01"}`: the first month without it. `204` |
 | `POST` | `/api/envelopes/{id}/archive` · `/unarchive` | |
 | `DELETE` | `/api/envelopes/{id}` | Takes the log, no transactions |
 | `GET` | `/api/envelopes/{id}/entries` | The log |
@@ -117,6 +155,11 @@ the slice is built:
 them separately. A retired envelope is not part of the month's plan; counting it would overstate
 the plan and understate what is left, and the figure would look perfectly reasonable. A UI test is
 what caught that.
+
+An envelope carries `repeats` (it is a month of a repeat) and `repeatsUntil` (the repeat's last
+month, or `null` while it goes on). A list carries `couldRepeat`: last month's single, unarchived
+envelopes that this month has no envelope named like (`id`, `name`, `amount`), for **Repeat this
+every month?**.
 
 An entry carries `paidFromAccountId` and `paidFromAccountName` — the account its linked
 transaction is in — and `recordedTransaction`. "Paid with" (`paidFromAccountId` with an amount)
@@ -138,12 +181,20 @@ Three surfaces, each at both viewports (non-negotiable #10):
 2. **Envelope log** — remaining as the headline, running total beneath, entries listed with their
    source marked. Opened inline from the list; the toggle is hidden for an envelope with nothing
    logged, because a button that opens an empty list wastes a tap. **Shipped.**
-3. **Envelopes block** — on Bills & Income, under bills and income. **Not shipped**: that page is
-   built in slice 7.
+3. **Envelopes on Bills & Income** — the **Envelopes** part of *Committed this month*
+   (`bills-and-income.md`), which opens to that month's envelopes and links to `/envelopes?period=`
+   that month. At $0 with envelopes in other months it says why: *"No envelopes for December.
+   Groceries repeats from January"*, or *"No envelopes for December — add one"*.
+4. **Add envelope to this month** — a quick action on Envelopes, on Home and on the phone. It opens
+   on the current month; the fields are the amount, then the name and category, then **Repeats every
+   month**, switched on. One save.
 
-The screen opens on the current month, or — when that month has no envelopes and an earlier one
-does — on the most recent month that has any. Landing on an empty screen looks broken to somebody
-who knows they set envelopes up, and the header names the month it is showing either way.
+The screen opens on the month in `?period=`, else the current month, or — when that month has no
+envelopes and an earlier one does — the most recent month that has any. The header names the month
+between **Previous month** and **Next month**, with **This month** to come back. A repeating
+envelope says *Repeats every month* (or *Repeats until March 2027*), and its menu has **Stop
+repeating**; a single one's edit dialog has the **Repeats every month** switch. On the current month,
+last month's envelopes with no copy are offered **Repeat this every month?**.
 
 Values come from the design tokens, never hard-coded (`design/README.md`). Dark mode is part of
 the slice, not a later pass.
@@ -179,12 +230,7 @@ spending in both and understate what is left in each, and both figures would sti
 - **No rollover**, as above. A household that underspends in August gets no credit for it in
   September. That is the gap the designs gestured at, and closing it needs its own ADR answering
   the overspend question first.
-- **No envelopes block on Bills & Income.** The feature doc asks for three surfaces; slice 6 ships
-  two — the list with its inline log, and quick add. The third belongs with bills (slice 7), which
-  is where that page gets built.
-- **No "copy last month's envelopes".** Setting up twelve envelopes again every month is the
-  obvious next irritation, and the `/api/envelopes/periods` endpoint already knows what last month
-  had. Deliberately not guessed at here.
+- **Nothing records who changed or stopped a repeat.**
 
 ## Out of scope
 

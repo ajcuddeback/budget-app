@@ -33,11 +33,11 @@ final class Formats {
   final String Function(Said said) message;
 }
 
-/// "{kind} · {servicer}", or the kind alone.
+/// "{type} · {servicer}", or the type alone.
 Said namingOf(Debt debt, Formats f) => debt.servicer == null || debt.servicer!.isEmpty
-    ? Said(debtKindKey(debt.kind))
+    ? Said(debtTypeKey(debt.type))
     : Said('debt.naming', {
-        'kind': f.message(Said(debtKindKey(debt.kind))),
+        'type': f.message(Said(debtTypeKey(debt.type))),
         'servicer': debt.servicer!,
       });
 
@@ -269,7 +269,11 @@ final class LadderRow {
     required this.canMoveUp,
     required this.canMoveDown,
     this.progress,
+    this.rollOver,
   });
+
+  /// When the plan's money starts rolling onto this rung, or that it takes none.
+  final Said? rollOver;
 
   final Debt debt;
   final Said naming;
@@ -331,7 +335,184 @@ LadderRow rowOf(
   balanceNote: balanceNoteOf(debt, f),
   canMoveUp: canMoveUp,
   canMoveDown: canMoveDown,
+  rollOver: rung == null ? null : rollOverOf(rung, debt.currency, f),
 );
+
+/// *"From January 2028, when Visa clears, $787.00 a month goes here: its own $342.00 plus $445.00
+/// freed and your extra."* — or that the household rolls nothing onto it. Null for rung 1, which
+/// gets the extra from month 1.
+Said? rollOverOf(Rung rung, String currency, Formats f) {
+  if (rung.noRollOver) return const Said('debt.rollOver.skips');
+  final rollOver = rung.rollOver;
+  if (rollOver == null) return null;
+  return Said('debt.rollOver.from', {
+    'month': f.month(rollOver.fromMonth),
+    'after': rollOver.afterName,
+    'amount': f.money(rollOver.amount, currency),
+    'own': f.money(rollOver.ownPayment, currency),
+    'rolled': f.money(rollOver.rolledIn, currency),
+  });
+}
+
+/// *"From February 2029, $787.00 a month is no longer needed by the plan and stays in What's
+/// left."* Null while some debt still takes the money.
+Said? returnedOf(CurrencyGroup group, Formats f) {
+  final returned = group.selected.returned;
+  if (returned == null) return null;
+  return Said('debt.returned', {
+    'month': f.month(returned.fromMonth),
+    'amount': f.money(returned.amount, group.currency),
+  });
+}
+
+/// Whether to say *"Snowball gives the same date"* under the headline: snowball finishes in the
+/// plan's own month, and the plan in force is not snowball itself.
+bool snowballSameOf(Plan plan, CurrencyGroup group) {
+  final month = group.selected.debtFreeMonth;
+  return plan.strategy != Strategy.snowball.wire &&
+      month != null &&
+      month == group.snowball.debtFreeMonth;
+}
+
+/// A running total held at its last figure across the months [longer] runs on: interest paid so
+/// far stops growing once the plan clears. Only for cumulative series — a balance that ends has
+/// ended.
+List<SeriesPoint> heldFlat(List<SeriesPoint> total, List<SeriesPoint> longer) {
+  if (total.isEmpty) return total;
+  final last = total.last;
+  return [
+    ...total,
+    for (final p in longer)
+      if (p.month.compareTo(last.month) > 0) SeriesPoint(p.month, last.balance),
+  ];
+}
+
+/// One kind of debt, as the plan's *By type* list shows it.
+final class GroupRow {
+  const GroupRow({required this.name, required this.when, required this.owed, this.saves});
+
+  final Said name;
+  final Said when;
+  final Said owed;
+  final Said? saves;
+}
+
+/// The plan's debt types in the server's order, soonest cleared first. Grouping changes no order
+/// and no payment: every figure is read off the one ladder by the server.
+List<GroupRow> groupsOf(Plan plan, Formats f) => [
+  for (final g in plan.groups)
+    GroupRow(
+      name: Said(debtTypeKey(g.type)),
+      when: g.paidOffMonth != null
+          ? Said('debt.groups.paidOff', {'month': f.month(g.paidOffMonth)})
+          : g.debtFreeMonth != null
+          ? Said('debt.groups.debtFree', {'month': f.month(g.debtFreeMonth)})
+          : const Said('debt.groups.never'),
+      owed: g.debtCount == 1
+          ? Said('debt.groups.owedOne', {'owed': f.money(g.owed, g.currency)})
+          : Said('debt.groups.owedMany', {
+              'owed': f.money(g.owed, g.currency),
+              'count': f.count(g.debtCount),
+            }),
+      saves: switch (g.interestSaved) {
+        InterestSaved(reason: 'rate-unknown') => const Said('debt.saved.reason.rate-unknown'),
+        InterestSaved(:final String saved, reason: null, excludedNoRate: 0) => Said(
+          'debt.saved.groupLine',
+          {'saved': f.money(saved, g.currency)},
+        ),
+        InterestSaved(:final String saved, reason: null, excludedNoRate: 1) => Said(
+          'debt.saved.groupLineExcludesOne',
+          {'saved': f.money(saved, g.currency)},
+        ),
+        InterestSaved(:final String saved, reason: null, :final excludedNoRate) => Said(
+          'debt.saved.groupLineExcludesMany',
+          {'saved': f.money(saved, g.currency), 'count': f.count(excludedNoRate)},
+        ),
+        _ => null,
+      },
+    ),
+];
+
+/// Why a saving has no figure, worded as the web words it.
+String savedReasonKey(String? reason) => switch (reason) {
+  'baseline-never-clears' => 'debt.saved.reason.baseline-never-clears',
+  'rate-unknown' => 'debt.saved.reason.rate-unknown',
+  _ => 'debt.saved.reason.never-clears',
+};
+
+/// *"This excludes 1 debt with no rate"*, or nothing where a total leaves none out.
+Said? excludedNoRateOf(InterestSaved saved, Formats f) => switch (saved.excludedNoRate) {
+  0 => null,
+  _ when saved.reason == 'rate-unknown' => null,
+  1 => const Said('debt.saved.excludesOne'),
+  final count => Said('debt.saved.excludesMany', {'count': f.count(count)}),
+};
+
+/// Interest saved against each debt at its own minimum, as the web words it: the baseline, the
+/// plan, the subtraction written out, and that it is an estimate. Or why there is nothing to show.
+/// A total that leaves out a debt with no rate says so.
+List<Said> savedOf(InterestSaved? saved, String currency, Formats f) {
+  if (saved == null) return const [];
+  final baseline = saved.baselineInterest;
+  final plan = saved.planInterest;
+  final amount = saved.saved;
+  final excluded = excludedNoRateOf(saved, f);
+  if (saved.reason != null || baseline == null || plan == null || amount == null) {
+    return [Said(savedReasonKey(saved.reason)), ?excluded];
+  }
+  final months = saved.monthsSooner ?? 0;
+  return [
+    Said('debt.saved.baseline', {
+      'interest': f.money(baseline, currency),
+      'month': f.month(saved.baselinePayoffMonth),
+    }),
+    Said('debt.saved.plan', {
+      'interest': f.money(plan, currency),
+      'month': f.month(saved.planPayoffMonth),
+    }),
+    Said(
+      months > 1
+          ? 'debt.saved.months'
+          : months == 1
+          ? 'debt.saved.oneMonth'
+          : 'debt.saved.sameMonth',
+      {
+        'baseline': f.money(baseline, currency),
+        'plan': f.money(plan, currency),
+        'saved': f.money(amount, currency),
+        'months': f.count(months),
+      },
+    ),
+    ?excluded,
+    const Said('debt.saved.estimate'),
+  ];
+}
+
+/// A mark at each rung's payoff month — the same month as the rung's *Clears* — labelled with its
+/// name, *"Visa · January 2028"*, or with its type group's where it is the last of several of that
+/// type to clear. A rung that never clears has no mark.
+List<(String month, Said label)> payoffMarkersOf(Plan plan, CurrencyGroup group, Formats f) {
+  final types = {
+    for (final t in plan.groups)
+      if (t.currency == group.currency) t.type: t,
+  };
+  return [
+    for (final rung in group.selected.rungs)
+      if (rung.payoffMonth case final String month)
+        (
+          month,
+          Said('debt.chart.payoffMarker', {
+            'name': switch (types[rung.type]) {
+              final TypeGroup t when t.debtCount > 1 && t.debtFreeMonth == month => f.message(
+                Said('debt.groups.named', {'type': f.message(Said(debtTypeKey(t.type)))}),
+              ),
+              _ => rung.name,
+            },
+            'month': f.month(month),
+          }),
+        ),
+  ];
+}
 
 /// The whole order across every currency, with [currency]'s ladder having [id] moved [by] one
 /// place, or null when it has nowhere to go. **The whole order**, because the server clears the

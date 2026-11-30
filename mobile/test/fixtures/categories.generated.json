@@ -55,6 +55,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -334,9 +338,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -355,9 +362,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -376,9 +386,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -481,7 +494,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "categories",
@@ -495,7 +533,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "categories",
@@ -509,7 +548,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "categories",
@@ -527,7 +567,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "categories",
@@ -561,7 +602,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "categories",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "categories",
@@ -657,6 +717,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -936,9 +1000,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -957,9 +1024,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -978,9 +1048,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -1083,7 +1156,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "categories-viewer",
@@ -1097,7 +1195,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "categories-viewer",
@@ -1111,7 +1210,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "categories-viewer",
@@ -1129,7 +1229,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "categories-viewer",
@@ -1163,7 +1264,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "categories-viewer",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "categories-viewer",
@@ -1297,6 +1417,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -1586,9 +1710,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -1607,9 +1734,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -1628,9 +1758,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -1733,7 +1866,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "category-added",
@@ -1747,7 +1905,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-added",
@@ -1761,7 +1920,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-added",
@@ -1779,7 +1939,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "category-added",
@@ -1813,7 +1974,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "category-added",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "category-added",
@@ -1912,6 +2092,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2211,9 +2395,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -2232,9 +2419,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -2253,9 +2443,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -2358,7 +2551,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "subcategory-added",
@@ -2372,7 +2590,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "subcategory-added",
@@ -2386,7 +2605,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "subcategory-added",
@@ -2404,7 +2624,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "subcategory-added",
@@ -2438,7 +2659,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "subcategory-added",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "subcategory-added",
@@ -2537,6 +2777,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -2836,9 +3080,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -2857,9 +3104,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -2878,9 +3128,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -2983,7 +3236,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "category-edited",
@@ -2997,7 +3275,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-edited",
@@ -3011,7 +3290,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-edited",
@@ -3029,7 +3309,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "category-edited",
@@ -3063,7 +3344,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "category-edited",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "category-edited",
@@ -3159,6 +3459,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -3458,9 +3762,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -3479,9 +3786,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -3500,9 +3810,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -3605,7 +3918,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "category-archived",
@@ -3619,7 +3957,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-archived",
@@ -3633,7 +3972,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-archived",
@@ -3651,7 +3991,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "category-archived",
@@ -3685,7 +4026,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "category-archived",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "category-archived",
@@ -3781,6 +4141,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4080,9 +4444,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -4101,9 +4468,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -4122,9 +4492,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -4227,7 +4600,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "category-unarchived",
@@ -4241,7 +4639,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-unarchived",
@@ -4255,7 +4654,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-unarchived",
@@ -4273,7 +4673,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "category-unarchived",
@@ -4307,7 +4708,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "category-unarchived",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "category-unarchived",
@@ -4393,6 +4813,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -4652,9 +5076,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -4673,9 +5100,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -4694,9 +5124,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -4885,7 +5318,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "category-deleted",
@@ -4899,7 +5357,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-deleted",
@@ -4913,7 +5372,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "category-deleted",
@@ -4931,7 +5391,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "category-deleted",
@@ -4965,7 +5426,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "category-deleted",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "category-deleted",
@@ -5044,6 +5524,10 @@
         "balance" : "927.2500",
         "empty" : false,
         "archived" : false,
+        "creditLimit" : null,
+        "statementDay" : null,
+        "dueDay" : null,
+        "apr" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
@@ -5303,9 +5787,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-08-19-everyday-checking-18-5000",
         "accountId" : "acc-everyday-checking",
@@ -5324,9 +5811,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       }, {
         "id" : "txn-2026-06-14-everyday-checking-640-0000",
         "accountId" : "acc-everyday-checking",
@@ -5345,9 +5835,12 @@
         "transfer" : false,
         "envelope" : null,
         "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
+        "version" : 0,
+        "goal" : null
       } ],
       "pageTotal" : "-714.5000",
       "pageTotalCurrency" : "USD",
@@ -5529,7 +6022,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "rule-removed",
@@ -5543,7 +6061,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "rule-removed",
@@ -5557,7 +6076,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "rule-removed",
@@ -5575,7 +6095,8 @@
       "page" : 0,
       "size" : 200,
       "totalElements" : 0,
-      "totalPages" : 0
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
     }
   }, {
     "state" : "rule-removed",
@@ -5609,7 +6130,26 @@
       "debtCount" : 0,
       "mixedCurrency" : false,
       "currencies" : [ ],
-      "version" : 0
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "rule-removed",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "927.2500",
+      "assets" : "0.0000",
+      "accounts" : "927.2500",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "rule-removed",

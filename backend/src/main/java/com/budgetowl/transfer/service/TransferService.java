@@ -12,11 +12,14 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
+import com.budgetowl.goal.domain.GoalContribution;
+import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.transaction.domain.Transaction;
 import com.budgetowl.transaction.domain.TransactionStatus;
+import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionService;
 import com.budgetowl.transaction.service.TransactionView;
@@ -25,6 +28,8 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -81,6 +86,7 @@ public class TransferService {
     private final TransactionService ledger;
     private final EnvelopeEntryRepository envelopeEntries;
     private final BillOccurrenceRepository billOccurrences;
+    private final GoalContributionRepository goalContributions;
 
     public TransferService(
             TransactionRepository transactions,
@@ -88,13 +94,24 @@ public class TransferService {
             MembershipService memberships,
             TransactionService ledger,
             EnvelopeEntryRepository envelopeEntries,
-            BillOccurrenceRepository billOccurrences) {
+            BillOccurrenceRepository billOccurrences,
+            GoalContributionRepository goalContributions) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
         this.ledger = ledger;
         this.envelopeEntries = envelopeEntries;
         this.billOccurrences = billOccurrences;
+        this.goalContributions = goalContributions;
+    }
+
+    /**
+     * The leg of this transfer that arrived, for a caller in the service layer that has just made
+     * it and resolved the household.
+     */
+    @Transactional(readOnly = true)
+    public Transaction arrivingLeg(UUID householdId, UUID transferGroupId) {
+        return requireLegs(transferGroupId, householdId).get(1);
     }
 
     @Transactional(readOnly = true)
@@ -205,6 +222,16 @@ public class TransferService {
             }
         }
 
+        // A goal contribution recorded with this transfer counts what arrived, when it arrived.
+        goalContributions
+                .findByTransaction(household.id(), in.id())
+                .filter(GoalContribution::recordedTransaction)
+                .ifPresent(
+                        contribution -> {
+                            contribution.follow(in.date(), in.amount());
+                            goalContributions.saveAndFlush(contribution);
+                        });
+
         log.info(
                 "transfer updated householdId={} transferGroupId={} byUserId={}",
                 household.id(),
@@ -224,7 +251,17 @@ public class TransferService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
 
-        for (Transaction leg : requireLegs(transferGroupId, householdId)) {
+        List<Transaction> legs = requireLegs(transferGroupId, householdId);
+        // A goal contribution recorded with this transfer is the same movement, so it goes too. One
+        // merely linked to a leg is detached by fk_goal_contributions_transaction and stays.
+        for (GoalContribution contribution :
+                goalContributions.findByTransactions(
+                        householdId, legs.stream().map(Transaction::id).toList())) {
+            if (contribution.recordedTransaction()) {
+                goalContributions.delete(contribution);
+            }
+        }
+        for (Transaction leg : legs) {
             transactions.delete(leg);
         }
         log.info(
@@ -264,6 +301,7 @@ public class TransferService {
         // round cannot deadlock. EnvelopeService takes the same lock before filing a row, so the
         // envelope check below cannot be raced (slice-12 security re-audit).
         requirePresent(request.withTransactionId());
+        holdCards(householdId, List.of(transactionId, request.withTransactionId()));
         boolean otherFirst = request.withTransactionId().compareTo(transactionId) < 0;
         Transaction other =
                 otherFirst ? requireRow(request.withTransactionId(), householdId) : null;
@@ -308,6 +346,13 @@ public class TransferService {
                 throw new ConflictException(
                         ErrorCode.TRANSFER_LEG_PAYS_BILL, "one of these rows pays a bill");
             }
+        }
+        // One movement, recorded once: two rows that each count toward a goal would make one
+        // transfer count twice (GoalService refuses linking the second leg for the same reason).
+        if (goalContributions.findByTransactions(householdId, List.of(one.id(), other.id())).size()
+                > 1) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT, "both of these rows already count toward a goal");
         }
         if (one.version() != request.version() || other.version() != request.withVersion()) {
             throw new ConflictException(
@@ -364,6 +409,14 @@ public class TransferService {
         for (Transaction leg : legs) {
             leg.linkToTransfer(null);
         }
+        // A contribution recorded with the transfer stays linked to the row that arrived, but no
+        // longer owns it: deleting the contribution must not delete what is now an ordinary row.
+        for (GoalContribution contribution :
+                goalContributions.findByTransactions(
+                        householdId, legs.stream().map(Transaction::id).toList())) {
+            contribution.onlyLinked();
+            goalContributions.saveAndFlush(contribution);
+        }
         List<Transaction> saved =
                 List.of(
                         transactions.saveAndFlush(legs.get(0)),
@@ -387,6 +440,28 @@ public class TransferService {
                     ErrorCode.VALIDATION_FAILED,
                     "a transaction is required",
                     Map.of("field", "withTransactionId"));
+        }
+    }
+
+    /**
+     * The row locks of whichever of these rows' accounts are cards, in id order, taken before the
+     * rows' own. <b>Pay from</b> takes its card first and {@code V25}'s trigger then the item, so
+     * pairing in the same order queues behind a payment rather than deadlocking with it, and the
+     * guard on the item then sees what the payment paid ({@code 409 card-item-paid}). A row that is
+     * not this household's is skipped here and is the {@code 404} below.
+     */
+    private void holdCards(UUID householdId, List<UUID> transactionIds) {
+        SortedSet<UUID> accountIds = new TreeSet<>();
+        for (TransactionAccount row : transactions.accountsOf(householdId, transactionIds)) {
+            accountIds.add(row.accountId());
+        }
+        for (UUID accountId : accountIds) {
+            accounts.findByIdAndHouseholdId(accountId, householdId)
+                    .filter(Account::isCard)
+                    .ifPresent(
+                            card ->
+                                    accounts.findByIdAndHouseholdIdForUpdate(
+                                            card.id(), householdId));
         }
     }
 

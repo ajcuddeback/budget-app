@@ -7,11 +7,14 @@ import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
 import com.budgetowl.common.NotFoundException;
+import com.budgetowl.common.RateText;
 import com.budgetowl.debt.domain.BalanceSource;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.domain.DebtType;
 import com.budgetowl.debt.domain.PaymentProvenance;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -23,12 +26,14 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -138,7 +143,7 @@ public class DebtService {
         // Three figures, not four: the split of the minimums depends on which bills a given
         // month's bills term carries, and this request names no month. See DebtsView.
         // No plan extra either: the list reports none, so it is not computed for it.
-        DebtFigures figures = figures(facts, household.baseCurrency(), Set.of(), null);
+        DebtFigures figures = figures(facts, household.baseCurrency(), Set.of(), null, List.of());
         return new DebtsView(
                 List.copyOf(views),
                 plans.selectedStrategyFor(household.id()),
@@ -178,11 +183,20 @@ public class DebtService {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
         List<DebtFacts> facts = balances.factsFor(household.id(), false);
+        List<MonthTerm.NotCounted> archived = new ArrayList<>();
+        for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
+            if (debt.isArchived()) {
+                archived.add(
+                        new MonthTerm.NotCounted(
+                                debt.id(), debt.name(), MonthTerm.Reason.ARCHIVED));
+            }
+        }
         return figures(
                 facts,
                 household.baseCurrency(),
                 billsAlreadyCounted,
-                plans.extraFor(household, facts).orElse(null));
+                plans.extraFor(household, facts).orElse(null),
+                archived);
     }
 
     /**
@@ -237,6 +251,9 @@ public class DebtService {
                                 currency,
                                 AmountText.Sign.NOT_NEGATIVE,
                                 "minimumPayment"));
+        if (requested.type() != null) {
+            debt.retype(typeOf(requested.type(), debt.kind()));
+        }
         debt.servicedBy(requested.servicer());
         if (requested.originalBalance() != null) {
             debt.setOriginalBalance(
@@ -261,6 +278,8 @@ public class DebtService {
         if (requested.billId() != null) {
             debt.minimumPaidBy(links.requireBill(requested.billId(), household.id()));
         }
+        debt.payAt(requested.payUrl());
+        applyOptional(debt, requested.optional(), currency);
 
         requireWithinDegreesOfFreedom(debt);
         requireDeterminedAtCreation(debt);
@@ -273,6 +292,92 @@ public class DebtService {
                 saved.id(),
                 actorId,
                 saved.kind());
+        return detail(household, saved);
+    }
+
+    /**
+     * <b>Add to debt plan</b> on a card: a debt held at the card that takes its balance from the
+     * card's ledger (docs/features/money-flow.md, "Cards and the debt plan"). Named after the card,
+     * in its currency, owing what the card owes today.
+     *
+     * @param aprText the rate, or null to take the card's own APR; one of the two is required
+     * @throws com.budgetowl.common.ForbiddenException for a {@code VIEWER}
+     * @throws NotFoundException if the account is not this household's card
+     * @throws ConflictException {@code card-in-debt-plan}, {@code account-archived}, {@code
+     *     debt-limit-reached}
+     * @throws InvalidRequestException {@code terms-unsolvable} for a card that owes nothing, or
+     *     {@code validation-failed} naming the field
+     */
+    @Transactional
+    public DebtDetailView addCard(
+            UUID actorId, UUID accountId, String minimumPayment, String aprText) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+
+        Account card = links.requireAccount(accountId, household.id());
+        if (!card.isCard()) {
+            throw new NotFoundException("no such card");
+        }
+        if (card.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED, "the card is archived; un-archive it first");
+        }
+        if (debts.existsByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
+                household.id(), card.id())) {
+            throw new ConflictException(
+                    ErrorCode.CARD_IN_DEBT_PLAN, "this card is already in the debt plan");
+        }
+        if (debts.countByHouseholdId(household.id()) >= MAXIMUM_PER_HOUSEHOLD) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_LIMIT_REACHED,
+                    "a household is limited to " + MAXIMUM_PER_HOUSEHOLD + " debts");
+        }
+        Currency currency = card.currency();
+        Money owed = balances.owedByCard(card);
+        if (!owed.isPositive()) {
+            throw new InvalidRequestException(
+                    ErrorCode.TERMS_UNSOLVABLE,
+                    "the card owes nothing to plan for",
+                    Map.of("field", "balance"));
+        }
+        BigDecimal apr = aprText != null ? rate(aprText) : card.cardTerms().apr();
+        if (apr == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "the card has no APR; give one",
+                    Map.of("field", "apr"));
+        }
+
+        String name =
+                card.name().length() > Debt.NAME_MAX_LENGTH
+                        ? card.name().substring(0, Debt.NAME_MAX_LENGTH).strip()
+                        : card.name();
+        Debt debt =
+                Debt.of(
+                        household,
+                        name,
+                        DebtKind.CREDIT_CARD,
+                        owed,
+                        balances.today(),
+                        AmountText.parse(
+                                minimumPayment,
+                                currency,
+                                AmountText.Sign.NOT_NEGATIVE,
+                                "minimumPayment"));
+        debt.enterApr(apr);
+        debt.heldAt(card.id());
+        debt.takeBalanceFromAccount();
+
+        requireWithinDegreesOfFreedom(debt);
+        requireDeterminedAtCreation(debt);
+        Debt saved = save(debt);
+        requireSolvableTerms(saved);
+        log.info(
+                "card added to the debt plan householdId={} debtId={} accountId={} byUserId={}",
+                household.id(),
+                saved.id(),
+                card.id(),
+                actorId);
         return detail(household, saved);
     }
 
@@ -301,6 +406,9 @@ public class DebtService {
         }
         if (changes.kind() != null) {
             debt.reclassify(kindNamed(changes.kind()));
+        }
+        if (changes.type() != null) {
+            debt.retype(typeOf(changes.type(), changes.kind() == null ? null : debt.kind()));
         }
         switch (changes.servicer()) {
             case Change.Unchanged<String> ignored -> {
@@ -333,6 +441,13 @@ public class DebtService {
 
         boolean termsTouched = applyTerms(debt, changes, currency);
 
+        if (debt.isBalanceFromAccount()
+                && (!(changes.accountId() instanceof Change.Unchanged<UUID>)
+                        || changes.billId() instanceof Change.SetTo<UUID>)) {
+            // Its account is the record of what it owes, and a bill's payment would be a second
+            // record of a payment into the card.
+            throw fromItsCard();
+        }
         switch (changes.accountId()) {
             case Change.Unchanged<UUID> ignored -> {
                 // Not mentioned.
@@ -367,6 +482,14 @@ public class DebtService {
             case Change.Cleared<Integer> ignored -> debt.placeAt(null);
             case Change.SetTo<Integer> placed -> debt.placeAt(placed.value());
         }
+        switch (changes.payUrl()) {
+            case Change.Unchanged<String> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<String> ignored -> debt.payAt(null);
+            case Change.SetTo<String> url -> debt.payAt(url.value());
+        }
+        applyOptional(debt, changes.optional(), currency);
 
         requireWithinDegreesOfFreedom(debt);
         Debt saved = save(debt);
@@ -382,6 +505,31 @@ public class DebtService {
                 debtId,
                 actorId);
         return detail(household, saved);
+    }
+
+    /**
+     * Names the bill whose occurrence pays this debt, from the bill form ({@code BillDebts}).
+     *
+     * @throws ConflictException {@code debt-paid-off}, {@code debt-balance-from-account}, or {@code
+     *     conflict} when the bill already pays another debt
+     */
+    @Transactional
+    public void linkToBill(UUID actorId, UUID debtId, UUID billId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        Debt debt = require(debtId, household.id());
+        requireNotSettled(debt);
+        if (debt.isBalanceFromAccount()) {
+            throw fromItsCard();
+        }
+        debt.minimumPaidBy(links.requireBill(billId, household.id()));
+        save(debt);
+        log.info(
+                "debt linked to a bill householdId={} debtId={} billId={} byUserId={}",
+                household.id(),
+                debtId,
+                billId,
+                actorId);
     }
 
     /** Takes the debt and its own payment history. No transactions, ever. */
@@ -426,6 +574,9 @@ public class DebtService {
         // Locked as every payment write is: the correction is taken against the derived balance,
         // and a payment logged in between would leave the anchor disagreeing with the statement.
         Debt debt = locks.lock(debtId, household.id());
+        if (debt.isBalanceFromAccount()) {
+            throw fromItsCard();
+        }
         Currency currency = debt.currency();
 
         Money confirmed =
@@ -480,6 +631,44 @@ public class DebtService {
         return detail(household, saved);
     }
 
+    /**
+     * The debt's amortization schedule: its rows in the plan, or its own projection where the plan
+     * does not rank it. Read-only, household-scoped, and a {@code VIEWER} may read it.
+     *
+     * @throws NotFoundException for a debt that is not this household's, as everywhere
+     */
+    @Transactional(readOnly = true)
+    public ScheduleView schedule(UUID actorId, UUID debtId) {
+        Household household = memberships.requireMembership(actorId).household();
+        List<DebtFacts> all = balances.factsFor(household.id(), true);
+        DebtFacts facts = null;
+        for (DebtFacts candidate : all) {
+            if (candidate.id().equals(debtId)) {
+                facts = candidate;
+            }
+        }
+        if (facts == null) {
+            throw new NotFoundException("no such debt");
+        }
+        Currency currency = facts.debt().currency();
+        if (!facts.balance().isPositive()) {
+            return ScheduleView.of("OWN", currency, List.of(), "paid-off");
+        }
+        PlanAllocation allocation = plans.allocationsFor(household, all).get(facts.id());
+        if (allocation != null && !allocation.months().isEmpty()) {
+            return ScheduleView.of(
+                    "PLAN",
+                    currency,
+                    allocation.months(),
+                    allocation.payoffMonth() == null ? NEVER_CLEARS : null);
+        }
+        Terms terms = terms(facts, allocation);
+        return ScheduleView.of(
+                "OWN", currency, terms.months(), terms.months().isEmpty() ? terms.reason() : null);
+    }
+
+    private static final String NEVER_CLEARS = Projection.Reason.NEVER_CLEARS.code();
+
     // ------------------------------------------------------------------------ view assembly
 
     /**
@@ -512,12 +701,66 @@ public class DebtService {
                                 BalanceSeries.openings(terms.months()),
                                 PayoffPlanService.MAXIMUM_SERIES_POINTS);
         BalanceSeries.Series atMinimum = minimumSeries(facts);
+
+        // Against "each debt at its own minimum", from the debt's next payment month, where Gone by
+        // starts too, exactly as the plan compares it: only for a debt the plan ranks, and never
+        // for one with no rate, which is ranked at 0% and would show a $0 saving.
+        InterestSaved saved = null;
+        PlanView.BeforeAfter beforeAfter = null;
+        if (allocation != null && facts.balance().isPositive() && !facts.aprDerivable()) {
+            saved = InterestSaved.rateUnknown();
+        } else if (allocation != null && facts.balance().isPositive()) {
+            Projection baseline = plans.baseline(facts);
+            saved =
+                    InterestSaved.of(
+                            baseline, allocation.totalInterest(), allocation.payoffMonth());
+            if (baseline instanceof Projection.Cleared cleared && !allocation.months().isEmpty()) {
+                beforeAfter =
+                        beforeAfterOf(
+                                YearMonth.from(balances.today()),
+                                cleared.months(),
+                                allocation.months(),
+                                debt.currency());
+            }
+        }
         return new DebtDetailView(
                 view(facts, allocation, terms),
                 pace.points(),
                 atMinimum.points(),
                 Math.max(pace.stride(), atMinimum.stride()),
-                terms.payment() != null && terms.payment().equals(facts.debt().minimumPayment()));
+                terms.payment() != null && terms.payment().equals(facts.debt().minimumPayment()),
+                saved,
+                beforeAfter);
+    }
+
+    private static PlanView.BeforeAfter beforeAfterOf(
+            YearMonth first,
+            List<ProjectionMonth> baseline,
+            List<ProjectionMonth> plan,
+            Currency currency) {
+        // Each line from its own first month: the plan's from the plan's month 1, the baseline's
+        // from the debt's next payment month.
+        int cap = PayoffPlanService.MAXIMUM_SERIES_POINTS;
+        YearMonth baselineFirst = baseline.get(0).month();
+        BalanceSeries.Series baselineBalance =
+                BalanceSeries.of(baselineFirst, BalanceSeries.openings(baseline), cap);
+        BalanceSeries.Series planBalance =
+                BalanceSeries.of(first, BalanceSeries.openings(plan), cap);
+        return new PlanView.BeforeAfter(
+                baselineBalance.points(),
+                planBalance.points(),
+                BalanceSeries.of(
+                                baselineFirst,
+                                InterestSaved.cumulativeInterest(
+                                        baselineFirst, List.of(baseline), currency),
+                                cap)
+                        .points(),
+                BalanceSeries.of(
+                                first,
+                                InterestSaved.cumulativeInterest(first, List.of(plan), currency),
+                                cap)
+                        .points(),
+                Math.max(baselineBalance.stride(), planBalance.stride()));
     }
 
     /**
@@ -560,6 +803,7 @@ public class DebtService {
                 debt.id(),
                 debt.name(),
                 debt.kind().name(),
+                debt.type().name(),
                 debt.servicer().orElse(null),
                 debt.currency().getCurrencyCode(),
                 facts.balance(),
@@ -587,11 +831,34 @@ public class DebtService {
                 allocation == null ? null : allocation.minimum(),
                 allocation == null ? null : allocation.extra(),
                 debt.accountId().orElse(null),
+                debt.isBalanceFromAccount(),
                 debt.billId().orElse(null),
+                debt.payUrl().orElse(null),
+                // A linked bill and debt share an address when only one has it.
+                debt.payUrl()
+                        .or(
+                                () ->
+                                        debt.billId()
+                                                .flatMap(
+                                                        bill ->
+                                                                links.billPayUrl(
+                                                                        bill, debt.householdId())))
+                        .orElse(null),
                 debt.customOrder().orElse(null),
                 debt.isArchived(),
                 debt.paidOffAt().orElse(null),
                 facts.paymentCount(),
+                debt.escrowPerPayment().orElse(null),
+                debt.insurancePerPayment().orElse(null),
+                debt.feesPerPayment().orElse(null),
+                debt.extraPerMonth().orElse(null),
+                debt.billSplitConfirmed(),
+                facts.own().split(),
+                debt.originalTermMonths().orElse(null),
+                OriginationCheck.of(facts),
+                debt.noRollOver(),
+                allocation == null ? null : allocation.payoffMonth(),
+                allocation == null ? null : allocation.rollOver(),
                 debt.version());
     }
 
@@ -673,20 +940,38 @@ public class DebtService {
 
         Money paying = entered;
         TermSource payingSource = TermSource.ENTERED;
+        Function<YearMonth, Money> byMonth = null;
         if (paying == null) {
             // From the plan, and the minimum where the plan has no order to give — the debt is
             // not in the ladder, or the ladder pays nothing at all.
             paying = allocation == null ? debt.minimumPayment() : allocation.monthlyAmount();
             payingSource = TermSource.FROM_PLAN;
+            OwnPayments own = facts.own();
+            if (!own.isMinimumOnly()) {
+                // Paid on its bill's dates, or with its own extra (ADR-0047): its own payment in
+                // each month, plus the plan's share, which is the same every month.
+                Money planShare =
+                        allocation == null ? Money.zero(debt.currency()) : allocation.planExtra();
+                byMonth = month -> own.paymentIn(month).plus(planShare);
+                paying = byMonth.apply(facts.firstPaymentMonth());
+            }
         }
         Projection projection =
-                balances.solver()
-                        .project(
-                                balance,
-                                facts.apr(),
-                                paying,
-                                facts.firstPaymentMonth(),
-                                facts.firstMonth());
+                byMonth == null
+                        ? balances.solver()
+                                .project(
+                                        balance,
+                                        facts.apr(),
+                                        paying,
+                                        facts.firstPaymentMonth(),
+                                        facts.firstMonth())
+                        : balances.solver()
+                                .project(
+                                        balance,
+                                        facts.apr(),
+                                        byMonth,
+                                        facts.firstPaymentMonth(),
+                                        facts.firstMonth());
         if (projection instanceof Projection.Cleared cleared) {
             return new Terms(
                     paying,
@@ -755,11 +1040,17 @@ public class DebtService {
     }
 
     private static DebtFigures figures(
-            List<DebtFacts> facts, Currency base, Set<UUID> billsAlreadyCounted, Money planExtra) {
+            List<DebtFacts> facts,
+            Currency base,
+            Set<UUID> billsAlreadyCounted,
+            Money planExtra,
+            List<MonthTerm.NotCounted> archived) {
         Money owed = Money.zero(base);
         Money minimums = Money.zero(base);
         Money notInBills = Money.zero(base);
         int count = 0;
+        List<DebtFigures.Share> shares = new ArrayList<>();
+        List<MonthTerm.NotCounted> notCounted = new ArrayList<>(archived);
         for (DebtFacts debt : facts) {
             // The plan's own test, so this summary and the plan count the same minimums.
             if (!debt.isInThePlan()) {
@@ -769,6 +1060,9 @@ public class DebtService {
             if (!debt.debt().currency().equals(base)) {
                 // Counted, listed, and not added in: a combined figure across currencies would
                 // need a rate the instance may not have (ADR-0022).
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                debt.id(), debt.debt().name(), MonthTerm.Reason.OTHER_CURRENCY));
                 continue;
             }
             owed = owed.plus(debt.balance());
@@ -777,14 +1071,84 @@ public class DebtService {
             // names a bill. Retired, yearly-and-not-due, and skipped all leave the link in place
             // while contributing nothing to the total, and treating the debt as covered would
             // leave that minimum counted in neither term, raising `left` by it silently.
-            if (debt.debt().billId().filter(billsAlreadyCounted::contains).isEmpty()) {
+            UUID carriedBy =
+                    debt.debt().billId().filter(billsAlreadyCounted::contains).orElse(null);
+            if (carriedBy == null) {
                 notInBills = notInBills.plus(debt.debt().minimumPayment());
             }
+            shares.add(
+                    new DebtFigures.Share(
+                            debt.id(),
+                            debt.debt().name(),
+                            debt.debt().minimumPayment(),
+                            carriedBy));
         }
-        return new DebtFigures(owed, count, minimums, notInBills, planExtra);
+        shares.sort(
+                Comparator.comparing(
+                                (DebtFigures.Share share) -> share.name().toLowerCase(Locale.ROOT))
+                        .thenComparing(DebtFigures.Share::debtId));
+        return new DebtFigures(owed, count, minimums, notInBills, planExtra, shares, notCounted);
     }
 
     // ------------------------------------------------------------------------------- internals
+
+    /**
+     * The optional figures (ADR-0047). After the bill link, because linking another bill asks for
+     * its split again: giving a part, or saying the split is confirmed, answers it.
+     */
+    private static void applyOptional(Debt debt, OptionalTerms optional, Currency currency) {
+        boolean answered =
+                applyAmount(
+                                optional.escrowPerPayment(),
+                                "escrowPerPayment",
+                                currency,
+                                debt::setEscrowPerPayment)
+                        | applyAmount(
+                                optional.insurancePerPayment(),
+                                "insurancePerPayment",
+                                currency,
+                                debt::setInsurancePerPayment)
+                        | applyAmount(
+                                optional.feesPerPayment(),
+                                "feesPerPayment",
+                                currency,
+                                debt::setFeesPerPayment);
+        applyAmount(optional.extraPerMonth(), "extraPerMonth", currency, debt::setExtraPerMonth);
+        switch (optional.originalTermMonths()) {
+            case Change.Unchanged<Integer> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<Integer> ignored -> debt.setOriginalTermMonths(null);
+            case Change.SetTo<Integer> term -> debt.setOriginalTermMonths(term.value());
+        }
+        if (optional.noRollOver() != null) {
+            debt.takeNoRollOver(optional.noRollOver());
+        }
+        if (answered || Boolean.TRUE.equals(optional.billSplitConfirmed())) {
+            debt.confirmBillSplit();
+        }
+    }
+
+    /**
+     * @return whether the change mentioned the field at all
+     */
+    private static boolean applyAmount(
+            Change<String> change,
+            String field,
+            Currency currency,
+            java.util.function.Consumer<Money> set) {
+        switch (change) {
+            case Change.Unchanged<String> ignored -> {
+                return false;
+            }
+            case Change.Cleared<String> ignored -> set.accept(null);
+            case Change.SetTo<String> value ->
+                    set.accept(
+                            AmountText.parse(
+                                    value.value(), currency, AmountText.Sign.NOT_NEGATIVE, field));
+        }
+        return true;
+    }
 
     private DebtDetailView setArchived(UUID actorId, UUID debtId, boolean archived) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
@@ -998,28 +1362,7 @@ public class DebtService {
     }
 
     private static BigDecimal rate(String text) {
-        BigDecimal parsed;
-        try {
-            parsed = new BigDecimal(text.strip());
-        } catch (NumberFormatException malformed) {
-            // The rejected text is never echoed back: an APR is a statement about somebody's
-            // credit rating.
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED, "unparseable rate", Map.of("field", "apr"));
-        }
-        if (parsed.scale() > 3) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "a rate has at most three decimal places",
-                    Map.of("field", "apr"));
-        }
-        if (parsed.signum() < 0 || parsed.compareTo(new BigDecimal("1000")) >= 0) {
-            throw new InvalidRequestException(
-                    ErrorCode.VALIDATION_FAILED,
-                    "a rate is at least 0% and under 1000%",
-                    Map.of("field", "apr"));
-        }
-        return parsed;
+        return RateText.parse(text, "apr");
     }
 
     private static DebtKind kindNamed(String name) {
@@ -1033,6 +1376,28 @@ public class DebtService {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED, "unknown debt kind", Map.of("field", "kind"));
         }
+    }
+
+    /**
+     * The type named, which must be one of {@code kind}'s where a kind was sent beside it.
+     *
+     * @param kind the kind the same request named, or null where it named none
+     */
+    private static DebtType typeOf(String name, DebtKind kind) {
+        DebtType type;
+        try {
+            type = DebtType.valueOf(name.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException unknown) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED, "unknown debt type", Map.of("field", "type"));
+        }
+        if (kind != null && type.kind() != kind) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a credit card and a line of credit are the only revolving types",
+                    Map.of("field", "type"));
+        }
+        return type;
     }
 
     /** A balance's date: see {@link DebtDates} — not before 1900, not after today anywhere. */
@@ -1083,6 +1448,13 @@ public class DebtService {
         }
     }
 
+    /** A card in the plan is paid, and its balance moved, from the card's own page. */
+    static ConflictException fromItsCard() {
+        return new ConflictException(
+                ErrorCode.DEBT_BALANCE_FROM_ACCOUNT,
+                "this debt's balance comes from its card; record the change there");
+    }
+
     /**
      * Saves and flushes, turning the degrees-of-freedom constraint's violation into the same {@code
      * 422} the edge gives.
@@ -1104,6 +1476,11 @@ public class DebtService {
             if (mentions(violation, "ux_debts_bill_id")) {
                 throw new ConflictException(
                         ErrorCode.CONFLICT, "that bill already pays another debt's minimum");
+            }
+            if (mentions(violation, "ux_debts_account_balance_from_account")) {
+                // Two members pressing Add to debt plan at once both passed the look-up.
+                throw new ConflictException(
+                        ErrorCode.CARD_IN_DEBT_PLAN, "this card is already in the debt plan");
             }
             throw violation;
         }

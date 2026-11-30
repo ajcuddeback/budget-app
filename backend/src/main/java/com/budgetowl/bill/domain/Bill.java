@@ -2,6 +2,7 @@ package com.budgetowl.bill.domain;
 
 import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.household.domain.Household;
@@ -18,7 +19,9 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Currency;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -98,6 +101,15 @@ public class Bill implements HouseholdOwned {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    @Column(name = "start_date")
+    private LocalDate startDate;
+
+    @Column(name = "paid_from_account_id")
+    private UUID paidFromAccountId;
+
+    @Column(name = "pay_url")
+    private String payUrl;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -162,6 +174,71 @@ public class Bill implements HouseholdOwned {
                 scheduleMonth,
                 dayOfWeek == null ? null : DayOfWeek.of(dayOfWeek),
                 anchorDate);
+    }
+
+    /** The first day an occurrence can fall on; empty when the bill has always applied. */
+    public Optional<LocalDate> startDate() {
+        return Optional.ofNullable(startDate);
+    }
+
+    /** The account Mark paid preselects; empty when none is set. */
+    public Optional<UUID> paidFromAccountId() {
+        return Optional.ofNullable(paidFromAccountId);
+    }
+
+    /**
+     * @param accountId an account the service has resolved in this household, or null
+     */
+    public void paidFrom(UUID accountId) {
+        this.paidFromAccountId = accountId;
+    }
+
+    /** Where it is paid, a web address; empty when none is set. Never fetched. */
+    public Optional<String> payUrl() {
+        return Optional.ofNullable(payUrl);
+    }
+
+    /**
+     * @param url null for none
+     * @throws IllegalArgumentException for an address {@link PayUrls} refuses: the edge checks
+     *     first, and this is the control
+     */
+    public void payAt(String url) {
+        if (url != null && !PayUrls.isAcceptable(url)) {
+            throw new IllegalArgumentException("not an address a bill may be paid at");
+        }
+        this.payUrl = url;
+    }
+
+    /** The dates the schedule puts in {@code period}, none of them before the start date. */
+    public List<LocalDate> datesIn(YearMonth period) {
+        return datesIn(recurrence(), startDate, period);
+    }
+
+    /**
+     * The dates {@code recurrence} puts in {@code period} on or after {@code startDate}.
+     *
+     * @param startDate null when there is none
+     */
+    public static List<LocalDate> datesIn(
+            Recurrence recurrence, LocalDate startDate, YearMonth period) {
+        return recurrence.datesIn(period).stream()
+                .filter(date -> startDate == null || !date.isBefore(startDate))
+                .toList();
+    }
+
+    /**
+     * Sets the start date. A fortnightly bill's anchor is its first payment, so its start is never
+     * before it: the later of {@code newStartDate} and the anchor.
+     *
+     * @param newStartDate null for none
+     */
+    public void startOn(LocalDate newStartDate) {
+        LocalDate start = newStartDate;
+        if (schedule == ScheduleKind.FORTNIGHTLY && (start == null || start.isBefore(anchorDate))) {
+            start = anchorDate;
+        }
+        this.startDate = start;
     }
 
     public boolean amountVaries() {

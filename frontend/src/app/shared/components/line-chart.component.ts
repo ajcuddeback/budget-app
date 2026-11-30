@@ -76,11 +76,28 @@ interface Axis {
   readonly lastLabel: string;
 }
 
+/** One of {@link LineChartComponent.markers}, placed. */
+interface PlacedMarker {
+  readonly x: number;
+  readonly label: string;
+  /** Drawn on the plot. When markers crowd, alternate ones are; every one is in the list below. */
+  readonly labelled: boolean;
+  /** Which of two label rows, so neighbouring labels never sit side by side. */
+  readonly row: number;
+}
+
+/**
+ * Closer than this, as a share of the plot's width, and two markers' labels would overlap at a
+ * phone's width; alternate ones are then labelled on the plot. A display threshold only.
+ */
+const CROWDED = 14;
+
 interface Plot {
   readonly lines: readonly PlottedLine[];
   readonly firstLabel: string;
   readonly lastLabel: string;
   readonly markerX: number | null;
+  readonly markers: readonly PlacedMarker[];
   /** Two lines that turn out to be one. See {@link COINCIDENT_TOLERANCE}. */
   readonly coincident: boolean;
 }
@@ -131,48 +148,74 @@ const COINCIDENT_TOLERANCE = 0.005;
   template: `
     <figure class="chart">
       @if (plot(); as drawn) {
-        <!-- viewBox units are percentages of the plot area, stretched to whatever width the card
+        <div class="chart-frame" [class.has-marker-labels]="drawn.markers.length > 0">
+          <!-- viewBox units are percentages of the plot area, stretched to whatever width the card
              gives it. preserveAspectRatio="none" is what allows that, and non-scaling-stroke is
              what stops the stretch turning the line into a wedge. -->
-        <svg
-          class="chart-plot"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          role="img"
-          [attr.aria-label]="label()"
-          [attr.aria-describedby]="chartId() + '-description'"
-        >
-          <line
-            class="chart-baseline"
-            x1="0"
-            y1="100"
-            x2="100"
-            y2="100"
-            vector-effect="non-scaling-stroke"
-          />
-          @if (drawn.markerX !== null) {
+          <svg
+            class="chart-plot"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            role="img"
+            [attr.aria-label]="label()"
+            [attr.aria-describedby]="chartId() + '-description'"
+          >
             <line
-              class="chart-mark"
-              [attr.x1]="drawn.markerX"
-              y1="0"
-              [attr.x2]="drawn.markerX"
+              class="chart-baseline"
+              x1="0"
+              y1="100"
+              x2="100"
               y2="100"
               vector-effect="non-scaling-stroke"
             />
+            @if (drawn.markerX !== null) {
+              <line
+                class="chart-mark"
+                [attr.x1]="drawn.markerX"
+                y1="0"
+                [attr.x2]="drawn.markerX"
+                y2="100"
+                vector-effect="non-scaling-stroke"
+              />
+            }
+            @for (mark of drawn.markers; track $index) {
+              <line
+                class="chart-mark is-many"
+                [attr.x1]="mark.x"
+                y1="0"
+                [attr.x2]="mark.x"
+                y2="100"
+                vector-effect="non-scaling-stroke"
+              />
+            }
+            @for (line of drawn.lines; track line.id) {
+              <polyline
+                class="chart-line"
+                [class.is-compared]="line.compared"
+                [class.is-baseline]="line.baseline"
+                [class.tone-accent]="line.tone === 'accent'"
+                [class.tone-accent-2]="line.tone === 'accent-2'"
+                [attr.points]="line.points"
+                fill="none"
+                vector-effect="non-scaling-stroke"
+              />
+            }
+          </svg>
+          <!-- Labels in HTML over the plot: SVG text would be stretched with the viewBox. Hidden from
+             assistive technology, which reads the list below instead. -->
+          @for (mark of drawn.markers; track $index) {
+            @if (mark.labelled) {
+              <span
+                class="chart-marker-label"
+                [class.is-start]="mark.x > 50"
+                [style.inset-inline-start.%]="mark.x"
+                [style.inset-block-start.rem]="mark.row * 1.25"
+                aria-hidden="true"
+                >{{ mark.label }}</span
+              >
+            }
           }
-          @for (line of drawn.lines; track line.id) {
-            <polyline
-              class="chart-line"
-              [class.is-compared]="line.compared"
-              [class.is-baseline]="line.baseline"
-              [class.tone-accent]="line.tone === 'accent'"
-              [class.tone-accent-2]="line.tone === 'accent-2'"
-              [attr.points]="line.points"
-              fill="none"
-              vector-effect="non-scaling-stroke"
-            />
-          }
-        </svg>
+        </div>
 
         <!-- Two labels, not an axis of sixty: the ends are what a person reads off a line. -->
         <p class="chart-axis" aria-hidden="true">
@@ -196,6 +239,15 @@ const COINCIDENT_TOLERANCE = 0.005;
           <span>{{ mark.label }}</span>
         }
       </p>
+
+      <!-- Every marker, in full and in order, whatever the plot had room to label. -->
+      @if (markers().length > 0) {
+        <ol class="chart-markers" [attr.aria-label]="markersLabel()">
+          @for (mark of markers(); track $index) {
+            <li>{{ mark.label }}</li>
+          }
+        </ol>
+      }
 
       <!-- The legend belongs to the lines. With nothing drawn there is nothing to key. -->
       @if (plot()) {
@@ -306,6 +358,48 @@ const COINCIDENT_TOLERANCE = 0.005;
       stroke-dasharray: 2 3;
     }
 
+    .chart-mark.is-many {
+      stroke-width: 1;
+    }
+
+    .chart-frame {
+      position: relative;
+    }
+
+    /* Two rows of labels sit in a band above the plot, so no label covers a line. */
+    .chart-frame.has-marker-labels {
+      padding-block-start: 2.5rem;
+    }
+
+    .chart-marker-label {
+      position: absolute;
+      padding-inline: var(--space-1);
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      color: var(--color-muted);
+      /* The card's own ground, so a neighbouring marker's line passes behind the words. */
+      background: var(--color-surface);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Past the middle, a label hangs to the left of its line so it stays inside the card. */
+    .chart-marker-label.is-start {
+      transform: translateX(-100%);
+    }
+
+    .chart-markers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-4);
+      margin: var(--space-2) 0 0;
+      /* Inside, so each number sits with its own entry rather than in the gap after the last. */
+      list-style-position: inside;
+      padding: 0;
+      font-size: 0.8125rem;
+      color: var(--color-muted);
+    }
+
     .chart-axis {
       display: flex;
       justify-content: space-between;
@@ -381,6 +475,16 @@ export class LineChartComponent {
   readonly chartId = input.required<string>();
 
   readonly marker = input<ChartMarker | null>(null);
+
+  /**
+   * Any number of vertical marks — each debt's payoff month on the plan. Each is labelled on the
+   * plot where there is room and listed in full under it, with {@link markersLabel} naming the
+   * list for a screen reader.
+   */
+  readonly markers = input<readonly ChartMarker[]>([]);
+
+  /** The list's accessible name, already translated. */
+  readonly markersLabel = input<string>('');
 
   /** The assumption the lines were drawn under — *"Both lines assume $560/mo"*. */
   readonly assumption = input<string>('');
@@ -478,9 +582,35 @@ export class LineChartComponent {
       firstLabel: span.firstLabel,
       lastLabel: span.lastLabel,
       markerX: this.markerPosition(span),
+      markers: this.placedMarkers(span),
       coincident,
     };
   });
+
+  /**
+   * Each marker on the plot's month scale, in order. When any two land within {@link CROWDED} of
+   * each other, only alternate ones carry a label on the plot; the list under it has them all.
+   */
+  private placedMarkers(span: Axis): PlacedMarker[] {
+    const placed: { x: number; label: string }[] = [];
+    for (const mark of this.markers()) {
+      const ordinal = monthOrdinal(mark.month);
+      if (ordinal === null || ordinal < span.from || ordinal > span.from + span.months) {
+        continue;
+      }
+      placed.push({ x: round(((ordinal - span.from) / span.months) * 100), label: mark.label });
+    }
+    placed.sort((left, right) => left.x - right.x);
+    const crowded = placed.some(
+      (mark, index) => index > 0 && mark.x - placed[index - 1].x < CROWDED,
+    );
+    // Labels alternate between two rows, so neighbours never share one.
+    let labels = 0;
+    return placed.map((mark, index) => {
+      const labelled = !crowded || index % 2 === 0;
+      return { ...mark, labelled, row: labelled ? labels++ % 2 : 0 };
+    });
+  }
 
   /**
    * The month range every line is drawn against, and the labels for its two ends.

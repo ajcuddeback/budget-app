@@ -2,7 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 
 /** The kinds of action that remember their own account (docs/features/money-flow.md). */
-export type AccountAction = 'envelope-entry' | 'bill-payment' | 'transaction';
+export type AccountAction =
+  'envelope-entry' | 'bill-payment' | 'transaction' | 'card-payment' | 'goal-contribution';
 
 /** What was chosen last: an account id, or `''` for "not from an account". */
 export type RememberedAccount = string;

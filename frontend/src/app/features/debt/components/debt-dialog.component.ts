@@ -9,7 +9,13 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { looksLikePayUrl } from '../../bills/data/bill-patch';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -20,7 +26,7 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Bill } from '../../bills/data/bills.models';
-import { DEBT_KINDS, Debt, debtKindKey } from '../data/debt.models';
+import { DEBT_TYPES, Debt, DebtType, debtTypeKey } from '../data/debt.models';
 import { DebtFormValue, debtFormFrom, newDebtForm } from '../data/debt-patch';
 
 const NAME_MAX_LENGTH = 60;
@@ -79,8 +85,8 @@ export class DebtDialogComponent {
   readonly submitted = output<DebtFormValue>();
   readonly closed = output<void>();
 
-  protected readonly kinds = DEBT_KINDS;
-  protected readonly kindKey = debtKindKey;
+  protected readonly types = DEBT_TYPES;
+  protected readonly typeKey = debtTypeKey;
 
   protected readonly editing = computed(() => this.debt() !== null);
   protected readonly titleKey = computed<MessageKey>(() =>
@@ -96,7 +102,7 @@ export class DebtDialogComponent {
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
-    kind: ['CREDIT_CARD' as (typeof DEBT_KINDS)[number], [Validators.required]],
+    type: ['CREDIT_CARD' as DebtType, [Validators.required]],
     servicer: ['', [Validators.maxLength(SERVICER_MAX_LENGTH)]],
     currency: [''],
     balance: ['', [Validators.required, Validators.pattern(AMOUNT)]],
@@ -107,7 +113,34 @@ export class DebtDialogComponent {
     originalBalance: ['', [Validators.pattern(AMOUNT)]],
     accountId: [''],
     billId: [''],
+    payUrl: [
+      '',
+      [
+        Validators.maxLength(2048),
+        (control: AbstractControl) =>
+          looksLikePayUrl(String(control.value ?? '')) ? null : { payUrl: true },
+      ],
+    ],
+    escrowPerPayment: ['', [Validators.pattern(AMOUNT)]],
+    insurancePerPayment: ['', [Validators.pattern(AMOUNT)]],
+    feesPerPayment: ['', [Validators.pattern(AMOUNT)]],
+    extraPerMonth: ['', [Validators.pattern(AMOUNT)]],
+    originalTermMonths: ['', [Validators.pattern(/^([1-9]\d{0,1}|[1-5]\d{2}|600)$/)]],
+    noRollOver: [false],
   });
+
+  /** A bill is named, so what each of its payments carries can be said. */
+  protected readonly billNamed = signal(false);
+
+  /** The bill's three parts, in the order a statement lists them. */
+  protected readonly parts: readonly {
+    readonly control: 'escrowPerPayment' | 'insurancePerPayment' | 'feesPerPayment';
+    readonly label: MessageKey;
+  }[] = [
+    { control: 'escrowPerPayment', label: 'debt.field.escrow' },
+    { control: 'insurancePerPayment', label: 'debt.field.insurance' },
+    { control: 'feesPerPayment', label: 'debt.field.fees' },
+  ];
 
   private readonly releasing = signal(false);
   /** Whether the rate field is in the "let the solver have it" state. */
@@ -126,12 +159,17 @@ export class DebtDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((accountId) => this.applyAccount(accountId));
 
+    this.form.controls.billId.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((billId) => this.billNamed.set(billId !== ''));
+
     effect(() => {
       const debt = this.debt();
       const value = debt === null ? newDebtForm() : debtFormFrom(debt);
       this.form.reset(value, { emitEvent: false });
       this.applyRelease(value.aprSolved);
       this.applyAccount(value.accountId);
+      this.billNamed.set(value.billId !== '');
     });
 
     effect(() => {

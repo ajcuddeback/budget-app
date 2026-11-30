@@ -44,8 +44,9 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Weekly check-in | Done — slice 14 | [weekly-check-in.md](weekly-check-in.md) |
 | Mobile app (Flutter) | Done — slice 15 (device checks pending) | [mobile-app.md](mobile-app.md) |
 | Deployment: install, back up, restore, upgrade | Done — slice 15b; running live on the owner's Proxmox VM | [deployment.md](deployment.md) |
-| Money flow: how plans and accounts connect | Agreed — building step 1 (#29) | [money-flow.md](money-flow.md) |
+| Money flow: how plans and accounts connect | Agreed — steps 1 and 2 shipped; step 3 next | [money-flow.md](money-flow.md) |
 | Home (dashboard): the month at a glance, web and phone | Agreed 2026-11-29 — first version, not built (#40) | [dashboard.md](dashboard.md) |
+| Assets and net worth, with opt-in live metal prices | Shipped — API, web, phone and user guide (#36) | [assets.md](assets.md) |
 | Owl chat (AI insights) | Planned | _not written_ |
 
 Keep this table current — it is the index an agent scans first.

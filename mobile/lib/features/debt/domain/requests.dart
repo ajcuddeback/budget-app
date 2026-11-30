@@ -68,10 +68,10 @@ Map<String, Object?> termsPatch(
 final class DebtForm {
   const DebtForm({
     required this.name,
-    required this.kind,
     required this.balance,
     required this.balanceDate,
     required this.minimumPayment,
+    this.type,
     this.servicer = '',
     this.currency = '',
     this.apr = '',
@@ -79,13 +79,18 @@ final class DebtForm {
     this.originalBalance = '',
     this.accountId,
     this.billId,
+    this.payUrl = '',
+    this.extraPerMonth = '',
+    this.originalTermMonths = '',
+    this.noRollOver = false,
   });
 
   /// The server's debt, for an edit. A solved rate opens empty with the box ticked, so the field
   /// never presents a figure the household did not assert as though they had.
   factory DebtForm.of(Debt debt) => DebtForm(
     name: debt.name,
-    kind: DebtKind.parse(debt.kind) ?? DebtKind.creditCard,
+    // A type this phone has never heard of stays the server's: null here, and never sent back.
+    type: DebtType.parse(debt.type),
     servicer: debt.servicer ?? '',
     currency: debt.currency,
     balance: trimAmount(debt.balance),
@@ -96,10 +101,26 @@ final class DebtForm {
     originalBalance: debt.originalBalance == null ? '' : trimAmount(debt.originalBalance!),
     accountId: debt.accountId,
     billId: debt.billId,
+    payUrl: debt.payUrl ?? '',
+    extraPerMonth: debt.extraPerMonth == null ? '' : trimAmount(debt.extraPerMonth!),
+    originalTermMonths: debt.originalTermMonths?.toString() ?? '',
+    noRollOver: debt.noRollOver,
   );
 
+  /// The household's own regular extra on this debt; empty means none.
+  final String extraPerMonth;
+
+  /// From the loan papers, in months; empty means none. Used only to check the minimum.
+  final String originalTermMonths;
+
+  /// Roll nothing onto this debt.
+  final bool noRollOver;
+
   final String name;
-  final DebtKind kind;
+
+  /// Null on an edit of a debt whose type this phone does not know: left as it is. A new debt's
+  /// is always set, and one left null is sent as `OTHER`.
+  final DebtType? type;
 
   /// Empty means none — on an edit, a **clear**.
   final String servicer;
@@ -122,13 +143,18 @@ final class DebtForm {
 
   /// The bill that pays its minimum, so the minimum is counted once.
   final String? billId;
+
+  /// "Where to pay"; empty means none — on an edit, a **clear**.
+  final String payUrl;
 }
 
 /// `POST /api/debts`. **The rate is required here**: solving for one needs a payment and a
 /// horizon, which this form does not collect.
 Map<String, Object?> createDebtBody(DebtForm form) => {
   'name': form.name.trim(),
-  'kind': form.kind.wire,
+  // The kind beside the type that decides it, for the server's required field.
+  'kind': (form.type ?? DebtType.other).kind,
+  'type': (form.type ?? DebtType.other).wire,
   'balance': form.balance.trim(),
   'balanceDate': form.balanceDate.iso,
   'minimumPayment': form.minimumPayment.trim(),
@@ -139,6 +165,28 @@ Map<String, Object?> createDebtBody(DebtForm form) => {
   if (form.originalBalance.trim().isNotEmpty) 'originalBalance': form.originalBalance.trim(),
   if (form.accountId != null) 'accountId': form.accountId,
   if (form.billId != null) 'billId': form.billId,
+  if (form.payUrl.trim().isNotEmpty) 'payUrl': form.payUrl.trim(),
+  // Optional, and sent only when given: a server a release behind refuses no field it lacks, so
+  // a phone ahead of it stays as close as it can to what it sent before.
+  if (form.extraPerMonth.trim().isNotEmpty) 'extraPerMonth': form.extraPerMonth.trim(),
+  if (form.originalTermMonths.trim().isNotEmpty)
+    'originalTermMonths': int.parse(form.originalTermMonths.trim()),
+  if (form.noRollOver) 'noRollOver': true,
+};
+
+/// `PATCH /api/debts/{id}` answering the bill-split question: the parts given, the split
+/// confirmed, and whatever is left counted as extra (ADR-0047).
+Map<String, Object?> splitAnswerBody(
+  int version, {
+  String escrow = '',
+  String insurance = '',
+  String fees = '',
+}) => {
+  'version': version,
+  'billSplitConfirmed': true,
+  if (escrow.trim().isNotEmpty) 'escrowPerPayment': escrow.trim(),
+  if (insurance.trim().isNotEmpty) 'insurancePerPayment': insurance.trim(),
+  if (fees.trim().isNotEmpty) 'feesPerPayment': fees.trim(),
 };
 
 /// `PATCH /api/debts/{id}`: only what changed, with the rate's three-way answer made explicit.
@@ -149,12 +197,15 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   final patch = termsPatch(original.version, apr: _aprChange(original, form));
   final name = form.name.trim();
   if (name != original.name) patch['name'] = name;
-  if (form.kind.wire != original.kind) patch['kind'] = form.kind.wire;
+  final type = form.type;
+  if (type != null && type.wire != original.type) patch['type'] = type.wire;
   final minimum = form.minimumPayment.trim();
   if (!sameAmount(minimum, original.minimumPayment)) patch['minimumPayment'] = minimum;
   // Nullable text and the links: absent keeps them, null clears them.
   final servicer = form.servicer.trim().isEmpty ? null : form.servicer.trim();
   if (servicer != original.servicer) patch['servicer'] = servicer;
+  final payUrl = form.payUrl.trim().isEmpty ? null : form.payUrl.trim();
+  if (payUrl != original.payUrl) patch['payUrl'] = payUrl;
   final originalBalance = form.originalBalance.trim();
   if (originalBalance.isEmpty) {
     if (original.originalBalance != null) patch['originalBalance'] = null;
@@ -164,6 +215,16 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   }
   if (form.accountId != original.accountId) patch['accountId'] = form.accountId;
   if (form.billId != original.billId) patch['billId'] = form.billId;
+  // The newer fields: sent only when changed, empty clearing what was there.
+  final extra = form.extraPerMonth.trim();
+  if (extra.isEmpty) {
+    if (original.extraPerMonth != null) patch['extraPerMonth'] = null;
+  } else if (original.extraPerMonth == null || !sameAmount(extra, original.extraPerMonth!)) {
+    patch['extraPerMonth'] = extra;
+  }
+  final term = int.tryParse(form.originalTermMonths.trim());
+  if (term != original.originalTermMonths) patch['originalTermMonths'] = term;
+  if (form.noRollOver != original.noRollOver) patch['noRollOver'] = form.noRollOver;
   return patch;
 }
 

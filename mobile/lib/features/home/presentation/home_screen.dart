@@ -13,19 +13,24 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
     show accountTitle, groupByCurrency;
+import 'package:budget_owl/features/assets/data/assets_repository.dart';
+import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart' show EnvelopePage;
+import 'package:budget_owl/features/envelopes/presentation/envelope_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/home/domain/home_cards.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/goal_progress.dart';
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -66,8 +71,10 @@ class HomeScreen extends ConsumerWidget {
     final accounts = ref.watch(accountsProvider);
     final goals = ref.watch(goalsProvider);
     final debt = ref.watch(debtPlanProvider);
+    final worth = ref.watch(netWorthProvider);
 
     Future<void> refresh() => Future.wait([
+      ref.read(netWorthProvider.notifier).refresh(),
       ref.read(checkInProvider(null).notifier).refresh(),
       ref.read(periodSummaryProvider(period).notifier).refresh(),
       ref.read(billsProvider(BillsQuery(period)).notifier).refresh(),
@@ -100,6 +107,23 @@ class HomeScreen extends ConsumerWidget {
             Gutter(
               child: StaleBanner(fetchedAt: stale.fetchedAt!, error: stale.error!),
             ),
+          if (canWrite)
+            // The one quick action: it opens the envelope sheet, which writes; Home itself does not.
+            Gutter(
+              child: OutlinedButton.icon(
+                onPressed: () => unawaited(
+                  showEnvelopeSheet(
+                    context,
+                    period: period.wire,
+                    currency: ref.read(signedInProvider)?.membership?.baseCurrency ?? '',
+                    categories: ref.read(categoriesProvider).data ?? const [],
+                    quick: true,
+                  ),
+                ),
+                icon: const Icon(Icons.add),
+                label: Text(l.envelopes_addToThisMonth),
+              ),
+            ),
           _CheckInCard(snapshot: checkIn, canWrite: canWrite),
           _LeftCard(snapshot: summary, period: period),
           _ComingUpCard(
@@ -118,6 +142,7 @@ class HomeScreen extends ConsumerWidget {
           _AccountsCard(snapshot: accounts),
           _GoalsCard(snapshot: goals),
           _DebtCard(snapshot: debt),
+          _NetWorthCard(snapshot: worth),
         ],
       ),
     );
@@ -323,6 +348,8 @@ class _LeftCard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: SpaceTokens.s2),
+              if (s.committed != null)
+                Sentence(l.bills_committed_leftIs(money(s.income), money(s.committed!))),
               Sentence(l.bills_stillToPayOf(money(s.billsOutstanding), money(s.bills))),
             ];
           },
@@ -384,6 +411,7 @@ class _DueRow extends StatelessWidget {
       start: [
         Text(row.bill.name, style: text.titleSmall),
         Text(when, style: text.bodySmall?.copyWith(color: context.colors.muted)),
+        if (row.bill.payAtUrl != null) PayLink(url: row.bill.payAtUrl, host: row.bill.payAtHost),
       ],
       end: [
         AmountText(row.bill.money(o.expectedAmount)),
@@ -574,6 +602,30 @@ class _GoalRow extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// 8. Net worth, restated from `GET /api/net-worth`. Shown only once the household has an asset,
+/// and never while unknown: a household that records no assets sees Home as it was.
+class _NetWorthCard extends StatelessWidget {
+  const _NetWorthCard({required this.snapshot});
+
+  final Snapshot<NetWorth> snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = snapshot.data;
+    if (w == null || w.assetCount == 0) return const SizedBox.shrink();
+    final l = context.l10n;
+    String m(String wire) => context.money(Money.fromWire(wire, w.currency));
+    return _HomeCard(
+      title: l.home_netWorth_heading,
+      onOpen: () => context.go('/more/net-worth'),
+      children: [
+        Sentence(m(w.netWorth), style: Theme.of(context).textTheme.titleMedium),
+        CardNote(l.home_netWorth_parts(m(w.assets), m(w.accounts), m(w.debts))),
+      ],
+    );
+  }
 }
 
 /// 7. Debt: the plan currency's group — what is owed, how many debts, and when they clear.

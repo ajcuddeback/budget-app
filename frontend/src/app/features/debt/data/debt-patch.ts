@@ -3,9 +3,10 @@ import {
   ConfirmBalanceRequest,
   CreateDebtRequest,
   Debt,
-  DebtKind,
+  DebtType,
   LogPaymentRequest,
   UpdateDebtRequest,
+  kindOfType,
 } from './debt.models';
 
 /**
@@ -103,7 +104,7 @@ export function buildTermsPatch(version: number, changes: TermChanges): UpdateDe
 /** What the add / edit dialog holds. Every amount is a string from the first keystroke. */
 export interface DebtFormValue {
   name: string;
-  kind: DebtKind;
+  type: DebtType;
   /** `''` means no servicer, which on an edit is a **clear**. */
   servicer: string;
   /** `''` means "the household's own", and is only offered when creating. */
@@ -127,13 +128,24 @@ export interface DebtFormValue {
   accountId: string;
   /** `''` means no bill carries this minimum — so it counts into Bills &amp; Income. */
   billId: string;
+  /** "Where to pay", `''` for none. Optional so a caller without the field leaves it alone. */
+  payUrl?: string;
+  /** Per payment of the bill; `''` means none (ADR-0047). Offered only with a bill. */
+  escrowPerPayment: string;
+  insurancePerPayment: string;
+  feesPerPayment: string;
+  /** The household's own extra each month; `''` means none. */
+  extraPerMonth: string;
+  /** `''` means no original term. */
+  originalTermMonths: string;
+  noRollOver: boolean;
 }
 
 /** A blank form for a debt that does not exist yet. */
 export function newDebtForm(): DebtFormValue {
   return {
     name: '',
-    kind: 'CREDIT_CARD',
+    type: 'CREDIT_CARD',
     servicer: '',
     currency: '',
     balance: '',
@@ -144,6 +156,13 @@ export function newDebtForm(): DebtFormValue {
     originalBalance: '',
     accountId: '',
     billId: '',
+    payUrl: '',
+    escrowPerPayment: '',
+    insurancePerPayment: '',
+    feesPerPayment: '',
+    extraPerMonth: '',
+    originalTermMonths: '',
+    noRollOver: false,
   };
 }
 
@@ -151,7 +170,7 @@ export function newDebtForm(): DebtFormValue {
 export function debtFormFrom(debt: Debt): DebtFormValue {
   return {
     name: debt.name,
-    kind: debt.kind,
+    type: debt.type,
     servicer: debt.servicer ?? '',
     currency: debt.currency,
     balance: trimAmount(debt.balance),
@@ -164,8 +183,25 @@ export function debtFormFrom(debt: Debt): DebtFormValue {
     originalBalance: debt.originalBalance === null ? '' : trimAmount(debt.originalBalance),
     accountId: debt.accountId ?? '',
     billId: debt.billId ?? '',
+    payUrl: debt.payUrl ?? '',
+    escrowPerPayment: trimmedOrEmpty(debt.escrowPerPayment),
+    insurancePerPayment: trimmedOrEmpty(debt.insurancePerPayment),
+    feesPerPayment: trimmedOrEmpty(debt.feesPerPayment),
+    extraPerMonth: trimmedOrEmpty(debt.extraPerMonth),
+    originalTermMonths:
+      debt.originalTermMonths === null || debt.originalTermMonths === undefined
+        ? ''
+        : String(debt.originalTermMonths),
+    noRollOver: debt.noRollOver ?? false,
   };
 }
+
+function trimmedOrEmpty(amount: string | null | undefined): string {
+  return amount === null || amount === undefined ? '' : trimAmount(amount);
+}
+
+/** The bill's three parts, three-way: `''` on a figure that was set clears it. */
+const PARTS = ['escrowPerPayment', 'insurancePerPayment', 'feesPerPayment'] as const;
 
 /**
  * The body for a new debt.
@@ -177,7 +213,8 @@ export function debtFormFrom(debt: Debt): DebtFormValue {
 export function buildDebtCreate(form: DebtFormValue): CreateDebtRequest {
   const request: CreateDebtRequest = {
     name: form.name.trim(),
-    kind: form.kind,
+    kind: kindOfType(form.type),
+    type: form.type,
     balance: form.balance.trim(),
     balanceDate: form.balanceDate,
     minimumPayment: form.minimumPayment.trim(),
@@ -202,6 +239,30 @@ export function buildDebtCreate(form: DebtFormValue): CreateDebtRequest {
   }
   if (form.billId !== '') {
     request.billId = form.billId;
+    // Saving a new debt with its bill is answering what the bill carries (ADR-0047): the parts
+    // typed, and whatever is left counted as extra.
+    for (const part of PARTS) {
+      const value = form[part].trim();
+      if (value !== '') {
+        request[part] = value;
+      }
+    }
+    request.billSplitConfirmed = true;
+  }
+  const extra = form.extraPerMonth.trim();
+  if (extra !== '') {
+    request.extraPerMonth = extra;
+  }
+  const term = form.originalTermMonths.trim();
+  if (term !== '') {
+    request.originalTermMonths = Number(term);
+  }
+  if (form.noRollOver) {
+    request.noRollOver = true;
+  }
+  const payUrl = form.payUrl?.trim() ?? '';
+  if (payUrl !== '') {
+    request.payUrl = payUrl;
   }
   return request;
 }
@@ -221,8 +282,8 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
   if (name !== original.name) {
     patch.name = name;
   }
-  if (form.kind !== original.kind) {
-    patch.kind = form.kind;
+  if (form.type !== original.type) {
+    patch.type = form.type;
   }
 
   const minimum = form.minimumPayment.trim();
@@ -235,6 +296,13 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
   const servicer = form.servicer.trim() === '' ? null : form.servicer.trim();
   if (servicer !== (original.servicer ?? null)) {
     patch.servicer = servicer;
+  }
+
+  if (form.payUrl !== undefined) {
+    const payUrl = form.payUrl.trim() === '' ? null : form.payUrl.trim();
+    if (payUrl !== (original.payUrl ?? null)) {
+      patch.payUrl = payUrl;
+    }
   }
 
   const originalBalance = form.originalBalance.trim();
@@ -259,7 +327,36 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
     patch.billId = billId;
   }
 
+  // The optional figures, each sent only when it changed. A part sent confirms the bill's split.
+  for (const part of PARTS) {
+    const change = amountChange(form[part], original[part] ?? null);
+    if (change !== undefined) {
+      patch[part] = change;
+    }
+  }
+  const extra = amountChange(form.extraPerMonth, original.extraPerMonth ?? null);
+  if (extra !== undefined) {
+    patch.extraPerMonth = extra;
+  }
+  const term = form.originalTermMonths.trim();
+  const storedTerm = original.originalTermMonths ?? null;
+  if (term === '' ? storedTerm !== null : Number(term) !== storedTerm) {
+    patch.originalTermMonths = term === '' ? null : Number(term);
+  }
+  if (form.noRollOver !== (original.noRollOver ?? false)) {
+    patch.noRollOver = form.noRollOver;
+  }
+
   return patch;
+}
+
+/** `undefined` for no change, `null` to clear, a string to set. */
+function amountChange(typed: string, stored: string | null): string | null | undefined {
+  const value = typed.trim();
+  if (value === '') {
+    return stored === null ? undefined : null;
+  }
+  return stored !== null && sameAmount(value, stored) ? undefined : value;
 }
 
 /**

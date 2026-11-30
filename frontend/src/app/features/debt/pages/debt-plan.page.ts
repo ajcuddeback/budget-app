@@ -38,16 +38,23 @@ import {
   patchIsEmpty,
 } from '../data/debt-patch';
 import {
+  BeforeAfter,
   CurrencyGroup,
   Debt,
   DebtList,
+  InterestSaved,
   PayoffStrategy,
   Plan,
   Rung,
+  SeriesPoint,
   StrategyProjection,
+  TypeGroup,
   balanceSourceKey,
-  debtKindKey,
+  debtTypeKey,
+  excludedNoRateKey,
   projectionReasonKey,
+  heldFlat,
+  savedReasonKey,
   strategyKey,
 } from '../data/debt.models';
 import { DebtPlanService } from '../data/debt-plan.service';
@@ -89,6 +96,24 @@ interface DebtRowView {
   readonly balanceNote: Said;
   readonly balanceEstimated: boolean;
   readonly debt: Debt;
+  /** When the plan's money starts rolling onto it, or that it takes none. */
+  readonly rollOver?: Said | null;
+}
+
+/** Interest saved and the two before-and-after charts. */
+interface SavedView {
+  readonly lines: readonly Said[];
+  readonly interest: readonly ChartSeries[];
+  readonly balance: readonly ChartSeries[];
+}
+
+/** One debt type the household has. */
+interface TypeGroupView {
+  readonly id: string;
+  readonly name: string;
+  readonly when: Said;
+  readonly owed: Said;
+  readonly saved: Said | null;
 }
 
 /** One comparison card. */
@@ -121,6 +146,13 @@ interface GroupView {
   readonly rows: readonly DebtRowView[];
   /** Whether any row is dated on its own payment, which the list then has to explain. */
   readonly ownDates: boolean;
+  /** A vertical mark at each rung's payoff month, labelled with its name (or its group's). */
+  readonly markers: readonly ChartMarker[];
+  /** Avalanche and snowball clear on the same month. */
+  readonly snowballSame: boolean;
+  /** From when the plan no longer needs part of its money. */
+  readonly returned: Said | null;
+  readonly saved: SavedView | null;
 }
 
 /**
@@ -349,6 +381,62 @@ export class DebtPlanPage {
     }
     return plan.currencies.map((group) => this.viewOf(plan, group, debts));
   });
+
+  /**
+   * One line per debt type, soonest cleared first, as the server sorted them. Shown only
+   * where there are two or more types: one group is the plan itself.
+   */
+  protected readonly typeGroups = computed<readonly TypeGroupView[]>(() => {
+    const groups = this.plan()?.groups ?? [];
+    return groups.length > 1 ? groups.map((group) => this.typeGroupOf(group)) : [];
+  });
+
+  private typeGroupOf(group: TypeGroup): TypeGroupView {
+    const when: Said =
+      group.paidOffMonth !== null
+        ? {
+            key: 'debt.groups.paidOff',
+            params: { month: this.i18n.formatMonth(group.paidOffMonth) },
+          }
+        : group.debtFreeMonth !== null
+          ? {
+              key: 'debt.groups.debtFree',
+              params: { month: this.i18n.formatMonth(group.debtFreeMonth) },
+            }
+          : { key: 'debt.groups.never' };
+    const owed = this.money(group.owed, group.currency);
+    const saved = group.interestSaved;
+    return {
+      id: `${group.type}-${group.currency}`,
+      name: this.i18n.t(debtTypeKey(group.type)),
+      when,
+      owed:
+        group.debtCount === 1
+          ? { key: 'debt.groups.owedOne', params: { owed } }
+          : { key: 'debt.groups.owedMany', params: { owed, count: group.debtCount } },
+      saved: this.groupSaved(saved ?? null, group.currency),
+    };
+  }
+
+  /**
+   * A type's saving in one line: the figure, saying when it leaves out a debt with no rate, or
+   * the ask for a rate where that is all the type has.
+   */
+  private groupSaved(saved: InterestSaved | null, currency: string): Said | null {
+    if (saved?.reason === 'rate-unknown') {
+      return { key: 'debt.saved.reason.rate-unknown' };
+    }
+    if (!saved || saved.reason !== null || saved.saved === null) {
+      return null;
+    }
+    const params = { saved: this.money(saved.saved, currency) };
+    const excluded = saved.excludedNoRate ?? 0;
+    return excluded === 0
+      ? { key: 'debt.saved.groupLine', params }
+      : excluded === 1
+        ? { key: 'debt.saved.groupLineExcludesOne', params }
+        : { key: 'debt.saved.groupLineExcludesMany', params: { ...params, count: excluded } };
+  }
 
   /** Debts outside every ladder — settled, or at zero. Listed, never silently dropped. */
   protected readonly unranked = computed<readonly DebtRowView[]>(() => {
@@ -739,13 +827,16 @@ export class DebtPlanPage {
     const rows = debts.debts
       .filter((debt) => debt.currency === group.currency && debt.rung !== null)
       .sort((left, right) => (left.rung ?? 0) - (right.rung ?? 0))
-      .map((debt, at, all) =>
-        this.rowOf(debt, rungs.get(debt.id) ?? null, group.selected.reason, {
+      .map((debt, at, all) => ({
+        ...this.rowOf(debt, rungs.get(debt.id) ?? null, group.selected.reason, {
           at,
           of: all.length,
         }),
-      );
+        rollOver: this.rollOverOf(rungs.get(debt.id) ?? null, group.currency),
+      }));
     const series = this.seriesOf(plan, group);
+    // Said under the headline, so it compares snowball with the plan in force, not with avalanche.
+    const planMonth = group.selected.debtFreeMonth;
     return {
       currency: group.currency,
       planCurrency: group.planCurrency,
@@ -769,6 +860,199 @@ export class DebtPlanPage {
       extraSaves: this.extraSavesOf(group),
       rows,
       ownDates: rows.some((row) => row.clearsOnOwn),
+      markers: this.payoffMarkersOf(plan, group),
+      snowballSame:
+        plan.strategy !== 'SNOWBALL' &&
+        planMonth !== null &&
+        planMonth === group.snowball.debtFreeMonth,
+      returned: group.selected.returned
+        ? {
+            key: 'debt.returned',
+            params: {
+              month: this.i18n.formatMonth(group.selected.returned.fromMonth),
+              amount: this.money(group.selected.returned.amount, group.currency),
+            },
+          }
+        : null,
+      saved: this.savedOf(group.interestSaved ?? null, group.beforeAfter ?? null, group.currency),
+    };
+  }
+
+  /**
+   * A mark at each rung's payoff month — the same month as the rung's *Clears* — labelled with its
+   * name, or with its type group's where it is the last of a group of several to clear.
+   */
+  private payoffMarkersOf(plan: Plan, group: CurrencyGroup): ChartMarker[] {
+    const types = new Map(
+      (plan.groups ?? [])
+        .filter((type) => type.currency === group.currency)
+        .map((type) => [type.type, type]),
+    );
+    return group.selected.rungs
+      .filter((rung) => rung.payoffMonth !== null)
+      .map((rung) => {
+        const month = rung.payoffMonth as string;
+        const type = rung.type ? types.get(rung.type) : undefined;
+        const name =
+          type && type.debtCount > 1 && type.debtFreeMonth === month
+            ? this.i18n.t('debt.groups.named', { type: this.i18n.t(debtTypeKey(type.type)) })
+            : rung.name;
+        return {
+          month,
+          label: this.i18n.t('debt.chart.payoffMarker', {
+            name,
+            month: this.i18n.formatMonth(month),
+          }),
+        };
+      });
+  }
+
+  /** *"From Dec 2030, when Suncoast clears, $4,279.20 a month goes here…"*. */
+  private rollOverOf(rung: Rung | null, currency: string): Said | null {
+    if (rung?.noRollOver) {
+      return { key: 'debt.rollOver.skips' };
+    }
+    const roll = rung?.rollOver;
+    if (!roll) {
+      return null;
+    }
+    return {
+      key: 'debt.rollOver.from',
+      params: {
+        month: this.i18n.formatMonth(roll.fromMonth),
+        after: roll.afterName,
+        amount: this.money(roll.amount, currency),
+        own: this.money(roll.ownPayment, currency),
+        rolled: this.money(roll.rolledIn, currency),
+      },
+    };
+  }
+
+  /**
+   * Interest saved against each debt at its own minimum, with the subtraction shown, and the two
+   * before-and-after charts. Every figure is the server's; nothing is subtracted here.
+   */
+  private savedOf(
+    saved: InterestSaved | null,
+    lines: BeforeAfter | null,
+    currency: string,
+  ): SavedView | null {
+    if (saved === null) {
+      return null;
+    }
+    const excluded = excludedNoRateKey(saved);
+    if (saved.reason !== null || saved.saved === null) {
+      return {
+        lines: [{ key: savedReasonKey(saved.reason) }, ...(excluded ? [excluded] : [])],
+        interest: [],
+        balance: [],
+      };
+    }
+    const money = (amount: string | null) => this.money(amount ?? '0', currency);
+    const months = saved.monthsSooner ?? 0;
+    const sum: Said = {
+      key:
+        months > 1
+          ? 'debt.saved.months'
+          : months === 1
+            ? 'debt.saved.oneMonth'
+            : 'debt.saved.sameMonth',
+      params: {
+        baseline: money(saved.baselineInterest),
+        plan: money(saved.planInterest),
+        saved: money(saved.saved),
+        months,
+      },
+    };
+    return {
+      lines: [
+        {
+          key: 'debt.saved.baseline',
+          params: {
+            interest: money(saved.baselineInterest),
+            month: this.i18n.formatMonth(saved.baselinePayoffMonth ?? ''),
+          },
+        },
+        {
+          key: 'debt.saved.plan',
+          params: {
+            interest: money(saved.planInterest),
+            month: this.i18n.formatMonth(saved.planPayoffMonth ?? ''),
+          },
+        },
+        sum,
+        ...(excluded ? [excluded] : []),
+        { key: 'debt.saved.estimate' },
+      ],
+      interest: lines
+        ? [
+            this.pairLine(
+              'interest-plan',
+              'debt.saved.linePlan',
+              heldFlat(lines.planInterest, lines.baselineInterest),
+              'selected',
+              currency,
+            ),
+            this.pairLine(
+              'interest-base',
+              'debt.saved.lineBaseline',
+              lines.baselineInterest,
+              'baseline',
+              currency,
+            ),
+          ]
+        : [],
+      balance: lines
+        ? [
+            this.pairLine(
+              'balance-plan',
+              'debt.saved.linePlan',
+              lines.planBalance,
+              'selected',
+              currency,
+            ),
+            this.pairLine(
+              'balance-base',
+              'debt.saved.lineBaseline',
+              lines.baselineBalance,
+              'baseline',
+              currency,
+            ),
+          ]
+        : [],
+    };
+  }
+
+  private pairLine(
+    id: string,
+    nameKey: MessageKey,
+    points: readonly SeriesPoint[],
+    role: ChartSeries['role'],
+    currency: string,
+  ): ChartSeries {
+    const name = this.i18n.t(nameKey);
+    const plotted = points.map((point) => ({
+      month: point.month,
+      label: this.i18n.formatMonth(point.month),
+      amount: point.balance,
+    }));
+    const first = plotted[0];
+    const last = plotted[plotted.length - 1];
+    return {
+      id: `${currency}-${id}`,
+      name,
+      role,
+      points: plotted,
+      said:
+        first && last
+          ? this.i18n.t('debt.chart.said', {
+              name,
+              from: this.money(first.amount, currency),
+              fromMonth: first.label,
+              to: this.money(last.amount, currency),
+              toMonth: last.label,
+            })
+          : name,
     };
   }
 
@@ -1034,9 +1318,9 @@ export class DebtPlanPage {
       naming: debt.servicer
         ? {
             key: 'debt.naming',
-            params: { kind: this.i18n.t(debtKindKey(debt.kind)), servicer: debt.servicer },
+            params: { type: this.i18n.t(debtTypeKey(debt.type)), servicer: debt.servicer },
           }
-        : { key: debtKindKey(debt.kind) },
+        : { key: debtTypeKey(debt.type) },
       rung: debt.rung,
       rate: this.rateOf(debt.apr, debt.aprDerivable),
       // Only beside a rate there actually is. "Rate not available — Solved" is a contradiction:

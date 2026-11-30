@@ -56,6 +56,7 @@ final class Transaction {
     this.transferGroupId,
     this.envelope,
     this.bill,
+    this.goalName,
   });
 
   factory Transaction.fromJson(JsonMap json) {
@@ -84,6 +85,8 @@ final class Transaction {
         final JsonMap chip => BillChip.fromJson(chip),
         null => null,
       },
+      // Absent from a server older than money-flow step 3.
+      goalName: json.objectOrNull('goal')?.string('name'),
       version: json.integer('version'),
     );
   }
@@ -112,6 +115,9 @@ final class Transaction {
 
   /// The bill occurrence this pays, for the row's chip.
   final BillChip? bill;
+
+  /// The goal a contribution linked to this row counts toward, for the row's chip.
+  final String? goalName;
   final int version;
 
   bool get outgoing => amount.isNegative;

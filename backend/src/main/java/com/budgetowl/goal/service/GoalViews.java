@@ -1,6 +1,7 @@
 package com.budgetowl.goal.service;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -58,6 +59,9 @@ public final class GoalViews {
      *
      * @param amount signed: negative is a withdrawal
      * @param period the month it counts towards
+     * @param recordedTransaction whether it and its transfer were recorded together: removing one
+     *     removes both
+     * @param fromAccountId the account its transfer left, or null with no transfer behind it
      */
     public record ContributionView(
             UUID id,
@@ -69,7 +73,10 @@ public final class GoalViews {
             UUID transactionId,
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+            boolean recordedTransaction,
+            UUID fromAccountId,
+            String fromAccountName) {
 
         @Override
         public String toString() {
@@ -94,8 +101,9 @@ public final class GoalViews {
      * page and the term taken off {@code left} cannot be two different readings.
      *
      * @param goalsCounted how many goals the figure was summed over
+     * @param term {@code total} goal by goal, with the goals that add nothing and why
      */
-    public record SetAside(Money total, int goalsCounted) {
+    public record SetAside(Money total, int goalsCounted, MonthTerm term) {
 
         @Override
         public String toString() {

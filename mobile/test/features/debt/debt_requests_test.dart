@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
@@ -47,7 +48,7 @@ void main() {
       final form = DebtForm.of(visa);
       final edited = DebtForm(
         name: form.name,
-        kind: form.kind,
+        type: form.type,
         servicer: 'Chase Bank',
         currency: form.currency,
         balance: form.balance,
@@ -65,6 +66,75 @@ void main() {
       );
     });
 
+    test('a new type is sent alone, and a debt is named by its type', () {
+      final car = debt('plans', 'deb-0002');
+      expect(car.type, 'CAR_LOAN');
+      expect(namingOf(car, f).key, 'debt.naming');
+      expect(namingOf(car, f).params['type'], 'debt.type.CAR_LOAN');
+      final form = DebtForm.of(car);
+      final retyped = DebtForm(
+        name: form.name,
+        type: DebtType.mortgage,
+        servicer: form.servicer,
+        balance: form.balance,
+        balanceDate: form.balanceDate,
+        apr: form.apr,
+        minimumPayment: form.minimumPayment,
+        originalBalance: form.originalBalance,
+        accountId: form.accountId,
+        billId: form.billId,
+      );
+      expect(debtPatch(car, retyped), {'version': car.version, 'type': 'MORTGAGE'});
+      final created = createDebtBody(retyped);
+      expect([created['kind'], created['type']], ['INSTALLMENT', 'MORTGAGE']);
+    });
+
+    test('a debt cached before types takes its kind’s own', () {
+      final car = recorded
+          .answer('plans', debtsPath)
+          .objects('debts')
+          .firstWhere((d) => d.string('id') == 'deb-0002');
+      final cached = Debt.fromJson({...car}..remove('type'));
+      expect(cached.type, 'OTHER');
+    });
+
+    test('a type this phone does not know is kept, not sent back as other', () {
+      final car = recorded
+          .answer('plans', debtsPath)
+          .objects('debts')
+          .firstWhere((d) => d.string('id') == 'deb-0002');
+      final boat = Debt.fromJson({...car, 'type': 'BOAT_LOAN'});
+      expect(boat.type, 'BOAT_LOAN');
+      final form = DebtForm.of(boat);
+      expect(form.type, isNull);
+      final renamed = DebtForm(
+        name: 'Sailboat',
+        type: form.type,
+        servicer: form.servicer,
+        balance: form.balance,
+        balanceDate: form.balanceDate,
+        apr: form.apr,
+        minimumPayment: form.minimumPayment,
+        originalBalance: form.originalBalance,
+        accountId: form.accountId,
+        billId: form.billId,
+      );
+      expect(debtPatch(boat, renamed), {'version': boat.version, 'name': 'Sailboat'});
+      final chosen = DebtForm(
+        name: form.name,
+        type: DebtType.personalLoan,
+        servicer: form.servicer,
+        balance: form.balance,
+        balanceDate: form.balanceDate,
+        apr: form.apr,
+        minimumPayment: form.minimumPayment,
+        originalBalance: form.originalBalance,
+        accountId: form.accountId,
+        billId: form.billId,
+      );
+      expect(debtPatch(boat, chosen), {'version': boat.version, 'type': 'PERSONAL_LOAN'});
+    });
+
     test('the form as it opens changes nothing', () {
       for (final d in debts('plans').debts) {
         expect(patchIsEmpty(debtPatch(d, DebtForm.of(d))), isTrue, reason: d.name);
@@ -77,7 +147,7 @@ void main() {
       final form = DebtForm.of(visa);
       final ticked = DebtForm(
         name: form.name,
-        kind: form.kind,
+        type: form.type,
         servicer: form.servicer,
         balance: form.balance,
         balanceDate: form.balanceDate,
@@ -98,7 +168,7 @@ void main() {
       final form = DebtForm.of(visa);
       final retyped = DebtForm(
         name: form.name,
-        kind: form.kind,
+        type: form.type,
         servicer: form.servicer,
         balance: form.balance,
         balanceDate: form.balanceDate,
@@ -116,7 +186,7 @@ void main() {
       final form = DebtForm.of(visa);
       final emptied = DebtForm(
         name: form.name,
-        kind: form.kind,
+        type: form.type,
         balance: form.balance,
         balanceDate: form.balanceDate,
         apr: form.apr,
@@ -135,7 +205,7 @@ void main() {
       final body = createDebtBody(
         DebtForm(
           name: 'Store card',
-          kind: DebtKind.creditCard,
+          type: DebtType.creditCard,
           servicer: 'Argos',
           balance: '1240',
           balanceDate: CalendarDate.parse('2026-05-20'),

@@ -63,6 +63,16 @@ export class EnvelopesService {
     return this.http.post<Envelope>(`${BASE}/${encodeURIComponent(id)}/unarchive`, null);
   }
 
+  /** Repeat every month from this envelope's month on. */
+  repeat(id: string): Observable<Envelope> {
+    return this.http.post<Envelope>(`${BASE}/${encodeURIComponent(id)}/repeat`, null);
+  }
+
+  /** Stop repeating from `from` (`YYYY-MM`), the first month without it. */
+  stopRepeating(id: string, from: string): Observable<void> {
+    return this.http.post<void>(`${BASE}/${encodeURIComponent(id)}/stop-repeating`, { from });
+  }
+
   /** Deletes the envelope and its log. No transaction is deleted. */
   remove(id: string): Observable<void> {
     return this.http.delete<void>(`${BASE}/${encodeURIComponent(id)}`);

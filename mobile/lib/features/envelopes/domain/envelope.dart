@@ -26,6 +26,8 @@ final class Envelope {
     this.categoryId,
     this.categoryName,
     this.categoryParentName,
+    this.repeats = false,
+    this.repeatsUntil,
   });
 
   factory Envelope.fromJson(JsonMap json) {
@@ -46,11 +48,20 @@ final class Envelope {
       entryCount: json.integer('entryCount'),
       archived: json.boolean('archived'),
       version: json.integer('version'),
+      // Absent from a server older than repeating envelopes (ADR-0051): a single month.
+      repeats: json.booleanOr('repeats', fallback: false),
+      repeatsUntil: json.stringOrNull('repeatsUntil'),
     );
   }
 
   final String id;
   final String name;
+
+  /// One month of an envelope that repeats every month.
+  final bool repeats;
+
+  /// That repeat's last month, `YYYY-MM`, or null while it goes on.
+  final String? repeatsUntil;
 
   /// `YYYY-MM`: a label, not a date range (ADR-0031).
   final String period;
@@ -96,6 +107,7 @@ final class EnvelopePage {
     required this.totalAllocated,
     required this.totalSpent,
     required this.totalRemaining,
+    this.couldRepeat = const [],
   });
 
   factory EnvelopePage.fromJson(JsonMap json) {
@@ -105,10 +117,16 @@ final class EnvelopePage {
       totalAllocated: wireMoney(json.string('totalAllocated'), currency, 'totalAllocated'),
       totalSpent: wireMoney(json.string('totalSpent'), currency, 'totalSpent'),
       totalRemaining: wireMoney(json.string('totalRemaining'), currency, 'totalRemaining'),
+      couldRepeat: json['couldRepeat'] == null
+          ? const []
+          : [for (final e in json.objects('couldRepeat')) Envelope.fromJson(e)],
     );
   }
 
   final List<Envelope> envelopes;
+
+  /// Last month's single envelopes this month has none named like: "Repeat this every month?".
+  final List<Envelope> couldRepeat;
   final Money totalAllocated;
   final Money totalSpent;
 

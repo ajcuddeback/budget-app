@@ -9,6 +9,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { AdminAccountListComponent } from '../components/account-list.component';
 import { InstanceFactsComponent } from '../components/instance-facts.component';
+import { MetalPricesSwitchComponent } from '../components/metal-prices-switch.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
 import { AdminService } from '../data/admin.service';
@@ -55,6 +56,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     ErrorAlertComponent,
     ConfirmDialogComponent,
     InstanceFactsComponent,
+    MetalPricesSwitchComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
   ],
@@ -102,6 +104,10 @@ export class AdminPage {
     message: this.i18n.t('admin.oidcOffMessage'),
     action: this.i18n.t('admin.oidcOffConfirm'),
   }));
+
+  protected readonly metalSaving = signal(false);
+  protected readonly metalError = signal<ApiError | null>(null);
+  protected readonly metalSavedOn = signal<boolean | null>(null);
 
   /** The last thing submitted, so "save mine anyway" can send it against the refreshed copy. */
   private submittedForm: SigningInFormValue | null = null;
@@ -248,6 +254,37 @@ export class AdminPage {
     } catch {
       // The alert already explains the failure the person was told about; a second one would not
       // add anything they can act on.
+    }
+  }
+
+  /**
+   * Live metal prices on or off. Its own save, so it never sends half a signing-in form. A
+   * `409 stale-version` re-reads the copy and asks again rather than overwriting somebody else's
+   * change; the signing-in form keeps what was typed either way.
+   */
+  protected async setMetalPrices(on: boolean): Promise<void> {
+    const current = this.settings();
+    if (!current || this.metalSaving()) {
+      return;
+    }
+    this.metalSaving.set(true);
+    this.metalError.set(null);
+    this.metalSavedOn.set(null);
+    try {
+      const saved = await firstValueFrom(
+        this.service.updateSettings({ metalPricesEnabled: on, version: current.version }),
+      );
+      this.settings.set(saved);
+      this.metalSavedOn.set(saved.metalPricesEnabled === true);
+    } catch (thrown) {
+      this.metalError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.metalSaving.set(false);
     }
   }
 

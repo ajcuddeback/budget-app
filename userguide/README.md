@@ -38,6 +38,7 @@ account to seeing your first month's budget.
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the five kinds of schedule, and retiring one you've stopped paying              |
 | [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off, say you paid a different amount, skip it, or undo what was recorded                             |
+| [Pay a credit card](features/pay-a-credit-card.md)                              | See what a card owes and what's unpaid, pay it from an account, log interest, and add it to your debt plan       |
 | [Move money between your own accounts](features/move-money-between-accounts.md) | Record a transfer, why it shows up as two rows, and what to do when the two accounts are in different currencies |
 | [Import a bank statement](features/import-a-bank-statement.md) | Bring in an OFX, QFX, QIF or CSV file from your bank, see what will be added first, and undo it |
 | [Pair two rows into a transfer](features/pair-two-rows-into-a-transfer.md) | Tell Budget Owl that money out of one account and into another was one move, and split it again |
@@ -48,6 +49,9 @@ account to seeing your first month's budget.
 | [See where your money went](features/see-where-your-money-went.md)             | Income against spending month by month, what you kept, where last month went by category, and downloading the figures |
 | [Save towards a goal](features/save-towards-a-goal.md)                          | Add a goal, set money aside or take it out, and why your savings account and the goal can differ                 |
 | [Change what you set aside each month](features/change-what-you-set-aside.md)   | Put more or less towards a goal from this month or next, and what that does to what's left                       |
+| [Track what you own](features/track-what-you-own.md)                            | Add your home, car, gold or silver at a value, link it to its loan, and see your equity                          |
+| [See your net worth](features/see-your-net-worth.md)                            | What you own minus what you owe, each thing counted once, and what your assets were worth month by month         |
+| [Turn on live metal prices](features/turn-on-live-metal-prices.md)              | For whoever runs the server: let it look up gold and silver prices, and exactly what that sends where            |
 | [Do your weekly check-in](features/do-your-weekly-check-in.md)                  | Four short steps on a Sunday: what's new, what needs a category, which bills cleared, and what next week can hold |
 | _Recurring transactions_                                                        | Not written yet                                                                                                  |
 | _Reports_                                                                       | Not written yet                                                                                                  |

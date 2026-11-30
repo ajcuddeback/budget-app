@@ -25,6 +25,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_added => 'Account added.';
 
   @override
+  String get accounts_apr => 'APR (%)';
+
+  @override
   String get accounts_archive => 'Archive';
 
   @override
@@ -57,6 +60,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_archivedTag => 'Archived';
 
   @override
+  String get accounts_cardTerms => 'Card terms';
+
+  @override
+  String get accounts_cardTermsHint =>
+      'All optional. With a limit, the card\'s page shows how much of it you\'re using.';
+
+  @override
   String get accounts_conflictBody =>
       'Nothing you typed has been saved. This is what the account says now:';
 
@@ -75,6 +85,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_conflictUseLatest => 'Use theirs';
 
   @override
+  String get accounts_creditLimit => 'Credit limit';
+
+  @override
   String get accounts_currency => 'Currency';
 
   @override
@@ -84,6 +97,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accounts_currencyLocked =>
       'The currency cannot be changed once an account has transactions: the amounts already recorded would quietly start meaning something else.';
+
+  @override
+  String get accounts_dayHint =>
+      'Days of the month, 1 to 31. A day a month doesn\'t have means its last day.';
 
   @override
   String get accounts_delete => 'Delete';
@@ -99,6 +116,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_deletedNotice => 'That account has been deleted.';
+
+  @override
+  String get accounts_dueDay => 'Payment due day';
 
   @override
   String get accounts_edit => 'Edit';
@@ -177,6 +197,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accounts_state => 'Status';
+
+  @override
+  String get accounts_statementDay => 'Statement day';
 
   @override
   String get accounts_subtotal => 'Subtotal';
@@ -282,6 +305,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get admin_lede =>
       'Who can sign in to this server, and how. Everything else an operator does — backups, upgrades, the database — is done on the machine, because the machine is yours.';
+
+  @override
+  String get admin_metalPrices_heading => 'Live metal prices';
+
+  @override
+  String get admin_metalPrices_off => 'Off. This server looks nothing up.';
+
+  @override
+  String get admin_metalPrices_on => 'On. This server looks up metal prices.';
+
+  @override
+  String get admin_metalPrices_savedOff => 'Live metal prices are off. Nothing more is sent.';
+
+  @override
+  String get admin_metalPrices_savedOn =>
+      'Live metal prices are on. The first prices arrive within a few minutes.';
+
+  @override
+  String get admin_metalPrices_turnOff => 'Turn off live metal prices';
+
+  @override
+  String get admin_metalPrices_turnOn => 'Turn on live metal prices';
+
+  @override
+  String admin_metalPrices_whatIsSent(String host) {
+    return 'When on, your server asks $host for the spot price of gold, silver, platinum and palladium: one request per metal, carrying only its symbol (XAU, XAG, XPT, XPD), at most every 4 hours. Nothing about your holdings, accounts or household is sent. $host sees your server\'s IP address.';
+  }
+
+  @override
+  String get admin_metalPrices_whenOff =>
+      'Off, nothing is sent anywhere. Holdings already following the price keep the last one stored, with its date, and any asset can be valued by hand.';
 
   @override
   String get admin_nothingChanged => 'Nothing had changed, so nothing was saved.';
@@ -434,6 +488,219 @@ class AppLocalizationsEn extends AppLocalizations {
   String get app_skipToContent => 'Skip to main content';
 
   @override
+  String get assets_add => 'Add an asset';
+
+  @override
+  String assets_created(String name) {
+    return '$name added.';
+  }
+
+  @override
+  String get assets_delete_confirm => 'Delete';
+
+  @override
+  String get assets_delete_heading => 'Delete this asset?';
+
+  @override
+  String assets_delete_message(String name) {
+    return '$name and every value you recorded for it will be deleted. A loan it secured stays.';
+  }
+
+  @override
+  String assets_deleted(String name) {
+    return '$name deleted.';
+  }
+
+  @override
+  String get assets_dialog_addTitle => 'Add an asset';
+
+  @override
+  String get assets_dialog_editTitle => 'Edit asset';
+
+  @override
+  String get assets_empty_body =>
+      'Add your home or car at a value you choose, or a metal holding by its weight and purity. Link a home to its mortgage to see your equity.';
+
+  @override
+  String get assets_empty_heading => 'No assets yet';
+
+  @override
+  String assets_equity(String equity, String owed, String debt) {
+    return 'Equity $equity · owes $owed on $debt';
+  }
+
+  @override
+  String assets_equityCurrency(String owed, String debt) {
+    return 'Owes $owed on $debt, in another currency, so no equity is worked out.';
+  }
+
+  @override
+  String assets_equityNoValue(String owed, String debt) {
+    return 'Owes $owed on $debt. Equity appears once this has a value.';
+  }
+
+  @override
+  String get assets_field_chooseMetal => 'Choose a metal';
+
+  @override
+  String get assets_field_currency => 'Currency';
+
+  @override
+  String assets_field_currencyDefault(String currency) {
+    return 'Your household\'s currency ($currency)';
+  }
+
+  @override
+  String get assets_field_currencyHint => 'The currency this value is in.';
+
+  @override
+  String get assets_field_debt => 'Loan it secures';
+
+  @override
+  String get assets_field_debtHint =>
+      'A mortgage for a home, a car loan for a car. Your equity is the value less what that loan owes.';
+
+  @override
+  String get assets_field_kind => 'What it is';
+
+  @override
+  String get assets_field_liveHint =>
+      'Your server looks up the spot price every few hours. The value is in US dollars.';
+
+  @override
+  String get assets_field_liveOff =>
+      'Live spot prices are off on this server. Your administrator can turn them on in Admin.';
+
+  @override
+  String get assets_field_metal => 'Metal';
+
+  @override
+  String get assets_field_name => 'Name';
+
+  @override
+  String get assets_field_noDebt => 'None';
+
+  @override
+  String get assets_field_note => 'Note';
+
+  @override
+  String get assets_field_purity => 'Purity';
+
+  @override
+  String get assets_field_purityHint =>
+      'As a fraction: 0.9999 for fine gold, 0.9167 for 22 carat, 0.925 for sterling silver.';
+
+  @override
+  String get assets_field_quantity => 'Weight';
+
+  @override
+  String get assets_field_unit => 'Unit';
+
+  @override
+  String get assets_field_valuation => 'Value it at';
+
+  @override
+  String get assets_field_value => 'Value';
+
+  @override
+  String get assets_field_valueAsOf => 'Value as of';
+
+  @override
+  String assets_holdingGrams(String quantity, String purity) {
+    return '$quantity g, purity $purity';
+  }
+
+  @override
+  String assets_holdingOunces(String quantity, String purity) {
+    return '$quantity troy oz, purity $purity';
+  }
+
+  @override
+  String get assets_kind_OTHER => 'Other assets';
+
+  @override
+  String get assets_kind_PRECIOUS_METAL => 'Precious metals';
+
+  @override
+  String get assets_kind_PROPERTY => 'Homes and property';
+
+  @override
+  String get assets_kind_VEHICLE => 'Vehicles';
+
+  @override
+  String get assets_lede =>
+      'What you own that isn\'t in an account: a home, a car, gold and silver. Linked to the loan it secures, an asset shows your equity.';
+
+  @override
+  String get assets_metal_GOLD => 'Gold';
+
+  @override
+  String get assets_metal_PALLADIUM => 'Palladium';
+
+  @override
+  String get assets_metal_PLATINUM => 'Platinum';
+
+  @override
+  String get assets_metal_SILVER => 'Silver';
+
+  @override
+  String get assets_noPriceYet =>
+      'No spot price yet. It appears within a few minutes of live prices being turned on.';
+
+  @override
+  String get assets_noValue => 'No value yet';
+
+  @override
+  String get assets_noValueShort => 'No value yet';
+
+  @override
+  String assets_notInTotal(String currency) {
+    return 'In $currency: shown here, not added to your net worth.';
+  }
+
+  @override
+  String get assets_notSpendable =>
+      'Assets count towards net worth. They are never part of what\'s left to spend.';
+
+  @override
+  String assets_saved(String name) {
+    return '$name saved.';
+  }
+
+  @override
+  String get assets_seeNetWorth => 'Net worth';
+
+  @override
+  String assets_spotAgo(String price, String age) {
+    return 'Spot $price/oz, $age ago';
+  }
+
+  @override
+  String assets_spotOn(String price, String date) {
+    return 'Spot $price/oz on $date';
+  }
+
+  @override
+  String get assets_title => 'Assets';
+
+  @override
+  String get assets_unit_GRAM => 'grams';
+
+  @override
+  String get assets_unit_TROY_OUNCE => 'troy oz';
+
+  @override
+  String assets_updated(String month) {
+    return 'Updated $month';
+  }
+
+  @override
+  String get assets_valuation_LIVE_PRICE => 'The live spot price';
+
+  @override
+  String get assets_valuation_MANUAL => 'A value I type';
+
+  @override
   String get bills_actualAmount => 'Amount paid';
 
   @override
@@ -467,14 +734,95 @@ class AppLocalizationsEn extends AppLocalizations {
       'A date it was due. “Every other week” needs one, or it names two different sets of days.';
 
   @override
+  String bills_beforeStart(String date) {
+    return 'Recorded before it starts on $date · kept';
+  }
+
+  @override
+  String get bills_billPaidFromHint =>
+      'The account or card you usually pay it from. Mark paid uses it, and you can change it for one payment.';
+
+  @override
   String get bills_billsCountEitherWay =>
       'Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.';
+
+  @override
+  String get bills_byAccount_all => 'Every account';
+
+  @override
+  String get bills_byAccount_label => 'Show bills paid from';
+
+  @override
+  String bills_byAccount_summary(String account, String bills, String amount) {
+    return 'On $account: $bills · $amount this month';
+  }
 
   @override
   String get bills_category => 'Category';
 
   @override
   String get bills_choose => 'Choose…';
+
+  @override
+  String get bills_committed => 'Committed this month';
+
+  @override
+  String get bills_committed_addEnvelope => 'Add one';
+
+  @override
+  String get bills_committed_bills => 'Bills';
+
+  @override
+  String get bills_committed_debtPayments => 'Debt payments';
+
+  @override
+  String get bills_committed_envelopes => 'Envelopes';
+
+  @override
+  String bills_committed_envelopesFor(String month) {
+    return 'Open envelopes for $month';
+  }
+
+  @override
+  String get bills_committed_goals => 'Goals';
+
+  @override
+  String bills_committed_leftIs(String income, String committed) {
+    return '$income income − $committed committed';
+  }
+
+  @override
+  String bills_committed_noEnvelopes(String month) {
+    return 'No envelopes for $month.';
+  }
+
+  @override
+  String get bills_committed_none => 'Nothing here this month.';
+
+  @override
+  String get bills_committed_notCounted => 'Not counted this month:';
+
+  @override
+  String bills_committed_paidBy(String debt, String bill) {
+    return '$debt · paid by $bill';
+  }
+
+  @override
+  String get bills_committed_reason_ARCHIVED => 'archived';
+
+  @override
+  String get bills_committed_reason_NOTHING_THIS_MONTH => 'nothing planned for this month';
+
+  @override
+  String get bills_committed_reason_OTHER_CURRENCY => 'in another currency';
+
+  @override
+  String bills_committed_repeatsFrom(String name, String month) {
+    return '$name repeats from $month';
+  }
+
+  @override
+  String get bills_committed_zeroWhy => 'Nothing counts here this month:';
 
   @override
   String get bills_created => 'Bill added.';
@@ -488,6 +836,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_dayOfWeek => 'Day of the week';
+
+  @override
+  String get bills_debt_create => 'Create the debt now';
+
+  @override
+  String get bills_debt_createHint =>
+      'Its minimum is this bill\'s amount and it\'s paid on this bill\'s dates, so you enter the amount once. Add what you owe and the rate.';
+
+  @override
+  String get bills_debt_link => 'Link a debt you already have';
+
+  @override
+  String bills_debt_linked(String debt) {
+    return 'Pays off $debt.';
+  }
+
+  @override
+  String get bills_debt_noneToLink =>
+      'Every debt is already paid by a bill, or there are none yet.';
+
+  @override
+  String get bills_debt_openDebt => 'Change it on the debt';
+
+  @override
+  String get bills_debt_paysOff => 'This bill pays off a debt';
+
+  @override
+  String get bills_debt_which => 'Which debt';
 
   @override
   String bills_debtExtraExceedsLeft(String extra, String left) {
@@ -546,6 +922,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_expectedLabel => 'Budgeted';
+
+  @override
+  String get bills_firstPayment => 'First payment';
+
+  @override
+  String get bills_firstPaymentHint =>
+      'The first date it is due. Nothing is due before it, and it repeats every other week from there.';
 
   @override
   String get bills_forget => 'Forget';
@@ -911,12 +1294,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_paidFrom => 'Paid from';
 
   @override
+  String bills_paidFromArchived(String account) {
+    return '$account (archived)';
+  }
+
+  @override
+  String bills_paidFromArchivedAsk(String account) {
+    return '$account is archived. Choose the account you paid it from this time.';
+  }
+
+  @override
+  String bills_paidFromArchivedLine(String account) {
+    return 'Paid from $account · archived';
+  }
+
+  @override
   String bills_paidFromFixed(String account) {
     return 'Paid from $account, by the charge it was matched to.';
   }
 
   @override
   String get bills_paidFromHint => 'Records the payment in that account too.';
+
+  @override
+  String get bills_paidFromNone => 'Not set';
 
   @override
   String get bills_paidLabel => 'Paid';
@@ -928,6 +1329,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String bills_paidTitle(String name) {
     return 'What did you pay for $name?';
   }
+
+  @override
+  String bills_payAt(String host) {
+    return 'Pay at $host ↗';
+  }
+
+  @override
+  String get bills_payAtNewTab => '(opens in a new tab)';
+
+  @override
+  String get bills_payUrl => 'Where to pay (optional)';
+
+  @override
+  String get bills_payUrlHint =>
+      'The web address you pay it at, starting https://. Budget Owl only links to it; it never visits it.';
+
+  @override
+  String get bills_payUrlInvalid => 'Use an address that starts with https://';
 
   @override
   String get bills_periodLabel => 'Choose a month';
@@ -1023,6 +1442,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_source_unknown => 'Recorded';
 
   @override
+  String get bills_startsOn => 'Starts on (optional)';
+
+  @override
+  String get bills_startsOnHint =>
+      'Nothing is due before this date. Leave it empty for a bill you already pay.';
+
+  @override
+  String bills_startsOnLine(String date) {
+    return 'Starts $date';
+  }
+
+  @override
   String get bills_status_DUE => 'Due';
 
   @override
@@ -1085,6 +1516,273 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_variesBy => 'Varies by up to';
+
+  @override
+  String get card_addToPlan => 'Add to debt plan';
+
+  @override
+  String card_addToPlanBody(String owed) {
+    return 'The plan will count what this card owes, $owed today, and follow its spending and payments from here.';
+  }
+
+  @override
+  String card_addToPlanTitle(String name) {
+    return 'Add $name to your debt plan';
+  }
+
+  @override
+  String get card_addedToPlan => 'Added to your debt plan.';
+
+  @override
+  String get card_allTransactions => 'See all this card\'s transactions';
+
+  @override
+  String card_aprValue(String apr) {
+    return '$apr%';
+  }
+
+  @override
+  String get card_back => 'Back to accounts';
+
+  @override
+  String get card_billsHeading => 'Bills paid with this card';
+
+  @override
+  String get card_billsLink => 'Open Bills';
+
+  @override
+  String card_billsTotal(String amount) {
+    return '$amount this month. Each one becomes an unpaid purchase here when you mark it paid.';
+  }
+
+  @override
+  String get card_chargeAmount => 'Amount';
+
+  @override
+  String get card_chargeAmountHint =>
+      'As your statement shows it. It\'s recorded as spending on the card, under Interest & fees.';
+
+  @override
+  String get card_chargeAnnualFee => 'Annual fee';
+
+  @override
+  String get card_chargeDate => 'Date charged';
+
+  @override
+  String get card_chargeInterest => 'Interest';
+
+  @override
+  String get card_chargeSave => 'Log it';
+
+  @override
+  String get card_chooseAccount => 'Choose an account';
+
+  @override
+  String card_dayOfMonth(String day) {
+    return 'Day $day of the month';
+  }
+
+  @override
+  String get card_due => 'Payment due';
+
+  @override
+  String card_feeLogged(String amount) {
+    return 'Annual fee of $amount logged.';
+  }
+
+  @override
+  String card_feeTitle(String name) {
+    return 'Log the annual fee on $name';
+  }
+
+  @override
+  String get card_figures => 'What this card owes';
+
+  @override
+  String get card_inPlan => 'In your debt plan';
+
+  @override
+  String card_interestLogged(String amount) {
+    return 'Interest of $amount logged.';
+  }
+
+  @override
+  String card_interestTitle(String name) {
+    return 'Log interest on $name';
+  }
+
+  @override
+  String get card_itemsHeading => 'Unpaid';
+
+  @override
+  String card_itemsTruncated(String count) {
+    return 'Showing the oldest 200 of $count.';
+  }
+
+  @override
+  String get card_lede =>
+      'Spending on a card is unpaid until a payment covers it. Pay from an account to record the payment and tick off what it paid.';
+
+  @override
+  String get card_logFee => 'Log annual fee';
+
+  @override
+  String get card_logInterest => 'Log interest';
+
+  @override
+  String get card_minimumPayment => 'Minimum payment';
+
+  @override
+  String get card_minimumPaymentHint => 'The monthly minimum on your statement.';
+
+  @override
+  String get card_noLimit =>
+      'Add a credit limit with Edit on the accounts page to see how much of it you\'re using.';
+
+  @override
+  String get card_noPayee => 'No payee';
+
+  @override
+  String get card_noPayments => 'No payments into this card yet.';
+
+  @override
+  String get card_nothingUnpaid =>
+      'Nothing unpaid. Spending you record on this card shows here until a payment covers it.';
+
+  @override
+  String card_ofLimit(String percent, String limit) {
+    return '$percent of your $limit limit';
+  }
+
+  @override
+  String get card_owes => 'Owes';
+
+  @override
+  String get card_paid => 'Paid';
+
+  @override
+  String card_paidChip(String account, String date) {
+    return 'Paid · $account · $date';
+  }
+
+  @override
+  String card_paidItems(String count) {
+    return 'paid $count items';
+  }
+
+  @override
+  String card_paidNotice(String amount) {
+    return 'Payment of $amount recorded.';
+  }
+
+  @override
+  String get card_paidOneItem => 'paid 1 item';
+
+  @override
+  String card_partPaid(String amount) {
+    return 'of $amount';
+  }
+
+  @override
+  String get card_payAmount => 'Amount';
+
+  @override
+  String card_payAmountHint(String owed) {
+    return 'The card owes $owed. The oldest items the amount covers are ticked for you.';
+  }
+
+  @override
+  String get card_payDate => 'Date';
+
+  @override
+  String get card_payFrom => 'Pay from';
+
+  @override
+  String get card_payFromAction => 'Pay from…';
+
+  @override
+  String get card_payFromHint =>
+      'The money leaves this account and arrives on the card, as one transfer.';
+
+  @override
+  String get card_payItems => 'What this pays';
+
+  @override
+  String get card_payOverTicked =>
+      'The ticked items come to more than the amount. Raise the amount or untick one.';
+
+  @override
+  String get card_paySave => 'Record payment';
+
+  @override
+  String card_payTicked(String ticked) {
+    return 'Ticked: $ticked. Anything left over goes to the oldest unticked item.';
+  }
+
+  @override
+  String card_payTitle(String name) {
+    return 'Pay $name';
+  }
+
+  @override
+  String get card_payWholeBalance => 'Pay the whole balance';
+
+  @override
+  String card_paymentFrom(String account) {
+    return 'From $account';
+  }
+
+  @override
+  String get card_paymentsHeading => 'Recent payments';
+
+  @override
+  String get card_statement => 'Statement';
+
+  @override
+  String card_statementOn(String day) {
+    return 'Statement on day $day';
+  }
+
+  @override
+  String get card_undo => 'Undo';
+
+  @override
+  String card_undoBody(String amount, String date) {
+    return 'The $amount payment on $date is deleted from both accounts, and the items it paid are unpaid again.';
+  }
+
+  @override
+  String get card_undoConfirm => 'Undo payment';
+
+  @override
+  String get card_undoTitle => 'Undo this payment?';
+
+  @override
+  String card_undone(String amount) {
+    return 'The $amount payment is undone. Its items are unpaid again.';
+  }
+
+  @override
+  String get card_unpaid => 'Unpaid items';
+
+  @override
+  String card_unpaidDays(String days) {
+    return 'Unpaid $days days';
+  }
+
+  @override
+  String card_unpaidMany(String count) {
+    return '$count items';
+  }
+
+  @override
+  String get card_unpaidOne => '1 item';
+
+  @override
+  String get card_unpaidOneDay => 'Unpaid 1 day';
+
+  @override
+  String get card_unpaidToday => 'Unpaid since today';
 
   @override
   String get categories_add => 'Add a category';
@@ -2246,6 +2944,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_bothDates(String own, String plan) {
+    return 'Gone by $own on its own payment · $plan in your plan';
+  }
+
+  @override
+  String debt_bothDatesRollOver(String own, String plan, String from) {
+    return 'Gone by $own on its own payment · $plan in your plan (roll-over from $from)';
+  }
+
+  @override
   String debt_card_debtFree(String month) {
     return 'Debt-free $month';
   }
@@ -2278,7 +2986,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_chart_assumesWithExtra(String amount, String minimums, String extra) {
-    return 'With your extra, every order puts $amount a month towards debt: $minimums of minimums and $extra extra. Minimums only puts $minimums.';
+    return 'With your extra, every order puts $amount a month towards debt: $minimums of minimums and $extra extra. No extra puts $minimums, and freed minimums still roll down.';
   }
 
   @override
@@ -2314,7 +3022,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_chart_minimumsOnly => 'Minimums only';
+  String get debt_chart_minimumsOnly => 'No extra (freed minimums still roll)';
 
   @override
   String debt_chart_noLine(String reason) {
@@ -2325,6 +3033,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_chart_pace => 'What you are paying';
 
   @override
+  String debt_chart_payoffMarker(String name, String month) {
+    return '$name · $month';
+  }
+
+  @override
+  String get debt_chart_payoffMarkers => 'When each debt clears';
+
+  @override
   String debt_chart_said(String name, String from, String fromMonth, String to, String toMonth) {
     return '$name: $from in $fromMonth, down to $to in $toMonth.';
   }
@@ -2333,6 +3049,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_chart_saidNothing(String name, String reason) {
     return '$name: no line, because $reason.';
   }
+
+  @override
+  String get debt_chart_snowballSame => 'Snowball gives the same date.';
 
   @override
   String debt_chart_stride(String months) {
@@ -2430,12 +3149,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_detail_confirmBalance => 'Confirm the balance';
 
   @override
+  String debt_detail_equity(String name, String equity, String value, String owed, String month) {
+    return '$name equity $equity · value $value, owed $owed, updated $month';
+  }
+
+  @override
+  String debt_detail_equityLive(String name, String equity, String value, String owed) {
+    return '$name equity $equity · value $value at today\'s spot price, owed $owed';
+  }
+
+  @override
+  String get debt_detail_fromCard =>
+      'This card\'s balance comes from its transactions, so it\'s paid from the card\'s page.';
+
+  @override
   String get debt_detail_logPayment => 'Log a payment';
 
   @override
   String debt_detail_next(String name) {
     return 'Next: $name';
   }
+
+  @override
+  String get debt_detail_openCard => 'Open the card';
 
   @override
   String get debt_detail_overTime => 'Balance over time';
@@ -2542,17 +3278,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_extraSaves_months(String months, String interest) {
-    return '$months months sooner and $interest less interest than minimums alone.';
+    return '$months months sooner and $interest less interest than with no extra, where freed minimums still roll.';
   }
 
   @override
   String debt_extraSaves_oneMonth(String interest) {
-    return 'A month sooner and $interest less interest than minimums alone.';
+    return 'A month sooner and $interest less interest than with no extra, where freed minimums still roll.';
   }
 
   @override
   String debt_extraSaves_sameMonth(String interest) {
-    return '$interest less interest than minimums alone, debt-free the same month.';
+    return '$interest less interest than with no extra, where freed minimums still roll, and debt-free the same month.';
   }
 
   @override
@@ -2614,10 +3350,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_currencyHint => 'Totals are worked out per currency, never converted.';
 
   @override
-  String get debt_field_kind => 'Kind';
+  String get debt_field_escrow => 'Escrow, each payment';
 
   @override
-  String get debt_field_kindHint => 'A card revolves; an installment loan has a term.';
+  String get debt_field_extraPerMonth => 'Your own extra each month';
+
+  @override
+  String get debt_field_extraPerMonthHint =>
+      'Paid on top of the minimum every month, by you, outside the plan\'s extra. Leave empty for none.';
+
+  @override
+  String get debt_field_fees => 'Fees, each payment';
+
+  @override
+  String get debt_field_insurance => 'Mortgage insurance, each payment';
 
   @override
   String get debt_field_minimum => 'Minimum payment';
@@ -2639,6 +3385,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_noBill => 'No bill covers it';
 
   @override
+  String get debt_field_noRollOver => 'Don\'t roll money onto this debt';
+
+  @override
+  String get debt_field_noRollOverHint =>
+      'It is paid its own amount; money freed by other debts and your extra go to the next one.';
+
+  @override
   String get debt_field_originalBalance => 'What it started at';
 
   @override
@@ -2646,10 +3399,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional, and only used to show progress. Left blank, no progress figure is shown rather than a misleading 0%.';
 
   @override
+  String get debt_field_originalTerm => 'Original term, in months';
+
+  @override
+  String get debt_field_originalTermHint =>
+      'From the loan papers — 360 for 30 years. Used only to check the minimum.';
+
+  @override
   String get debt_field_servicer => 'Who you owe it to';
 
   @override
   String get debt_field_servicerHint => 'Optional. The lender or servicer on the statement.';
+
+  @override
+  String get debt_field_splitHint =>
+      'Part of the bill that does not reduce the loan. Leave empty for none.';
+
+  @override
+  String get debt_field_type => 'Type';
+
+  @override
+  String get debt_field_typeHint =>
+      'A credit card\'s or a line of credit\'s balance can go up again. Every other type is a loan you pay down.';
 
   @override
   String debt_footer(String minimums) {
@@ -2664,6 +3435,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_freed_one(String extra, String freed, String name) {
     return 'Extra $extra · plus $freed freed from $name';
+  }
+
+  @override
+  String debt_groups_debtFree(String month) {
+    return 'Debt-free $month';
+  }
+
+  @override
+  String get debt_groups_heading => 'By type';
+
+  @override
+  String debt_groups_named(String typeValue) {
+    return '$typeValue debts';
+  }
+
+  @override
+  String get debt_groups_never => 'Not cleared on this plan';
+
+  @override
+  String get debt_groups_note =>
+      'When each kind of debt is gone, soonest first. Grouping changes no order and no payment.';
+
+  @override
+  String debt_groups_owedMany(String owed, String count) {
+    return '$owed across $count debts';
+  }
+
+  @override
+  String debt_groups_owedOne(String owed) {
+    return '$owed on 1 debt';
+  }
+
+  @override
+  String debt_groups_paidOff(String month) {
+    return 'Paid off $month';
   }
 
   @override
@@ -2749,15 +3555,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debt_kind_CREDIT_CARD => 'Credit card';
-
-  @override
-  String get debt_kind_INSTALLMENT => 'Installment';
-
-  @override
-  String get debt_kind_unknown => 'Debt';
-
-  @override
   String get debt_lede =>
       'Your balances, one order of attack. Minimums come from your bills; the extra comes from what is left after your goals.';
 
@@ -2793,8 +3590,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String debt_naming(String kind, String servicer) {
-    return '$kind · $servicer';
+  String debt_naming(String typeValue, String servicer) {
+    return '$typeValue · $servicer';
   }
 
   @override
@@ -2813,6 +3610,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_orderCustom => 'In the order you chose.';
+
+  @override
+  String debt_origination_agrees(String original, String term, String rate) {
+    return 'Your minimum matches the formula for $original over $term months at $rate%.';
+  }
+
+  @override
+  String debt_origination_differs(
+    String formula,
+    String original,
+    String term,
+    String rate,
+    String minimum,
+  ) {
+    return 'The formula gives $formula for $original over $term months at $rate%; your minimum is $minimum. Your minimum is what the plan uses.';
+  }
 
   @override
   String get debt_ownDatesNoteNothingPaid =>
@@ -2972,6 +3785,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_reason_unknown => 'there is no projection for it';
 
   @override
+  String debt_returned(String month, String amount) {
+    return 'From $month, $amount a month is no longer needed by the plan and stays in What\'s left.';
+  }
+
+  @override
+  String debt_rollOver_from(String month, String after, String amount, String own, String rolled) {
+    return 'From $month, when $after clears, $amount a month goes here: its own $own plus $rolled freed and your extra.';
+  }
+
+  @override
+  String get debt_rollOver_skips =>
+      'You roll nothing onto this debt: freed money and your extra go to the next one.';
+
+  @override
   String debt_rung(String rung) {
     return 'Rung $rung';
   }
@@ -2979,6 +3806,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_rungNamed(String rung, String name) {
     return '$rung $name';
+  }
+
+  @override
+  String get debt_saved_balanceChart => 'Still owed';
+
+  @override
+  String debt_saved_baseline(String interest, String month) {
+    return 'Each debt at its own minimum, nothing rolling over: $interest of interest, gone by $month.';
+  }
+
+  @override
+  String get debt_saved_estimate =>
+      'An estimate: interest is the balance × the rate ÷ 12, charged once a month.';
+
+  @override
+  String debt_saved_excludesMany(String count) {
+    return 'This excludes $count debts with no rate.';
+  }
+
+  @override
+  String get debt_saved_excludesOne => 'This excludes 1 debt with no rate.';
+
+  @override
+  String debt_saved_groupLine(String saved) {
+    return 'Saves $saved against each at its own minimum.';
+  }
+
+  @override
+  String debt_saved_groupLineExcludesMany(String saved, String count) {
+    return 'Saves $saved against each at its own minimum (excludes $count debts with no rate).';
+  }
+
+  @override
+  String debt_saved_groupLineExcludesOne(String saved) {
+    return 'Saves $saved against each at its own minimum (excludes 1 debt with no rate).';
+  }
+
+  @override
+  String get debt_saved_heading => 'Interest: before and after';
+
+  @override
+  String get debt_saved_interestChart => 'Interest paid so far';
+
+  @override
+  String get debt_saved_lineBaseline => 'Each debt at its own minimum';
+
+  @override
+  String get debt_saved_linePlan => 'Your plan';
+
+  @override
+  String debt_saved_months(String baseline, String plan, String saved, String months) {
+    return 'You save $baseline − $plan = $saved, and finish $months months sooner.';
+  }
+
+  @override
+  String debt_saved_oneMonth(String baseline, String plan, String saved) {
+    return 'You save $baseline − $plan = $saved, and finish a month sooner.';
+  }
+
+  @override
+  String debt_saved_plan(String interest, String month) {
+    return 'Your plan: $interest of interest, gone by $month.';
+  }
+
+  @override
+  String get debt_saved_reason_baseline_never_clears =>
+      'There is no saving to show: at its own minimum, a debt here never clears.';
+
+  @override
+  String get debt_saved_reason_never_clears =>
+      'There is no saving to show: this plan does not clear every debt.';
+
+  @override
+  String get debt_saved_reason_rate_unknown => 'Add the interest rate to see interest saved.';
+
+  @override
+  String debt_saved_sameMonth(String baseline, String plan, String saved) {
+    return 'You save $baseline − $plan = $saved, finishing the same month.';
+  }
+
+  @override
+  String get debt_schedule_col_interest => 'Interest';
+
+  @override
+  String get debt_schedule_col_month => 'Month';
+
+  @override
+  String get debt_schedule_col_owed => 'Owed after';
+
+  @override
+  String get debt_schedule_col_paid => 'Paid';
+
+  @override
+  String get debt_schedule_col_principal => 'Principal';
+
+  @override
+  String get debt_schedule_heading => 'Schedule';
+
+  @override
+  String debt_schedule_none(String reason) {
+    return 'No schedule: $reason.';
+  }
+
+  @override
+  String get debt_schedule_noteOwn =>
+      'Month by month at what this debt pays on its own, by year. An estimate on the once-a-month interest rule.';
+
+  @override
+  String get debt_schedule_notePlan =>
+      'Month by month in your plan, by year. An estimate on the once-a-month interest rule.';
+
+  @override
+  String get debt_schedule_show => 'Show the schedule';
+
+  @override
+  String debt_schedule_total(String interest, String month) {
+    return '$interest of interest in all, gone by $month.';
+  }
+
+  @override
+  String debt_schedule_year(String year, String paid, String interest, String closing) {
+    return '$year: paid $paid, of which $interest interest — $closing owed at the end';
   }
 
   @override
@@ -2998,6 +3947,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_source_unknown => 'Source not known';
+
+  @override
+  String debt_split_ask(String bill, String unexplained, String minimum) {
+    return 'Your $bill bill is $unexplained more than the $minimum minimum. What is the rest?';
+  }
+
+  @override
+  String get debt_split_askNote =>
+      'Until you say, the plan counts only the minimum toward the loan. Whatever you do not name here is counted as extra.';
+
+  @override
+  String get debt_split_cadence_FORTNIGHTLY =>
+      'Paid every two weeks: 26 payments a year, so two months a year have three.';
+
+  @override
+  String get debt_split_cadence_MONTHLY => 'Paid once a month, on the bill\'s date.';
+
+  @override
+  String get debt_split_cadence_WEEKLY => 'Paid every week: 52 payments a year.';
+
+  @override
+  String debt_split_escrow(String amount) {
+    return '$amount escrow';
+  }
+
+  @override
+  String debt_split_exceeds(String bill) {
+    return 'The escrow, insurance and fees add up to more than the $bill bill, so none of it is counted toward the loan. Check the figures.';
+  }
+
+  @override
+  String debt_split_fees(String amount) {
+    return '$amount fees';
+  }
+
+  @override
+  String get debt_split_heading => 'What the bill pays';
+
+  @override
+  String debt_split_insurance(String amount) {
+    return '$amount mortgage insurance';
+  }
+
+  @override
+  String debt_split_line(String bill, String toward, String extra) {
+    return '$bill payment: $toward to the loan ($extra extra).';
+  }
+
+  @override
+  String debt_split_parts(String parts) {
+    return 'The rest of each payment: $parts.';
+  }
+
+  @override
+  String get debt_split_save => 'Save what the bill pays';
 
   @override
   String get debt_strategy_AVALANCHE => 'Avalanche';
@@ -3092,6 +4096,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_title => 'Debt plan';
+
+  @override
+  String get debt_type_CAR_LOAN => 'Car loan';
+
+  @override
+  String get debt_type_CREDIT_CARD => 'Credit card';
+
+  @override
+  String get debt_type_LINE_OF_CREDIT => 'Line of credit / overdraft';
+
+  @override
+  String get debt_type_MEDICAL => 'Medical';
+
+  @override
+  String get debt_type_MORTGAGE => 'Mortgage';
+
+  @override
+  String get debt_type_OTHER => 'Other loan';
+
+  @override
+  String get debt_type_PERSONAL_LOAN => 'Personal loan';
+
+  @override
+  String get debt_type_STUDENT_LOAN => 'Student loan';
+
+  @override
+  String get debt_type_unknown => 'Debt';
 
   @override
   String get debt_updated => 'Terms saved.';
@@ -3234,12 +4265,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopes_addTitle => 'Add an envelope';
 
   @override
+  String envelopes_addToMonthTitle(String month) {
+    return 'Add an envelope to $month';
+  }
+
+  @override
+  String get envelopes_addToThisMonth => 'Add envelope to this month';
+
+  @override
   String get envelopes_amount => 'Amount';
 
   @override
   String envelopes_amountHint(String currency) {
     return 'In $currency.';
   }
+
+  @override
+  String get envelopes_applyTo => 'Change which months?';
+
+  @override
+  String get envelopes_applyTo_THIS_AND_LATER => 'This month and later';
+
+  @override
+  String get envelopes_applyTo_THIS_MONTH => 'This month only';
 
   @override
   String get envelopes_archive => 'Archive';
@@ -3381,6 +4429,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopes_note => 'Note';
 
   @override
+  String envelopes_offerAction(String name) {
+    return 'Repeat $name every month';
+  }
+
+  @override
+  String envelopes_offerBody(String month) {
+    return 'Last month had these envelopes, and $month has none like them yet.';
+  }
+
+  @override
+  String get envelopes_offerHeading => 'Repeat this every month?';
+
+  @override
   String get envelopes_optional => 'Optional.';
 
   @override
@@ -3408,6 +4469,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopes_previousMonth => 'Previous month';
 
   @override
+  String get envelopes_repeated => 'It repeats every month now.';
+
+  @override
+  String get envelopes_repeats => 'Repeats every month';
+
+  @override
+  String get envelopes_repeatsHint =>
+      'Each month gets its own copy, with the same name, category and amount, and its own spending.';
+
+  @override
+  String envelopes_repeatsUntil(String month) {
+    return 'Repeats until $month';
+  }
+
+  @override
   String get envelopes_runningTotal => 'Spent so far';
 
   @override
@@ -3431,6 +4507,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get envelopes_source_unknown => 'Other';
+
+  @override
+  String get envelopes_stopFrom => 'First month without it';
+
+  @override
+  String get envelopes_stopHint =>
+      'Earlier months keep their envelope. From that month on, a copy with nothing logged is removed, and one with spending is kept on its own.';
+
+  @override
+  String get envelopes_stopRepeating => 'Stop repeating';
+
+  @override
+  String envelopes_stopTitle(String name) {
+    return 'Stop repeating $name?';
+  }
+
+  @override
+  String get envelopes_stopped => 'It no longer repeats.';
+
+  @override
+  String get envelopes_thisMonth => 'This month';
 
   @override
   String get envelopes_title => 'Envelopes';
@@ -3466,6 +4563,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has transactions recorded against it, so it cannot be deleted. Archive it instead — it keeps its history and disappears from your lists.';
 
   @override
+  String get error_asset_debt_taken =>
+      'That debt already secures another asset. A debt can secure one asset.';
+
+  @override
+  String get error_asset_limit_reached =>
+      'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.';
+
+  @override
   String get error_authentication_failed => 'The email address or password is not right.';
 
   @override
@@ -3478,6 +4583,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_bill_payment_linked =>
       'This payment is linked to a transaction that isn\'t only the bill\'s — a check-in\'s charge, or one half of a transfer — so it can\'t be moved or changed from here. Mark the bill due first, then record the payment again.';
+
+  @override
+  String get error_card_in_debt_plan => 'This card is already in your debt plan.';
+
+  @override
+  String get error_card_item_paid =>
+      'A payment has already paid this. Undo the payment on the card\'s page first.';
+
+  @override
+  String get error_card_payment_allocated =>
+      'This payment has paid items on a card. Undo it on the card\'s page instead.';
 
   @override
   String get error_charge_rule_limit_reached =>
@@ -3513,6 +4629,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_current_password_incorrect => 'The current password is not right.';
+
+  @override
+  String get error_debt_balance_from_account =>
+      'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.';
+
+  @override
+  String get error_envelope_limit_reached =>
+      'As many envelopes repeat every month as a household can hold. Stop one repeating first.';
+
+  @override
+  String get error_envelope_period_past =>
+      'A repeat can only stop from this month on. Earlier months keep their envelope.';
 
   @override
   String get error_forbidden => 'You do not have permission to do that.';
@@ -3669,6 +4797,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That request could not be understood. Reload the page and try again.';
 
   @override
+  String get error_metal_prices_off =>
+      'Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.';
+
+  @override
   String get error_network =>
       'Budget Owl could not be reached. Check that the server is running and that you are connected, then try again.';
 
@@ -3790,6 +4922,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'That account is in a different currency. Choose one in your household\'s currency.';
 
   @override
+  String get error_validation_failed_goal_not_kept_in_an_account =>
+      'This goal isn\'t kept in an account, so there is nowhere to move the money to. Choose the account it is kept in on the goal first.';
+
+  @override
+  String get error_validation_failed_items_exceed_amount =>
+      'The ticked items come to more than the amount.';
+
+  @override
+  String get error_validation_failed_not_a_card =>
+      'Only a credit card has a limit, a statement day, a due day and an APR.';
+
+  @override
+  String get error_validation_failed_not_a_card_item => 'That isn\'t spending on this card.';
+
+  @override
+  String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
+
+  @override
+  String get error_validation_failed_withdrawal =>
+      'Money taken out of a goal isn\'t recorded from an account.';
+
+  @override
   String get goals_add => 'Add a goal';
 
   @override
@@ -3837,6 +4991,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_contribute_date => 'Date';
+
+  @override
+  String goals_contribute_earmark(String account) {
+    return 'The money is already in $account, so nothing moves.';
+  }
+
+  @override
+  String get goals_contribute_from => 'From';
+
+  @override
+  String goals_contribute_fromHint(String account) {
+    return 'Records the transfer into $account too. Choose $account itself when the money is already there.';
+  }
 
   @override
   String get goals_contribute_inSave => 'Set aside';
@@ -4224,6 +5391,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get goals_removeContribution_recordedBody =>
+      'The goal\'s figure changes to match, and the transfer recorded with it is deleted too, so both accounts go back to what they were.';
+
+  @override
   String get goals_required_beyondHorizon =>
       'The month you picked is more than fifty years away, so there is no monthly figure for it.';
 
@@ -4383,6 +5554,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String home_left_stillToPay(String outstanding, String bills) {
     return '$outstanding of $bills still to pay';
+  }
+
+  @override
+  String get home_netWorth_heading => 'Net worth';
+
+  @override
+  String home_netWorth_parts(String assets, String accounts, String debts) {
+    return 'Assets $assets · accounts $accounts · debts $debts';
   }
 
   @override
@@ -5490,6 +6669,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are the only owner. Make someone else an owner before you can leave.';
 
   @override
+  String moneyFlow_from(String account) {
+    return 'From $account';
+  }
+
+  @override
+  String moneyFlow_goalChip(String name) {
+    return 'Goal: $name';
+  }
+
+  @override
   String get moneyFlow_notFromAnAccount => 'Not from an account';
 
   @override
@@ -5535,6 +6724,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_admin => 'Admin';
+
+  @override
+  String get nav_assets => 'Assets';
 
   @override
   String get nav_bills => 'Bills';
@@ -5583,6 +6775,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_transactions => 'Transactions';
+
+  @override
+  String get netWorth_accounts => 'Accounts';
+
+  @override
+  String get netWorth_assets => 'Assets';
+
+  @override
+  String get netWorth_byKind => 'Assets by kind';
+
+  @override
+  String get netWorth_countedOnce =>
+      'Accounts are your open accounts\' balances, cards included. Debts are what the debt plan owes, except a card already counted as an account.';
+
+  @override
+  String get netWorth_debts => 'Debts';
+
+  @override
+  String get netWorth_headlineLabel => 'Net worth today';
+
+  @override
+  String get netWorth_lede => 'What you own minus what you owe, with each thing counted once.';
+
+  @override
+  String get netWorth_notInTotal => 'Not in this total';
+
+  @override
+  String netWorth_notInTotalBody(String currency) {
+    return 'These are in another currency, so they are shown in their own and not added to your total in $currency.';
+  }
+
+  @override
+  String get netWorth_part_ACCOUNT => 'Account';
+
+  @override
+  String get netWorth_part_ASSET => 'Asset';
+
+  @override
+  String get netWorth_part_DEBT => 'Debt';
+
+  @override
+  String get netWorth_seeAssets => 'Assets';
+
+  @override
+  String get netWorth_title => 'Net worth';
+
+  @override
+  String get netWorth_trend_body =>
+      'At the end of each month, from the values you recorded and the spot prices stored. Accounts and debts keep no history, so this is your assets alone.';
+
+  @override
+  String get netWorth_trend_heading => 'What your assets were worth';
+
+  @override
+  String get netWorth_trend_line => 'Assets';
+
+  @override
+  String get netWorth_trend_month => 'Month';
+
+  @override
+  String get netWorth_trend_notYet =>
+      'A line appears once your assets have values in two different months.';
+
+  @override
+  String netWorth_trend_said(String from, String fromMonth, String to, String toMonth) {
+    return 'Assets: $from in $fromMonth to $to in $toMonth';
+  }
+
+  @override
+  String get netWorth_trend_value => 'Assets';
 
   @override
   String get noHousehold_body =>
@@ -5838,7 +7100,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_admin => 'Admin';
 
   @override
+  String get title_assets => 'Assets';
+
+  @override
   String get title_bills => 'Bills & income';
+
+  @override
+  String get title_card => 'Card';
 
   @override
   String get title_categories => 'Categories';
@@ -5881,6 +7149,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_login => 'Sign in';
+
+  @override
+  String get title_netWorth => 'Net worth';
 
   @override
   String get title_preferences => 'Preferences';
@@ -6215,6 +7486,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transfers_chooseAccount => 'Choose an account';
 
   @override
+  String get transfers_countsToward => 'Counts toward a goal';
+
+  @override
+  String get transfers_countsTowardHint =>
+      'What arrives is set aside for that goal too. Only goals in the currency it arrives in are offered.';
+
+  @override
   String get transfers_created => 'Money moved.';
 
   @override
@@ -6264,6 +7542,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transfers_noCategoryNote =>
       'Moving money between two of your own accounts isn\'t spending and isn\'t income, so a transfer has no category and nobody to pay.';
+
+  @override
+  String get transfers_noGoal => 'No goal';
 
   @override
   String get transfers_note => 'Note';

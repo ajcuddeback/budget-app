@@ -23,13 +23,19 @@
     </div>
 
     <div class="field">
-      <label for="debt-kind">{{ 'debt.field.kind' | t }}</label>
-      <select id="debt-kind" class="input" formControlName="kind">
-        @for (kind of kinds; track kind) {
-          <option [value]="kind">{{ kindKey(kind) | t }}</option>
+      <label for="debt-type">{{ 'debt.field.type' | t }}</label>
+      <select
+        id="debt-type"
+        class="input"
+        formControlName="type"
+        aria-describedby="debt-type-hint debt-type-error"
+      >
+        @for (type of types; track type) {
+          <option [value]="type">{{ typeKey(type) | t }}</option>
         }
       </select>
-      <p class="field-hint">{{ 'debt.field.kindHint' | t }}</p>
+      <p class="field-hint" id="debt-type-hint">{{ 'debt.field.typeHint' | t }}</p>
+      <app-field-error [control]="form.controls.type" errorId="debt-type-error" />
     </div>
 
     <div class="field">
@@ -45,6 +51,22 @@
       />
       <p class="field-hint" id="debt-servicer-hint">{{ 'debt.field.servicerHint' | t }}</p>
       <app-field-error [control]="form.controls.servicer" errorId="debt-servicer-error" />
+    </div>
+
+    <div class="field">
+      <label for="debt-pay-url">{{ 'bills.payUrl' | t }}</label>
+      <input
+        id="debt-pay-url"
+        class="input"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        maxlength="2048"
+        formControlName="payUrl"
+        aria-describedby="debt-pay-url-hint debt-pay-url-error"
+      />
+      <p class="field-hint" id="debt-pay-url-hint">{{ 'bills.payUrlHint' | t }}</p>
+      <app-field-error [control]="form.controls.payUrl" errorId="debt-pay-url-error" />
     </div>
 
     <div class="field">
@@ -197,6 +219,71 @@
       <!-- The link is explicit, never inferred: matching a debt to a bill by name or amount would
            be guessing, and the figure it decides is what a household has left this month. -->
       <p class="field-hint">{{ 'debt.field.billHint' | t }}</p>
+    </div>
+
+    <!-- What each payment of the bill carries that is not the loan (ADR-0047). Saving these, even
+         empty, says the rest of the bill is extra toward the loan. -->
+    @if (billNamed()) {
+      @for (part of parts; track part.control) {
+        <div class="field">
+          <label [for]="'debt-' + part.control">{{ part.label | t }}</label>
+          <input
+            [id]="'debt-' + part.control"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            [formControlName]="part.control"
+            aria-describedby="debt-split-hint"
+          />
+        </div>
+      }
+      <p class="field-hint" id="debt-split-hint">{{ 'debt.field.splitHint' | t }}</p>
+    }
+
+    <div class="field">
+      <label for="debt-extra">{{ 'debt.field.extraPerMonth' | t }}</label>
+      <input
+        id="debt-extra"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="extraPerMonth"
+        aria-describedby="debt-extra-hint"
+      />
+      <p class="field-hint" id="debt-extra-hint">{{ 'debt.field.extraPerMonthHint' | t }}</p>
+    </div>
+
+    @if (
+      form.controls.type.value !== 'CREDIT_CARD' && form.controls.type.value !== 'LINE_OF_CREDIT'
+    ) {
+      <div class="field">
+        <label for="debt-term">{{ 'debt.field.originalTerm' | t }}</label>
+        <input
+          id="debt-term"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          formControlName="originalTermMonths"
+          aria-describedby="debt-term-hint"
+        />
+        <p class="field-hint" id="debt-term-hint">{{ 'debt.field.originalTermHint' | t }}</p>
+      </div>
+    }
+
+    <div class="field">
+      <label class="checkbox" for="debt-no-roll">
+        <input
+          id="debt-no-roll"
+          type="checkbox"
+          formControlName="noRollOver"
+          aria-describedby="debt-no-roll-hint"
+        />
+        <span>{{ 'debt.field.noRollOver' | t }}</span>
+      </label>
+      <p class="field-hint" id="debt-no-roll-hint">{{ 'debt.field.noRollOverHint' | t }}</p>
     </div>
 
     <div class="cluster dialog-actions">

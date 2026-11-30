@@ -1548,3 +1548,65 @@ puts tied rows in the server's own direction under their canonical ids. Never sp
 by hand to keep an old order: the next run flips it back.
 
 _Added 2026-11-29 — PR #44's Backend check._
+
+---
+
+## A trigger's `RAISE ... CONSTRAINT = 'name'` is not in the exception's message
+
+**Symptom.** A test asserting `hasMessageContaining("ck_card_item_payments_not_over")` on a
+`JdbcTemplate` insert failed although the trigger refused the row exactly as written.
+
+**Cause.** The name travels in the server error's `constraint` field, which
+`RedactedThrowable.violatedConstraint` reads and `ApiExceptionHandler` branches on. Spring's
+message carries only the `RAISE` text.
+
+**What to do.** Branch on the constraint name through `violatedConstraint` (V25's card triggers map
+to `card-item-paid` and `card-payment-allocated` that way); in a JDBC test, assert on the `RAISE`
+text instead.
+
+_Added 2026-11-29 — money-flow step 2._
+
+---
+
+## V24 and V25 were edited in place before release: reset a database that ran the old ones
+
+**Symptom.** The backend refuses to start on a dev database or an old worktree with `Validate
+failed: Migrations have failed validation` and a checksum mismatch for version 24 or 25.
+
+**Cause.** `V24__debt_types.sql` and `V25__card_items.sql` were changed in place while 0.5.0 was
+still unreleased, which the append-only rule allows only because no live instance had run them. A
+database that ran the earlier text records the old checksums, and `validate-on-migrate: true`
+(`application.yml`) refuses the mismatch rather than guess which text is right.
+
+**What to do.** Reset that database (drop the dev volume, or `flyway clean` on a throwaway one)
+and let it migrate from scratch. Never `repair` it: that stamps the new checksum over a schema
+built from the old text. Never edit a migration once it is in a release.
+
+_Added 2026-11-29 — the debt projection batch's audit follow-up._
+
+---
+
+## A fixture recorder must never read the real clock
+
+**Symptom.** `MobileAccountsFixtureIT` (cards) and `MobileWeeklyFixtureIT` (import) passed on
+the day they were re-recorded, 2026-11-30, and failed in compare mode on every other day. They
+failed locally and in CI. `DemoFixtureIT`'s debt fixture had the same leak with no date anywhere
+in its diff: the Visa's interest/principal splits moved.
+
+**Cause.** The stories ran at real time, apart from Home's reads. "Add to debt plan" took the
+debt's balance date from today, and so did its payoff months and pace. Home's check-in week in
+the import story was today's week. Logging a debt payment splits it against today's balance
+(`DebtPaymentService.log`, a known gap), so a payment seeded at real time records different
+arithmetic every day. A date literal is not the only possible leak: grep finds `"2026-11-30"`,
+but it will not find a split that depends on the day.
+
+**What to do.** Seed only what needs real time: tokens and invitations, because their
+`expires_at` must not come before the database's `created_at`. Then
+`clock.moveTo(DemoFixtureIT.DEMO_TODAY)` before anything is seeded or read. Move the clock a
+second on before each payoff-plan change, because snapshots are unique on `taken_at`. To prove a
+recorder is clean, shift the `SettableClock`'s real-time base by some days in a local,
+uncommitted run. Pass `-Dbudgetowl.security.session.absolute-timeout=1000d`, because web
+sessions are created at real time. Re-record with `-Dfixtures.write=true`: `git diff` must stay
+empty.
+
+_Added 2026-11-30 — the fixture recorders that broke CI the day after they were recorded._

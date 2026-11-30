@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -66,6 +67,20 @@ public interface EnvelopeRepository extends Repository<Envelope, UUID> {
             @Param("includeArchived") boolean includeArchived,
             Pageable pageable);
 
+    /**
+     * One month's envelopes, archived ones included, by name: what the month's envelopes line is
+     * made of. A month holds as many envelopes as a household plans, so it needs no page.
+     */
+    @Query(
+            """
+            select e from Envelope e
+            where e.householdId = :householdId
+              and e.period = :period
+            order by lower(e.name) asc, e.id asc
+            """)
+    List<Envelope> findAllForPeriod(
+            @Param("householdId") UUID householdId, @Param("period") LocalDate period);
+
     /** The months this household has envelopes for, newest first — for a period picker. */
     @Query(
             """
@@ -76,6 +91,74 @@ public interface EnvelopeRepository extends Repository<Envelope, UUID> {
     List<LocalDate> periodsWithEnvelopes(@Param("householdId") UUID householdId);
 
     long countByHouseholdId(UUID householdId);
+
+    /**
+     * A repeat's copies after {@code period}, earliest first: what "this month and later" moves.
+     */
+    @Query(
+            """
+            select e from Envelope e
+            where e.householdId = :householdId
+              and e.seriesId = :seriesId
+              and e.period > :period
+            order by e.period asc
+            """)
+    List<Envelope> findCopiesAfter(
+            @Param("householdId") UUID householdId,
+            @Param("seriesId") UUID seriesId,
+            @Param("period") LocalDate period);
+
+    /** A stopped repeat's copies from {@code from} on that have nothing logged in them. */
+    @Modifying
+    @Query(
+            """
+            delete from Envelope e
+            where e.householdId = :householdId
+              and e.seriesId = :seriesId
+              and e.period >= :from
+              and not exists (select 1 from EnvelopeEntry n where n.envelopeId = e.id)
+            """)
+    int deleteEmptyCopiesFrom(
+            @Param("householdId") UUID householdId,
+            @Param("seriesId") UUID seriesId,
+            @Param("from") LocalDate from);
+
+    /** A stopped repeat's copies from {@code from} on that have spending: kept, as single ones. */
+    @Modifying
+    @Query(
+            """
+            update Envelope e set e.seriesId = null, e.version = e.version + 1
+            where e.householdId = :householdId
+              and e.seriesId = :seriesId
+              and e.period >= :from
+            """)
+    int detachCopiesFrom(
+            @Param("householdId") UUID householdId,
+            @Param("seriesId") UUID seriesId,
+            @Param("from") LocalDate from);
+
+    /**
+     * Last month's single, unarchived envelopes that {@code period} has no envelope named like:
+     * what "Repeat this every month?" offers.
+     */
+    @Query(
+            """
+            select e from Envelope e
+            where e.householdId = :householdId
+              and e.period = :previous
+              and e.seriesId is null
+              and e.archived = false
+              and not exists (
+                  select 1 from Envelope t
+                  where t.householdId = e.householdId
+                    and t.period = :period
+                    and lower(t.name) = lower(e.name))
+            order by lower(e.name) asc, e.id asc
+            """)
+    List<Envelope> couldRepeatInto(
+            @Param("householdId") UUID householdId,
+            @Param("previous") LocalDate previous,
+            @Param("period") LocalDate period);
 
     /**
      * What one month's envelopes set aside in all.

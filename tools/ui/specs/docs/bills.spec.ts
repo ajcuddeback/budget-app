@@ -1,6 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { DEMO_PERIOD_SUMMARY_SHORT } from '../../fixtures/demo-data.js';
+import { DEMO_PERIOD_SUMMARY, DEMO_PERIOD_SUMMARY_SHORT } from '../../fixtures/demo-data.js';
 import type { Page } from '@playwright/test';
 
 /**
@@ -36,9 +36,17 @@ test('@doc the bills page, and the figure it leads with', async ({ page, doc }) 
 
   await doc.capture(
     'whats-left',
-    'The What’s left this month card: one figure, with income expected, bills this month, set aside in envelopes and still to pay beneath it.',
+    'The What’s left this month card: one figure, with income expected, committed this month and its four parts, and still to pay beneath it.',
     { focus: whatsLeft(page) },
   );
+
+  await whatsLeft(page).getByRole('button', { name: /Debt payments/ }).click();
+  await doc.capture(
+    'debt-payments',
+    'Debt payments opened: the car loan paid by the Car payment bill, the student loan and Visa at their minimums.',
+    { focus: whatsLeft(page) },
+  );
+  await whatsLeft(page).getByRole('button', { name: /Debt payments/ }).click();
 
   await doc.capture(
     'month',
@@ -83,6 +91,62 @@ test('@doc the bills page in a month that does not add up', async ({ page, doc }
   );
 });
 
+test('@doc a committed part at zero says why', async ({ page, doc }) => {
+  doc.guide('see-whats-left-this-month');
+
+  // The same household with its two planned goals gone: what remains is one goal already reached
+  // and one archived. The goals' $310.00 comes back to what is left, and the line says why.
+  const goals = Number(DEMO_PERIOD_SUMMARY.goalsSetAside);
+  const noGoals = {
+    ...DEMO_PERIOD_SUMMARY,
+    goalsSetAside: '0.0000',
+    left: (Number(DEMO_PERIOD_SUMMARY.left) + goals).toFixed(4),
+    debtPlanExtraExceedsLeft:
+      Number(DEMO_PERIOD_SUMMARY.debtPlanExtra) > Number(DEMO_PERIOD_SUMMARY.left) + goals,
+    committed: (Number(DEMO_PERIOD_SUMMARY.committed) - goals).toFixed(4),
+    breakdown: {
+      ...DEMO_PERIOD_SUMMARY.breakdown,
+      goals: {
+        amount: '0.0000',
+        items: [],
+        notCounted: [
+          { id: 'gol-0003', name: 'New laptop', reason: 'NOTHING_THIS_MONTH' },
+          { id: 'gol-0004', name: 'Wedding gift', reason: 'ARCHIVED' },
+        ],
+      },
+    },
+  };
+  await page.route('**/api/periods/*/summary', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(noGoals) }),
+  );
+
+  await page.goto('/bills');
+  await expect(page.getByText('Nothing counts here this month:')).toBeVisible();
+  await doc.capture(
+    'zero-why',
+    'Goals at $0.00, with Nothing counts here this month: New laptop, nothing planned for this month, and Wedding gift, archived.',
+    { focus: whatsLeft(page) },
+  );
+});
+
+test('@doc envelopes at zero in a month before a repeat starts', async ({ page, doc }) => {
+  doc.guide('see-whats-left-this-month');
+  // July is the month before the demo's repeating Groceries envelope starts.
+  await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+
+  await page.goto('/bills');
+  await page.getByRole('button', { name: /Previous month/ }).click();
+  await expect(page.getByText('No envelopes for July 2026.')).toBeVisible();
+  await doc.capture(
+    'envelopes-zero',
+    'July 2026, with Envelopes at $0.00 and No envelopes for July 2026., then Groceries repeats from August 2026 and Add one.',
+    {
+      focus: whatsLeft(page),
+      highlight: page.getByRole('link', { name: 'Groceries repeats from August 2026' }),
+    },
+  );
+});
+
 test('@doc the bills page as a viewer', async ({ page, doc }) => {
   doc.guide('see-whats-left-this-month');
   await mockApi(page, { session: 'viewer' });
@@ -124,11 +188,17 @@ test('@doc adding a bill', async ({ page, doc }) => {
     { highlight: schedule, step: 5 },
   );
 
+  await doc.capture(
+    'starts-on',
+    'Starts on, under When it is due, left empty for a bill you already pay.',
+    { highlight: dialog.getByLabel('Starts on (optional)'), step: 6 },
+  );
+
   await dialog.getByLabel('How often').selectOption('FORTNIGHTLY');
-  await dialog.getByLabel('Day of the week').selectOption('FRIDAY');
+  await dialog.getByLabel('First payment').fill('2026-12-24');
   await doc.capture(
     'fortnightly',
-    'When it is due set to Every other week, showing Day of the week and a Counting from date.',
+    'When it is due set to Every other week, with First payment 24 December 2026 and Day of the week set to Thursday from it.',
     { highlight: schedule },
   );
 
@@ -141,10 +211,40 @@ test('@doc adding a bill', async ({ page, doc }) => {
 
   await dialog.getByLabel('How often').selectOption('MONTHLY');
   await dialog.getByLabel('Day of the month').selectOption('5');
+  const paidFrom = dialog.getByLabel('Paid from');
+  await paidFrom.selectOption({ label: 'Travel Card' });
+  await doc.capture('paid-from', 'Paid from, with Travel Card chosen.', {
+    highlight: paidFrom,
+    step: 7,
+  });
+  const payUrl = dialog.getByLabel('Where to pay (optional)');
+  await payUrl.fill('https://www.example.com/pay');
+  await doc.capture('pay-url', 'Where to pay, with an https web address typed in.', {
+    highlight: payUrl,
+  });
+
+  await dialog.getByLabel('This bill pays off a debt').check();
+  await dialog.getByLabel('Type').selectOption('CAR_LOAN');
+  await dialog.getByLabel('Balance now').fill('9800');
+  await dialog.getByLabel('Annual rate').fill('5.9');
+  const debtChoice = dialog.locator('.debt-choice');
+  await doc.capture(
+    'pays-off-debt',
+    'This bill pays off a debt ticked, with Create the debt now chosen: the name from the bill, a car loan of $9,800 at 5.9%.',
+    { highlight: debtChoice },
+  );
+  await dialog.getByLabel('Link a debt you already have').check();
+  await doc.capture(
+    'link-debt',
+    'Link a debt you already have, with Which debt listing the debts no bill pays yet.',
+    { highlight: debtChoice },
+  );
+  await dialog.getByLabel('This bill pays off a debt').uncheck();
+
   await dialog.getByLabel('The amount varies').check();
   await doc.capture('varies', 'The amount varies ticked, with a Give or take box underneath it.', {
     highlight: dialog.getByLabel('Give or take'),
-    step: 8,
+    step: 10,
   });
 });
 
@@ -266,6 +366,21 @@ test('@doc a bill paid from an account', async ({ page, doc }) => {
     'paid-from-row',
     'The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.',
     { highlight: rent.getByRole('link', { name: 'Paid from Everyday Checking' }), focus: rent },
+  );
+
+  const car = bill(page, 'Car payment').first();
+  await doc.capture('pay-at', 'The Car payment bill with Pay at ally.com under its name.', {
+    highlight: car.getByRole('link', { name: /Pay at ally\.com/ }),
+    focus: car,
+  });
+
+  const filter = page.getByLabel('Show bills paid from');
+  await filter.selectOption({ label: 'Travel Card' });
+  await expect(page.getByText('On Travel Card: Phone')).toBeVisible();
+  await doc.capture(
+    'by-account',
+    'Show bills paid from set to Travel Card, with what its bills come to this month underneath.',
+    { highlight: filter, focus: page.locator('.account-filter') },
   );
 });
 

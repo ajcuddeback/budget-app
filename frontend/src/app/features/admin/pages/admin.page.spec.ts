@@ -519,4 +519,58 @@ describe('AdminPage', () => {
     expect(admin.updateSettings).not.toHaveBeenCalled();
     expect(text(fixture)).toContain('Signing in');
   });
+
+  describe('live metal prices', () => {
+    const OFF: InstanceSettings = {
+      ...FRESH,
+      metalPricesEnabled: false,
+      metalPricesSource: 'api.gold-api.com',
+    };
+
+    it('says exactly what would be sent, and where, before it is turned on', async () => {
+      const fixture = await render({ settings: OFF });
+
+      expect(text(fixture)).toContain('Off. This server looks nothing up.');
+      expect(text(fixture)).toContain(
+        'your server asks api.gold-api.com for the spot price of gold, silver, platinum and palladium',
+      );
+      expect(text(fixture)).toContain('carrying only its symbol (XAU, XAG, XPT, XPD)');
+      expect(text(fixture)).toContain(
+        'Nothing about your holdings, accounts or household is sent.',
+      );
+    });
+
+    it('turns them on with the version it read, and nothing else', async () => {
+      const fixture = await render({ settings: OFF });
+      admin.updateSettings.mockReturnValue(
+        of({ ...OFF, metalPricesEnabled: true, version: OFF.version + 1 }),
+      );
+
+      buttonNamed(root(fixture), 'Turn on live metal prices').click();
+      await settle(fixture);
+
+      expect(admin.updateSettings).toHaveBeenCalledWith({
+        metalPricesEnabled: true,
+        version: OFF.version,
+      } satisfies UpdateSettingsRequest);
+      expect(text(fixture)).toContain('Live metal prices are on.');
+      expect(buttonNamed(root(fixture), 'Turn off live metal prices')).toBeTruthy();
+    });
+
+    it('re-reads the settings when the save is refused', async () => {
+      const fixture = await render({ settings: OFF });
+      admin.updateSettings.mockReturnValue(throwError(() => apiError(409, 'stale-version')));
+
+      buttonNamed(root(fixture), 'Turn on live metal prices').click();
+      await settle(fixture);
+
+      expect(admin.settings).toHaveBeenCalledTimes(2);
+    });
+
+    it('offers no switch to a server that does not have one', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).not.toContain('Live metal prices');
+    });
+  });
 });

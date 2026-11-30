@@ -247,17 +247,25 @@ public class ApiExceptionHandler {
      * The database refused the write.
      *
      * <p>The only thing read out of the exception is the violated constraint's <em>name</em>, and
-     * the only branch taken on it is the last-owner rule — identified by name rather than by
-     * message text, because a message is prose that PostgreSQL may reword and this is a contract.
+     * the only branches taken on it are the last-owner rule and the card-payment rules — identified
+     * by name rather than by message text, because a message is prose that PostgreSQL may reword
+     * and this is a contract.
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<Map<String, Object>> handleIntegrityViolation(
             DataIntegrityViolationException exception, HttpServletRequest request) {
         String constraint = RedactedThrowable.violatedConstraint(exception).orElse("");
         ErrorCode code =
-                LAST_OWNER_CONSTRAINT.equals(constraint)
-                        ? ErrorCode.LAST_OWNER
-                        : ErrorCode.CONFLICT;
+                switch (constraint) {
+                    case LAST_OWNER_CONSTRAINT -> ErrorCode.LAST_OWNER;
+                    // A paid card item or a payment that paid items, refused by V25's trigger or
+                    // foreign key on whichever path tried: an envelope's linked pair, a bill
+                    // payment, a transfer edit or a split.
+                    case "ck_card_item_paid", "fk_card_item_payments_item" ->
+                            ErrorCode.CARD_ITEM_PAID;
+                    case "ck_card_payment_allocated" -> ErrorCode.CARD_PAYMENT_ALLOCATED;
+                    default -> ErrorCode.CONFLICT;
+                };
         String correlationId = ApiProblem.newCorrelationId();
         log(code, correlationId, exception);
         return problem(

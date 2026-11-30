@@ -13,7 +13,7 @@
 
   <groupId>com.budgetowl</groupId>
   <artifactId>budget-owl-api</artifactId>
-  <version>0.4.0</version>
+  <version>0.5.0</version>
   <name>Budget Owl API</name>
   <description>Self-hosted budgeting for your household</description>
 
@@ -193,6 +193,12 @@
           <excludes>
             <exclude>**/*IT.java</exclude>
           </excludes>
+          <!-- No test may reach a price provider (ADR-0050): the background check is off and the
+               base URL names a host that cannot resolve (RFC 2606). DemoFixtureIT runs here. -->
+          <systemPropertyVariables>
+            <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
+            <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
       <plugin>
@@ -202,6 +208,10 @@
           <includes>
             <include>**/*IT.java</include>
           </includes>
+          <systemPropertyVariables>
+            <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
+            <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
+          </systemPropertyVariables>
         </configuration>
         <executions>
           <execution>

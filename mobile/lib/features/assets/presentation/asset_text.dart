@@ -1,0 +1,104 @@
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/assets/domain/asset.dart';
+import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/year_month.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The asset screens' sentences, the web's `asset-text.ts`: each from the server's figures, none
+/// worked out here.
+
+String kindLabel(AppLocalizations l, String kind) => switch (kind) {
+  'PROPERTY' => l.assets_kind_PROPERTY,
+  'VEHICLE' => l.assets_kind_VEHICLE,
+  'PRECIOUS_METAL' => l.assets_kind_PRECIOUS_METAL,
+  _ => l.assets_kind_OTHER,
+};
+
+String metalLabel(AppLocalizations l, String metal) => switch (metal) {
+  'GOLD' => l.assets_metal_GOLD,
+  'SILVER' => l.assets_metal_SILVER,
+  'PLATINUM' => l.assets_metal_PLATINUM,
+  _ => l.assets_metal_PALLADIUM,
+};
+
+String unitLabel(AppLocalizations l, String unit) =>
+    unit == 'GRAM' ? l.assets_unit_GRAM : l.assets_unit_TROY_OUNCE;
+
+String _money(BuildContext context, String wire, String currency) =>
+    context.money(Money.fromWire(wire, currency));
+
+/// "2 hours" from seconds, the web's `duration`.
+String _age(AppLocalizations l, int seconds) {
+  final minutes = (seconds / 60).ceil().clamp(1, 1 << 30);
+  if (minutes < 60) return minutes == 1 ? l.duration_minute : l.duration_minutes('$minutes');
+  final hours = (minutes / 60).ceil();
+  return hours == 1 ? l.duration_hour : l.duration_hours('$hours');
+}
+
+/// Where the value came from, and how old it is.
+String valueSource(BuildContext context, Asset asset, DateTime now) {
+  final l = context.l10n;
+  if (asset.isLive) {
+    final price = asset.price;
+    if (price == null) return l.assets_noPriceYet;
+    final amount = _money(context, price.price, price.currency);
+    final seconds = now.toUtc().difference(price.takenAt.toUtc()).inSeconds;
+    if (seconds < 24 * 3600) return l.assets_spotAgo(amount, _age(l, seconds < 60 ? 60 : seconds));
+    return l.assets_spotOn(amount, context.date(CalendarDate.of(price.takenAt.toLocal())));
+  }
+  final asOf = asset.valueAsOf;
+  if (asOf == null) return l.assets_noValue;
+  return l.assets_updated(monthText(asOf.substring(0, 7), context.localeName));
+}
+
+/// "79.88 g, purity 0.9167 · Gold", or null for anything that is not a metal holding.
+String? holdingText(BuildContext context, Asset asset) {
+  final l = context.l10n;
+  final metal = asset.metal;
+  final quantity = asset.quantity;
+  if (metal == null || quantity == null) return null;
+  final purity = trimDecimal(asset.purity ?? '');
+  final held = asset.unit == 'GRAM'
+      ? l.assets_holdingGrams(trimDecimal(quantity), purity)
+      : l.assets_holdingOunces(trimDecimal(quantity), purity);
+  return '$held · ${metalLabel(l, metal)}';
+}
+
+/// The equity line, or why there is none; null when the asset secures no debt.
+String? equityText(BuildContext context, Asset asset) {
+  final l = context.l10n;
+  final debt = asset.debtName;
+  if (asset.debtId == null || debt == null) return null;
+  final owed = asset.debtBalance == null
+      ? ''
+      : _money(context, asset.debtBalance!, asset.debtCurrency ?? asset.currency);
+  final equity = asset.equity;
+  if (equity != null) return l.assets_equity(_money(context, equity, asset.currency), owed, debt);
+  return asset.equityReason == 'currency-differs'
+      ? l.assets_equityCurrency(owed, debt)
+      : l.assets_equityNoValue(owed, debt);
+}
+
+/// The debt page's line: "Home equity $142,000.00 · value $410,000.00, owed $268,000.00, …".
+String? debtEquityText(BuildContext context, Asset asset) {
+  final l = context.l10n;
+  final equity = asset.equity;
+  final value = asset.value;
+  final owed = asset.debtBalance;
+  if (equity == null || value == null || owed == null) return null;
+  final e = _money(context, equity, asset.currency);
+  final v = _money(context, value, asset.currency);
+  final o = _money(context, owed, asset.debtCurrency ?? asset.currency);
+  final asOf = asset.valueAsOf;
+  return asOf == null
+      ? l.debt_detail_equityLive(asset.name, e, v, o)
+      : l.debt_detail_equity(
+          asset.name,
+          e,
+          v,
+          o,
+          monthText(asOf.substring(0, 7), context.localeName),
+        );
+}

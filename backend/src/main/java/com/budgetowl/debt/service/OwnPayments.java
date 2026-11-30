@@ -1,0 +1,212 @@
+package com.budgetowl.debt.service;
+
+import com.budgetowl.common.Money;
+import com.budgetowl.common.schedule.Recurrence;
+import com.budgetowl.common.schedule.ScheduleKind;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.YearMonth;
+import java.util.Currency;
+import java.util.Objects;
+
+/**
+ * What a debt pays on its own in a month: its floor in the ladder and the payment its own
+ * projection makes (docs/features/debt-plan.md, What a debt pays each month; ADR-0047).
+ *
+ * <p>Without a bill cadence it is the minimum, every month. With one, it is what goes toward the
+ * loan per payment times the bill's dates in the month. Either way the debt's own {@code
+ * extraPerMonth} is on top.
+ *
+ * @param minimum the monthly minimum, always entered
+ * @param cadence the linked bill's recurrence, or null when the bill has no cadence the projection
+ *     can use: none linked, retired, yearly, irregular, or in another currency
+ * @param split what one bill payment is made of, or null without a cadence
+ * @param extraPerMonth the household's own regular extra, zero for none
+ */
+public record OwnPayments(Money minimum, Recurrence cadence, BillSplit split, Money extraPerMonth) {
+
+    public OwnPayments {
+        Objects.requireNonNull(minimum, "minimum");
+        Objects.requireNonNull(extraPerMonth, "extraPerMonth");
+        if ((cadence == null) != (split == null)) {
+            throw new IllegalArgumentException("a cadence and a split come together");
+        }
+    }
+
+    /** The minimum every month and nothing else: every debt before ADR-0047. */
+    public static OwnPayments minimumOnly(Money minimum) {
+        return new OwnPayments(minimum, null, null, Money.zero(minimum.currency()));
+    }
+
+    /**
+     * The debt's own payment in {@code month}.
+     *
+     * <p>A month with three fortnightly dates pays three times; a month's interest is still charged
+     * once, on its opening balance (ADR-0043).
+     */
+    public Money paymentIn(YearMonth month) {
+        Money base = minimum;
+        if (cadence != null) {
+            int dates = cadence.datesIn(month).size();
+            base = split.towardTheLoan().times(dates);
+        }
+        return base.plus(extraPerMonth);
+    }
+
+    /**
+     * The most {@link #paymentIn} can be in any month: a monthly bill falls once, a fortnightly one
+     * at most three times and a weekly one at most five. An upper bound, for deciding before
+     * iterating that a plan can pay nothing.
+     */
+    public Money mostInAMonth() {
+        Money base = minimum;
+        if (cadence != null) {
+            int most =
+                    switch (split.kind()) {
+                        case MONTHLY -> 1;
+                        case FORTNIGHTLY -> 3;
+                        case WEEKLY -> 5;
+                        // No cadence is built for these; bound them as generously as weekly.
+                        case YEARLY, IRREGULAR -> 5;
+                    };
+            base = split.towardTheLoan().times(most);
+        }
+        return base.plus(extraPerMonth);
+    }
+
+    /**
+     * The minimum every month with nothing on top: the ordinary recurrence. A monthly bill that
+     * puts exactly the minimum toward the loan is that too, since it falls once in every month.
+     */
+    public boolean isMinimumOnly() {
+        if (!extraPerMonth.isZero()) {
+            return false;
+        }
+        return cadence == null
+                || (split.kind() == ScheduleKind.MONTHLY && split.towardTheLoan().equals(minimum));
+    }
+
+    /** Amounts are never logged. */
+    @Override
+    public String toString() {
+        return "OwnPayments[cadence=" + (cadence == null ? "none" : cadence.kind()) + "]";
+    }
+
+    /**
+     * What one payment of the linked bill is made of.
+     *
+     * @param kind the bill's schedule
+     * @param paymentsPerYear 12, 26 or 52
+     * @param billAmount one payment of the bill
+     * @param minimumPerPayment {@code round(minimum × 12 ÷ paymentsPerYear)}; the minimum itself
+     *     for a monthly bill
+     * @param escrow per payment, zero for none; likewise {@code insurance} and {@code fees}
+     * @param confirmed the household has said what the bill carries
+     */
+    public record BillSplit(
+            ScheduleKind kind,
+            int paymentsPerYear,
+            Money billAmount,
+            Money minimumPerPayment,
+            Money escrow,
+            Money insurance,
+            Money fees,
+            boolean confirmed) {
+
+        public BillSplit {
+            Objects.requireNonNull(kind, "kind");
+            Objects.requireNonNull(billAmount, "billAmount");
+            Objects.requireNonNull(minimumPerPayment, "minimumPerPayment");
+            Objects.requireNonNull(escrow, "escrow");
+            Objects.requireNonNull(insurance, "insurance");
+            Objects.requireNonNull(fees, "fees");
+        }
+
+        /** Payments a year for a schedule the projection can follow, or 0 for one it cannot. */
+        public static int paymentsPerYear(ScheduleKind kind) {
+            return switch (kind) {
+                case MONTHLY -> 12;
+                case FORTNIGHTLY -> 26;
+                case WEEKLY -> 52;
+                case YEARLY, IRREGULAR -> 0;
+            };
+        }
+
+        /** {@code round(minimum × 12 ÷ paymentsPerYear, minor unit, HALF_EVEN)}. */
+        public static Money minimumPerPayment(Money minimum, int paymentsPerYear) {
+            if (paymentsPerYear == 12) {
+                return minimum;
+            }
+            Currency currency = minimum.currency();
+            int digits = currency.getDefaultFractionDigits();
+            int scale = digits < 0 ? Money.SCALE : Math.min(digits, Money.SCALE);
+            BigDecimal each =
+                    minimum.amount()
+                            .multiply(BigDecimal.valueOf(12))
+                            .divide(
+                                    BigDecimal.valueOf(paymentsPerYear),
+                                    scale,
+                                    RoundingMode.HALF_EVEN);
+            return Money.of(each, currency);
+        }
+
+        public Money parts() {
+            return escrow.plus(insurance).plus(fees);
+        }
+
+        /** The bill is above the minimum per payment and nobody has said what the rest is. */
+        public boolean needsConfirming() {
+            return !confirmed && billAmount.compareTo(minimumPerPayment) > 0;
+        }
+
+        /** The parts add up to more than the bill: stored, and the loan is paid nothing from it. */
+        public boolean partsExceedBill() {
+            return parts().compareTo(billAmount) > 0;
+        }
+
+        /**
+         * What one payment puts toward the loan: the bill less its parts, never negative, or the
+         * minimum per payment while the split is unconfirmed.
+         */
+        public Money towardTheLoan() {
+            if (needsConfirming()) {
+                return minimumPerPayment;
+            }
+            return atLeastZero(billAmount.minus(parts()));
+        }
+
+        /** {@code max(0, toward − minimum per payment)}: what the page calls the extra. */
+        public Money extraPerPayment() {
+            return atLeastZero(towardTheLoan().minus(minimumPerPayment));
+        }
+
+        /** What the unconfirmed bill carries above the minimum per payment, or zero. */
+        public Money unexplained() {
+            return needsConfirming()
+                    ? billAmount.minus(minimumPerPayment)
+                    : Money.zero(billAmount.currency());
+        }
+
+        /**
+         * What a recorded payment of the bill puts toward the loan, by the same rule: {@code paid}
+         * less the parts, or, while the split needs confirming, no more than the minimum per
+         * payment.
+         */
+        public Money towardTheLoanOf(Money paid) {
+            if (needsConfirming() && paid.compareTo(minimumPerPayment) > 0) {
+                return minimumPerPayment;
+            }
+            return atLeastZero(paid.minus(parts()));
+        }
+
+        private static Money atLeastZero(Money money) {
+            return money.isNegative() ? Money.zero(money.currency()) : money;
+        }
+
+        /** Amounts are never logged. */
+        @Override
+        public String toString() {
+            return "BillSplit[kind=" + kind + ", confirmed=" + confirmed + "]";
+        }
+    }
+}

@@ -109,6 +109,17 @@ public enum ErrorCode {
     ENVELOPE_ARCHIVED("envelope-archived", 409, "This envelope is archived"),
 
     /**
+     * At most 100 envelopes repeat every month at once (ADR-0051): each one can be copied into
+     * every month a read reaches, so the count bounds what one read writes.
+     */
+    ENVELOPE_LIMIT_REACHED(
+            "envelope-limit-reached", 409, "This household has too many repeating envelopes"),
+
+    /** A repeat is stopped from this month or a later one. Past months are never changed. */
+    ENVELOPE_PERIOD_PAST(
+            "envelope-period-past", 422, "A repeat can only stop from the current month"),
+
+    /**
      * A transaction may be attached to at most one envelope entry, ever (ADR-0031). The same
      * purchase counted in two envelopes would overstate spending in both and understate what is
      * left in each — and both figures would still look plausible.
@@ -194,6 +205,29 @@ public enum ErrorCode {
     DEBT_PAID_OFF("debt-paid-off", 409, "This debt is paid off"),
 
     /**
+     * A card in the debt plan takes its balance from the card's ledger, so it is paid from the
+     * card's page. A debt payment, a statement figure, another account or a bill would be a second
+     * record of what the ledger already says (docs/features/money-flow.md).
+     */
+    DEBT_BALANCE_FROM_ACCOUNT(
+            "debt-balance-from-account", 409, "This debt's balance comes from its card"),
+
+    /** A card is in the debt plan at most once. */
+    CARD_IN_DEBT_PLAN("card-in-debt-plan", 409, "This card is already in the debt plan"),
+
+    /**
+     * A card item that a payment paid, in full or in part, keeps the amount and standing it was
+     * paid at and cannot be deleted. Undoing the payment is the way back.
+     */
+    CARD_ITEM_PAID("card-item-paid", 409, "A payment has paid this card item"),
+
+    /**
+     * A card payment that paid card items cannot be split, moved, or re-stated below what it paid:
+     * its items would be paid by nothing. Deleting it is the undo.
+     */
+    CARD_PAYMENT_ALLOCATED("card-payment-allocated", 409, "This payment has paid card items"),
+
+    /**
      * A household is capped at {@code GoalService.MAXIMUM_PER_HOUSEHOLD} goals, and a goal at
      * {@code GoalService.MAXIMUM_CONTRIBUTIONS_PER_GOAL} contributions.
      *
@@ -236,6 +270,25 @@ public enum ErrorCode {
      */
     GOAL_CURRENCY_MISMATCH(
             "goal-currency-mismatch", 422, "This account is in a different currency"),
+
+    /**
+     * A household is capped at {@code AssetService.MAXIMUM_PER_HOUSEHOLD} assets, and an asset at
+     * {@code AssetService.MAXIMUM_VALUES_PER_ASSET} recorded values. A cost control: net worth and
+     * its trend read every asset and every value.
+     */
+    ASSET_LIMIT_REACHED("asset-limit-reached", 409, "This household has too many assets"),
+
+    /**
+     * The debt already secures another asset. A loan counted against two homes would show equity
+     * that does not exist in one of them.
+     */
+    ASSET_DEBT_TAKEN("asset-debt-taken", 409, "This debt already secures another asset"),
+
+    /**
+     * A holding can follow the spot price only while the instance administrator has live metal
+     * prices switched on (ADR-0050). A manual value is always available.
+     */
+    METAL_PRICES_OFF("metal-prices-off", 422, "Live metal prices are switched off"),
 
     /** Optimistic lock conflict: somebody else saved first and the caller's copy is stale. */
     STALE_VERSION("stale-version", 409, "This record changed while you were editing it"),

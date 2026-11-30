@@ -109,6 +109,11 @@ public class Transaction implements HouseholdOwned {
     @Column(name = "import_batch_id", updatable = false)
     private UUID importBatchId;
 
+    /** Interest or an annual fee logged on a card, or null. Set once, when it is logged. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "card_charge", updatable = false)
+    private CardCharge cardCharge;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -207,6 +212,22 @@ public class Transaction implements HouseholdOwned {
     /** Part of a transfer, whose other half shares its {@code transferGroupId} (slice 8). */
     public boolean isTransfer() {
         return transferGroupId != null;
+    }
+
+    public Optional<CardCharge> cardCharge() {
+        return Optional.ofNullable(cardCharge);
+    }
+
+    /**
+     * Marks a new row as interest or a fee logged on a card.
+     *
+     * @throws IllegalStateException for money arriving or a transfer leg, which no charge is
+     */
+    public void chargedAs(CardCharge charge) {
+        if (amount.signum() >= 0 || transferGroupId != null) {
+            throw new IllegalStateException("a card charge is money leaving the card");
+        }
+        this.cardCharge = Objects.requireNonNull(charge, "charge");
     }
 
     public Instant createdAt() {

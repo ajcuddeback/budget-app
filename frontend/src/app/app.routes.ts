@@ -56,6 +56,17 @@ export const routes: Routes = [
         loadChildren: () => import('./features/goals/goals.routes').then((m) => m.GOALS_ROUTES),
       },
       {
+        path: 'assets',
+        title: 'title.assets',
+        loadChildren: () => import('./features/assets/assets.routes').then((m) => m.ASSETS_ROUTES),
+      },
+      {
+        path: 'net-worth',
+        title: 'title.netWorth',
+        loadChildren: () =>
+          import('./features/assets/assets.routes').then((m) => m.NET_WORTH_ROUTES),
+      },
+      {
         path: 'envelopes',
         title: 'title.envelopes',
         loadChildren: () =>

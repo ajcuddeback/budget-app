@@ -122,6 +122,12 @@ abstract class AppLocalizations {
   /// **'Account added.'**
   String get accounts_added;
 
+  /// Web en.json "accounts.apr".
+  ///
+  /// In en, this message translates to:
+  /// **'APR (%)'**
+  String get accounts_apr;
+
   /// Web en.json "accounts.archive".
   ///
   /// In en, this message translates to:
@@ -176,6 +182,18 @@ abstract class AppLocalizations {
   /// **'Archived'**
   String get accounts_archivedTag;
 
+  /// Web en.json "accounts.cardTerms".
+  ///
+  /// In en, this message translates to:
+  /// **'Card terms'**
+  String get accounts_cardTerms;
+
+  /// Web en.json "accounts.cardTermsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'All optional. With a limit, the card\'s page shows how much of it you\'re using.'**
+  String get accounts_cardTermsHint;
+
   /// Web en.json "accounts.conflictBody".
   ///
   /// In en, this message translates to:
@@ -206,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Use theirs'**
   String get accounts_conflictUseLatest;
 
+  /// Web en.json "accounts.creditLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get accounts_creditLimit;
+
   /// Web en.json "accounts.currency".
   ///
   /// In en, this message translates to:
@@ -223,6 +247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The currency cannot be changed once an account has transactions: the amounts already recorded would quietly start meaning something else.'**
   String get accounts_currencyLocked;
+
+  /// Web en.json "accounts.dayHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Days of the month, 1 to 31. A day a month doesn\'t have means its last day.'**
+  String get accounts_dayHint;
 
   /// Web en.json "accounts.delete".
   ///
@@ -247,6 +277,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That account has been deleted.'**
   String get accounts_deletedNotice;
+
+  /// Web en.json "accounts.dueDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due day'**
+  String get accounts_dueDay;
 
   /// Web en.json "accounts.edit".
   ///
@@ -379,6 +415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get accounts_state;
+
+  /// Web en.json "accounts.statementDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement day'**
+  String get accounts_statementDay;
 
   /// Web en.json "accounts.subtotal".
   ///
@@ -577,6 +619,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who can sign in to this server, and how. Everything else an operator does — backups, upgrades, the database — is done on the machine, because the machine is yours.'**
   String get admin_lede;
+
+  /// Web en.json "admin.metalPrices.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices'**
+  String get admin_metalPrices_heading;
+
+  /// Web en.json "admin.metalPrices.off".
+  ///
+  /// In en, this message translates to:
+  /// **'Off. This server looks nothing up.'**
+  String get admin_metalPrices_off;
+
+  /// Web en.json "admin.metalPrices.on".
+  ///
+  /// In en, this message translates to:
+  /// **'On. This server looks up metal prices.'**
+  String get admin_metalPrices_on;
+
+  /// Web en.json "admin.metalPrices.savedOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices are off. Nothing more is sent.'**
+  String get admin_metalPrices_savedOff;
+
+  /// Web en.json "admin.metalPrices.savedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices are on. The first prices arrive within a few minutes.'**
+  String get admin_metalPrices_savedOn;
+
+  /// Web en.json "admin.metalPrices.turnOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off live metal prices'**
+  String get admin_metalPrices_turnOff;
+
+  /// Web en.json "admin.metalPrices.turnOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on live metal prices'**
+  String get admin_metalPrices_turnOn;
+
+  /// Web en.json "admin.metalPrices.whatIsSent".
+  ///
+  /// In en, this message translates to:
+  /// **'When on, your server asks {host} for the spot price of gold, silver, platinum and palladium: one request per metal, carrying only its symbol (XAU, XAG, XPT, XPD), at most every 4 hours. Nothing about your holdings, accounts or household is sent. {host} sees your server\'s IP address.'**
+  String admin_metalPrices_whatIsSent(String host);
+
+  /// Web en.json "admin.metalPrices.whenOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Off, nothing is sent anywhere. Holdings already following the price keep the last one stored, with its date, and any asset can be valued by hand.'**
+  String get admin_metalPrices_whenOff;
 
   /// Web en.json "admin.nothingChanged".
   ///
@@ -848,6 +944,360 @@ abstract class AppLocalizations {
   /// **'Skip to main content'**
   String get app_skipToContent;
 
+  /// Web en.json "assets.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an asset'**
+  String get assets_add;
+
+  /// Web en.json "assets.created".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added.'**
+  String assets_created(String name);
+
+  /// Web en.json "assets.delete.confirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get assets_delete_confirm;
+
+  /// Web en.json "assets.delete.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this asset?'**
+  String get assets_delete_heading;
+
+  /// Web en.json "assets.delete.message".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and every value you recorded for it will be deleted. A loan it secured stays.'**
+  String assets_delete_message(String name);
+
+  /// Web en.json "assets.deleted".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted.'**
+  String assets_deleted(String name);
+
+  /// Web en.json "assets.dialog.addTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an asset'**
+  String get assets_dialog_addTitle;
+
+  /// Web en.json "assets.dialog.editTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit asset'**
+  String get assets_dialog_editTitle;
+
+  /// Web en.json "assets.empty.body".
+  ///
+  /// In en, this message translates to:
+  /// **'Add your home or car at a value you choose, or a metal holding by its weight and purity. Link a home to its mortgage to see your equity.'**
+  String get assets_empty_body;
+
+  /// Web en.json "assets.empty.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet'**
+  String get assets_empty_heading;
+
+  /// Web en.json "assets.equity".
+  ///
+  /// In en, this message translates to:
+  /// **'Equity {equity} · owes {owed} on {debt}'**
+  String assets_equity(String equity, String owed, String debt);
+
+  /// Web en.json "assets.equityCurrency".
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {owed} on {debt}, in another currency, so no equity is worked out.'**
+  String assets_equityCurrency(String owed, String debt);
+
+  /// Web en.json "assets.equityNoValue".
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {owed} on {debt}. Equity appears once this has a value.'**
+  String assets_equityNoValue(String owed, String debt);
+
+  /// Web en.json "assets.field.chooseMetal".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a metal'**
+  String get assets_field_chooseMetal;
+
+  /// Web en.json "assets.field.currency".
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get assets_field_currency;
+
+  /// Web en.json "assets.field.currencyDefault".
+  ///
+  /// In en, this message translates to:
+  /// **'Your household\'s currency ({currency})'**
+  String assets_field_currencyDefault(String currency);
+
+  /// Web en.json "assets.field.currencyHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The currency this value is in.'**
+  String get assets_field_currencyHint;
+
+  /// Web en.json "assets.field.debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Loan it secures'**
+  String get assets_field_debt;
+
+  /// Web en.json "assets.field.debtHint".
+  ///
+  /// In en, this message translates to:
+  /// **'A mortgage for a home, a car loan for a car. Your equity is the value less what that loan owes.'**
+  String get assets_field_debtHint;
+
+  /// Web en.json "assets.field.kind".
+  ///
+  /// In en, this message translates to:
+  /// **'What it is'**
+  String get assets_field_kind;
+
+  /// Web en.json "assets.field.liveHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Your server looks up the spot price every few hours. The value is in US dollars.'**
+  String get assets_field_liveHint;
+
+  /// Web en.json "assets.field.liveOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Live spot prices are off on this server. Your administrator can turn them on in Admin.'**
+  String get assets_field_liveOff;
+
+  /// Web en.json "assets.field.metal".
+  ///
+  /// In en, this message translates to:
+  /// **'Metal'**
+  String get assets_field_metal;
+
+  /// Web en.json "assets.field.name".
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get assets_field_name;
+
+  /// Web en.json "assets.field.noDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get assets_field_noDebt;
+
+  /// Web en.json "assets.field.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get assets_field_note;
+
+  /// Web en.json "assets.field.purity".
+  ///
+  /// In en, this message translates to:
+  /// **'Purity'**
+  String get assets_field_purity;
+
+  /// Web en.json "assets.field.purityHint".
+  ///
+  /// In en, this message translates to:
+  /// **'As a fraction: 0.9999 for fine gold, 0.9167 for 22 carat, 0.925 for sterling silver.'**
+  String get assets_field_purityHint;
+
+  /// Web en.json "assets.field.quantity".
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get assets_field_quantity;
+
+  /// Web en.json "assets.field.unit".
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get assets_field_unit;
+
+  /// Web en.json "assets.field.valuation".
+  ///
+  /// In en, this message translates to:
+  /// **'Value it at'**
+  String get assets_field_valuation;
+
+  /// Web en.json "assets.field.value".
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get assets_field_value;
+
+  /// Web en.json "assets.field.valueAsOf".
+  ///
+  /// In en, this message translates to:
+  /// **'Value as of'**
+  String get assets_field_valueAsOf;
+
+  /// Web en.json "assets.holdingGrams".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} g, purity {purity}'**
+  String assets_holdingGrams(String quantity, String purity);
+
+  /// Web en.json "assets.holdingOunces".
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} troy oz, purity {purity}'**
+  String assets_holdingOunces(String quantity, String purity);
+
+  /// Web en.json "assets.kind.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Other assets'**
+  String get assets_kind_OTHER;
+
+  /// Web en.json "assets.kind.PRECIOUS_METAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Precious metals'**
+  String get assets_kind_PRECIOUS_METAL;
+
+  /// Web en.json "assets.kind.PROPERTY".
+  ///
+  /// In en, this message translates to:
+  /// **'Homes and property'**
+  String get assets_kind_PROPERTY;
+
+  /// Web en.json "assets.kind.VEHICLE".
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get assets_kind_VEHICLE;
+
+  /// Web en.json "assets.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What you own that isn\'t in an account: a home, a car, gold and silver. Linked to the loan it secures, an asset shows your equity.'**
+  String get assets_lede;
+
+  /// Web en.json "assets.metal.GOLD".
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get assets_metal_GOLD;
+
+  /// Web en.json "assets.metal.PALLADIUM".
+  ///
+  /// In en, this message translates to:
+  /// **'Palladium'**
+  String get assets_metal_PALLADIUM;
+
+  /// Web en.json "assets.metal.PLATINUM".
+  ///
+  /// In en, this message translates to:
+  /// **'Platinum'**
+  String get assets_metal_PLATINUM;
+
+  /// Web en.json "assets.metal.SILVER".
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get assets_metal_SILVER;
+
+  /// Web en.json "assets.noPriceYet".
+  ///
+  /// In en, this message translates to:
+  /// **'No spot price yet. It appears within a few minutes of live prices being turned on.'**
+  String get assets_noPriceYet;
+
+  /// Web en.json "assets.noValue".
+  ///
+  /// In en, this message translates to:
+  /// **'No value yet'**
+  String get assets_noValue;
+
+  /// Web en.json "assets.noValueShort".
+  ///
+  /// In en, this message translates to:
+  /// **'No value yet'**
+  String get assets_noValueShort;
+
+  /// Web en.json "assets.notInTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'In {currency}: shown here, not added to your net worth.'**
+  String assets_notInTotal(String currency);
+
+  /// Web en.json "assets.notSpendable".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets count towards net worth. They are never part of what\'s left to spend.'**
+  String get assets_notSpendable;
+
+  /// Web en.json "assets.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved.'**
+  String assets_saved(String name);
+
+  /// Web en.json "assets.seeNetWorth".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get assets_seeNetWorth;
+
+  /// Web en.json "assets.spotAgo".
+  ///
+  /// In en, this message translates to:
+  /// **'Spot {price}/oz, {age} ago'**
+  String assets_spotAgo(String price, String age);
+
+  /// Web en.json "assets.spotOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Spot {price}/oz on {date}'**
+  String assets_spotOn(String price, String date);
+
+  /// Web en.json "assets.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get assets_title;
+
+  /// Web en.json "assets.unit.GRAM".
+  ///
+  /// In en, this message translates to:
+  /// **'grams'**
+  String get assets_unit_GRAM;
+
+  /// Web en.json "assets.unit.TROY_OUNCE".
+  ///
+  /// In en, this message translates to:
+  /// **'troy oz'**
+  String get assets_unit_TROY_OUNCE;
+
+  /// Web en.json "assets.updated".
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {month}'**
+  String assets_updated(String month);
+
+  /// Web en.json "assets.valuation.LIVE_PRICE".
+  ///
+  /// In en, this message translates to:
+  /// **'The live spot price'**
+  String get assets_valuation_LIVE_PRICE;
+
+  /// Web en.json "assets.valuation.MANUAL".
+  ///
+  /// In en, this message translates to:
+  /// **'A value I type'**
+  String get assets_valuation_MANUAL;
+
   /// Web en.json "bills.actualAmount".
   ///
   /// In en, this message translates to:
@@ -908,11 +1358,41 @@ abstract class AppLocalizations {
   /// **'A date it was due. “Every other week” needs one, or it names two different sets of days.'**
   String get bills_anchorDateHint;
 
+  /// Web en.json "bills.beforeStart".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded before it starts on {date} · kept'**
+  String bills_beforeStart(String date);
+
+  /// Web en.json "bills.billPaidFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The account or card you usually pay it from. Mark paid uses it, and you can change it for one payment.'**
+  String get bills_billPaidFromHint;
+
   /// Web en.json "bills.billsCountEitherWay".
   ///
   /// In en, this message translates to:
   /// **'Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.'**
   String get bills_billsCountEitherWay;
+
+  /// Web en.json "bills.byAccount.all".
+  ///
+  /// In en, this message translates to:
+  /// **'Every account'**
+  String get bills_byAccount_all;
+
+  /// Web en.json "bills.byAccount.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Show bills paid from'**
+  String get bills_byAccount_label;
+
+  /// Web en.json "bills.byAccount.summary".
+  ///
+  /// In en, this message translates to:
+  /// **'On {account}: {bills} · {amount} this month'**
+  String bills_byAccount_summary(String account, String bills, String amount);
 
   /// Web en.json "bills.category".
   ///
@@ -925,6 +1405,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose…'**
   String get bills_choose;
+
+  /// Web en.json "bills.committed".
+  ///
+  /// In en, this message translates to:
+  /// **'Committed this month'**
+  String get bills_committed;
+
+  /// Web en.json "bills.committed.addEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get bills_committed_addEnvelope;
+
+  /// Web en.json "bills.committed.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get bills_committed_bills;
+
+  /// Web en.json "bills.committed.debtPayments".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get bills_committed_debtPayments;
+
+  /// Web en.json "bills.committed.envelopes".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes'**
+  String get bills_committed_envelopes;
+
+  /// Web en.json "bills.committed.envelopesFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Open envelopes for {month}'**
+  String bills_committed_envelopesFor(String month);
+
+  /// Web en.json "bills.committed.goals".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get bills_committed_goals;
+
+  /// Web en.json "bills.committed.leftIs".
+  ///
+  /// In en, this message translates to:
+  /// **'{income} income − {committed} committed'**
+  String bills_committed_leftIs(String income, String committed);
+
+  /// Web en.json "bills.committed.noEnvelopes".
+  ///
+  /// In en, this message translates to:
+  /// **'No envelopes for {month}.'**
+  String bills_committed_noEnvelopes(String month);
+
+  /// Web en.json "bills.committed.none".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here this month.'**
+  String get bills_committed_none;
+
+  /// Web en.json "bills.committed.notCounted".
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted this month:'**
+  String get bills_committed_notCounted;
+
+  /// Web en.json "bills.committed.paidBy".
+  ///
+  /// In en, this message translates to:
+  /// **'{debt} · paid by {bill}'**
+  String bills_committed_paidBy(String debt, String bill);
+
+  /// Web en.json "bills.committed.reason.ARCHIVED".
+  ///
+  /// In en, this message translates to:
+  /// **'archived'**
+  String get bills_committed_reason_ARCHIVED;
+
+  /// Web en.json "bills.committed.reason.NOTHING_THIS_MONTH".
+  ///
+  /// In en, this message translates to:
+  /// **'nothing planned for this month'**
+  String get bills_committed_reason_NOTHING_THIS_MONTH;
+
+  /// Web en.json "bills.committed.reason.OTHER_CURRENCY".
+  ///
+  /// In en, this message translates to:
+  /// **'in another currency'**
+  String get bills_committed_reason_OTHER_CURRENCY;
+
+  /// Web en.json "bills.committed.repeatsFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} repeats from {month}'**
+  String bills_committed_repeatsFrom(String name, String month);
+
+  /// Web en.json "bills.committed.zeroWhy".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing counts here this month:'**
+  String get bills_committed_zeroWhy;
 
   /// Web en.json "bills.created".
   ///
@@ -949,6 +1531,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day of the week'**
   String get bills_dayOfWeek;
+
+  /// Web en.json "bills.debt.create".
+  ///
+  /// In en, this message translates to:
+  /// **'Create the debt now'**
+  String get bills_debt_create;
+
+  /// Web en.json "bills.debt.createHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Its minimum is this bill\'s amount and it\'s paid on this bill\'s dates, so you enter the amount once. Add what you owe and the rate.'**
+  String get bills_debt_createHint;
+
+  /// Web en.json "bills.debt.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a debt you already have'**
+  String get bills_debt_link;
+
+  /// Web en.json "bills.debt.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays off {debt}.'**
+  String bills_debt_linked(String debt);
+
+  /// Web en.json "bills.debt.noneToLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Every debt is already paid by a bill, or there are none yet.'**
+  String get bills_debt_noneToLink;
+
+  /// Web en.json "bills.debt.openDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Change it on the debt'**
+  String get bills_debt_openDebt;
+
+  /// Web en.json "bills.debt.paysOff".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays off a debt'**
+  String get bills_debt_paysOff;
+
+  /// Web en.json "bills.debt.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Which debt'**
+  String get bills_debt_which;
 
   /// Web en.json "bills.debtExtraExceedsLeft".
   ///
@@ -1045,6 +1675,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budgeted'**
   String get bills_expectedLabel;
+
+  /// Web en.json "bills.firstPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'First payment'**
+  String get bills_firstPayment;
+
+  /// Web en.json "bills.firstPaymentHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The first date it is due. Nothing is due before it, and it repeats every other week from there.'**
+  String get bills_firstPaymentHint;
 
   /// Web en.json "bills.forget".
   ///
@@ -1688,6 +2330,24 @@ abstract class AppLocalizations {
   /// **'Paid from'**
   String get bills_paidFrom;
 
+  /// Web en.json "bills.paidFromArchived".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} (archived)'**
+  String bills_paidFromArchived(String account);
+
+  /// Web en.json "bills.paidFromArchivedAsk".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} is archived. Choose the account you paid it from this time.'**
+  String bills_paidFromArchivedAsk(String account);
+
+  /// Web en.json "bills.paidFromArchivedLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {account} · archived'**
+  String bills_paidFromArchivedLine(String account);
+
   /// Web en.json "bills.paidFromFixed".
   ///
   /// In en, this message translates to:
@@ -1699,6 +2359,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records the payment in that account too.'**
   String get bills_paidFromHint;
+
+  /// Web en.json "bills.paidFromNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get bills_paidFromNone;
 
   /// Web en.json "bills.paidLabel".
   ///
@@ -1717,6 +2383,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What did you pay for {name}?'**
   String bills_paidTitle(String name);
+
+  /// Web en.json "bills.payAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at {host} ↗'**
+  String bills_payAt(String host);
+
+  /// Web en.json "bills.payAtNewTab".
+  ///
+  /// In en, this message translates to:
+  /// **'(opens in a new tab)'**
+  String get bills_payAtNewTab;
+
+  /// Web en.json "bills.payUrl".
+  ///
+  /// In en, this message translates to:
+  /// **'Where to pay (optional)'**
+  String get bills_payUrl;
+
+  /// Web en.json "bills.payUrlHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The web address you pay it at, starting https://. Budget Owl only links to it; it never visits it.'**
+  String get bills_payUrlHint;
+
+  /// Web en.json "bills.payUrlInvalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Use an address that starts with https://'**
+  String get bills_payUrlInvalid;
 
   /// Web en.json "bills.periodLabel".
   ///
@@ -1874,6 +2570,24 @@ abstract class AppLocalizations {
   /// **'Recorded'**
   String get bills_source_unknown;
 
+  /// Web en.json "bills.startsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on (optional)'**
+  String get bills_startsOn;
+
+  /// Web en.json "bills.startsOnHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due before this date. Leave it empty for a bill you already pay.'**
+  String get bills_startsOnHint;
+
+  /// Web en.json "bills.startsOnLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String bills_startsOnLine(String date);
+
   /// Web en.json "bills.status.DUE".
   ///
   /// In en, this message translates to:
@@ -1993,6 +2707,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Varies by up to'**
   String get bills_variesBy;
+
+  /// Web en.json "card.addToPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Add to debt plan'**
+  String get card_addToPlan;
+
+  /// Web en.json "card.addToPlanBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan will count what this card owes, {owed} today, and follow its spending and payments from here.'**
+  String card_addToPlanBody(String owed);
+
+  /// Web en.json "card.addToPlanTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} to your debt plan'**
+  String card_addToPlanTitle(String name);
+
+  /// Web en.json "card.addedToPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your debt plan.'**
+  String get card_addedToPlan;
+
+  /// Web en.json "card.allTransactions".
+  ///
+  /// In en, this message translates to:
+  /// **'See all this card\'s transactions'**
+  String get card_allTransactions;
+
+  /// Web en.json "card.aprValue".
+  ///
+  /// In en, this message translates to:
+  /// **'{apr}%'**
+  String card_aprValue(String apr);
+
+  /// Web en.json "card.back".
+  ///
+  /// In en, this message translates to:
+  /// **'Back to accounts'**
+  String get card_back;
+
+  /// Web en.json "card.billsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills paid with this card'**
+  String get card_billsHeading;
+
+  /// Web en.json "card.billsLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bills'**
+  String get card_billsLink;
+
+  /// Web en.json "card.billsTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this month. Each one becomes an unpaid purchase here when you mark it paid.'**
+  String card_billsTotal(String amount);
+
+  /// Web en.json "card.chargeAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get card_chargeAmount;
+
+  /// Web en.json "card.chargeAmountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'As your statement shows it. It\'s recorded as spending on the card, under Interest & fees.'**
+  String get card_chargeAmountHint;
+
+  /// Web en.json "card.chargeAnnualFee".
+  ///
+  /// In en, this message translates to:
+  /// **'Annual fee'**
+  String get card_chargeAnnualFee;
+
+  /// Web en.json "card.chargeDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Date charged'**
+  String get card_chargeDate;
+
+  /// Web en.json "card.chargeInterest".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get card_chargeInterest;
+
+  /// Web en.json "card.chargeSave".
+  ///
+  /// In en, this message translates to:
+  /// **'Log it'**
+  String get card_chargeSave;
+
+  /// Web en.json "card.chooseAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account'**
+  String get card_chooseAccount;
+
+  /// Web en.json "card.dayOfMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of the month'**
+  String card_dayOfMonth(String day);
+
+  /// Web en.json "card.due".
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due'**
+  String get card_due;
+
+  /// Web en.json "card.feeLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Annual fee of {amount} logged.'**
+  String card_feeLogged(String amount);
+
+  /// Web en.json "card.feeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Log the annual fee on {name}'**
+  String card_feeTitle(String name);
+
+  /// Web en.json "card.figures".
+  ///
+  /// In en, this message translates to:
+  /// **'What this card owes'**
+  String get card_figures;
+
+  /// Web en.json "card.inPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'In your debt plan'**
+  String get card_inPlan;
+
+  /// Web en.json "card.interestLogged".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest of {amount} logged.'**
+  String card_interestLogged(String amount);
+
+  /// Web en.json "card.interestTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Log interest on {name}'**
+  String card_interestTitle(String name);
+
+  /// Web en.json "card.itemsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get card_itemsHeading;
+
+  /// Web en.json "card.itemsTruncated".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the oldest 200 of {count}.'**
+  String card_itemsTruncated(String count);
+
+  /// Web en.json "card.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Spending on a card is unpaid until a payment covers it. Pay from an account to record the payment and tick off what it paid.'**
+  String get card_lede;
+
+  /// Web en.json "card.logFee".
+  ///
+  /// In en, this message translates to:
+  /// **'Log annual fee'**
+  String get card_logFee;
+
+  /// Web en.json "card.logInterest".
+  ///
+  /// In en, this message translates to:
+  /// **'Log interest'**
+  String get card_logInterest;
+
+  /// Web en.json "card.minimumPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum payment'**
+  String get card_minimumPayment;
+
+  /// Web en.json "card.minimumPaymentHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The monthly minimum on your statement.'**
+  String get card_minimumPaymentHint;
+
+  /// Web en.json "card.noLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a credit limit with Edit on the accounts page to see how much of it you\'re using.'**
+  String get card_noLimit;
+
+  /// Web en.json "card.noPayee".
+  ///
+  /// In en, this message translates to:
+  /// **'No payee'**
+  String get card_noPayee;
+
+  /// Web en.json "card.noPayments".
+  ///
+  /// In en, this message translates to:
+  /// **'No payments into this card yet.'**
+  String get card_noPayments;
+
+  /// Web en.json "card.nothingUnpaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing unpaid. Spending you record on this card shows here until a payment covers it.'**
+  String get card_nothingUnpaid;
+
+  /// Web en.json "card.ofLimit".
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of your {limit} limit'**
+  String card_ofLimit(String percent, String limit);
+
+  /// Web en.json "card.owes".
+  ///
+  /// In en, this message translates to:
+  /// **'Owes'**
+  String get card_owes;
+
+  /// Web en.json "card.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get card_paid;
+
+  /// Web en.json "card.paidChip".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid · {account} · {date}'**
+  String card_paidChip(String account, String date);
+
+  /// Web en.json "card.paidItems".
+  ///
+  /// In en, this message translates to:
+  /// **'paid {count} items'**
+  String card_paidItems(String count);
+
+  /// Web en.json "card.paidNotice".
+  ///
+  /// In en, this message translates to:
+  /// **'Payment of {amount} recorded.'**
+  String card_paidNotice(String amount);
+
+  /// Web en.json "card.paidOneItem".
+  ///
+  /// In en, this message translates to:
+  /// **'paid 1 item'**
+  String get card_paidOneItem;
+
+  /// Web en.json "card.partPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'of {amount}'**
+  String card_partPaid(String amount);
+
+  /// Web en.json "card.payAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get card_payAmount;
+
+  /// Web en.json "card.payAmountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The card owes {owed}. The oldest items the amount covers are ticked for you.'**
+  String card_payAmountHint(String owed);
+
+  /// Web en.json "card.payDate".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get card_payDate;
+
+  /// Web en.json "card.payFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from'**
+  String get card_payFrom;
+
+  /// Web en.json "card.payFromAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from…'**
+  String get card_payFromAction;
+
+  /// Web en.json "card.payFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The money leaves this account and arrives on the card, as one transfer.'**
+  String get card_payFromHint;
+
+  /// Web en.json "card.payItems".
+  ///
+  /// In en, this message translates to:
+  /// **'What this pays'**
+  String get card_payItems;
+
+  /// Web en.json "card.payOverTicked".
+  ///
+  /// In en, this message translates to:
+  /// **'The ticked items come to more than the amount. Raise the amount or untick one.'**
+  String get card_payOverTicked;
+
+  /// Web en.json "card.paySave".
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get card_paySave;
+
+  /// Web en.json "card.payTicked".
+  ///
+  /// In en, this message translates to:
+  /// **'Ticked: {ticked}. Anything left over goes to the oldest unticked item.'**
+  String card_payTicked(String ticked);
+
+  /// Web en.json "card.payTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {name}'**
+  String card_payTitle(String name);
+
+  /// Web en.json "card.payWholeBalance".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the whole balance'**
+  String get card_payWholeBalance;
+
+  /// Web en.json "card.paymentFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'From {account}'**
+  String card_paymentFrom(String account);
+
+  /// Web en.json "card.paymentsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Recent payments'**
+  String get card_paymentsHeading;
+
+  /// Web en.json "card.statement".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get card_statement;
+
+  /// Web en.json "card.statementOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement on day {day}'**
+  String card_statementOn(String day);
+
+  /// Web en.json "card.undo".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get card_undo;
+
+  /// Web en.json "card.undoBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} payment on {date} is deleted from both accounts, and the items it paid are unpaid again.'**
+  String card_undoBody(String amount, String date);
+
+  /// Web en.json "card.undoConfirm".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo payment'**
+  String get card_undoConfirm;
+
+  /// Web en.json "card.undoTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this payment?'**
+  String get card_undoTitle;
+
+  /// Web en.json "card.undone".
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} payment is undone. Its items are unpaid again.'**
+  String card_undone(String amount);
+
+  /// Web en.json "card.unpaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid items'**
+  String get card_unpaid;
+
+  /// Web en.json "card.unpaidDays".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid {days} days'**
+  String card_unpaidDays(String days);
+
+  /// Web en.json "card.unpaidMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String card_unpaidMany(String count);
+
+  /// Web en.json "card.unpaidOne".
+  ///
+  /// In en, this message translates to:
+  /// **'1 item'**
+  String get card_unpaidOne;
+
+  /// Web en.json "card.unpaidOneDay".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid 1 day'**
+  String get card_unpaidOneDay;
+
+  /// Web en.json "card.unpaidToday".
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid since today'**
+  String get card_unpaidToday;
 
   /// Web en.json "categories.add".
   ///
@@ -3842,6 +4982,18 @@ abstract class AppLocalizations {
   /// **'Balance as at {date}'**
   String debt_balanceSource_unknown(String date);
 
+  /// Web en.json "debt.bothDates".
+  ///
+  /// In en, this message translates to:
+  /// **'Gone by {own} on its own payment · {plan} in your plan'**
+  String debt_bothDates(String own, String plan);
+
+  /// Web en.json "debt.bothDatesRollOver".
+  ///
+  /// In en, this message translates to:
+  /// **'Gone by {own} on its own payment · {plan} in your plan (roll-over from {from})'**
+  String debt_bothDatesRollOver(String own, String plan, String from);
+
   /// Web en.json "debt.card.debtFree".
   ///
   /// In en, this message translates to:
@@ -3887,7 +5039,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.chart.assumesWithExtra".
   ///
   /// In en, this message translates to:
-  /// **'With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. Minimums only puts {minimums}.'**
+  /// **'With your extra, every order puts {amount} a month towards debt: {minimums} of minimums and {extra} extra. No extra puts {minimums}, and freed minimums still roll down.'**
   String debt_chart_assumesWithExtra(String amount, String minimums, String extra);
 
   /// Web en.json "debt.chart.atMinimum".
@@ -3935,7 +5087,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.chart.minimumsOnly".
   ///
   /// In en, this message translates to:
-  /// **'Minimums only'**
+  /// **'No extra (freed minimums still roll)'**
   String get debt_chart_minimumsOnly;
 
   /// Web en.json "debt.chart.noLine".
@@ -3950,6 +5102,18 @@ abstract class AppLocalizations {
   /// **'What you are paying'**
   String get debt_chart_pace;
 
+  /// Web en.json "debt.chart.payoffMarker".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {month}'**
+  String debt_chart_payoffMarker(String name, String month);
+
+  /// Web en.json "debt.chart.payoffMarkers".
+  ///
+  /// In en, this message translates to:
+  /// **'When each debt clears'**
+  String get debt_chart_payoffMarkers;
+
   /// Web en.json "debt.chart.said".
   ///
   /// In en, this message translates to:
@@ -3961,6 +5125,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: no line, because {reason}.'**
   String debt_chart_saidNothing(String name, String reason);
+
+  /// Web en.json "debt.chart.snowballSame".
+  ///
+  /// In en, this message translates to:
+  /// **'Snowball gives the same date.'**
+  String get debt_chart_snowballSame;
 
   /// Web en.json "debt.chart.stride".
   ///
@@ -4118,6 +5288,24 @@ abstract class AppLocalizations {
   /// **'Confirm the balance'**
   String get debt_detail_confirmBalance;
 
+  /// Web en.json "debt.detail.equity".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} equity {equity} · value {value}, owed {owed}, updated {month}'**
+  String debt_detail_equity(String name, String equity, String value, String owed, String month);
+
+  /// Web en.json "debt.detail.equityLive".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} equity {equity} · value {value} at today\'s spot price, owed {owed}'**
+  String debt_detail_equityLive(String name, String equity, String value, String owed);
+
+  /// Web en.json "debt.detail.fromCard".
+  ///
+  /// In en, this message translates to:
+  /// **'This card\'s balance comes from its transactions, so it\'s paid from the card\'s page.'**
+  String get debt_detail_fromCard;
+
   /// Web en.json "debt.detail.logPayment".
   ///
   /// In en, this message translates to:
@@ -4129,6 +5317,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next: {name}'**
   String debt_detail_next(String name);
+
+  /// Web en.json "debt.detail.openCard".
+  ///
+  /// In en, this message translates to:
+  /// **'Open the card'**
+  String get debt_detail_openCard;
 
   /// Web en.json "debt.detail.overTime".
   ///
@@ -4307,19 +5501,19 @@ abstract class AppLocalizations {
   /// Web en.json "debt.extraSaves.months".
   ///
   /// In en, this message translates to:
-  /// **'{months} months sooner and {interest} less interest than minimums alone.'**
+  /// **'{months} months sooner and {interest} less interest than with no extra, where freed minimums still roll.'**
   String debt_extraSaves_months(String months, String interest);
 
   /// Web en.json "debt.extraSaves.oneMonth".
   ///
   /// In en, this message translates to:
-  /// **'A month sooner and {interest} less interest than minimums alone.'**
+  /// **'A month sooner and {interest} less interest than with no extra, where freed minimums still roll.'**
   String debt_extraSaves_oneMonth(String interest);
 
   /// Web en.json "debt.extraSaves.sameMonth".
   ///
   /// In en, this message translates to:
-  /// **'{interest} less interest than minimums alone, debt-free the same month.'**
+  /// **'{interest} less interest than with no extra, where freed minimums still roll, and debt-free the same month.'**
   String debt_extraSaves_sameMonth(String interest);
 
   /// Web en.json "debt.field.account".
@@ -4418,17 +5612,35 @@ abstract class AppLocalizations {
   /// **'Totals are worked out per currency, never converted.'**
   String get debt_field_currencyHint;
 
-  /// Web en.json "debt.field.kind".
+  /// Web en.json "debt.field.escrow".
   ///
   /// In en, this message translates to:
-  /// **'Kind'**
-  String get debt_field_kind;
+  /// **'Escrow, each payment'**
+  String get debt_field_escrow;
 
-  /// Web en.json "debt.field.kindHint".
+  /// Web en.json "debt.field.extraPerMonth".
   ///
   /// In en, this message translates to:
-  /// **'A card revolves; an installment loan has a term.'**
-  String get debt_field_kindHint;
+  /// **'Your own extra each month'**
+  String get debt_field_extraPerMonth;
+
+  /// Web en.json "debt.field.extraPerMonthHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on top of the minimum every month, by you, outside the plan\'s extra. Leave empty for none.'**
+  String get debt_field_extraPerMonthHint;
+
+  /// Web en.json "debt.field.fees".
+  ///
+  /// In en, this message translates to:
+  /// **'Fees, each payment'**
+  String get debt_field_fees;
+
+  /// Web en.json "debt.field.insurance".
+  ///
+  /// In en, this message translates to:
+  /// **'Mortgage insurance, each payment'**
+  String get debt_field_insurance;
 
   /// Web en.json "debt.field.minimum".
   ///
@@ -4466,6 +5678,18 @@ abstract class AppLocalizations {
   /// **'No bill covers it'**
   String get debt_field_noBill;
 
+  /// Web en.json "debt.field.noRollOver".
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t roll money onto this debt'**
+  String get debt_field_noRollOver;
+
+  /// Web en.json "debt.field.noRollOverHint".
+  ///
+  /// In en, this message translates to:
+  /// **'It is paid its own amount; money freed by other debts and your extra go to the next one.'**
+  String get debt_field_noRollOverHint;
+
   /// Web en.json "debt.field.originalBalance".
   ///
   /// In en, this message translates to:
@@ -4478,6 +5702,18 @@ abstract class AppLocalizations {
   /// **'Optional, and only used to show progress. Left blank, no progress figure is shown rather than a misleading 0%.'**
   String get debt_field_originalBalanceHint;
 
+  /// Web en.json "debt.field.originalTerm".
+  ///
+  /// In en, this message translates to:
+  /// **'Original term, in months'**
+  String get debt_field_originalTerm;
+
+  /// Web en.json "debt.field.originalTermHint".
+  ///
+  /// In en, this message translates to:
+  /// **'From the loan papers — 360 for 30 years. Used only to check the minimum.'**
+  String get debt_field_originalTermHint;
+
   /// Web en.json "debt.field.servicer".
   ///
   /// In en, this message translates to:
@@ -4489,6 +5725,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional. The lender or servicer on the statement.'**
   String get debt_field_servicerHint;
+
+  /// Web en.json "debt.field.splitHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the bill that does not reduce the loan. Leave empty for none.'**
+  String get debt_field_splitHint;
+
+  /// Web en.json "debt.field.type".
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get debt_field_type;
+
+  /// Web en.json "debt.field.typeHint".
+  ///
+  /// In en, this message translates to:
+  /// **'A credit card\'s or a line of credit\'s balance can go up again. Every other type is a loan you pay down.'**
+  String get debt_field_typeHint;
 
   /// Web en.json "debt.footer".
   ///
@@ -4507,6 +5761,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra {extra} · plus {freed} freed from {name}'**
   String debt_freed_one(String extra, String freed, String name);
+
+  /// Web en.json "debt.groups.debtFree".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt-free {month}'**
+  String debt_groups_debtFree(String month);
+
+  /// Web en.json "debt.groups.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'By type'**
+  String get debt_groups_heading;
+
+  /// Web en.json "debt.groups.named".
+  ///
+  /// In en, this message translates to:
+  /// **'{typeValue} debts'**
+  String debt_groups_named(String typeValue);
+
+  /// Web en.json "debt.groups.never".
+  ///
+  /// In en, this message translates to:
+  /// **'Not cleared on this plan'**
+  String get debt_groups_never;
+
+  /// Web en.json "debt.groups.note".
+  ///
+  /// In en, this message translates to:
+  /// **'When each kind of debt is gone, soonest first. Grouping changes no order and no payment.'**
+  String get debt_groups_note;
+
+  /// Web en.json "debt.groups.owedMany".
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} across {count} debts'**
+  String debt_groups_owedMany(String owed, String count);
+
+  /// Web en.json "debt.groups.owedOne".
+  ///
+  /// In en, this message translates to:
+  /// **'{owed} on 1 debt'**
+  String debt_groups_owedOne(String owed);
+
+  /// Web en.json "debt.groups.paidOff".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off {month}'**
+  String debt_groups_paidOff(String month);
 
   /// Web en.json "debt.header".
   ///
@@ -4628,24 +5930,6 @@ abstract class AppLocalizations {
   /// **'In {currency}.'**
   String debt_inCurrency(String currency);
 
-  /// Web en.json "debt.kind.CREDIT_CARD".
-  ///
-  /// In en, this message translates to:
-  /// **'Credit card'**
-  String get debt_kind_CREDIT_CARD;
-
-  /// Web en.json "debt.kind.INSTALLMENT".
-  ///
-  /// In en, this message translates to:
-  /// **'Installment'**
-  String get debt_kind_INSTALLMENT;
-
-  /// Web en.json "debt.kind.unknown".
-  ///
-  /// In en, this message translates to:
-  /// **'Debt'**
-  String get debt_kind_unknown;
-
   /// Web en.json "debt.lede".
   ///
   /// In en, this message translates to:
@@ -4703,8 +5987,8 @@ abstract class AppLocalizations {
   /// Web en.json "debt.naming".
   ///
   /// In en, this message translates to:
-  /// **'{kind} · {servicer}'**
-  String debt_naming(String kind, String servicer);
+  /// **'{typeValue} · {servicer}'**
+  String debt_naming(String typeValue, String servicer);
 
   /// Web en.json "debt.noProgress".
   ///
@@ -4735,6 +6019,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In the order you chose.'**
   String get debt_orderCustom;
+
+  /// Web en.json "debt.origination.agrees".
+  ///
+  /// In en, this message translates to:
+  /// **'Your minimum matches the formula for {original} over {term} months at {rate}%.'**
+  String debt_origination_agrees(String original, String term, String rate);
+
+  /// Web en.json "debt.origination.differs".
+  ///
+  /// In en, this message translates to:
+  /// **'The formula gives {formula} for {original} over {term} months at {rate}%; your minimum is {minimum}. Your minimum is what the plan uses.'**
+  String debt_origination_differs(
+    String formula,
+    String original,
+    String term,
+    String rate,
+    String minimum,
+  );
 
   /// Web en.json "debt.ownDatesNoteNothingPaid".
   ///
@@ -4970,6 +6272,24 @@ abstract class AppLocalizations {
   /// **'there is no projection for it'**
   String get debt_reason_unknown;
 
+  /// Web en.json "debt.returned".
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}, {amount} a month is no longer needed by the plan and stays in What\'s left.'**
+  String debt_returned(String month, String amount);
+
+  /// Web en.json "debt.rollOver.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From {month}, when {after} clears, {amount} a month goes here: its own {own} plus {rolled} freed and your extra.'**
+  String debt_rollOver_from(String month, String after, String amount, String own, String rolled);
+
+  /// Web en.json "debt.rollOver.skips".
+  ///
+  /// In en, this message translates to:
+  /// **'You roll nothing onto this debt: freed money and your extra go to the next one.'**
+  String get debt_rollOver_skips;
+
   /// Web en.json "debt.rung".
   ///
   /// In en, this message translates to:
@@ -4981,6 +6301,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rung} {name}'**
   String debt_rungNamed(String rung, String name);
+
+  /// Web en.json "debt.saved.balanceChart".
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get debt_saved_balanceChart;
+
+  /// Web en.json "debt.saved.baseline".
+  ///
+  /// In en, this message translates to:
+  /// **'Each debt at its own minimum, nothing rolling over: {interest} of interest, gone by {month}.'**
+  String debt_saved_baseline(String interest, String month);
+
+  /// Web en.json "debt.saved.estimate".
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate: interest is the balance × the rate ÷ 12, charged once a month.'**
+  String get debt_saved_estimate;
+
+  /// Web en.json "debt.saved.excludesMany".
+  ///
+  /// In en, this message translates to:
+  /// **'This excludes {count} debts with no rate.'**
+  String debt_saved_excludesMany(String count);
+
+  /// Web en.json "debt.saved.excludesOne".
+  ///
+  /// In en, this message translates to:
+  /// **'This excludes 1 debt with no rate.'**
+  String get debt_saved_excludesOne;
+
+  /// Web en.json "debt.saved.groupLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Saves {saved} against each at its own minimum.'**
+  String debt_saved_groupLine(String saved);
+
+  /// Web en.json "debt.saved.groupLineExcludesMany".
+  ///
+  /// In en, this message translates to:
+  /// **'Saves {saved} against each at its own minimum (excludes {count} debts with no rate).'**
+  String debt_saved_groupLineExcludesMany(String saved, String count);
+
+  /// Web en.json "debt.saved.groupLineExcludesOne".
+  ///
+  /// In en, this message translates to:
+  /// **'Saves {saved} against each at its own minimum (excludes 1 debt with no rate).'**
+  String debt_saved_groupLineExcludesOne(String saved);
+
+  /// Web en.json "debt.saved.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest: before and after'**
+  String get debt_saved_heading;
+
+  /// Web en.json "debt.saved.interestChart".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest paid so far'**
+  String get debt_saved_interestChart;
+
+  /// Web en.json "debt.saved.lineBaseline".
+  ///
+  /// In en, this message translates to:
+  /// **'Each debt at its own minimum'**
+  String get debt_saved_lineBaseline;
+
+  /// Web en.json "debt.saved.linePlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get debt_saved_linePlan;
+
+  /// Web en.json "debt.saved.months".
+  ///
+  /// In en, this message translates to:
+  /// **'You save {baseline} − {plan} = {saved}, and finish {months} months sooner.'**
+  String debt_saved_months(String baseline, String plan, String saved, String months);
+
+  /// Web en.json "debt.saved.oneMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'You save {baseline} − {plan} = {saved}, and finish a month sooner.'**
+  String debt_saved_oneMonth(String baseline, String plan, String saved);
+
+  /// Web en.json "debt.saved.plan".
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan: {interest} of interest, gone by {month}.'**
+  String debt_saved_plan(String interest, String month);
+
+  /// Web en.json "debt.saved.reason.baseline-never-clears".
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saving to show: at its own minimum, a debt here never clears.'**
+  String get debt_saved_reason_baseline_never_clears;
+
+  /// Web en.json "debt.saved.reason.never-clears".
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saving to show: this plan does not clear every debt.'**
+  String get debt_saved_reason_never_clears;
+
+  /// Web en.json "debt.saved.reason.rate-unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Add the interest rate to see interest saved.'**
+  String get debt_saved_reason_rate_unknown;
+
+  /// Web en.json "debt.saved.sameMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'You save {baseline} − {plan} = {saved}, finishing the same month.'**
+  String debt_saved_sameMonth(String baseline, String plan, String saved);
+
+  /// Web en.json "debt.schedule.col.interest".
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get debt_schedule_col_interest;
+
+  /// Web en.json "debt.schedule.col.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get debt_schedule_col_month;
+
+  /// Web en.json "debt.schedule.col.owed".
+  ///
+  /// In en, this message translates to:
+  /// **'Owed after'**
+  String get debt_schedule_col_owed;
+
+  /// Web en.json "debt.schedule.col.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get debt_schedule_col_paid;
+
+  /// Web en.json "debt.schedule.col.principal".
+  ///
+  /// In en, this message translates to:
+  /// **'Principal'**
+  String get debt_schedule_col_principal;
+
+  /// Web en.json "debt.schedule.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get debt_schedule_heading;
+
+  /// Web en.json "debt.schedule.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule: {reason}.'**
+  String debt_schedule_none(String reason);
+
+  /// Web en.json "debt.schedule.noteOwn".
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month at what this debt pays on its own, by year. An estimate on the once-a-month interest rule.'**
+  String get debt_schedule_noteOwn;
+
+  /// Web en.json "debt.schedule.notePlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month in your plan, by year. An estimate on the once-a-month interest rule.'**
+  String get debt_schedule_notePlan;
+
+  /// Mobile only (l10n/mobile.en.json "debt.schedule.show").
+  ///
+  /// In en, this message translates to:
+  /// **'Show the schedule'**
+  String get debt_schedule_show;
+
+  /// Web en.json "debt.schedule.total".
+  ///
+  /// In en, this message translates to:
+  /// **'{interest} of interest in all, gone by {month}.'**
+  String debt_schedule_total(String interest, String month);
+
+  /// Web en.json "debt.schedule.year".
+  ///
+  /// In en, this message translates to:
+  /// **'{year}: paid {paid}, of which {interest} interest — {closing} owed at the end'**
+  String debt_schedule_year(String year, String paid, String interest, String closing);
 
   /// Web en.json "debt.selected".
   ///
@@ -5017,6 +6523,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source not known'**
   String get debt_source_unknown;
+
+  /// Web en.json "debt.split.ask".
+  ///
+  /// In en, this message translates to:
+  /// **'Your {bill} bill is {unexplained} more than the {minimum} minimum. What is the rest?'**
+  String debt_split_ask(String bill, String unexplained, String minimum);
+
+  /// Web en.json "debt.split.askNote".
+  ///
+  /// In en, this message translates to:
+  /// **'Until you say, the plan counts only the minimum toward the loan. Whatever you do not name here is counted as extra.'**
+  String get debt_split_askNote;
+
+  /// Web en.json "debt.split.cadence.FORTNIGHTLY".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid every two weeks: 26 payments a year, so two months a year have three.'**
+  String get debt_split_cadence_FORTNIGHTLY;
+
+  /// Web en.json "debt.split.cadence.MONTHLY".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid once a month, on the bill\'s date.'**
+  String get debt_split_cadence_MONTHLY;
+
+  /// Web en.json "debt.split.cadence.WEEKLY".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid every week: 52 payments a year.'**
+  String get debt_split_cadence_WEEKLY;
+
+  /// Web en.json "debt.split.escrow".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} escrow'**
+  String debt_split_escrow(String amount);
+
+  /// Web en.json "debt.split.exceeds".
+  ///
+  /// In en, this message translates to:
+  /// **'The escrow, insurance and fees add up to more than the {bill} bill, so none of it is counted toward the loan. Check the figures.'**
+  String debt_split_exceeds(String bill);
+
+  /// Web en.json "debt.split.fees".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} fees'**
+  String debt_split_fees(String amount);
+
+  /// Web en.json "debt.split.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'What the bill pays'**
+  String get debt_split_heading;
+
+  /// Web en.json "debt.split.insurance".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} mortgage insurance'**
+  String debt_split_insurance(String amount);
+
+  /// Web en.json "debt.split.line".
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} payment: {toward} to the loan ({extra} extra).'**
+  String debt_split_line(String bill, String toward, String extra);
+
+  /// Web en.json "debt.split.parts".
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of each payment: {parts}.'**
+  String debt_split_parts(String parts);
+
+  /// Web en.json "debt.split.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Save what the bill pays'**
+  String get debt_split_save;
 
   /// Web en.json "debt.strategy.AVALANCHE".
   ///
@@ -5185,6 +6769,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt plan'**
   String get debt_title;
+
+  /// Web en.json "debt.type.CAR_LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Car loan'**
+  String get debt_type_CAR_LOAN;
+
+  /// Web en.json "debt.type.CREDIT_CARD".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit card'**
+  String get debt_type_CREDIT_CARD;
+
+  /// Web en.json "debt.type.LINE_OF_CREDIT".
+  ///
+  /// In en, this message translates to:
+  /// **'Line of credit / overdraft'**
+  String get debt_type_LINE_OF_CREDIT;
+
+  /// Web en.json "debt.type.MEDICAL".
+  ///
+  /// In en, this message translates to:
+  /// **'Medical'**
+  String get debt_type_MEDICAL;
+
+  /// Web en.json "debt.type.MORTGAGE".
+  ///
+  /// In en, this message translates to:
+  /// **'Mortgage'**
+  String get debt_type_MORTGAGE;
+
+  /// Web en.json "debt.type.OTHER".
+  ///
+  /// In en, this message translates to:
+  /// **'Other loan'**
+  String get debt_type_OTHER;
+
+  /// Web en.json "debt.type.PERSONAL_LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Personal loan'**
+  String get debt_type_PERSONAL_LOAN;
+
+  /// Web en.json "debt.type.STUDENT_LOAN".
+  ///
+  /// In en, this message translates to:
+  /// **'Student loan'**
+  String get debt_type_STUDENT_LOAN;
+
+  /// Web en.json "debt.type.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get debt_type_unknown;
 
   /// Web en.json "debt.updated".
   ///
@@ -5414,6 +7052,18 @@ abstract class AppLocalizations {
   /// **'Add an envelope'**
   String get envelopes_addTitle;
 
+  /// Web en.json "envelopes.addToMonthTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an envelope to {month}'**
+  String envelopes_addToMonthTitle(String month);
+
+  /// Web en.json "envelopes.addToThisMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Add envelope to this month'**
+  String get envelopes_addToThisMonth;
+
   /// Web en.json "envelopes.amount".
   ///
   /// In en, this message translates to:
@@ -5425,6 +7075,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In {currency}.'**
   String envelopes_amountHint(String currency);
+
+  /// Web en.json "envelopes.applyTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Change which months?'**
+  String get envelopes_applyTo;
+
+  /// Web en.json "envelopes.applyTo.THIS_AND_LATER".
+  ///
+  /// In en, this message translates to:
+  /// **'This month and later'**
+  String get envelopes_applyTo_THIS_AND_LATER;
+
+  /// Web en.json "envelopes.applyTo.THIS_MONTH".
+  ///
+  /// In en, this message translates to:
+  /// **'This month only'**
+  String get envelopes_applyTo_THIS_MONTH;
 
   /// Web en.json "envelopes.archive".
   ///
@@ -5660,6 +7328,24 @@ abstract class AppLocalizations {
   /// **'Note'**
   String get envelopes_note;
 
+  /// Web en.json "envelopes.offerAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat {name} every month'**
+  String envelopes_offerAction(String name);
+
+  /// Web en.json "envelopes.offerBody".
+  ///
+  /// In en, this message translates to:
+  /// **'Last month had these envelopes, and {month} has none like them yet.'**
+  String envelopes_offerBody(String month);
+
+  /// Web en.json "envelopes.offerHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat this every month?'**
+  String get envelopes_offerHeading;
+
   /// Web en.json "envelopes.optional".
   ///
   /// In en, this message translates to:
@@ -5708,6 +7394,30 @@ abstract class AppLocalizations {
   /// **'Previous month'**
   String get envelopes_previousMonth;
 
+  /// Web en.json "envelopes.repeated".
+  ///
+  /// In en, this message translates to:
+  /// **'It repeats every month now.'**
+  String get envelopes_repeated;
+
+  /// Web en.json "envelopes.repeats".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats every month'**
+  String get envelopes_repeats;
+
+  /// Web en.json "envelopes.repeatsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Each month gets its own copy, with the same name, category and amount, and its own spending.'**
+  String get envelopes_repeatsHint;
+
+  /// Web en.json "envelopes.repeatsUntil".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats until {month}'**
+  String envelopes_repeatsUntil(String month);
+
   /// Web en.json "envelopes.runningTotal".
   ///
   /// In en, this message translates to:
@@ -5749,6 +7459,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get envelopes_source_unknown;
+
+  /// Web en.json "envelopes.stopFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'First month without it'**
+  String get envelopes_stopFrom;
+
+  /// Web en.json "envelopes.stopHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier months keep their envelope. From that month on, a copy with nothing logged is removed, and one with spending is kept on its own.'**
+  String get envelopes_stopHint;
+
+  /// Web en.json "envelopes.stopRepeating".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop repeating'**
+  String get envelopes_stopRepeating;
+
+  /// Web en.json "envelopes.stopTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop repeating {name}?'**
+  String envelopes_stopTitle(String name);
+
+  /// Web en.json "envelopes.stopped".
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer repeats.'**
+  String get envelopes_stopped;
+
+  /// Web en.json "envelopes.thisMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get envelopes_thisMonth;
 
   /// Web en.json "envelopes.title".
   ///
@@ -5810,6 +7556,18 @@ abstract class AppLocalizations {
   /// **'This account has transactions recorded against it, so it cannot be deleted. Archive it instead — it keeps its history and disappears from your lists.'**
   String get error_account_not_empty;
 
+  /// Web en.json "error.asset-debt-taken".
+  ///
+  /// In en, this message translates to:
+  /// **'That debt already secures another asset. A debt can secure one asset.'**
+  String get error_asset_debt_taken;
+
+  /// Web en.json "error.asset-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.'**
+  String get error_asset_limit_reached;
+
   /// Web en.json "error.authentication-failed".
   ///
   /// In en, this message translates to:
@@ -5833,6 +7591,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment is linked to a transaction that isn\'t only the bill\'s — a check-in\'s charge, or one half of a transfer — so it can\'t be moved or changed from here. Mark the bill due first, then record the payment again.'**
   String get error_bill_payment_linked;
+
+  /// Web en.json "error.card-in-debt-plan".
+  ///
+  /// In en, this message translates to:
+  /// **'This card is already in your debt plan.'**
+  String get error_card_in_debt_plan;
+
+  /// Web en.json "error.card-item-paid".
+  ///
+  /// In en, this message translates to:
+  /// **'A payment has already paid this. Undo the payment on the card\'s page first.'**
+  String get error_card_item_paid;
+
+  /// Web en.json "error.card-payment-allocated".
+  ///
+  /// In en, this message translates to:
+  /// **'This payment has paid items on a card. Undo it on the card\'s page instead.'**
+  String get error_card_payment_allocated;
 
   /// Web en.json "error.charge-rule-limit-reached".
   ///
@@ -5887,6 +7663,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The current password is not right.'**
   String get error_current_password_incorrect;
+
+  /// Web en.json "error.debt-balance-from-account".
+  ///
+  /// In en, this message translates to:
+  /// **'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.'**
+  String get error_debt_balance_from_account;
+
+  /// Web en.json "error.envelope-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'As many envelopes repeat every month as a household can hold. Stop one repeating first.'**
+  String get error_envelope_limit_reached;
+
+  /// Web en.json "error.envelope-period-past".
+  ///
+  /// In en, this message translates to:
+  /// **'A repeat can only stop from this month on. Earlier months keep their envelope.'**
+  String get error_envelope_period_past;
 
   /// Web en.json "error.forbidden".
   ///
@@ -6128,6 +7922,12 @@ abstract class AppLocalizations {
   /// **'That request could not be understood. Reload the page and try again.'**
   String get error_malformed_request;
 
+  /// Web en.json "error.metal-prices-off".
+  ///
+  /// In en, this message translates to:
+  /// **'Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.'**
+  String get error_metal_prices_off;
+
   /// Web en.json "error.network".
   ///
   /// In en, this message translates to:
@@ -6314,6 +8114,42 @@ abstract class AppLocalizations {
   /// **'That account is in a different currency. Choose one in your household\'s currency.'**
   String get error_validation_failed_currency_mismatch;
 
+  /// Web en.json "error.validation-failed.goal-not-kept-in-an-account".
+  ///
+  /// In en, this message translates to:
+  /// **'This goal isn\'t kept in an account, so there is nowhere to move the money to. Choose the account it is kept in on the goal first.'**
+  String get error_validation_failed_goal_not_kept_in_an_account;
+
+  /// Web en.json "error.validation-failed.items-exceed-amount".
+  ///
+  /// In en, this message translates to:
+  /// **'The ticked items come to more than the amount.'**
+  String get error_validation_failed_items_exceed_amount;
+
+  /// Web en.json "error.validation-failed.not-a-card".
+  ///
+  /// In en, this message translates to:
+  /// **'Only a credit card has a limit, a statement day, a due day and an APR.'**
+  String get error_validation_failed_not_a_card;
+
+  /// Web en.json "error.validation-failed.not-a-card-item".
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t spending on this card.'**
+  String get error_validation_failed_not_a_card_item;
+
+  /// Web en.json "error.validation-failed.same-account".
+  ///
+  /// In en, this message translates to:
+  /// **'A card can\'t be paid from itself.'**
+  String get error_validation_failed_same_account;
+
+  /// Web en.json "error.validation-failed.withdrawal".
+  ///
+  /// In en, this message translates to:
+  /// **'Money taken out of a goal isn\'t recorded from an account.'**
+  String get error_validation_failed_withdrawal;
+
   /// Web en.json "goals.add".
   ///
   /// In en, this message translates to:
@@ -6403,6 +8239,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date'**
   String get goals_contribute_date;
+
+  /// Web en.json "goals.contribute.earmark".
+  ///
+  /// In en, this message translates to:
+  /// **'The money is already in {account}, so nothing moves.'**
+  String goals_contribute_earmark(String account);
+
+  /// Web en.json "goals.contribute.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get goals_contribute_from;
+
+  /// Web en.json "goals.contribute.fromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Records the transfer into {account} too. Choose {account} itself when the money is already there.'**
+  String goals_contribute_fromHint(String account);
 
   /// Web en.json "goals.contribute.inSave".
   ///
@@ -6998,6 +8852,12 @@ abstract class AppLocalizations {
   /// **'Remove this from {name}?'**
   String goals_removeContribution_heading(String name);
 
+  /// Web en.json "goals.removeContribution.recordedBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The goal\'s figure changes to match, and the transfer recorded with it is deleted too, so both accounts go back to what they were.'**
+  String get goals_removeContribution_recordedBody;
+
   /// Web en.json "goals.required.beyondHorizon".
   ///
   /// In en, this message translates to:
@@ -7255,6 +9115,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{outstanding} of {bills} still to pay'**
   String home_left_stillToPay(String outstanding, String bills);
+
+  /// Web en.json "home.netWorth.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get home_netWorth_heading;
+
+  /// Web en.json "home.netWorth.parts".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets {assets} · accounts {accounts} · debts {debts}'**
+  String home_netWorth_parts(String assets, String accounts, String debts);
 
   /// Mobile only (l10n/mobile.en.json "home.openCard").
   ///
@@ -9121,6 +10993,18 @@ abstract class AppLocalizations {
   /// **'You are the only owner. Make someone else an owner before you can leave.'**
   String get members_soleOwner;
 
+  /// Web en.json "moneyFlow.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From {account}'**
+  String moneyFlow_from(String account);
+
+  /// Web en.json "moneyFlow.goalChip".
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {name}'**
+  String moneyFlow_goalChip(String name);
+
   /// Web en.json "moneyFlow.notFromAnAccount".
   ///
   /// In en, this message translates to:
@@ -9204,6 +11088,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Admin'**
   String get nav_admin;
+
+  /// Web en.json "nav.assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get nav_assets;
 
   /// Web en.json "nav.bills".
   ///
@@ -9300,6 +11190,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get nav_transactions;
+
+  /// Web en.json "netWorth.accounts".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get netWorth_accounts;
+
+  /// Web en.json "netWorth.assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_assets;
+
+  /// Web en.json "netWorth.byKind".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets by kind'**
+  String get netWorth_byKind;
+
+  /// Web en.json "netWorth.countedOnce".
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are your open accounts\' balances, cards included. Debts are what the debt plan owes, except a card already counted as an account.'**
+  String get netWorth_countedOnce;
+
+  /// Web en.json "netWorth.debts".
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get netWorth_debts;
+
+  /// Web en.json "netWorth.headlineLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth today'**
+  String get netWorth_headlineLabel;
+
+  /// Web en.json "netWorth.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What you own minus what you owe, with each thing counted once.'**
+  String get netWorth_lede;
+
+  /// Web en.json "netWorth.notInTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this total'**
+  String get netWorth_notInTotal;
+
+  /// Web en.json "netWorth.notInTotalBody".
+  ///
+  /// In en, this message translates to:
+  /// **'These are in another currency, so they are shown in their own and not added to your total in {currency}.'**
+  String netWorth_notInTotalBody(String currency);
+
+  /// Web en.json "netWorth.part.ACCOUNT".
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get netWorth_part_ACCOUNT;
+
+  /// Web en.json "netWorth.part.ASSET".
+  ///
+  /// In en, this message translates to:
+  /// **'Asset'**
+  String get netWorth_part_ASSET;
+
+  /// Web en.json "netWorth.part.DEBT".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt'**
+  String get netWorth_part_DEBT;
+
+  /// Web en.json "netWorth.seeAssets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_seeAssets;
+
+  /// Web en.json "netWorth.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get netWorth_title;
+
+  /// Web en.json "netWorth.trend.body".
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of each month, from the values you recorded and the spot prices stored. Accounts and debts keep no history, so this is your assets alone.'**
+  String get netWorth_trend_body;
+
+  /// Web en.json "netWorth.trend.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'What your assets were worth'**
+  String get netWorth_trend_heading;
+
+  /// Web en.json "netWorth.trend.line".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_trend_line;
+
+  /// Web en.json "netWorth.trend.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get netWorth_trend_month;
+
+  /// Web en.json "netWorth.trend.notYet".
+  ///
+  /// In en, this message translates to:
+  /// **'A line appears once your assets have values in two different months.'**
+  String get netWorth_trend_notYet;
+
+  /// Web en.json "netWorth.trend.said".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets: {from} in {fromMonth} to {to} in {toMonth}'**
+  String netWorth_trend_said(String from, String fromMonth, String to, String toMonth);
+
+  /// Web en.json "netWorth.trend.value".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get netWorth_trend_value;
 
   /// Web en.json "noHousehold.body".
   ///
@@ -9745,11 +11761,23 @@ abstract class AppLocalizations {
   /// **'Admin'**
   String get title_admin;
 
+  /// Web en.json "title.assets".
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get title_assets;
+
   /// Web en.json "title.bills".
   ///
   /// In en, this message translates to:
   /// **'Bills & income'**
   String get title_bills;
+
+  /// Web en.json "title.card".
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get title_card;
 
   /// Web en.json "title.categories".
   ///
@@ -9834,6 +11862,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in'**
   String get title_login;
+
+  /// Web en.json "title.netWorth".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get title_netWorth;
 
   /// Web en.json "title.preferences".
   ///
@@ -10411,6 +12445,18 @@ abstract class AppLocalizations {
   /// **'Choose an account'**
   String get transfers_chooseAccount;
 
+  /// Web en.json "transfers.countsToward".
+  ///
+  /// In en, this message translates to:
+  /// **'Counts toward a goal'**
+  String get transfers_countsToward;
+
+  /// Web en.json "transfers.countsTowardHint".
+  ///
+  /// In en, this message translates to:
+  /// **'What arrives is set aside for that goal too. Only goals in the currency it arrives in are offered.'**
+  String get transfers_countsTowardHint;
+
   /// Web en.json "transfers.created".
   ///
   /// In en, this message translates to:
@@ -10494,6 +12540,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moving money between two of your own accounts isn\'t spending and isn\'t income, so a transfer has no category and nobody to pay.'**
   String get transfers_noCategoryNote;
+
+  /// Web en.json "transfers.noGoal".
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get transfers_noGoal;
 
   /// Web en.json "transfers.note".
   ///

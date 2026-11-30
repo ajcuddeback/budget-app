@@ -97,10 +97,23 @@ export interface Transaction {
    */
   envelope?: EnvelopeChip | null;
   bill?: BillChip | null;
+  /** On a card item: whether it is paid, and by what. Absent from an older server. */
+  cardItem?: CardItemChip | null;
+  /** Interest or an annual fee logged on a card. */
+  cardCharge?: 'INTEREST' | 'ANNUAL_FEE' | null;
   createdAt: string;
   updatedAt: string;
   /** What a `PATCH` must send back, or the optimistic lock cannot work. */
   version: number;
+  /** The goal contribution this row is linked to. Absent from an older server. */
+  goal?: GoalChip | null;
+}
+
+/** The goal a transaction counts toward. */
+export interface GoalChip {
+  goalId: string;
+  name: string;
+  contributionId: string;
 }
 
 /** The envelope entry a transaction fills. */
@@ -110,6 +123,20 @@ export interface EnvelopeChip {
   name: string;
   /** `YYYY-MM`. */
   period: string;
+}
+
+/**
+ * A card item's standing (docs/features/money-flow.md, "Card items"). The payment fields are
+ * `null` until a payment has paid any of it.
+ */
+export interface CardItemChip {
+  /** What is still owed, positive; `"0.0000"` once paid. */
+  owed: string;
+  paid: boolean;
+  paidOn: string | null;
+  paidFromAccountId: string | null;
+  paidFromAccountName: string | null;
+  transferGroupId: string | null;
 }
 
 /** The bill occurrence a transaction pays. */

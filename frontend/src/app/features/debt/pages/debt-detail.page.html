@@ -18,6 +18,9 @@
       @if (naming(); as said) {
         <p class="page-lede">{{ said.key | t: said.params }}</p>
       }
+      @if (one.payAtUrl) {
+        <p><app-pay-link [url]="one.payAtUrl" [host]="one.payAtHost" /></p>
+      }
     </div>
 
     <!-- The rung switcher on desktop, the stepper on a phone. Only one is in the accessibility
@@ -46,15 +49,24 @@
       }
     </nav>
 
+    @if (fromCard(); as card) {
+      <p class="small">
+        {{ 'debt.detail.fromCard' | t }}
+        <a [routerLink]="['/accounts', card, 'card']">{{ 'debt.detail.openCard' | t }}</a>
+      </p>
+    }
+
     @if (canWrite()) {
       <div class="cluster">
-        <button type="button" class="btn btn-primary" (click)="openLog()">
-          {{ 'debt.detail.logPayment' | t }}
-        </button>
+        @if (!fromCard()) {
+          <button type="button" class="btn btn-primary" (click)="openLog()">
+            {{ 'debt.detail.logPayment' | t }}
+          </button>
+        }
         <button type="button" class="btn btn-secondary" (click)="openEdit()">
           {{ 'debt.editTerms' | t }}
         </button>
-        @if (estimated()) {
+        @if (estimated() && !fromCard()) {
           <button type="button" class="btn btn-secondary" (click)="openConfirm()">
             {{ 'debt.detail.confirmBalance' | t }}
           </button>
@@ -98,11 +110,85 @@
         }
       </dl>
 
+      @if (bothDates(); as said) {
+        <p class="both-dates">{{ said.key | t: said.params }}</p>
+      }
       @if (balanceLine(); as said) {
         <p class="card-note">{{ said.key | t: said.params }}</p>
       }
       <p class="card-note">{{ 'debt.terms.balanceNeverSolved' | t }}</p>
+      @if (origination(); as said) {
+        <p class="card-note">{{ said.key | t: said.params }}</p>
+      }
     </section>
+
+    <!-- What the linked bill pays (ADR-0047): the split, or the question that confirms it. -->
+    @if (split().length > 0 || splitQuestion()) {
+      <section class="card" aria-labelledby="split-heading">
+        <h2 class="card-title" id="split-heading">{{ 'debt.split.heading' | t }}</h2>
+        @for (said of split(); track $index) {
+          <p class="card-note">{{ said.key | t: said.params }}</p>
+        }
+        @if (splitQuestion(); as said) {
+          <p class="split-question">{{ said.key | t: said.params }}</p>
+          <p class="card-note">{{ 'debt.split.askNote' | t }}</p>
+          @if (canWrite()) {
+            <div class="split-fields">
+              <div class="field">
+                <label for="split-escrow">{{ 'debt.field.escrow' | t }}</label>
+                <input
+                  id="split-escrow"
+                  class="input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  aria-describedby="split-hint"
+                  [value]="splitEscrow()"
+                  (input)="splitEscrow.set($any($event.target).value)"
+                />
+              </div>
+              <div class="field">
+                <label for="split-insurance">{{ 'debt.field.insurance' | t }}</label>
+                <input
+                  id="split-insurance"
+                  class="input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  aria-describedby="split-hint"
+                  [value]="splitInsurance()"
+                  (input)="splitInsurance.set($any($event.target).value)"
+                />
+              </div>
+              <div class="field">
+                <label for="split-fees">{{ 'debt.field.fees' | t }}</label>
+                <input
+                  id="split-fees"
+                  class="input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  aria-describedby="split-hint"
+                  [value]="splitFees()"
+                  (input)="splitFees.set($any($event.target).value)"
+                />
+              </div>
+            </div>
+            <p class="field-hint" id="split-hint">{{ 'debt.field.splitHint' | t }}</p>
+            <div>
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="dialogBusy()"
+                (click)="saveSplit()"
+              >
+                {{ 'debt.split.save' | t }}
+              </button>
+            </div>
+          }
+        }
+      </section>
+    }
 
     <!-- 2. Balance now. -->
     <section class="card" aria-labelledby="balance-heading">
@@ -115,6 +201,12 @@
         <p class="progress">{{ said.key | t: said.params }}</p>
       } @else {
         <p class="card-note">{{ 'debt.noProgress' | t }}</p>
+      }
+      <!-- The asset this debt secures, linked by the household on the asset (assets.md). -->
+      @if (equity(); as said) {
+        <p class="progress">
+          <a class="link" routerLink="/assets">{{ said.key | t: said.params }}</a>
+        </p>
       }
       @if (estimated() && canWrite()) {
         <div>
@@ -147,11 +239,74 @@
       }
     </section>
 
+    <!-- Interest saved against this debt at its own minimum. -->
+    @if (saved().length > 0) {
+      <section class="card" aria-labelledby="saved-heading">
+        <h2 class="card-title" id="saved-heading">{{ 'debt.saved.heading' | t }}</h2>
+        @for (said of saved(); track $index) {
+          <p class="card-note">{{ said.key | t: said.params }}</p>
+        }
+        @if (savedChart().length > 0) {
+          <app-line-chart
+            [series]="savedChart()"
+            [label]="'debt.saved.interestChart' | t"
+            chartId="debt-saved-chart"
+          />
+        }
+      </section>
+    }
+
+    <!-- The schedule, one year at a time. -->
+    @if (scheduleNote(); as note) {
+      <section class="card" aria-labelledby="schedule-heading">
+        <h2 class="card-title" id="schedule-heading">{{ 'debt.schedule.heading' | t }}</h2>
+        <p class="card-note">{{ note.key | t: note.params }}</p>
+        @if (scheduleTotal(); as said) {
+          <p class="card-note">{{ said.key | t: said.params }}</p>
+        }
+        @for (year of scheduleYears(); track year.year) {
+          <details class="schedule-year">
+            <summary>{{ year.summary.key | t: year.summary.params }}</summary>
+            <!-- Focusable, so a keyboard can scroll the table sideways on a phone. -->
+            <div
+              class="table-scroll"
+              tabindex="0"
+              role="region"
+              [attr.aria-label]="year.summary.key | t: year.summary.params"
+            >
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'debt.schedule.col.month' | t }}</th>
+                    <th scope="col" class="numeric">{{ 'debt.schedule.col.paid' | t }}</th>
+                    <th scope="col" class="numeric">{{ 'debt.schedule.col.interest' | t }}</th>
+                    <th scope="col" class="numeric">{{ 'debt.schedule.col.principal' | t }}</th>
+                    <th scope="col" class="numeric">{{ 'debt.schedule.col.owed' | t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of year.months; track row.month) {
+                    <tr>
+                      <th scope="row">{{ row.month }}</th>
+                      <td class="numeric">{{ row.paid }}</td>
+                      <td class="numeric">{{ row.interest }}</td>
+                      <td class="numeric">{{ row.principal }}</td>
+                      <td class="numeric">{{ row.owed }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
+        }
+      </section>
+    }
+
     <!-- 4. Payment history — how every row got here. -->
     <section class="card" aria-labelledby="history-heading">
       <div class="cluster section-head">
         <h2 class="card-title" id="history-heading">{{ 'debt.history.heading' | t }}</h2>
-        @if (canWrite()) {
+        @if (canWrite() && !fromCard()) {
           <button type="button" class="btn btn-primary btn-small" (click)="openLog()">
             {{ 'debt.history.add' | t }}
           </button>

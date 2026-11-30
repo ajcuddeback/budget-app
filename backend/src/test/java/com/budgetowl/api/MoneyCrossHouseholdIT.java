@@ -384,6 +384,41 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
     }
 
     @Test
+    void cannotRepeatOrStopAnotherHouseholdsEnvelopeNorReceiveTheirRepeats() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        java.time.YearMonth now = java.time.YearMonth.now(java.time.ZoneOffset.UTC);
+        jdbc.update(
+                """
+                INSERT INTO envelope_series (id, household_id, name, amount, first_period,
+                                             filled_through)
+                VALUES (gen_random_uuid(), ?, 'Grace''s envelope', 654, ?::date, ?::date)
+                """,
+                theirs.household(),
+                now.minusMonths(1).atDay(1).toString(),
+                now.minusMonths(1).atDay(1).toString());
+
+        ApiResponse repeat =
+                household.owner().post("/api/envelopes/" + theirs.envelope() + "/repeat", null);
+        ApiResponse stop =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes/" + theirs.envelope() + "/stop-repeating",
+                                "{\"from\":\"%s\"}".formatted(now.plusMonths(1)));
+        ApiResponse ours = household.owner().get("/api/envelopes?period=" + now.plusMonths(2));
+        ApiResponse summary =
+                household.owner().get("/api/periods/" + now.plusMonths(2) + "/summary");
+
+        assertThat(repeat.status()).isEqualTo(404);
+        assertThat(stop.status()).isEqualTo(404);
+        assertThat(ours.body()).doesNotContain("Grace's envelope");
+        assertThat(ours.stringField("totalAllocated")).isEqualTo("0.0000");
+        assertThat(summary.body()).doesNotContain("Grace's envelope");
+        assertThat(summary.stringField("envelopesAllocated")).isEqualTo("0.0000");
+    }
+
+    @Test
     void doesNotLeakAnotherHouseholdsEnvelopesIntoTheMonth() {
         Household household = seedHousehold();
         seedASecondHousehold();
@@ -418,6 +453,78 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
 
         // Filing under their category would have leaked its name through `categoryName`.
         assertThat(refused.status()).isEqualTo(404);
+    }
+
+    @Test
+    void cannotPayOneOfOurBillsFromOneOfTheirAccounts() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15},
+                                 "paidFromAccountId":"%s"}
+                                """
+                                        .formatted(theirs.account()));
+        ApiResponse ours =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15}}
+                                """);
+        ApiResponse patched =
+                household
+                        .owner()
+                        .patch(
+                                "/api/bills/" + ours.stringField("id"),
+                                "{\"version\":0,\"paidFromAccountId\":\"%s\"}"
+                                        .formatted(theirs.account()));
+
+        // Paying from their account would leak its name through our bill's paidFromAccountName.
+        assertThat(created.status()).isEqualTo(404);
+        assertThat(patched.status()).isEqualTo(404);
+    }
+
+    @Test
+    void cannotPayOffAnotherHouseholdsDebtFromOneOfOurBills() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        String before = theirDebtsBill(theirs);
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15},
+                                 "paysOffDebt":{"debtId":"%s"}}
+                                """
+                                        .formatted(theirs.debt()));
+
+        // Linking would leak their debt's name through our bill's debtName.
+        assertThat(refused.status()).isEqualTo(404);
+        assertThat(theirDebtsBill(theirs)).isEqualTo(before);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bills WHERE name = 'Rent'", Integer.class))
+                .as("and our bill went with the refusal")
+                .isZero();
+    }
+
+    private String theirDebtsBill(Theirs theirs) {
+        return String.valueOf(
+                jdbc.queryForObject(
+                        "SELECT bill_id FROM debts WHERE id = ?", UUID.class, theirs.debt()));
     }
 
     @Test
@@ -908,6 +1015,49 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
         assertThat(summary.numberField("goalsCounted")).isZero();
     }
 
+    @Test
+    void cannotSetMoneyAsideFromTheirAccountNorCountOurTransferTowardTheirGoal() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        TheirGoal theirGoal = seedTheirGoal(theirs);
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        ApiResponse ours =
+                household
+                        .owner()
+                        .post(
+                                "/api/goals",
+                                "{\"name\":\"Ours\",\"targetAmount\":\"100\",\"accountId\":\"%s\"}"
+                                        .formatted(savings));
+        String today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString();
+
+        ApiResponse fromTheirs =
+                household
+                        .owner()
+                        .post(
+                                "/api/goals/" + ours.stringField("id") + "/contributions",
+                                "{\"amount\":\"10.00\",\"date\":\"%s\",\"fromAccountId\":\"%s\"}"
+                                        .formatted(today, theirs.account()));
+        ApiResponse towardTheirs =
+                household
+                        .owner()
+                        .post(
+                                "/api/transfers",
+                                ("{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\","
+                                                + "\"amount\":\"10.00\",\"goalId\":\"%s\"}")
+                                        .formatted(checking, savings, today, theirGoal.goal()));
+
+        assertThat(fromTheirs.status()).isEqualTo(404);
+        assertThat(towardTheirs.status()).isEqualTo(404);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE household_id <> ?",
+                                Long.class,
+                                theirs.household()))
+                .as("a refused save records no transfer")
+                .isZero();
+    }
+
     /** Their goal, its plan and a contribution, in plain SQL for the reason the class gives. */
     private TheirGoal seedTheirGoal(Theirs theirs) {
         UUID goal = UUID.randomUUID();
@@ -1136,11 +1286,12 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
                             // random UUID answers 404 against a completely unscoped findById.
                             jdbc.update(
                                     """
-                                    INSERT INTO debts (id, household_id, name, kind, servicer,
-                                                       currency, apr, minimum_payment,
+                                    INSERT INTO debts (id, household_id, name, kind, type,
+                                                       servicer, currency, apr, minimum_payment,
                                                        anchor_balance, anchor_date, balance_source,
                                                        bill_id, account_id)
-                                    VALUES (?, ?, ?, 'INSTALLMENT', ?, 'GBP', 29.900, 342.0000,
+                                    VALUES (?, ?, ?, 'INSTALLMENT', 'CAR_LOAN', ?, 'GBP', 29.900,
+                                            342.0000,
                                             9876.0000, DATE '2026-07-01', 'CONFIRMED', ?, ?)
                                     """,
                                     debt,

@@ -46,7 +46,178 @@
       <app-field-error [control]="form.controls.expectedAmount" errorId="bill-amount-error" />
     </div>
 
-    <app-schedule-fields [form]="form.controls.schedule" idPrefix="bill" />
+    <app-schedule-fields
+      [form]="form.controls.schedule"
+      idPrefix="bill"
+      anchorLabelKey="bills.firstPayment"
+      anchorHintKey="bills.firstPaymentHint"
+    />
+
+    @if (showsStartDate()) {
+      <div class="field">
+        <label for="bill-start">{{ 'bills.startsOn' | t }}</label>
+        <input
+          id="bill-start"
+          class="input"
+          type="date"
+          min="1900-01-01"
+          max="9999-12-31"
+          formControlName="startDate"
+          aria-describedby="bill-start-hint"
+        />
+        <p class="field-hint" id="bill-start-hint">{{ 'bills.startsOnHint' | t }}</p>
+      </div>
+    }
+
+    <div class="field">
+      <label for="bill-paid-from">{{ 'bills.paidFrom' | t }}</label>
+      <select
+        id="bill-paid-from"
+        class="input"
+        formControlName="paidFromAccountId"
+        aria-describedby="bill-paid-from-hint"
+      >
+        <option value="">{{ 'bills.paidFromNone' | t }}</option>
+        @for (account of accounts(); track account.id) {
+          <option [value]="account.id">{{ account.name }}</option>
+        }
+        @if (archivedPaidFrom(); as archived) {
+          <option [value]="archived.id">
+            {{ 'bills.paidFromArchived' | t: { account: archived.name } }}
+          </option>
+        }
+      </select>
+      <p class="field-hint" id="bill-paid-from-hint">{{ 'bills.billPaidFromHint' | t }}</p>
+    </div>
+
+    <div class="field">
+      <label for="bill-pay-url">{{ 'bills.payUrl' | t }}</label>
+      <input
+        id="bill-pay-url"
+        class="input"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        maxlength="2048"
+        formControlName="payUrl"
+        aria-describedby="bill-pay-url-hint bill-pay-url-error"
+      />
+      <p class="field-hint" id="bill-pay-url-hint">{{ 'bills.payUrlHint' | t }}</p>
+      <app-field-error [control]="form.controls.payUrl" errorId="bill-pay-url-error" />
+    </div>
+
+    @if (bill()?.debtId) {
+      <p class="field-hint">
+        {{ 'bills.debt.linked' | t: { debt: bill()?.debtName ?? '' } }}
+        <a class="link" [routerLink]="['/debt-plan', bill()?.debtId]">{{
+          'bills.debt.openDebt' | t
+        }}</a>
+      </p>
+    } @else {
+      <fieldset class="stack debt-choice" formGroupName="debt">
+        <legend class="visually-hidden">{{ 'bills.debt.paysOff' | t }}</legend>
+        <label class="checkbox" for="bill-pays-debt">
+          <input
+            id="bill-pays-debt"
+            type="checkbox"
+            [checked]="debtMode() !== 'none'"
+            (change)="toggleDebt($event)"
+          />
+          <span>{{ 'bills.debt.paysOff' | t }}</span>
+        </label>
+        @if (debtMode() !== 'none') {
+          <div class="cluster">
+            <label class="checkbox" for="bill-debt-create">
+              <input id="bill-debt-create" type="radio" formControlName="mode" value="create" />
+              <span>{{ 'bills.debt.create' | t }}</span>
+            </label>
+            <label class="checkbox" for="bill-debt-link">
+              <input id="bill-debt-link" type="radio" formControlName="mode" value="link" />
+              <span>{{ 'bills.debt.link' | t }}</span>
+            </label>
+          </div>
+        }
+        @if (debtMode() === 'create') {
+          <p class="field-hint">{{ 'bills.debt.createHint' | t }}</p>
+          <div class="field">
+            <label for="bill-debt-name">{{ 'debt.field.name' | t }}</label>
+            <input id="bill-debt-name" class="input" type="text" formControlName="name" />
+          </div>
+          <div class="field">
+            <label for="bill-debt-type">{{ 'debt.field.type' | t }}</label>
+            <select id="bill-debt-type" class="input" formControlName="type">
+              <option value="">{{ 'bills.choose' | t }}</option>
+              @for (type of debtTypes; track type) {
+                <option [value]="type">{{ debtTypeKey(type) | t }}</option>
+              }
+            </select>
+            <app-field-error
+              [control]="form.controls.debt.controls.type"
+              errorId="bill-debt-type-error"
+            />
+          </div>
+          <div class="field">
+            <label for="bill-debt-balance">{{ 'debt.field.balance' | t }}</label>
+            <input
+              id="bill-debt-balance"
+              class="input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="balance"
+            />
+            <app-field-error
+              [control]="form.controls.debt.controls.balance"
+              errorId="bill-debt-balance-error"
+            />
+          </div>
+          <div class="field">
+            <label for="bill-debt-balance-date">{{ 'debt.field.balanceDate' | t }}</label>
+            <input
+              id="bill-debt-balance-date"
+              class="input"
+              type="date"
+              min="1900-01-01"
+              [max]="today()"
+              formControlName="balanceDate"
+            />
+          </div>
+          <div class="field">
+            <label for="bill-debt-apr">{{ 'debt.field.apr' | t }}</label>
+            <input
+              id="bill-debt-apr"
+              class="input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="apr"
+            />
+            <app-field-error
+              [control]="form.controls.debt.controls.apr"
+              errorId="bill-debt-apr-error"
+            />
+          </div>
+        }
+        @if (debtMode() === 'link') {
+          <div class="field">
+            <label for="bill-debt-existing">{{ 'bills.debt.which' | t }}</label>
+            <select id="bill-debt-existing" class="input" formControlName="debtId">
+              <option value="">{{ 'bills.choose' | t }}</option>
+              @for (debt of linkableDebts(); track debt.id) {
+                <option [value]="debt.id">{{ debt.name }}</option>
+              }
+            </select>
+            @if (linkableDebts().length === 0) {
+              <p class="field-hint">{{ 'bills.debt.noneToLink' | t }}</p>
+            }
+            <app-field-error
+              [control]="form.controls.debt.controls.debtId"
+              errorId="bill-debt-existing-error"
+            />
+          </div>
+        }
+      </fieldset>
+    }
 
     <div class="field">
       <label for="bill-category">{{ 'bills.category' | t }}</label>

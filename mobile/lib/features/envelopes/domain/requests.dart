@@ -9,21 +9,34 @@ final class EnvelopeForm {
     required this.period,
     required this.amount,
     this.categoryId = '',
+    this.repeats = false,
+    this.laterMonthsToo = false,
   });
 
   final String name;
   final String period;
   final String amount;
   final String categoryId;
+
+  /// A new envelope, or a single one being edited: repeat every month (ADR-0051).
+  final bool repeats;
+
+  /// A repeating one being edited: "This month and later" rather than "This month only".
+  final bool laterMonthsToo;
 }
 
-/// `POST /api/envelopes`, as the web builds it: the category **absent**, not null, when none.
+/// `POST /api/envelopes`, as the web builds it: the category **absent**, not null, when none, and
+/// `repeats` only when switched on, so a single envelope is the request an older phone sends.
 Map<String, Object?> createEnvelopeBody(EnvelopeForm form) => {
   'name': form.name.trim(),
   'period': form.period,
   'amount': form.amount.trim(),
   if (form.categoryId.isNotEmpty) 'categoryId': form.categoryId,
+  if (form.repeats) 'repeats': true,
 };
+
+/// Whether saving an edit also turns a single envelope into a repeating one.
+bool startsRepeating(Envelope original, EnvelopeForm form) => !original.repeats && form.repeats;
 
 /// The patch for an edit: the version and only what changed. There is **no `period`** — moving an
 /// envelope between months would carry its entries with it. `categoryId` is three-way: absent
@@ -37,6 +50,9 @@ Map<String, Object?> envelopePatch(Envelope original, EnvelopeForm form) {
   if (!sameAmount(amount, original.amountWire)) patch['amount'] = amount;
   final category = form.categoryId.isEmpty ? null : form.categoryId;
   if (category != original.categoryId) patch['categoryId'] = category;
+  if (original.repeats && form.laterMonthsToo && patch.length > 1) {
+    patch['applyTo'] = 'THIS_AND_LATER';
+  }
   return patch;
 }
 

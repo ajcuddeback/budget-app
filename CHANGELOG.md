@@ -11,6 +11,165 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
+### What's new
+
+- **Debts have a type**: credit card, line of credit / overdraft, car loan, student loan,
+  mortgage, personal loan, medical or other loan, on the web and on the phone. Pick it when you add a debt or edit its terms, and it
+  shows on the debt's row. After upgrading, your cards read **Credit card** and your other debts
+  **Other loan** until you change them; nothing else about them changes. (#37)
+- **The phone keeps a debt type it does not know.** Editing such a debt on an older phone no
+  longer turns it into **Other loan**; the type is sent only when you choose a new one. (#37)
+- **A debt paid by a bill follows that bill.** A fortnightly bill pays 26 times a year, so two
+  months a year have three payments. A mortgage's escrow, mortgage insurance and fees can be
+  named for each payment, and the page shows the split: _"$2,100.00 payment: $1,500.00 to the
+  loan ($153.32 extra)"_. A debt can also carry a regular extra of its own each month. Until you
+  say what a bill above the minimum pays, only the minimum counts: the debt's page asks _"Your
+  $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?"_ (#46)
+- **Debts grouped by type.** The debt plan shows when each kind of debt is gone, soonest first,
+  with what is owed on it. Grouping changes no order and no payment. (#48)
+- **Interest saved, and the schedule.** The plan and each debt show the interest saved against
+  each debt paid at its own minimum, with the subtraction written out and how many months
+  sooner, and two before-and-after charts. Each debt's page has its month-by-month schedule,
+  one year at a time. A mortgage can record its original amount and term; the page says when the
+  minimum differs from what the formula gives, and still uses your minimum. All of it is an
+  estimate, and says so. (#50)
+- **Roll-over in words.** Each debt in the plan says when money starts rolling onto it and how
+  much. The comparison line is now named **No extra (freed minimums still roll)**. A debt's page
+  shows both dates: on its own payment and in your plan. A debt can be marked **Don't roll money
+  onto this debt**, and the plan says when snowball gives the same date. (#56)
+- **Payoff markers on Balance to zero**: each debt's payoff month is marked on the chart and
+  listed under it.
+- **Interest saved needs a rate.** A debt with no interest rate now says _Add the interest rate to
+  see interest saved_ instead of showing $0, and the totals for its type and the plan leave it out
+  and say so (_excludes 1 debt with no rate_). On a debt's page, _each debt at its own minimum_ now
+  starts from the debt's next payment, as _Gone by_ does, so a debt paying only its minimum shows
+  the same month for both.
+- **Credit cards have a page of their own**, on the web and on the phone: what the card owes, how
+  much of your limit that is, each purchase not yet paid with how long it has waited, and recent
+  payments. **Pay from…** records one transfer from the account you choose and ticks off the
+  oldest purchases it covers; you can change the ticks, or **Pay the whole balance**. **Undo**
+  returns the purchases to unpaid. **Log interest** and **Log annual fee** record them on the card
+  under _Interest & fees_. A card can now have a credit limit, statement day, due day and APR, and
+  **Add to debt plan** puts it in the plan owing what the card owes. See
+  [Pay a credit card](userguide/features/pay-a-credit-card.md).
+- **A bill can start on a date**, on the web and on the phone: nothing is due before **Starts on**,
+  so a bill that starts next month adds nothing to this month's bills, what's left, the check-in
+  or Home. An every-other-week bill's date is now its **First payment**, and it is never due before
+  it. (#47)
+- **A bill says which account or card it's paid from**, on the web and on the phone. **Mark paid**
+  uses it, and you can pick another for one payment; a payment keeps the account it really used.
+  **Show bills paid from** lists one account's bills and what they come to this month, and a
+  card's page lists the bills paid with it. A bill paid on a card becomes an unpaid purchase on
+  the card. If the account is archived, the bill still names it and Mark paid asks for another.
+  (#52)
+- **Set up the debt a bill pays off from the bill itself**, on the web and on the phone: tick
+  **This bill pays off a debt**, then **Create the debt now** (its name and minimum come from the
+  bill; you add the type, balance and rate) or **Link a debt you already have**. The bill and the
+  debt are saved together, so the amount is entered once. (#45)
+- **Save where you pay a bill or a debt**, on the web and on the phone: **Where to pay** takes the
+  web address, and the bill, Home's Coming up, the check-in and the debt's page say **Pay at** and
+  the site. It opens in a new tab, or the phone's own browser. Only `https://` addresses are
+  accepted, or `http://` to a computer on your own network; Budget Owl never visits them. (#49)
+- **What's left is your income less one figure: Committed this month**, on Bills & income and
+  Home, on the web and on the phone. Committed has four parts — Bills, Envelopes, Debt payments
+  and Goals — and each opens to what's in it. A bill that pays off a debt is listed under Debt
+  payments with its debt, beside every other debt's minimum. A part at $0.00 with goals, envelopes,
+  bills or debts behind it says why — nothing planned this month, another currency, or archived —
+  and links to where to change it. (#53)
+- **Envelopes can repeat every month**, on the web and on the phone. **Add envelope to this
+  month**, on Envelopes and Home, asks for the amount, then the name and category, with
+  **Repeats every month** ticked. Each month gets its own copy as soon as you look at it, months
+  ahead included. Change the amount for **This month only** or **This month and later**, and
+  **Stop repeating** from a month you choose; earlier months never change. Envelopes has a
+  **This month** button, and on Bills & income an Envelopes line at $0.00 says why and links to
+  the month. Up to 100 envelopes can repeat at once; one stopped from a later month counts until
+  that month. (#51)
+- **Set money aside for a goal From an account**, and **a transfer can count toward a goal**, on
+  the web and on the phone. Choosing another account records the transfer into the goal's account
+  too, so it is entered once; removing either removes both. A transfer's goal is marked on the row
+  the money arrived in. What's left still counts each goal once: its plan, or what was set aside
+  if that is more. A transfer counts toward one goal only: linking its other half to a second
+  goal, or pairing two rows that each count toward a goal, is refused. (#24)
+
+- **The Android app now comes from GitHub Releases, and Obtainium keeps it up to date.** Each
+  release attaches `budget-owl-<version>.apk`, signed with the project's own release key, and its
+  SHA-256 checksum. Install Obtainium and add `https://github.com/ajcuddeback/budget-app`; the
+  phone page of the user guide has the steps. A build of your own still works, and says it is
+  signed with your computer's key. (#38)
+- **Assets and net worth.** Record what you own that isn't in an account: a home, a car, gold,
+  silver, platinum, palladium or anything else, each at a value and the date it is from. Link a
+  home or car to the loan it secures and both pages show your equity. A metal holding is its
+  weight, in troy ounces or grams, and its purity. The new **Net worth** page adds assets and
+  your open accounts and takes off your debts, counting each thing once, and shows what your
+  assets were worth at each month's end; Home gains a small Net worth card once you have an asset.
+  On the web and on the phone. See [Track what you own](userguide/features/track-what-you-own.md)
+  and [See your net worth](userguide/features/see-your-net-worth.md). (#36)
+- **Live metal prices, off unless you turn them on.** An administrator can switch them on in
+  Admin → This instance, which says exactly what is sent: your server asks
+  `api.gold-api.com` for the spot price of each metal, one request per metal carrying only its
+  symbol, at most every four hours. Nothing about your holdings, accounts or household is sent.
+  See [Turn on live metal prices](userguide/features/turn-on-live-metal-prices.md). (#36)
+
+### Fixed
+
+- The sample data behind the phone's card and import screens, and behind the web's debt payment
+  history, no longer depends on the day it was recorded. Recording it again gives the same result
+  on any day, so the checks no longer fail the day after a recording.
+- A **Where to pay** address starting `http://` is no longer accepted for an IP address written
+  with a leading zero or as a single number, such as `http://010.8.8.8`. A browser reads those as
+  a different, public address. Use `https://`, or write the address the usual way, such as
+  `http://10.0.0.5`.
+- On the phone, a bill's **First payment** date and the transactions list's **From** and **To**
+  filters open their calendars on the app's today, as every other date field does.
+
+### Upgrading
+
+- Upgrade the server before installing the new phone app: a new phone sends a debt's type, which
+  an older server refuses. Existing cards become **Credit card** and other debts **Other loan**;
+  every other figure is unchanged.
+- No debt's date moves on upgrade because of a bill. A debt whose bill is more than its minimum
+  keeps counting only the minimum until you answer the question on its page. A debt paid by a
+  fortnightly or weekly bill is now dated by that bill's payment days, so its month can move
+  by one either way for the same yearly total.
+- New phone builds read the new plan figures only from an upgraded server; an older phone keeps
+  working against the new server.
+- After upgrading, a debt whose payment day has passed this month can read its _each at its own
+  minimum_ date a month later than before, now matching its _Gone by_. An older phone shows a debt
+  with no rate as _this plan does not clear every debt_ rather than asking for the rate.
+- Purchases on a card recorded before this version are not listed as unpaid; the card's balance is
+  unchanged and paying the whole balance still pays them. Debts already linked to a card keep their
+  own balance. Update the server before the phone.
+- Existing bills have no start date and fall on the same dates as before, except an
+  every-other-week bill counted from a date still in the future: it now starts on that date, so
+  the weeks before it stop showing it as due. A payment you recorded before it is kept and counted,
+  and says so.
+- No existing bill has a **Paid from** account until you choose one, so Mark paid works as before.
+- No bill or debt has a **Where to pay** address until you add one. Upgrade the server before the
+  phone: an older server refuses a save from a new phone that includes an address.
+- **What's left is unchanged to the cent** after upgrading; it is only grouped differently. A bill
+  linked to a debt moves from Bills to Debt payments, so Bills goes down by what Debt payments
+  goes up. An older phone keeps showing the five figures it showed before.
+- **Once, on each Android phone, sign out, uninstall Budget Owl and install it again
+  with Obtainium.** Every earlier APK was signed with the key of the computer that built it, so the
+  signed release cannot install over it. Uninstalling erases only the app's copy on the phone;
+  nothing on the server changes, and signing out first ends that phone's old sign-in (otherwise
+  sign it out from Devices on the web). From then on each release updates the last. As before,
+  upgrade the server before accepting a phone update. (#38)
+- Assets add three tables and one setting. After upgrading you have no assets, net worth equals
+  your open accounts less your debts, and live metal prices are **off**: your server makes no new
+  outbound request until an administrator turns them on. To point it at a different price source
+  of the same shape, set `BUDGETOWL_METAL_PRICES_BASE_URL` (HTTPS only). Upgrade the server before
+  installing the new phone app; an older phone simply has no Assets screen. (#36)
+- Every envelope you already have stays in its own month and does not repeat, so **What's left
+  is unchanged** after upgrading. On this month, Envelopes offers **Repeat this every month?** for
+  last month's envelopes that have no copy yet. Goal contributions and transfers already recorded
+  stay as they are; none is linked to the other. Upgrade the server before the phone: a new phone
+  can send **Repeats every month**, **From** and **Counts toward a goal**, which an older server
+  refuses. An older phone keeps working, and sees repeating copies as ordinary
+  envelopes. (#51, #24)
+
 ## [0.4.0] - 2026-11-29
 
 ### What's new

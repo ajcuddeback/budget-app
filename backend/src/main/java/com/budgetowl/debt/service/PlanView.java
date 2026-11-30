@@ -40,11 +40,50 @@ public record PlanView(
         List<FreedMinimum> freedFrom,
         int debtCount,
         List<CurrencyGroup> groups,
-        long version) {
+        long version,
+        List<TypeGroup> typeGroups) {
 
     public PlanView {
         freedFrom = List.copyOf(freedFrom);
         groups = List.copyOf(groups);
+        typeGroups = List.copyOf(typeGroups);
+    }
+
+    /**
+     * One debt type the household has, in one currency (docs/features/debt-plan.md, Groups by
+     * type). A reading of the one ladder: it never changes the order or a payment.
+     *
+     * @param debtCount the type's debts the plan ranks, or, for a cleared type, its paid-off ones
+     * @param debtFreeMonth the latest payoff month of its ranked debts under the selected strategy;
+     *     null when one never clears or the type is cleared
+     * @param paidOffMonth for a type with nothing left in the plan: when its last debt was paid off
+     * @param series the type's own balance-to-zero line, empty for a cleared type
+     */
+    public record TypeGroup(
+            String type,
+            String currency,
+            int debtCount,
+            Money owed,
+            YearMonth debtFreeMonth,
+            YearMonth paidOffMonth,
+            String reason,
+            List<SeriesPoint> series,
+            int seriesMonthStride,
+            InterestSaved interestSaved) {
+
+        public TypeGroup {
+            series = List.copyOf(series);
+        }
+
+        /** The month the group is sorted by: when it is, or was, cleared. */
+        public YearMonth clearedMonth() {
+            return debtFreeMonth != null ? debtFreeMonth : paidOffMonth;
+        }
+
+        @Override
+        public String toString() {
+            return "TypeGroup[type=<redacted>, debtFreeMonth=" + debtFreeMonth + "]";
+        }
     }
 
     /** A paid-off debt whose minimum the plan keeps. */
@@ -97,7 +136,9 @@ public record PlanView(
             StrategyProjection snowball,
             StrategyProjection minimumsOnly,
             Integer monthsSavedByExtra,
-            Money interestSavedByExtra) {
+            Money interestSavedByExtra,
+            InterestSaved interestSaved,
+            BeforeAfter beforeAfter) {
 
         /**
          * Redacted, like its two siblings in this file.
@@ -141,7 +182,8 @@ public record PlanView(
             String reason,
             List<Rung> rungs,
             List<SeriesPoint> series,
-            int seriesMonthStride) {
+            int seriesMonthStride,
+            PayoffProjection.Returned returned) {
 
         public StrategyProjection {
             rungs = List.copyOf(rungs);
@@ -179,7 +221,11 @@ public record PlanView(
             Money extra,
             Money monthlyAmount,
             YearMonth payoffMonth,
-            Money totalInterest) {
+            Money totalInterest,
+            String type,
+            InterestSaved interestSaved,
+            boolean noRollOver,
+            PayoffProjection.RollOver rollOver) {
 
         /** Redacted: a rung is a name, a balance and a rate in one line. */
         @Override
@@ -189,6 +235,30 @@ public record PlanView(
     }
 
     /** One point on the chart: what is still owed at the start of that month. */
+    /**
+     * Before and after: each debt at its own minimum against the plan, as what is owed at the start
+     * of each month and the interest paid by then. Every line starts at the plan's month 1.
+     */
+    public record BeforeAfter(
+            List<SeriesPoint> baselineBalance,
+            List<SeriesPoint> planBalance,
+            List<SeriesPoint> baselineInterest,
+            List<SeriesPoint> planInterest,
+            int seriesMonthStride) {
+
+        public BeforeAfter {
+            baselineBalance = List.copyOf(baselineBalance);
+            planBalance = List.copyOf(planBalance);
+            baselineInterest = List.copyOf(baselineInterest);
+            planInterest = List.copyOf(planInterest);
+        }
+
+        @Override
+        public String toString() {
+            return "BeforeAfter[stride=" + seriesMonthStride + "]";
+        }
+    }
+
     public record SeriesPoint(YearMonth month, Money balance) {
 
         @Override

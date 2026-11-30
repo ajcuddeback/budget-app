@@ -1,9 +1,13 @@
 package com.budgetowl.debt.web;
 
 import com.budgetowl.common.Change;
+import com.budgetowl.common.PayUrl;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
 import com.budgetowl.debt.service.DebtService;
+import com.budgetowl.debt.service.OptionalTerms;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -60,7 +64,25 @@ public final class DebtRequests {
     private static final String RATE_MESSAGE =
             "must be a percentage under 1000 with at most 3 decimal places";
 
+    /** Longer than any type's name, and short enough that a refused one is cheap to refuse. */
+    private static final int TYPE_MAX_LENGTH = 32;
+
     private DebtRequests() {}
+
+    /**
+     * <b>Add to debt plan</b> on a card. Everything else comes from the card.
+     *
+     * @param apr the rate, or null to take the card's own; one of the two is required
+     */
+    public record AddCardRequest(
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String minimumPayment,
+            @Pattern(regexp = RATE, message = RATE_MESSAGE) String apr) {
+
+        @Override
+        public String toString() {
+            return "AddCardRequest[redacted]";
+        }
+    }
 
     /**
      * A debt to record.
@@ -68,12 +90,14 @@ public final class DebtRequests {
      * <p>{@code apr} is required <b>unless</b> {@code payment} and a horizon are both given — the
      * installment-loan case — which is checked in the service, where the whole set is visible.
      *
+     * @param type optional, and never in {@code toString}: absent takes the kind's own
      * @param monthsLeft and {@code payoffMonth}: one unknown with two faces. Sending both is a
      *     {@code 400}
      */
     public record CreateDebtRequest(
             @NotBlank @Size(max = Debt.NAME_MAX_LENGTH) String name,
             @NotBlank String kind,
+            @Size(max = TYPE_MAX_LENGTH) String type,
             @Size(max = Debt.SERVICER_MAX_LENGTH) String servicer,
             @Pattern(regexp = "^[A-Za-z]{3}$", message = "must be a three-letter currency code")
                     String currency,
@@ -86,7 +110,27 @@ public final class DebtRequests {
             @Min(1) Integer monthsLeft,
             YearMonth payoffMonth,
             UUID accountId,
-            UUID billId) {
+            UUID billId,
+            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String escrowPerPayment,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String insurancePerPayment,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String feesPerPayment,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String extraPerMonth,
+            Boolean billSplitConfirmed,
+            @Min(1) @Max(600) Integer originalTermMonths,
+            Boolean noRollOver) {
+
+        /** The optional figures, each absent or set: a create has nothing to clear. */
+        public OptionalTerms optional() {
+            return new OptionalTerms(
+                    Change.of(escrowPerPayment, escrowPerPayment != null),
+                    Change.of(insurancePerPayment, insurancePerPayment != null),
+                    Change.of(feesPerPayment, feesPerPayment != null),
+                    Change.of(extraPerMonth, extraPerMonth != null),
+                    billSplitConfirmed,
+                    Change.of(originalTermMonths, originalTermMonths != null),
+                    noRollOver);
+        }
 
         /** Redacted — see the class Javadoc. */
         @Override
@@ -113,6 +157,9 @@ public final class DebtRequests {
         private String name;
 
         private String kind;
+
+        @Size(max = TYPE_MAX_LENGTH)
+        private String type;
 
         @Size(max = Debt.SERVICER_MAX_LENGTH)
         private String servicer;
@@ -159,8 +206,83 @@ public final class DebtRequests {
 
         private boolean customOrderMentioned;
 
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String escrowPerPayment;
+
+        private boolean escrowPerPaymentMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String insurancePerPayment;
+
+        private boolean insurancePerPaymentMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String feesPerPayment;
+
+        private boolean feesPerPaymentMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String extraPerMonth;
+
+        private boolean extraPerMonthMentioned;
+
+        private Boolean billSplitConfirmed;
+
+        @Min(1)
+        @Max(600)
+        private Integer originalTermMonths;
+
+        private boolean originalTermMonthsMentioned;
+
+        private Boolean noRollOver;
+
+        public void setNoRollOver(Boolean noRollOver) {
+            this.noRollOver = noRollOver;
+        }
+
+        public void setOriginalTermMonths(Integer originalTermMonths) {
+            this.originalTermMonths = originalTermMonths;
+            this.originalTermMonthsMentioned = true;
+        }
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
+
+        public void setEscrowPerPayment(String escrowPerPayment) {
+            this.escrowPerPayment = escrowPerPayment;
+            this.escrowPerPaymentMentioned = true;
+        }
+
+        public void setInsurancePerPayment(String insurancePerPayment) {
+            this.insurancePerPayment = insurancePerPayment;
+            this.insurancePerPaymentMentioned = true;
+        }
+
+        public void setFeesPerPayment(String feesPerPayment) {
+            this.feesPerPayment = feesPerPayment;
+            this.feesPerPaymentMentioned = true;
+        }
+
+        public void setExtraPerMonth(String extraPerMonth) {
+            this.extraPerMonth = extraPerMonth;
+            this.extraPerMonthMentioned = true;
+        }
+
+        public void setBillSplitConfirmed(Boolean billSplitConfirmed) {
+            this.billSplitConfirmed = billSplitConfirmed;
+        }
+
+        /** The optional figures, each three-way: absent keeps, null clears, a value sets. */
+        public OptionalTerms optional() {
+            return new OptionalTerms(
+                    Change.of(escrowPerPayment, escrowPerPaymentMentioned),
+                    Change.of(insurancePerPayment, insurancePerPaymentMentioned),
+                    Change.of(feesPerPayment, feesPerPaymentMentioned),
+                    Change.of(extraPerMonth, extraPerMonthMentioned),
+                    billSplitConfirmed,
+                    Change.of(originalTermMonths, originalTermMonthsMentioned),
+                    noRollOver);
+        }
 
         public void setName(String name) {
             this.name = name;
@@ -168,6 +290,10 @@ public final class DebtRequests {
 
         public void setKind(String kind) {
             this.kind = kind;
+        }
+
+        public void setType(String type) {
+            this.type = type;
         }
 
         public void setServicer(String servicer) {
@@ -231,6 +357,10 @@ public final class DebtRequests {
             return kind;
         }
 
+        public String type() {
+            return type;
+        }
+
         public String minimumPayment() {
             return minimumPayment;
         }
@@ -280,6 +410,22 @@ public final class DebtRequests {
 
         public Change<Integer> customOrderChange() {
             return Change.of(customOrder, customOrderMentioned);
+        }
+
+        /** Where it is paid. Three-way, as {@code billId} is; never fetched. */
+        @Size(max = PayUrls.MAX_LENGTH)
+        @PayUrl
+        private String payUrl;
+
+        private boolean payUrlMentioned;
+
+        public void setPayUrl(String payUrl) {
+            this.payUrl = payUrl;
+            this.payUrlMentioned = true;
+        }
+
+        public Change<String> payUrlChange() {
+            return Change.of(payUrl, payUrlMentioned);
         }
 
         /** Redacted — see the class Javadoc. */

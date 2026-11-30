@@ -70,9 +70,39 @@
       />
     </div>
 
-    <!-- Said in the dialog because a household that expects its savings balance to move will
-         otherwise think the app is broken (ADR-0035). -->
-    <p class="card-note">{{ 'goals.contribute.noLedger' | t }}</p>
+    @if (offersFrom()) {
+      @if (keptIn(); as kept) {
+        <div class="field">
+          <label for="contribution-from">{{ 'goals.contribute.from' | t }}</label>
+          <select
+            id="contribution-from"
+            class="input"
+            formControlName="fromAccountId"
+            aria-describedby="contribution-from-hint"
+          >
+            <option value="">{{ 'moneyFlow.notFromAnAccount' | t }}</option>
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id" [selected]="account.id === from()">
+                {{ account.name }}
+              </option>
+            }
+          </select>
+          <p class="field-hint" id="contribution-from-hint">
+            @if (earmark()) {
+              {{ 'goals.contribute.earmark' | t: { account: kept.name } }}
+            } @else {
+              {{ 'goals.contribute.fromHint' | t: { account: kept.name } }}
+            }
+          </p>
+        </div>
+      }
+    }
+
+    @if (from() === '') {
+      <!-- Said in the dialog because a household that expects its savings balance to move will
+           otherwise think the app is broken (ADR-0035). -->
+      <p class="card-note">{{ 'goals.contribute.noLedger' | t }}</p>
+    }
 
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">

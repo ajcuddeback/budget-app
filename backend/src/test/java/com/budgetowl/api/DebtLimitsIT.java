@@ -3,12 +3,14 @@ package com.budgetowl.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.debt.service.DebtService;
+import com.budgetowl.debt.service.PayoffLadder;
 import com.budgetowl.debt.service.PayoffPlanService;
 import com.budgetowl.debt.service.TermsSolveRateLimiter;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -133,7 +135,8 @@ class DebtLimitsIT extends ApiTestBase {
         // Three series come back — the selected strategy plus both comparisons — each capped. The
         // assertion is on the bound, because an unbounded series also comes back.
         assertThat(points).isPositive();
-        assertThat(points).isLessThanOrEqualTo(3 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+        assertThat(points)
+                .isLessThanOrEqualTo(lines(plan) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
         assertThat(plan.body()).contains("\"seriesMonthStride\":");
         assertThat(plan.numberField("seriesMonthStride"))
                 .as("a thinned line says how many months one point stands for")
@@ -166,7 +169,7 @@ class DebtLimitsIT extends ApiTestBase {
         // The ladder iterated its 600-month cap. The response must not carry 600 points per
         // strategy, which is the whole point of bounding the series separately.
         assertThat(countOf(plan, "\"month\":"))
-                .isLessThanOrEqualTo(3 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+                .isLessThanOrEqualTo(lines(plan) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
         assertThat(plan.numberField("seriesMonthStride")).isGreaterThan(1L);
     }
 
@@ -190,7 +193,7 @@ class DebtLimitsIT extends ApiTestBase {
 
         assertThat(plan.body()).doesNotContain("\"debtFreeMonth\":null");
         assertThat(countOf(plan, "\"month\":"))
-                .isLessThanOrEqualTo(3 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+                .isLessThanOrEqualTo(lines(plan) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
     }
 
     @Test
@@ -202,8 +205,71 @@ class DebtLimitsIT extends ApiTestBase {
 
         // Two lines — what it is paying, and what the minimum would do — each capped.
         assertThat(countOf(detail, "\"month\":"))
-                .isLessThanOrEqualTo(2 * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+                .isLessThanOrEqualTo(lines(detail) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
         assertThat(detail.numberField("seriesMonthStride")).isGreaterThan(1L);
+    }
+
+    @Test
+    void a_zero_percent_debt_paid_a_penny_has_a_schedule_of_at_most_600_rows() throws Exception {
+        Household household = seedHousehold();
+        // 0% on 10,000 at a penny a month would take a million months. The ladder iterates its
+        // cap and keeps every row it iterated, and the schedule hands them back: the bound on the
+        // response is the cap, not the arithmetic.
+        UUID debt = createDebt(household.owner(), "Penny", "10000.00", "0.000", "0.01", null);
+
+        Instant started = Instant.now();
+        ApiResponse schedule = household.owner().get("/api/debts/" + debt + "/schedule");
+        Duration took = Duration.between(started, Instant.now());
+
+        assertThat(schedule.status()).isEqualTo(200);
+        int rows = 0;
+        for (tools.jackson.databind.JsonNode year :
+                tools.jackson.databind.json.JsonMapper.builder()
+                        .build()
+                        .readTree(schedule.body())
+                        .get("years")) {
+            rows += year.get("months").size();
+        }
+        assertThat(rows).isPositive().isLessThanOrEqualTo(PayoffLadder.MAX_MONTHS);
+        assertThat(schedule.body()).contains("\"payoffMonth\":null");
+        assertThat(took).isLessThan(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void a_plan_of_zero_minimums_and_a_hundredth_of_a_penny_extra_is_bounded_and_prompt() {
+        Household household = seedHousehold();
+        UUID householdId = jdbc.queryForObject("SELECT id FROM households", UUID.class);
+        // Every debt at the cap with no minimum, and one with an extra of its own far below a
+        // penny. The plan's total is zero, so only that extra is ever paid. At 1% every balance's
+        // interest outgrows it, so nothing can clear and the ladder answers without iterating.
+        seedDebts(householdId, DebtService.MAXIMUM_PER_HOUSEHOLD - 1);
+        jdbc.update("UPDATE debts SET minimum_payment = 0");
+        jdbc.update(
+                "UPDATE debts SET extra_per_month = 0.0001 WHERE id = (SELECT id FROM debts"
+                        + " ORDER BY name LIMIT 1)");
+
+        Instant started = Instant.now();
+        ApiResponse plan = household.owner().get("/api/debt-plan");
+        Duration took = Duration.between(started, Instant.now());
+
+        assertThat(plan.status()).as(plan.body()).isEqualTo(200);
+        assertThat(plan.body()).contains("\"debtFreeMonth\":null");
+        assertThat(took).isLessThan(Duration.ofSeconds(5));
+
+        // At 0% the extra does reduce a balance, by a hundredth of a penny a month, so there is no
+        // early exit: the ladder iterates its 600 months, and the read is still bounded.
+        createDebt(household.owner(), "Interest-free", "100.00", "0.000", "0.00", null);
+        jdbc.update("UPDATE debts SET extra_per_month = 0.0001 WHERE name = 'Interest-free'");
+
+        started = Instant.now();
+        ApiResponse slow = household.owner().get("/api/debt-plan");
+        took = Duration.between(started, Instant.now());
+
+        assertThat(slow.status()).as(slow.body()).isEqualTo(200);
+        assertThat(slow.body()).contains("\"debtFreeMonth\":null");
+        assertThat(countOf(slow, "\"month\":"))
+                .isLessThanOrEqualTo(lines(slow) * (PayoffPlanService.MAXIMUM_SERIES_POINTS + 1));
+        assertThat(took).isLessThan(Duration.ofSeconds(5));
     }
 
     // ---------------------------------------------------------------------------- the solver
@@ -348,6 +414,28 @@ class DebtLimitsIT extends ApiTestBase {
         assertThat(refused.stringField("code")).isEqualTo("validation-failed");
     }
 
+    /**
+     * How many chart lines the body carries: each is capped on its own, so the points in the body
+     * are bounded by this many caps. Asserted small, so a body that grows a line per month would
+     * fail here rather than pass by raising its own bound.
+     */
+    private static int lines(ApiResponse response) {
+        int lines = 0;
+        for (String name :
+                List.of(
+                        "\"series\":[",
+                        "\"pace\":[",
+                        "\"atMinimum\":[",
+                        "\"baselineBalance\":[",
+                        "\"planBalance\":[",
+                        "\"baselineInterest\":[",
+                        "\"planInterest\":[")) {
+            lines += countOf(response, name);
+        }
+        assertThat(lines).as("chart lines in one body").isBetween(1, 12);
+        return lines;
+    }
+
     private static int countOf(ApiResponse response, String literal) {
         int count = 0;
         int index = response.body().indexOf(literal);
@@ -368,10 +456,10 @@ class DebtLimitsIT extends ApiTestBase {
         for (int index = 0; index < count; index++) {
             jdbc.update(
                     """
-                    INSERT INTO debts (id, household_id, name, kind, currency, apr,
+                    INSERT INTO debts (id, household_id, name, kind, type, currency, apr,
                                        minimum_payment, anchor_balance, anchor_date,
                                        balance_source)
-                    VALUES (?, ?, ?, 'CREDIT_CARD', 'GBP', 1.000, 10.0000, 100.0000,
+                    VALUES (?, ?, ?, 'CREDIT_CARD', 'CREDIT_CARD', 'GBP', 1.000, 10.0000, 100.0000,
                             CURRENT_DATE, 'CONFIRMED')
                     """,
                     UUID.randomUUID(),

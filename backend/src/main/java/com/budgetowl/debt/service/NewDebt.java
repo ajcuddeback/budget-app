@@ -16,6 +16,7 @@ import java.util.UUID;
  * arrives in whichever of its two faces the household typed; both is a {@code 400}, because they
  * are one unknown and two stored answers to it could disagree.
  *
+ * @param type optional: absent takes the kind's own (docs/features/debt-plan.md, Types)
  * @param accountId optional. The debt's currency <b>is</b> that account's where it is set
  * @param billId optional, and the only thing that keeps a minimum from being counted twice. Named
  *     by the household, never inferred
@@ -23,6 +24,7 @@ import java.util.UUID;
 public record NewDebt(
         String name,
         String kind,
+        String type,
         String servicer,
         String currency,
         String balance,
@@ -34,7 +36,13 @@ public record NewDebt(
         Integer monthsLeft,
         YearMonth payoffMonth,
         UUID accountId,
-        UUID billId) {
+        UUID billId,
+        String payUrl,
+        OptionalTerms optional) {
+
+    public NewDebt {
+        optional = optional == null ? OptionalTerms.none() : optional;
+    }
 
     /** Redacted: every amount in here is somebody's debt. */
     @Override

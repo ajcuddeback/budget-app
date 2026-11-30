@@ -1,4 +1,4 @@
-import { DEMO_DEBT_STATES } from '../../fixtures/demo-data.js';
+import { DEMO_DEBT_SPLIT_ANSWERED, DEMO_DEBT_STATES } from '../../fixtures/demo-data.js';
 import { mockApi } from '../../helpers/mock-api.js';
 import { expect, test } from '../../helpers/ui-test.js';
 
@@ -73,10 +73,12 @@ test.describe('the debt plan, as an owner', () => {
     // Beside it, the same order at its minimums, as the server projected it, and what the extra
     // buys against it.
     const card = page.getByRole('region', { name: /Balance to zero/ });
-    await expect(card.locator('.chart-legend')).toContainText('Minimums only');
+    await expect(card.locator('.chart-legend')).toContainText(
+      'No extra (freed minimums still roll)',
+    );
     await expect(card.locator('polyline.is-baseline')).toHaveCount(1);
     await expect(card).toContainText(
-      '18 months sooner and $2,769.40 less interest than minimums alone.',
+      '18 months sooner and $2,769.40 less interest than with no extra, where freed minimums still roll.',
     );
 
     // The counted-once rule, which is the whole reason a minimum is not asked for twice.
@@ -95,6 +97,9 @@ test.describe('the debt plan, as an owner', () => {
       await expect(table).toBeHidden();
       await expect(list.getByRole('heading', { level: 3, name: 'Visa' })).toBeVisible();
     }
+    // Each debt is named by its type beside its lender.
+    await expect(list).toContainText('Car loan · Ally');
+    await expect(list).toContainText('Student loan · Nelnet');
 
     await ui.shot('debt-plan-overview');
     expect(await ui.a11y('the debt plan, populated')).toBe(0);
@@ -150,6 +155,8 @@ test.describe('the debt plan, as an owner', () => {
     await expect(balance).toHaveAttribute('type', 'text');
     await expect(balance).toHaveAttribute('inputmode', 'decimal');
     await expect(dialog.getByLabel('Annual rate')).toHaveAttribute('inputmode', 'decimal');
+    await dialog.getByLabel('Type').selectOption('MORTGAGE');
+    await expect(dialog.getByLabel('Type')).toHaveValue('MORTGAGE');
 
     await ui.shot('debt-plan-add-a-debt');
     expect(await ui.a11y('the add-a-debt dialog')).toBe(0);
@@ -195,13 +202,83 @@ test.describe('one debt, as an owner', () => {
     const chart = page.getByRole('img', { name: 'Balance over time' });
     await expect(chart).toBeVisible();
     // Two genuinely different lines here, unlike the plan's two strategies.
-    await expect(page.locator('.chart-legend')).toContainText('At the minimum — the comparison');
+    await expect(page.locator('figure', { has: chart }).locator('.chart-legend')).toContainText(
+      'At the minimum — the comparison',
+    );
 
     const described = await chart.getAttribute('aria-describedby');
     expect(described).toBeTruthy();
     await expect(page.locator(`#${described}`)).toContainText('What you are paying:');
 
     await ui.shot('debt-detail-over-time');
+    ui.noErrors();
+  });
+
+  test('asks what a bill above the minimum carries before counting any of it', async ({
+    page,
+    ui,
+  }) => {
+    await serveBalanceStates(page);
+    await page.goto('/debt-plan/deb-9003');
+
+    await expect(page.getByText('What is the rest?')).toBeVisible();
+    await expect(page.getByLabel('Escrow, each payment')).toBeVisible();
+
+    await ui.shot('debt-detail-split-question');
+    expect(await ui.a11y('the bill split question')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('says what an answered bill pays, and what the formula gives', async ({ page, ui }) => {
+    await serveBalanceStates(page);
+    await page.route('**/api/debts/deb-9003', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(DEMO_DEBT_SPLIT_ANSWERED),
+      }),
+    );
+    await page.goto('/debt-plan/deb-9003');
+
+    await expect(page.getByText('to the loan')).toBeVisible();
+    await expect(page.getByText('What is the rest?')).toHaveCount(0);
+    await expect(page.getByText('The formula gives')).toBeVisible();
+
+    await ui.shot('debt-detail-split-answered');
+    expect(await ui.a11y('the bill split, answered')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('shows interest saved and the schedule, one year at a time', async ({ page, ui }) => {
+    await page.goto('/debt-plan/deb-0001');
+
+    await expect(page.getByRole('heading', { name: 'Interest: before and after' })).toBeVisible();
+    const firstYear = page.locator('details.schedule-year').first();
+    await firstYear.locator('summary').click();
+    await expect(firstYear.locator('tbody tr').first()).toBeVisible();
+    await firstYear.scrollIntoViewIfNeeded();
+
+    await ui.shot('debt-detail-schedule');
+    expect(await ui.a11y('the schedule, a year open')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('marks each debt’s payoff month on Balance to zero and lists the groups', async ({
+    page,
+    ui,
+  }) => {
+    await page.goto('/debt-plan');
+
+    await expect(page.locator('.chart-markers li')).toHaveCount(3);
+    await expect(page.getByRole('heading', { name: 'By type' })).toBeVisible();
+    await page.getByRole('heading', { name: 'By type' }).scrollIntoViewIfNeeded();
+
+    await ui.shot('debt-plan-groups');
+    expect(await ui.a11y('the plan with markers and groups')).toBe(0);
+    await ui.noOverflow();
     ui.noErrors();
   });
 
@@ -368,14 +445,16 @@ test.describe('the household arranging its own order', () => {
       'Move a debt up or down',
     );
     // All three orders are the same line here, so the chart draws one and keys all three on it
-    // rather than offering three keys over a single visible stroke. Minimums only is not an
-    // order, and keeps its own key.
+    // rather than offering three keys over a single visible stroke. No extra is not an order, and
+    // keeps its own key.
     const chart = page.getByRole('region', { name: /Balance to zero/ });
     await expect(chart.locator('.chart-legend li')).toHaveCount(2);
     await expect(chart.locator('.chart-legend li').first()).toHaveText(
       'Your own order with your extra · Avalanche · Snowball',
     );
-    await expect(chart.locator('.chart-legend li').last()).toHaveText('Minimums only');
+    await expect(chart.locator('.chart-legend li').last()).toHaveText(
+      'No extra (freed minimums still roll)',
+    );
 
     await ui.shot('debt-plan-own-order');
     expect(await ui.a11y('the plan under Your own order')).toBe(0);

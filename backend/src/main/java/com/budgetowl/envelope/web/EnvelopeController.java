@@ -13,6 +13,7 @@ import com.budgetowl.envelope.service.NewEntry;
 import com.budgetowl.envelope.service.NewEnvelope;
 import com.budgetowl.envelope.web.EnvelopeRequests.CreateEntryRequest;
 import com.budgetowl.envelope.web.EnvelopeRequests.CreateEnvelopeRequest;
+import com.budgetowl.envelope.web.EnvelopeRequests.StopRepeatingRequest;
 import com.budgetowl.envelope.web.EnvelopeRequests.UpdateEntryRequest;
 import com.budgetowl.envelope.web.EnvelopeRequests.UpdateEnvelopeRequest;
 import com.budgetowl.envelope.web.EnvelopeResponses.EntryResponse;
@@ -81,7 +82,8 @@ public class EnvelopeController {
                 found.page(),
                 found.size(),
                 found.totalElements(),
-                found.totalPages());
+                found.totalPages(),
+                found.couldRepeat().stream().map(EnvelopeController::response).toList());
     }
 
     /** The months this household has envelopes for, newest first — for a period picker. */
@@ -98,7 +100,11 @@ public class EnvelopeController {
                 envelopes.create(
                         caller.userId(),
                         new NewEnvelope(
-                                body.name(), body.period(), body.amount(), body.categoryId()));
+                                body.name(),
+                                body.period(),
+                                body.amount(),
+                                body.categoryId(),
+                                body.repeatsEveryMonth()));
         return ResponseEntity.created(URI.create("/api/envelopes/" + created.id()))
                 .body(response(created));
     }
@@ -121,7 +127,28 @@ public class EnvelopeController {
                                 body.name(),
                                 body.amount(),
                                 body.categoryIdChange(),
-                                body.version())));
+                                body.version(),
+                                body.laterMonthsToo())));
+    }
+
+    /** Repeat every month from this envelope's month on (ADR-0051). */
+    @PostMapping("/{id}/repeat")
+    EnvelopeResponse repeat(TransportAuthentication caller, @PathVariable UUID id) {
+        return response(envelopes.repeat(caller.userId(), id));
+    }
+
+    /**
+     * Stop a repeat from a month at or after the current one. Copies from then on with nothing
+     * logged are deleted, and earlier months are not touched; so there may be no envelope left to
+     * answer with.
+     */
+    @PostMapping("/{id}/stop-repeating")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void stopRepeating(
+            TransportAuthentication caller,
+            @PathVariable UUID id,
+            @Valid @RequestBody StopRepeatingRequest body) {
+        envelopes.stopRepeating(caller.userId(), id, body.from());
     }
 
     @PostMapping("/{id}/archive")
@@ -228,7 +255,9 @@ public class EnvelopeController {
                 envelope.archived(),
                 envelope.createdAt(),
                 envelope.updatedAt(),
-                envelope.version());
+                envelope.version(),
+                envelope.repeats(),
+                envelope.repeatsUntil() == null ? null : envelope.repeatsUntil().toString());
     }
 
     private static EntryResponse response(EnvelopeEntryView entry) {

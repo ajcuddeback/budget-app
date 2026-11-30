@@ -78,6 +78,8 @@ export interface CreateTransferRequest {
   amount: string;
   amountReceived?: string;
   note?: string;
+  /** "Counts toward a goal": a contribution of what arrived is recorded with it. */
+  goalId?: string;
 }
 
 /**

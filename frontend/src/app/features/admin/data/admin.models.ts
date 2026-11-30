@@ -42,6 +42,13 @@ export interface InstanceSettings {
   oidcProvisioningEnabled: boolean;
   /** When an `OWNER` last completed a sign-in through the provider. `null` means never. */
   oidcOwnerLoginAt: string | null;
+  /**
+   * Live metal prices (ADR-0050). Optional, because a server a release behind does not send it;
+   * the console then offers no switch.
+   */
+  metalPricesEnabled?: boolean;
+  /** The host the server would ask for spot prices, from its environment. */
+  metalPricesSource?: string;
   updatedAt: string;
   /** Required on every write: optimistic locking only works if the caller says what it read. */
   version: number;
@@ -96,5 +103,6 @@ export interface UpdateSettingsRequest {
   oidcClientId?: string;
   oidcClientSecret?: string;
   oidcProvisioningEnabled?: boolean;
+  metalPricesEnabled?: boolean;
   version: number;
 }

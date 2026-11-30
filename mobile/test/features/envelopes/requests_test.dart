@@ -85,6 +85,62 @@ void main() {
     });
   });
 
+  group('repeating every month', () {
+    final petFood = EnvelopePage.fromJson(
+      fixtureBody(
+            'envelopes',
+            state: 'repeat-added',
+            path: '/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200',
+          )!
+          as JsonMap,
+    ).envelopes.firstWhere((e) => e.name == 'Pet food');
+
+    test('repeats is sent only when switched on, as an older phone sends nothing', () {
+      expect(
+        createEnvelopeBody(
+          const EnvelopeForm(name: 'Pet food', period: '2026-08', amount: '80.00', repeats: true),
+        ),
+        {'name': 'Pet food', 'period': '2026-08', 'amount': '80.00', 'repeats': true},
+      );
+    });
+
+    test('"this month and later" rides only on a repeat, and only with a change', () {
+      expect(petFood.repeats, isTrue);
+      const later = EnvelopeForm(
+        name: 'Pet food',
+        period: '2026-08',
+        amount: '90.00',
+        laterMonthsToo: true,
+      );
+      expect(envelopePatch(petFood, later), {
+        'version': petFood.version,
+        'amount': '90.00',
+        'applyTo': 'THIS_AND_LATER',
+      });
+      expect(envelopePatch(groceries, later).containsKey('applyTo'), isFalse);
+      expect(
+        patchIsEmpty(
+          envelopePatch(
+            petFood,
+            const EnvelopeForm(
+              name: 'Pet food',
+              period: '2026-08',
+              amount: '80',
+              laterMonthsToo: true,
+            ),
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('the switch on a single envelope starts a repeat; on a repeat it does nothing', () {
+      const on = EnvelopeForm(name: 'x', period: '2026-08', amount: '1', repeats: true);
+      expect(startsRepeating(groceries, on), isTrue);
+      expect(startsRepeating(petFood, on), isFalse);
+    });
+  });
+
   group('an entry', () {
     test('quick add sends the amount and the date, and omits an empty payee and note', () {
       expect(createEntryBody(EntryForm(amount: '12.50 ', date: CalendarDate.parse('2026-08-20'))), {

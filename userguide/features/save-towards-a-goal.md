@@ -72,7 +72,7 @@ Do this when you move money towards a goal at your bank.
 
 3. Check the **Amount**.
 
-   ![The Set money aside window, filled in with the $100.00 still to come for August 2026, today's date, and a note saying no account is touched.](../images/save-towards-a-goal--set-aside-dialog.png)
+   ![The Set money aside window, filled in with the $100.00 still to come for August 2026, then Date, Note (optional), and From set to Not from an account.](../images/save-towards-a-goal--set-aside-dialog.png)
 
    It's already filled in with what the plan still asks for this month. Here, the plan is $200.00
    a month and $100.00 has been set aside already, so it says $100.00. Change it if you're putting
@@ -80,15 +80,29 @@ Do this when you move money towards a goal at your bank.
 
 4. Check the **Date**, and add a **Note (optional)** if you want one.
 
-5. Select **Set aside**.
+5. If the goal is kept in an account, choose where the money came from in **From**.
+
+   - **Another account**, such as Everyday Checking: Budget Owl records the transfer from that
+     account into the goal's account as well, so both balances move. You don't have to record it
+     again under **Transactions**.
+   - **The goal's own account**: the money is already there, so nothing moves. It's only marked as
+     this goal's.
+   - **Not from an account**: only the goal's figure changes, as before.
+
+   A goal that isn't kept in an account has no **From**.
+
+6. Select **Set aside**.
 
    ![The message Money set aside. at the top of the goal page.](../images/save-towards-a-goal--set-aside-done.png)
 
    You'll see **Money set aside.** The bar and the figures move to match.
 
-**Setting money aside doesn't move any money.** It records what you did against the goal only.
-Nothing is added to or taken from any of your accounts in Budget Owl. Move the money at your bank as
-usual.
+In **History**, money set aside from another account says **From** and the account's name. Remove
+it there and the transfer recorded with it is deleted too, so both accounts go back to what they
+were. Change or delete that transfer under **Transactions** and the goal follows it.
+
+Nothing set aside is counted twice: **What's left** takes off the goal's monthly amount, or what
+you've set aside this month if that's more, never both.
 
 ## Take money out
 

@@ -12,7 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum AccountAction {
   envelopeEntry('envelope-entry'),
   billPayment('bill-payment'),
-  transaction('transaction');
+  transaction('transaction'),
+  goalContribution('goal-contribution');
 
   AccountAction(this.wire);
 

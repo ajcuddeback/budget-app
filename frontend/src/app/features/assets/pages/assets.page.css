@@ -1,0 +1,10 @@
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Equity is the figure a secured asset is for: set in the body colour, not muted. */
+.equity {
+  color: var(--color-text);
+}

@@ -559,6 +559,10 @@ class MobileWeeklyFixtureIT extends ApiTestBase {
         Recorder record = new Recorder();
         Caller owner = phone(record, OWNER_EMAIL, OWNER_SECRET, "owner");
         Caller viewer = phone(record, VIEWER_EMAIL, VIEWER_SECRET, "viewer");
+        // Tokens at real time, then every read and import on the demo day: Home's check-in week
+        // and the import's date window both come from the server's today, and at real time they
+        // recorded whatever week the run happened to fall in.
+        clock.moveTo(DEMO_TODAY);
         String ofx = fileBody(checking, "OFX", STATEMENT, null);
 
         record.in("*");

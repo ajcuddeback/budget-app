@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
@@ -609,23 +610,23 @@ class _RowActionsSheet extends StatelessWidget {
 }
 
 /// Category, dates, and the clear button: the filters the web shows inline, in a sheet.
-class _FilterSheet extends StatefulWidget {
+class _FilterSheet extends ConsumerStatefulWidget {
   const _FilterSheet({required this.query, required this.categories});
 
   final LedgerQuery query;
   final List<Category> categories;
 
   @override
-  State<_FilterSheet> createState() => _FilterSheetState();
+  ConsumerState<_FilterSheet> createState() => _FilterSheetState();
 }
 
-class _FilterSheetState extends State<_FilterSheet> {
+class _FilterSheetState extends ConsumerState<_FilterSheet> {
   late LedgerQuery _draft = widget.query;
 
   Future<CalendarDate?> _pick(CalendarDate? current) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: (current ?? CalendarDate.of(DateTime.now())).forPicker,
+      initialDate: (current ?? CalendarDate.of(ref.read(clockProvider)())).forPicker,
       firstDate: DateTime(1970),
       lastDate: DateTime(2100),
     );

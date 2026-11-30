@@ -66,6 +66,20 @@ test.describe('moving money, as an owner', () => {
     ui.noErrors();
   });
 
+  test('can count a transfer toward a goal in the currency it arrives in', async ({ page, ui }) => {
+    await page.goto('/transactions');
+    await page.getByRole('button', { name: /Move money/ }).click();
+
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/Out of/).selectOption({ label: 'Everyday Checking (USD)' });
+    await dialog.getByLabel(/Into/).selectOption({ label: 'Emergency Fund (USD)' });
+    await dialog.getByLabel('Counts toward a goal').selectOption({ label: 'Emergency fund' });
+
+    await ui.shot('transfers-counts-toward-goal');
+    expect(await ui.a11y('a transfer counting toward a goal')).toBe(0);
+    ui.noErrors();
+  });
+
   test('calls money into a credit card a card payment', async ({ page, ui }) => {
     await page.goto('/transactions');
     await page.getByRole('button', { name: /Move money/ }).click();

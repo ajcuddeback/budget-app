@@ -1,6 +1,7 @@
 package com.budgetowl.transfer.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
+import com.budgetowl.goal.service.GoalService;
 import com.budgetowl.transaction.web.TransactionResponses.TransactionResponse;
 import com.budgetowl.transfer.service.NewTransfer;
 import com.budgetowl.transfer.service.TransferChanges;
@@ -43,25 +44,32 @@ import org.springframework.web.bind.annotation.RestController;
 public class TransferController {
 
     private final TransferService transfers;
+    private final GoalService goals;
 
-    public TransferController(TransferService transfers) {
+    public TransferController(TransferService transfers, GoalService goals) {
         this.transfers = transfers;
+        this.goals = goals;
     }
 
-    /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
+    /**
+     * {@code OWNER} or {@code MEMBER}, enforced in the service. With {@code goalId} the transfer
+     * "Counts toward a goal": a contribution of what arrived is recorded with it, in one save.
+     */
     @PostMapping
     ResponseEntity<TransferResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateTransferRequest body) {
+        NewTransfer requested =
+                new NewTransfer(
+                        body.fromAccountId(),
+                        body.toAccountId(),
+                        body.date(),
+                        body.amount(),
+                        body.amountReceived(),
+                        body.note());
         TransferView created =
-                transfers.create(
-                        caller.userId(),
-                        new NewTransfer(
-                                body.fromAccountId(),
-                                body.toAccountId(),
-                                body.date(),
-                                body.amount(),
-                                body.amountReceived(),
-                                body.note()));
+                body.goalId() == null
+                        ? transfers.create(caller.userId(), requested)
+                        : goals.recordTransferToward(caller.userId(), body.goalId(), requested);
         return ResponseEntity.created(URI.create("/api/transfers/" + created.id()))
                 .body(TransferResponse.of(created));
     }

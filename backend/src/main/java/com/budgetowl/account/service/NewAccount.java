@@ -15,9 +15,18 @@ package com.budgetowl.account.service;
  * {@code malformed-request} naming nothing.
  *
  * @param lastFour null for an account with no number
+ * @param creditLimit and the three after it: a card's optional terms, each null when not given
  */
 public record NewAccount(
-        String name, String lastFour, String type, String currency, String openingBalance) {
+        String name,
+        String lastFour,
+        String type,
+        String currency,
+        String openingBalance,
+        String creditLimit,
+        Integer statementDay,
+        Integer dueDay,
+        String apr) {
 
     /**
      * Redacted: {@code lastFour} is a partial financial identifier (ADR-0028), the name is whatever

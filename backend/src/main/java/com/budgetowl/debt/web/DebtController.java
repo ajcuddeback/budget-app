@@ -19,6 +19,7 @@ import com.budgetowl.debt.web.DebtResponses.DebtsResponse;
 import com.budgetowl.debt.web.DebtResponses.PaymentPageResponse;
 import com.budgetowl.debt.web.DebtResponses.PaymentPreviewResponse;
 import com.budgetowl.debt.web.DebtResponses.PaymentResponse;
+import com.budgetowl.debt.web.DebtResponses.ScheduleResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -92,6 +93,7 @@ public class DebtController {
                                 new NewDebt(
                                         body.name(),
                                         body.kind(),
+                                        body.type(),
                                         body.servicer(),
                                         body.currency(),
                                         body.balance(),
@@ -103,7 +105,9 @@ public class DebtController {
                                         body.monthsLeft(),
                                         body.payoffMonth(),
                                         body.accountId(),
-                                        body.billId())));
+                                        body.billId(),
+                                        body.payUrl(),
+                                        body.optional())));
         return ResponseEntity.created(URI.create("/api/debts/" + created.debt().id()))
                 .body(created);
     }
@@ -132,6 +136,7 @@ public class DebtController {
                         new DebtChanges(
                                 body.name(),
                                 body.kind(),
+                                body.type(),
                                 body.servicerChange(),
                                 body.minimumPayment(),
                                 body.originalBalanceChange(),
@@ -142,6 +147,8 @@ public class DebtController {
                                 body.accountIdChange(),
                                 body.billIdChange(),
                                 body.customOrderChange(),
+                                body.payUrlChange(),
+                                body.optional(),
                                 body.version())));
     }
 
@@ -188,6 +195,15 @@ public class DebtController {
      * the feature doc's threat model names as a finding. Default size 50, maximum 200, and a
      * request over the maximum is clamped rather than rejected.
      */
+    /**
+     * The amortization schedule, by year. Read-only and household-scoped; a {@code VIEWER} may read
+     * it. At most 600 rows, the projection's own cap.
+     */
+    @GetMapping("/{id}/schedule")
+    ScheduleResponse schedule(TransportAuthentication caller, @PathVariable UUID id) {
+        return ScheduleResponse.of(debts.schedule(caller.userId(), id));
+    }
+
     @GetMapping("/{id}/payments")
     PaymentPageResponse payments(
             TransportAuthentication caller,

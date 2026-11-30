@@ -20,6 +20,8 @@ export interface TransferFormValue {
   /** What arrived in the "to" account, in *its* currency. Only ever filled in across currencies. */
   amountReceived: string;
   note: string;
+  /** "Counts toward a goal", on a new transfer only. `''` is no goal. */
+  goalId: string;
 }
 
 /** Just enough of an account to answer the one question the form asks of it. */
@@ -72,6 +74,9 @@ export function buildTransferCreate(
   // ordinary.
   if (form.note.trim() !== '') {
     request.note = form.note.trim();
+  }
+  if (form.goalId !== '') {
+    request.goalId = form.goalId;
   }
   return request;
 }
@@ -142,5 +147,6 @@ export function transferFormValue(transfer: Transfer): TransferFormValue {
     // server refuses.
     amountReceived: transfer.crossCurrency ? trimAmount(transfer.received) : '',
     note: transfer.fromNote ?? '',
+    goalId: '',
   };
 }

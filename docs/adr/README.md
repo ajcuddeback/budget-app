@@ -71,3 +71,8 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0044](0044-income-projects-paychecks-and-its-terms-are-effective-dated.md) | Income projects paychecks, and its pay terms are effective-dated | Accepted      | 2026-11-28 |
 | [0045](0045-every-real-movement-is-a-transaction-and-plan-items-link-to-it.md) | Every real movement is a transaction, and plan items link to what fulfilled it | Accepted      | 2026-11-28 |
 | [0046](0046-freed-minimums-roll-down-and-the-plan-field-is-the-extra.md) | Freed minimums roll down; the plan's field is the extra | Accepted      | 2026-11-29 |
+| [0047](0047-a-linked-bill-pays-its-debt-on-its-cadence-less-its-confirmed-parts.md) | A linked bill pays its debt on its cadence, less its confirmed parts | Accepted      | 2026-11-29 |
+| [0048](0048-apks-are-signed-with-an-owner-held-key-and-built-by-ci-on-published-releases.md) | APKs are signed with an owner-held release key and built by CI on published Releases | Accepted      | 2026-11-30 |
+| [0049](0049-whats-left-is-income-less-one-committed-figure.md) | What's left is income less one committed figure, with debts shown as debts | Accepted      | 2026-11-29 |
+| [0050](0050-live-metal-prices-are-an-opt-in-server-side-call-carrying-only-a-symbol.md) | Live metal prices are an opt-in, server-side call that carries only a symbol | Accepted      | 2026-11-30 |
+| [0051](0051-a-repeating-envelope-is-a-series-that-copies-itself-into-each-month.md) | A repeating envelope is a series that copies itself into each month | Accepted      | 2026-11-30 |

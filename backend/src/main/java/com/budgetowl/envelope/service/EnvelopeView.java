@@ -17,6 +17,8 @@ import java.util.UUID;
  *     have to know that to tell "nothing logged yet" from "nothing left"
  * @param categoryId null for an envelope with no category, which is ordinary — "Adhoc" is a
  *     perfectly good envelope
+ * @param repeats whether it is one month of an envelope that repeats every month (ADR-0051)
+ * @param repeatsUntil that repeat's last month, or null while it goes on or for a single envelope
  */
 public record EnvelopeView(
         UUID id,
@@ -33,4 +35,6 @@ public record EnvelopeView(
         boolean archived,
         Instant createdAt,
         Instant updatedAt,
-        long version) {}
+        long version,
+        boolean repeats,
+        YearMonth repeatsUntil) {}

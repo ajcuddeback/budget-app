@@ -326,6 +326,39 @@ class DebtTest {
     }
 
     @Test
+    void a_type_decides_the_kind_and_a_kind_keeps_only_a_type_of_its_own() {
+        Debt debt = visa(household());
+        assertThat(debt.type()).isEqualTo(DebtType.CREDIT_CARD);
+
+        debt.retype(DebtType.MORTGAGE);
+        assertThat(debt.kind()).isEqualTo(DebtKind.INSTALLMENT);
+
+        debt.reclassify(DebtKind.INSTALLMENT);
+        assertThat(debt.type()).isEqualTo(DebtType.MORTGAGE);
+
+        debt.reclassify(DebtKind.CREDIT_CARD);
+        assertThat(debt.type()).isEqualTo(DebtType.CREDIT_CARD);
+
+        debt.reclassify(DebtKind.INSTALLMENT);
+        assertThat(debt.type()).isEqualTo(DebtType.OTHER);
+    }
+
+    @Test
+    void a_line_of_credit_revolves_like_a_card_and_keeps_its_type_as_one() {
+        Debt debt = visa(household());
+
+        debt.retype(DebtType.LINE_OF_CREDIT);
+        assertThat(debt.kind()).isEqualTo(DebtKind.CREDIT_CARD);
+
+        debt.reclassify(DebtKind.CREDIT_CARD);
+        assertThat(debt.type()).isEqualTo(DebtType.LINE_OF_CREDIT);
+
+        debt.reclassify(DebtKind.INSTALLMENT);
+        assertThat(debt.type()).isEqualTo(DebtType.OTHER);
+        assertThat(DebtType.of(DebtKind.CREDIT_CARD)).isEqualTo(DebtType.CREDIT_CARD);
+    }
+
+    @Test
     void a_name_is_one_to_sixty_characters() {
         Debt debt = visa(household());
 

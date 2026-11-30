@@ -27,6 +27,13 @@ import { Account } from '../../accounts/data/account.models';
 import { TransferFormValue, isCrossCurrency, transferFormValue } from '../data/transfer-patch';
 import { Transfer } from '../data/transfer.models';
 
+/** Just enough of a goal to offer it under "Counts toward a goal". */
+export interface GoalChoice {
+  id: string;
+  name: string;
+  currency: string;
+}
+
 /** The server's `CHECK (length(btrim(note)) BETWEEN 1 AND 500)`, mirrored for early feedback. */
 const NOTE_MAX_LENGTH = 500;
 
@@ -82,6 +89,11 @@ export class TransferDialogComponent {
   readonly accounts = input.required<readonly Account[]>();
   /** Accounts a debt is linked to, which make money moved into them a payment on it. */
   readonly debtAccountIds = input<ReadonlySet<string>>(new Set());
+  /**
+   * The goals a new transfer may count toward: unarchived ones. Only those in the currency the
+   * money arrives in are offered, because the server refuses the rest.
+   */
+  readonly goals = input<readonly GoalChoice[]>([]);
   /** Today, as `YYYY-MM-DD`, supplied by the page so this component has no clock of its own. */
   readonly today = input.required<string>();
   readonly busy = input(false);
@@ -129,6 +141,7 @@ export class TransferDialogComponent {
     /** Required only across currencies — kept in step by {@link applyCrossCurrency}. */
     amountReceived: [''],
     note: ['', [Validators.maxLength(NOTE_MAX_LENGTH)]],
+    goalId: [''],
   });
 
   private readonly formValue = toSignal(this.form.valueChanges, {
@@ -161,7 +174,24 @@ export class TransferDialogComponent {
     return isCrossCurrency(this.accounts(), value.fromAccountId ?? '', value.toAccountId ?? '');
   });
 
+  /** "Counts toward a goal": goals in the currency the money arrives in, on a new transfer. */
+  protected readonly goalChoices = computed(() => {
+    const currency = this.toCurrency();
+    return this.editing() || currency === ''
+      ? []
+      : this.goals().filter((goal) => goal.currency === currency);
+  });
+
   constructor() {
+    // A goal chosen for one destination is dropped when the destination's currency no longer fits.
+    effect(() => {
+      const offered = this.goalChoices();
+      const chosen = this.form.controls.goalId.value;
+      if (chosen !== '' && !offered.some((goal) => goal.id === chosen)) {
+        this.form.controls.goalId.setValue('', { emitEvent: false });
+      }
+    });
+
     // The source account decides whether the destination is still a different account, and
     // whether a second figure is needed. Neither re-checks itself when the *other* picker moves,
     // so the one that moved says so.
@@ -183,6 +213,7 @@ export class TransferDialogComponent {
               amount: '',
               amountReceived: '',
               note: '',
+              goalId: '',
             },
         { emitEvent: false },
       );

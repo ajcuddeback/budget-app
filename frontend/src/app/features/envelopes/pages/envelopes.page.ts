@@ -18,6 +18,7 @@ import { Category } from '../../categories/data/category.models';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { EnvelopeDialogComponent } from '../components/envelope-dialog.component';
 import { QuickAddComponent } from '../components/quick-add.component';
+import { StopRepeatingDialogComponent } from '../components/stop-repeating-dialog.component';
 import {
   EntryFormValue,
   EnvelopeFormValue,
@@ -26,12 +27,20 @@ import {
   buildEnvelopeCreate,
   buildEnvelopePatch,
   patchIsEmpty,
+  startsRepeating,
 } from '../data/envelope-patch';
-import { Envelope, EnvelopeEntry, entrySourceKey } from '../data/envelope.models';
+import {
+  Envelope,
+  EnvelopeEntry,
+  EnvelopePage as EnvelopeList,
+  entrySourceKey,
+} from '../data/envelope.models';
 import { EnvelopesService } from '../data/envelopes.service';
 
 interface EnvelopeDialogTarget {
   envelope: Envelope | null;
+  /** "Add envelope to this month": the current month, amount first, repeating. */
+  quick: boolean;
 }
 
 interface EntryDialogTarget {
@@ -70,6 +79,7 @@ type PendingAction =
     NoHouseholdComponent,
     EnvelopeDialogComponent,
     QuickAddComponent,
+    StopRepeatingDialogComponent,
     ConfirmDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,15 +93,22 @@ export class EnvelopesPage {
   private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
-  /** `?period=2026-08`, from a transaction's envelope chip: the month to open on. */
-  private readonly askedPeriod = inject(ActivatedRoute).snapshot.queryParamMap.get('period');
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  /** `?period=2026-08`, from a transaction's chip or Bills & income: the month to open on. */
+  private readonly askedPeriod = this.query.get('period');
+  /** `?add=this-month`, from Home's quick action: open "Add envelope to this month". */
+  private readonly askedToAdd = this.query.get('add') === 'this-month';
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<ApiError | null>(null);
   protected readonly noHousehold = signal(false);
 
-  protected readonly period = signal(currentPeriod());
+  protected readonly thisMonth = currentPeriod();
+  protected readonly period = signal(this.thisMonth);
   private readonly envelopes = signal<readonly Envelope[]>([]);
+  /** Last month's single envelopes this month has none like: offered only on this month. */
+  protected readonly couldRepeat = signal<readonly Envelope[]>([]);
+  protected readonly stopping = signal<Envelope | null>(null);
   protected readonly categories = signal<readonly Category[]>([]);
   private readonly accounts = signal<readonly Account[]>([]);
   /**
@@ -208,7 +225,9 @@ export class EnvelopesPage {
       const periods = await firstValueFrom(this.service.periods());
       if (this.askedPeriod && isPeriod(this.askedPeriod)) {
         this.period.set(this.askedPeriod);
-      } else if (periods.length > 0 && !periods.includes(this.period())) {
+      } else if (!this.askedToAdd && periods.length > 0 && !periods.includes(this.period())) {
+        // The server copies this month's repeats in before it answers, so a month listed here is
+        // one with envelopes in it.
         this.period.set(periods[0]);
       }
 
@@ -217,16 +236,13 @@ export class EnvelopesPage {
         firstValueFrom(this.categoriesService.list()),
         firstValueFrom(this.accountsService.list()),
       ]);
-      this.envelopes.set(page.content);
+      this.show(page);
       this.categories.set(categories.content);
       this.accounts.set(accounts.content);
-      this.totals.set({
-        allocated: page.totalAllocated,
-        spent: page.totalSpent,
-        remaining: page.totalRemaining,
-        currency: page.currency,
-      });
       this.noHousehold.set(false);
+      if (this.askedToAdd && this.canWrite()) {
+        this.openAddToThisMonth();
+      }
     } catch (thrown) {
       const error = asApiError(thrown);
       if (error.status === 403) {
@@ -242,14 +258,7 @@ export class EnvelopesPage {
   /** Re-reads this period's envelopes, leaving the categories already in hand. */
   private async reload(): Promise<void> {
     try {
-      const page = await firstValueFrom(this.service.list(this.period()));
-      this.envelopes.set(page.content);
-      this.totals.set({
-        allocated: page.totalAllocated,
-        spent: page.totalSpent,
-        remaining: page.totalRemaining,
-        currency: page.currency,
-      });
+      this.show(await firstValueFrom(this.service.list(this.period())));
       const open = this.openLogFor();
       if (open) {
         await this.openLog(open, true);
@@ -257,6 +266,17 @@ export class EnvelopesPage {
     } catch (thrown) {
       this.loadError.set(asApiError(thrown));
     }
+  }
+
+  private show(page: EnvelopeList): void {
+    this.envelopes.set(page.content);
+    this.couldRepeat.set(page.couldRepeat ?? []);
+    this.totals.set({
+      allocated: page.totalAllocated,
+      spent: page.totalSpent,
+      remaining: page.totalRemaining,
+      currency: page.currency,
+    });
   }
 
   // ------------------------------------------------------------------------------ the period
@@ -307,12 +327,77 @@ export class EnvelopesPage {
 
   protected openAdd(): void {
     this.resetDialogState();
-    this.envelopeDialog.set({ envelope: null });
+    this.envelopeDialog.set({ envelope: null, quick: false });
+  }
+
+  /** "Add envelope to this month": always the current month, whichever one is on screen. */
+  protected openAddToThisMonth(): void {
+    this.resetDialogState();
+    this.envelopeDialog.set({ envelope: null, quick: true });
   }
 
   protected openEdit(envelope: Envelope): void {
     this.resetDialogState();
-    this.envelopeDialog.set({ envelope });
+    this.envelopeDialog.set({ envelope, quick: false });
+  }
+
+  /** "Repeat this every month?" on last month's envelope. */
+  protected async repeat(envelope: Envelope): Promise<void> {
+    await this.run(
+      envelope.id,
+      envelope.name,
+      () => this.service.repeat(envelope.id),
+      'envelopes.repeated',
+    );
+  }
+
+  protected askToStop(envelope: Envelope): void {
+    this.resetDialogState();
+    this.stopping.set(envelope);
+  }
+
+  /** The month a stop is suggested from: the one after this envelope's, and never a past one. */
+  protected stopSuggested(envelope: Envelope): string {
+    const next = shiftPeriod(envelope.period, 1);
+    return next < this.thisMonth ? this.thisMonth : next;
+  }
+
+  protected async stop(from: string): Promise<void> {
+    const envelope = this.stopping();
+    if (!envelope) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(this.service.stopRepeating(envelope.id, from));
+      this.stopping.set(null);
+      this.notice.set('envelopes.stopped');
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
+  }
+
+  protected repeatsLabel(envelope: Envelope): string | null {
+    if (!envelope.repeats) {
+      return null;
+    }
+    return envelope.repeatsUntil
+      ? this.i18n.t('envelopes.repeatsUntil', {
+          month: this.i18n.formatMonth(envelope.repeatsUntil),
+        })
+      : this.i18n.t('envelopes.repeats');
+  }
+
+  /** Whether this month of a repeat is followed by more: only then is there something to stop. */
+  protected repeatsOn(envelope: Envelope): boolean {
+    return (
+      envelope.repeats === true &&
+      (envelope.repeatsUntil == null || envelope.repeatsUntil >= this.thisMonth)
+    );
   }
 
   protected closeEnvelopeDialog(): void {
@@ -338,12 +423,18 @@ export class EnvelopesPage {
         }
       } else {
         const patch = buildEnvelopePatch(target.envelope, form);
-        if (patchIsEmpty(patch)) {
+        const repeat = startsRepeating(target.envelope, form);
+        if (patchIsEmpty(patch) && !repeat) {
           this.closeEnvelopeDialog();
           return;
         }
-        await firstValueFrom(this.service.update(target.envelope.id, patch));
-        this.notice.set('envelopes.updated');
+        if (!patchIsEmpty(patch)) {
+          await firstValueFrom(this.service.update(target.envelope.id, patch));
+        }
+        if (repeat) {
+          await firstValueFrom(this.service.repeat(target.envelope.id));
+        }
+        this.notice.set(repeat ? 'envelopes.repeated' : 'envelopes.updated');
       }
       this.envelopeDialog.set(null);
       await this.reload();

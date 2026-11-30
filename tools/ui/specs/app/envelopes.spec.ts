@@ -165,6 +165,113 @@ test.describe('envelopes, as an owner', () => {
   });
 });
 
+/**
+ * Repeating envelopes (ADR-0051), with the browser's clock at the demo instant so "this month" is
+ * August, the month the fixtures describe.
+ */
+test.describe('envelopes that repeat every month', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+    await mockApi(page, { session: 'owner', today: '2026-08-20' });
+  });
+
+  test('says which repeat, and offers last month to repeat', async ({ page, ui }) => {
+    await page.goto('/envelopes');
+
+    const groceries = page.locator('.envelope').filter({ hasText: 'Groceries' });
+    await expect(groceries.getByText('Repeats every month')).toBeVisible();
+    await expect(groceries.getByRole('button', { name: 'Stop repeating' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Repeat this every month?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Repeat Gifts every month' })).toBeVisible();
+    // On this month, there is no "This month" to go back to.
+    await expect(page.getByRole('button', { name: 'This month', exact: true })).toHaveCount(0);
+
+    await ui.shot('envelopes-repeating');
+    expect(await ui.a11y('envelopes, repeating')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('adds an envelope to this month, amount first and repeating', async ({ page, ui }) => {
+    await page.goto('/envelopes');
+    await page.getByRole('button', { name: 'Add envelope to this month' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(
+      dialog.getByRole('heading', { name: 'Add an envelope to August 2026' }),
+    ).toBeVisible();
+    await expect(dialog.getByLabel('Repeats every month')).toBeChecked();
+    await expect(dialog.getByLabel('Month', { exact: true })).toHaveCount(0);
+    await dialog.getByLabel('Amount').fill('2000');
+    await dialog.getByLabel('Name').fill('Groceries');
+
+    await ui.shot('envelopes-add-to-this-month');
+    expect(await ui.a11y('add envelope to this month')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('asks which months an edit of a repeat reaches', async ({ page, ui }) => {
+    await page.goto('/envelopes');
+    await page
+      .locator('.envelope')
+      .filter({ hasText: 'Groceries' })
+      .getByRole('button', { name: 'Edit' })
+      .click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByLabel('This month only')).toBeChecked();
+    await dialog.getByLabel('This month and later').check();
+
+    await ui.shot('envelopes-edit-repeat');
+    expect(await ui.a11y('edit a repeating envelope')).toBe(0);
+    ui.noErrors();
+  });
+
+  test('stops a repeat from a month chosen', async ({ page, ui }) => {
+    await page.goto('/envelopes');
+    await page
+      .locator('.envelope')
+      .filter({ hasText: 'Groceries' })
+      .getByRole('button', { name: 'Stop repeating' })
+      .click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: 'Stop repeating Groceries?' })).toBeVisible();
+    await expect(dialog.getByLabel('First month without it')).toHaveValue('2026-09');
+
+    await ui.shot('envelopes-stop-repeating');
+    expect(await ui.a11y('stop repeating')).toBe(0);
+    ui.noErrors();
+  });
+
+  test('Home opens the same quick action', async ({ page, ui }) => {
+    await page.goto('/home');
+    await page.getByRole('link', { name: 'Add envelope to this month' }).click();
+
+    await expect(page).toHaveURL(/\/envelopes\?add=this-month$/);
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Add an envelope to August 2026' }),
+    ).toBeVisible();
+    ui.noErrors();
+  });
+
+  test('in the dark theme', async ({ page, ui }) => {
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await page.goto('/envelopes');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByRole('heading', { name: 'Repeat this every month?' })).toBeVisible();
+
+    await ui.shot('envelopes-repeating-dark');
+    expect(await ui.a11y('envelopes, repeating, dark')).toBe(0);
+
+    await page.getByRole('button', { name: 'Add envelope to this month' }).click();
+    await ui.shot('envelopes-add-to-this-month-dark');
+    expect(await ui.a11y('add envelope to this month, dark')).toBe(0);
+    ui.noErrors();
+  });
+});
+
 test.describe('envelopes, as a viewer', () => {
   test.beforeEach(async ({ page }) => {
     await mockApi(page, { session: 'viewer' });

@@ -1,6 +1,7 @@
 package com.budgetowl.account.service;
 
 import com.budgetowl.account.domain.AccountType;
+import com.budgetowl.account.domain.CardTerms;
 import com.budgetowl.common.Money;
 import java.time.Instant;
 import java.util.UUID;
@@ -30,6 +31,7 @@ public record AccountView(
         Money balance,
         boolean empty,
         boolean archived,
+        CardTerms cardTerms,
         Instant createdAt,
         Instant updatedAt,
         long version) {

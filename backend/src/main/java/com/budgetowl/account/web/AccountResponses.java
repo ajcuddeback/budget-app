@@ -30,6 +30,8 @@ public final class AccountResponses {
      * @param currency the account's own, never a converted one. Conversion is display-only and
      *     never leaves the client's read path (ADR-0022), and balances are never summed across
      *     currencies.
+     * @param creditLimit and the three after it: a card's optional terms, null when not set and
+     *     always null on another type. The limit is an amount string; {@code apr} a percentage
      * @param version what to send back on a {@code PATCH}
      */
     public record AccountResponse(
@@ -42,6 +44,10 @@ public final class AccountResponses {
             BigDecimal balance,
             boolean empty,
             boolean archived,
+            BigDecimal creditLimit,
+            Integer statementDay,
+            Integer dueDay,
+            BigDecimal apr,
             Instant createdAt,
             Instant updatedAt,
             long version) {

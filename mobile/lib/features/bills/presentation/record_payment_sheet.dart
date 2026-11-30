@@ -7,6 +7,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/last_account.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
@@ -79,9 +80,12 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
       return payable.any((account) => account.id == current) ? current! : '';
     }
     if (_linkedElsewhere) return '';
-    return ref.read(lastAccountProvider.notifier).pick(AccountAction.billPayment, [
+    final lastUsed = ref.read(lastAccountProvider.notifier).pick(AccountAction.billPayment, [
       for (final account in payable) account.id,
     ]);
+    // The bill's own account first; none while it is archived, so the person picks another.
+    final own = widget.bill.markPaidAccount(lastUsed) ?? '';
+    return payable.any((account) => account.id == own) ? own : '';
   }
 
   @override
@@ -217,6 +221,13 @@ class _RecordPaymentSheetState extends ConsumerState<RecordPaymentSheet> {
             value: _paidFromNow(payable),
             onChanged: (chosen) => setState(() => _paidFrom = chosen),
           ),
+          if (widget.bill.paidFromAccountArchived && widget.bill.paidFromAccountName != null) ...[
+            const SizedBox(height: SpaceTokens.s2),
+            Text(
+              l.bills_paidFromArchivedAsk(widget.bill.paidFromAccountName!),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
+            ),
+          ],
           fieldGap,
         ],
         FilledButton(

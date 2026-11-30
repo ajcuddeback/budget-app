@@ -13,12 +13,13 @@ use-budget-owl-on-your-phone http-refused connect-cleartext-refused An http:// a
 use-budget-owl-on-your-phone certificate-untrusted connect-certificate-untrusted The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.
 use-budget-owl-on-your-phone trusted-through connect-choices-pinned Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.
 use-budget-owl-on-your-phone authority-missing connect-choices-pin-missing The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.
-use-budget-owl-on-your-phone home home Home: the weekly check-in, What's left this month, and the bills coming up, two of them overdue.
+use-budget-owl-on-your-phone home home Home: Add envelope to this month, the weekly check-in, What's left this month, and the bills coming up, two of them overdue.
 use-budget-owl-on-your-phone transactions transactions The Transactions tab, with the Record a transaction button and the five tabs along the bottom.
 use-budget-owl-on-your-phone envelope-labels transactions-chips Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.
 use-budget-owl-on-your-phone offline-stale transactions-offline-stale Transactions with the note Last updated 2 hours ago — you're offline, above the list.
 use-budget-owl-on-your-phone offline-write preferences-offline Your preferences with Save greyed out and the note You're offline — this needs a connection.
-use-budget-owl-on-your-phone more more The More tab: Check-in, Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.
+use-budget-owl-on-your-phone more more The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.
 use-budget-owl-on-your-phone more-server more-pinned The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.
 use-budget-owl-on-your-phone devices devices The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.
 use-budget-owl-on-your-phone household-devices devices-household Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.
+track-what-you-own phone assets The Assets screen in the app: the Subaru Outback under Vehicles with its equity against the car loan, and gold sovereigns under Precious metals at the spot price.

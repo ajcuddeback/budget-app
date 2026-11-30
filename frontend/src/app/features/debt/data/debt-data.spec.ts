@@ -19,7 +19,8 @@ import {
 import {
   Debt,
   balanceSourceKey,
-  debtKindKey,
+  debtTypeKey,
+  heldFlat,
   isPayoffStrategy,
   projectionReasonKey,
   provenanceKey,
@@ -35,6 +36,7 @@ const VISA: Debt = {
   id: 'd1',
   name: 'Visa',
   kind: 'CREDIT_CARD',
+  type: 'CREDIT_CARD',
   servicer: 'Chase',
   currency: 'GBP',
   balance: '6180.0000',
@@ -76,6 +78,23 @@ const SOLVED_RATE: Debt = { ...VISA, apr: '19.422', aprSource: 'SOLVED' };
 function formFor(debt: Debt, changes: Partial<DebtFormValue> = {}): DebtFormValue {
   return { ...debtFormFrom(debt), ...changes };
 }
+
+describe('heldFlat', () => {
+  it('holds a running total at its last figure for the months the longer series runs on', () => {
+    const plan = [
+      { month: '2026-08', balance: '10.0000' },
+      { month: '2026-09', balance: '19.0000' },
+    ];
+    const baseline = [
+      { month: '2026-08', balance: '12.0000' },
+      { month: '2026-09', balance: '23.0000' },
+      { month: '2026-10', balance: '33.0000' },
+    ];
+
+    expect(heldFlat(plan, baseline)).toEqual([...plan, { month: '2026-10', balance: '19.0000' }]);
+    expect(heldFlat([], baseline)).toEqual([]);
+  });
+});
 
 describe('the three-way PATCH', () => {
   it('sends a released rate as an explicit null, which survives serialization', () => {
@@ -187,6 +206,36 @@ describe('the three-way PATCH', () => {
     expect(typeof patch.minimumPayment).toBe('string');
   });
 
+  it('sends the optional figures three-way: a change, a clear, or nothing', () => {
+    const withExtra: Debt = { ...VISA, extraPerMonth: '100.0000', noRollOver: false };
+
+    expect(buildDebtPatch(withExtra, formFor(withExtra))).toEqual({ version: VISA.version });
+    expect(buildDebtPatch(withExtra, formFor(withExtra, { extraPerMonth: '150' }))).toEqual({
+      version: VISA.version,
+      extraPerMonth: '150',
+    });
+    expect(buildDebtPatch(withExtra, formFor(withExtra, { extraPerMonth: '' }))).toEqual({
+      version: VISA.version,
+      extraPerMonth: null,
+    });
+    expect(
+      buildDebtPatch(
+        withExtra,
+        formFor(withExtra, { noRollOver: true, originalTermMonths: '360' }),
+      ),
+    ).toEqual({ version: VISA.version, noRollOver: true, originalTermMonths: 360 });
+    // A debt from a server that predates them sends none of them back.
+    expect(buildDebtPatch(VISA, formFor(VISA))).toEqual({ version: VISA.version });
+  });
+
+  it('sends a new type alone, and nothing when the type is unchanged', () => {
+    expect(buildDebtPatch(VISA, formFor(VISA, { type: 'MORTGAGE' }))).toEqual({
+      version: 3,
+      type: 'MORTGAGE',
+    });
+    expect('type' in buildDebtPatch(VISA, formFor(VISA))).toBe(false);
+  });
+
   it('treats 118 and 118.0000 as the same minimum', () => {
     expect('minimumPayment' in buildDebtPatch(VISA, formFor(VISA, { minimumPayment: '118' }))).toBe(
       false,
@@ -198,7 +247,7 @@ describe('buildDebtCreate', () => {
   const filled: DebtFormValue = {
     ...newDebtForm(),
     name: '  Car loan  ',
-    kind: 'INSTALLMENT',
+    type: 'CAR_LOAN',
     servicer: 'Alpine Auto Finance',
     balance: '10650.00',
     balanceDate: '2026-09-01',
@@ -210,12 +259,42 @@ describe('buildDebtCreate', () => {
     expect(buildDebtCreate(filled)).toEqual({
       name: 'Car loan',
       kind: 'INSTALLMENT',
+      type: 'CAR_LOAN',
       servicer: 'Alpine Auto Finance',
       balance: '10650.00',
       balanceDate: '2026-09-01',
       apr: '6.4',
       minimumPayment: '342.00',
     });
+  });
+
+  it('confirms the split of a bill it is saved with, sending only the parts typed', () => {
+    const withBill = buildDebtCreate({ ...filled, billId: 'bil-1', escrowPerPayment: ' 600 ' });
+
+    expect(withBill).toEqual(
+      expect.objectContaining({
+        billId: 'bil-1',
+        escrowPerPayment: '600',
+        billSplitConfirmed: true,
+      }),
+    );
+    expect('insurancePerPayment' in withBill).toBe(false);
+    // Without a bill there is no split to confirm, and nothing new is sent.
+    const plain = buildDebtCreate(filled);
+    expect('billSplitConfirmed' in plain).toBe(false);
+    expect('noRollOver' in plain).toBe(false);
+  });
+
+  it('sends the kind a type decides beside it, for a server that requires the kind', () => {
+    expect(buildDebtCreate({ ...filled, type: 'CREDIT_CARD' })).toEqual(
+      expect.objectContaining({ kind: 'CREDIT_CARD', type: 'CREDIT_CARD' }),
+    );
+    expect(buildDebtCreate({ ...filled, type: 'LINE_OF_CREDIT' })).toEqual(
+      expect.objectContaining({ kind: 'CREDIT_CARD', type: 'LINE_OF_CREDIT' }),
+    );
+    expect(buildDebtCreate({ ...filled, type: 'OTHER' })).toEqual(
+      expect.objectContaining({ kind: 'INSTALLMENT', type: 'OTHER' }),
+    );
   });
 
   it('omits what nobody filled in rather than sending blanks the server would refuse', () => {
@@ -334,7 +413,7 @@ describe('monthsBetween', () => {
 describe('the display helpers', () => {
   it('gives a neutral word for anything this client has never heard of', () => {
     expect(termSourceKey('WHATEVER')).toBe('debt.source.unknown');
-    expect(debtKindKey('MORTGAGE')).toBe('debt.kind.unknown');
+    expect(debtTypeKey('BOAT_LOAN')).toBe('debt.type.unknown');
     expect(balanceSourceKey('GUESSED')).toBe('debt.balanceSource.unknown');
     expect(provenanceKey('IMPORTED')).toBe('debt.provenance.unknown');
     expect(strategyKey('CHAOS')).toBe('debt.strategy.unknown');

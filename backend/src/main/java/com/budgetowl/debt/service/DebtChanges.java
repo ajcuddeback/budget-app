@@ -20,11 +20,13 @@ import java.util.UUID;
  *
  * @param monthsLeft and {@code payoffMonth}: the two faces of one unknown. Entering either clears
  *     the other; releasing either releases the horizon. Entering both at once is a {@code 400}
+ * @param type sets the kind as well; {@code kind} alone keeps a type that fits it
  * @param version the debt's version, required
  */
 public record DebtChanges(
         String name,
         String kind,
+        String type,
         Change<String> servicer,
         String minimumPayment,
         Change<String> originalBalance,
@@ -35,7 +37,13 @@ public record DebtChanges(
         Change<UUID> accountId,
         Change<UUID> billId,
         Change<Integer> customOrder,
+        Change<String> payUrl,
+        OptionalTerms optional,
         long version) {
+
+    public DebtChanges {
+        optional = optional == null ? OptionalTerms.none() : optional;
+    }
 
     /** Redacted — see {@code NewDebt}. */
     @Override

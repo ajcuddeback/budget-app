@@ -4,6 +4,9 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.PayingOccurrence;
+import com.budgetowl.card.domain.CardItems;
+import com.budgetowl.card.persistence.CardItemPaymentRepository;
+import com.budgetowl.card.persistence.ItemPayment;
 import com.budgetowl.category.domain.Category;
 import com.budgetowl.category.persistence.CategoryRepository;
 import com.budgetowl.common.AmountText;
@@ -18,6 +21,8 @@ import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.envelope.domain.EnvelopeEntry;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
 import com.budgetowl.envelope.persistence.FiledEntry;
+import com.budgetowl.goal.persistence.FundingContribution;
+import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -29,7 +34,10 @@ import com.budgetowl.transaction.domain.TransactionStatus;
 import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionView.BillLink;
+import com.budgetowl.transaction.service.TransactionView.CardItemLink;
 import com.budgetowl.transaction.service.TransactionView.EnvelopeLink;
+import com.budgetowl.transaction.service.TransactionView.GoalLink;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -95,6 +103,8 @@ public class TransactionService {
     private final MembershipService memberships;
     private final EnvelopeEntryRepository envelopeEntries;
     private final BillOccurrenceRepository billOccurrences;
+    private final CardItemPaymentRepository cardItems;
+    private final GoalContributionRepository goalContributions;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -104,7 +114,9 @@ public class TransactionService {
             PayeeService payeeService,
             MembershipService memberships,
             EnvelopeEntryRepository envelopeEntries,
-            BillOccurrenceRepository billOccurrences) {
+            BillOccurrenceRepository billOccurrences,
+            CardItemPaymentRepository cardItems,
+            GoalContributionRepository goalContributions) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -113,6 +125,8 @@ public class TransactionService {
         this.memberships = memberships;
         this.envelopeEntries = envelopeEntries;
         this.billOccurrences = billOccurrences;
+        this.cardItems = cardItems;
+        this.goalContributions = goalContributions;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -216,13 +230,17 @@ public class TransactionService {
         // The account cannot change, so its currency is fixed for the life of the row — which is
         // what lets an amount be re-stated without the caller naming a currency.
         Account account = requireAccount(transaction.accountId(), householdId);
+        holdIfCard(householdId, account);
 
         if (changes.date() != null) {
             transaction.on(changes.date());
         }
         if (changes.amount() != null) {
-            transaction.correctAmount(
-                    money(changes.amount(), account.currency()), account.currency());
+            Money amount = money(changes.amount(), account.currency());
+            if (amount.amount().compareTo(transaction.amount()) != 0) {
+                requireNotPaidCardItem(householdId, transaction);
+            }
+            transaction.correctAmount(amount, account.currency());
         }
         switch (changes.payeeName()) {
             case Change.Unchanged<String> ignored -> {
@@ -322,6 +340,8 @@ public class TransactionService {
         Transaction transaction = require(transactionId, householdId);
 
         requireNotHalfOfATransfer(transaction);
+        holdIfCard(householdId, requireAccount(transaction.accountId(), householdId));
+        requireNotPaidCardItem(householdId, transaction);
 
         // A purchase logged with "Paid with" is one record in two places, so it goes from both. An
         // entry merely put in an envelope is detached by fk_envelope_entries_transaction and keeps
@@ -551,6 +571,32 @@ public class TransactionService {
     }
 
     /**
+     * Takes the card's row lock when the row is on a card, before anything about what paid it is
+     * read. <b>Pay from</b> takes the same lock first, so an edit or a delete of an item and a
+     * payment of it queue: whichever goes second sees what the first committed, rather than each
+     * deciding against a picture the other is about to change. {@code V25}'s trigger holds the item
+     * row as well, the backstop for any path that does not come through here.
+     */
+    private void holdIfCard(UUID householdId, Account account) {
+        if (account.isCard()) {
+            accounts.findByIdAndHouseholdIdForUpdate(account.id(), householdId);
+        }
+    }
+
+    /**
+     * A card item a payment paid any of keeps the amount it was paid at and stays. Undoing the
+     * payment is the way back. {@code V25}'s trigger and foreign key say the same for every other
+     * path.
+     */
+    private void requireNotPaidCardItem(UUID householdId, Transaction transaction) {
+        if (!cardItems.paymentsOf(householdId, List.of(transaction.id())).isEmpty()) {
+            throw new ConflictException(
+                    ErrorCode.CARD_ITEM_PAID,
+                    "a payment has paid this card item; undo the payment first");
+        }
+    }
+
+    /**
      * Refuses a row that is one leg of a transfer.
      *
      * <p>A transfer is a pair and is edited and removed as one (ADR-0033). Acting on a single leg
@@ -599,6 +645,7 @@ public class TransactionService {
         for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)) {
             accountsById.put(account.id(), account);
         }
+        Map<UUID, CardItemLink> cardItemsById = cardItemLinks(householdId, found, accountsById);
 
         Map<UUID, Category> categoriesById = new HashMap<>();
         if (!categoryIds.isEmpty()) {
@@ -646,6 +693,12 @@ public class TransactionService {
                     paying.transactionId(),
                     new BillLink(paying.billId(), paying.billName(), paying.dueDate()));
         }
+        Map<UUID, GoalLink> goalsById = new HashMap<>();
+        for (FundingContribution funding : goalContributions.findFunding(householdId, ids)) {
+            goalsById.put(
+                    funding.transactionId(),
+                    new GoalLink(funding.goalId(), funding.goalName(), funding.contributionId()));
+        }
 
         List<TransactionView> views = new ArrayList<>(found.size());
         for (Transaction transaction : found) {
@@ -656,9 +709,65 @@ public class TransactionService {
                             categoriesById,
                             payeeNames,
                             envelopesById.get(transaction.id()),
-                            billsById.get(transaction.id())));
+                            billsById.get(transaction.id()),
+                            cardItemsById.get(transaction.id()),
+                            goalsById.get(transaction.id())));
         }
         return views;
+    }
+
+    /**
+     * Each card item among {@code found}, with what is still owed and the latest payment that paid
+     * any of it: one query for the allocations and at most one for the accounts they came from.
+     * {@code accountsById} gains those accounts.
+     */
+    private Map<UUID, CardItemLink> cardItemLinks(
+            UUID householdId, List<Transaction> found, Map<UUID, Account> accountsById) {
+        Map<UUID, Transaction> items = new HashMap<>();
+        for (Transaction transaction : found) {
+            Account account = accountsById.get(transaction.accountId());
+            if (account != null && CardItems.isItem(account, transaction)) {
+                items.put(transaction.id(), transaction);
+            }
+        }
+        if (items.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, BigDecimal> paid = new HashMap<>();
+        Map<UUID, ItemPayment> latest = new HashMap<>();
+        Set<UUID> sources = new HashSet<>();
+        for (ItemPayment payment : cardItems.paymentsOf(householdId, items.keySet())) {
+            paid.merge(payment.itemId(), payment.amount(), BigDecimal::add);
+            latest.merge(
+                    payment.itemId(),
+                    payment,
+                    (one, other) -> other.paymentDate().isAfter(one.paymentDate()) ? other : one);
+            if (!accountsById.containsKey(payment.fromAccountId())) {
+                sources.add(payment.fromAccountId());
+            }
+        }
+        if (!sources.isEmpty()) {
+            for (Account source : accounts.findAllByHouseholdIdAndIdIn(householdId, sources)) {
+                accountsById.put(source.id(), source);
+            }
+        }
+        Map<UUID, CardItemLink> links = new HashMap<>();
+        for (Transaction item : items.values()) {
+            Account card = accountsById.get(item.accountId());
+            BigDecimal owed =
+                    item.amount().negate().subtract(paid.getOrDefault(item.id(), BigDecimal.ZERO));
+            ItemPayment last = latest.get(item.id());
+            Account source = last == null ? null : accountsById.get(last.fromAccountId());
+            links.put(
+                    item.id(),
+                    new CardItemLink(
+                            Money.of(owed, card.currency()),
+                            last == null ? null : last.paymentDate(),
+                            source == null ? null : source.id(),
+                            source == null ? null : source.name(),
+                            last == null ? null : last.transferGroupId()));
+        }
+        return links;
     }
 
     private static TransactionView view(
@@ -667,7 +776,9 @@ public class TransactionService {
             Map<UUID, Category> categoriesById,
             Map<UUID, String> payeeNames,
             EnvelopeLink envelope,
-            BillLink bill) {
+            BillLink bill,
+            CardItemLink cardItem,
+            GoalLink goal) {
 
         Account account = accountsById.get(transaction.accountId());
         // Unreachable through the API — fk_transactions_account guarantees the row exists and
@@ -707,9 +818,12 @@ public class TransactionService {
                 transaction.isTransfer(),
                 envelope,
                 bill,
+                cardItem,
+                transaction.cardCharge().orElse(null),
                 transaction.createdAt(),
                 transaction.updatedAt(),
-                transaction.version());
+                transaction.version(),
+                goal);
     }
 
     /**

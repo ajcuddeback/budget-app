@@ -120,6 +120,97 @@
       />
     </div>
 
+    @if (isCard()) {
+      <div class="stack" role="group" aria-labelledby="account-card-terms">
+        <p class="field-label" id="account-card-terms">{{ 'accounts.cardTerms' | t }}</p>
+        <p class="field-hint">{{ 'accounts.cardTermsHint' | t }}</p>
+
+        <div class="field">
+          <label for="account-credit-limit">{{ 'accounts.creditLimit' | t }}</label>
+          <input
+            id="account-credit-limit"
+            class="input"
+            type="text"
+            formControlName="creditLimit"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            dir="ltr"
+            aria-describedby="account-credit-limit-error"
+            [attr.aria-invalid]="
+              form.controls.creditLimit.invalid && form.controls.creditLimit.touched ? 'true' : null
+            "
+          />
+          <app-field-error
+            [control]="form.controls.creditLimit"
+            errorId="account-credit-limit-error"
+          />
+        </div>
+
+        <div class="cluster">
+          <div class="field">
+            <label for="account-statement-day">{{ 'accounts.statementDay' | t }}</label>
+            <input
+              id="account-statement-day"
+              class="input"
+              type="text"
+              formControlName="statementDay"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="2"
+              aria-describedby="account-day-hint account-statement-day-error"
+              [attr.aria-invalid]="
+                form.controls.statementDay.invalid && form.controls.statementDay.touched
+                  ? 'true'
+                  : null
+              "
+            />
+            <app-field-error
+              [control]="form.controls.statementDay"
+              errorId="account-statement-day-error"
+            />
+          </div>
+          <div class="field">
+            <label for="account-due-day">{{ 'accounts.dueDay' | t }}</label>
+            <input
+              id="account-due-day"
+              class="input"
+              type="text"
+              formControlName="dueDay"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="2"
+              aria-describedby="account-day-hint account-due-day-error"
+              [attr.aria-invalid]="
+                form.controls.dueDay.invalid && form.controls.dueDay.touched ? 'true' : null
+              "
+            />
+            <app-field-error [control]="form.controls.dueDay" errorId="account-due-day-error" />
+          </div>
+        </div>
+        <p class="field-hint" id="account-day-hint">{{ 'accounts.dayHint' | t }}</p>
+
+        <div class="field">
+          <label for="account-apr">{{ 'accounts.apr' | t }}</label>
+          <input
+            id="account-apr"
+            class="input"
+            type="text"
+            formControlName="apr"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            dir="ltr"
+            aria-describedby="account-apr-error"
+            [attr.aria-invalid]="
+              form.controls.apr.invalid && form.controls.apr.touched ? 'true' : null
+            "
+          />
+          <app-field-error [control]="form.controls.apr" errorId="account-apr-error" />
+        </div>
+      </div>
+    }
+
     <div class="dialog-actions">
       <button type="button" class="btn btn-secondary" (click)="closed.emit()">
         {{ 'common.cancel' | t }}

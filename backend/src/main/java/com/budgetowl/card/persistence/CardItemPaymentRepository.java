@@ -1,0 +1,150 @@
+package com.budgetowl.card.persistence;
+
+import com.budgetowl.card.domain.CardItemPayment;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+/**
+ * Card items and the payments that paid them. Every method takes the household, and every
+ * transaction it reads is held to that household as well as the allocation (ADR-0017).
+ *
+ * <p>The card-item predicate here is {@code CardItems.isItem} in JPQL: money leaving the card, not
+ * a transfer leg, recorded at or after {@code :since}.
+ */
+public interface CardItemPaymentRepository extends Repository<CardItemPayment, UUID> {
+
+    CardItemPayment saveAndFlush(CardItemPayment payment);
+
+    /** The card's unpaid items, oldest first and then in the order they were recorded. */
+    @Query(
+            """
+            select new com.budgetowl.card.persistence.CardItemRow(
+                       t.id, t.accountId, t.date, t.payeeId, t.note, t.cardCharge, t.amount,
+                       t.transferGroupId, t.createdAt,
+                       (select sum(a.amount) from CardItemPayment a
+                         where a.itemId = t.id and a.householdId = :householdId))
+            from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :cardId
+              and t.amount < 0
+              and t.transferGroupId is null
+              and t.createdAt >= :since
+              and -t.amount > coalesce((select sum(a.amount) from CardItemPayment a
+                                         where a.itemId = t.id
+                                           and a.householdId = :householdId), 0)
+            order by t.date asc, t.createdAt asc, t.id asc
+            """)
+    List<CardItemRow> unpaidItems(
+            @Param("householdId") UUID householdId,
+            @Param("cardId") UUID cardId,
+            @Param("since") Instant since,
+            Pageable pageable);
+
+    /** How many of the card's items are unpaid, all of them. */
+    @Query(
+            """
+            select count(t) from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :cardId
+              and t.amount < 0
+              and t.transferGroupId is null
+              and t.createdAt >= :since
+              and -t.amount > coalesce((select sum(a.amount) from CardItemPayment a
+                                         where a.itemId = t.id
+                                           and a.householdId = :householdId), 0)
+            """)
+    long countUnpaidItems(
+            @Param("householdId") UUID householdId,
+            @Param("cardId") UUID cardId,
+            @Param("since") Instant since);
+
+    /** The sum of every card item on the card, paid or not: negative, or null for none. */
+    @Query(
+            """
+            select sum(t.amount) from Transaction t
+            where t.householdId = :householdId
+              and t.accountId = :cardId
+              and t.amount < 0
+              and t.transferGroupId is null
+              and t.createdAt >= :since
+            """)
+    BigDecimal itemsTotal(
+            @Param("householdId") UUID householdId,
+            @Param("cardId") UUID cardId,
+            @Param("since") Instant since);
+
+    /** What payments have paid of the card's items, all of them: or null for nothing. */
+    @Query(
+            """
+            select sum(a.amount) from CardItemPayment a, Transaction t
+            where a.householdId = :householdId
+              and t.householdId = :householdId
+              and t.id = a.itemId
+              and t.accountId = :cardId
+            """)
+    BigDecimal paidOfItems(@Param("householdId") UUID householdId, @Param("cardId") UUID cardId);
+
+    /** These transactions as card items, with what each has been paid, in one query. */
+    @Query(
+            """
+            select new com.budgetowl.card.persistence.CardItemRow(
+                       t.id, t.accountId, t.date, t.payeeId, t.note, t.cardCharge, t.amount,
+                       t.transferGroupId, t.createdAt,
+                       (select sum(a.amount) from CardItemPayment a
+                         where a.itemId = t.id and a.householdId = :householdId))
+            from Transaction t
+            where t.householdId = :householdId
+              and t.id in :ids
+            """)
+    List<CardItemRow> items(
+            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+
+    /** Every allocation against these items, with the payment it came from. */
+    @Query(
+            """
+            select new com.budgetowl.card.persistence.ItemPayment(
+                       a.itemId, a.amount, pay.date, pay.transferGroupId, source.accountId)
+            from CardItemPayment a, Transaction pay, Transaction source
+            where a.householdId = :householdId
+              and a.itemId in :itemIds
+              and pay.householdId = :householdId
+              and pay.id = a.paymentId
+              and source.householdId = :householdId
+              and source.transferGroupId = pay.transferGroupId
+              and source.id <> pay.id
+            """)
+    List<ItemPayment> paymentsOf(
+            @Param("householdId") UUID householdId, @Param("itemIds") Collection<UUID> itemIds);
+
+    /**
+     * Payments into the card, newest first: every transfer leg arriving on it, whether or not
+     * <b>Pay from</b> made it, with how many items it paid.
+     */
+    @Query(
+            """
+            select new com.budgetowl.card.persistence.CardPaymentRow(
+                       pay.id, pay.transferGroupId, pay.date, pay.amount, source.accountId,
+                       (select count(a) from CardItemPayment a
+                         where a.paymentId = pay.id and a.householdId = :householdId))
+            from Transaction pay, Transaction source
+            where pay.householdId = :householdId
+              and pay.accountId = :cardId
+              and pay.amount > 0
+              and pay.transferGroupId is not null
+              and source.householdId = :householdId
+              and source.transferGroupId = pay.transferGroupId
+              and source.id <> pay.id
+            order by pay.date desc, pay.createdAt desc, pay.id desc
+            """)
+    List<CardPaymentRow> payments(
+            @Param("householdId") UUID householdId,
+            @Param("cardId") UUID cardId,
+            Pageable pageable);
+}

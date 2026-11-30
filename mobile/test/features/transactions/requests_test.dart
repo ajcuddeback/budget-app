@@ -146,6 +146,24 @@ void main() {
       );
     });
 
+    test('a goal it counts toward is sent only when one is chosen', () {
+      expect(createTransferBody(move(), crossCurrency: false).containsKey('goalId'), isFalse);
+      final toward = move();
+      expect(
+        createTransferBody(
+          TransferForm(
+            fromAccountId: toward.fromAccountId,
+            toAccountId: toward.toAccountId,
+            date: toward.date,
+            amount: toward.amount,
+            goalId: 'gol-0002',
+          ),
+          crossCurrency: false,
+        )['goalId'],
+        'gol-0002',
+      );
+    });
+
     test('an edit sends only what changed, and no accounts', () {
       expect(transferPatch(transfer, move(received: '92.5')), {'version': 0});
       expect(transferPatch(transfer, move(amount: '101', received: '92.5')), {

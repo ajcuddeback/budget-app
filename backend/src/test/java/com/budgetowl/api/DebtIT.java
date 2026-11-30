@@ -62,6 +62,187 @@ class DebtIT extends ApiTestBase {
         assertThat(created.stringField("balanceSource")).isEqualTo("CONFIRMED");
     }
 
+    // ------------------------------------------------------------------------------- types
+
+    @Test
+    void a_debt_without_a_type_takes_its_kinds_own_as_an_older_client_sends_it() {
+        Household household = seedHousehold();
+
+        ApiResponse card = createOfKind(household, "Visa", "CREDIT_CARD", null);
+        ApiResponse loan = createOfKind(household, "Car", "INSTALLMENT", null);
+
+        assertThat(card.status()).isEqualTo(201);
+        assertThat(card.stringField("type")).isEqualTo("CREDIT_CARD");
+        assertThat(loan.status()).isEqualTo(201);
+        assertThat(loan.stringField("kind")).isEqualTo("INSTALLMENT");
+        assertThat(loan.stringField("type")).isEqualTo("OTHER");
+    }
+
+    @Test
+    void a_type_is_stored_beside_its_kind_and_listed_with_the_debt() {
+        Household household = seedHousehold();
+
+        ApiResponse created = createOfKind(household, "Home", "INSTALLMENT", "MORTGAGE");
+
+        assertThat(created.status()).isEqualTo(201);
+        assertThat(created.stringField("kind")).isEqualTo("INSTALLMENT");
+        assertThat(created.stringField("type")).isEqualTo("MORTGAGE");
+        assertThat(household.owner().get("/api/debts").body())
+                .contains("\"kind\":\"INSTALLMENT\",\"type\":\"MORTGAGE\"");
+    }
+
+    @Test
+    void a_line_of_credit_revolves_like_a_card() {
+        Household household = seedHousehold();
+
+        ApiResponse created = createOfKind(household, "Overdraft", "CREDIT_CARD", "LINE_OF_CREDIT");
+        ApiResponse asALoan = createOfKind(household, "Overdraft", "INSTALLMENT", "LINE_OF_CREDIT");
+
+        assertThat(created.status()).isEqualTo(201);
+        assertThat(created.stringField("kind")).isEqualTo("CREDIT_CARD");
+        assertThat(created.stringField("type")).isEqualTo("LINE_OF_CREDIT");
+        assertThat(asALoan.status()).isEqualTo(400);
+        assertThat(asALoan.body()).contains("\"field\":\"type\"");
+        // An older client's kind alone keeps it, because it fits.
+        UUID id = UUID.fromString(created.stringField("id"));
+        assertThat(patchKind(household, id, "CREDIT_CARD").stringField("type"))
+                .isEqualTo("LINE_OF_CREDIT");
+    }
+
+    @Test
+    void a_type_of_the_other_kind_or_no_kind_at_all_is_refused_and_stores_nothing() {
+        Household household = seedHousehold();
+
+        ApiResponse revolvingMortgage = createOfKind(household, "Home", "CREDIT_CARD", "MORTGAGE");
+        ApiResponse installmentCard = createOfKind(household, "Visa", "INSTALLMENT", "CREDIT_CARD");
+        ApiResponse unknown = createOfKind(household, "Boat", "INSTALLMENT", "BOAT_LOAN");
+
+        for (ApiResponse refused : List.of(revolvingMortgage, installmentCard, unknown)) {
+            assertThat(refused.status()).isEqualTo(400);
+            assertThat(refused.stringField("code")).isEqualTo("validation-failed");
+            assertThat(refused.body()).contains("\"field\":\"type\"");
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM debts", Long.class)).isZero();
+    }
+
+    @Test
+    void a_patch_naming_a_type_changes_the_kind_with_it() {
+        Household household = seedHousehold();
+        UUID debt = createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
+        long version = household.owner().get("/api/debts/" + debt).numberField("version");
+
+        ApiResponse retyped =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + debt,
+                                """
+                                {"type":"STUDENT_LOAN","version":%d}
+                                """
+                                        .formatted(version));
+
+        assertThat(retyped.status()).isEqualTo(200);
+        assertThat(retyped.stringField("type")).isEqualTo("STUDENT_LOAN");
+        assertThat(retyped.stringField("kind")).isEqualTo("INSTALLMENT");
+    }
+
+    @Test
+    void a_patch_with_an_unknown_type_or_a_type_its_kind_disagrees_with_is_refused_unechoed() {
+        Household household = seedHousehold();
+        UUID debt =
+                UUID.fromString(
+                        createOfKind(household, "Car", "INSTALLMENT", "CAR_LOAN")
+                                .stringField("id"));
+        long version = household.owner().get("/api/debts/" + debt).numberField("version");
+
+        ApiResponse unknown =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + debt,
+                                """
+                                {"type":"HOVERCRAFT_LOAN","version":%d}
+                                """
+                                        .formatted(version));
+        ApiResponse disagreeing =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + debt,
+                                """
+                                {"kind":"CREDIT_CARD","type":"MEDICAL","version":%d}
+                                """
+                                        .formatted(version));
+        ApiResponse tooLong =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + debt,
+                                """
+                                {"type":"%s","version":%d}
+                                """
+                                        .formatted("Q".repeat(33), version));
+
+        for (ApiResponse refused : List.of(unknown, disagreeing, tooLong)) {
+            assertThat(refused.status()).isEqualTo(400);
+            assertThat(refused.stringField("code")).isEqualTo("validation-failed");
+            assertThat(refused.body())
+                    .contains("\"field\":\"type\"")
+                    .doesNotContain("HOVERCRAFT")
+                    .doesNotContain("MEDICAL")
+                    .doesNotContain("QQQQ");
+        }
+        ApiResponse after = household.owner().get("/api/debts/" + debt);
+        assertThat(after.stringField("type")).isEqualTo("CAR_LOAN");
+        assertThat(after.stringField("kind")).isEqualTo("INSTALLMENT");
+    }
+
+    @Test
+    void an_older_clients_kind_alone_keeps_a_type_that_fits_and_replaces_one_that_does_not() {
+        Household household = seedHousehold();
+        UUID debt =
+                UUID.fromString(
+                        createOfKind(household, "Car", "INSTALLMENT", "CAR_LOAN")
+                                .stringField("id"));
+
+        ApiResponse sameKind = patchKind(household, debt, "INSTALLMENT");
+        ApiResponse otherKind = patchKind(household, debt, "CREDIT_CARD");
+
+        assertThat(sameKind.stringField("type")).isEqualTo("CAR_LOAN");
+        assertThat(otherKind.status()).isEqualTo(200);
+        assertThat(otherKind.stringField("kind")).isEqualTo("CREDIT_CARD");
+        assertThat(otherKind.stringField("type")).isEqualTo("CREDIT_CARD");
+    }
+
+    private static ApiResponse createOfKind(
+            Household household, String name, String kind, String type) {
+        return household
+                .owner()
+                .post(
+                        "/api/debts",
+                        """
+                        {"name":"%s","kind":"%s",%s"balance":"6180.0000","balanceDate":"%s",
+                         "apr":"22.900","minimumPayment":"118.0000"}
+                        """
+                                .formatted(
+                                        name,
+                                        kind,
+                                        type == null ? "" : "\"type\":\"" + type + "\",",
+                                        TODAY));
+    }
+
+    private static ApiResponse patchKind(Household household, UUID debt, String kind) {
+        long version = household.owner().get("/api/debts/" + debt).numberField("version");
+        return household
+                .owner()
+                .patch(
+                        "/api/debts/" + debt,
+                        """
+                        {"kind":"%s","version":%d}
+                        """
+                                .formatted(kind, version));
+    }
+
     @Test
     void amounts_and_the_rate_keep_every_digit_across_the_wire() {
         Household household = seedHousehold();
@@ -1800,6 +1981,7 @@ class DebtIT extends ApiTestBase {
                 new Endpoint("POST", "/api/debts/{id}/archive", null),
                 new Endpoint("POST", "/api/debts/{id}/unarchive", null),
                 new Endpoint("GET", "/api/debts/{id}/payments", null),
+                new Endpoint("GET", "/api/debts/{id}/schedule", null),
                 new Endpoint(
                         "POST",
                         "/api/debts/{id}/payments",

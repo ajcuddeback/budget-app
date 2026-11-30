@@ -17,8 +17,10 @@ import {
   type,
 } from '../../../testing/helpers';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { Asset } from '../../assets/data/asset.models';
+import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
-import { Debt, DebtDetail, DebtPayment, SeriesPoint } from '../data/debt.models';
+import { Debt, DebtDetail, DebtPayment, Schedule, SeriesPoint } from '../data/debt.models';
 import { DebtsService } from '../data/debts.service';
 import { DebtDetailPage } from './debt-detail.page';
 
@@ -27,6 +29,7 @@ const VISA: Debt = {
   id: 'deb-0001',
   name: 'Visa',
   kind: 'CREDIT_CARD',
+  type: 'CREDIT_CARD',
   servicer: 'Chase',
   currency: 'GBP',
   balance: '6180.0000',
@@ -156,6 +159,7 @@ describe('DebtDetailPage', () => {
     unarchive: vi.fn(),
     confirmBalance: vi.fn(),
     payments: vi.fn(),
+    schedule: vi.fn(),
     previewPayment: vi.fn(),
     logPayment: vi.fn(),
     correctPayment: vi.fn(),
@@ -163,12 +167,15 @@ describe('DebtDetailPage', () => {
   };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
+  const assetsService = { securing: vi.fn() };
 
   async function render(
     options: {
+      secured?: Asset;
       role?: HouseholdRole;
       detail?: DebtDetail;
       payments?: readonly DebtPayment[];
+      schedule?: Schedule | null;
       siblings?: readonly Debt[];
       route?: { paramMap: BehaviorSubject<Map<string, string>> };
     } = {},
@@ -183,6 +190,7 @@ describe('DebtDetailPage', () => {
 
     const payments = options.payments ?? [LOGGED, CORRECTION];
     debtsService.previewPayment.mockReturnValue(of(PREVIEW));
+    debtsService.schedule.mockReturnValue(of(options.schedule ?? null));
     debtsService.get.mockReturnValue(of(options.detail ?? detailOf(VISA)));
     debtsService.payments.mockReturnValue(
       of({
@@ -209,6 +217,10 @@ describe('DebtDetailPage', () => {
     billsService.list.mockReturnValue(
       of({ content: [], total: '0', outstanding: '0', overdue: '0', currency: 'GBP' }),
     );
+    const secured = options.secured ? [options.secured] : [];
+    assetsService.securing.mockReturnValue(
+      of({ content: secured, page: 0, size: 1, totalElements: secured.length, totalPages: 1 }),
+    );
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -220,6 +232,7 @@ describe('DebtDetailPage', () => {
         { provide: DebtsService, useValue: debtsService },
         { provide: AccountsService, useValue: accountsService },
         { provide: BillsService, useValue: billsService },
+        { provide: AssetsService, useValue: assetsService },
         {
           provide: ActivatedRoute,
           useValue: (options.route ?? {
@@ -246,6 +259,46 @@ describe('DebtDetailPage', () => {
     }
     return found;
   };
+
+  it('states the equity in the asset this debt secures, from the server’s figures', async () => {
+    const fixture = await render({
+      secured: {
+        id: 'ast-0001',
+        name: 'Home',
+        kind: 'PROPERTY',
+        currency: 'GBP',
+        valuation: 'MANUAL',
+        value: '410000.0000',
+        valueAsOf: '2026-11-02',
+        metal: null,
+        quantity: null,
+        unit: null,
+        purity: null,
+        price: null,
+        debtId: 'deb-0001',
+        debtName: 'Mortgage',
+        debtBalance: '268000.0000',
+        debtCurrency: 'GBP',
+        equity: '142000.0000',
+        equityReason: null,
+        note: null,
+        createdAt: '2026-11-02T09:00:00Z',
+        updatedAt: '2026-11-02T09:00:00Z',
+        version: 1,
+      },
+    });
+
+    expect(text(fixture)).toContain(
+      'Home equity £142,000.00 · value £410,000.00, owed £268,000.00, updated November 2026',
+    );
+    expect(assetsService.securing).toHaveBeenCalledWith('deb-0001');
+  });
+
+  it('says nothing about equity for a debt no asset secures', async () => {
+    const fixture = await render();
+
+    expect(text(fixture)).not.toContain('equity');
+  });
 
   it('tags what it worked out, names what the plan assigned, and leaves your own word unmarked', () => {
     // Three labels, not two. This is the whole point of the panel: a figure the app worked out
@@ -293,6 +346,28 @@ describe('DebtDetailPage', () => {
     // `Solved` means "this was worked out", and there is nothing here to have been worked out.
     expect(cell.querySelector('.tag')).toBeNull();
     expect(text(fixture)).not.toContain('0%');
+  });
+
+  it('asks for the rate instead of showing a saving worked out at 0%', async () => {
+    const noRate: Debt = { ...VISA, apr: null, aprDerivable: false, aprSource: 'SOLVED' };
+    const fixture = await render({
+      detail: detailOf(noRate, {
+        interestSaved: {
+          baselineInterest: null,
+          planInterest: null,
+          saved: null,
+          baselinePayoffMonth: null,
+          planPayoffMonth: null,
+          monthsSooner: null,
+          reason: 'rate-unknown',
+          excludedNoRate: 0,
+        },
+        beforeAfter: null,
+      }),
+    });
+
+    expect(text(fixture)).toContain('Add the interest rate to see interest saved.');
+    expect(text(fixture)).not.toContain('You save');
   });
 
   it('shows an absent starting balance as absent, not as zero', async () => {
@@ -864,5 +939,131 @@ describe('DebtDetailPage', () => {
     expect(links.map((link) => link.textContent?.trim())).toEqual(['1 Visa', '2 Car loan']);
     expect(links[1].getAttribute('href')).toBe('/debt-plan/deb-0002');
     expect(links[0].getAttribute('aria-current')).toBe('page');
+  });
+
+  // --------------------------------------- bill split, both dates, interest saved, schedule
+
+  const BILL = {
+    schedule: 'MONTHLY' as const,
+    paymentsPerYear: 12,
+    billAmount: '2100.0000',
+    minimumPerPayment: '1346.6800',
+    escrow: '0.0000',
+    insurance: '0.0000',
+    fees: '0.0000',
+    towardTheLoan: '1346.6800',
+    extraPerPayment: '0.0000',
+    partsExceedBill: false,
+    needsConfirming: true,
+    unexplained: '753.3200',
+  };
+
+  it('asks what a bill above the minimum carries, and sends the parts with the answer', async () => {
+    const fixture = await render({ detail: detailOf({ ...VISA, billPayment: BILL }) });
+    const root = fixture.nativeElement as HTMLElement;
+    debtsService.update.mockReturnValue(of(detailOf(VISA)));
+
+    expect(text(fixture)).toContain(
+      'Your £2,100.00 bill is £753.32 more than the £1,346.68 minimum. What is the rest?',
+    );
+    type(root, '#split-escrow', '600');
+    buttonNamed(root, 'Save what the bill pays').click();
+    await settle(fixture);
+
+    expect(debtsService.update).toHaveBeenCalledWith('deb-0001', {
+      version: VISA.version,
+      billSplitConfirmed: true,
+      escrowPerPayment: '600',
+    });
+  });
+
+  it('says what each payment of a confirmed bill does, in the server’s figures', async () => {
+    const fixture = await render({
+      detail: detailOf({
+        ...VISA,
+        billPayment: {
+          ...BILL,
+          escrow: '600.0000',
+          towardTheLoan: '1500.0000',
+          extraPerPayment: '153.3200',
+          needsConfirming: false,
+          unexplained: '0.0000',
+        },
+      }),
+    });
+
+    expect(text(fixture)).toContain('£2,100.00 payment: £1,500.00 to the loan (£153.32 extra).');
+    expect(text(fixture)).toContain('The rest of each payment: £600.00 escrow.');
+    expect(text(fixture)).not.toContain('What is the rest?');
+  });
+
+  it('shows both dates for a debt the plan pays off sooner, with the roll-over month', async () => {
+    const fixture = await render({
+      detail: detailOf({
+        ...VISA,
+        payoffMonth: '2052-05',
+        planPayoffMonth: '2035-04',
+        rollOver: {
+          fromMonth: '2030-12',
+          afterDebtId: 'deb-0002',
+          afterName: 'Suncoast',
+          amount: '4279.2000',
+          ownPayment: '1346.6800',
+          rolledIn: '2932.5200',
+        },
+      }),
+    });
+
+    expect(text(fixture)).toContain(
+      'Gone by May 2052 on its own payment · April 2035 in your plan (roll-over from December 2030)',
+    );
+  });
+
+  it('collapses the schedule by year under each year’s totals', async () => {
+    const fixture = await render({
+      schedule: {
+        source: 'PLAN',
+        currency: 'GBP',
+        payoffMonth: '2027-02',
+        totalInterest: '14.1000',
+        totalPaid: '1014.1000',
+        reason: null,
+        years: [
+          {
+            year: 2027,
+            paid: '1014.1000',
+            interest: '14.1000',
+            principal: '1000.0000',
+            closingBalance: '0.0000',
+            months: [
+              {
+                month: '2027-01',
+                openingBalance: '1000.0000',
+                paid: '600.0000',
+                interest: '10.0000',
+                principal: '590.0000',
+                closingBalance: '410.0000',
+              },
+              {
+                month: '2027-02',
+                openingBalance: '410.0000',
+                paid: '414.1000',
+                interest: '4.1000',
+                principal: '410.0000',
+                closingBalance: '0.0000',
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const root = fixture.nativeElement as HTMLElement;
+
+    const year = root.querySelector('details.schedule-year');
+    expect(year?.querySelector('summary')?.textContent).toContain(
+      '2027: paid £1,014.10, of which £14.10 interest — £0.00 owed at the end',
+    );
+    expect(year?.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(text(fixture)).toContain('£14.10 of interest in all, gone by February 2027.');
   });
 });

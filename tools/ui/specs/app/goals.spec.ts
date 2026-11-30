@@ -129,6 +129,25 @@ test.describe('goals, as an owner', () => {
         ui.noErrors();
     });
 
+    test('sets money aside From an account, recording the transfer into the goal’s', async ({
+        page,
+        ui,
+    }) => {
+        await page.goto('/goals/gol-0002');
+        await page.getByRole('button', { name: 'Set money aside' }).click();
+        const dialog = page.getByRole('dialog', { name: 'Set money aside for Emergency fund' });
+
+        await dialog.getByLabel('From').selectOption({ label: 'Everyday Checking' });
+        await expect(dialog.getByText(/Records the transfer into Emergency Fund too/)).toBeVisible();
+        await expect(dialog.getByText(/Nothing is added to or taken from any account/)).toHaveCount(0);
+        await ui.shot('goal-set-aside-from');
+        expect(await ui.a11y('goals, set money aside from an account')).toBe(0);
+
+        await dialog.getByLabel('From').selectOption({ label: 'Emergency Fund' });
+        await expect(dialog.getByText(/already in Emergency Fund, so nothing moves/)).toBeVisible();
+        ui.noErrors();
+    });
+
     test('takes money out through its own dialog', async ({ page, ui }) => {
         await page.goto('/goals/gol-0002');
         await page.getByRole('button', { name: 'Take money out' }).click();
@@ -179,7 +198,7 @@ test.describe('goals, as an owner', () => {
         await page.goto('/bills');
 
         const left = page.getByRole('region', { name: "What's left this month" });
-        await expect(left.getByText('Goals', { exact: true })).toBeVisible();
+        await expect(left.getByRole('button', { name: /Goals/ })).toBeVisible();
         await expect(left.getByText(/Goals count what you plan to set aside/)).toBeVisible();
         await ui.shot('bills-goals-term');
         ui.noErrors();

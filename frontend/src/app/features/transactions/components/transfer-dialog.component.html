@@ -182,6 +182,24 @@
       <app-field-error [control]="form.controls.note" errorId="transfer-note-error" />
     </div>
 
+    @if (goalChoices().length > 0) {
+      <div class="field">
+        <label for="transfer-goal">{{ 'transfers.countsToward' | t }}</label>
+        <select
+          id="transfer-goal"
+          class="input"
+          formControlName="goalId"
+          aria-describedby="transfer-goal-hint"
+        >
+          <option value="">{{ 'transfers.noGoal' | t }}</option>
+          @for (goal of goalChoices(); track goal.id) {
+            <option [value]="goal.id">{{ goal.name }}</option>
+          }
+        </select>
+        <p class="field-hint" id="transfer-goal-hint">{{ 'transfers.countsTowardHint' | t }}</p>
+      </div>
+    }
+
     <div class="cluster dialog-actions">
       <button type="submit" class="btn btn-primary" [disabled]="busy()">
         {{ (busy() ? 'common.saving' : 'common.save') | t }}

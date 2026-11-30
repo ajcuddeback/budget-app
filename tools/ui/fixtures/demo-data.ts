@@ -378,6 +378,9 @@ export const DEMO_INSTANCE_SETTINGS = {
   oidcClientSecretSet: false,
   oidcProvisioningEnabled: false,
   oidcOwnerLoginAt: null,
+  // Live metal prices (ADR-0050): off by default, and the host is the shipped default.
+  metalPricesEnabled: false as boolean,
+  metalPricesSource: 'api.gold-api.com',
   updatedAt: '2026-06-01T08:55:00Z',
   version: 3,
 } as const;
@@ -501,6 +504,10 @@ export const DEMO_ACCOUNTS = [
     balance: '-318.44',
     empty: false,
     archived: false,
+    creditLimit: '5000.00',
+    statementDay: 3,
+    dueDay: 28,
+    apr: '22.900',
     createdAt: '2026-06-02T18:40:00Z',
     updatedAt: '2026-08-09T08:15:00Z',
     version: 3,
@@ -544,6 +551,68 @@ export const DEMO_ACCOUNTS = [
  * `DEMO_TRANSACTIONS` reports `empty: false`.
  */
 export const DEMO_ACCOUNTS_ACTIVE = DEMO_ACCOUNTS.filter((account) => !account.archived);
+
+/**
+ * The Travel Card's page, as `GET /api/accounts/acc-0003/card` answers it
+ * (docs/features/money-flow.md, "Card items"). Its two August purchases are unpaid; the rest of
+ * what it owes is the opening balance from before it was tracked. Ages are counted to the
+ * captures' frozen 2026-08-20.
+ */
+export const DEMO_CARD = {
+  accountId: 'acc-0003',
+  name: 'Travel Card',
+  lastFour: '8820',
+  archived: false,
+  currency: 'USD',
+  owed: '318.44',
+  creditLimit: '5000.00',
+  utilization: '0.0637',
+  statementDay: 3,
+  dueDay: 28,
+  apr: '22.900',
+  unpaidTotal: '103.20',
+  unpaidCount: 2,
+  items: [
+    {
+      transactionId: 'txn-0004',
+      date: '2026-08-05',
+      payeeName: 'City Transit',
+      note: null,
+      charge: null,
+      amount: '-62.00',
+      owed: '62.00',
+    },
+    {
+      transactionId: 'txn-0005',
+      date: '2026-08-09',
+      payeeName: 'Corner Kitchen',
+      note: null,
+      charge: null,
+      amount: '-41.20',
+      owed: '41.20',
+    },
+  ] as {
+    transactionId: string;
+    date: string;
+    payeeName: string | null;
+    note: string | null;
+    charge: string | null;
+    amount: string;
+    owed: string;
+  }[],
+  itemsTruncated: false,
+  payments: [] as {
+    transferGroupId: string;
+    transactionId: string;
+    date: string;
+    amount: string;
+    currency: string;
+    fromAccountId: string;
+    fromAccountName: string;
+    itemsPaid: number;
+  }[],
+  debtId: null as string | null,
+};
 
 /**
  * The household's categories, in the shape `CategoryResponse` actually sends.
@@ -962,6 +1031,9 @@ export const DEMO_ENVELOPES = [
     createdAt: '2026-08-01T09:00:00Z',
     updatedAt: '2026-08-01T09:00:00Z',
     version: 0,
+    // Repeats every month from August (ADR-0051); the others are single-month envelopes.
+    repeats: true,
+    repeatsUntil: null,
   },
   {
     id: 'env-0002',
@@ -1039,6 +1111,23 @@ export const DEMO_ENVELOPES = [
 ] as const;
 
 export const DEMO_ENVELOPES_ACTIVE = DEMO_ENVELOPES.filter((envelope) => !envelope.archived);
+
+/**
+ * July's one single-month envelope that August has no envelope like: what August offers under
+ * "Repeat this every month?". Not listed in any month's envelopes, so no total moves.
+ */
+export const DEMO_ENVELOPE_OFFER = {
+  ...DEMO_ENVELOPES[1],
+  id: 'env-0006',
+  name: 'Gifts',
+  period: '2026-07',
+  amount: '60.0000',
+  remaining: '60.0000',
+  createdAt: '2026-07-01T09:00:00Z',
+  updatedAt: '2026-07-01T09:00:00Z',
+  repeats: false,
+  repeatsUntil: null,
+};
 
 /**
  * One envelope's log, with both sources present.
@@ -1229,6 +1318,11 @@ export const DEMO_BILLS = [
     amountVaries: true,
     tolerance: '22.0000',
     active: true,
+    // Paid on the Travel Card: listed on the card's page, and Mark paid preselects it.
+    paidFromAccountId: 'acc-0003',
+    paidFromAccountName: 'Travel Card',
+    paidFromAccountArchived: false,
+    paidFromCard: true,
     occurrences: [
       // £43.10 over a £120 plan that allows £22 of variation, so the app says so rather than
       // letting it pass as ordinary.
@@ -1298,6 +1392,13 @@ export const DEMO_BILLS = [
     amountVaries: false,
     tolerance: null,
     active: true,
+    // The generated car loan's billId names this bill.
+    debtId: 'deb-0002',
+    debtName: 'Car loan',
+    // Where it is paid: the generated car loan shares it, having no address of its own.
+    payUrl: 'https://www.ally.com/auto/pay',
+    payAtUrl: 'https://www.ally.com/auto/pay',
+    payAtHost: 'ally.com',
     occurrences: [occurrence('bil-0008', '2026-08-05', '342.0000')],
     createdAt: '2026-07-01T09:00:00Z',
     updatedAt: '2026-07-01T09:00:00Z',
@@ -1340,6 +1441,20 @@ export const DEMO_BILLS = [
 ] as const;
 
 export const DEMO_BILLS_ACTIVE = DEMO_BILLS.filter((bill) => bill.active);
+
+/**
+ * `byAccount`, as `BillsResponse` sends it: the Phone bill is the only one with a Paid from, and
+ * August's figure is what was paid for it, by the rule `total` uses.
+ */
+export const DEMO_BILLS_BY_ACCOUNT = [
+  {
+    accountId: 'acc-0003',
+    accountName: 'Travel Card',
+    archived: false,
+    billIds: ['bil-0003'],
+    total: '163.1000',
+  },
+] as const;
 
 /** One paycheck, in the shape `PaycheckResponse` sends. */
 function paycheck(incomeSourceId: string, payDate: string, planned: string) {
@@ -1530,6 +1645,18 @@ export const DEMO_DEBT_STATES = DEBT_STATES['GET /api/debts'];
 export const DEMO_DEBT_STATE_DETAIL = {
   'deb-9001': DEBT_STATES['GET /api/debts/deb-9001'],
   'deb-9002': DEBT_STATES['GET /api/debts/deb-9002'],
+  // A mortgage whose $2,100 bill carries $600 of escrow, before the household says so (ADR-0047).
+  'deb-9003': DEBT_STATES['GET /api/debts/deb-9003'],
+} as const;
+/** The same mortgage once the escrow is answered: $1,500 to the loan, $153.32 of it extra. */
+export const DEMO_DEBT_SPLIT_ANSWERED = DEBT_STATES['GET /api/debts/deb-9003 ANSWERED'];
+
+/** Each debt's amortization schedule, by year. */
+export const DEMO_DEBT_SCHEDULES = {
+  'deb-0001': DEBT_API['GET /api/debts/deb-0001/schedule'],
+  'deb-0002': DEBT_API['GET /api/debts/deb-0002/schedule'],
+  'deb-0003': DEBT_API['GET /api/debts/deb-0003/schedule'],
+  'deb-9003': DEBT_STATES['GET /api/debts/deb-9003/schedule'],
 } as const;
 
 export const DEMO_DEBT_PAYMENTS = {
@@ -1597,6 +1724,79 @@ const GOAL_SUMMARY = GOAL_API['GET /api/periods/2026-08/summary'];
 const GOALS_SET_ASIDE = Number(GOAL_SUMMARY.goalsSetAside);
 const LEFT =
   INCOME_TOTAL - BILLS_TOTAL - ENVELOPES_ALLOCATED - DEBT_MINIMUMS_NOT_IN_BILLS - GOALS_SET_ASIDE;
+
+/**
+ * "Committed this month" and its breakdown (ADR-0049), derived as the server derives them: a bill
+ * carrying a base-currency debt's minimum moves from Bills to Debt payments at what Bills counted.
+ * The goals line is the generated household's own.
+ */
+type DemoBill = (typeof DEMO_BILLS_ACTIVE)[number];
+const billMonth = (bill: DemoBill) =>
+  sum(
+    bill.occurrences
+      .filter((one) => one.status !== 'SKIPPED')
+      .map((one) =>
+        one.status === 'PAID' ? (one.actualAmount ?? one.expectedAmount) : one.expectedAmount,
+      ),
+  );
+const byName = (a: { name: string }, b: { name: string }) =>
+  a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+const DEBT_PAYMENT_ITEMS = DEMO_DEBTS.debts
+  .filter((debt) => !debt.archived && debt.paidOffAt === null && debt.currency === 'USD')
+  .map((debt) => {
+    const bill =
+      debt.billId !== null && BILL_IDS_THIS_MONTH.has(debt.billId)
+        ? DEMO_BILLS_ACTIVE.find((one) => one.id === debt.billId)
+        : undefined;
+    return {
+      id: debt.id,
+      name: debt.name,
+      amount: (bill ? billMonth(bill) : Number(debt.minimumPayment)).toFixed(4),
+      billId: bill?.id ?? null,
+      billName: bill?.name ?? null,
+    };
+  })
+  .sort(byName);
+const MOVED_BILLS = new Set<string>(DEBT_PAYMENT_ITEMS.flatMap((item) => (item.billId ? [item.billId] : [])));
+const BILL_ITEMS = DEMO_BILLS_ACTIVE.filter(
+  (bill) => BILL_IDS_THIS_MONTH.has(bill.id) && !MOVED_BILLS.has(bill.id),
+).map((bill) => ({ id: bill.id, name: bill.name, amount: billMonth(bill).toFixed(4) }));
+const BILLS_EXCLUDING_DEBTS = sum(BILL_ITEMS.map((item) => item.amount));
+const DEBT_PAYMENTS = sum(DEBT_PAYMENT_ITEMS.map((item) => item.amount));
+const AUGUST_ENVELOPES = DEMO_ENVELOPES.filter((envelope) => envelope.period === '2026-08');
+
+export const DEMO_BREAKDOWN = {
+  bills: {
+    amount: BILLS_EXCLUDING_DEBTS.toFixed(4),
+    items: BILL_ITEMS,
+    notCounted: [
+      ...DEMO_BILLS_ACTIVE.filter((bill) => !BILL_IDS_THIS_MONTH.has(bill.id)).map((bill) => ({
+        id: bill.id,
+        name: bill.name,
+        reason: 'NOTHING_THIS_MONTH',
+      })),
+      ...DEMO_BILLS.filter((bill) => !bill.active).map((bill) => ({
+        id: bill.id,
+        name: bill.name,
+        reason: 'ARCHIVED',
+      })),
+    ],
+  },
+  envelopes: {
+    amount: ENVELOPES_ALLOCATED.toFixed(4),
+    items: AUGUST_ENVELOPES.filter((envelope) => !envelope.archived)
+      .map((envelope) => ({ id: envelope.id, name: envelope.name, amount: envelope.amount }))
+      .sort(byName),
+    notCounted: AUGUST_ENVELOPES.filter((envelope) => envelope.archived).map((envelope) => ({
+      id: envelope.id,
+      name: envelope.name,
+      reason: 'ARCHIVED',
+    })),
+  },
+  debtPayments: { amount: DEBT_PAYMENTS.toFixed(4), items: DEBT_PAYMENT_ITEMS, notCounted: [] },
+  goals: GOAL_SUMMARY.breakdown.goals,
+};
+const COMMITTED = BILLS_EXCLUDING_DEBTS + ENVELOPES_ALLOCATED + DEBT_PAYMENTS + GOALS_SET_ASIDE;
 const SHORT_LEFT =
   1800 - BILLS_TOTAL - ENVELOPES_ALLOCATED - DEBT_MINIMUMS_NOT_IN_BILLS - GOALS_SET_ASIDE;
 
@@ -1617,6 +1817,10 @@ export const DEMO_PERIOD_SUMMARY = {
   debtPlanExtraExceedsLeft: Number(GOAL_SUMMARY.debtPlanExtra) > LEFT,
   left: LEFT.toFixed(4),
   currency: 'USD',
+  committed: COMMITTED.toFixed(4),
+  billsExcludingDebts: BILLS_EXCLUDING_DEBTS.toFixed(4),
+  debtPayments: DEBT_PAYMENTS.toFixed(4),
+  breakdown: DEMO_BREAKDOWN,
 } as const;
 
 /**

@@ -158,6 +158,132 @@ void main() {
       expect(patch, {'version': rent.version, 'categoryId': null});
     });
 
+    test('a start date is sent, set and cleared, except for a fortnightly bill', () {
+      final start = CalendarDate.parse('2026-12-05');
+      const monthly = ScheduleForm(dayOfMonth: 5);
+      expect(
+        createBillBody(
+          BillForm(name: 'Gym', expectedAmount: '50', schedule: monthly, startDate: start),
+        )['startDate'],
+        '2026-12-05',
+      );
+      final fortnightly = createBillBody(
+        BillForm(
+          name: 'Childcare',
+          expectedAmount: '90',
+          schedule: ScheduleForm(
+            kind: ScheduleKind.fortnightly,
+            dayOfWeek: DayOfWeek.thursday,
+            anchorDate: CalendarDate.parse('2026-12-24'),
+          ),
+          startDate: start,
+        ),
+      );
+      expect(
+        fortnightly.containsKey('startDate'),
+        isFalse,
+        reason: 'its first payment is its start',
+      );
+
+      final rent = bill('plans', 'bil-0001');
+      BillForm withStart(CalendarDate? date) => BillForm(
+        name: rent.name,
+        expectedAmount: rent.expectedAmount,
+        schedule: ScheduleForm.of(rent.schedule),
+        categoryId: rent.categoryId,
+        startDate: date,
+      );
+      expect(billPatch(rent, withStart(start)), {
+        'version': rent.version,
+        'startDate': '2026-12-05',
+      });
+      expect(patchIsEmpty(billPatch(rent, withStart(null))), isTrue);
+    });
+
+    test("a bill's Paid from is sent, set and cleared, and Mark paid uses it first", () {
+      const monthly = ScheduleForm(dayOfMonth: 5);
+      expect(
+        createBillBody(
+          const BillForm(
+            name: 'Netflix',
+            expectedAmount: '15',
+            schedule: monthly,
+            paidFromAccountId: 'amex',
+          ),
+        )['paidFromAccountId'],
+        'amex',
+      );
+      final rent = bill('plans', 'bil-0001');
+      BillForm paidFrom(String? id) => BillForm(
+        name: rent.name,
+        expectedAmount: rent.expectedAmount,
+        schedule: ScheduleForm.of(rent.schedule),
+        categoryId: rent.categoryId,
+        paidFromAccountId: id,
+      );
+      expect(billPatch(rent, paidFrom('amex')), {
+        'version': rent.version,
+        'paidFromAccountId': 'amex',
+      });
+      expect(patchIsEmpty(billPatch(rent, paidFrom(null))), isTrue);
+
+      expect(rent.markPaidAccount('checking'), 'checking', reason: 'no account of its own');
+      final onAmex = Bill.fromJson({
+        ...recorded.answer('plans', billsPath).objects('content').first,
+        'paidFromAccountId': 'amex',
+        'paidFromAccountName': 'AMEX',
+      });
+      expect(onAmex.markPaidAccount('checking'), 'amex');
+      final archived = Bill.fromJson({
+        ...recorded.answer('plans', billsPath).objects('content').first,
+        'paidFromAccountId': 'amex',
+        'paidFromAccountName': 'AMEX',
+        'paidFromAccountArchived': true,
+      });
+      expect(archived.markPaidAccount('checking'), isNull, reason: 'ask for another');
+    });
+
+    test('a bill that pays off a debt creates it from the bill, or links one by id', () {
+      final created = createBillBody(
+        BillForm(
+          name: 'Car payment',
+          expectedAmount: '342',
+          schedule: const ScheduleForm(dayOfMonth: 5),
+          debt: BillDebtForm.create(
+            name: ' Car loan ',
+            type: 'CAR_LOAN',
+            balance: ' 18400 ',
+            balanceDate: CalendarDate.parse('2026-11-29'),
+            apr: '6.4',
+          ),
+        ),
+      );
+      expect(created['paysOffDebt'], {
+        'create': {
+          'name': 'Car loan',
+          'type': 'CAR_LOAN',
+          'balance': '18400',
+          'balanceDate': '2026-11-29',
+          'apr': '6.4',
+        },
+      });
+      final rent = bill('plans', 'bil-0001');
+      final linked = billPatch(
+        rent,
+        BillForm(
+          name: rent.name,
+          expectedAmount: rent.expectedAmount,
+          schedule: ScheduleForm.of(rent.schedule),
+          categoryId: rent.categoryId,
+          debt: const BillDebtForm.link('deb-1'),
+        ),
+      );
+      expect(linked, {
+        'version': rent.version,
+        'paysOffDebt': {'debtId': 'deb-1'},
+      });
+    });
+
     test('retiring and restoring send the version and the flag', () {
       expect(
         activePatch(bill('bill-edited', 'bil-0005').version, active: false),

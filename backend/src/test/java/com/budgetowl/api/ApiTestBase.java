@@ -84,7 +84,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
                          envelope_entries, envelopes, transactions, payees, categories, accounts,
                          household_invitations,
                          auth_tokens, household_members, households, users,
-                         spring_session_attributes, spring_session
+                         spring_session_attributes, spring_session, metal_prices
                 RESTART IDENTITY CASCADE
                 """);
         // instance_settings is a singleton row that V6 inserts, so it survives the TRUNCATE above
@@ -105,6 +105,7 @@ public abstract class ApiTestBase extends PostgresTestBase {
                        oidc_client_secret = NULL,
                        oidc_provisioning_enabled = false,
                        oidc_owner_login_at = NULL,
+                       metal_prices_enabled = false,
                        version = 0
                  WHERE id = 1
                 """);
@@ -348,6 +349,34 @@ public abstract class ApiTestBase extends PostgresTestBase {
     protected UUID userIdOf(String email) {
         return jdbc.queryForObject(
                 "SELECT id FROM users WHERE email = CAST(? AS citext)", UUID.class, email);
+    }
+
+    /**
+     * Waits until a backend is waiting on a lock that {@code holder} holds: the request under test,
+     * blocked. Scoped to the holder's own process id, so a lock waiter anywhere else in the
+     * database cannot satisfy it.
+     */
+    protected void awaitABackendBlockedBy(java.sql.Connection holder) throws Exception {
+        int pid;
+        try (java.sql.PreparedStatement select =
+                        holder.prepareStatement("SELECT pg_backend_pid()");
+                java.sql.ResultSet row = select.executeQuery()) {
+            row.next();
+            pid = row.getInt(1);
+        }
+        for (int poll = 0; poll < 200; poll++) {
+            Long waiting =
+                    jdbc.queryForObject(
+                            "SELECT count(*) FROM pg_stat_activity"
+                                    + " WHERE ? = ANY(pg_blocking_pids(pid))",
+                            Long.class,
+                            pid);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(50);
+        }
+        throw new AssertionError("nothing ever waited on the held row");
     }
 
     /** The three roles, each signed in. */

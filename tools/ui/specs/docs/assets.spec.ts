@@ -1,0 +1,143 @@
+import { expect, test } from '../../helpers/doc-capture.js';
+import { mockApi } from '../../helpers/mock-api.js';
+import type { Page } from '@playwright/test';
+
+/**
+ * Screens for the assets guides: track-what-you-own, see-your-net-worth and
+ * turn-on-live-metal-prices.
+ *
+ * Every figure comes out of the GENERATED asset fixtures (`asset-api.generated.ts`), so these
+ * captures show the real application's arithmetic: the Subaru at $16,500.00 with $5,850.00 of
+ * equity against the car loan, the gold sovereigns at the stored spot price, and a net worth of
+ * $8,585.12 with Berlin Savings left out because it is in euros. The dialogs are captured filled
+ * in and never sent: the mock answers no asset write.
+ */
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+});
+
+const card = (page: Page, heading: string) =>
+  page.locator(`section.card[aria-labelledby="${heading}"]`);
+
+test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
+  doc.guide('track-what-you-own');
+  await mockApi(page, { session: 'owner' });
+
+  await page.goto('/home');
+  const link = page.getByRole('link', { name: 'Assets', exact: true }).first();
+  await expect(link).toBeVisible();
+  await doc.capture('assets-link', 'The Assets link in the navigation bar.', {
+    highlight: link,
+    step: 1,
+  });
+
+  await link.click();
+  await expect(page.getByRole('heading', { name: 'Assets', level: 1 })).toBeVisible();
+  await expect(page.getByText(/Equity \$5,850\.00/)).toBeVisible();
+  await doc.capture(
+    'list',
+    'The Assets page: the Subaru Outback under Vehicles with its equity against the car loan, gold sovereigns and silver bars under Precious metals at the spot price, and a guitar under Other assets.',
+    { fullPage: true },
+  );
+
+  const add = page.getByRole('button', { name: 'Add an asset' }).first();
+  await doc.capture('add-button', 'The Add an asset button at the top of the Assets page.', {
+    highlight: add,
+    step: 2,
+  });
+
+  await add.click();
+  const dialog = page.getByRole('dialog', { name: 'Add an asset' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('What it is').selectOption('PROPERTY');
+  await dialog.getByLabel('Name').fill('Our home');
+  await dialog.getByLabel('Value', { exact: true }).fill('410000');
+  await doc.capture(
+    'add-dialog',
+    'The Add an asset window filled in for a home: what it is, its name, a value of 410000 and the date that value is from, with a choice of the loan it secures.',
+    { focus: dialog },
+  );
+
+  await dialog.getByLabel('What it is').selectOption('PRECIOUS_METAL');
+  await dialog.getByLabel('Name').fill('Krugerrands');
+  await dialog.getByLabel('Metal').selectOption('GOLD');
+  await dialog.getByLabel('Weight').fill('2');
+  await dialog.getByLabel('Purity').fill('0.9167');
+  await dialog.getByLabel('The live spot price').check();
+  await expect(dialog.getByLabel('Value', { exact: true })).toHaveCount(0);
+  // Checking the radio scrolled the window's body; the metal's fields are the point here.
+  await dialog.getByLabel('What it is').scrollIntoViewIfNeeded();
+  await doc.capture(
+    'add-metal',
+    'The Add an asset window filled in for two troy ounces of 22 carat gold, valued at the live spot price, so it asks for no value of its own.',
+    { focus: dialog },
+  );
+  await page.keyboard.press('Escape');
+
+  await page.goto('/debt-plan/deb-0002');
+  const equity = page.getByText(/Subaru Outback equity \$5,850\.00/);
+  await expect(equity).toBeVisible();
+  await doc.capture(
+    'debt-equity',
+    'The car loan’s page, with the line under its balance saying the Subaru Outback’s equity, its value and what the loan owes.',
+    { highlight: equity },
+  );
+});
+
+test('@doc net worth and its parts', async ({ page, doc }) => {
+  doc.guide('see-your-net-worth');
+  await mockApi(page, { session: 'owner' });
+
+  await page.goto('/home');
+  const home = card(page, 'home-net-worth-heading');
+  await expect(home).toBeVisible();
+  await doc.capture(
+    'home-card',
+    'The Net worth card on Home: $8,585.12, with assets, accounts and debts underneath.',
+    { focus: home },
+  );
+
+  await page.goto('/net-worth');
+  await expect(page.getByRole('heading', { name: 'Net worth', level: 1 })).toBeVisible();
+  await expect(page.getByText('$8,585.12')).toBeVisible();
+  await doc.capture(
+    'page',
+    'The Net worth page: net worth today with assets, accounts and debts, assets by kind, the Berlin Savings account not in the total, and what the assets were worth each month.',
+    { fullPage: true },
+  );
+
+  await doc.capture(
+    'not-in-total',
+    'The Not in this total card listing Berlin Savings in euros.',
+    { focus: card(page, 'net-worth-other-heading') },
+  );
+
+  await doc.capture(
+    'trend',
+    'What your assets were worth: a line from June to August 2026 and a table of the three month-end figures.',
+    { focus: card(page, 'net-worth-trend-heading') },
+  );
+});
+
+test('@doc the administrator turns on live metal prices', async ({ page, doc }) => {
+  doc.guide('turn-on-live-metal-prices');
+  await mockApi(page, { session: 'owner' });
+
+  await page.goto('/admin');
+  const section = page.locator('section[aria-labelledby="admin-metal-prices-heading"]');
+  await expect(section).toBeVisible();
+  await doc.capture(
+    'off',
+    'The Live metal prices part of Admin, switched off, saying exactly what the server would send and to which address.',
+    { focus: section },
+  );
+
+  await section.getByRole('button', { name: 'Turn on live metal prices' }).click();
+  await expect(page.getByText(/Live metal prices are on\./).first()).toBeVisible();
+  await doc.capture(
+    'on',
+    'Live metal prices switched on, with the confirmation and a button to turn them off again.',
+    { focus: section },
+  );
+});

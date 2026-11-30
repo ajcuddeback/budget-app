@@ -42,6 +42,9 @@ public final class AdminRequests {
 
         private Boolean oidcProvisioningEnabled;
 
+        /** Optional; absent leaves live metal prices as they are (ADR-0050). */
+        private Boolean metalPricesEnabled;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 
@@ -75,8 +78,16 @@ public final class AdminRequests {
             this.oidcProvisioningEnabled = oidcProvisioningEnabled;
         }
 
+        public void setMetalPricesEnabled(Boolean metalPricesEnabled) {
+            this.metalPricesEnabled = metalPricesEnabled;
+        }
+
         public void setVersion(Long version) {
             this.version = version;
+        }
+
+        public Boolean metalPricesEnabled() {
+            return metalPricesEnabled;
         }
 
         public Boolean registrationOpen() {

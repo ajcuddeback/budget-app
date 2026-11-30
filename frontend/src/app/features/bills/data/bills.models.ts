@@ -82,6 +82,11 @@ export interface BillOccurrence {
   overdue: boolean;
   /** Paid further from what was budgeted than the bill says is unremarkable. */
   surprising: boolean;
+  /**
+   * Recorded before the bill's start date, and kept: a start date never removes a record.
+   * Optional so a response from an older server still type-checks.
+   */
+  beforeStart?: boolean;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }
@@ -102,6 +107,27 @@ export interface Bill {
   tolerance: string | null;
   /** A retired bill stops projecting and keeps every period already recorded. */
   active: boolean;
+  /**
+   * `YYYY-MM-DD`: nothing falls before it. A fortnightly bill's is never before its first
+   * payment. Optional so an older server's response still type-checks; absent reads as none.
+   */
+  startDate?: string | null;
+  /**
+   * "Paid from": the account Mark paid preselects, a card included. Optional so an older server's
+   * response still type-checks; absent reads as none. An archived one is still named, and marked.
+   */
+  paidFromAccountId?: string | null;
+  paidFromAccountName?: string | null;
+  paidFromAccountArchived?: boolean;
+  paidFromCard?: boolean;
+  /** The debt this bill pays off, named. Absent from an older server. */
+  debtId?: string | null;
+  debtName?: string | null;
+  /** "Where to pay", as stored. Absent from an older server. */
+  payUrl?: string | null;
+  /** The address to show — the bill's own, else its debt's — and its host, the visible text. */
+  payAtUrl?: string | null;
+  payAtHost?: string | null;
   /** This month's, in date order. Empty is ordinary — see {@link BillOccurrence}. */
   occurrences: BillOccurrence[];
   /**
@@ -133,6 +159,18 @@ export interface BillsPage {
   outstanding: string;
   overdue: string;
   currency: string;
+  /** The bills each account pays, and what they come to this month. Absent from an older server. */
+  byAccount?: AccountBills[];
+}
+
+/** "On AMEX: Netflix, Spotify, Phone · $187.00 this month". */
+export interface AccountBills {
+  accountId: string;
+  accountName: string;
+  archived: boolean;
+  billIds: string[];
+  /** By the rule `total` uses: paid at what was paid, skipped not at all. */
+  total: string;
 }
 
 export interface CreateBillRequest {
@@ -143,6 +181,23 @@ export interface CreateBillRequest {
   amountVaries?: boolean;
   /** Required when `amountVaries`, refused when not: the server will not guess either way. */
   tolerance?: string;
+  startDate?: string;
+  paidFromAccountId?: string;
+  paysOffDebt?: PaysOffDebtRequest;
+  payUrl?: string;
+}
+
+/** "This bill pays off a debt": link one, or create one from the bill. Exactly one. */
+export interface PaysOffDebtRequest {
+  debtId?: string;
+  create?: {
+    name?: string;
+    type: string;
+    servicer?: string;
+    balance: string;
+    balanceDate: string;
+    apr: string;
+  };
 }
 
 /**
@@ -160,6 +215,13 @@ export interface UpdateBillRequest {
   amountVaries?: boolean;
   tolerance?: string;
   active?: boolean;
+  /** Three-way, as `categoryId` is. */
+  startDate?: string | null;
+  /** Three-way, as `categoryId` is. */
+  paidFromAccountId?: string | null;
+  paysOffDebt?: PaysOffDebtRequest;
+  /** Three-way, as `categoryId` is. */
+  payUrl?: string | null;
 }
 
 /**
@@ -357,6 +419,52 @@ export interface PeriodSummary {
   /** Negative when the month does not add up. Never clamp it. */
   left: string;
   currency: string;
+  /**
+   * `income − left`, as one figure with four parts (ADR-0049). Absent from a server older than
+   * 0.5.0, so every reader falls back to the five terms above.
+   */
+  committed?: string;
+  /** `bills` less the bills that pay a debt's minimum. */
+  billsExcludingDebts?: string;
+  /** Every debt's payment this month: by its bill, or at its minimum. */
+  debtPayments?: string;
+  breakdown?: CommittedBreakdown;
+}
+
+/** Why an item adds nothing to the month. A reason this client does not know shows no words. */
+export type NotCountedReason = 'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED';
+
+export interface CommittedItem {
+  id: string;
+  name: string;
+  amount: string;
+}
+
+export interface NotCountedItem {
+  id: string;
+  name: string;
+  reason: NotCountedReason | string;
+  /** An envelope that repeats every month from this later month, `YYYY-MM`; else null. */
+  repeatsFrom?: string | null;
+}
+
+export interface CommittedLine {
+  amount: string;
+  items: CommittedItem[];
+  notCounted: NotCountedItem[];
+}
+
+export interface DebtPaymentItem extends CommittedItem {
+  /** The bill that pays it this month, or `null` when it counts at its minimum. */
+  billId: string | null;
+  billName: string | null;
+}
+
+export interface CommittedBreakdown {
+  bills: CommittedLine;
+  envelopes: CommittedLine;
+  debtPayments: CommittedLine & { items: DebtPaymentItem[] };
+  goals: CommittedLine;
 }
 
 /** Whether a figure the server sent is negative, read from its sign and never from a parse. */

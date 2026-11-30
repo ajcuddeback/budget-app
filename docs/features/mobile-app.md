@@ -203,7 +203,7 @@ The one new API route. Public, so the app can identify a server before anyone si
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
 **Home, Transactions, Bills, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
 *More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
-rest in the web's order: Debt plan, Goals, Envelopes, Categories, Insights, Import,
+rest in the web's order: Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import,
 Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's
 version (`lib/core/config/app_version.dart`) and, for the administrator only, the server's, read
 from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
@@ -218,6 +218,7 @@ from `GET /api/admin/instance` — `/api/meta` names no build (ADR-0042).
 | Accounts | accounts | |
 | Debt plan, debt detail | debt-plan | |
 | Goals, goal detail | goals | |
+| Assets, net worth | assets | The trend is a list of month-end figures, not a chart; the debt page's equity line is its own read and shows nothing against an older server |
 | Envelopes | envelopes | |
 | Categories, payee rules | categories, weekly-check-in | |
 | Insights, CSV export | reporting | Export uses the platform share sheet; the file is written to the app's temporary directory and deleted after sharing |
@@ -381,7 +382,9 @@ been removed; someone reading a bug report or crash log.
   runs; not now.
 - **Home-screen widgets, share-sheet import, background sync** — platform channels, later.
 - **Store publishing** — this slice produces builds the owner installs (a debug APK, and iOS from
-  the Mac). App Store and Play Store listings are paperwork, not code.
+  the Mac). App Store and Play Store listings are paperwork, not code. Since 0.5.0 the Android app
+  is distributed through GitHub Releases and Obtainium instead (issue #38, ADR-0048): see
+  *Release builds* under Known gaps.
 
 ## Testing notes
 
@@ -680,8 +683,22 @@ through (now opaque).
   which it does not today (`deploy/README.md`).
 - **Pairing offers candidates from the ledger's first page only**, because only the first page is
   read and cached. A transfer's other half older than 50 rows cannot be picked yet.
-- **Release signing** still uses Flutter's debug keys (`android/app/build.gradle.kts`). Store
-  publishing is out of scope, but a release build must not ship like this.
+- **Release builds** (closed by issue #38, ADR-0048; was "release signing still uses Flutter's debug
+  keys"). `android/app/build.gradle.kts` signs a release build with the owner's release key when
+  `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+  `ANDROID_KEY_PASSWORD` are all set; fails when only some are; and otherwise falls back to the
+  local debug key with a `WARNING` (proved by a local `flutter build apk --release` with none set:
+  the warning printed and `apksigner` showed `CN=Android Debug`). With
+  `BUDGET_OWL_REQUIRE_RELEASE_KEY=true` the fallback is a failure. Publishing a GitHub Release runs
+  `.github/workflows/release-apk.yml`, which builds on the pinned Flutter, checks the certificate
+  against the `ANDROID_CERT_SHA256` variable and attaches `budget-owl-<version>.apk` with its
+  SHA-256; `tools/workflow-check.sh` keeps the signing secrets in that one job. Every Android build
+  checks its Gradle artifacts against `android/gradle/verification-metadata.xml` (refreshing it:
+  `docs/guides/releasing.md`). The owner's
+  procedure is `docs/guides/android-release-signing.md`. Still open: phones with a debug-signed
+  APK reinstall once at 0.5.0, and the owner registers for Google's developer verification before
+  2027. Release signing is not exercised by `tools/verify.sh` (it has no key); CI's first run is
+  the 0.5.0 Release itself.
 - **`PlatformSecureStore` is not exercised by tests** (2 of its 8 lines): it is the platform
   channel itself. Its `first_unlock_this_device` option is asserted by `guards_test`.
 - Every placeholder screen above, CSV export and import are phase 2.
@@ -732,6 +749,7 @@ control. Every amount is the server's string held as `Money`; **the phone adds n
 | ----- | ------- | --------- | --- |
 | Per-currency subtotal | Summed in the browser | **None**; rows grouped by currency only | The phone never adds amounts, and the API sends no subtotal. An API gap if one is wanted |
 | Currency group heading | "US Dollar (USD)" | "USD" | `intl` has no currency display names |
+| A card's page | A route, linked from the account's name | Opened from the account's row actions (a viewer's tap opens it) | The Accounts tab has no detail routes. Pay from ticks the oldest items by exact decimal comparison and shows no ticked total; the server pays them and refuses ticks above the amount |
 | Currency field | A select of ISO codes | A three-letter field, upper-cased, validated (as Setup) | No list of codes without a new dependency; the server validates the code and its refusal marks the field |
 | Archive confirmation | Mentions the subtotal changing | Mobile key `accounts.archiveMessagePhone`, without that sentence | There is no subtotal to change |
 | Import link on a row | Opens Import with the account chosen | Not offered | Import is another area's screen, with no "preselect an account" entry yet |

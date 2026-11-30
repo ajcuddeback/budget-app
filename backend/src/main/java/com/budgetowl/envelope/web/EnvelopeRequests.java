@@ -39,19 +39,35 @@ public final class EnvelopeRequests {
 
     /**
      * @param period the month this envelope is for, as {@code 2026-08}. A label, not a boundary
+     * @param repeats optional: whether it repeats every month from {@code period} on (ADR-0051).
+     *     Absent is false, so an older client keeps making single-month envelopes
      */
     public record CreateEnvelopeRequest(
             @NotBlank @Size(max = Envelope.NAME_MAX_LENGTH) String name,
             @NotNull YearMonth period,
             @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
-            UUID categoryId) {
+            UUID categoryId,
+            Boolean repeats) {
+
+        public boolean repeatsEveryMonth() {
+            return Boolean.TRUE.equals(repeats);
+        }
 
         /** Redacted — see the class Javadoc. */
         @Override
         public String toString() {
-            return "CreateEnvelopeRequest[period=" + period + "]";
+            return "CreateEnvelopeRequest[period=" + period + ", repeats=" + repeats + "]";
         }
     }
+
+    /** Which months an edit of a repeating envelope reaches. */
+    public enum ApplyTo {
+        THIS_MONTH,
+        THIS_AND_LATER
+    }
+
+    /** {@code {"from": "2027-01"}}: the first month a repeat no longer reaches. */
+    public record StopRepeatingRequest(@NotNull YearMonth from) {}
 
     /**
      * A partial update.
@@ -73,11 +89,22 @@ public final class EnvelopeRequests {
 
         private boolean categoryMentioned;
 
+        /** Optional: absent is {@code THIS_MONTH}, which is what an older client's edit meant. */
+        private ApplyTo applyTo;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 
         public void setName(String name) {
             this.name = name;
+        }
+
+        public void setApplyTo(ApplyTo applyTo) {
+            this.applyTo = applyTo;
+        }
+
+        public boolean laterMonthsToo() {
+            return applyTo == ApplyTo.THIS_AND_LATER;
         }
 
         public void setAmount(String amount) {

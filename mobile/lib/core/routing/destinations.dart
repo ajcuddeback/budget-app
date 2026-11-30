@@ -1,5 +1,7 @@
 import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart';
 import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
+import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
+import 'package:budget_owl/features/assets/presentation/net_worth_screen.dart';
 import 'package:budget_owl/features/bills/presentation/bills_screen.dart';
 import 'package:budget_owl/features/categories/presentation/categories_screen.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_screen.dart';
@@ -15,6 +17,7 @@ import 'package:budget_owl/features/more/presentation/about_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One place a member can go: a bottom-navigation tab, or an entry under More.
@@ -96,10 +99,26 @@ final List<Destination> moreEntries = [
   ),
 
   Destination(
+    path: '/more/assets',
+    label: (l) => l.nav_assets,
+    icon: Icons.diamond_outlined,
+    screen: (_) => const AssetsScreen(),
+  ),
+
+  Destination(
+    path: '/more/net-worth',
+    label: (l) => l.netWorth_title,
+    icon: Icons.account_balance_wallet_outlined,
+    screen: (_) => const NetWorthScreen(),
+  ),
+
+  Destination(
     path: '/more/envelopes',
     label: (l) => l.nav_envelopes,
     icon: Icons.mail_outline,
-    screen: (_) => const EnvelopesScreen(),
+    // `?period=2026-08`, from Bills & income's Envelopes line: the month to open on.
+    screen: (context) =>
+        EnvelopesScreen(period: GoRouterState.of(context).uri.queryParameters['period']),
   ),
 
   Destination(

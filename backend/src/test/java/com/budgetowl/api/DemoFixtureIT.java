@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -57,7 +58,16 @@ import tools.jackson.databind.node.ObjectNode;
  * statement from this month, nothing is estimated, and no balance is stale.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+@TestPropertySource(properties = DemoFixtureIT.DEMO_PRICE_SOURCE)
 class DemoFixtureIT extends ApiTestBase {
+
+    /**
+     * The host the fixtures name as the price source: the shipped default, so the guide shows what
+     * an operator will see. Nothing is fetched — the scheduler is off in the suite and every price
+     * here is written into {@code metal_prices} directly.
+     */
+    static final String DEMO_PRICE_SOURCE =
+            "budgetowl.metal-prices.base-url=https://api.gold-api.com";
 
     /**
      * The instant the demo household lives at — inside `2026-08`, the month every other fixture
@@ -195,9 +205,9 @@ class DemoFixtureIT extends ApiTestBase {
         Fixture seeded = seedTheDemoDebts(household);
 
         // Nothing to normalise: the demo household lives in a month that is already in the past,
-        // so every date it enters can be written literally and the API accepts it. Only the
-        // DERIVED dates need the clock — payoff months, the debt-free month, the estimated-months
-        // count — so it moves once, here, after everything is stored.
+        // so every date it enters can be written literally and the API accepts it. The household
+        // is seeded at real time (its invitations need it); the debts, and every read below, on
+        // the demo day — a payment's split and every derived date depend on today.
         clock.moveTo(DEMO_TODAY);
 
         Map<String, String> generated = new LinkedHashMap<>();
@@ -222,6 +232,9 @@ class DemoFixtureIT extends ApiTestBase {
             generated.put(
                     "GET /api/debts/" + debt.getKey() + "/payments",
                     household.owner().get("/api/debts/" + debt.getValue() + "/payments").body());
+            generated.put(
+                    "GET /api/debts/" + debt.getKey() + "/schedule",
+                    household.owner().get("/api/debts/" + debt.getValue() + "/schedule").body());
         }
 
         // What the log-a-payment sheet asks before anything is recorded: each debt at the amount
@@ -389,6 +402,56 @@ class DemoFixtureIT extends ApiTestBase {
         generated.put(
                 "GET /api/debts/deb-9002", household.owner().get("/api/debts/" + stale).body());
 
+        // A mortgage paid through a $2,100 bill that carries $600 of escrow (ADR-0047): first as
+        // an existing install sees it, asked what the rest of the bill is, then answered. Added
+        // after the list was read, so the two states above keep the household they were taken in.
+        UUID mortgageBill =
+                UUID.fromString(
+                        household
+                                .owner()
+                                .post(
+                                        "/api/bills",
+                                        """
+                                        {"name":"Mortgage payment","expectedAmount":"2100.00",
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                                        """)
+                                .stringField("id"));
+        UUID mortgage =
+                createDemoDebt(
+                        household,
+                        "Mortgage",
+                        "MORTGAGE",
+                        "Rocket Mortgage",
+                        "218454.93",
+                        "5.625",
+                        "1346.68",
+                        "250000.00",
+                        DEMO_STATEMENT_DATE.toString(),
+                        mortgageBill);
+        names.put(mortgage, "deb-9003");
+        names.put(mortgageBill, "bil-9003");
+        generated.put(
+                "GET /api/debts/deb-9003", household.owner().get("/api/debts/" + mortgage).body());
+        long version = household.owner().get("/api/debts/" + mortgage).numberField("version");
+        ApiResponse answered =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + mortgage,
+                                "{\"escrowPerPayment\":\"600.00\",\"originalTermMonths\":360,"
+                                        + "\"version\":"
+                                        + version
+                                        + "}");
+        if (answered.status() != 200) {
+            throw new AssertionError("could not answer the demo split: " + answered.body());
+        }
+        generated.put(
+                "GET /api/debts/deb-9003 ANSWERED",
+                household.owner().get("/api/debts/" + mortgage).body());
+        generated.put(
+                "GET /api/debts/deb-9003/schedule",
+                household.owner().get("/api/debts/" + mortgage + "/schedule").body());
+
         compareOrWrite(
                 canonicalise(render(generated, "DEBT_STATES"), seeded),
                 COMMITTED_STATES,
@@ -441,10 +504,11 @@ class DemoFixtureIT extends ApiTestBase {
      * $890 of $3,500 by November 2027 at $110 a month, with Owl's $165 from September; an emergency
      * fund part-funded on day one — and the arithmetic is the application's.
      *
-     * <p><b>The clock moves to the demo instant before the goals are seeded</b>, unlike the debts:
+     * <p><b>The clock moves to the demo instant before the goals are seeded</b>, as for the debts:
      * a plan step cannot be set in a month that has already passed, which is the property decision
      * 4 exists for, so August's plan has to be written in August. The demo debts are seeded first,
-     * at real time as the debt scenario does, because the period summary's plan extra reads them.
+     * on the demo day as the debt scenario does, because the period summary's plan extra reads
+     * them.
      */
     @Test
     void the_committed_goal_fixtures_are_what_the_application_returns() throws IOException {
@@ -610,6 +674,167 @@ class DemoFixtureIT extends ApiTestBase {
         return goals;
     }
 
+    // ------------------------------------------------------------------------------- assets (#36)
+
+    private static final Path COMMITTED_ASSETS =
+            Path.of("..", "tools", "ui", "fixtures", "asset-api.generated.ts");
+
+    private static final Path REGENERATED_ASSETS = Path.of("target", "asset-api.generated.ts");
+
+    /**
+     * The demo household's assets and net worth, <b>from the real application</b>: every value, the
+     * car's equity against the demo car loan, the metal holdings at stored spot prices, the three
+     * parts of net worth and the assets trend.
+     *
+     * <p>The accounts are the demo-data.ts four open ones plus the archived one, each created at
+     * the balance the fixtures show, so the net worth's accounts term is the one the Accounts page
+     * adds up to. The spot prices are written straight into {@code metal_prices}, as the background
+     * refresh would have stored them, with fixed timestamps: no provider is called.
+     *
+     * <p>The household and its debts are seeded at real time, as the other scenarios do; the clock
+     * then moves to the demo instant before anything asset-shaped is written or read, so no value,
+     * price or month here depends on the day the generator runs.
+     */
+    @Test
+    void the_committed_asset_fixtures_are_what_the_application_returns() throws IOException {
+        clock.moveTo(Instant.now());
+        Household household = seedDemoHousehold();
+        Fixture debts = seedTheDemoDebts(household);
+        Map<UUID, String> stable = new LinkedHashMap<>(debts.stableIds());
+
+        clock.moveTo(DEMO_TODAY);
+        String[][] accounts = {
+            {"acc-0001", "Everyday Checking", "CHECKING", "USD", "2480.15"},
+            {"acc-0002", "Emergency Fund", "SAVINGS", "USD", "6120.00"},
+            {"acc-0003", "Travel Card", "CREDIT_CARD", "USD", "-318.44"},
+            {"acc-0004", "Berlin Savings", "SAVINGS", "EUR", "1200.00"},
+            {"acc-0005", "Old Joint Account", "CHECKING", "USD", "84.60"}
+        };
+        for (String[] account : accounts) {
+            UUID id =
+                    UUID.fromString(
+                            household
+                                    .owner()
+                                    .post(
+                                            "/api/accounts",
+                                            """
+                                            {"name":"%s","type":"%s","currency":"%s",
+                                             "openingBalance":"%s"}
+                                            """
+                                                    .formatted(
+                                                            account[1],
+                                                            account[2],
+                                                            account[3],
+                                                            account[4]))
+                                    .stringField("id"));
+            stable.put(id, account[0]);
+        }
+        ok200(
+                household
+                        .owner()
+                        .post("/api/accounts/" + idOf(stable, "acc-0005") + "/archive", null));
+
+        jdbc.update("UPDATE instance_settings SET metal_prices_enabled = true");
+        String[][] prices = {
+            {"GOLD", "2026-06-30", "2302.40", "2026-06-30T20:00:00Z"},
+            {"GOLD", "2026-07-31", "2318.75", "2026-07-31T20:00:00Z"},
+            {"GOLD", "2026-08-20", "2341.10", "2026-08-20T09:12:00Z"},
+            {"SILVER", "2026-06-30", "28.95", "2026-06-30T20:00:00Z"},
+            {"SILVER", "2026-07-31", "28.10", "2026-07-31T20:00:00Z"},
+            {"SILVER", "2026-08-20", "28.62", "2026-08-20T09:12:00Z"}
+        };
+        for (String[] price : prices) {
+            jdbc.update(
+                    "INSERT INTO metal_prices (metal, price_day, price, currency, taken_at,"
+                            + " fetched_at) VALUES (?, ?::date, ?::numeric, 'USD', ?::timestamptz,"
+                            + " ?::timestamptz)",
+                    price[0],
+                    price[1],
+                    price[2],
+                    price[3],
+                    price[3]);
+        }
+
+        UUID car =
+                createDemoAsset(
+                        household,
+                        """
+                        {"name":"Subaru Outback","kind":"VEHICLE","valuation":"MANUAL",
+                         "value":"17200.00","valueAsOf":"2026-06-01",
+                         "debtId":"%s"}
+                        """
+                                .formatted(debts.debts().get("deb-0002")));
+        long version = household.owner().get("/api/assets/" + car).numberField("version");
+        ok200(
+                household
+                        .owner()
+                        .patch(
+                                "/api/assets/" + car,
+                                "{\"value\":\"16500.00\",\"valueAsOf\":\"2026-08-15\",\"version\":"
+                                        + version
+                                        + "}"));
+        UUID sovereigns =
+                createDemoAsset(
+                        household,
+                        """
+                        {"name":"Gold sovereigns","kind":"PRECIOUS_METAL","valuation":"LIVE_PRICE",
+                         "metal":"GOLD","quantity":"79.880000","unit":"GRAM","purity":"0.9167"}
+                        """);
+        UUID bars =
+                createDemoAsset(
+                        household,
+                        """
+                        {"name":"Silver bars","kind":"PRECIOUS_METAL","valuation":"LIVE_PRICE",
+                         "metal":"SILVER","quantity":"20","unit":"TROY_OUNCE","purity":"0.999",
+                         "note":"Two 10 oz bars in the safe"}
+                        """);
+        UUID guitar =
+                createDemoAsset(
+                        household,
+                        """
+                        {"name":"1968 Gibson guitar","kind":"OTHER","valuation":"MANUAL",
+                         "value":"4200.00","valueAsOf":"2026-07-12"}
+                        """);
+        stable.put(car, "ast-0001");
+        stable.put(sovereigns, "ast-0002");
+        stable.put(bars, "ast-0003");
+        stable.put(guitar, "ast-0004");
+
+        Map<String, String> generated = new LinkedHashMap<>();
+        generated.put("GET /api/assets", household.owner().get("/api/assets").body());
+        generated.put(
+                "GET /api/assets?debtId=deb-0002",
+                household
+                        .owner()
+                        .get("/api/assets?debtId=" + debts.debts().get("deb-0002"))
+                        .body());
+        generated.put("GET /api/net-worth", household.owner().get("/api/net-worth").body());
+        generated.put("GET /api/metal-prices", household.owner().get("/api/metal-prices").body());
+
+        String document =
+                pinTimestamps(
+                        canonicalise(
+                                render(generated, "ASSET_API"),
+                                new Fixture(Map.of(), null, stable)));
+        compareOrWrite(document, COMMITTED_ASSETS, REGENERATED_ASSETS);
+    }
+
+    private UUID createDemoAsset(Household household, String body) {
+        ApiResponse created = household.owner().post("/api/assets", body);
+        if (created.status() != 201) {
+            throw new AssertionError("could not seed a demo asset: " + created.body());
+        }
+        return UUID.fromString(created.stringField("id"));
+    }
+
+    private static UUID idOf(Map<UUID, String> stable, String name) {
+        return stable.entrySet().stream()
+                .filter(entry -> entry.getValue().equals(name))
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElseThrow();
+    }
+
     private UUID createDemoGoal(Household household, String body) {
         ApiResponse created = household.owner().post("/api/goals", body);
         if (created.status() != 201) {
@@ -739,6 +964,10 @@ class DemoFixtureIT extends ApiTestBase {
      * the Bills &amp; Income page rather than merely true.
      */
     private Fixture seedTheDemoDebts(Household household) {
+        // Seeded on the demo day, not at real time: logging a payment splits it against TODAY's
+        // balance (DebtPaymentService.log, a known gap), so the Visa's history — every split
+        // and the statement correction — came out different on every day the fixture was made.
+        clock.moveTo(DEMO_TODAY);
         Map<UUID, String> stable = new LinkedHashMap<>();
         String statementDate = DEMO_STATEMENT_DATE.toString();
 
@@ -750,7 +979,8 @@ class DemoFixtureIT extends ApiTestBase {
                                         "/api/bills",
                                         """
                                         {"name":"Car payment","expectedAmount":"342.00",
-                                         "schedule":{"kind":"MONTHLY","dayOfMonth":5}}
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":5},
+                                         "payUrl":"https://www.ally.com/auto/pay"}
                                         """)
                                 .stringField("id"));
         stable.put(carPaymentBill, "bil-0008");
@@ -774,7 +1004,7 @@ class DemoFixtureIT extends ApiTestBase {
                 createDemoDebt(
                         household,
                         "Car loan",
-                        "INSTALLMENT",
+                        "CAR_LOAN",
                         "Ally",
                         "10650.00",
                         "6.400",
@@ -786,7 +1016,7 @@ class DemoFixtureIT extends ApiTestBase {
                 createDemoDebt(
                         household,
                         "Student loan",
-                        "INSTALLMENT",
+                        "STUDENT_LOAN",
                         "Nelnet",
                         "9650.00",
                         "4.500",
@@ -863,7 +1093,7 @@ class DemoFixtureIT extends ApiTestBase {
     private UUID createDemoDebt(
             Household household,
             String name,
-            String kind,
+            String type,
             String servicer,
             String balance,
             String apr,
@@ -877,13 +1107,16 @@ class DemoFixtureIT extends ApiTestBase {
                         .post(
                                 "/api/debts",
                                 """
-                                {"name":"%s","kind":"%s","servicer":"%s","balance":"%s",
+                                {"name":"%s","kind":"%s","type":"%s","servicer":"%s","balance":"%s",
                                  "balanceDate":"%s","apr":"%s","minimumPayment":"%s",
                                  "originalBalance":%s,"billId":%s}
                                 """
                                         .formatted(
                                                 name,
-                                                kind,
+                                                "CREDIT_CARD".equals(type)
+                                                        ? "CREDIT_CARD"
+                                                        : "INSTALLMENT",
+                                                type,
                                                 servicer,
                                                 balance,
                                                 balanceDate,
@@ -1407,7 +1640,8 @@ class DemoFixtureIT extends ApiTestBase {
                     "/api/bills?period=2026-09&includeInactive=true",
                     "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
                     "/api/goals?includeArchived=true&page=0&size=200",
-                    "/api/debt-plan");
+                    "/api/debt-plan",
+                    "/api/net-worth");
 
     /**
      * {@link #HOME_READS} as the server answers them on the demo day. The check-in's week and every

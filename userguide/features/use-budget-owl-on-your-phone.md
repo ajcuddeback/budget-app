@@ -10,48 +10,111 @@ train with no signal. The app talks to your household's own server and to nothin
   server. If theirs starts with `http://`, the app won't connect to it until they follow
   [Give your server an HTTPS address](../give-your-server-an-https-address.md).
 - **An account on that server, or an invitation link** from someone in your household.
-- **The app.** Budget Owl isn't in the Google Play Store or the App Store yet, so the person who
-  runs your server gives it to you. The next section says how.
+- **The app.** Budget Owl isn't in the Google Play Store or the App Store. On Android you install
+  it with a free app called Obtainium; on iPhone, the person who runs your server puts it on your
+  phone. The next section says how.
 
 ## Get the app
 
 ### On Android
 
-The person who runs your server gives you a file whose name ends in `.apk`. That file is the app.
-Installing an app from a file instead of from the Play Store is called sideloading, and Android
-lets you do it once you allow it.
+You install Budget Owl with **Obtainium**, a free app that installs other apps straight from where
+their makers publish them, and keeps them up to date. Each new version of Budget Owl is published
+on its GitHub page, and Obtainium fetches it from there. Installing an app from outside the Play
+Store is called sideloading, and Android lets you do it once you allow it.
 
-**Only install a Budget Owl file that the person who runs your server gave you themselves.** A file
-from anywhere else could be anything, and this app will hold your household's finances.
+#### Install Obtainium
 
-1. Open the file on your phone, from **Files**, **Downloads**, or the message it came in.
+1. On your phone, open `https://obtainium.imranr.dev` in your browser.
+
+   You'll see Obtainium's page, with a link to download it.
+
+2. Download the Android version.
+
+   You get a file whose name ends in `.apk`.
+
+3. Open the file, from the download notice or from **Files** › **Downloads**.
 
    Android may say your phone isn't allowed to install unknown apps from this source.
 
-2. Select **Settings** in that message.
+4. Select **Settings** in that message.
 
-3. Turn on **Allow from this source**.
+5. Turn on **Allow from this source**.
 
-4. Go back.
+6. Go back.
 
-   You'll see Budget Owl's install screen.
+   You'll see Obtainium's install screen.
 
-5. Select **Install**.
+7. Select **Install**.
 
    Android may warn you that it doesn't know who made the app. That's expected for an app that
    didn't come from the Play Store. When it finishes, you'll see that the app is installed.
 
-6. Select **Open**.
+#### Add Budget Owl to Obtainium
+
+1. Open Obtainium.
+
+2. Select **Add App**.
+
+   You'll see a box for the app's source address.
+
+3. Enter `https://github.com/ajcuddeback/budget-app` in **App Source URL**.
+
+   **Use exactly this address.** A Budget Owl from anywhere else could be anything, and this app
+   will hold your household's finances.
+
+4. Select **Add**.
+
+   Obtainium finds the newest version of Budget Owl and shows it.
+
+5. Select **Install**.
+
+   The first time, Android asks you to let Obtainium install apps. Select **Settings**, turn on
+   **Allow from this source**, and go back. Then select **Install** in Android's window.
+
+6. Open Budget Owl.
 
    You'll see **Connect to your server**.
 
-The exact words differ a little between phone makers. When you're done, you can turn **Allow from
-this source** off again: search your phone's **Settings** for **Install unknown apps**.
+The exact words differ a little between phone makers and versions of Obtainium. When you're done,
+you can turn **Allow from this source** off again for your browser, but leave it on for Obtainium:
+it needs it to install updates. Search your phone's **Settings** for **Install unknown apps**.
 
-**Updates arrive the same way:** a new file from the person who runs your server. Open it and
-select **Update**. You stay signed in. To see which version you have, select **More**, then
-**About**. If you look after the server, it shows the server's version there too; upgrade the
-server before you install a new version of the app.
+#### Updates
+
+Obtainium checks for a new version of Budget Owl now and then, and tells you when one is ready.
+Open Obtainium and select **Update** beside Budget Owl. You stay signed in.
+
+**The server is upgraded before the app.** A new version of the app may need what only the new
+server has. If you run the server, upgrade it first, then update the app. If someone else runs it,
+wait until they say it's upgraded. If Obtainium is set to install updates on its own, turn that off
+for Budget Owl, so the order is yours to choose.
+
+To see which version you have, select **More**, then **About**. If you look after the server, it
+shows the server's version there too.
+
+#### Moving to Obtainium from an older Budget Owl (once)
+
+If Budget Owl is already on your phone from a file someone gave you (any version before 0.5.0),
+Obtainium can't update it: Android only accepts an update made by the same maker's key, and those
+older files were each made with a different one. Move over once:
+
+1. In Budget Owl, select **More**, then **Sign out**, and **Sign out** again in the window.
+
+   You'll see the connect screen. This tells your server this phone is signed out.
+
+2. Uninstall Budget Owl: touch and hold its icon, then select **Uninstall**.
+
+   Android erases what the app kept on this phone. Your household's data stays on the server, and
+   nothing on it changes.
+
+3. Install it with Obtainium, as in [Add Budget Owl to Obtainium](#add-budget-owl-to-obtainium).
+
+4. Connect to your server and sign in again, as in [Connect to your server](#connect-to-your-server).
+
+If you uninstalled before signing out, sign the old entry out from **Devices** on the web (see
+[See where you are signed in, and sign a device out](your-devices.md)). You only do this once:
+every version from 0.5.0 on updates the one before it.
 
 ### On iPhone
 
@@ -285,6 +348,8 @@ Full steps for the web: [See where you are signed in, and sign a device out](you
 
 - **The app talks only to your household's server.** You don't need an account with us, and it sends
   nothing anywhere else: no usage tracking, no crash reports.
+- **Obtainium talks to GitHub, not to your server.** To find new versions it asks GitHub, which
+  sees your phone's internet address and nothing about your household.
 - **What it keeps on your phone is encrypted, and isn't copied into your phone's backups.**
 - **It hides your figures in the app switcher.** When you leave the app, it covers its screen with a
   plain page that says **Budget Owl**, so the list of open apps doesn't show your balances. Your own
@@ -298,21 +363,23 @@ Most of Budget Owl works the same way on your phone, and the other guides apply 
 are the differences.
 
 **Five tabs along the bottom: Home, Transactions, Bills, Accounts and More.** Everything else is
-under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Envelopes**, **Categories**,
+under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Assets**, **Net worth**, **Envelopes**, **Categories**,
 **Insights**, **Import**, **Household**, **Devices** and **Preferences**, plus **Admin** for the
 person who runs the server.
 
-**Home is where the app opens.** It shows how this month is going: **What's left this month**,
-the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
-left, your **Accounts**, **Goals** and **Debt plan**. Select a card to open its screen, or a goal
-to open that goal. Home only shows; you change things on each card's own screen. While a weekly
-check-in is waiting, its card is at the top: select **Start now** or **Continue** to do it.
+**Home is where the app opens.** It shows how this month is going: **What's left this month**
+(your income less what's committed, as on the
+[Bills tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
+left, your **Accounts**, **Goals**, **Debt plan** and, once you have an asset, **Net worth**. Select a card to open its screen, or a goal
+to open that goal. You change things on each card's own screen; the one thing Home does itself is
+**Add envelope to this month**, at the top (see [Set up an envelope](set-up-an-envelope.md)). While
+a weekly check-in is waiting, its card is next: select **Start now** or **Continue** to do it.
 
-![Home: the weekly check-in, What's left this month, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
+![Home: Add envelope to this month, the weekly check-in, What's left this month with the income and committed figures it is the difference of, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
 
 ![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 
-![The More tab: Check-in, Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
+![The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.](../images/use-budget-owl-on-your-phone--more.png)
 
 - **Record a transaction** is a round button at the bottom right of **Transactions**. **Move money**
   is at the top.
@@ -344,6 +411,11 @@ check-in is waiting, its card is at the top: select **Start now** or **Continue*
 - **Sign-in is by email and password only** (see [Sign in](#sign-in)).
 
 ## Things that can go wrong
+
+**"App not installed" when you install or update Budget Owl on Android**
+The Budget Owl already on your phone was made with a different key from the new one, so Android
+refuses to put one over the other. Usually it's an older Budget Owl from a file: follow
+[Moving to Obtainium from an older Budget Owl](#moving-to-obtainium-from-an-older-budget-owl-once).
 
 **"That address starts with http://…"**
 The app connects only over HTTPS, because over plain `http://` your password and balances would
@@ -386,31 +458,40 @@ kept on this phone. Sign in again. Nothing your household recorded is lost.
 
 ## For the person who runs the server: build the app
 
-This part is for you if you run your household's Budget Owl server. You'll need the Budget Owl
-source code (the same download you installed the server from) and Flutter, the toolkit the app is
-written in. Follow Flutter's own install guide for your computer, then run `flutter doctor`, which
-lists anything still missing. Every command below runs in the `mobile` folder of the source code.
+This part is for you if you run your household's Budget Owl server. On Android there's nothing to
+build. For iPhone, or to build Android yourself, you'll need the Budget Owl source code (the same
+download you installed the server from) and Flutter, the toolkit the app is written in. Follow
+Flutter's own install guide for your computer, then run `flutter doctor`, which lists anything
+still missing. Every command below runs in the `mobile` folder of the source code.
 
 Before anyone can use the app, your server needs an HTTPS address:
 [Give your server an HTTPS address](../give-your-server-an-https-address.md).
 
-### Android: make the APK
+### Android: nothing to build
 
-You need Flutter and the Android SDK, which `flutter doctor` will help you install. Then:
+You don't need to build the Android app. Every Budget Owl release on GitHub comes with a signed
+APK, and everyone in your household installs and updates it with Obtainium, as in
+[On Android](#on-android). Upgrade your server before you accept each app update.
+
+**To check the file Obtainium installs**, download `budget-owl-<version>.apk` and
+`budget-owl-<version>.apk.sha256` from the release on GitHub, then run
+`sha256sum --check budget-owl-<version>.apk.sha256` (it says `OK`) and, with the Android SDK,
+`apksigner verify --print-certs budget-owl-<version>.apk`. The `SHA-256 digest` it prints must match
+the release certificate in the source code's `docs/guides/android-release-signing.md`.
+
+**If you'd rather build it yourself**, you need Flutter and the Android SDK, which `flutter doctor`
+helps you install. Then, in the `mobile` folder:
 
 ```bash
-cd mobile
 flutter build apk --release
 ```
 
-The app is `build/app/outputs/flutter-apk/app-release.apk`. Send that file to each person directly,
-not through a public link, and they install it as described in [On Android](#on-android).
-
-**Build updates on the same computer.** Android only accepts an update signed the same way as the
-app already on the phone, and this build is signed with a key that lives on the computer that made
-it. A file built elsewhere is refused as an update. If that happens, the person has to uninstall
-Budget Owl first, which erases what it kept on their phone, then install the new file and sign in
-again.
+The build prints a `WARNING` that it's signed with your computer's own key, and the app is
+`build/app/outputs/flutter-apk/app-release.apk`. Send that file to each person directly, not
+through a public link. **A build of your own and the GitHub one can't update each other**, and
+neither can builds from two different computers: Android only accepts an update signed with the
+same key. Switching from one to the other means uninstalling Budget Owl first, as in
+[Moving to Obtainium from an older Budget Owl](#moving-to-obtainium-from-an-older-budget-owl-once).
 
 ### iPhone: build it on a Mac
 

@@ -7,9 +7,16 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -19,7 +26,9 @@ import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Category } from '../../categories/data/category.models';
-import { BillFormValue } from '../data/bill-patch';
+import { Account } from '../../accounts/data/account.models';
+import { DEBT_TYPES, Debt, debtTypeKey } from '../../debt/data/debt.models';
+import { BillDebtFormValue, BillFormValue, looksLikePayUrl } from '../data/bill-patch';
 import { Bill } from '../data/bills.models';
 import {
   applyScheduleKind,
@@ -27,6 +36,7 @@ import {
   resetScheduleGroup,
   scheduleValueOf,
 } from '../data/schedule-form';
+import { ScheduleKind, weekdayOf } from '../data/schedule.models';
 import { ScheduleFieldsComponent } from './schedule-fields.component';
 import { trimAmount } from '../../../core/money';
 
@@ -34,6 +44,13 @@ const NAME_MAX_LENGTH = 80;
 
 /** Unsigned: a bill is money leaving, and the direction is the table, not the sign. */
 const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
+
+/** A pay address the server could accept; it has the last word. */
+const payUrlValidator: ValidatorFn = (control) =>
+  looksLikePayUrl(String(control.value ?? '')) ? null : { payUrl: true };
+
+/** A percentage as a statement prints it, as the debt form takes it. */
+const RATE = /^\d{1,3}(\.\d{1,3})?$/;
 
 /**
  * Set a bill up, or change your mind about one.
@@ -57,6 +74,7 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
     FieldErrorComponent,
     ErrorAlertComponent,
     ScheduleFieldsComponent,
+    RouterLink,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bill-dialog.component.html',
@@ -66,7 +84,13 @@ export class BillDialogComponent {
 
   readonly bill = input<Bill | null>(null);
   readonly categories = input.required<readonly Category[]>();
+  /** Open accounts in the household's currency: what "Paid from" may newly name. */
+  readonly accounts = input<readonly Account[]>([]);
   readonly currency = input.required<string>();
+  /** The household's debts, for "Link an existing debt". */
+  readonly debts = input<readonly Debt[]>([]);
+  /** `YYYY-MM-DD`, the device's own: a created debt's balance is as of today unless changed. */
+  readonly today = input('');
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
 
@@ -78,6 +102,13 @@ export class BillDialogComponent {
     this.editing() ? 'bills.editTitle' : 'bills.addTitle',
   );
   protected readonly choosableCategories = computed(() => pickableCategories(this.categories()));
+  /** The bill's own account when it is archived: still named, so keeping it changes nothing. */
+  protected readonly archivedPaidFrom = computed(() => {
+    const bill = this.bill();
+    return bill?.paidFromAccountId && bill.paidFromAccountArchived
+      ? { id: bill.paidFromAccountId, name: bill.paidFromAccountName ?? '' }
+      : null;
+  });
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]],
@@ -86,22 +117,70 @@ export class BillDialogComponent {
     amountVaries: [false],
     tolerance: [''],
     schedule: buildScheduleGroup(this.fb),
+    startDate: [''],
+    paidFromAccountId: [''],
+    payUrl: ['', [Validators.maxLength(2048), payUrlValidator]],
+    debt: this.fb.group({
+      mode: this.fb.control<BillDebtFormValue['mode']>('none'),
+      debtId: [''],
+      name: ['', [Validators.maxLength(NAME_MAX_LENGTH)]],
+      type: [''],
+      balance: [''],
+      balanceDate: [''],
+      apr: [''],
+    }),
   });
+
+  /** Debts a bill may newly pay off: not paid off, not a card's ledger, and not paid by a bill. */
+  protected readonly linkableDebts = computed(() =>
+    this.debts().filter(
+      (debt) =>
+        debt.billId === null &&
+        debt.paidOffAt === null &&
+        !debt.balanceFromAccount &&
+        !debt.archived,
+    ),
+  );
+  protected readonly debtTypes = DEBT_TYPES;
+  protected readonly debtTypeKey = debtTypeKey;
+  private readonly debtModeNow = signal<BillDebtFormValue['mode']>('none');
+  protected readonly debtMode = this.debtModeNow.asReadonly();
 
   /** Whether the tolerance field is on screen. Kept in step by {@link applyVaries}. */
   private readonly variesNow = signal(false);
   protected readonly varies = this.variesNow.asReadonly();
+
+  private readonly kindNow = signal<ScheduleKind>('MONTHLY');
+  /** A fortnightly bill starts on its first payment, so it has no separate "Starts on". */
+  protected readonly showsStartDate = computed(() => this.kindNow() !== 'FORTNIGHTLY');
 
   constructor() {
     // The kind is the one control that decides which other controls exist. Subscribed before the
     // form is first filled, so an edit of a weekly bill arrives with its weekday required.
     this.form.controls.schedule.controls.kind.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe((kind) => applyScheduleKind(this.form.controls.schedule, kind));
+      .subscribe((kind) => {
+        applyScheduleKind(this.form.controls.schedule, kind);
+        this.kindNow.set(kind);
+      });
+
+    // The first payment is a date, so it already says which weekday the bill falls on. Only when
+    // the person picks one: filling the form for an edit must not change a stored schedule.
+    const schedule = this.form.controls.schedule.controls;
+    schedule.anchorDate.valueChanges.pipe(takeUntilDestroyed()).subscribe((date) => {
+      const weekday = weekdayOf(date);
+      if (weekday !== null && schedule.anchorDate.dirty && schedule.kind.value === 'FORTNIGHTLY') {
+        schedule.dayOfWeek.setValue(weekday);
+      }
+    });
 
     this.form.controls.amountVaries.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((varies) => this.applyVaries(varies));
+
+    this.form.controls.debt.controls.mode.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((mode) => this.applyDebtMode(mode));
 
     effect(() => {
       const bill = this.bill();
@@ -112,11 +191,28 @@ export class BillDialogComponent {
           categoryId: bill?.categoryId ?? '',
           amountVaries: bill?.amountVaries ?? false,
           tolerance: bill?.tolerance ? trimAmount(bill.tolerance) : '',
+          startDate: bill?.startDate ?? '',
+          paidFromAccountId: bill?.paidFromAccountId ?? '',
+          payUrl: bill?.payUrl ?? '',
         },
         { emitEvent: false },
       );
       resetScheduleGroup(this.form.controls.schedule, scheduleValueOf(bill?.schedule ?? null));
+      this.kindNow.set(bill?.schedule.kind ?? 'MONTHLY');
       this.applyVaries(bill?.amountVaries ?? false);
+      this.form.controls.debt.reset(
+        {
+          mode: 'none',
+          debtId: '',
+          name: '',
+          type: '',
+          balance: '',
+          balanceDate: untracked(this.today),
+          apr: '',
+        },
+        { emitEvent: false },
+      );
+      this.applyDebtMode('none');
     });
 
     effect(() => {
@@ -136,6 +232,35 @@ export class BillDialogComponent {
       return;
     }
     this.submitted.emit(this.form.getRawValue());
+  }
+
+  protected toggleDebt(event: Event): void {
+    const on = (event.target as HTMLInputElement).checked;
+    const debt = this.form.controls.debt.controls;
+    if (on && debt.name.value === '') {
+      // Prefilled from the bill: the name, editable. The minimum is the bill's amount.
+      debt.name.setValue(this.form.controls.name.value);
+    }
+    debt.mode.setValue(on ? 'create' : 'none');
+  }
+
+  /**
+   * Requires the fields the chosen way needs: a debt to link, or the type, balance, date and rate
+   * of one to create. The minimum, currency and payment day come from the bill itself.
+   */
+  private applyDebtMode(mode: BillDebtFormValue['mode']): void {
+    this.debtModeNow.set(mode);
+    const debt = this.form.controls.debt.controls;
+    const required = (on: boolean, more: ValidatorFn[] = []) =>
+      on ? [Validators.required, ...more] : [];
+    debt.debtId.setValidators(required(mode === 'link'));
+    debt.type.setValidators(required(mode === 'create'));
+    debt.balance.setValidators(required(mode === 'create', [Validators.pattern(AMOUNT)]));
+    debt.balanceDate.setValidators(required(mode === 'create'));
+    debt.apr.setValidators(required(mode === 'create', [Validators.pattern(RATE)]));
+    for (const control of Object.values(debt)) {
+      control.updateValueAndValidity({ emitEvent: false });
+    }
   }
 
   /** A tolerance is required exactly when the amount varies, and cleared when it does not. */

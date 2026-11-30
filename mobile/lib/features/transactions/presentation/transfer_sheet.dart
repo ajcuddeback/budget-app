@@ -8,6 +8,8 @@ import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
+import 'package:budget_owl/features/goals/data/goals_repository.dart';
+import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/requests.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
@@ -53,6 +55,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
   final _note = TextEditingController();
   String? _from;
   String? _to;
+  String _goalId = '';
   late CalendarDate _date;
   String? _error;
   bool _busy = false;
@@ -110,6 +113,18 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
     return debts.any((debt) => debt.accountId == to);
   }
 
+  /// "Counts toward a goal": unarchived goals in the currency the money arrives in, on a new
+  /// transfer only. The server refuses any other.
+  List<Goal> _goalChoices() {
+    final to = _find(_to);
+    if (widget.editing != null || to == null) return const [];
+    final goals = ref.watch(goalsProvider).data?.content ?? const <Goal>[];
+    return [
+      for (final goal in goals)
+        if (!goal.archived && goal.currency == to.currency) goal,
+    ];
+  }
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -132,6 +147,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
       amount: amount,
       amountReceived: received is ValidAmount ? received : null,
       note: _note.text,
+      goalId: _goalChoices().any((goal) => goal.id == _goalId) ? _goalId : '',
     );
     final l = context.l10n;
     setState(() {
@@ -315,6 +331,25 @@ class _TransferSheetState extends ConsumerState<TransferSheet> {
               ),
               if (editing != null && editing.fromNote != editing.toNote)
                 Text(l.transfers_legNotes, style: hint()),
+              if (_goalChoices() case final goals when goals.isNotEmpty) ...[
+                gap,
+                DropdownButtonFormField<String>(
+                  key: ValueKey('goal-$_to'),
+                  initialValue: goals.any((goal) => goal.id == _goalId) ? _goalId : '',
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l.transfers_countsToward,
+                    helperText: l.transfers_countsTowardHint,
+                    helperMaxLines: 4,
+                  ),
+                  items: [
+                    DropdownMenuItem(value: '', child: Text(l.transfers_noGoal)),
+                    for (final goal in goals)
+                      DropdownMenuItem(value: goal.id, child: Text(goal.name)),
+                  ],
+                  onChanged: (value) => setState(() => _goalId = value ?? ''),
+                ),
+              ],
               gap,
               FilledButton(
                 onPressed: _busy || !online ? null : _save,

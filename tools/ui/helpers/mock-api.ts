@@ -1,11 +1,14 @@
 import type { Page, Route } from '@playwright/test';
 import {
   DEMO_ACCOUNTS,
+  DEMO_CARD,
   DEMO_BILLS,
   DEMO_BILLS_ACTIVE,
+  DEMO_BILLS_BY_ACCOUNT,
   DEMO_ENVELOPES,
   DEMO_ENVELOPES_ACTIVE,
   DEMO_ENVELOPE_ENTRIES,
+  DEMO_ENVELOPE_OFFER,
   DEMO_CATEGORIES,
   DEMO_CATEGORIES_ACTIVE,
   DEMO_PAYEE_SUGGESTIONS,
@@ -28,6 +31,7 @@ import {
   DEMO_DEBT_DETAIL,
   DEMO_DEBT_STATE_DETAIL,
   DEMO_DEBT_PAYMENTS,
+  DEMO_DEBT_SCHEDULES,
   DEMO_GOALS,
   DEMO_GOAL_DETAIL,
   DEMO_GOAL_PLANS,
@@ -50,11 +54,26 @@ import {
   DEMO_REPORT_STATES,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
+import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
 /** A generated response by its key, or undefined. The keys are built at run time from a request. */
 const generated = (key: string): unknown => (DEBT_API as Record<string, unknown>)[key];
+
+/** A two-place amount string as whole cents, so the mock never puts money through a double. */
+function cents(amount: string): bigint {
+  const negative = amount.startsWith('-');
+  const [whole, fraction = ''] = amount.replace('-', '').split('.');
+  const value = BigInt(whole || '0') * 100n + BigInt(`${fraction}00`.slice(0, 2));
+  return negative ? -value : value;
+}
+
+function fromCents(value: bigint): string {
+  const magnitude = value < 0n ? -value : value;
+  const fraction = (magnitude % 100n).toString().padStart(2, '0');
+  return `${value < 0n ? '-' : ''}${magnitude / 100n}.${fraction}`;
+}
 
 /** A generated check-in response by its key, or undefined. */
 const generatedCheckIn = (key: string): unknown => (CHECK_IN_API as Record<string, unknown>)[key];
@@ -266,6 +285,9 @@ export type AdminSettingsState = {
   oidcClientSecretSet: boolean;
   oidcProvisioningEnabled: boolean;
   oidcOwnerLoginAt: string | null;
+  metalPricesEnabled: boolean;
+  /** The host the server would ask; from its environment, never settable. */
+  metalPricesSource: string;
   updatedAt: string;
   version: number;
 };
@@ -423,6 +445,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   /** What another administrator saved first, held until the next PATCH asks for it. */
   let foreignChange: Partial<AdminSettingsState> | null = options.adminConflict ?? null;
 
+  /** The Travel Card's page, moved by Pay from, a logged charge and Add to debt plan. */
+  const card = structuredClone(DEMO_CARD);
+
   /** The server's rule, not a setting: nothing may hide password login until a provider works. */
   const passwordLoginLocked = (): boolean =>
     !adminSettings.oidcEnabled || adminSettings.oidcOwnerLoginAt === null;
@@ -452,6 +477,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'passwordLoginEnabled',
       'oidcEnabled',
       'oidcProvisioningEnabled',
+      'metalPricesEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -686,6 +712,85 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, { ...patched, balance: rebalanced(found, patched.openingBalance) });
       }
       return json(route, 200, found);
+    }
+
+    // ---- a card's page -------------------------------------------------------------------
+    // The Travel Card's items and payments (docs/features/money-flow.md, "Card items"). Pay from
+    // pays the ticked items in full and the rest to the oldest, as the server does, so the page's
+    // reload after a write shows what the write did. Any other account is not a card: 404.
+    const cardPath = /^\/api\/accounts\/([^/]+)\/(card|card-payments|card-charges|debt)$/.exec(
+      url.pathname,
+    );
+    if (cardPath) {
+      if (cardPath[1] !== card.accountId) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (method === 'GET' && cardPath[2] === 'card') {
+        return json(route, 200, card);
+      }
+      if (method === 'POST' && cardPath[2] === 'card-payments') {
+        const amount = cents(String(field('amount') ?? '0'));
+        const ticked = (field('itemIds') as string[] | undefined) ?? [];
+        let left = amount;
+        let paid = 0;
+        for (const item of [
+          ...card.items.filter((one) => ticked.includes(one.transactionId)),
+          ...card.items.filter((one) => !ticked.includes(one.transactionId)),
+        ]) {
+          const owed = cents(item.owed);
+          const part = owed < left ? owed : left;
+          if (part <= 0n) break;
+          item.owed = fromCents(owed - part);
+          left -= part;
+          paid += 1;
+        }
+        card.items = card.items.filter((one) => cents(one.owed) > 0n);
+        card.unpaidCount = card.items.length;
+        card.unpaidTotal = fromCents(card.items.reduce((sum, one) => sum + cents(one.owed), 0n));
+        card.owed = fromCents(cents(card.owed) - amount);
+        const from = DEMO_ACCOUNTS.find((one) => one.id === field('fromAccountId'));
+        const payment = {
+          transferGroupId: 'tg-card-0001',
+          transactionId: 'txn-card-0001',
+          date: (field('date') as string | undefined) ?? '2026-08-20',
+          amount: fromCents(amount),
+          currency: card.currency,
+          fromAccountId: from?.id ?? 'acc-0001',
+          fromAccountName: from?.name ?? 'Everyday Checking',
+          itemsPaid: paid,
+        };
+        card.payments = [payment, ...card.payments];
+        return json(route, 201, payment);
+      }
+      if (method === 'POST' && cardPath[2] === 'card-charges') {
+        const amount = (field('amount') as string | undefined) ?? '0';
+        const charge = {
+          transactionId: 'txn-charge-0001',
+          date: (field('date') as string | undefined) ?? '2026-08-20',
+          payeeName: null,
+          note: null,
+          charge: (field('kind') as string | undefined) ?? 'INTEREST',
+          amount: `-${amount}`,
+          owed: amount,
+        };
+        card.items = [...card.items, charge];
+        card.unpaidCount = card.items.length;
+        card.unpaidTotal = fromCents(cents(card.unpaidTotal) + cents(amount));
+        card.owed = fromCents(cents(card.owed) + cents(amount));
+        return json(route, 201, { ...DEMO_TRANSACTIONS[0], id: charge.transactionId });
+      }
+      if (method === 'POST' && cardPath[2] === 'debt') {
+        card.debtId = 'deb-0001';
+        return json(route, 201, DEMO_DEBT_DETAIL['deb-0001']);
+      }
+    }
+    if (method === 'DELETE' && url.pathname === '/api/transfers/tg-card-0001') {
+      card.payments = [];
+      card.items = structuredClone(DEMO_CARD.items);
+      card.unpaidCount = DEMO_CARD.unpaidCount;
+      card.unpaidTotal = DEMO_CARD.unpaidTotal;
+      card.owed = DEMO_CARD.owed;
+      return route.fulfill({ status: 204 });
     }
 
     // ---- categories -----------------------------------------------------------------------
@@ -1037,6 +1142,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         outstanding: DEMO_PERIOD_SUMMARY.billsOutstanding,
         overdue: DEMO_PERIOD_SUMMARY.billsOverdue,
         currency: 'USD',
+        byAccount: DEMO_BILLS_BY_ACCOUNT,
       });
     }
     if (at === 'POST /api/bills') {
@@ -1116,6 +1222,33 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // mock keyed on one month would answer nothing on every run after August 2026.
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
     if (summaryRoute && method === 'GET') {
+      // July is the month before Groceries began repeating: no envelopes, and the Envelopes part
+      // says when the repeat starts. Its committed figure and what is left move by exactly that.
+      if (summaryRoute[1] === '2026-07') {
+        const allocated = Number(DEMO_PERIOD_SUMMARY.envelopesAllocated);
+        return json(route, 200, {
+          ...DEMO_PERIOD_SUMMARY,
+          period: '2026-07',
+          envelopesAllocated: '0.0000',
+          committed: (Number(DEMO_PERIOD_SUMMARY.committed) - allocated).toFixed(4),
+          left: (Number(DEMO_PERIOD_SUMMARY.left) + allocated).toFixed(4),
+          breakdown: {
+            ...DEMO_PERIOD_SUMMARY.breakdown,
+            envelopes: {
+              amount: '0.0000',
+              items: [],
+              notCounted: [
+                {
+                  id: 'ser-0001',
+                  name: 'Groceries',
+                  reason: 'NOTHING_THIS_MONTH',
+                  repeatsFrom: '2026-08',
+                },
+              ],
+            },
+          },
+        });
+      }
       return json(route, 200, { ...DEMO_PERIOD_SUMMARY, period: summaryRoute[1] });
     }
 
@@ -1231,6 +1364,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         size: 200,
         totalElements: rows.length,
         totalPages: rows.length === 0 ? 0 : 1,
+        couldRepeat: period === '2026-08' ? [DEMO_ENVELOPE_OFFER] : [],
       });
     }
     if (at === 'POST /api/envelopes') {
@@ -1553,6 +1687,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         'application/problem+json',
       );
     }
+    const debtSchedule = url.pathname.match(/^\/api\/debts\/([^/]+)\/schedule$/);
+    if (method === 'GET' && debtSchedule) {
+      const schedule = DEMO_DEBT_SCHEDULES[debtSchedule[1] as keyof typeof DEMO_DEBT_SCHEDULES];
+      return schedule === undefined
+        ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
+        : json(route, 200, schedule);
+    }
     const debtPayments = url.pathname.match(/^\/api\/debts\/([^/]+)\/payments$/);
     if (method === 'GET' && debtPayments) {
       const page = DEMO_DEBT_PAYMENTS[debtPayments[1] as keyof typeof DEMO_DEBT_PAYMENTS];
@@ -1629,6 +1770,29 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         });
       }
       return json(route, 200, answer);
+    }
+
+    // ---- assets and net worth (#36) -------------------------------------------------------
+    // Served from asset-api.generated.ts, which `DemoFixtureIT` GENERATES from the real
+    // application. Nothing here computes a value, an equity or a net worth. A debt no generated
+    // asset secures answers an empty page, as the server would.
+    if (at === 'GET /api/assets') {
+      const debtId = url.searchParams.get('debtId');
+      if (debtId === null) {
+        return json(route, 200, ASSET_API['GET /api/assets']);
+      }
+      const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];
+      return json(
+        route,
+        200,
+        secured ?? { content: [], page: 0, size: 1, totalElements: 0, totalPages: 0 },
+      );
+    }
+    if (at === 'GET /api/net-worth') {
+      return json(route, 200, ASSET_API['GET /api/net-worth']);
+    }
+    if (at === 'GET /api/metal-prices') {
+      return json(route, 200, ASSET_API['GET /api/metal-prices']);
     }
 
     // ---- goals (slice 11) -----------------------------------------------------------------

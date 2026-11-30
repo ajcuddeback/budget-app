@@ -1,0 +1,113 @@
+<div class="stack">
+  <div class="cluster section-head">
+    <div>
+      <h1 class="page-title">{{ 'netWorth.title' | t }}</h1>
+      <p class="page-lede">{{ 'netWorth.lede' | t }}</p>
+    </div>
+    <a class="btn btn-secondary" routerLink="/assets">{{ 'netWorth.seeAssets' | t }}</a>
+  </div>
+
+  @if (!household()) {
+    <app-no-household />
+  } @else if (failure(); as error) {
+    <app-error-alert [error]="error" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="worth.reload()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else if (!worth.hasValue()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else {
+    @let w = worth.value();
+    <section class="card" aria-labelledby="net-worth-heading">
+      <h2 class="visually-hidden" id="net-worth-heading">{{ 'netWorth.title' | t }}</h2>
+      <p class="headline" [class.is-negative]="negative()">
+        <span class="headline-amount">{{ w.netWorth | money: w.currency }}</span>
+        <span class="headline-label">{{ 'netWorth.headlineLabel' | t }}</span>
+      </p>
+      <dl class="figures">
+        <div class="figure">
+          <dt class="muted">{{ 'netWorth.assets' | t }}</dt>
+          <dd class="figure-value">{{ w.assets | money: w.currency }}</dd>
+        </div>
+        <div class="figure">
+          <dt class="muted">{{ 'netWorth.accounts' | t }}</dt>
+          <dd class="figure-value">{{ w.accounts | money: w.currency }}</dd>
+        </div>
+        <div class="figure">
+          <dt class="muted">{{ 'netWorth.debts' | t }}</dt>
+          <dd class="figure-value">{{ w.debts | money: w.currency }}</dd>
+        </div>
+      </dl>
+      <p class="card-note">{{ 'netWorth.countedOnce' | t }}</p>
+    </section>
+
+    @if (w.assetsByKind.length > 0) {
+      <section class="card" aria-labelledby="net-worth-kinds-heading">
+        <h2 class="card-title" id="net-worth-kinds-heading">{{ 'netWorth.byKind' | t }}</h2>
+        <ul class="rows">
+          @for (kind of w.assetsByKind; track kind.kind) {
+            <li class="row">
+              <span class="row-title">{{ kindKey[kind.kind] | t }}</span>
+              <span class="amount">{{ kind.total | money: w.currency }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (w.notInTotal.length > 0) {
+      <section class="card" aria-labelledby="net-worth-other-heading">
+        <h2 class="card-title" id="net-worth-other-heading">{{ 'netWorth.notInTotal' | t }}</h2>
+        <p class="card-note">{{ 'netWorth.notInTotalBody' | t: { currency: w.currency } }}</p>
+        <ul class="rows">
+          @for (item of w.notInTotal; track item.id) {
+            <li class="row">
+              <div class="row-main">
+                <span class="row-title" dir="auto">{{ item.name }}</span>
+                <span class="row-sub">{{ partKey[item.part] | t }}</span>
+              </div>
+              <span class="amount">{{ item.amount | money: item.currency }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="net-worth-trend-heading">
+      <h2 class="card-title" id="net-worth-trend-heading">{{ 'netWorth.trend.heading' | t }}</h2>
+      <p class="card-note">{{ 'netWorth.trend.body' | t }}</p>
+      @if (w.trend.length < 2) {
+        <p class="card-note">{{ 'netWorth.trend.notYet' | t }}</p>
+      } @else {
+        <app-line-chart
+          [series]="chart()"
+          [label]="'netWorth.trend.heading' | t"
+          chartId="net-worth-trend"
+        />
+        <table class="trend-table">
+          <caption class="visually-hidden">
+            {{
+              'netWorth.trend.heading' | t
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'netWorth.trend.month' | t }}</th>
+              <th scope="col" class="num">{{ 'netWorth.trend.value' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (point of w.trend; track point.month) {
+              <tr>
+                <td>{{ point.month | period }}</td>
+                <td class="num">{{ point.assets | money: w.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+</div>

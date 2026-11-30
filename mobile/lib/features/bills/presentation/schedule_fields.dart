@@ -1,9 +1,11 @@
+import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,11 +61,12 @@ String monthDayName(int month, int day, String locale) {
 /// uses. Changing the kind clears the parameters that stopped applying ([ScheduleForm.withKind]),
 /// because sending one is a `400`. Its heading is the caller's: "When it is due" for a bill, "When
 /// it arrives" for income.
-class ScheduleFields extends StatelessWidget {
+class ScheduleFields extends ConsumerWidget {
   const ScheduleFields({
     required this.heading,
     required this.value,
     required this.onChanged,
+    this.firstPayment = false,
     super.key,
   });
 
@@ -71,18 +74,26 @@ class ScheduleFields extends StatelessWidget {
   final ScheduleForm value;
   final ValueChanged<ScheduleForm> onChanged;
 
-  Future<void> _pickAnchor(BuildContext context) async {
+  /// A bill's fortnightly date is its **first payment**, and it also sets the weekday. Income's is
+  /// only the date it counts from.
+  final bool firstPayment;
+
+  Future<void> _pickAnchor(BuildContext context, WidgetRef ref) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: (value.anchorDate ?? CalendarDate.of(DateTime.now())).forPicker,
+      initialDate: (value.anchorDate ?? CalendarDate.of(ref.read(clockProvider)())).forPicker,
       firstDate: DateTime(1970),
       lastDate: DateTime(2100),
     );
-    if (picked != null) onChanged(value.copyWith(anchorDate: () => CalendarDate.of(picked)));
+    if (picked == null) return;
+    final next = value.copyWith(anchorDate: () => CalendarDate.of(picked));
+    onChanged(
+      firstPayment ? next.copyWith(dayOfWeek: () => DayOfWeek.values[picked.weekday - 1]) : next,
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final locale = context.localeName;
     final uses = value.kind.parameters;
@@ -152,7 +163,7 @@ class ScheduleFields extends StatelessWidget {
         if (uses.contains(ScheduleParameter.dayOfWeek)) ...[
           gap,
           DropdownButtonFormField<DayOfWeek>(
-            key: ValueKey('weekday-${value.kind.name}'),
+            key: ValueKey('weekday-${value.kind.name}-${value.dayOfWeek?.name}'),
             initialValue: value.dayOfWeek,
             isExpanded: true,
             hint: Text(l.bills_choose),
@@ -172,11 +183,11 @@ class ScheduleFields extends StatelessWidget {
             initialValue: value.anchorDate,
             validator: (_) => required(value.anchorDate),
             builder: (field) => InkWell(
-              onTap: () => _pickAnchor(context),
+              onTap: () => _pickAnchor(context, ref),
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: l.bills_anchorDate,
-                  helperText: l.bills_anchorDateHint,
+                  labelText: firstPayment ? l.bills_firstPayment : l.bills_anchorDate,
+                  helperText: firstPayment ? l.bills_firstPaymentHint : l.bills_anchorDateHint,
                   helperMaxLines: 3,
                   errorText: field.errorText,
                   suffixIcon: const Icon(Icons.calendar_today_outlined),

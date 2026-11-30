@@ -1,0 +1,266 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MessageKey } from '../../../core/i18n/messages';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
+import { sameAmount } from '../../../core/money';
+import {
+  CommittedBreakdown,
+  CommittedLine,
+  DebtPaymentItem,
+  NotCountedItem,
+} from '../data/bills.models';
+
+type PartKey = keyof CommittedBreakdown;
+
+interface Part {
+  readonly key: PartKey;
+  readonly label: MessageKey;
+  readonly line: CommittedLine;
+}
+
+const LABELS: Record<PartKey, MessageKey> = {
+  bills: 'bills.committed.bills',
+  envelopes: 'bills.committed.envelopes',
+  debtPayments: 'bills.committed.debtPayments',
+  goals: 'bills.committed.goals',
+};
+
+const REASONS: Record<string, MessageKey> = {
+  NOTHING_THIS_MONTH: 'bills.committed.reason.NOTHING_THIS_MONTH',
+  OTHER_CURRENCY: 'bills.committed.reason.OTHER_CURRENCY',
+  ARCHIVED: 'bills.committed.reason.ARCHIVED',
+};
+
+/**
+ * **Committed this month** and its four parts (ADR-0049), each opening the items it adds up. A part
+ * at zero with items behind it says why, each item linked to where it is changed. Every figure is
+ * the server's; nothing is added up here.
+ */
+@Component({
+  selector: 'app-committed-parts',
+  imports: [MoneyPipe, TranslatePipe, RouterLink, NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ul class="parts">
+      @for (part of parts(); track part.key) {
+        <li class="part">
+          <button
+            type="button"
+            class="part-toggle"
+            [attr.aria-expanded]="open() === part.key"
+            [attr.aria-controls]="'committed-' + part.key"
+            (click)="toggle(part.key)"
+          >
+            <span class="part-name">
+              <span class="chevron" aria-hidden="true">{{ open() === part.key ? '▾' : '▸' }}</span>
+              {{ part.label | t }}
+            </span>
+            <span class="part-amount">{{ part.line.amount | money: currency() }}</span>
+          </button>
+          @if (part.key === 'envelopes' && zero(part.line) && part.line.notCounted.length > 0) {
+            <!-- "No envelopes for December. Groceries repeats from January", or "… — add one". -->
+            <div class="why">
+              <p class="card-note">
+                {{ 'bills.committed.noEnvelopes' | t: { month: monthName() } }}
+                <a class="link" routerLink="/envelopes" [queryParams]="{ period: period() }">{{
+                  'bills.committed.addEnvelope' | t
+                }}</a>
+              </p>
+              <ng-container
+                *ngTemplateOutlet="notCountedList; context: { $implicit: part }"
+              ></ng-container>
+            </div>
+          } @else if (zero(part.line) && part.line.notCounted.length > 0) {
+            <div class="why">
+              <p class="card-note">{{ 'bills.committed.zeroWhy' | t }}</p>
+              <ng-container
+                *ngTemplateOutlet="notCountedList; context: { $implicit: part }"
+              ></ng-container>
+            </div>
+          }
+          @if (open() === part.key) {
+            <div class="detail" [id]="'committed-' + part.key">
+              @if (part.line.items.length === 0) {
+                <p class="card-note">{{ 'bills.committed.none' | t }}</p>
+              } @else {
+                <ul class="items">
+                  @for (item of part.line.items; track item.id) {
+                    <li class="item">
+                      @if (billName(item); as bill) {
+                        <span>{{ 'bills.committed.paidBy' | t: { debt: item.name, bill } }}</span>
+                      } @else {
+                        <span>{{ item.name }}</span>
+                      }
+                      <span class="item-amount">{{ item.amount | money: currency() }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+              @if (!zero(part.line) && part.line.notCounted.length > 0) {
+                <p class="card-note">{{ 'bills.committed.notCounted' | t }}</p>
+                <ng-container
+                  *ngTemplateOutlet="notCountedList; context: { $implicit: part }"
+                ></ng-container>
+              }
+              @if (part.key === 'envelopes') {
+                <p class="card-note">
+                  <a class="link" routerLink="/envelopes" [queryParams]="{ period: period() }">{{
+                    'bills.committed.envelopesFor' | t: { month: monthName() }
+                  }}</a>
+                </p>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+
+    <ng-template #notCountedList let-part>
+      <ul class="items">
+        @for (item of part.line.notCounted; track item.id) {
+          <li class="item">
+            @if (item.repeatsFrom) {
+              <a
+                class="link"
+                routerLink="/envelopes"
+                [queryParams]="{ period: item.repeatsFrom }"
+                >{{
+                  'bills.committed.repeatsFrom'
+                    | t: { name: item.name, month: formatMonth(item.repeatsFrom) }
+                }}</a
+              >
+            } @else {
+              <a
+                class="link"
+                [routerLink]="link(part.key, item).path"
+                [queryParams]="link(part.key, item).query"
+                [fragment]="link(part.key, item).fragment"
+                >{{ item.name }}</a
+              >
+              @if (reason(item); as why) {
+                &ngsp;<span class="reason">{{ why | t }}</span>
+              }
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
+  `,
+  styles: `
+    .parts,
+    .items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .part {
+      border-top: 1px solid var(--color-divider);
+    }
+
+    .part-toggle {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      width: 100%;
+      padding: var(--space-2) 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .chevron {
+      display: inline-block;
+      width: 1em;
+      color: var(--color-muted);
+    }
+
+    .part-amount,
+    .item-amount {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .why,
+    .detail {
+      padding: 0 0 var(--space-2) var(--space-4);
+    }
+
+    .item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-3);
+      padding: var(--space-1) 0;
+    }
+
+    .reason {
+      color: var(--color-muted);
+    }
+  `,
+})
+export class CommittedPartsComponent {
+  private readonly i18n = inject(I18nService);
+
+  readonly breakdown = input.required<CommittedBreakdown>();
+  readonly currency = input.required<string>();
+  /** The month on screen, `YYYY-MM`: the Envelopes part links to that month's envelopes. */
+  readonly period = input.required<string>();
+
+  protected readonly monthName = computed(() => this.i18n.formatMonth(this.period()));
+
+  protected formatMonth(period: string): string {
+    return this.i18n.formatMonth(period);
+  }
+
+  protected readonly open = signal<PartKey | null>(null);
+
+  protected readonly parts = computed<readonly Part[]>(() => {
+    const breakdown = this.breakdown();
+    return (['bills', 'envelopes', 'debtPayments', 'goals'] as const).map((key) => ({
+      key,
+      label: LABELS[key],
+      line: breakdown[key],
+    }));
+  });
+
+  protected toggle(key: PartKey): void {
+    this.open.update((current) => (current === key ? null : key));
+  }
+
+  protected zero(line: CommittedLine): boolean {
+    return sameAmount(line.amount, '0');
+  }
+
+  /** The bill a debt payment is made by, for a debt payment that has one. */
+  protected billName(item: CommittedLine['items'][number]): string | null {
+    return (item as Partial<DebtPaymentItem>).billName ?? null;
+  }
+
+  protected reason(item: NotCountedItem): MessageKey | null {
+    return REASONS[item.reason] ?? null;
+  }
+
+  /** Where an item that counts nothing is changed. A bill is on this page. */
+  protected link(
+    key: PartKey,
+    item: NotCountedItem,
+  ): { path: string; fragment?: string; query?: Record<string, string> } {
+    switch (key) {
+      case 'bills':
+        return { path: '/bills', fragment: 'bill-' + item.id };
+      case 'envelopes':
+        return { path: '/envelopes', query: { period: this.period() } };
+      case 'debtPayments':
+        return { path: '/debt-plan/' + item.id };
+      case 'goals':
+        return { path: '/goals/' + item.id };
+    }
+  }
+}

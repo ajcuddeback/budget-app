@@ -1,6 +1,10 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { DEMO_DEBT_PAYMENTS, DEMO_DEBT_STATES } from '../../fixtures/demo-data.js';
+import {
+  DEMO_DEBT_PAYMENTS,
+  DEMO_DEBT_SPLIT_ANSWERED,
+  DEMO_DEBT_STATES,
+} from '../../fixtures/demo-data.js';
 import { DEBT_API } from '../../fixtures/debt-api.generated.js';
 import type { Page } from '@playwright/test';
 
@@ -91,8 +95,20 @@ test('@doc the debt plan, end to end', async ({ page, doc }) => {
 
   await doc.capture(
     'chart',
-    'The Balance to zero card: one line per order of attack with your extra, a dotted Minimums only line beside them, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than minimums alone.',
+    'The Balance to zero card: one line per order of attack with your extra, a dotted No extra line beside them, a marked month for each debt it clears, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than with no extra.',
     { focus: card(page, 'Balance to zero') },
+  );
+
+  await doc.capture(
+    'groups',
+    'The By type card: each kind of debt with its debt-free month, what is owed on it, and the interest it saves.',
+    { focus: region(page, 'debt-groups-heading') },
+  );
+
+  await doc.capture(
+    'saved',
+    'The Interest: before and after card: the interest with each debt at its own minimum, the interest in your plan, the subtraction, and two charts comparing them.',
+    { focus: card(page, 'Interest: before and after') },
   );
 
   await doc.capture(
@@ -197,11 +213,11 @@ test('@doc adding a debt', async ({ page, doc }) => {
   await page.getByRole('button', { name: 'Add a debt' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('What you call it').fill('Store card');
-  await dialog.getByLabel('Kind').selectOption('CREDIT_CARD');
+  await dialog.getByLabel('Type').selectOption('CREDIT_CARD');
   await dialog.getByLabel('Who you owe it to').fill('Argos');
   await doc.capture(
     'form-top',
-    'The Add a debt window: What you call it, Kind, Who you owe it to, Balance now and the date that balance was true.',
+    'The Add a debt window: What you call it, Type, Who you owe it to, Balance now and the date that balance was true.',
     { step: 3 },
   );
 
@@ -273,9 +289,65 @@ test('@doc one debt in detail', async ({ page, doc }) => {
   );
 
   await doc.capture(
+    'saved',
+    'The Interest: before and after card for one debt: the interest at its own minimum, the interest in your plan, the subtraction, and the chart of interest paid so far.',
+    { focus: region(page, 'saved-heading') },
+  );
+
+  await region(page, 'schedule-heading').locator('details summary').first().click();
+  await doc.capture(
+    'schedule',
+    'The Schedule card with its first year open: each month’s payment, interest, principal and what is owed after, and the later years folded under their totals.',
+    { focus: region(page, 'schedule-heading') },
+  );
+
+  await doc.capture(
     'history',
     'The Payment history table: date, paid, interest, principal, balance after and how each row got here, with the compounding rule underneath.',
     { focus: region(page, 'history-heading') },
+  );
+});
+
+test('@doc a bill that pays more than the minimum', async ({ page, doc }) => {
+  doc.guide('add-a-debt');
+
+  await useBalanceStates(page);
+  await page.route(/\/api\/debts\/deb-9003\/payments/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
+    }),
+  );
+  await page.goto('/debt-plan/deb-9003');
+  await expect(page.getByText('What is the rest?')).toBeVisible();
+
+  await doc.capture(
+    'split-question',
+    'The What the bill pays card: the question about the $2,100.00 bill and the $1,346.68 minimum, with boxes for escrow, mortgage insurance and fees, and Save what the bill pays.',
+    { focus: region(page, 'split-heading') },
+  );
+
+  // Registered after the shared mock, so it wins.
+  await page.route(/\/api\/debts\/deb-9003$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(DEMO_DEBT_SPLIT_ANSWERED),
+    }),
+  );
+  await page.reload();
+  await expect(page.getByText('to the loan')).toBeVisible();
+
+  await doc.capture(
+    'split-answered',
+    'The What the bill pays card once answered: $1,500.00 of each $2,100.00 payment to the loan, $153.32 of it extra, and $600.00 escrow.',
+    { focus: region(page, 'split-heading') },
+  );
+  await doc.capture(
+    'both-dates',
+    'The Loan terms card for the mortgage: its date on its own payment beside its date in your plan, when roll-over reaches it, and the line comparing the minimum with the formula for its original terms.',
+    { focus: region(page, 'terms-heading') },
   );
 });
 

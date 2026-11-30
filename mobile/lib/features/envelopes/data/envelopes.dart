@@ -103,13 +103,23 @@ final class EnvelopesWriter {
   Future<void> create(EnvelopeForm form) =>
       _write('POST', '/api/envelopes', createEnvelopeBody(form));
 
-  /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
+  /// Sends the patch, or nothing when nothing changed, then starts the repeat when the switch was
+  /// turned on. Returns whether anything was sent.
   Future<bool> update(Envelope original, EnvelopeForm form) async {
     final patch = envelopePatch(original, form);
-    if (patchIsEmpty(patch)) return false;
-    await _write('PATCH', _one(original.id), patch);
+    final repeat = startsRepeating(original, form);
+    if (patchIsEmpty(patch) && !repeat) return false;
+    if (!patchIsEmpty(patch)) await _write('PATCH', _one(original.id), patch);
+    if (repeat) await this.repeat(original);
     return true;
   }
+
+  /// "Repeat this every month": from this envelope's own month on (ADR-0051).
+  Future<void> repeat(Envelope envelope) => _write('POST', '${_one(envelope.id)}/repeat');
+
+  /// Stops a repeat from [from], `YYYY-MM`, the first month without it.
+  Future<void> stopRepeating(Envelope envelope, String from) =>
+      _write('POST', '${_one(envelope.id)}/stop-repeating', {'from': from});
 
   Future<void> archive(Envelope envelope) => _write('POST', '${_one(envelope.id)}/archive');
 

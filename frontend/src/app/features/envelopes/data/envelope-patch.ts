@@ -1,4 +1,5 @@
 import {
+  ApplyTo,
   CreateEntryRequest,
   CreateEnvelopeRequest,
   Envelope,
@@ -13,6 +14,10 @@ export interface EnvelopeFormValue {
   period: string;
   amount: string;
   categoryId: string;
+  /** On a new envelope, or a single one being edited: repeat every month. */
+  repeats: boolean;
+  /** On a repeating envelope being edited: which months the change reaches. */
+  applyTo: ApplyTo;
 }
 
 export function buildEnvelopeCreate(form: EnvelopeFormValue): CreateEnvelopeRequest {
@@ -23,6 +28,10 @@ export function buildEnvelopeCreate(form: EnvelopeFormValue): CreateEnvelopeRequ
   };
   if (form.categoryId !== '') {
     request.categoryId = form.categoryId;
+  }
+  // Sent only when set, so a single-month envelope's request is exactly what it always was.
+  if (form.repeats) {
+    request.repeats = true;
   }
   return request;
 }
@@ -54,7 +63,16 @@ export function buildEnvelopePatch(
     patch.categoryId = category;
   }
 
+  if (original.repeats && form.applyTo === 'THIS_AND_LATER' && !patchIsEmpty(patch)) {
+    patch.applyTo = 'THIS_AND_LATER';
+  }
+
   return patch;
+}
+
+/** Whether saving the dialog also turns a single envelope into a repeating one. */
+export function startsRepeating(original: Envelope, form: EnvelopeFormValue): boolean {
+  return !original.repeats && form.repeats;
 }
 
 /** What the quick-add sheet holds. */

@@ -284,6 +284,30 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
     }
 
     @Test
+    void refusesATypeOutsideTheEight() {
+        assertThatThrownBy(() -> insertDebt(aDebt().kind("INSTALLMENT").type("BOAT_LOAN")))
+                .hasMessageContaining("ck_debts_type");
+    }
+
+    @Test
+    void refusesATypeOfTheOtherKind() {
+        assertThatThrownBy(() -> insertDebt(aDebt().kind("CREDIT_CARD").type("MORTGAGE")))
+                .hasMessageContaining("ck_debts_type_kind");
+        assertThatThrownBy(() -> insertDebt(aDebt().kind("INSTALLMENT").type("CREDIT_CARD")))
+                .hasMessageContaining("ck_debts_type_kind");
+        assertThatThrownBy(() -> insertDebt(aDebt().kind("INSTALLMENT").type("LINE_OF_CREDIT")))
+                .hasMessageContaining("ck_debts_type_kind");
+    }
+
+    @Test
+    void storesALineOfCreditAsTheRevolvingKind() {
+        insertDebt(aDebt().kind("CREDIT_CARD").type("LINE_OF_CREDIT"));
+
+        assertThat(jdbc.queryForObject("SELECT kind || ' ' || type FROM debts", String.class))
+                .isEqualTo("CREDIT_CARD LINE_OF_CREDIT");
+    }
+
+    @Test
     void refusesABalanceSourceOutsideTheThree() {
         assertThatThrownBy(() -> insertDebt(aDebt().balanceSource("GUESSED")))
                 .hasMessageContaining("ck_debts_balance_source");
@@ -1017,10 +1041,10 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
         UUID id = UUID.randomUUID();
         jdbc.update(
                 """
-                INSERT INTO debts (id, household_id, name, kind, servicer, currency, apr,
+                INSERT INTO debts (id, household_id, name, kind, type, servicer, currency, apr,
                     minimum_payment, original_balance, anchor_balance, anchor_date, balance_source,
                     payment, months_left, payoff_month, custom_order, account_id, bill_id)
-                VALUES (?, ?, ?, ?, ?, ?, CAST(? AS numeric), CAST(? AS numeric),
+                VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS numeric), CAST(? AS numeric),
                         CAST(? AS numeric), CAST(? AS numeric), ?, ?, CAST(? AS numeric), ?, ?,
                         ?, ?, ?)
                 """,
@@ -1028,6 +1052,7 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
                 row.household,
                 row.name,
                 row.kind,
+                row.typeOrKindsOwn(),
                 row.servicer,
                 row.currency,
                 row.apr,
@@ -1054,6 +1079,7 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
         private UUID household;
         private String name = "Visa";
         private String kind = "CREDIT_CARD";
+        private String type;
         private String servicer = "Chase";
         private String currency = "GBP";
         private String apr;
@@ -1085,6 +1111,19 @@ class DebtSchemaConstraintsIT extends PersistenceTestBase {
         private DebtRow kind(String value) {
             this.kind = value;
             return this;
+        }
+
+        private DebtRow type(String value) {
+            this.type = value;
+            return this;
+        }
+
+        /** The type named, or the kind's own, as the application writes it. */
+        private String typeOrKindsOwn() {
+            if (type != null) {
+                return type;
+            }
+            return "CREDIT_CARD".equals(kind) ? "CREDIT_CARD" : "OTHER";
         }
 
         private DebtRow servicer(String value) {

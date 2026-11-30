@@ -8,7 +8,7 @@
   [Decisions](#decisions), and [Known gaps](#known-gaps). The open questions were answered on
   2026-11-25.
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-25
+- **Last updated:** 2026-11-30
 - **Depends on:** transactions (5) for the optional link from a contribution to a ledger row.
   Accounts (3) for the optional "where it is kept". Bills & income (7) and the debt plan (10),
   because goals feed the same left-over figure they do.
@@ -103,9 +103,11 @@ Where a rule follows from one of the [decisions](#decisions), the rule names it.
 household logs against a goal. It is a **plan record, not a transaction**, for the reasons
 ADR-0035 gives for debt payments, which carry over unchanged:
 
-- Logging a contribution **writes no transaction and no transfer, and moves no account balance.**
-  The household's accounts are the record of what happened. A goal screen that writes ledger rows
-  edits another part of the app in response to a figure typed about something else.
+- Logging a contribution **writes no transaction and no transfer, and moves no account balance**,
+  unless the person names the account it came **From**. Then the same save records the transfer into
+  the account the goal is kept in, linked to the contribution (`money-flow.md`, "Goals: From an
+  account"). A transfer can likewise be marked **Counts toward a goal**. Nothing is ever recorded
+  without somebody choosing it.
 - If logging wrote a transfer into savings, every contribution would turn into two rows the moment
   file import (12) or bank connections (16) brought the real transfer in. That is ADR-0035's
   double-counting argument, word for word.
@@ -114,6 +116,9 @@ ADR-0035 gives for debt payments, which carry over unchanged:
   truth**. It is unique where not null, and deleting the transaction leaves the contribution
   standing with the link cleared: `ON DELETE SET NULL (transaction_id)`, in the column-list form
   `transactions.md` established.
+- **One movement, recorded once.** A transfer's two legs are one movement, so a `transactionId`
+  that is a leg of a transfer whose other leg already carries a contribution, to this goal or
+  another, is `409 conflict`, and pairing two rows that each carry one is too (`money-flow.md`).
 - **Nothing is recorded on its own.** No job posts the monthly contribution when a month turns.
   Every figure in `saved` traces to something a person recorded. This is the line envelopes
   (ADR-0025's principle) and debt payments (ADR-0035) already hold, and it is why there is no
@@ -744,8 +749,8 @@ upload**. Path parameters are two UUIDs and one `YearMonth`. Query parameters ar
 - **Interest, returns and growth on savings.** A goal is a sum of what was put in. Modelling a
   savings rate needs a rate per account and a compounding rule, and an investment goal needs
   market values, which `accounts.md` already defers.
-- **Moving money, or writing a transfer when a contribution is logged.** ADR-0035's reasoning, and
-  the vision: we never move money.
+- **Moving money.** Budget Owl records a transfer somebody made (**From**, `money-flow.md`); it never
+  makes one at a bank.
 - **Allocating the surplus.** Check-in step 4 (slice 14) will call `POST …/contributions`. This slice
   builds the endpoint, not the step.
 - **Owl's proposed change** (slice 17, optional, ADR-0027).
@@ -1068,7 +1073,8 @@ write. The arithmetic is the part that will be wrong silently.
   - An archived goal refuses contributions and plan changes.
   - Deleting a goal takes its steps and contributions and **no transactions**.
   - Deleting a linked transaction leaves the contribution and `saved`.
-  - A transaction cannot be attached to two contributions.
+  - A transaction cannot be attached to two contributions, nor the two legs of one transfer
+    (`GoalFromAccountIT`).
   - Amounts keep every digit across the wire, and a JSON number is a `400`.
   - **Each preview returns exactly what saving the same plan then reports.**
 - **`GoalIT.everyRoute()`** sweeps all fifteen routes for `401`, CSRF, `VIEWER` `403` (with an
@@ -1077,8 +1083,8 @@ write. The arithmetic is the part that will be wrong silently.
   as `404` on every route, plus the wrong-parent contribution.
 - **`GoalLimitsIT`**: past 50 goals, `409 goal-limit-reached` writes nothing. Past 2,000
   contributions, refused. Collections honour the page envelope with more rows than a page holds.
-- **`GoalDisclosureIT`**: at `INFO` and at `DEBUG`, across create, list, update, contribute, a
-  refused `VIEWER` write, a `404`, a `409 stale-version`, an unparseable body and a `CHECK`
+- **`GoalDisclosureIT`**: at `INFO` and at `DEBUG`, across create, list, update, contribute, set
+  aside From an account, a transfer that counts toward the goal, a refused `VIEWER` write, a `404`, a `409 stale-version`, an unparseable body and a `CHECK`
   violation written straight to the table. No goal name, amount or note appears in the captured
   log.
 - **`GoalTest`, `GoalContributionTest`**, entities with no database:

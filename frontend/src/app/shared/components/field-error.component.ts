@@ -64,6 +64,9 @@ export class FieldErrorComponent {
     if (errors['issuerUrl']) {
       return message('validation.issuerUrl');
     }
+    if (errors['payUrl']) {
+      return message('bills.payUrlInvalid');
+    }
     if (errors['minlength']) {
       return message('validation.minLength', { min: Number(errors['minlength'].requiredLength) });
     }

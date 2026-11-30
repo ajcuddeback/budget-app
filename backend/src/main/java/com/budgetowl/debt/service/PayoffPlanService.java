@@ -7,6 +7,7 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
+import com.budgetowl.debt.domain.DebtType;
 import com.budgetowl.debt.domain.PayoffPlan;
 import com.budgetowl.debt.domain.PayoffPlanSnapshot;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -18,6 +19,7 @@ import com.budgetowl.household.service.MembershipService;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -262,8 +264,11 @@ public class PayoffPlanService {
                                     rung.rung(),
                                     rung.minimum(),
                                     rung.extra(),
+                                    rung.planExtra(),
                                     rung.payoffMonth(),
-                                    rung.totalInterest()));
+                                    rung.totalInterest(),
+                                    rung.months(),
+                                    rung.rollOver()));
                 }
             }
         }
@@ -287,8 +292,30 @@ public class PayoffPlanService {
     @Transactional(readOnly = true)
     public Optional<Money> extraFor(Household household, List<DebtFacts> facts) {
         Currency base = household.baseCurrency();
-        return plans.findByHouseholdId(household.id())
-                .map(plan -> plan.extraAmount(base).plus(freedIn(plan, facts, base)));
+        Money own = ownExtras(facts, base);
+        // With no ranked debt left that takes roll-over, the plan spends neither its extra nor
+        // what was freed: that money is back in What's left.
+        boolean anyRanked = false;
+        boolean anyTakesIt = false;
+        for (DebtFacts debt : facts) {
+            boolean ranked = debt.isInThePlan() && debt.debt().currency().equals(base);
+            anyRanked |= ranked;
+            anyTakesIt |= ranked && !debt.debt().noRollOver();
+        }
+        Optional<Money> planned =
+                anyTakesIt || !anyRanked
+                        ? plans.findByHouseholdId(household.id())
+                                .map(
+                                        plan ->
+                                                plan.extraAmount(base)
+                                                        .plus(freedIn(plan, facts, base)))
+                        : Optional.empty();
+        // A debt's own regular extra is paid outside any bill whether or not there is a plan row
+        // (ADR-0047), so it is reported beside `left` as the plan's extra is.
+        if (planned.isEmpty()) {
+            return own.isPositive() ? Optional.of(own) : Optional.empty();
+        }
+        return Optional.of(planned.get().plus(own));
     }
 
     /**
@@ -417,6 +444,7 @@ public class PayoffPlanService {
         Money minimumsInBase = Money.zero(base);
         Money freedInBase = Money.zero(base);
         List<PlanView.FreedMinimum> freedFrom = new ArrayList<>();
+        List<PlanView.TypeGroup> typeGroups = new ArrayList<>();
         int ranked = 0;
         for (Map.Entry<Currency, List<DebtFacts>> entry : grouped.entrySet()) {
             Currency currency = entry.getKey();
@@ -432,7 +460,7 @@ public class PayoffPlanService {
                 for (DebtFacts debt : freedBy) {
                     freedFrom.add(
                             new PlanView.FreedMinimum(
-                                    debt.id(), debt.debt().name(), debt.debt().minimumPayment()));
+                                    debt.id(), debt.debt().name(), freedBy(debt)));
                 }
             }
             groups.add(
@@ -443,8 +471,14 @@ public class PayoffPlanService {
                             freed.plus(planCurrency ? extra : Money.zero(currency)),
                             minimums,
                             inCurrency,
-                            paidOutsideTheLadder(facts, currency)));
+                            paidOutsideTheLadder(facts, currency),
+                            typeGroups));
         }
+        Set<String> rankedTypes = new HashSet<>();
+        for (PlanView.TypeGroup group : typeGroups) {
+            rankedTypes.add(group.type() + " " + group.currency());
+        }
+        typeGroups.addAll(clearedTypeGroups(facts, rankedTypes));
         return new PlanView(
                 strategy.name(),
                 minimumsInBase.plus(freedInBase).plus(extra),
@@ -454,7 +488,8 @@ public class PayoffPlanService {
                 freedFrom,
                 ranked,
                 List.copyOf(groups),
-                plan == null ? 0L : plan.version());
+                plan == null ? 0L : plan.version(),
+                sorted(typeGroups));
     }
 
     /**
@@ -468,7 +503,8 @@ public class PayoffPlanService {
             Money surplus,
             Money minimums,
             List<DebtFacts> inCurrency,
-            Money paidOutside) {
+            Money paidOutside,
+            List<PlanView.TypeGroup> typeGroupsOut) {
         Money amount = minimums.plus(surplus);
         List<LadderDebt> ladderDebts = ladderDebts(inCurrency);
         Map<UUID, DebtFacts> byId = new HashMap<>();
@@ -489,19 +525,89 @@ public class PayoffPlanService {
             owed = owed.plus(facts.balance());
         }
 
-        // The chart's comparison line: the same order at the minimums alone. Only where the plan
-        // pays more than them, since otherwise it is the plan itself.
+        // "Each debt at its own minimum": every debt paid its minimum monthly, on its own, from its
+        // next payment month, as its own projection and Gone by are. What interest saved compares
+        // the plan against. A debt with no rate has none: at the 0% it is ranked at, both sides
+        // would charge nothing and the saving would read as a confident $0.
+        YearMonth first = firstMonth();
+        Map<UUID, Projection> baselines = new HashMap<>();
+        for (DebtFacts facts : inCurrency) {
+            if (facts.aprDerivable()) {
+                baselines.put(facts.id(), this.baseline(facts));
+            }
+        }
+        Map<UUID, InterestSaved> saved = new HashMap<>();
+        List<List<ProjectionMonth>> planRows = new ArrayList<>();
+        if (runs.get(strategy) instanceof PayoffProjection.Ranked chosen) {
+            for (PayoffProjection.Rung rung : chosen.rungs()) {
+                UUID id = rung.debt().id();
+                if (!baselines.containsKey(id)) {
+                    saved.put(id, InterestSaved.rateUnknown());
+                    continue;
+                }
+                saved.put(
+                        id,
+                        InterestSaved.of(
+                                baselines.get(id), rung.totalInterest(), rung.payoffMonth()));
+                planRows.add(rung.months());
+            }
+        }
+        List<InterestSaved> everyDebt = new ArrayList<>();
+        List<List<ProjectionMonth>> baselineRows = new ArrayList<>();
+        for (DebtFacts facts : inCurrency) {
+            // A debt the plan did not rank — it pays nothing at all — has no plan side.
+            saved.computeIfAbsent(
+                    facts.id(),
+                    id ->
+                            baselines.containsKey(id)
+                                    ? InterestSaved.of(
+                                            baselines.get(id), Money.zero(currency), null)
+                                    : InterestSaved.rateUnknown());
+            everyDebt.add(saved.get(facts.id()));
+            if (baselines.get(facts.id()) instanceof Projection.Cleared cleared) {
+                baselineRows.add(cleared.months());
+            }
+        }
+        InterestSaved planSaved = InterestSaved.total(everyDebt, currency);
+        // The debts with a rate, each side; one with no rate is left out of both, as of the total.
+        PlanView.BeforeAfter beforeAfter =
+                !baselines.isEmpty()
+                                && baselineRows.size() == baselines.size()
+                                && !planRows.isEmpty()
+                        ? beforeAfter(first, baselineRows, planRows, currency)
+                        : null;
+        typeGroupsOut.addAll(typeGroups(runs.get(strategy), inCurrency, currency, saved));
+
+        // The chart's comparison line, "No extra": the same order at the minimums alone, with no
+        // plan extra and nothing a debt pays of its own; freed minimums still roll down. Only where
+        // the plan pays more than that, since otherwise it is the plan itself.
+        List<LadderDebt> atMinimums = new ArrayList<>(ladderDebts.size());
+        boolean ownPayments = false;
+        for (LadderDebt debt : ladderDebts) {
+            ownPayments |= !debt.own().isMinimumOnly();
+            atMinimums.add(
+                    new LadderDebt(
+                            debt.id(),
+                            debt.name(),
+                            debt.balance(),
+                            debt.apr(),
+                            debt.minimumPayment(),
+                            debt.customOrder(),
+                            debt.firstMonth(),
+                            OwnPayments.minimumOnly(debt.minimumPayment()),
+                            debt.takesRollOver()));
+        }
         PlanView.StrategyProjection selected =
-                projection(strategy, runs.get(strategy), byId, currency, true);
+                projection(strategy, runs.get(strategy), byId, currency, saved);
         PlanView.StrategyProjection minimumsOnly =
-                surplus.isPositive()
+                surplus.isPositive() || ownPayments
                         ? projection(
                                 strategy,
                                 ladder.project(
-                                        strategy, minimums, ladderDebts, firstMonth(), paidOutside),
+                                        strategy, minimums, atMinimums, firstMonth(), paidOutside),
                                 byId,
                                 currency,
-                                false)
+                                null)
                         : null;
         boolean bothClear =
                 minimumsOnly != null
@@ -522,34 +628,76 @@ public class PayoffPlanService {
                         runs.get(PayoffStrategy.AVALANCHE),
                         byId,
                         currency,
-                        false),
+                        null),
                 projection(
                         PayoffStrategy.SNOWBALL,
                         runs.get(PayoffStrategy.SNOWBALL),
                         byId,
                         currency,
-                        false),
+                        null),
                 minimumsOnly,
                 bothClear
                         ? Math.toIntExact(
                                 ChronoUnit.MONTHS.between(
                                         selected.debtFreeMonth(), minimumsOnly.debtFreeMonth()))
                         : null,
-                bothClear ? minimumsOnly.totalInterest().minus(selected.totalInterest()) : null);
+                bothClear ? minimumsOnly.totalInterest().minus(selected.totalInterest()) : null,
+                planSaved,
+                beforeAfter);
+    }
+
+    /**
+     * The before-and-after lines: what is owed and the interest paid so far, each debt at its own
+     * minimum against the plan, from the plan's month 1. Each line is bounded and thinned on its
+     * own, as every chart line is.
+     */
+    private static PlanView.BeforeAfter beforeAfter(
+            YearMonth first,
+            List<List<ProjectionMonth>> baselineRows,
+            List<List<ProjectionMonth>> planRows,
+            Currency currency) {
+        BalanceSeries.Series baselineBalance =
+                BalanceSeries.of(
+                        first,
+                        InterestSaved.openings(first, baselineRows, currency),
+                        MAXIMUM_SERIES_POINTS);
+        BalanceSeries.Series planBalance =
+                BalanceSeries.of(
+                        first,
+                        InterestSaved.openings(first, planRows, currency),
+                        MAXIMUM_SERIES_POINTS);
+        BalanceSeries.Series baselineInterest =
+                BalanceSeries.of(
+                        first,
+                        InterestSaved.cumulativeInterest(first, baselineRows, currency),
+                        MAXIMUM_SERIES_POINTS);
+        BalanceSeries.Series planInterest =
+                BalanceSeries.of(
+                        first,
+                        InterestSaved.cumulativeInterest(first, planRows, currency),
+                        MAXIMUM_SERIES_POINTS);
+        return new PlanView.BeforeAfter(
+                baselineBalance.points(),
+                planBalance.points(),
+                baselineInterest.points(),
+                planInterest.points(),
+                Math.max(baselineBalance.stride(), planBalance.stride()));
     }
 
     /**
      * One strategy's answer, with the rungs only where a screen draws them.
      *
-     * @param withRungs true for the selected strategy. The two comparison projections carry their
-     *     five figures and their line, and no rungs: the table is drawn once
+     * @param saved each rung's interest saved, for the selected strategy; null for the comparison
+     *     projections, which carry their five figures and their line and no rungs: the table is
+     *     drawn once
      */
     private PlanView.StrategyProjection projection(
             PayoffStrategy strategy,
             PayoffProjection projected,
             Map<UUID, DebtFacts> byId,
             Currency currency,
-            boolean withRungs) {
+            Map<UUID, InterestSaved> saved) {
+        boolean withRungs = saved != null;
         if (projected instanceof PayoffProjection.None none) {
             return new PlanView.StrategyProjection(
                     strategy.name(),
@@ -559,7 +707,8 @@ public class PayoffPlanService {
                     none.reason().code(),
                     List.of(),
                     List.of(),
-                    1);
+                    1,
+                    null);
         }
         PayoffProjection.Ranked ranked = (PayoffProjection.Ranked) projected;
         List<PlanView.Rung> rungs = new ArrayList<>(ranked.rungs().size());
@@ -581,7 +730,11 @@ public class PayoffPlanService {
                                 rung.extra(),
                                 rung.monthlyAmount(),
                                 rung.payoffMonth(),
-                                rung.totalInterest()));
+                                rung.totalInterest(),
+                                debt.type().name(),
+                                saved.get(debt.id()),
+                                debt.noRollOver(),
+                                rung.rollOver()));
             }
         }
         BalanceSeries.Series series = series(ranked, currency);
@@ -593,7 +746,8 @@ public class PayoffPlanService {
                 ranked.clearsEveryDebt() ? null : Projection.Reason.NEVER_CLEARS.code(),
                 List.copyOf(rungs),
                 series.points(),
-                series.stride());
+                series.stride(),
+                ranked.returned());
     }
 
     /**
@@ -606,8 +760,14 @@ public class PayoffPlanService {
      * independently of the solver's iteration cap.
      */
     private BalanceSeries.Series series(PayoffProjection.Ranked ranked, Currency currency) {
+        return series(ranked.rungs(), currency);
+    }
+
+    /** The same line over some of the rungs: a type group's. */
+    private static BalanceSeries.Series series(
+            List<PayoffProjection.Rung> rungs, Currency currency) {
         int months = 0;
-        for (PayoffProjection.Rung rung : ranked.rungs()) {
+        for (PayoffProjection.Rung rung : rungs) {
             months = Math.max(months, rung.months().size());
         }
         if (months == 0) {
@@ -616,7 +776,7 @@ public class PayoffPlanService {
         List<Money> opening = new ArrayList<>(months + 1);
         for (int month = 1; month <= months; month++) {
             Money owed = Money.zero(currency);
-            for (PayoffProjection.Rung rung : ranked.rungs()) {
+            for (PayoffProjection.Rung rung : rungs) {
                 List<ProjectionMonth> rows = rung.months();
                 if (month <= rows.size()) {
                     owed = owed.plus(rows.get(month - 1).balance());
@@ -627,8 +787,13 @@ public class PayoffPlanService {
         // Where the line lands: what is left after the last month any rung pays in, clamped. A
         // plan whose final payment overshoots has not left the household owing a negative amount.
         Money last = Money.zero(currency);
-        for (PayoffProjection.Rung rung : ranked.rungs()) {
+        YearMonth firstMonth = null;
+        for (PayoffProjection.Rung rung : rungs) {
             List<ProjectionMonth> rows = rung.months();
+            if (rows.isEmpty()) {
+                continue;
+            }
+            firstMonth = firstMonth == null ? rows.get(0).month() : firstMonth;
             Money after = rows.get(rows.size() - 1).balanceAfter();
             if (after.isPositive()) {
                 last = last.plus(after);
@@ -636,8 +801,123 @@ public class PayoffPlanService {
         }
         opening.add(last);
 
-        YearMonth firstMonth = ranked.rungs().get(0).months().get(0).month();
         return BalanceSeries.of(firstMonth, opening, MAXIMUM_SERIES_POINTS);
+    }
+
+    /**
+     * One group per debt type with a debt the plan ranks in this currency, read off the selected
+     * strategy's ladder. Grouping changes no order and no payment: each group is the latest of its
+     * own rungs' payoff months, and its line is the sum of its own rungs.
+     */
+    private static List<PlanView.TypeGroup> typeGroups(
+            PayoffProjection projected,
+            List<DebtFacts> inCurrency,
+            Currency currency,
+            Map<UUID, InterestSaved> saved) {
+        Map<DebtType, List<DebtFacts>> byType = new EnumMap<>(DebtType.class);
+        for (DebtFacts facts : inCurrency) {
+            byType.computeIfAbsent(facts.debt().type(), type -> new ArrayList<>()).add(facts);
+        }
+        List<PlanView.TypeGroup> groups = new ArrayList<>(byType.size());
+        for (Map.Entry<DebtType, List<DebtFacts>> entry : byType.entrySet()) {
+            Set<UUID> ids = new HashSet<>();
+            Money owed = Money.zero(currency);
+            for (DebtFacts facts : entry.getValue()) {
+                ids.add(facts.id());
+                owed = owed.plus(facts.balance());
+            }
+            List<PayoffProjection.Rung> rungs = new ArrayList<>();
+            if (projected instanceof PayoffProjection.Ranked ranked) {
+                for (PayoffProjection.Rung rung : ranked.rungs()) {
+                    if (ids.contains(rung.debt().id())) {
+                        rungs.add(rung);
+                    }
+                }
+            }
+            YearMonth debtFree = null;
+            boolean everyOneClears = !rungs.isEmpty();
+            for (PayoffProjection.Rung rung : rungs) {
+                if (rung.payoffMonth() == null) {
+                    everyOneClears = false;
+                } else if (debtFree == null || rung.payoffMonth().isAfter(debtFree)) {
+                    debtFree = rung.payoffMonth();
+                }
+            }
+            BalanceSeries.Series line = series(rungs, currency);
+            List<InterestSaved> parts = new ArrayList<>(ids.size());
+            for (UUID id : ids) {
+                InterestSaved part = saved.get(id);
+                parts.add(part != null ? part : InterestSaved.of(null, Money.zero(currency), null));
+            }
+            groups.add(
+                    new PlanView.TypeGroup(
+                            entry.getKey().name(),
+                            currency.getCurrencyCode(),
+                            entry.getValue().size(),
+                            owed,
+                            everyOneClears ? debtFree : null,
+                            null,
+                            everyOneClears ? null : Projection.Reason.NEVER_CLEARS.code(),
+                            line.points(),
+                            line.stride(),
+                            InterestSaved.total(parts, currency)));
+        }
+        return groups;
+    }
+
+    /**
+     * The types with nothing left in the plan, in a currency, that the household still has: each
+     * says when its last debt was paid off. Archived debts are not the household's to show.
+     */
+    private static List<PlanView.TypeGroup> clearedTypeGroups(
+            List<DebtFacts> facts, Set<String> rankedTypes) {
+        Map<String, List<DebtFacts>> cleared = new LinkedHashMap<>();
+        for (DebtFacts debt : facts) {
+            String key = debt.debt().type().name() + " " + debt.debt().currency().getCurrencyCode();
+            if (!debt.isInThePlan()
+                    && !debt.debt().isArchived()
+                    && debt.clearedAt().isPresent()
+                    && !rankedTypes.contains(key)) {
+                cleared.computeIfAbsent(key, ignored -> new ArrayList<>()).add(debt);
+            }
+        }
+        List<PlanView.TypeGroup> groups = new ArrayList<>(cleared.size());
+        for (List<DebtFacts> debts : cleared.values()) {
+            Debt first = debts.get(0).debt();
+            YearMonth paidOff = null;
+            for (DebtFacts debt : debts) {
+                YearMonth month =
+                        YearMonth.from(debt.clearedAt().orElseThrow().atZone(ZoneOffset.UTC));
+                if (paidOff == null || month.isAfter(paidOff)) {
+                    paidOff = month;
+                }
+            }
+            groups.add(
+                    new PlanView.TypeGroup(
+                            first.type().name(),
+                            first.currency().getCurrencyCode(),
+                            debts.size(),
+                            Money.zero(first.currency()),
+                            null,
+                            paidOff,
+                            null,
+                            List.of(),
+                            1,
+                            null));
+        }
+        return groups;
+    }
+
+    /** Soonest cleared first, a group that never clears last, then by type for a tie. */
+    private static List<PlanView.TypeGroup> sorted(List<PlanView.TypeGroup> groups) {
+        List<PlanView.TypeGroup> sorted = new ArrayList<>(groups);
+        sorted.sort(
+                Comparator.comparing(
+                                PlanView.TypeGroup::clearedMonth,
+                                Comparator.nullsLast(Comparator.naturalOrder()))
+                        .thenComparing(group -> DebtType.valueOf(group.type()))
+                        .thenComparing(PlanView.TypeGroup::currency));
+        return List.copyOf(sorted);
     }
 
     /**
@@ -745,9 +1025,28 @@ public class PayoffPlanService {
                             // The plan's month 1 is this month. A payment already recorded in it
                             // carried its interest, so the plan does not charge it twice
                             // (ADR-0043).
-                            debt.firstMonthAt(first)));
+                            debt.firstMonthAt(first),
+                            debt.own(),
+                            !debt.debt().noRollOver()));
         }
         return List.copyOf(ladderDebts);
+    }
+
+    /**
+     * <b>Each debt at its own minimum</b>, the baseline interest saved is measured against: the
+     * debt's minimum every month, on its own, from its next payment month, the month its own
+     * projection and <em>Gone by</em> start in (debt-plan.md, How a projection is computed). So a
+     * debt that pays only its minimum has the same baseline month as its <em>Gone by</em>. One
+     * definition, for the plan and the debt's page alike.
+     */
+    Projection baseline(DebtFacts facts) {
+        return balances.solver()
+                .project(
+                        facts.balance(),
+                        facts.apr(),
+                        facts.debt().minimumPayment(),
+                        facts.firstPaymentMonth(),
+                        facts.firstMonth());
     }
 
     /** The household's base currency first, then the rest alphabetically — a stable order. */
@@ -860,9 +1159,30 @@ public class PayoffPlanService {
     private static Money minimumsOf(List<DebtFacts> facts, Currency currency) {
         Money minimums = Money.zero(currency);
         for (DebtFacts debt : facts) {
-            minimums = minimums.plus(debt.debt().minimumPayment());
+            minimums = minimums.plus(freedBy(debt));
         }
         return minimums;
+    }
+
+    /**
+     * What a paid-off debt frees into the plan: its minimum and its own regular extra (ADR-0046,
+     * ADR-0047). What its bill paid above the minimum is not freed: the bill stops.
+     */
+    private static Money freedBy(DebtFacts debt) {
+        return debt.debt()
+                .minimumPayment()
+                .plus(debt.debt().extraPerMonth().orElse(Money.zero(debt.debt().currency())));
+    }
+
+    /** The own regular extras of the base-currency debts the plan ranks. */
+    private static Money ownExtras(List<DebtFacts> facts, Currency base) {
+        Money extras = Money.zero(base);
+        for (DebtFacts debt : facts) {
+            if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
+                extras = extras.plus(debt.own().extraPerMonth());
+            }
+        }
+        return extras;
     }
 
     /** The minimums of the base-currency debts the plan ranks. */

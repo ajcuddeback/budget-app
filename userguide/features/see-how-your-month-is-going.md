@@ -5,8 +5,9 @@ whether anything needs you: what's left to spend, bills coming up, envelopes run
 balances, your goals and your debt. Each card is a short summary of a page you already have, and
 opens that page.
 
-Home only shows things. To mark a bill paid, log some spending or change a goal, open the card's
-page and do it there.
+Home mostly shows things. To mark a bill paid, log some spending or change a goal, open the card's
+page and do it there. The one shortcut is **Add envelope to this month**, under the check-in: it
+opens **Envelopes** with that window ready (see [Set up an envelope](set-up-an-envelope.md)).
 
 ## Steps
 
@@ -15,7 +16,7 @@ page and do it there.
    Home opens on the month you're in, and its heading says which day of the month it is, such as
    **August 2026 · day 20 of 31**.
 
-   ![Home for August 2026: the Weekly check-in card across the top, then What's left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.](../images/see-how-your-month-is-going--page.png)
+   ![Home for August 2026: the Weekly check-in card across the top, then Add envelope to this month, then What's left, Coming up and Envelopes on the left, and Accounts, Goals and Debt on the right.](../images/see-how-your-month-is-going--page.png)
 
    On a phone the same cards are in one column, in the same order.
 

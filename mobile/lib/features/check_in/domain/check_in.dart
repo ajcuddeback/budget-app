@@ -384,6 +384,8 @@ final class OccurrenceLine {
     required this.status,
     required this.amount,
     required this.overdue,
+    this.payAtUrl,
+    this.payAtHost,
   });
 
   factory OccurrenceLine.fromJson(JsonMap json) => OccurrenceLine(
@@ -393,6 +395,8 @@ final class OccurrenceLine {
     status: _enum(OccurrenceStatus.values, (s) => s.wire, json.string('status'), 'status'),
     amount: _money(json.object('amount')),
     overdue: json.boolean('overdue'),
+    payAtUrl: json.stringOrNull('payAtUrl'),
+    payAtHost: json.stringOrNull('payAtHost'),
   );
 
   final String billId;
@@ -401,6 +405,10 @@ final class OccurrenceLine {
   final OccurrenceStatus status;
   final Money amount;
   final bool overdue;
+
+  /// "Where to pay": the bill's or its debt's, and its host. Absent from an older server.
+  final String? payAtUrl;
+  final String? payAtHost;
 }
 
 /// A bill "Different bill" offers, with the dates a charge may attach to.

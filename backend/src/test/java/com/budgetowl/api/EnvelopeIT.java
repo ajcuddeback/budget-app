@@ -647,12 +647,15 @@ class EnvelopeIT extends ApiTestBase {
                         "PATCH", "/api/envelopes/{id}", "{\"version\":0,\"name\":\"Renamed\"}"),
                 new Endpoint("POST", "/api/envelopes/{id}/archive", null),
                 new Endpoint("POST", "/api/envelopes/{id}/unarchive", null),
+                new Endpoint("POST", "/api/envelopes/{id}/repeat", null),
+                new Endpoint(
+                        "POST", "/api/envelopes/{id}/stop-repeating", "{\"from\":\"2099-01\"}"),
                 new Endpoint("DELETE", "/api/envelopes/{id}", null),
                 new Endpoint("GET", "/api/envelopes/{id}/entries", null),
                 new Endpoint("POST", "/api/envelopes/{id}/entries", "{\"amount\":\"12.00\"}"));
     }
 
-    /** The seven that change something. A {@code VIEWER} gets {@code 403} from every one. */
+    /** The ones that change something. A {@code VIEWER} gets {@code 403} from every one. */
     static List<Endpoint> everyWrite() {
         return everyRoute().stream().filter(endpoint -> !"GET".equals(endpoint.method())).toList();
     }

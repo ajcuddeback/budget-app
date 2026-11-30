@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, ResourceRef, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { forkJoin, map, of } from 'rxjs';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
 import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
@@ -18,6 +21,7 @@ import { DebtCardComponent } from '../components/debt-card.component';
 import { EnvelopesCardComponent } from '../components/envelopes-card.component';
 import { GoalsCardComponent } from '../components/goals-card.component';
 import { CardState, HomeCardComponent } from '../components/home-card.component';
+import { NetWorthCardComponent } from '../components/net-worth-card.component';
 import { WhatsLeftCardComponent } from '../components/whats-left-card.component';
 
 /**
@@ -37,7 +41,10 @@ import { WhatsLeftCardComponent } from '../components/whats-left-card.component'
     EnvelopesCardComponent,
     GoalsCardComponent,
     HomeCardComponent,
+    NetWorthCardComponent,
     NoHouseholdComponent,
+    RouterLink,
+    TranslatePipe,
     WhatsLeftCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,12 +60,18 @@ export class HomePage {
   private readonly accountsService = inject(AccountsService);
   private readonly goalsService = inject(GoalsService);
   private readonly debtPlanService = inject(DebtPlanService);
+  private readonly assetsService = inject(AssetsService);
 
   private readonly now = new Date();
   protected readonly today = currentDate(this.now);
   private readonly period = this.today.slice(0, 7);
 
   protected readonly household = computed(() => this.auth.membership() !== null);
+  /** The quick actions open a write; a `VIEWER` is not offered them. */
+  protected readonly canWrite = computed(() => {
+    const role = this.auth.membership()?.role;
+    return role === 'OWNER' || role === 'MEMBER';
+  });
   /** Every read waits on a household: with none, nothing is asked and the invitation shows. */
   private readonly ask = computed(() => (this.household() ? this.period : undefined));
 
@@ -116,6 +129,19 @@ export class HomePage {
   protected readonly accountsState = computed(() => cardState(this.accounts));
   protected readonly goalsState = computed(() => cardState(this.goals));
   protected readonly debtState = computed(() => cardState(this.debt));
+
+  protected readonly netWorth = rxResource({
+    params: this.ask,
+    stream: () => this.assetsService.netWorth(),
+  });
+
+  /**
+   * Net worth is shown once the household has an asset, and never while unknown: a household that
+   * records no assets sees Home as it was, and a failed read does not add a card that says so.
+   */
+  protected readonly netWorthShown = computed(
+    () => this.netWorth.hasValue() && this.netWorth.value().assetCount > 0,
+  );
 
   /** A household with no debts has nothing for this card to say, so it is not shown. */
   protected readonly debtShown = computed(

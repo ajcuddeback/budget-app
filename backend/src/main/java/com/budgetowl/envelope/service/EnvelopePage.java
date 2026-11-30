@@ -9,6 +9,9 @@ import java.util.List;
  * <p>The totals are safe to compute across envelopes here where they are not across accounts
  * (ADR-0022): every envelope in a household is denominated in that household's base currency, so
  * there is exactly one currency involved and nothing is being converted.
+ *
+ * @param couldRepeat last month's single envelopes that this month has none named like, for "Repeat
+ *     this every month?" (ADR-0051)
  */
 public record EnvelopePage(
         List<EnvelopeView> envelopes,
@@ -18,4 +21,5 @@ public record EnvelopePage(
         int page,
         int size,
         long totalElements,
-        int totalPages) {}
+        int totalPages,
+        List<EnvelopeView> couldRepeat) {}
