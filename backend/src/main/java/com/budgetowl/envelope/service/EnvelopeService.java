@@ -18,8 +18,10 @@ import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.envelope.domain.Envelope;
 import com.budgetowl.envelope.domain.EnvelopeEntry;
+import com.budgetowl.envelope.domain.EnvelopeSeries;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
 import com.budgetowl.envelope.persistence.EnvelopeRepository;
+import com.budgetowl.envelope.persistence.EnvelopeSeriesRepository;
 import com.budgetowl.envelope.persistence.EnvelopeSpent;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
@@ -89,7 +91,14 @@ public class EnvelopeService {
 
     private static final Logger log = LoggerFactory.getLogger(EnvelopeService.class);
 
+    /** How many envelopes may repeat at once (ADR-0051): it bounds what one read can write. */
+    public static final int MAXIMUM_REPEATING_PER_HOUSEHOLD = 100;
+
+    /** How far ahead of the server's month repeats are copied, as the goal plan's lead. */
+    public static final int FILL_LEAD_MONTHS = 24;
+
     private final EnvelopeRepository envelopes;
+    private final EnvelopeSeriesRepository series;
     private final AccountRepository accounts;
     private final EnvelopeEntryRepository entries;
     private final CategoryRepository categories;
@@ -103,6 +112,7 @@ public class EnvelopeService {
 
     public EnvelopeService(
             EnvelopeRepository envelopes,
+            EnvelopeSeriesRepository series,
             AccountRepository accounts,
             EnvelopeEntryRepository entries,
             CategoryRepository categories,
@@ -114,6 +124,7 @@ public class EnvelopeService {
             BillOccurrenceRepository billOccurrences,
             Clock clock) {
         this.envelopes = envelopes;
+        this.series = series;
         this.accounts = accounts;
         this.entries = entries;
         this.categories = categories;
@@ -128,12 +139,17 @@ public class EnvelopeService {
 
     // ------------------------------------------------------------------------------- envelopes
 
-    /** One month's envelopes, each with its remaining figure, plus the period's own totals. */
-    @Transactional(readOnly = true)
+    /**
+     * One month's envelopes, each with its remaining figure, plus the period's own totals.
+     *
+     * <p>Not read-only: the month's repeating envelopes are copied into it first (ADR-0051).
+     */
+    @Transactional
     public EnvelopePage list(
             UUID actorId, YearMonth period, boolean includeArchived, int page, int size) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
+        fillInto(household.id(), period);
 
         Page<Envelope> found =
                 envelopes.findForPeriod(
@@ -166,7 +182,21 @@ public class EnvelopeService {
                 found.getNumber(),
                 found.getSize(),
                 found.getTotalElements(),
-                found.getTotalPages());
+                found.getTotalPages(),
+                views(
+                        household,
+                        envelopes.couldRepeatInto(
+                                household.id(), period.minusMonths(1).atDay(1), period.atDay(1))));
+    }
+
+    /**
+     * Copies every repeating envelope into {@code period} and the months before it that it has not
+     * reached yet (ADR-0051). Any member may cause it: it brings the household's own plan into a
+     * month and chooses nothing.
+     */
+    @Transactional
+    public void fill(UUID actorId, YearMonth period) {
+        fillInto(memberships.requireMembership(actorId).household().id(), period);
     }
 
     /** The months this household has envelopes for, newest first. */
@@ -184,30 +214,62 @@ public class EnvelopeService {
      * <p>For the Bills &amp; Income page, whose headline is income minus bills minus this. It is
      * the same definition as {@code list}'s {@code totalAllocated}, archived envelopes excluded,
      * and the repository's Javadoc says why it is a sum rather than a sum of views.
+     *
+     * <p>Plus every repeat not yet copied into the month, at the amount the copy would have: a
+     * caller inside a read-only transaction cannot write the copies, and must count them all the
+     * same (ADR-0051, decision 3).
      */
     @Transactional(readOnly = true)
     public Money allocatedFor(UUID actorId, YearMonth period) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
         BigDecimal allocated = envelopes.allocatedForPeriod(household.id(), period.atDay(1));
-        return allocated == null
-                ? Money.zero(household.baseCurrency())
-                : Money.of(allocated, household.baseCurrency());
+        Money total =
+                allocated == null
+                        ? Money.zero(household.baseCurrency())
+                        : Money.of(allocated, household.baseCurrency());
+        for (EnvelopeSeries unfilled : unfilledInto(household.id(), period)) {
+            total = total.plus(Money.of(unfilled.amount(), household.baseCurrency()));
+        }
+        return total;
     }
 
     /**
      * {@link #allocatedFor} envelope by envelope, with the envelopes that add nothing and why
      * (ADR-0049). A month with no envelopes lists the latest earlier month's as {@code
-     * NOTHING_THIS_MONTH}, which is the usual reason the line reads zero.
+     * NOTHING_THIS_MONTH}, which is the usual reason the line reads zero, and each repeat that
+     * starts in a later month with that month.
      */
     @Transactional(readOnly = true)
     public MonthTerm termFor(UUID actorId, YearMonth period) {
         Money allocated = allocatedFor(actorId, period);
         UUID householdId = memberships.requireMembership(actorId).household().id();
         List<Envelope> found = envelopes.findAllForPeriod(householdId, period.atDay(1));
+        List<EnvelopeSeries> unfilled = unfilledInto(householdId, period);
         List<MonthTerm.Item> items = new ArrayList<>();
         List<MonthTerm.NotCounted> notCounted = new ArrayList<>();
-        if (found.isEmpty()) {
+        for (EnvelopeSeries series : unfilled) {
+            if (series.amount().signum() == 0) {
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                series.id(), series.name(), MonthTerm.Reason.NOTHING_THIS_MONTH));
+            } else {
+                items.add(
+                        new MonthTerm.Item(
+                                series.id(),
+                                series.name(),
+                                Money.of(series.amount(), allocated.currency())));
+            }
+        }
+        if (found.isEmpty() && unfilled.isEmpty()) {
+            for (EnvelopeSeries later : this.series.startingAfter(householdId, period.atDay(1))) {
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                later.id(),
+                                later.name(),
+                                MonthTerm.Reason.NOTHING_THIS_MONTH,
+                                later.firstPeriod()));
+            }
             for (LocalDate other : envelopes.periodsWithEnvelopes(householdId)) {
                 if (other.isBefore(period.atDay(1))) {
                     for (Envelope earlier : envelopes.findAllForPeriod(householdId, other)) {
@@ -270,13 +332,93 @@ public class EnvelopeService {
         envelope.fileUnder(requireCategoryOrNull(requested.categoryId(), household.id()));
 
         Envelope saved = saveDistinctly(envelope);
+        if (requested.repeats()) {
+            saved = startRepeating(household.id(), saved);
+        }
         log.info(
-                "envelope created householdId={} envelopeId={} byUserId={} period={}",
+                "envelope created householdId={} envelopeId={} byUserId={} period={} repeats={}",
                 household.id(),
                 saved.id(),
                 actorId,
-                saved.period());
+                saved.period(),
+                requested.repeats());
         return views(household, List.of(saved)).getFirst();
+    }
+
+    /**
+     * Makes an envelope repeat every month from its own month on (ADR-0051): "Repeat this every
+     * month?" on last month's envelope, or the switch on an existing one.
+     *
+     * @throws ConflictException {@code conflict} if it already repeats, {@code
+     *     envelope-limit-reached}, {@code envelope-name-taken} when another repeat has its name
+     */
+    @Transactional
+    public EnvelopeView repeat(UUID actorId, UUID envelopeId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        Envelope envelope = require(envelopeId, household.id());
+        if (envelope.seriesId().isPresent()) {
+            throw new ConflictException(ErrorCode.CONFLICT, "this envelope already repeats");
+        }
+        Envelope saved = startRepeating(household.id(), envelope);
+        log.info(
+                "envelope set to repeat householdId={} envelopeId={} seriesId={} byUserId={}",
+                household.id(),
+                envelopeId,
+                saved.seriesId().orElse(null),
+                actorId);
+        return views(household, List.of(saved)).getFirst();
+    }
+
+    /**
+     * Stops a repeat from {@code from}, the first month without it. Its copies from then on are
+     * deleted when nothing is logged in them and kept, as single envelopes, when something is.
+     * Earlier months are not touched.
+     *
+     * @throws InvalidRequestException {@code envelope-period-past} for a month before this one
+     * @throws ConflictException {@code conflict} for an envelope that does not repeat
+     */
+    @Transactional
+    public void stopRepeating(UUID actorId, UUID envelopeId, YearMonth from) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        Envelope envelope = require(envelopeId, householdId);
+        if (from == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED, "a month is required", Map.of("field", "from"));
+        }
+        if (from.isBefore(YearMonth.now(clock))) {
+            throw new InvalidRequestException(
+                    ErrorCode.ENVELOPE_PERIOD_PAST,
+                    "a repeat stops from this month or a later one",
+                    Map.of("field", "from"));
+        }
+        UUID seriesId =
+                envelope.seriesId()
+                        .orElseThrow(
+                                () ->
+                                        new ConflictException(
+                                                ErrorCode.CONFLICT,
+                                                "this envelope does not repeat"));
+        EnvelopeSeries repeat =
+                series.lock(seriesId, householdId)
+                        .orElseThrow(() -> new NotFoundException("no such envelope"));
+        // Stopping never lengthens a repeat that already ends sooner.
+        if (repeat.lastPeriod().map(last -> last.isAfter(from.minusMonths(1))).orElse(true)) {
+            repeat.stopFrom(from);
+            series.saveAndFlush(repeat);
+        }
+        int deleted = envelopes.deleteEmptyCopiesFrom(householdId, seriesId, from.atDay(1));
+        int kept = envelopes.detachCopiesFrom(householdId, seriesId, from.atDay(1));
+        log.info(
+                "envelope repeat stopped householdId={} seriesId={} from={} deleted={} kept={}"
+                        + " byUserId={}",
+                householdId,
+                seriesId,
+                from,
+                deleted,
+                kept,
+                actorId);
     }
 
     @Transactional
@@ -287,30 +429,136 @@ public class EnvelopeService {
 
         requireCurrentVersion(envelope.version(), changes.version(), "envelope");
 
-        if (changes.name() != null) {
-            envelope.rename(changes.name());
-        }
-        if (changes.amount() != null) {
-            envelope.setAmount(
-                    money(changes.amount(), household.baseCurrency(), false),
-                    household.baseCurrency());
-        }
-        switch (changes.categoryId()) {
-            case Change.Unchanged<UUID> ignored -> {
-                // Not mentioned.
-            }
-            case Change.Cleared<UUID> ignored -> envelope.fileUnder(null);
-            case Change.SetTo<UUID> filed ->
-                    envelope.fileUnder(requireCategory(filed.value(), household.id()).id());
-        }
+        Money amount =
+                changes.amount() == null
+                        ? null
+                        : money(changes.amount(), household.baseCurrency(), false);
+        UUID categoryId =
+                switch (changes.categoryId()) {
+                    case Change.Unchanged<UUID> ignored -> null;
+                    case Change.Cleared<UUID> ignored -> null;
+                    case Change.SetTo<UUID> filed ->
+                            requireCategory(filed.value(), household.id()).id();
+                };
+        boolean recategorised = !(changes.categoryId() instanceof Change.Unchanged<UUID>);
 
+        change(envelope, changes.name(), amount, recategorised, categoryId, household);
         Envelope saved = saveDistinctly(envelope);
+
+        int later = 0;
+        if (changes.laterMonthsToo() && saved.seriesId().isPresent()) {
+            // Held first, so a fill of the later months waits for this and then copies the new
+            // figures, or this waits for the fill and then changes the copies it wrote.
+            EnvelopeSeries repeat =
+                    series.lock(saved.seriesId().get(), household.id())
+                            .orElseThrow(() -> new NotFoundException("no such envelope"));
+            for (Envelope copy :
+                    envelopes.findCopiesAfter(
+                            household.id(), repeat.id(), saved.period().atDay(1))) {
+                change(copy, changes.name(), amount, recategorised, categoryId, household);
+                saveDistinctly(copy);
+                later++;
+            }
+            if (changes.name() != null) {
+                repeat.rename(saved.name());
+            }
+            if (amount != null) {
+                repeat.setAmount(saved.amount());
+            }
+            if (recategorised) {
+                repeat.fileUnder(categoryId);
+            }
+            saveSeriesDistinctly(repeat);
+        }
         log.info(
-                "envelope updated householdId={} envelopeId={} byUserId={}",
+                "envelope updated householdId={} envelopeId={} byUserId={} laterCopies={}",
                 household.id(),
                 envelopeId,
-                actorId);
+                actorId,
+                later);
         return views(household, List.of(saved)).getFirst();
+    }
+
+    /** One copy's share of an edit: only what the request named. */
+    private static void change(
+            Envelope envelope,
+            String name,
+            Money amount,
+            boolean recategorised,
+            UUID categoryId,
+            Household household) {
+        if (name != null) {
+            envelope.rename(name);
+        }
+        if (amount != null) {
+            envelope.setAmount(amount, household.baseCurrency());
+        }
+        if (recategorised) {
+            envelope.fileUnder(categoryId);
+        }
+    }
+
+    /**
+     * Starts a repeat from this envelope's month. It is filled through that month, or last month
+     * when that is later, so it never copies itself into a month already lived through.
+     */
+    private Envelope startRepeating(UUID householdId, Envelope envelope) {
+        if (series.countRepeating(householdId) >= MAXIMUM_REPEATING_PER_HOUSEHOLD) {
+            throw new ConflictException(
+                    ErrorCode.ENVELOPE_LIMIT_REACHED,
+                    "at most " + MAXIMUM_REPEATING_PER_HOUSEHOLD + " envelopes repeat at once");
+        }
+        EnvelopeSeries repeat =
+                saveSeriesDistinctly(
+                        EnvelopeSeries.from(envelope, YearMonth.now(clock).minusMonths(1)));
+        envelope.monthOf(repeat);
+        return envelopes.saveAndFlush(envelope);
+    }
+
+    /** Saves a series, turning its name index's violation into {@code envelope-name-taken}. */
+    private EnvelopeSeries saveSeriesDistinctly(EnvelopeSeries repeat) {
+        try {
+            return series.saveAndFlush(repeat);
+        } catch (DataIntegrityViolationException violation) {
+            if (mentions(violation, "ux_envelope_series_household_name_repeating")) {
+                throw new ConflictException(
+                        ErrorCode.ENVELOPE_NAME_TAKEN,
+                        "another envelope with this name already repeats");
+            }
+            throw violation;
+        }
+    }
+
+    /**
+     * Copies the household's repeats into every month after each one's {@code filled_through} up to
+     * {@code period}, then records how far each got. Nothing beyond {@link #FILL_LEAD_MONTHS} ahead
+     * is written, so no read of a far month writes anything.
+     */
+    private void fillInto(UUID householdId, YearMonth period) {
+        if (period.isAfter(YearMonth.now(clock).plusMonths(FILL_LEAD_MONTHS))) {
+            return;
+        }
+        LocalDate through = period.atDay(1);
+        List<UUID> due = series.lockToFill(householdId, through);
+        if (due.isEmpty()) {
+            return;
+        }
+        int copied = series.fill(householdId, due, through);
+        series.filledTo(householdId, due, through);
+        log.info(
+                "envelope repeats filled householdId={} repeats={} copies={} through={}",
+                householdId,
+                due.size(),
+                copied,
+                period);
+    }
+
+    /** What {@link #fillInto} would copy into {@code period} and has not, read without writing. */
+    private List<EnvelopeSeries> unfilledInto(UUID householdId, YearMonth period) {
+        if (period.isAfter(YearMonth.now(clock).plusMonths(FILL_LEAD_MONTHS))) {
+            return List.of();
+        }
+        return series.unfilledInto(householdId, period.atDay(1));
     }
 
     @Transactional
@@ -753,6 +1001,18 @@ public class EnvelopeService {
 
         Map<UUID, Category> categoriesById = categoriesFor(household.id(), found);
 
+        Set<UUID> seriesIds = new HashSet<>();
+        for (Envelope envelope : found) {
+            envelope.seriesId().ifPresent(seriesIds::add);
+        }
+        Map<UUID, EnvelopeSeries> seriesById = new HashMap<>();
+        if (!seriesIds.isEmpty()) {
+            for (EnvelopeSeries repeat :
+                    series.findAllByHouseholdIdAndIdIn(household.id(), seriesIds)) {
+                seriesById.put(repeat.id(), repeat);
+            }
+        }
+
         List<EnvelopeView> views = new ArrayList<>(found.size());
         for (Envelope envelope : found) {
             EnvelopeSpent row = spentById.get(envelope.id());
@@ -766,6 +1026,7 @@ public class EnvelopeService {
                                     .map(categoriesById::get)
                                     .map(Category::name)
                                     .orElse(null);
+            EnvelopeSeries repeat = envelope.seriesId().map(seriesById::get).orElse(null);
 
             views.add(
                     new EnvelopeView(
@@ -783,7 +1044,9 @@ public class EnvelopeService {
                             envelope.isArchived(),
                             envelope.createdAt(),
                             envelope.updatedAt(),
-                            envelope.version()));
+                            envelope.version(),
+                            repeat != null,
+                            repeat == null ? null : repeat.lastPeriod().orElse(null)));
         }
         return views;
     }

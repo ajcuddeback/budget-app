@@ -21,6 +21,8 @@ public final class EnvelopeResponses {
      * @param empty whether anything has been logged at all. Not derivable from {@code spent} being
      *     zero without knowing that entries are always positive
      * @param period the month, as {@code 2026-08}. A label, not a boundary (ADR-0031)
+     * @param repeats one month of an envelope that repeats every month (ADR-0051)
+     * @param repeatsUntil that repeat's last month, as {@code 2027-03}, or null while it goes on
      */
     public record EnvelopeResponse(
             UUID id,
@@ -38,7 +40,9 @@ public final class EnvelopeResponses {
             boolean archived,
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+            boolean repeats,
+            String repeatsUntil) {
 
         /** Redacted: a generated one would put the household's plan and spend into any log line. */
         @Override
@@ -52,6 +56,9 @@ public final class EnvelopeResponses {
      *
      * <p>Totalling across envelopes is safe where totalling across accounts is not (ADR-0022):
      * every envelope in a household shares the household's base currency, so nothing is converted.
+     *
+     * @param couldRepeat last month's single envelopes that this month has none named like, for
+     *     "Repeat this every month?"
      */
     public record EnvelopePageResponse(
             List<EnvelopeResponse> content,
@@ -62,7 +69,8 @@ public final class EnvelopeResponses {
             int page,
             int size,
             long totalElements,
-            int totalPages) {
+            int totalPages,
+            List<EnvelopeResponse> couldRepeat) {
 
         /** Redacted, for the reason {@code LedgerResponse} is. */
         @Override

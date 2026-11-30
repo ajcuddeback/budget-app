@@ -1,5 +1,6 @@
 package com.budgetowl.common;
 
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,7 +38,15 @@ public record MonthTerm(Money amount, List<Item> items, List<NotCounted> notCoun
         }
     }
 
-    public record NotCounted(UUID id, String name, Reason reason) {
+    /**
+     * @param repeatsFrom for an envelope that repeats every month from a later month, that month;
+     *     otherwise null
+     */
+    public record NotCounted(UUID id, String name, Reason reason, YearMonth repeatsFrom) {
+
+        public NotCounted(UUID id, String name, Reason reason) {
+            this(id, name, reason, null);
+        }
 
         @Override
         public String toString() {

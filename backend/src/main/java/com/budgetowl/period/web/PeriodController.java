@@ -2,6 +2,7 @@ package com.budgetowl.period.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
 import com.budgetowl.common.MonthTerm;
+import com.budgetowl.envelope.service.EnvelopeService;
 import com.budgetowl.period.service.Breakdown;
 import com.budgetowl.period.service.PeriodSummary;
 import com.budgetowl.period.service.PeriodSummaryService;
@@ -25,17 +26,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class PeriodController {
 
     private final PeriodSummaryService summaries;
+    private final EnvelopeService envelopes;
 
-    public PeriodController(PeriodSummaryService summaries) {
+    public PeriodController(PeriodSummaryService summaries, EnvelopeService envelopes) {
         this.summaries = summaries;
+        this.envelopes = envelopes;
     }
 
     /**
+     * The month's repeating envelopes are copied into it first, in their own transaction, so a
+     * month that is planned has them as rows as well as in its figure (ADR-0051).
+     *
      * @param period the month, as {@code 2026-08}. Bound by Spring as a {@code YearMonth}, so a
      *     malformed one is a {@code 400} before anything here runs and never reaches a query
      */
     @GetMapping("/{period}/summary")
     SummaryResponse summary(TransportAuthentication caller, @PathVariable YearMonth period) {
+        envelopes.fill(caller.userId(), period);
         return SummaryResponse.of(summaries.summarise(caller.userId(), period));
     }
 
@@ -166,8 +173,10 @@ public class PeriodController {
     /**
      * @param reason {@code NOTHING_THIS_MONTH}, {@code OTHER_CURRENCY} or {@code ARCHIVED}. A
      *     client shows a reason it does not know as the item's name alone
+     * @param repeatsFrom {@code 2027-01} for an envelope that repeats every month from a later
+     *     month; otherwise null
      */
-    public record NotCountedResponse(UUID id, String name, String reason) {
+    public record NotCountedResponse(UUID id, String name, String reason, String repeatsFrom) {
 
         @Override
         public String toString() {
@@ -179,7 +188,12 @@ public class PeriodController {
                     .map(
                             item ->
                                     new NotCountedResponse(
-                                            item.id(), item.name(), item.reason().name()))
+                                            item.id(),
+                                            item.name(),
+                                            item.reason().name(),
+                                            item.repeatsFrom() == null
+                                                    ? null
+                                                    : item.repeatsFrom().toString()))
                     .toList();
         }
     }

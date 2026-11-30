@@ -81,13 +81,15 @@ billsExcludingDebts = bills − Σ month amount of each moved bill
 | Line          | `NOTHING_THIS_MONTH`                                                    | `OTHER_CURRENCY`      | `ARCHIVED`         |
 | ------------- | ----------------------------------------------------------------------- | --------------------- | ------------------ |
 | Bills         | listed, and nothing due or every date skipped                           | —                     | a retired bill     |
-| Envelopes     | an amount of zero; or none this month, listing the latest earlier month's | —                   | an archived one    |
+| Envelopes     | an amount of zero; or none this month, listing the latest earlier month's and each repeat that starts later (`repeatsFrom`) | — | an archived one |
 | Debt payments | a minimum of zero and no bill moved                                     | a debt in another one | an archived debt   |
 | Goals         | the month's share is zero (no plan yet, a plan from a later month, reached) | a goal in another one | an archived goal |
 
 - **A $0 line with `notCounted` says why**, each item with its reason and a link to where it is
   changed: a bill on this page, `/envelopes`, the debt's page, the goal's page. A $0 line with
-  nothing behind it says nothing more.
+  nothing behind it says nothing more. The Envelopes line links to `/envelopes?period=` its month
+  and, at $0, says *"No envelopes for December. Groceries repeats from January"* (a repeat's
+  `repeatsFrom`) or *"No envelopes for December — add one"*.
 - **The fields are new and optional.** `bills`, `envelopesAllocated`, `debtMinimumsNotInBills`,
   `goalsSetAside` and `left` keep their meaning, so an older phone shows what it showed.
 

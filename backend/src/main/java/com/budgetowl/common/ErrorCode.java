@@ -109,6 +109,17 @@ public enum ErrorCode {
     ENVELOPE_ARCHIVED("envelope-archived", 409, "This envelope is archived"),
 
     /**
+     * At most 100 envelopes repeat every month at once (ADR-0051): each one can be copied into
+     * every month a read reaches, so the count bounds what one read writes.
+     */
+    ENVELOPE_LIMIT_REACHED(
+            "envelope-limit-reached", 409, "This household has too many repeating envelopes"),
+
+    /** A repeat is stopped from this month or a later one. Past months are never changed. */
+    ENVELOPE_PERIOD_PAST(
+            "envelope-period-past", 422, "A repeat can only stop from the current month"),
+
+    /**
      * A transaction may be attached to at most one envelope entry, ever (ADR-0031). The same
      * purchase counted in two envelopes would overstate spending in both and understate what is
      * left in each — and both figures would still look plausible.

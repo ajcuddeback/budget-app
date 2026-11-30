@@ -77,6 +77,10 @@ public class Envelope implements HouseholdOwned {
     @Column(name = "archived", nullable = false)
     private boolean archived;
 
+    /** The repeat this is one month of (ADR-0051), or null for a single-month envelope. */
+    @Column(name = "series_id")
+    private UUID seriesId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -142,6 +146,15 @@ public class Envelope implements HouseholdOwned {
 
     public boolean isArchived() {
         return archived;
+    }
+
+    public Optional<UUID> seriesId() {
+        return Optional.ofNullable(seriesId);
+    }
+
+    /** Makes this the month of {@code series} it was copied from or started. */
+    public void monthOf(EnvelopeSeries series) {
+        this.seriesId = series == null ? null : series.id();
     }
 
     public Instant createdAt() {
