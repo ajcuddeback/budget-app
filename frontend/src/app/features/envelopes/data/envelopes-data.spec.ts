@@ -9,6 +9,7 @@ import {
   buildEnvelopeCreate,
   buildEnvelopePatch,
   patchIsEmpty,
+  startsRepeating,
 } from './envelope-patch';
 import { Envelope, EnvelopeEntry, entrySourceKey } from './envelope.models';
 import { EnvelopesService } from './envelopes.service';
@@ -53,6 +54,8 @@ const envelopeForm = (overrides: Partial<EnvelopeFormValue> = {}): EnvelopeFormV
   period: '2026-08',
   amount: '400',
   categoryId: 'c3',
+  repeats: false,
+  applyTo: 'THIS_MONTH',
   ...overrides,
 });
 
@@ -104,6 +107,37 @@ describe('buildEnvelopePatch', () => {
   it('sends an explicit null to clear the category and omits it when untouched', () => {
     expect(buildEnvelopePatch(GROCERIES, envelopeForm({ categoryId: '' })).categoryId).toBeNull();
     expect('categoryId' in buildEnvelopePatch(GROCERIES, envelopeForm())).toBe(false);
+  });
+
+  it('says "this month and later" only on a repeat, and only with a change to carry', () => {
+    const repeating = { ...GROCERIES, repeats: true };
+    const later = envelopeForm({ amount: '450', applyTo: 'THIS_AND_LATER' });
+
+    expect(buildEnvelopePatch(repeating, later)).toEqual({
+      version: 1,
+      amount: '450',
+      applyTo: 'THIS_AND_LATER',
+    });
+    expect('applyTo' in buildEnvelopePatch(GROCERIES, later)).toBe(false);
+    expect('applyTo' in buildEnvelopePatch(repeating, envelopeForm({ amount: '450' }))).toBe(false);
+    expect(
+      patchIsEmpty(buildEnvelopePatch(repeating, envelopeForm({ applyTo: 'THIS_AND_LATER' }))),
+    ).toBe(true);
+  });
+
+  it('starts a repeat only on a single envelope switched to repeat', () => {
+    expect(startsRepeating(GROCERIES, envelopeForm({ repeats: true }))).toBe(true);
+    expect(startsRepeating(GROCERIES, envelopeForm())).toBe(false);
+    expect(startsRepeating({ ...GROCERIES, repeats: true }, envelopeForm({ repeats: true }))).toBe(
+      false,
+    );
+  });
+});
+
+describe('buildEnvelopeCreate and repeating', () => {
+  it('sends repeats only when it is switched on, so a single envelope is the old request', () => {
+    expect('repeats' in buildEnvelopeCreate(envelopeForm())).toBe(false);
+    expect(buildEnvelopeCreate(envelopeForm({ repeats: true })).repeats).toBe(true);
   });
 });
 

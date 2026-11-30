@@ -1028,6 +1028,9 @@ export const DEMO_ENVELOPES = [
     createdAt: '2026-08-01T09:00:00Z',
     updatedAt: '2026-08-01T09:00:00Z',
     version: 0,
+    // Repeats every month from August (ADR-0051); the others are single-month envelopes.
+    repeats: true,
+    repeatsUntil: null,
   },
   {
     id: 'env-0002',
@@ -1105,6 +1108,23 @@ export const DEMO_ENVELOPES = [
 ] as const;
 
 export const DEMO_ENVELOPES_ACTIVE = DEMO_ENVELOPES.filter((envelope) => !envelope.archived);
+
+/**
+ * July's one single-month envelope that August has no envelope like: what August offers under
+ * "Repeat this every month?". Not listed in any month's envelopes, so no total moves.
+ */
+export const DEMO_ENVELOPE_OFFER = {
+  ...DEMO_ENVELOPES[1],
+  id: 'env-0006',
+  name: 'Gifts',
+  period: '2026-07',
+  amount: '60.0000',
+  remaining: '60.0000',
+  createdAt: '2026-07-01T09:00:00Z',
+  updatedAt: '2026-07-01T09:00:00Z',
+  repeats: false,
+  repeatsUntil: null,
+};
 
 /**
  * One envelope's log, with both sources present.

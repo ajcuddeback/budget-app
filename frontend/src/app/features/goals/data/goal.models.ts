@@ -100,6 +100,14 @@ export interface Contribution {
   createdAt: string;
   updatedAt: string;
   version: number;
+  /**
+   * Recorded with its transfer ("From an account"): removing one removes both. Optional, so a
+   * response from an older server still type-checks.
+   */
+  recordedTransaction?: boolean;
+  /** The account the transfer behind it left, or null. */
+  fromAccountId?: string | null;
+  fromAccountName?: string | null;
 }
 
 /** The add form's preview: the figures a goal would have, with nothing stored. */
@@ -151,6 +159,8 @@ export interface CreateContributionRequest {
   amount: string;
   date: string;
   note?: string;
+  /** "From": the transfer into the goal's account is recorded with it. Setting aside only. */
+  fromAccountId?: string;
 }
 
 /** What the goal-bound preview substitutes. An absent key keeps the goal's own value. */

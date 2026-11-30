@@ -37,13 +37,16 @@ const BREAKDOWN: CommittedBreakdown = {
   },
 };
 
-async function render(): Promise<{ root: HTMLElement; detect: () => void }> {
+async function render(
+  breakdown: CommittedBreakdown = BREAKDOWN,
+): Promise<{ root: HTMLElement; detect: () => void }> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   await TestBed.inject(I18nService).use('en-US');
   const fixture = TestBed.createComponent(CommittedPartsComponent);
-  fixture.componentRef.setInput('breakdown', BREAKDOWN);
+  fixture.componentRef.setInput('breakdown', breakdown);
   fixture.componentRef.setInput('currency', 'USD');
+  fixture.componentRef.setInput('period', '2026-12');
   fixture.detectChanges();
   return { root: fixture.nativeElement as HTMLElement, detect: () => fixture.detectChanges() };
 }
@@ -55,6 +58,50 @@ function toggle(root: HTMLElement, name: string): HTMLButtonElement {
   if (!button) throw new Error(`no part named ${name}`);
   return button;
 }
+
+describe('CommittedPartsComponent and envelopes', () => {
+  it('says why envelopes are $0 and when a repeat starts, linked to the months', async () => {
+    const { root } = await render({
+      ...BREAKDOWN,
+      envelopes: {
+        amount: '0.0000',
+        items: [],
+        notCounted: [
+          { id: 'ser-1', name: 'Groceries', reason: 'NOTHING_THIS_MONTH', repeatsFrom: '2027-01' },
+        ],
+      },
+    });
+
+    const why = root.querySelector('.why')!;
+    expect(why.textContent?.replace(/\s+/g, ' ')).toContain('No envelopes for December 2026.');
+    const links = Array.from(why.querySelectorAll('a')).map((link) => [
+      link.textContent?.trim(),
+      link.getAttribute('href'),
+    ]);
+    expect(links).toEqual([
+      ['Add one', '/envelopes?period=2026-12'],
+      ['Groceries repeats from January 2027', '/envelopes?period=2027-01'],
+    ]);
+  });
+
+  it('opens the Envelopes part with a link to that month', async () => {
+    const { root, detect } = await render({
+      ...BREAKDOWN,
+      envelopes: {
+        amount: '2000.0000',
+        items: [{ id: 'env-1', name: 'Groceries', amount: '2000.0000' }],
+        notCounted: [],
+      },
+    });
+
+    toggle(root, 'Envelopes').click();
+    detect();
+
+    const link = root.querySelector('#committed-envelopes a')!;
+    expect(link.textContent?.trim()).toBe('Open envelopes for December 2026');
+    expect(link.getAttribute('href')).toBe('/envelopes?period=2026-12');
+  });
+});
 
 describe('CommittedPartsComponent', () => {
   it('lists the four parts with the server amounts, closed', async () => {

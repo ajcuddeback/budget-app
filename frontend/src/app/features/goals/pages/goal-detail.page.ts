@@ -21,6 +21,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { GoalProgressComponent } from '../../../shared/components/goal-progress.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { LastAccountService } from '../../../core/last-account.service';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { ContributionDialogComponent } from '../components/contribution-dialog.component';
@@ -89,6 +90,7 @@ type Confirming =
 export class GoalDetailPage {
   private readonly goalsService = inject(GoalsService);
   private readonly accountsService = inject(AccountsService);
+  private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
@@ -234,7 +236,10 @@ export class GoalDetailPage {
       case 'remove':
         return {
           heading: 'goals.removeContribution.heading',
-          message: 'goals.removeContribution.body',
+          // Says that the transfer goes too, before two balances move.
+          message: confirming.contribution.recordedTransaction
+            ? 'goals.removeContribution.recordedBody'
+            : 'goals.removeContribution.body',
           action: 'goals.removeContribution.confirm',
           tone: 'destructive',
         };
@@ -335,7 +340,20 @@ export class GoalDetailPage {
         firstValueFrom(this.goalsService.contribute(goal.id, buildContribution(form, direction))),
       { key: direction === 'in' ? 'goals.contribute.recordedIn' : 'goals.contribute.recordedOut' },
     );
+    if (direction === 'in' && goal.accountId) {
+      this.lastAccount.remember('goal-contribution', form.fromAccountId);
+    }
   }
+
+  /** What "From" may name: open accounts in the goal's currency. */
+  protected readonly fromAccounts = computed(() => {
+    const currency = this.goal()?.currency;
+    return this.accounts().filter((account) => !account.archived && account.currency === currency);
+  });
+
+  protected readonly lastFrom = computed(() =>
+    this.lastAccount.pick('goal-contribution', this.fromAccounts()),
+  );
 
   protected async submitEdit(form: GoalFormValue): Promise<void> {
     const goal = this.goal();

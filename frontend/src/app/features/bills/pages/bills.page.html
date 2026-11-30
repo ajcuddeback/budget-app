@@ -60,7 +60,11 @@
               <dd>{{ committed | money: sums.currency }}</dd>
             </div>
           </dl>
-          <app-committed-parts [breakdown]="sums.breakdown" [currency]="sums.currency" />
+          <app-committed-parts
+            [breakdown]="sums.breakdown"
+            [currency]="sums.currency"
+            [period]="sums.period"
+          />
         } @else {
           <!-- The terms, from a server older than 0.5.0, so a plan counted twice — rent as a bill
              *and* an envelope — is visible rather than hidden. -->

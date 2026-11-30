@@ -20,9 +20,14 @@
       <div class="cluster section-head">
         <h2 class="card-title" id="envelopes-heading">{{ 'envelopes.heading' | t }}</h2>
         @if (canWrite()) {
-          <button type="button" class="btn btn-primary" (click)="openAdd()">
-            {{ 'envelopes.add' | t }}
-          </button>
+          <div class="cluster">
+            <button type="button" class="btn btn-primary" (click)="openAddToThisMonth()">
+              {{ 'envelopes.addToThisMonth' | t }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="openAdd()">
+              {{ 'envelopes.add' | t }}
+            </button>
+          </div>
         }
       </div>
 
@@ -31,11 +36,46 @@
           <button type="button" class="btn btn-secondary btn-small" (click)="shift(-1)">
             {{ 'envelopes.previousMonth' | t }}
           </button>
-          <h3 class="period-name" role="status">{{ periodName() }}</h3>
+          <div class="cluster period-now">
+            <h3 class="period-name" role="status">{{ periodName() }}</h3>
+            @if (period() !== thisMonth) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                (click)="goToPeriod(thisMonth)"
+              >
+                {{ 'envelopes.thisMonth' | t }}
+              </button>
+            }
+          </div>
           <button type="button" class="btn btn-secondary btn-small" (click)="shift(1)">
             {{ 'envelopes.nextMonth' | t }}
           </button>
         </nav>
+
+        @if (canWrite() && period() === thisMonth && couldRepeat().length > 0) {
+          <section class="offer stack-tight" aria-labelledby="offer-heading">
+            <h3 class="offer-heading" id="offer-heading">{{ 'envelopes.offerHeading' | t }}</h3>
+            <p class="card-note">{{ 'envelopes.offerBody' | t: { month: periodName() } }}</p>
+            <ul class="offer-list">
+              @for (offered of couldRepeat(); track offered.id) {
+                <li class="cluster offer-row">
+                  <span>
+                    {{ offered.name }} · {{ offered.amount | money: offered.currency }}
+                  </span>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === offered.id"
+                    (click)="repeat(offered)"
+                  >
+                    {{ 'envelopes.offerAction' | t: { name: offered.name } }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
 
         <app-error-alert [error]="actionError()" [subject]="actionErrorSubject()" />
         @if (notice(); as said) {
@@ -98,6 +138,9 @@
                           {{ envelope.categoryName }}
                         }
                       </p>
+                    }
+                    @if (repeatsLabel(envelope); as repeats) {
+                      <p class="envelope-repeats">{{ repeats }}</p>
                     }
                   </div>
 
@@ -173,6 +216,16 @@
                     >
                       {{ 'common.edit' | t }}
                     </button>
+                    @if (repeatsOn(envelope)) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-small"
+                        [disabled]="busyId() === envelope.id"
+                        (click)="askToStop(envelope)"
+                      >
+                        {{ 'envelopes.stopRepeating' | t }}
+                      </button>
+                    }
                     <button
                       type="button"
                       class="btn btn-secondary btn-small"
@@ -329,12 +382,25 @@
   <app-envelope-dialog
     [envelope]="target.envelope"
     [categories]="categories()"
-    [period]="period()"
+    [period]="target.quick ? thisMonth : period()"
+    [quick]="target.quick"
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
     (submitted)="submitEnvelope($event)"
     (closed)="closeEnvelopeDialog()"
+  />
+}
+
+@if (stopping(); as envelope) {
+  <app-stop-repeating-dialog
+    [name]="envelope.name"
+    [suggested]="stopSuggested(envelope)"
+    [earliest]="thisMonth"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="stop($event)"
+    (closed)="stopping.set(null)"
   />
 }
 

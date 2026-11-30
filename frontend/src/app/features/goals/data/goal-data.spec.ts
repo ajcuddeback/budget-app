@@ -124,13 +124,29 @@ describe('goal requests', () => {
   });
 
   it('signs a withdrawal by the dialog, not by a minus typed into the field', () => {
-    expect(buildContribution({ amount: '500', date: '2026-08-20', note: '' }, 'out')).toEqual({
+    expect(
+      buildContribution({ amount: '500', date: '2026-08-20', note: '', fromAccountId: '' }, 'out'),
+    ).toEqual({
       amount: '-500',
       date: '2026-08-20',
     });
     expect(
-      buildContribution({ amount: '110', date: '2026-08-20', note: ' birthday ' }, 'in'),
+      buildContribution(
+        { amount: '110', date: '2026-08-20', note: ' birthday ', fromAccountId: '' },
+        'in',
+      ),
     ).toEqual({ amount: '110', date: '2026-08-20', note: 'birthday' });
+  });
+
+  it('sends From only when money is set aside from an account', () => {
+    const from = { amount: '110', date: '2026-08-20', note: '', fromAccountId: 'acc-1' };
+
+    expect(buildContribution(from, 'in')).toEqual({
+      amount: '110',
+      date: '2026-08-20',
+      fromAccountId: 'acc-1',
+    });
+    expect(buildContribution(from, 'out')).toEqual({ amount: '-110', date: '2026-08-20' });
   });
 
   it('asks nothing while an amount is half-typed', () => {

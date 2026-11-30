@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { currentPeriod, shiftPeriod } from '../../../core/period';
 import {
   OWNER,
   OWNER_MEMBERSHIP,
@@ -128,6 +129,8 @@ describe('EnvelopesPage', () => {
     logEntry: vi.fn(),
     updateEntry: vi.fn(),
     removeEntry: vi.fn(),
+    repeat: vi.fn(),
+    stopRepeating: vi.fn(),
   };
   const categoriesService = { list: vi.fn() };
   const accountsService = { list: vi.fn() };
@@ -245,6 +248,74 @@ describe('EnvelopesPage', () => {
     // A figure typed and one taken from a transaction are different kinds of claim.
     expect(log?.textContent).toContain('Typed');
     expect(log?.textContent).toContain('From a transaction');
+  });
+
+  it('adds an envelope to this month amount first, repeating unless told not to', async () => {
+    const fixture = await render({ envelopes: [GROCERIES] });
+    service.create.mockReturnValue(of(GROCERIES));
+
+    buttonNamed(root(fixture), 'Add envelope to this month').click();
+    await settle(fixture);
+
+    const dialog = root(fixture).querySelector('dialog')!;
+    const fields = Array.from(dialog.querySelectorAll('input, select')).map((field) => field.id);
+    expect(fields.slice(0, 4)).toEqual([
+      'envelope-amount',
+      'envelope-name',
+      'envelope-category',
+      'envelope-repeats',
+    ]);
+    expect(dialog.querySelector<HTMLInputElement>('#envelope-repeats')!.checked).toBe(true);
+    expect(dialog.querySelector('#envelope-period')).toBeNull();
+
+    for (const [id, value] of [
+      ['#envelope-amount', '2000'],
+      ['#envelope-name', 'Groceries'],
+    ]) {
+      const input = dialog.querySelector<HTMLInputElement>(id)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    await settle(fixture);
+    buttonNamed(dialog, 'Save').click();
+    await settle(fixture);
+
+    expect(service.create).toHaveBeenCalledWith({
+      name: 'Groceries',
+      period: currentPeriod(),
+      amount: '2000',
+      repeats: true,
+    });
+  });
+
+  it('says a repeat repeats, and stops it from the month chosen', async () => {
+    const repeating = { ...GROCERIES, period: currentPeriod(), repeats: true, repeatsUntil: null };
+    const fixture = await render({ envelopes: [repeating] });
+    service.stopRepeating.mockReturnValue(of(undefined));
+
+    expect(text(fixture)).toContain('Repeats every month');
+    buttonNamed(root(fixture), 'Stop repeating').click();
+    await settle(fixture);
+    buttonNamed(root(fixture).querySelector('dialog')!, 'Stop repeating').click();
+    await settle(fixture);
+
+    expect(service.stopRepeating).toHaveBeenCalledWith('e1', shiftPeriod(currentPeriod(), 1));
+  });
+
+  it("offers last month's single envelopes on this month, and repeats the one chosen", async () => {
+    const fixture = await render({ envelopes: [] });
+    service.list.mockReturnValue(
+      of({ ...page([]), couldRepeat: [{ ...GROCERIES, id: 'e9', name: 'Fuel' }] }),
+    );
+    service.repeat.mockReturnValue(of(GROCERIES));
+    buttonNamed(root(fixture), 'This month').click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('Repeat this every month?');
+    buttonNamed(root(fixture), 'Repeat Fuel every month').click();
+    await settle(fixture);
+
+    expect(service.repeat).toHaveBeenCalledWith('e9');
   });
 
   it('logs spend from an amount and nothing else', async () => {

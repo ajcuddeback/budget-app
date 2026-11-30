@@ -131,7 +131,13 @@ describe('GoalDetailPage', () => {
       of({ content: rows, page: 0, size: 50, totalElements: rows.length, totalPages: 1 }),
     );
     accountsService.list.mockReturnValue(
-      of({ content: [SAVINGS], page: 0, size: 200, totalElements: 1, totalPages: 1 }),
+      of({
+        content: [SAVINGS, { ...SAVINGS, id: 'acc-1', name: 'Everyday', type: 'CHECKING' }],
+        page: 0,
+        size: 200,
+        totalElements: 2,
+        totalPages: 1,
+      }),
     );
 
     TestBed.resetTestingModule();
@@ -238,6 +244,36 @@ describe('GoalDetailPage', () => {
       'gol-0002',
       expect.objectContaining({ amount: '150' }),
     );
+  });
+
+  it('sets money aside From an account, and offers no From to take money out', async () => {
+    localStorage.clear();
+    const fixture = await render();
+    goalsService.contribute.mockReturnValue(of(IN));
+
+    buttonNamed(root(fixture), 'Set money aside').click();
+    await settle(fixture);
+    const from = root(fixture).querySelector<HTMLSelectElement>('#contribution-from')!;
+    expect(Array.from(from.options).map((option) => option.text.trim())).toEqual([
+      'Not from an account',
+      SAVINGS.name,
+      'Everyday',
+    ]);
+    from.value = 'acc-1';
+    from.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    expect(text(fixture)).toContain('Records the transfer into');
+    root(fixture).querySelector<HTMLFormElement>('dialog form')?.requestSubmit();
+    await settle(fixture);
+
+    expect(goalsService.contribute).toHaveBeenCalledWith(
+      'gol-0002',
+      expect.objectContaining({ amount: '150', fromAccountId: 'acc-1' }),
+    );
+
+    buttonNamed(root(fixture), 'Take money out').click();
+    await settle(fixture);
+    expect(root(fixture).querySelector('#contribution-from')).toBeNull();
   });
 
   it('takes money out through its own dialog and sends it negative', async () => {

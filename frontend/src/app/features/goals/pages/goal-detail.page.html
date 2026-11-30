@@ -195,7 +195,18 @@
                       <span class="tag tag-neutral">{{ 'goals.detail.withdrawal' | t }}</span>
                     }
                   </td>
-                  <td class="note">{{ row.note ?? '' }}</td>
+                  <td class="note">
+                    {{ row.note ?? '' }}
+                    @if (row.transactionId && row.fromAccountName) {
+                      <!-- Opens the transfer that moved it, in its account. -->
+                      <a
+                        class="link from-link"
+                        routerLink="/transactions"
+                        [queryParams]="{ transaction: row.transactionId }"
+                        >{{ 'moneyFlow.from' | t: { account: row.fromAccountName } }}</a
+                      >
+                    }
+                  </td>
                   @if (canWrite()) {
                     <td>
                       <button
@@ -248,6 +259,9 @@
       <app-contribution-dialog
         [goal]="goal"
         [direction]="direction"
+        [accounts]="fromAccounts()"
+        [keptIn]="account()"
+        [defaultAccountId]="lastFrom()"
         [today]="today()"
         [busy]="dialogBusy()"
         [error]="dialogError()"

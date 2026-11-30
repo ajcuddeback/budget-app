@@ -76,7 +76,7 @@
           }
         </p>
 
-        @if (transaction.envelope || transaction.bill || transaction.cardItem) {
+        @if (transaction.envelope || transaction.bill || transaction.cardItem || transaction.goal) {
           <!-- What this fulfils in the plan. Each opens the page it is planned on. -->
           <p class="cluster row-chips">
             @if (transaction.cardItem; as item) {
@@ -109,6 +109,11 @@
                 [queryParams]="{ period: periodOf(bill.dueDate) }"
                 >{{ 'transactions.fulfilsBill' | t: { name: bill.name } }}</a
               >
+            }
+            @if (transaction.goal; as goal) {
+              <a class="tag" [routerLink]="['/goals', goal.goalId]">{{
+                'moneyFlow.goalChip' | t: { name: goal.name }
+              }}</a>
             }
           </p>
         }

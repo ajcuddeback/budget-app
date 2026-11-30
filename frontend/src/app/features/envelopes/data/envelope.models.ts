@@ -59,6 +59,13 @@ export interface Envelope {
   createdAt: string;
   updatedAt: string;
   version: number;
+  /**
+   * One month of an envelope that repeats every month (ADR-0051). Optional so a response from an
+   * older server still type-checks; absent reads as a single-month envelope.
+   */
+  repeats?: boolean;
+  /** That repeat's last month, `YYYY-MM`, or null while it goes on. */
+  repeatsUntil?: string | null;
 }
 
 /** One period's envelopes with its own totals. Safe to total: one household, one currency. */
@@ -72,7 +79,12 @@ export interface EnvelopePage {
   size: number;
   totalElements: number;
   totalPages: number;
+  /** Last month's single envelopes this month has none named like: "Repeat this every month?". */
+  couldRepeat?: Envelope[];
 }
+
+/** Which months an edit of a repeating envelope reaches. */
+export type ApplyTo = 'THIS_MONTH' | 'THIS_AND_LATER';
 
 /** One row of an envelope's log. */
 export interface EnvelopeEntry {
@@ -107,6 +119,8 @@ export interface CreateEnvelopeRequest {
   period: string;
   amount: string;
   categoryId?: string;
+  /** Repeat every month from `period` on. Absent is a single month. */
+  repeats?: boolean;
 }
 
 /**
@@ -120,6 +134,8 @@ export interface UpdateEnvelopeRequest {
   name?: string;
   amount?: string;
   categoryId?: string | null;
+  /** On a repeating envelope: absent is this month only. */
+  applyTo?: ApplyTo;
 }
 
 /**

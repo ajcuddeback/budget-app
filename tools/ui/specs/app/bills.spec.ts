@@ -128,6 +128,29 @@ test.describe('bills and income, as an owner', () => {
     ui.noErrors();
   });
 
+  test('says why envelopes are $0 in a month before a repeat starts, and links to it', async ({
+    page,
+    ui,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-08-20T12:00:00Z'));
+    await page.goto('/bills');
+    await page.getByRole('button', { name: /Previous month/ }).click();
+
+    const whatsLeft = page.getByRole('region', { name: /What's left/ });
+    await expect(whatsLeft).toContainText('No envelopes for July 2026.');
+    await expect(
+      whatsLeft.getByRole('link', { name: 'Groceries repeats from August 2026' }),
+    ).toHaveAttribute('href', '/envelopes?period=2026-08');
+    await expect(whatsLeft.getByRole('link', { name: 'Add one' })).toHaveAttribute(
+      'href',
+      '/envelopes?period=2026-07',
+    );
+
+    await ui.shot('bills-envelopes-repeat-later');
+    expect(await ui.a11y('bills, envelopes repeat from a later month')).toBe(0);
+    ui.noErrors();
+  });
+
   test('shows a short month as negative rather than clamping it to zero', async ({ page, ui }) => {
     // The same month for a household whose income does not cover its plan.
     await beShort(page);

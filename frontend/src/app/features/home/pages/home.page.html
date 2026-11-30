@@ -7,6 +7,15 @@
     <!-- Hidden when the week is done, or when it cannot be read: a convenience, never a gate. -->
     <app-check-in-prompt />
 
+    @if (canWrite()) {
+      <!-- A quick action: it opens the Envelopes page on its dialog. Home itself writes nothing. -->
+      <div class="cluster quick-actions">
+        <a class="btn btn-secondary" routerLink="/envelopes" [queryParams]="{ add: 'this-month' }">
+          {{ 'envelopes.addToThisMonth' | t }}
+        </a>
+      </div>
+    }
+
     <div class="columns">
       <div class="stack">
         <app-home-card

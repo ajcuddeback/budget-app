@@ -444,6 +444,8 @@ export interface NotCountedItem {
   id: string;
   name: string;
   reason: NotCountedReason | string;
+  /** An envelope that repeats every month from this later month, `YYYY-MM`; else null. */
+  repeatsFrom?: string | null;
 }
 
 export interface CommittedLine {

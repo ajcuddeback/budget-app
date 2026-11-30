@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiError } from '../../../core/api-error';
 import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
@@ -17,6 +18,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
+import { Account } from '../../accounts/data/account.models';
 import { Goal } from '../data/goal.models';
 import { ContributionFormValue, Direction } from '../data/goal-patch';
 
@@ -54,6 +56,12 @@ export class ContributionDialogComponent {
 
   readonly goal = input.required<Goal>();
   readonly direction = input.required<Direction>();
+  /** What "From" may name: open accounts in the goal's currency. */
+  readonly accounts = input<readonly Account[]>([]);
+  /** The account the goal is kept in. "From" is offered only when there is one. */
+  readonly keptIn = input<Account | null>(null);
+  /** The account this person set money aside from last, or `''`. */
+  readonly defaultAccountId = input('');
   /** Today, `YYYY-MM-DD`, in the viewer's own calendar. */
   readonly today = input.required<string>();
   readonly busy = input(false);
@@ -66,6 +74,20 @@ export class ContributionDialogComponent {
     amount: ['', [Validators.required, Validators.pattern(AMOUNT)]],
     date: ['', [Validators.required]],
     note: [''],
+    fromAccountId: [''],
+  });
+
+  /** "From" (docs/features/money-flow.md, step 3): setting aside, on a goal kept in an account. */
+  protected readonly offersFrom = computed(
+    () => this.direction() === 'in' && this.keptIn() !== null,
+  );
+  protected readonly from = toSignal(this.form.controls.fromAccountId.valueChanges, {
+    initialValue: '',
+  });
+  /** From the kept-in account itself: an earmark, and nothing moves. */
+  protected readonly earmark = computed(() => {
+    const kept = this.keptIn();
+    return kept !== null && this.from() === kept.id;
   });
 
   protected readonly title = computed<MessageKey>(() =>
@@ -91,10 +113,12 @@ export class ContributionDialogComponent {
   constructor() {
     effect(() => {
       const prefill = this.stillToCome();
-      this.form.reset(
-        { amount: prefill === null ? '' : trimAmount(prefill), date: this.today(), note: '' },
-        { emitEvent: false },
-      );
+      this.form.reset({
+        amount: prefill === null ? '' : trimAmount(prefill),
+        date: this.today(),
+        note: '',
+        fromAccountId: this.offersFrom() ? this.defaultAccountId() : '',
+      });
     });
 
     effect(() => {

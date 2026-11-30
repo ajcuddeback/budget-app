@@ -62,6 +62,7 @@ const form = (overrides: Partial<TransferFormValue> = {}): TransferFormValue => 
   amount: '200',
   amountReceived: '',
   note: '',
+  goalId: '',
   ...overrides,
 });
 
@@ -97,6 +98,13 @@ describe('isCrossCurrency', () => {
     // put a second required field on screen.
     expect(isCrossCurrency(accounts, 'a1', '')).toBe(false);
     expect(isCrossCurrency(accounts, 'a1', 'a9')).toBe(false);
+  });
+});
+
+describe('buildTransferCreate and a goal', () => {
+  it('sends goalId only when a goal is chosen', () => {
+    expect('goalId' in buildTransferCreate(form(), false)).toBe(false);
+    expect(buildTransferCreate(form({ goalId: 'g1' }), false).goalId).toBe('g1');
   });
 });
 

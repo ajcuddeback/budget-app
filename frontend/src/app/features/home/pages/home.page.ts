@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, ResourceRef, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { forkJoin, map, of } from 'rxjs';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
@@ -38,6 +40,8 @@ import { WhatsLeftCardComponent } from '../components/whats-left-card.component'
     GoalsCardComponent,
     HomeCardComponent,
     NoHouseholdComponent,
+    RouterLink,
+    TranslatePipe,
     WhatsLeftCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +63,11 @@ export class HomePage {
   private readonly period = this.today.slice(0, 7);
 
   protected readonly household = computed(() => this.auth.membership() !== null);
+  /** The quick actions open a write; a `VIEWER` is not offered them. */
+  protected readonly canWrite = computed(() => {
+    const role = this.auth.membership()?.role;
+    return role === 'OWNER' || role === 'MEMBER';
+  });
   /** Every read waits on a household: with none, nothing is asked and the invitation shows. */
   private readonly ask = computed(() => (this.household() ? this.period : undefined));
 

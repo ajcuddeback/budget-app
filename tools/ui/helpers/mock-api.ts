@@ -8,6 +8,7 @@ import {
   DEMO_ENVELOPES,
   DEMO_ENVELOPES_ACTIVE,
   DEMO_ENVELOPE_ENTRIES,
+  DEMO_ENVELOPE_OFFER,
   DEMO_CATEGORIES,
   DEMO_CATEGORIES_ACTIVE,
   DEMO_PAYEE_SUGGESTIONS,
@@ -1216,6 +1217,33 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // mock keyed on one month would answer nothing on every run after August 2026.
     const summaryRoute = /^\/api\/periods\/([^/]+)\/summary$/.exec(url.pathname);
     if (summaryRoute && method === 'GET') {
+      // July is the month before Groceries began repeating: no envelopes, and the Envelopes part
+      // says when the repeat starts. Its committed figure and what is left move by exactly that.
+      if (summaryRoute[1] === '2026-07') {
+        const allocated = Number(DEMO_PERIOD_SUMMARY.envelopesAllocated);
+        return json(route, 200, {
+          ...DEMO_PERIOD_SUMMARY,
+          period: '2026-07',
+          envelopesAllocated: '0.0000',
+          committed: (Number(DEMO_PERIOD_SUMMARY.committed) - allocated).toFixed(4),
+          left: (Number(DEMO_PERIOD_SUMMARY.left) + allocated).toFixed(4),
+          breakdown: {
+            ...DEMO_PERIOD_SUMMARY.breakdown,
+            envelopes: {
+              amount: '0.0000',
+              items: [],
+              notCounted: [
+                {
+                  id: 'ser-0001',
+                  name: 'Groceries',
+                  reason: 'NOTHING_THIS_MONTH',
+                  repeatsFrom: '2026-08',
+                },
+              ],
+            },
+          },
+        });
+      }
       return json(route, 200, { ...DEMO_PERIOD_SUMMARY, period: summaryRoute[1] });
     }
 
@@ -1331,6 +1359,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         size: 200,
         totalElements: rows.length,
         totalPages: rows.length === 0 ? 0 : 1,
+        couldRepeat: period === '2026-08' ? [DEMO_ENVELOPE_OFFER] : [],
       });
     }
     if (at === 'POST /api/envelopes') {

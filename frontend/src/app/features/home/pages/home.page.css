@@ -1,3 +1,7 @@
+.quick-actions {
+  gap: var(--space-2);
+}
+
 /* Narrow: one column, which is the cards' own order. From the debt plan's breakpoint: two. */
 .columns {
   display: grid;

@@ -105,6 +105,15 @@ export interface Transaction {
   updatedAt: string;
   /** What a `PATCH` must send back, or the optimistic lock cannot work. */
   version: number;
+  /** The goal contribution this row is linked to. Absent from an older server. */
+  goal?: GoalChip | null;
+}
+
+/** The goal a transaction counts toward. */
+export interface GoalChip {
+  goalId: string;
+  name: string;
+  contributionId: string;
 }
 
 /** The envelope entry a transaction fills. */

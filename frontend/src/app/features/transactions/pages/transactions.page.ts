@@ -19,11 +19,12 @@ import { CategoriesService } from '../../categories/data/categories.service';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Envelope } from '../../envelopes/data/envelope.models';
 import { EnvelopesService } from '../../envelopes/data/envelopes.service';
+import { GoalsService } from '../../goals/data/goals.service';
 import { PutInEnvelopeComponent } from '../components/put-in-envelope.component';
 import { TransactionDialogComponent } from '../components/transaction-dialog.component';
 import { TransactionListComponent } from '../components/transaction-list.component';
 import { PairDialogComponent, PairFilter } from '../components/pair-dialog.component';
-import { TransferDialogComponent } from '../components/transfer-dialog.component';
+import { GoalChoice, TransferDialogComponent } from '../components/transfer-dialog.component';
 import {
   TransactionFormValue,
   buildTransactionCreate,
@@ -111,6 +112,7 @@ export class TransactionsPage {
   private readonly categoriesService = inject(CategoriesService);
   private readonly debtsService = inject(DebtsService);
   private readonly envelopesService = inject(EnvelopesService);
+  private readonly goalsService = inject(GoalsService);
   private readonly lastAccount = inject(LastAccountService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
@@ -229,6 +231,7 @@ export class TransactionsPage {
   protected readonly transferDialog = signal<TransferTarget | null>(null);
   /** Accounts a debt is linked to: money moved into one is a card or loan payment. */
   protected readonly debtAccountIds = signal<ReadonlySet<string>>(new Set());
+  protected readonly goals = signal<readonly GoalChoice[]>([]);
   protected readonly transferBusy = signal(false);
   protected readonly transferError = signal<ApiError | null>(null);
   protected readonly pendingTransferDelete = signal<PendingTransferDelete | null>(null);
@@ -559,6 +562,17 @@ export class TransactionsPage {
     this.dialog.set(null);
     this.transferDialog.set({ transfer: null });
     void this.loadDebtAccounts();
+    void this.loadGoals();
+  }
+
+  /** What "Counts toward a goal" may name. A failure only leaves the choice off the sheet. */
+  private async loadGoals(): Promise<void> {
+    try {
+      const page = await firstValueFrom(this.goalsService.list(false, 0, 50));
+      this.goals.set(page.content);
+    } catch {
+      this.goals.set([]);
+    }
   }
 
   /**

@@ -44,6 +44,8 @@ export interface ContributionFormValue {
   amount: string;
   date: string;
   note: string;
+  /** "From": `''` is not from an account. Only setting money aside sends it. */
+  fromAccountId: string;
 }
 
 export type Direction = 'in' | 'out';
@@ -180,6 +182,9 @@ export function buildContribution(
   };
   if (form.note.trim() !== '') {
     request.note = form.note.trim();
+  }
+  if (direction === 'in' && form.fromAccountId !== '') {
+    request.fromAccountId = form.fromAccountId;
   }
   return request;
 }

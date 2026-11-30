@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -59,7 +60,20 @@ const REASONS: Record<string, MessageKey> = {
             </span>
             <span class="part-amount">{{ part.line.amount | money: currency() }}</span>
           </button>
-          @if (zero(part.line) && part.line.notCounted.length > 0) {
+          @if (part.key === 'envelopes' && zero(part.line) && part.line.notCounted.length > 0) {
+            <!-- "No envelopes for December. Groceries repeats from January", or "… — add one". -->
+            <div class="why">
+              <p class="card-note">
+                {{ 'bills.committed.noEnvelopes' | t: { month: monthName() } }}
+                <a class="link" routerLink="/envelopes" [queryParams]="{ period: period() }">{{
+                  'bills.committed.addEnvelope' | t
+                }}</a>
+              </p>
+              <ng-container
+                *ngTemplateOutlet="notCountedList; context: { $implicit: part }"
+              ></ng-container>
+            </div>
+          } @else if (zero(part.line) && part.line.notCounted.length > 0) {
             <div class="why">
               <p class="card-note">{{ 'bills.committed.zeroWhy' | t }}</p>
               <ng-container
@@ -91,6 +105,13 @@ const REASONS: Record<string, MessageKey> = {
                   *ngTemplateOutlet="notCountedList; context: { $implicit: part }"
                 ></ng-container>
               }
+              @if (part.key === 'envelopes') {
+                <p class="card-note">
+                  <a class="link" routerLink="/envelopes" [queryParams]="{ period: period() }">{{
+                    'bills.committed.envelopesFor' | t: { month: monthName() }
+                  }}</a>
+                </p>
+              }
             </div>
           }
         </li>
@@ -101,14 +122,27 @@ const REASONS: Record<string, MessageKey> = {
       <ul class="items">
         @for (item of part.line.notCounted; track item.id) {
           <li class="item">
-            <a
-              class="link"
-              [routerLink]="link(part.key, item).path"
-              [fragment]="link(part.key, item).fragment"
-              >{{ item.name }}</a
-            >
-            @if (reason(item); as why) {
-              &ngsp;<span class="reason">{{ why | t }}</span>
+            @if (item.repeatsFrom) {
+              <a
+                class="link"
+                routerLink="/envelopes"
+                [queryParams]="{ period: item.repeatsFrom }"
+                >{{
+                  'bills.committed.repeatsFrom'
+                    | t: { name: item.name, month: formatMonth(item.repeatsFrom) }
+                }}</a
+              >
+            } @else {
+              <a
+                class="link"
+                [routerLink]="link(part.key, item).path"
+                [queryParams]="link(part.key, item).query"
+                [fragment]="link(part.key, item).fragment"
+                >{{ item.name }}</a
+              >
+              @if (reason(item); as why) {
+                &ngsp;<span class="reason">{{ why | t }}</span>
+              }
             }
           </li>
         }
@@ -172,8 +206,18 @@ const REASONS: Record<string, MessageKey> = {
   `,
 })
 export class CommittedPartsComponent {
+  private readonly i18n = inject(I18nService);
+
   readonly breakdown = input.required<CommittedBreakdown>();
   readonly currency = input.required<string>();
+  /** The month on screen, `YYYY-MM`: the Envelopes part links to that month's envelopes. */
+  readonly period = input.required<string>();
+
+  protected readonly monthName = computed(() => this.i18n.formatMonth(this.period()));
+
+  protected formatMonth(period: string): string {
+    return this.i18n.formatMonth(period);
+  }
 
   protected readonly open = signal<PartKey | null>(null);
 
@@ -204,12 +248,15 @@ export class CommittedPartsComponent {
   }
 
   /** Where an item that counts nothing is changed. A bill is on this page. */
-  protected link(key: PartKey, item: NotCountedItem): { path: string; fragment?: string } {
+  protected link(
+    key: PartKey,
+    item: NotCountedItem,
+  ): { path: string; fragment?: string; query?: Record<string, string> } {
     switch (key) {
       case 'bills':
         return { path: '/bills', fragment: 'bill-' + item.id };
       case 'envelopes':
-        return { path: '/envelopes' };
+        return { path: '/envelopes', query: { period: this.period() } };
       case 'debtPayments':
         return { path: '/debt-plan/' + item.id };
       case 'goals':

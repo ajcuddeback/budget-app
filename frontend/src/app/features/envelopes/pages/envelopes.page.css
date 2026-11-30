@@ -11,6 +11,39 @@
   margin: 0;
 }
 
+.period-now {
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+.offer {
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+}
+
+.offer-heading {
+  margin: 0;
+  font-size: 1em;
+}
+
+.offer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.offer-row {
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.envelope-repeats {
+  margin: 0;
+  color: var(--color-muted);
+}
+
 .totals {
   gap: var(--space-6);
   margin: 0;
