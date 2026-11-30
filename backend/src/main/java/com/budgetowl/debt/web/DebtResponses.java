@@ -569,7 +569,10 @@ public final class DebtResponses {
      * difference, so a screen shows the subtraction without doing it, and the two payoff months. An
      * estimate on the monthly-interest rule.
      *
-     * @param reason {@code baseline-never-clears} or {@code never-clears}, and every figure null
+     * @param reason {@code baseline-never-clears}, {@code never-clears} or {@code rate-unknown}
+     *     (the debt has no rate, so no saving can be worked out), and every figure null
+     * @param excludedNoRate in a group's or the plan's total, how many debts with no rate it leaves
+     *     out; 0 for one debt. Added with {@code rate-unknown}; an older client ignores it
      */
     public record InterestSavedResponse(
             BigDecimal baselineInterest,
@@ -578,7 +581,8 @@ public final class DebtResponses {
             String baselinePayoffMonth,
             String planPayoffMonth,
             Integer monthsSooner,
-            String reason) {
+            String reason,
+            int excludedNoRate) {
 
         static InterestSavedResponse of(com.budgetowl.debt.service.InterestSaved saved) {
             if (saved == null) {
@@ -591,7 +595,8 @@ public final class DebtResponses {
                     month(saved.baselinePayoffMonth()),
                     month(saved.planPayoffMonth()),
                     saved.monthsSooner(),
-                    saved.reason());
+                    saved.reason(),
+                    saved.excludedNoRate());
         }
 
         /** Redacted. */

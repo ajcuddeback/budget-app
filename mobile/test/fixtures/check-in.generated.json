@@ -357,29 +357,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -414,6 +391,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -1762,7 +1762,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -1788,7 +1789,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -2263,7 +2265,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -2921,7 +2924,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -3036,7 +3040,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -3803,29 +3808,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -3860,6 +3842,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -5208,7 +5213,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -5234,7 +5240,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -5709,7 +5716,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -6367,7 +6375,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -6482,7 +6491,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -7690,29 +7700,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -7747,6 +7734,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -9098,7 +9108,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -9124,7 +9135,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -9599,7 +9611,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -10257,7 +10270,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -10372,7 +10386,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -11151,29 +11166,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -11208,6 +11200,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -12556,7 +12571,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -12582,7 +12598,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -13057,7 +13074,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -13715,7 +13733,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -13830,7 +13849,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -15022,29 +15042,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -15079,6 +15076,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -16430,7 +16450,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -16456,7 +16477,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -16931,7 +16953,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -17589,7 +17612,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -17704,7 +17728,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -18919,29 +18944,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -18976,6 +18978,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -20345,7 +20370,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -20371,7 +20397,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -20846,7 +20873,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -21504,7 +21532,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -21619,7 +21648,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -22426,29 +22456,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -22483,6 +22490,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -23855,7 +23885,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -23881,7 +23912,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -24356,7 +24388,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -25014,7 +25047,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -25129,7 +25163,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -26385,29 +26420,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -26442,6 +26454,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -27829,7 +27864,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -27855,7 +27891,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -28330,7 +28367,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -28988,7 +29026,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -29103,7 +29142,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -30375,29 +30415,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -30432,6 +30449,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -31819,7 +31859,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -31845,7 +31886,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -32320,7 +32362,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -32978,7 +33021,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -33093,7 +33137,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -34466,29 +34511,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -34523,6 +34545,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -36012,7 +36057,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -36038,7 +36084,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -36513,7 +36560,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -37171,7 +37219,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -37286,7 +37335,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -38779,29 +38829,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -38836,6 +38863,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -40343,7 +40393,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -40369,7 +40420,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -40844,7 +40896,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -41502,7 +41555,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -41617,7 +41671,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -43148,29 +43203,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -43205,6 +43237,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -44730,7 +44785,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -44756,7 +44812,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -45231,7 +45288,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -45889,7 +45947,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -46004,7 +46063,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -46968,29 +47028,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -47025,6 +47062,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -48571,7 +48631,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -48597,7 +48658,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -49072,7 +49134,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -49730,7 +49793,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -49845,7 +49909,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -51435,29 +51500,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -51492,6 +51534,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -53038,7 +53103,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -53064,7 +53130,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -53539,7 +53606,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -54197,7 +54265,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -54312,7 +54381,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -55277,29 +55347,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -55334,6 +55381,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -56880,7 +56950,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -56906,7 +56977,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -57381,7 +57453,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -58039,7 +58112,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -58154,7 +58228,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -59138,29 +59213,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -59195,6 +59247,29 @@
         "categoryId" : null,
         "categoryName" : null,
         "categoryParentName" : null,
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
         "note" : null,
         "status" : "CLEARED",
         "transferGroupId" : null,
@@ -60529,7 +60604,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -60555,7 +60631,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -61030,7 +61107,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -61688,7 +61766,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -61803,7 +61882,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -62873,8 +62953,8 @@
       "correlationId" : "fixture-correlation",
       "params" : {
         "items" : [ {
-          "itemKey" : "cat.row-2026-08-20-chase-out-94.1",
-          "reason" : "subject-changed"
+          "reason" : "subject-changed",
+          "itemKey" : "cat.row-2026-08-20-chase-out-94.1"
         }, {
           "reason" : "basis-changed"
         } ]
@@ -63223,29 +63303,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -63291,6 +63348,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -64826,7 +64906,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -64852,7 +64933,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -65327,7 +65409,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -65985,7 +66068,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -66100,7 +66184,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -67690,29 +67775,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -67758,6 +67820,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 1
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -69293,7 +69378,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -69319,7 +69405,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -69794,7 +69881,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -70452,7 +70540,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -70567,7 +70656,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -71697,29 +71787,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -71765,6 +71832,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 2
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -72861,7 +72951,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -72887,7 +72978,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -73362,7 +73454,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -74020,7 +74113,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -74135,7 +74229,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }
@@ -74641,29 +74736,6 @@
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 0
       }, {
-        "id" : "row-2026-08-20-chase-out-56",
-        "accountId" : "acc-chase",
-        "accountName" : "Chase",
-        "date" : "2026-08-20",
-        "amount" : "-56.0000",
-        "currency" : "USD",
-        "payeeId" : "payee-shell",
-        "payeeName" : "Shell",
-        "categoryId" : "cat-fuel",
-        "categoryName" : "Fuel",
-        "categoryParentName" : "Transport",
-        "note" : null,
-        "status" : "CLEARED",
-        "transferGroupId" : null,
-        "transfer" : false,
-        "envelope" : null,
-        "bill" : null,
-        "cardItem" : null,
-        "cardCharge" : null,
-        "createdAt" : "2026-08-20T12:00:00Z",
-        "updatedAt" : "2026-08-20T12:00:00Z",
-        "version" : 0
-      }, {
         "id" : "row-2026-08-20-chase-in-2620",
         "accountId" : "acc-chase",
         "accountName" : "Chase",
@@ -74709,6 +74781,29 @@
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
         "version" : 2
+      }, {
+        "id" : "row-2026-08-20-chase-out-56",
+        "accountId" : "acc-chase",
+        "accountName" : "Chase",
+        "date" : "2026-08-20",
+        "amount" : "-56.0000",
+        "currency" : "USD",
+        "payeeId" : "payee-shell",
+        "payeeName" : "Shell",
+        "categoryId" : "cat-fuel",
+        "categoryName" : "Fuel",
+        "categoryParentName" : "Transport",
+        "note" : null,
+        "status" : "CLEARED",
+        "transferGroupId" : null,
+        "transfer" : false,
+        "envelope" : null,
+        "bill" : null,
+        "cardItem" : null,
+        "cardCharge" : null,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
       }, {
         "id" : "row-2026-08-19-chase-out-18.5",
         "accountId" : "acc-chase",
@@ -75805,7 +75900,8 @@
               "baselinePayoffMonth" : "2031-05",
               "planPayoffMonth" : "2028-10",
               "monthsSooner" : 31,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : null
@@ -75831,7 +75927,8 @@
               "baselinePayoffMonth" : "2029-06",
               "planPayoffMonth" : "2029-02",
               "monthsSooner" : 4,
-              "reason" : null
+              "reason" : null,
+              "excludedNoRate" : 0
             },
             "noRollOver" : false,
             "rollOver" : {
@@ -76306,7 +76403,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 27,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         },
         "beforeAfter" : {
           "baselineBalance" : [ {
@@ -76964,7 +77062,8 @@
           "baselinePayoffMonth" : "2031-05",
           "planPayoffMonth" : "2028-10",
           "monthsSooner" : 31,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       }, {
         "type" : "OTHER",
@@ -77079,7 +77178,8 @@
           "baselinePayoffMonth" : "2029-06",
           "planPayoffMonth" : "2029-02",
           "monthsSooner" : 4,
-          "reason" : null
+          "reason" : null,
+          "excludedNoRate" : 0
         }
       } ]
     }

@@ -279,7 +279,11 @@ export interface InterestSaved {
   baselinePayoffMonth: string | null;
   planPayoffMonth: string | null;
   monthsSooner: number | null;
+  /** `rate-unknown` for a debt with no rate, which has no saving to work out. */
   reason: string | null;
+  /** In a group's or the plan's total, the debts with no rate it leaves out. Absent from an
+   *  older server. */
+  excludedNoRate?: number;
 }
 
 /** Before and after: each debt at its own minimum against the plan. */
@@ -316,7 +320,22 @@ export function heldFlat(total: SeriesPoint[], longer: SeriesPoint[]): SeriesPoi
 export function savedReasonKey(reason: string | null): MessageKey {
   return reason === 'baseline-never-clears'
     ? 'debt.saved.reason.baseline-never-clears'
-    : 'debt.saved.reason.never-clears';
+    : reason === 'rate-unknown'
+      ? 'debt.saved.reason.rate-unknown'
+      : 'debt.saved.reason.never-clears';
+}
+
+/** "This excludes 1 debt with no rate", or nothing when a total leaves none out. */
+export function excludedNoRateKey(
+  saved: InterestSaved,
+): { key: MessageKey; params?: { count: number } } | null {
+  const count = saved.excludedNoRate ?? 0;
+  if (count === 0 || saved.reason === 'rate-unknown') {
+    return null;
+  }
+  return count === 1
+    ? { key: 'debt.saved.excludesOne' }
+    : { key: 'debt.saved.excludesMany', params: { count } };
 }
 
 /** One debt type the household has, sorted soonest cleared first. */

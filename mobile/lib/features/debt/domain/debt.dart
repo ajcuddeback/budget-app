@@ -425,6 +425,7 @@ final class InterestSaved {
     this.planPayoffMonth,
     this.monthsSooner,
     this.reason,
+    this.excludedNoRate = 0,
   });
 
   factory InterestSaved.fromJson(JsonMap json) => InterestSaved(
@@ -435,6 +436,8 @@ final class InterestSaved {
     planPayoffMonth: json.monthOrNull('planPayoffMonth'),
     monthsSooner: json.integerOrNull('monthsSooner'),
     reason: json.stringOrNull('reason'),
+    // Absent from a server a release behind, which never leaves a debt out.
+    excludedNoRate: json.integerOrNull('excludedNoRate') ?? 0,
   );
 
   final String? baselineInterest;
@@ -443,7 +446,12 @@ final class InterestSaved {
   final String? baselinePayoffMonth;
   final String? planPayoffMonth;
   final int? monthsSooner;
+
+  /// `rate-unknown` for a debt with no rate, which has no saving to work out.
   final String? reason;
+
+  /// In a group's or the plan's total, the debts with no rate it leaves out.
+  final int excludedNoRate;
 }
 
 InterestSaved? _savedOrNull(JsonMap json) => switch (json.objectOrNull('interestSaved')) {

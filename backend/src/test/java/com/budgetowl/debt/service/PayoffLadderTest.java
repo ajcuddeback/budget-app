@@ -486,6 +486,72 @@ class PayoffLadderTest {
     }
 
     @Test
+    void anOwnExtraBelowAPennyThatEveryBalancesInterestOutgrowsIsAnsweredWithoutIterating() {
+        // The plan pays nothing but a hundredth of a penny of one debt's own extra, and at 1% on
+        // £100 a month's interest is £0.08: no balance can ever fall.
+        LadderDebt dust =
+                new LadderDebt(
+                        id(1),
+                        "Dust",
+                        money("100.00"),
+                        new BigDecimal("1.000"),
+                        money("0.00"),
+                        null,
+                        FirstMonth.untouched(GBP),
+                        new OwnPayments(money("0.00"), null, null, money("0.0001")));
+        LadderDebt other = debt(2, "Other", "100.00", "1.000", "0.00");
+
+        assertThat(
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("0.00"),
+                                List.of(dust, other),
+                                DECEMBER))
+                .isEqualTo(new PayoffProjection.None(Projection.Reason.NEVER_CLEARS));
+    }
+
+    @Test
+    void anOwnExtraThatCanReduceABalanceIsIteratedEvenWhenItIsBelowAPenny() {
+        // At 0% the same hundredth of a penny does reduce the balance, so there is no shortcut:
+        // the ladder runs its cap and ranks the debt, with no payoff month.
+        LadderDebt interestFree =
+                new LadderDebt(
+                        id(1),
+                        "Interest-free",
+                        money("100.00"),
+                        BigDecimal.ZERO,
+                        money("0.00"),
+                        null,
+                        FirstMonth.untouched(GBP),
+                        new OwnPayments(money("0.00"), null, null, money("0.0001")));
+
+        PayoffProjection.Ranked plan =
+                (PayoffProjection.Ranked)
+                        ladder.project(
+                                PayoffStrategy.AVALANCHE,
+                                money("0.00"),
+                                List.of(interestFree),
+                                DECEMBER);
+
+        assertThat(plan.rungs().get(0).payoffMonth()).isNull();
+        assertThat(plan.rungs().get(0).months()).hasSize(PayoffLadder.MAX_MONTHS);
+    }
+
+    @Test
+    void anUnderwaterDebtAtARealMinimumStillGetsItsRung() {
+        // Its payment does not cover its interest either, but it is a penny and more: the plan
+        // still ranks it, so the household can see what it is paying.
+        PayoffProjection plan =
+                ladder.project(
+                        PayoffStrategy.AVALANCHE,
+                        money("100.00"),
+                        List.of(debt(1, "Underwater", "6180.00", "22.900", "100.00")),
+                        DECEMBER);
+
+        assertThat(plan).isInstanceOf(PayoffProjection.Ranked.class);
+    }
+
+    @Test
     void aDebtWithNoMinimumGetsTheExtraWhenItIsItsTurn() {
         LadderDebt card = debt(1, "Card", "250.00", "20", "100.00");
         LadderDebt family = debt(2, "Family loan", "1000.00", "0", "0.00");

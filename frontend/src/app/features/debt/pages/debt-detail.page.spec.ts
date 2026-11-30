@@ -299,6 +299,28 @@ describe('DebtDetailPage', () => {
     expect(text(fixture)).not.toContain('0%');
   });
 
+  it('asks for the rate instead of showing a saving worked out at 0%', async () => {
+    const noRate: Debt = { ...VISA, apr: null, aprDerivable: false, aprSource: 'SOLVED' };
+    const fixture = await render({
+      detail: detailOf(noRate, {
+        interestSaved: {
+          baselineInterest: null,
+          planInterest: null,
+          saved: null,
+          baselinePayoffMonth: null,
+          planPayoffMonth: null,
+          monthsSooner: null,
+          reason: 'rate-unknown',
+          excludedNoRate: 0,
+        },
+        beforeAfter: null,
+      }),
+    });
+
+    expect(text(fixture)).toContain('Add the interest rate to see interest saved.');
+    expect(text(fixture)).not.toContain('You save');
+  });
+
   it('shows an absent starting balance as absent, not as zero', async () => {
     const fixture = await render({
       detail: detailOf({

@@ -525,31 +525,30 @@ public class PayoffPlanService {
             owed = owed.plus(facts.balance());
         }
 
-        // "Each debt at its own minimum": every debt paid its minimum monthly from the
-        // plan's month 1, on its own. What interest saved compares the plan against.
+        // "Each debt at its own minimum": every debt paid its minimum monthly, on its own, from its
+        // next payment month, as its own projection and Gone by are. What interest saved compares
+        // the plan against. A debt with no rate has none: at the 0% it is ranked at, both sides
+        // would charge nothing and the saving would read as a confident $0.
         YearMonth first = firstMonth();
         Map<UUID, Projection> baselines = new HashMap<>();
         for (DebtFacts facts : inCurrency) {
-            baselines.put(
-                    facts.id(),
-                    balances.solver()
-                            .project(
-                                    facts.balance(),
-                                    facts.apr(),
-                                    facts.debt().minimumPayment(),
-                                    first,
-                                    facts.firstMonthAt(first)));
+            if (facts.aprDerivable()) {
+                baselines.put(facts.id(), this.baseline(facts));
+            }
         }
         Map<UUID, InterestSaved> saved = new HashMap<>();
         List<List<ProjectionMonth>> planRows = new ArrayList<>();
         if (runs.get(strategy) instanceof PayoffProjection.Ranked chosen) {
             for (PayoffProjection.Rung rung : chosen.rungs()) {
+                UUID id = rung.debt().id();
+                if (!baselines.containsKey(id)) {
+                    saved.put(id, InterestSaved.rateUnknown());
+                    continue;
+                }
                 saved.put(
-                        rung.debt().id(),
+                        id,
                         InterestSaved.of(
-                                baselines.get(rung.debt().id()),
-                                rung.totalInterest(),
-                                rung.payoffMonth()));
+                                baselines.get(id), rung.totalInterest(), rung.payoffMonth()));
                 planRows.add(rung.months());
             }
         }
@@ -557,18 +556,24 @@ public class PayoffPlanService {
         List<List<ProjectionMonth>> baselineRows = new ArrayList<>();
         for (DebtFacts facts : inCurrency) {
             // A debt the plan did not rank — it pays nothing at all — has no plan side.
-            everyDebt.add(
-                    saved.getOrDefault(
-                            facts.id(),
-                            InterestSaved.of(
-                                    baselines.get(facts.id()), Money.zero(currency), null)));
+            saved.computeIfAbsent(
+                    facts.id(),
+                    id ->
+                            baselines.containsKey(id)
+                                    ? InterestSaved.of(
+                                            baselines.get(id), Money.zero(currency), null)
+                                    : InterestSaved.rateUnknown());
+            everyDebt.add(saved.get(facts.id()));
             if (baselines.get(facts.id()) instanceof Projection.Cleared cleared) {
                 baselineRows.add(cleared.months());
             }
         }
         InterestSaved planSaved = InterestSaved.total(everyDebt, currency);
+        // The debts with a rate, each side; one with no rate is left out of both, as of the total.
         PlanView.BeforeAfter beforeAfter =
-                baselineRows.size() == inCurrency.size() && !planRows.isEmpty()
+                !baselines.isEmpty()
+                                && baselineRows.size() == baselines.size()
+                                && !planRows.isEmpty()
                         ? beforeAfter(first, baselineRows, planRows, currency)
                         : null;
         typeGroupsOut.addAll(typeGroups(runs.get(strategy), inCurrency, currency, saved));
@@ -654,20 +659,22 @@ public class PayoffPlanService {
         BalanceSeries.Series baselineBalance =
                 BalanceSeries.of(
                         first,
-                        InterestSaved.openings(baselineRows, currency),
+                        InterestSaved.openings(first, baselineRows, currency),
                         MAXIMUM_SERIES_POINTS);
         BalanceSeries.Series planBalance =
                 BalanceSeries.of(
-                        first, InterestSaved.openings(planRows, currency), MAXIMUM_SERIES_POINTS);
+                        first,
+                        InterestSaved.openings(first, planRows, currency),
+                        MAXIMUM_SERIES_POINTS);
         BalanceSeries.Series baselineInterest =
                 BalanceSeries.of(
                         first,
-                        InterestSaved.cumulativeInterest(baselineRows, currency),
+                        InterestSaved.cumulativeInterest(first, baselineRows, currency),
                         MAXIMUM_SERIES_POINTS);
         BalanceSeries.Series planInterest =
                 BalanceSeries.of(
                         first,
-                        InterestSaved.cumulativeInterest(planRows, currency),
+                        InterestSaved.cumulativeInterest(first, planRows, currency),
                         MAXIMUM_SERIES_POINTS);
         return new PlanView.BeforeAfter(
                 baselineBalance.points(),
@@ -1023,6 +1030,23 @@ public class PayoffPlanService {
                             !debt.debt().noRollOver()));
         }
         return List.copyOf(ladderDebts);
+    }
+
+    /**
+     * <b>Each debt at its own minimum</b>, the baseline interest saved is measured against: the
+     * debt's minimum every month, on its own, from its next payment month, the month its own
+     * projection and <em>Gone by</em> start in (debt-plan.md, How a projection is computed). So a
+     * debt that pays only its minimum has the same baseline month as its <em>Gone by</em>. One
+     * definition, for the plan and the debt's page alike.
+     */
+    Projection baseline(DebtFacts facts) {
+        return balances.solver()
+                .project(
+                        facts.balance(),
+                        facts.apr(),
+                        facts.debt().minimumPayment(),
+                        facts.firstPaymentMonth(),
+                        facts.firstMonth());
     }
 
     /** The household's base currency first, then the rest alphabetically — a stable order. */

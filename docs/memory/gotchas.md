@@ -1565,3 +1565,21 @@ to `card-item-paid` and `card-payment-allocated` that way); in a JDBC test, asse
 text instead.
 
 _Added 2026-11-29 — money-flow step 2._
+
+---
+
+## V24 and V25 were edited in place before release: reset a database that ran the old ones
+
+**Symptom.** The backend refuses to start on a dev database or an old worktree with `Validate
+failed: Migrations have failed validation` and a checksum mismatch for version 24 or 25.
+
+**Cause.** `V24__debt_types.sql` and `V25__card_items.sql` were changed in place while 0.5.0 was
+still unreleased, which the append-only rule allows only because no live instance had run them. A
+database that ran the earlier text records the old checksums, and `validate-on-migrate: true`
+(`application.yml`) refuses the mismatch rather than guess which text is right.
+
+**What to do.** Reset that database (drop the dev volume, or `flyway clean` on a throwaway one)
+and let it migrate from scratch. Never `repair` it: that stamps the new checksum over a schema
+built from the old text. Never edit a migration once it is in a release.
+
+_Added 2026-11-29 — the debt projection batch's audit follow-up._

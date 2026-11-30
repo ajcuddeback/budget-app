@@ -69,6 +69,55 @@ void main() {
       expect(lines[2].params['saved'], f.money(saved.saved!, group.currency));
     });
 
+    test('a debt with no rate asks for one instead of showing a saving', () {
+      const noRate = InterestSaved(reason: 'rate-unknown');
+
+      expect(savedOf(noRate, 'GBP', f).map((s) => s.key), ['debt.saved.reason.rate-unknown']);
+    });
+
+    test('a total that leaves out a debt with no rate says so, and a type with only it asks', () {
+      final json = Map<String, Object?>.of(recorded.answer('plans', '/api/debt-plan'));
+      final saved = Map<String, Object?>.of(
+        json.objects('currencies').first.object('interestSaved'),
+      )..['excludedNoRate'] = 1;
+      final total = InterestSaved.fromJson(saved);
+
+      expect(savedOf(total, 'GBP', f).map((s) => s.key), [
+        'debt.saved.baseline',
+        'debt.saved.plan',
+        'debt.saved.months',
+        'debt.saved.excludesOne',
+        'debt.saved.estimate',
+      ]);
+      final many = InterestSaved.fromJson({...saved, 'excludedNoRate': 2});
+      expect(savedOf(many, 'GBP', f)[3].params['count'], '2');
+
+      final p = plan('plans');
+      final types = Map<String, Object?>.of(json)
+        ..['groups'] = [
+          {...json.objects('groups').first, 'interestSaved': saved},
+          {
+            ...json.objects('groups').first,
+            'type': 'PERSONAL_LOAN',
+            'interestSaved': {'reason': 'rate-unknown', 'excludedNoRate': 1},
+          },
+        ];
+      final rows = groupsOf(Plan.fromJson(types), f);
+      expect(rows[0].saves!.key, 'debt.saved.groupLineExcludesOne');
+      expect(rows[1].saves!.key, 'debt.saved.reason.rate-unknown');
+      expect(p.groups, isNotEmpty);
+    });
+
+    test('a saving from a server a release behind leaves nothing out', () {
+      final json = recorded.answer('plans', '/api/debt-plan');
+      final saved = Map<String, Object?>.of(
+        json.objects('currencies').first.object('interestSaved'),
+      )..remove('excludedNoRate');
+
+      expect(InterestSaved.fromJson(saved).excludedNoRate, 0);
+      expect(savedOf(InterestSaved.fromJson(saved), 'GBP', f), hasLength(4));
+    });
+
     test('types come in the server’s order, soonest first', () {
       final p = plan('plans');
       final rows = groupsOf(p, f);

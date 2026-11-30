@@ -71,6 +71,107 @@ class DebtDisclosureIT extends ApiTestBase {
         assertNothingSensitiveIn(lines());
     }
 
+    /**
+     * The figures ADR-0047 and #50 added are amounts and a term somebody owes on, and they reach
+     * the log through code the walk above never runs: a bill's split, the debt's own extra, its
+     * original term, the answer to the split question, and the schedule. Each value is one no
+     * framework would print by chance.
+     */
+    private static final List<Pattern> FIGURES_NEVER_LOGGED =
+            List.of(
+                    Pattern.compile("2961\\.47"), // the bill
+                    Pattern.compile("487\\.31"), // escrow, as created
+                    Pattern.compile("93\\.17"), // insurance, as created
+                    Pattern.compile("41\\.59"), // fees, as created
+                    Pattern.compile("77\\.43"), // its own extra, as created
+                    Pattern.compile("\\b293\\b"), // the original term, as created
+                    Pattern.compile("512\\.83"), // escrow, as answered
+                    Pattern.compile("88\\.61"), // insurance, as answered
+                    Pattern.compile("36\\.29"), // fees, as answered
+                    Pattern.compile("64\\.97"), // its own extra, as changed
+                    Pattern.compile("\\b317\\b"), // the original term, as changed
+                    Pattern.compile("563\\.27"), // a rejected escrow
+                    Pattern.compile("219734\\.56"), // the balance
+                    Pattern.compile("251873\\.12")); // the original balance
+
+    @Test
+    void logs_none_of_a_bills_split_its_own_extra_its_term_or_its_schedule_at_debug() {
+        captureLogs(Level.DEBUG);
+        Household household = seedHousehold();
+        ApiResponse bill =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Home loan","expectedAmount":"2961.47",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":1}}
+                                """);
+        assertThat(bill.status()).as(bill.body()).isEqualTo(201);
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/debts",
+                                """
+                                {"name":"Home","kind":"INSTALLMENT","type":"MORTGAGE",
+                                 "balance":"219734.56","balanceDate":"%s","apr":"5.625",
+                                 "minimumPayment":"1346.68","originalBalance":"251873.12",
+                                 "billId":"%s","escrowPerPayment":"487.31",
+                                 "insurancePerPayment":"93.17","feesPerPayment":"41.59",
+                                 "extraPerMonth":"77.43","originalTermMonths":293}
+                                """
+                                        .formatted(
+                                                LocalDate.now(ZoneOffset.UTC),
+                                                bill.stringField("id")));
+        assertThat(created.status()).as(created.body()).isEqualTo(201);
+        UUID id = UUID.fromString(created.stringField("id"));
+
+        // The answer to the split question, and a changed extra and term.
+        ApiResponse answered =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + id,
+                                """
+                                {"escrowPerPayment":"512.83","insurancePerPayment":"88.61",
+                                 "feesPerPayment":"36.29","billSplitConfirmed":true,
+                                 "extraPerMonth":"64.97","originalTermMonths":317,"version":%d}
+                                """
+                                        .formatted(created.numberField("version")));
+        assertThat(answered.status()).as(answered.body()).isEqualTo(200);
+        assertThat(answered.body()).contains("512.83", "64.97", "317");
+
+        // A rejected value travels through the validation path, which can echo what it refused.
+        ApiResponse rejected =
+                household
+                        .owner()
+                        .patch(
+                                "/api/debts/" + id,
+                                """
+                                {"escrowPerPayment":"563.27891","version":%d}
+                                """
+                                        .formatted(answered.numberField("version")));
+        assertThat(rejected.status()).isEqualTo(400);
+
+        ApiResponse schedule = household.owner().get("/api/debts/" + id + "/schedule");
+        assertThat(schedule.status()).isEqualTo(200);
+        assertThat(schedule.body()).contains("\"years\":[{");
+        assertThat(household.owner().get("/api/debts/" + id).status()).isEqualTo(200);
+        assertThat(household.owner().get("/api/debt-plan").status()).isEqualTo(200);
+
+        assertThat(lines()).as("the journey logged nothing, so this proves nothing").isNotEmpty();
+        assertThat(
+                        lines().stream()
+                                .filter(
+                                        line ->
+                                                FIGURES_NEVER_LOGGED.stream()
+                                                        .anyMatch(p -> p.matcher(line).find()))
+                                .toList())
+                .as("no log line may carry a debt's split, its own extra, its term or its schedule")
+                .isEmpty();
+    }
+
     /** Create a medical debt, read it, rename its servicer, re-type it, and be refused once. */
     private List<String> walkThrough() {
         List<String> bodies = new ArrayList<>();

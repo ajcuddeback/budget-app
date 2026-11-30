@@ -117,7 +117,10 @@ class DebtScheduleIT extends ApiTestBase {
     }
 
     @Test
-    void a_viewer_reads_the_schedule_and_another_household_cannot() {
+    void a_viewer_reads_the_schedule_and_a_debt_id_that_is_not_the_households_is_404() {
+        // Only an id this household does not have: a second household needs the singleton index
+        // dropped (AccountCrossHouseholdIT), and the schedule is read through the same
+        // household-scoped facts every other debt read uses.
         Household household = seedHousehold();
         UUID card = debt(household, "Card", "CREDIT_CARD", "4000.00", "21.000", "120.00", "");
 

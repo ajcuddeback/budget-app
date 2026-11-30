@@ -415,29 +415,50 @@ List<GroupRow> groupsOf(Plan plan, Formats f) => [
               'count': f.count(g.debtCount),
             }),
       saves: switch (g.interestSaved) {
-        InterestSaved(:final String saved, reason: null) => Said('debt.saved.groupLine', {
-          'saved': f.money(saved, g.currency),
-        }),
+        InterestSaved(reason: 'rate-unknown') => const Said('debt.saved.reason.rate-unknown'),
+        InterestSaved(:final String saved, reason: null, excludedNoRate: 0) => Said(
+          'debt.saved.groupLine',
+          {'saved': f.money(saved, g.currency)},
+        ),
+        InterestSaved(:final String saved, reason: null, excludedNoRate: 1) => Said(
+          'debt.saved.groupLineExcludesOne',
+          {'saved': f.money(saved, g.currency)},
+        ),
+        InterestSaved(:final String saved, reason: null, :final excludedNoRate) => Said(
+          'debt.saved.groupLineExcludesMany',
+          {'saved': f.money(saved, g.currency), 'count': f.count(excludedNoRate)},
+        ),
         _ => null,
       },
     ),
 ];
 
+/// Why a saving has no figure, worded as the web words it.
+String savedReasonKey(String? reason) => switch (reason) {
+  'baseline-never-clears' => 'debt.saved.reason.baseline-never-clears',
+  'rate-unknown' => 'debt.saved.reason.rate-unknown',
+  _ => 'debt.saved.reason.never-clears',
+};
+
+/// *"This excludes 1 debt with no rate"*, or nothing where a total leaves none out.
+Said? excludedNoRateOf(InterestSaved saved, Formats f) => switch (saved.excludedNoRate) {
+  0 => null,
+  _ when saved.reason == 'rate-unknown' => null,
+  1 => const Said('debt.saved.excludesOne'),
+  final count => Said('debt.saved.excludesMany', {'count': f.count(count)}),
+};
+
 /// Interest saved against each debt at its own minimum, as the web words it: the baseline, the
 /// plan, the subtraction written out, and that it is an estimate. Or why there is nothing to show.
+/// A total that leaves out a debt with no rate says so.
 List<Said> savedOf(InterestSaved? saved, String currency, Formats f) {
   if (saved == null) return const [];
   final baseline = saved.baselineInterest;
   final plan = saved.planInterest;
   final amount = saved.saved;
+  final excluded = excludedNoRateOf(saved, f);
   if (saved.reason != null || baseline == null || plan == null || amount == null) {
-    return [
-      Said(
-        saved.reason == 'baseline-never-clears'
-            ? 'debt.saved.reason.baseline-never-clears'
-            : 'debt.saved.reason.never-clears',
-      ),
-    ];
+    return [Said(savedReasonKey(saved.reason)), ?excluded];
   }
   final months = saved.monthsSooner ?? 0;
   return [
@@ -462,6 +483,7 @@ List<Said> savedOf(InterestSaved? saved, String currency, Formats f) {
         'months': f.count(months),
       },
     ),
+    ?excluded,
     const Said('debt.saved.estimate'),
   ];
 }

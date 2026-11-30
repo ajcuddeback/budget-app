@@ -2,6 +2,7 @@ package com.budgetowl.debt.service;
 
 import com.budgetowl.common.CurrencyMismatchException;
 import com.budgetowl.common.Money;
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -111,16 +112,58 @@ public final class PayoffLadder {
         if (monthlyAmount.compareTo(minimums) < 0) {
             throw new IllegalArgumentException("a plan always pays its minimums");
         }
-        boolean nothingOfTheirOwn = order.stream().allMatch(debt -> debt.own().isMinimumOnly());
-        if (!monthlyAmount.isPositive() && nothingOfTheirOwn) {
-            // Debts with no minimum and no extra: every rung is paid nothing, every balance grows,
-            // nothing ever clears, and all 600 months would be iterated and RETAINED for every
-            // rung. Fifty debts at the cap, four projections per plan read, from an unmetered
-            // GET: a plan that allocates nothing has no dates to give.
+        if (clearsNothingEver(order, monthlyAmount)) {
+            // Every rung is paid nothing, or less than a minor unit that every balance's interest
+            // outgrows: no balance ever falls, nothing ever clears, and all 600 months would be
+            // iterated and RETAINED for every rung. Fifty debts at the cap, four projections per
+            // plan read, from an unmetered GET: a plan that allocates nothing has no dates to give.
             return new PayoffProjection.None(Projection.Reason.NEVER_CLEARS);
         }
 
         return run(order, monthlyAmount, firstMonth, paidOutsideTheRungs);
+    }
+
+    /**
+     * Whether no month of the plan can reduce any balance, decided before iterating: the cheap
+     * early exit.
+     *
+     * <p>No month spends more than {@code monthlyAmount} plus what each rung's own payment can be
+     * above its minimum in its fullest month ({@link OwnPayments#mostInAMonth}). When that bound is
+     * nothing at all, nothing is ever paid. When it is <b>under one minor unit</b> and every debt's
+     * interest, even on its balance less one whole month of it, is at least the bound, no balance
+     * ever falls: a payment no larger than the month's interest leaves the balance where it was or
+     * higher, and interest only grows with the balance. Either way the iteration would end at the
+     * cap with no dates, and this answers the same thing without the 600 months.
+     *
+     * <p>Only that narrowly. A plan whose payments merely fail to cover the interest — the
+     * underwater card at its real minimum — still renders its ladder (debt-plan.md, When the
+     * numbers do not work).
+     */
+    private boolean clearsNothingEver(List<LadderDebt> order, Money monthlyAmount) {
+        Currency currency = monthlyAmount.currency();
+        Money most = monthlyAmount;
+        for (LadderDebt debt : order) {
+            Money above = debt.own().mostInAMonth().minus(debt.minimumPayment());
+            if (above.isPositive()) {
+                most = most.plus(above);
+            }
+        }
+        if (!most.isPositive()) {
+            return true;
+        }
+        int digits = currency.getDefaultFractionDigits();
+        int scale = digits < 0 ? Money.SCALE : Math.min(digits, Money.SCALE);
+        if (most.amount().compareTo(BigDecimal.ONE.movePointLeft(scale)) >= 0) {
+            return false;
+        }
+        for (LadderDebt debt : order) {
+            Money reduced = debt.balance().minus(most);
+            if (!reduced.isPositive()
+                    || solver.interestFor(reduced, debt.apr()).compareTo(most) < 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
