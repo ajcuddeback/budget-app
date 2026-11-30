@@ -248,13 +248,18 @@ class DebtDisclosureIT extends ApiTestBase {
         root.addAppender(captured);
     }
 
-    /** A snapshot of the appender's list, for the reason {@code AccountDisclosureIT} gives. */
+    /**
+     * A snapshot of the appender's list, for the reason {@code AccountDisclosureIT} gives. Timings
+     * are removed first, because {@code \b293\b} otherwise matches a 293 ns timing. See {@link
+     * LogNoise}.
+     */
     private List<String> lines() {
         List<ILoggingEvent> snapshot;
         synchronized (captured.list) {
             snapshot = new ArrayList<>(captured.list);
         }
         return snapshot.stream()
+                .filter(event -> !LogNoise.isTimingsOnly(event))
                 .map(
                         event ->
                                 event.getLoggerName()
@@ -263,6 +268,7 @@ class DebtDisclosureIT extends ApiTestBase {
                                         + (event.getThrowableProxy() == null
                                                 ? ""
                                                 : " " + event.getThrowableProxy().getMessage()))
+                .map(LogNoise::withoutDurations)
                 .toList();
     }
 }

@@ -263,9 +263,6 @@ class AccountDisclosureIT extends ApiTestBase {
                     java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(AMOUNT)),
                     java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("9876.5432")));
 
-    /** Emits nothing but timings. No user data can reach it, and its numbers are pure noise. */
-    private static final String METRICS_LOGGER = "org.hibernate.session.metrics";
-
     /**
      * Asserts on the offending lines rather than on the whole log, so a failure names the logger
      * that leaked instead of printing a megabyte of DEBUG output around it.
@@ -273,7 +270,7 @@ class AccountDisclosureIT extends ApiTestBase {
     private static void assertNothingSensitiveIn(List<String> lines) {
         assertThat(
                         lines.stream()
-                                .filter(line -> !line.startsWith(METRICS_LOGGER))
+                                .filter(line -> !line.startsWith(LogNoise.SESSION_METRICS_LOGGER))
                                 .map(AccountDisclosureIT::withoutPermittedIdentifiers)
                                 .filter(
                                         line ->
@@ -302,12 +299,12 @@ class AccountDisclosureIT extends ApiTestBase {
      * numbers a log does produce cannot collide with it — a port is at most 65535.
      */
     private static String withoutPermittedIdentifiers(String line) {
-        return line.replaceAll(
-                        "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}"
-                                + "-[0-9a-fA-F]{12}",
-                        "{uuid}")
-                .replaceAll("[0-9]{6,}", "{number}")
-                .replaceAll("[0-9]{1,4} ?(ns|ms|s)\\b", "{duration}");
+        return LogNoise.withoutDurations(
+                line.replaceAll(
+                                "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}"
+                                        + "-[0-9a-fA-F]{12}",
+                                "{uuid}")
+                        .replaceAll("[0-9]{6,}", "{number}"));
     }
 
     private void captureLogs(Level level) {

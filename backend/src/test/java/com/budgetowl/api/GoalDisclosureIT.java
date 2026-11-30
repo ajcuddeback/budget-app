@@ -12,6 +12,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
@@ -38,6 +39,12 @@ class GoalDisclosureIT extends ApiTestBase {
     private static final String WITHDRAWAL = "-246.81";
     private static final String PLAN = "137.29";
     private static final String REJECTED = "98765.4321";
+
+    /**
+     * The rejected target's whole part, however it is rendered ({@code 98765}, {@code 98765.43},
+     * {@code 98765.4321}), but not as five digits inside a longer number.
+     */
+    private static final Pattern REJECTED_WHOLE_PART = Pattern.compile("\\b98765\\b");
 
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
@@ -208,7 +215,8 @@ class GoalDisclosureIT extends ApiTestBase {
                 .noneMatch(line -> line.contains(CONTRIBUTION))
                 .noneMatch(line -> line.contains("246.81"))
                 .noneMatch(line -> line.contains(PLAN))
-                .noneMatch(line -> line.contains("98765"));
+                // Whole number only: a bare substring also matches hashes and ns timings.
+                .noneMatch(line -> REJECTED_WHOLE_PART.matcher(line).find());
 
         assertThat(logged)
                 .as("the journey really did run, so the assertions above had something to find")
@@ -222,13 +230,17 @@ class GoalDisclosureIT extends ApiTestBase {
         root.addAppender(captured);
     }
 
-    /** See {@code AccountDisclosureIT.loggedLines} — snapshotted, because other threads write. */
+    /**
+     * See {@code AccountDisclosureIT.loggedLines}. Snapshotted, because other threads write, and
+     * with timings removed by {@link LogNoise}.
+     */
     private List<String> loggedLines() {
         List<ILoggingEvent> snapshot;
         synchronized (captured.list) {
             snapshot = new ArrayList<>(captured.list);
         }
         return snapshot.stream()
+                .filter(event -> !LogNoise.isTimingsOnly(event))
                 .map(
                         event ->
                                 event.getLoggerName()
@@ -236,6 +248,7 @@ class GoalDisclosureIT extends ApiTestBase {
                                         + event.getFormattedMessage()
                                         + " "
                                         + throwableOf(event))
+                .map(LogNoise::withoutDurations)
                 .toList();
     }
 

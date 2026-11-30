@@ -1610,3 +1610,30 @@ sessions are created at real time. Re-record with `-Dfixtures.write=true`: `git 
 empty.
 
 _Added 2026-11-30 — the fixture recorders that broke CI the day after they were recorded._
+
+## A disclosure test's short numeric sentinel matches the timings in a DEBUG log
+
+**Symptom.** `DebtDisclosureIT` failed once in `tools/verify.sh backend` with no code at fault.
+The "leak" was `org.hibernate.session.metrics HHH000401: Logging session metrics: ... 293 ns
+executing 1 pre-partial-flushes`, and `\b293\b` is the debt's original term. `AccountDisclosureIT`
+hit the same thing earlier, when `HikariProxyConnection@2092234412` looked like a leak of `4412`.
+`GoalDisclosureIT` searched for a bare `contains("98765")`, which any identity hash or nanosecond
+timing containing those digits would match.
+
+**Cause.** A DEBUG run prints hundreds of random integers: Hibernate session metrics alone print
+about 130 lines of nanosecond timings for one test class. Any sentinel with three to five digits
+will eventually equal one of them. Choosing a different value doesn't fix it, because every
+integer can collide.
+
+**What to do.** Run captured lines through `com.budgetowl.api.LogNoise` (test code). It drops the
+`org.hibernate.session.metrics` logger by exact name, since that logger only ever prints counts
+and timings, and it masks a number followed by a time unit. Match a short integer as a whole word
+(`\b293\b`), never as a bare substring. A real leak keeps its context (`originalTermMonths=293`),
+and that context survives both steps.
+
+**Proving it.** Inject both lines into a local, uncommitted run. A `293 ns` session-metrics line
+must pass and an `originalTermMonths=293` line must fail. Inject the leak at **INFO**: `com.budgetowl`
+is pinned at `INFO` in `application.yml`, so a `.debug(...)` on an app logger is dropped before the
+appender sees it, and the test passes for the wrong reason.
+
+_Added 2026-11-30 — `DebtDisclosureIT` flaked on a 293 ns Hibernate timing._
