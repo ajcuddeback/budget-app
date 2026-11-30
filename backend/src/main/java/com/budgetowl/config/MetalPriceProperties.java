@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * {@code budgetowl.metal-prices.*}: where the server asks for spot prices, and how often
- * (ADR-0049).
+ * (ADR-0050).
  *
  * <p><b>The base URL comes from the environment and nowhere else.</b> No request, form or admin
  * setting can change where this server connects, which is what keeps the one outbound call the core

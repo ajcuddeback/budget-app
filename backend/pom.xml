@@ -193,7 +193,7 @@
           <excludes>
             <exclude>**/*IT.java</exclude>
           </excludes>
-          <!-- No test may reach a price provider (ADR-0049): the background check is off and the
+          <!-- No test may reach a price provider (ADR-0050): the background check is off and the
                base URL names a host that cannot resolve (RFC 2606). DemoFixtureIT runs here. -->
           <systemPropertyVariables>
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>

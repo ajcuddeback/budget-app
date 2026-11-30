@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The provider's answer is distrusted, and the request carries the symbol and nothing else
- * (ADR-0049). Against a local server on the loopback address: nothing here reaches the internet.
+ * (ADR-0050). Against a local server on the loopback address: nothing here reaches the internet.
  */
 class GoldApiPriceSourceTest {
 

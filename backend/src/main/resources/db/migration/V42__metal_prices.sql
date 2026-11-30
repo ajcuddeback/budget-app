@@ -1,4 +1,4 @@
--- V42 — stored spot prices for the four metals (docs/features/assets.md, ADR-0049).
+-- V42 — stored spot prices for the four metals (docs/features/assets.md, ADR-0050).
 --
 -- Instance data, not household data: a spot price is public market information, and like
 -- instance_settings it has no household_id. One row per metal per day, holding the day's latest

@@ -43,7 +43,7 @@ public class Asset implements HouseholdOwned {
 
     public static final int NOTE_MAX_LENGTH = 500;
 
-    /** The provider's currency. A live-priced holding is in it (ADR-0049). */
+    /** The provider's currency. A live-priced holding is in it (ADR-0050). */
     public static final Currency LIVE_PRICE_CURRENCY = Currency.getInstance("USD");
 
     /** Below the {@code quantity < 1000000000} CHECK. */

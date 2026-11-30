@@ -68,7 +68,7 @@ CREATE TABLE assets (
                          AND purity IS NOT NULL
                     ELSE metal IS NULL AND quantity IS NULL AND unit IS NULL AND purity IS NULL
                END),
-    -- A live price exists only for a metal, and only in the provider's currency (ADR-0049).
+    -- A live price exists only for a metal, and only in the provider's currency (ADR-0050).
     CONSTRAINT ck_assets_live_price
         CHECK (valuation = 'MANUAL' OR (kind = 'PRECIOUS_METAL' AND currency = 'USD')),
     CONSTRAINT uq_assets_id_household

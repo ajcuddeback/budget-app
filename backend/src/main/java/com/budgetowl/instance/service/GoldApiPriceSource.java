@@ -23,7 +23,7 @@ import tools.jackson.core.json.JsonFactory;
 /**
  * gold-api.com's free, keyless spot price: {@code GET {base}/price/{symbol}} answering a small JSON
  * object such as {@code {"name":"Gold","price":2341.1,"symbol":"XAU","currency":"USD",
- * "updatedAt":"2026-11-30T09:12:00Z"}} (ADR-0049).
+ * "updatedAt":"2026-11-30T09:12:00Z"}} (ADR-0050).
  *
  * <p><b>Everything about the answer is distrusted.</b> Only a {@code 200} is read; the body is cut
  * off past {@link #MAXIMUM_BODY_BYTES}; the JSON is read as a stream with small limits and must be

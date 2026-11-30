@@ -68,7 +68,7 @@ public class InstanceSettings {
     @Column(name = "setup_completed_at")
     private Instant setupCompletedAt;
 
-    /** Live metal prices (V40, ADR-0049). Off until the administrator turns them on. */
+    /** Live metal prices (V40, ADR-0050). Off until the administrator turns them on. */
     @Column(name = "metal_prices_enabled", nullable = false)
     private boolean metalPricesEnabled;
 

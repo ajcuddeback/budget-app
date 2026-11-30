@@ -17,7 +17,7 @@ import org.springframework.scheduling.config.FixedDelayTask;
 import org.springframework.scheduling.config.ScheduledTaskRegistrar;
 
 /**
- * Wiring for live metal prices (ADR-0049): the one HTTP client the core holds, and the background
+ * Wiring for live metal prices (ADR-0050): the one HTTP client the core holds, and the background
  * check that uses it.
  *
  * <p>The client follows <b>no redirects</b> — a provider answering {@code 302} to an internal

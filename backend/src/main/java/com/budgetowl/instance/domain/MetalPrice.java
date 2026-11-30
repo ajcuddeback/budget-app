@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /**
- * A metal's spot price per troy ounce, as accepted on one day (V42, ADR-0049).
+ * A metal's spot price per troy ounce, as accepted on one day (V42, ADR-0050).
  *
  * <p>Instance data, not household data: a spot price is public market information, so like {@link
  * InstanceSettings} this has no household. One row per metal per day, holding that day's latest

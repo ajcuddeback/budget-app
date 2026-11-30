@@ -3,7 +3,7 @@
 - **Status:** Shipped — API, web, phone and user guide (#36)
 - **Owner:** Repository owner
 - **Last updated:** 2026-11-30
-- **Related:** ADR-0049 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
+- **Related:** ADR-0050 (live metal prices, the core's first outbound call), ADR-0016 (nothing in
   the core needs a service we operate), ADR-0006 (money), ADR-0017 (households), ADR-0022 (no
   cross-currency sums), `debt-plan.md` (debt types), `accounts.md`, `money-flow.md` (cards in the
   debt plan), `admin-console.md`, `dashboard.md`
@@ -80,7 +80,7 @@ each month end, for at most the last 12 months, from the stored history: the lat
 on or before that day, or the quantity at the latest stored spot price on or before it. Account and
 debt balances have no stored history, so the trend is of assets, and says so.
 
-### Live metal prices (ADR-0049)
+### Live metal prices (ADR-0050)
 
 - **Off by default.** The administrator turns on **Live metal prices** in Admin → This instance.
   The switch says what is sent and where: *"Your server will ask api.gold-api.com for the spot

@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Where spot prices come from (ADR-0049). One implementation today, so another provider can be
+ * Where spot prices come from (ADR-0050). One implementation today, so another provider can be
  * added without touching anything that reads a price.
  *
  * <p>An implementation sends <b>only the metal's symbol</b>: nothing about a holding, a household

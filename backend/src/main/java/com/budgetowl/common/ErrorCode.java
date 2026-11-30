@@ -275,7 +275,7 @@ public enum ErrorCode {
 
     /**
      * A holding can follow the spot price only while the instance administrator has live metal
-     * prices switched on (ADR-0049). A manual value is always available.
+     * prices switched on (ADR-0050). A manual value is always available.
      */
     METAL_PRICES_OFF("metal-prices-off", 422, "Live metal prices are switched off"),
 

@@ -10,7 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Where the server may connect is decided at start-up, and only an https host passes (ADR-0049).
+ * Where the server may connect is decided at start-up, and only an https host passes (ADR-0050).
  */
 class MetalPricePropertiesTest {
 

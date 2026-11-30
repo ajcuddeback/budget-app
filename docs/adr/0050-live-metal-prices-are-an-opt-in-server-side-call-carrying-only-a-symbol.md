@@ -1,4 +1,4 @@
-# ADR-0049: Live metal prices are an opt-in, server-side call that carries only a symbol
+# ADR-0050: Live metal prices are an opt-in, server-side call that carries only a symbol
 
 - **Status:** Accepted
 - **Date:** 2026-11-30

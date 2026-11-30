@@ -12,7 +12,7 @@ import java.util.Optional;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** Which prices are kept: {@code MetalPriceService.judge} (ADR-0049). */
+/** Which prices are kept: {@code MetalPriceService.judge} (ADR-0050). */
 class MetalPriceJudgementTest {
 
     private static final Instant NOW = Instant.parse("2026-11-30T12:00:00Z");

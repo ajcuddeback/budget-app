@@ -42,7 +42,7 @@ public final class AdminRequests {
 
         private Boolean oidcProvisioningEnabled;
 
-        /** Optional; absent leaves live metal prices as they are (ADR-0049). */
+        /** Optional; absent leaves live metal prices as they are (ADR-0050). */
         private Boolean metalPricesEnabled;
 
         /** Required: optimistic locking only works if the caller says which version it read. */

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The stored spot prices and whether live prices are on (ADR-0049). Any member may read it: it
+ * The stored spot prices and whether live prices are on (ADR-0050). Any member may read it: it
  * holds no household data, and the add-asset form uses it to say what a live price would be.
  * Switching live prices on is {@code PATCH /api/admin/settings}, the administrator's alone.
  */

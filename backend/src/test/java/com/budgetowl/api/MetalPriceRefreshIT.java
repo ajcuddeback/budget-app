@@ -27,7 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * The background refresh against the real database and a stub provider (ADR-0049). The provider is
+ * The background refresh against the real database and a stub provider (ADR-0050). The provider is
  * a fake: no test reaches the internet, and the application's own scheduler is off in the suite.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)

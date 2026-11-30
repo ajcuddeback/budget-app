@@ -15,7 +15,7 @@ import java.time.Instant;
  *     {@code OWNER} has completed an OIDC login yet. The console states the rule beside the switch
  *     rather than offering a control that fails
  * @param metalPricesSource the host the server would ask for spot prices, which the console names
- *     beside the switch (ADR-0049). From the environment, never from a request
+ *     beside the switch (ADR-0050). From the environment, never from a request
  */
 public record SettingsView(
         boolean registrationOpen,

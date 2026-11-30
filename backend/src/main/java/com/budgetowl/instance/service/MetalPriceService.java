@@ -27,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Spot prices: the stored ones, and the background refresh that adds to them (ADR-0049).
+ * Spot prices: the stored ones, and the background refresh that adds to them (ADR-0050).
  *
  * <p><b>With the administrator's switch off, nothing here makes a request.</b> {@link
  * #refreshIfDue} reads the switch first and returns. With it on, each of the four metals is fetched
