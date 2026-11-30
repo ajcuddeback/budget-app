@@ -223,10 +223,7 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
                         : null,
                   ),
                   Expanded(
-                    child: Text(
-                      periodName(from, dialog.localeName),
-                      textAlign: TextAlign.center,
-                    ),
+                    child: Text(periodName(from, dialog.localeName), textAlign: TextAlign.center),
                   ),
                   IconButton(
                     tooltip: l.envelopes_nextMonth,
@@ -239,10 +236,7 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialog).pop(),
-              child: Text(l.common_cancel),
-            ),
+            TextButton(onPressed: () => Navigator.of(dialog).pop(), child: Text(l.common_cancel)),
             FilledButton(
               onPressed: () => Navigator.of(dialog).pop(from),
               child: Text(l.envelopes_stopRepeating),
@@ -428,11 +422,8 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
                   Expanded(child: Text('${offered.name} · ${context.money(offered.amount)}')),
                   OutlinedButton(
                     onPressed: online
-                        ? () => _run(
-                            offered.name,
-                            () => writer.repeat(offered),
-                            l.envelopes_repeated,
-                          )
+                        ? () =>
+                              _run(offered.name, () => writer.repeat(offered), l.envelopes_repeated)
                         : _offline,
                     child: Text(l.envelopes_offerAction(offered.name)),
                   ),

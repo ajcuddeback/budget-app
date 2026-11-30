@@ -276,33 +276,33 @@ class _EnvelopeSheetState extends ConsumerState<EnvelopeSheet> {
   }
 
   Widget _monthField(AppLocalizations l, Envelope? editing) => InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l.envelopes_month,
-                  enabled: editing == null,
-                  helperText: editing == null ? null : l.envelopes_monthFixedHint,
-                  helperMaxLines: 10,
-                ),
-                child: Row(
-                  children: [
-                    if (editing == null)
-                      IconButton(
-                        tooltip: l.envelopes_previousMonth,
-                        icon: const Icon(Icons.chevron_left),
-                        onPressed: () => setState(() => _period = shiftPeriod(_period, -1)),
-                      ),
-                    Expanded(
-                      child: Text(
-                        periodName(_period, context.localeName),
-                        textAlign: editing == null ? TextAlign.center : TextAlign.start,
-                      ),
-                    ),
-                    if (editing == null)
-                      IconButton(
-                        tooltip: l.envelopes_nextMonth,
-                        icon: const Icon(Icons.chevron_right),
-                        onPressed: () => setState(() => _period = shiftPeriod(_period, 1)),
-                      ),
-                  ],
-                ),
-              );
+    decoration: InputDecoration(
+      labelText: l.envelopes_month,
+      enabled: editing == null,
+      helperText: editing == null ? null : l.envelopes_monthFixedHint,
+      helperMaxLines: 10,
+    ),
+    child: Row(
+      children: [
+        if (editing == null)
+          IconButton(
+            tooltip: l.envelopes_previousMonth,
+            icon: const Icon(Icons.chevron_left),
+            onPressed: () => setState(() => _period = shiftPeriod(_period, -1)),
+          ),
+        Expanded(
+          child: Text(
+            periodName(_period, context.localeName),
+            textAlign: editing == null ? TextAlign.center : TextAlign.start,
+          ),
+        ),
+        if (editing == null)
+          IconButton(
+            tooltip: l.envelopes_nextMonth,
+            icon: const Icon(Icons.chevron_right),
+            onPressed: () => setState(() => _period = shiftPeriod(_period, 1)),
+          ),
+      ],
+    ),
+  );
 }

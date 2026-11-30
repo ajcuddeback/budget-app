@@ -169,7 +169,9 @@ void main() {
     final amount = tester.getTopLeft(field('Amount')).dy;
     expect(amount, lessThan(tester.getTopLeft(field('Name')).dy));
     expect(
-      tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, l.envelopes_repeats)).value,
+      tester
+          .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, l.envelopes_repeats))
+          .value,
       isTrue,
     );
     await tester.enterText(field('Amount'), '80.00');

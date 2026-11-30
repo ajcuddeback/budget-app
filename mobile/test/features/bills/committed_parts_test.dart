@@ -130,10 +130,7 @@ void main() {
 
     expect(find.text('No envelopes for July 2026.'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Add one'), findsOneWidget);
-    expect(
-      find.widgetWithText(TextButton, 'Groceries repeats from August 2026'),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(TextButton, 'Groceries repeats from August 2026'), findsOneWidget);
   });
 
   test('an older server sends no committed figure, and the summary still reads', () {

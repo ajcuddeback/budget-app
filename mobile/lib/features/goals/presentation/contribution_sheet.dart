@@ -56,7 +56,8 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
   /// "From" is offered when setting aside for a goal kept in an account (money-flow.md, step 3).
   bool get _offersFrom => _into && widget.goal.accountId != null;
 
-  List<Account> _fromChoices(List<Account> accounts) => payableAccounts(accounts, widget.goal.currency);
+  List<Account> _fromChoices(List<Account> accounts) =>
+      payableAccounts(accounts, widget.goal.currency);
 
   String _fromNow(List<Account> choices) =>
       _from ??
@@ -105,9 +106,7 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
             ),
           );
       if (_offersFrom) {
-        await ref
-            .read(lastAccountProvider.notifier)
-            .remember(AccountAction.goalContribution, from);
+        await ref.read(lastAccountProvider.notifier).remember(AccountAction.goalContribution, from);
       }
       if (mounted) {
         Navigator.of(context)

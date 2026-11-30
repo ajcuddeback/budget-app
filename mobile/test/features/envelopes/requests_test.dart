@@ -86,15 +86,14 @@ void main() {
   });
 
   group('repeating every month', () {
-    final petFood =
-        EnvelopePage.fromJson(
-          fixtureBody(
-                'envelopes',
-                state: 'repeat-added',
-                path: '/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200',
-              )!
-              as JsonMap,
-        ).envelopes.firstWhere((e) => e.name == 'Pet food');
+    final petFood = EnvelopePage.fromJson(
+      fixtureBody(
+            'envelopes',
+            state: 'repeat-added',
+            path: '/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200',
+          )!
+          as JsonMap,
+    ).envelopes.firstWhere((e) => e.name == 'Pet food');
 
     test('repeats is sent only when switched on, as an older phone sends nothing', () {
       expect(
