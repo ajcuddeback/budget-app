@@ -54,7 +54,7 @@ public class PeriodController {
      * @param debtPlanExtraExceedsLeft compared on the server, so the client compares no amounts
      * @param left <b>goes negative</b>, and a client must render that rather than clamping it: "you
      *     are £180 short this month" is the information
-     * @param committed {@code income − left}, with its four parts (ADR-0048). New and optional:
+     * @param committed {@code income − left}, with its four parts (ADR-0049). New and optional:
      *     every field above keeps its meaning
      * @param billsExcludingDebts the bills that pay no debt's minimum
      * @param debtPayments every debt's payment this month, by its bill or at its minimum

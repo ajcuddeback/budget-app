@@ -1703,7 +1703,7 @@ const LEFT =
   INCOME_TOTAL - BILLS_TOTAL - ENVELOPES_ALLOCATED - DEBT_MINIMUMS_NOT_IN_BILLS - GOALS_SET_ASIDE;
 
 /**
- * "Committed this month" and its breakdown (ADR-0048), derived as the server derives them: a bill
+ * "Committed this month" and its breakdown (ADR-0049), derived as the server derives them: a bill
  * carrying a base-currency debt's minimum moves from Bills to Debt payments at what Bills counted.
  * The goals line is the generated household's own.
  */

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 enum _Part { bills, envelopes, debtPayments, goals }
 
-/// **Committed this month**'s four parts (ADR-0048), each opening the items it adds up. A part at
+/// **Committed this month**'s four parts (ADR-0049), each opening the items it adds up. A part at
 /// zero with items behind it says why, each linked to where it is changed; a bill is on this
 /// screen already. Every figure is the server's.
 class CommittedParts extends StatefulWidget {

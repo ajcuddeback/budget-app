@@ -173,7 +173,7 @@ public class PeriodSummaryService {
 
     /**
      * Each debt in the plan at what this month pays it: the bill that carries its minimum, at what
-     * the bills term counted for that bill, or else the minimum (ADR-0048).
+     * the bills term counted for that bill, or else the minimum (ADR-0049).
      */
     private static Breakdown.DebtPayments debtPayments(
             DebtFigures owed, Map<UUID, BillView> billsById, Currency currency) {

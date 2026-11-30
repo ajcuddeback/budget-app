@@ -33,7 +33,7 @@ import java.util.UUID;
  *     slice 11's decision 3 keeps goals and the plan uncoupled, and the summary only says so in
  *     words when this exceeds what is left (docs/features/goals.md)
  * @param shares each base-currency debt in the plan, by name, summed into {@code minimums}
- * @param notCounted the debts that add nothing this month, and why (ADR-0048)
+ * @param notCounted the debts that add nothing this month, and why (ADR-0049)
  */
 public record DebtFigures(
         Money owed,

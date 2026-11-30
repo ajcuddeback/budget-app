@@ -7,7 +7,7 @@ import java.util.UUID;
 
 /**
  * The four parts of a month's committed figure, each with the items it adds up and the items of
- * that kind it leaves out (ADR-0048). Each part's amount is the figure the summary sums.
+ * that kind it leaves out (ADR-0049). Each part's amount is the figure the summary sums.
  */
 public record Breakdown(
         MonthTerm bills, MonthTerm envelopes, DebtPayments debtPayments, MonthTerm goals) {

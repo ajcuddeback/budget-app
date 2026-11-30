@@ -48,7 +48,7 @@ import java.time.YearMonth;
  * @param debtPlanExtraExceedsLeft whether it does. Compared here, so the client compares no amounts
  * @param left the headline. It <b>goes negative</b>, and a client must render that rather than
  *     clamping it: "you are £180 short this month" is the information
- * @param committed {@code income − left}: the same terms as one figure (ADR-0048)
+ * @param committed {@code income − left}: the same terms as one figure (ADR-0049)
  * @param billsExcludingDebts {@code bills} less the bills that carry a debt's minimum
  * @param debtPayments {@code debtMinimumsNotInBills} plus those bills
  * @param breakdown each part of {@code committed}, item by item

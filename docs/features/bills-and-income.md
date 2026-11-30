@@ -57,7 +57,7 @@ left = income − bills − envelopesAllocated − debtMinimumsNotInBills − go
 
 ### Committed this month
 
-ADR-0048. The page states the same subtraction as one figure and its parts:
+ADR-0049. The page states the same subtraction as one figure and its parts:
 
 ```
 committed           = billsExcludingDebts + envelopesAllocated + debtPayments + goalsSetAside

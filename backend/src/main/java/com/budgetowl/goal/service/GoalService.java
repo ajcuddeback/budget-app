@@ -167,7 +167,7 @@ public class GoalService {
      * <p>The starting amount is in no month: it was set aside before tracking began, and {@link
      * GoalLedger#monthContribution} never reads it.
      *
-     * <p>Every goal left out, or counting zero, is listed with the reason (ADR-0048).
+     * <p>Every goal left out, or counting zero, is listed with the reason (ADR-0049).
      *
      * @throws com.budgetowl.common.ForbiddenException if the caller is not a member. A {@code
      *     VIEWER} may read this, as it may read everything

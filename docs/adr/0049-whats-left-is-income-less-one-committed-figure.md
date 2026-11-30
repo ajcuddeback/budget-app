@@ -1,4 +1,4 @@
-# ADR-0048: What's left is income less one committed figure, with debts shown as debts
+# ADR-0049: What's left is income less one committed figure, with debts shown as debts
 
 - **Status:** Accepted
 - **Date:** 2026-11-29

@@ -34,7 +34,7 @@ const REASONS: Record<string, MessageKey> = {
 };
 
 /**
- * **Committed this month** and its four parts (ADR-0048), each opening the items it adds up. A part
+ * **Committed this month** and its four parts (ADR-0049), each opening the items it adds up. A part
  * at zero with items behind it says why, each item linked to where it is changed. Every figure is
  * the server's; nothing is added up here.
  */

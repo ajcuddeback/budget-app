@@ -197,7 +197,7 @@ public class EnvelopeService {
 
     /**
      * {@link #allocatedFor} envelope by envelope, with the envelopes that add nothing and why
-     * (ADR-0048). A month with no envelopes lists the latest earlier month's as {@code
+     * (ADR-0049). A month with no envelopes lists the latest earlier month's as {@code
      * NOTHING_THIS_MONTH}, which is the usual reason the line reads zero.
      */
     @Transactional(readOnly = true)

@@ -533,7 +533,7 @@ class _LeftCard extends StatelessWidget {
         const SizedBox(height: SpaceTokens.s2),
         FigureLine(label: l.bills_termIncome, figure: AmountText(s.money(s.income))),
         if (s.committed != null && s.breakdown != null) ...[
-          // ADR-0048: income less one committed figure, whose four parts open their items.
+          // ADR-0049: income less one committed figure, whose four parts open their items.
           FigureLine(label: l.bills_committed, figure: AmountText(s.money(s.committed!))),
           CommittedParts(summary: s),
         ] else ...[

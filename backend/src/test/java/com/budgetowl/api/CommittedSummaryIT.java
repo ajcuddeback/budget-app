@@ -14,7 +14,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * "Committed this month" (ADR-0048): the same subtraction as {@code left}, regrouped into bills,
+ * "Committed this month" (ADR-0049): the same subtraction as {@code left}, regrouped into bills,
  * envelopes, debt payments and goals, each with what it adds up and what it leaves out.
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)

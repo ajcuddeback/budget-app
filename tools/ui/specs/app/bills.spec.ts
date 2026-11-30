@@ -90,7 +90,7 @@ test.describe('bills and income, as an owner', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     // 3,640 income − 2,301.10 bills − 700 set aside − 303 of debt minimums − 310 of goals = 25.90.
-    // Committed regroups the same terms (ADR-0048): the car payment's 342 moves from Bills to Debt
+    // Committed regroups the same terms (ADR-0049): the car payment's 342 moves from Bills to Debt
     // payments, so Bills is 1,959.10 and Debt payments 303 + 342 = 645, and 3,614.10 in all.
     const whatsLeft = page.getByRole('region', { name: /What's left/ });
     await expect(whatsLeft).toContainText('$25.90');

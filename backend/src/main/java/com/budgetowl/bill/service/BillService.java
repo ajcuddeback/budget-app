@@ -178,7 +178,7 @@ public class BillService {
         return new BillsForPeriod(views, total, outstanding, overdue, byAccount(views, currency));
     }
 
-    /** The retired bills, by name: a month's bills line says they count nothing (ADR-0048). */
+    /** The retired bills, by name: a month's bills line says they count nothing (ADR-0049). */
     @Transactional(readOnly = true)
     public List<MonthTerm.NotCounted> retired(UUID actorId) {
         Household household = memberships.requireMembership(actorId).household();

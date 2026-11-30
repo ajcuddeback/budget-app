@@ -420,7 +420,7 @@ export interface PeriodSummary {
   left: string;
   currency: string;
   /**
-   * `income − left`, as one figure with four parts (ADR-0048). Absent from a server older than
+   * `income − left`, as one figure with four parts (ADR-0049). Absent from a server older than
    * 0.5.0, so every reader falls back to the five terms above.
    */
   committed?: string;

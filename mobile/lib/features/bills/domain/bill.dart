@@ -625,7 +625,7 @@ final class PeriodSummary {
     },
   );
 
-  /// `income − left` as one figure (ADR-0048), or null from an older server.
+  /// `income − left` as one figure (ADR-0049), or null from an older server.
   final String? committed;
 
   /// The four parts of [committed], item by item, or null from an older server.

@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * One part of a month's committed figure: what it adds up, item by item, and the items of the same
- * kind that add nothing, each with the reason (ADR-0048).
+ * kind that add nothing, each with the reason (ADR-0049).
  *
  * @param amount the sum of {@code items}
  */

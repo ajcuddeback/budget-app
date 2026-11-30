@@ -4,7 +4,7 @@ import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// "Committed this month" (bills-and-income.md, ADR-0048): four parts that open to their items,
+/// "Committed this month" (bills-and-income.md, ADR-0049): four parts that open to their items,
 /// and a part at zero that says why.
 void main() {
   const none = <Object?>[];
