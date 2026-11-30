@@ -168,6 +168,9 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           # Fail rather than fall back to a debug key if any of the above is missing.
           BUDGET_OWL_REQUIRE_RELEASE_KEY: 'true'
+          # Every Maven artifact this build loads is checked against
+          # mobile/android/gradle/verification-metadata.xml (strict, Gradle's default once the
+          # file exists): nothing whose bytes changed runs beside the key (ADR-0048).
           # No Gradle daemon outlives this step holding the passwords in its environment.
           GRADLE_OPTS: -Dorg.gradle.daemon=false
         run: flutter build apk --release --no-pub

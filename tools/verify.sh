@@ -51,7 +51,7 @@ run() { # run <label> <command...>
 }
 
 section "Repository hygiene"
-if git ls-files | grep -qE '(^|/)\.env$|\.pem$|\.p12$|\.jks$|\.keystore$|(^|/)key\.properties$|(^|/)id_rsa'; then
+if git ls-files | grep -qE '(^|/)\.env$|\.pem$|\.p12$|\.jks$|\.keystore$|\.(jks|keystore)\.b64$|(^|/)key\.properties$|(^|/)id_rsa'; then
   fail "no secret-shaped files tracked in git"
 else
   pass "no secret-shaped files tracked in git"
@@ -93,6 +93,19 @@ fi
 # proves each rule refuses the mistake it is for.
 run "workflows: actions pinned, signing secrets in one release-only job" tools/workflow-check.sh
 run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" tools/workflow-check.sh --selfcheck
+
+# The release build runs with the signing key on disk, so every Gradle artifact is hash-checked
+# (ADR-0048). Gradle verifies, strictly, whenever this file exists; nothing may turn that off.
+if [ -d mobile/android ]; then
+  if [ ! -s mobile/android/gradle/verification-metadata.xml ]; then
+    fail "Gradle dependency verification: mobile/android/gradle/verification-metadata.xml is missing"
+  elif git grep -nIE 'dependency[.-]verification([= ]+|[^A-Za-z]*)(off|lenient)' \
+         -- mobile/android .github tools/*.sh ':!tools/verify.sh' 2>/dev/null | grep -q .; then
+    fail "Gradle dependency verification is turned off or lenient somewhere"
+  else
+    pass "Gradle dependency verification is on (verification-metadata.xml)"
+  fi
+fi
 
 # VERSION is the release. The backend, the web app and the phone each keep a copy where their own
 # tooling reads it, and a copy that disagrees ships a build that names the wrong release.

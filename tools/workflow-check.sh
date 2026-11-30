@@ -14,6 +14,13 @@
 #   4. release-apk.yml runs on a published Release and nothing else, starts from `permissions: {}`,
 #      and the job holding the secrets is granted no write permission.
 #   5. release-apk.yml never turns on shell tracing, and never echoes a signing variable.
+#   6. In release-apk.yml: the signing job alone names `environment: android-release`; no secret
+#      is mapped in a workflow-level or job-level `env:`, only in a step's; the signing job deletes
+#      the keystore in an `if: always()` step; it has a fail-closed certificate check (apksigner
+#      against vars.ANDROID_CERT_SHA256, refusing when that is unset or differs, with no `if:` and
+#      no continue-on-error) before the APK is handed on; and it uses no cache, which a poisoned
+#      entry could feed into a build that holds the key.
+#   7. Every actions/checkout, in every workflow, sets `persist-credentials: false`.
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -23,7 +30,7 @@ cd "$(dirname "$0")/.." || exit 1
 RELEASE_WORKFLOW=release-apk.yml
 
 check() { # check <dir>; prints one line per problem, exits 1 if any
-  local dir="$1" problems=0 f
+  local dir="$1" problems=0 f line report
   say() { printf '%s\n' "$1"; problems=1; }
 
   shopt -s nullglob
@@ -48,21 +55,51 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     fi
   done
 
+  # 7. checkout never leaves the token in .git/config. A step starts at a `- ` list item; a job
+  # or top-level key ends one.
+  if ! report=$(awk '
+    function endstep() { if (co && !pc) { print FILENAME ":" at ": checkout without persist-credentials: false"; found = 1 } co = 0; pc = 0 }
+    FNR == 1 { endstep() }
+    /^[[:space:]]*#/ { next }
+    /^[[:space:]]*- / { endstep(); at = FNR }
+    /^[^[:space:]#]/ || /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { endstep() }
+    /uses:[[:space:]]*actions\/checkout@/ { co = 1; at = FNR }
+    /persist-credentials:[[:space:]]*false/ { pc = 1 }
+    END { endstep(); exit found }' "${files[@]}"); then
+    while IFS= read -r line; do say "$line"; done <<< "$report"
+  fi
+
   local rel="$dir/$RELEASE_WORKFLOW"
   [ -f "$rel" ] || { say "$RELEASE_WORKFLOW is missing"; return 1; }
 
-  # 3b-3d, 4 and 5 in one pass. `job` is the job a line sits in ("" before `jobs:`).
-  local report
+  # 3b-3d, 4, 5 and 6 in one pass. `job` is the job a line sits in ("" before `jobs:`); a step
+  # starts at a `      - ` line, six spaces in.
   if ! report=$(awk '
     function bad(msg) { print FILENAME ":" NR ": " msg; found = 1 }
-    /^[^[:space:]#]/ { top = $1; sub(/:.*/, "", top); injobs = (top == "jobs"); job = "" }
-    injobs && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { job = $1; sub(/:$/, "", job) }
+    function endstep() {
+      if (job != "" && s_always && s_rm) delete_ok[job] = 1
+      if (job != "" && s_apksigner && s_var && s_unset && s_differs && !s_if && !s_coe) cert_at[job] = step
+      if (job != "" && s_upload) upload_at[job] = step
+      s_always = 0; s_rm = 0; s_apksigner = 0; s_var = 0; s_unset = 0; s_differs = 0
+      s_if = 0; s_coe = 0; s_upload = 0
+    }
+    /^[^[:space:]#]/ { endstep(); top = $1; sub(/:.*/, "", top); injobs = (top == "jobs"); job = ""; jobenv = 0 }
+    injobs && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { endstep(); job = $1; sub(/:$/, "", job); step = 0; jobenv = 0 }
 
     # 4. triggers: the keys directly under `on:`
     top == "on" && /^  [A-Za-z_]+:/ { t = $1; sub(/:.*/, "", t); if (t != "release") bad("trigger other than release: " t) }
     top == "on" && /types:/ { types = $0 }
     /^on:[[:space:]]*[^[:space:]#]/ { bad("`on:` must be a block naming release only") }
     /^permissions:/ { perms = $0 }
+
+    # Nothing below looks at comments.
+    /^[[:space:]]*#/ { next }
+
+    # 6. secrets only in a step env: none in the workflow-level env, none in a job-level env
+    top == "env" && /secrets[.]/ { bad("secret mapped in the workflow-level env") }
+    job != "" && jobenv && /^    [^ ]/ { jobenv = 0 }
+    job != "" && /^    env:/ { jobenv = 1 }
+    job != "" && jobenv && /secrets[.]/ { bad("secret mapped in a job-level env: " job) }
 
     /secrets[.]ANDROID_/ {
       if (job == "") bad("signing secret outside a job")
@@ -72,16 +109,39 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     }
     job != "" && /^[[:space:]]+[a-z-]+:[[:space:]]*write/ { writes[job] = 1 }
 
-    # 5. tracing and echoes, in anything but a comment
-    /^[[:space:]]*#/ { next }
+    # 6. the environment, the keystore delete, the certificate check, no cache
+    job != "" && /^    environment:[[:space:]]*android-release[[:space:]]*$/ { env_on[job] = 1 }
+    job != "" && /android-release/ { env_ref[job] = 1 }
+    job != "" && /actions\/cache|setup-gradle|^[[:space:]]+cache(-[a-z-]+)?:/ { cache_in[job] = 1 }
+    job != "" && /^      - / { endstep(); step++ }
+    job != "" && /^        if:[[:space:]]*always[(][)][[:space:]]*$/ { s_always = 1 }
+    job != "" && /^        if:/ { s_if = 1 }
+    job != "" && /^        continue-on-error:/ { s_coe = 1 }
+    job != "" && /rm -f "[$]RUNNER_TEMP\/budget-owl-release[.]jks"/ { s_rm = 1 }
+    job != "" && /apksigner"? verify .*--print-certs/ { s_apksigner = 1 }
+    job != "" && /EXPECTED_CERT_SHA256:[[:space:]]*[$][{][{][[:space:]]*vars[.]ANDROID_CERT_SHA256[[:space:]]*[}][}]/ { s_var = 1 }
+    job != "" && /if [[] -z "[$]expected" []]; then/ { s_unset = 1 }
+    job != "" && /if [[] "[$]actual" != "[$]expected" []]; then/ { s_differs = 1 }
+    job != "" && /uses:[[:space:]]*actions\/upload-artifact@/ { s_upload = 1 }
+
+    # 5. tracing and echoes
     /set[[:space:]]+-[a-wyz]*x|set[[:space:]]+-o[[:space:]]+xtrace|ACTIONS_STEP_DEBUG|ACTIONS_RUNNER_DEBUG/ { bad("shell tracing or step debug turned on") }
     /echo[[:space:]].*[$][{]?ANDROID_(KEYSTORE_BASE64|KEYSTORE_PASSWORD|KEY_PASSWORD|KEY_ALIAS)/ { bad("echoes a signing variable") }
     /printf[[:space:]].*[$][{]?ANDROID_(KEYSTORE_BASE64|KEYSTORE_PASSWORD|KEY_PASSWORD|KEY_ALIAS)/ && $0 !~ /[|][[:space:]]*base64[[:space:]]+--decode/ { bad("prints a signing variable") }
 
     END {
+      endstep()
       n = 0; for (j in jobs_with) { n++; holder = j }
       if (n != 1) bad("signing secrets must be in exactly one job, found " n)
-      if (n == 1 && (holder in writes)) bad("the job holding the signing secrets has a write permission: " holder)
+      if (n == 1) {
+        if (holder in writes) bad("the job holding the signing secrets has a write permission: " holder)
+        if (!(holder in env_on)) bad("the signing job must name environment: android-release")
+        if (!(holder in delete_ok)) bad("the signing job has no if: always() step deleting the keystore")
+        if (!(holder in cert_at)) bad("the signing job has no fail-closed certificate check")
+        else if (!(holder in upload_at) || cert_at[holder] > upload_at[holder]) bad("the certificate check must come before the APK is handed on")
+        if (holder in cache_in) bad("the signing job uses a cache")
+      }
+      for (j in env_ref) if (j != holder) bad("android-release named by a job that is not the signing job: " j)
       if (types !~ /types:[[:space:]]*[[][[:space:]]*published[[:space:]]*[]]/) bad("release trigger must be types: [published]")
       if (perms !~ /^permissions:[[:space:]]*[{][}][[:space:]]*$/) bad("workflow-level permissions must be {}")
       exit found
@@ -103,33 +163,51 @@ selfcheck() {
     printf 'the real workflows fail the check:\n%s\n' "$out"; return 1
   fi
 
-  # Each sabotage is one awk program run over one file. The check must refuse every one.
+  # Each sabotage is "name|file|what the refusal must say|awk program", run over one file. The
+  # check must refuse every one for the reason given, so no case passes by tripping another rule.
   local -a cases=(
-    "unpinned action|ci.yml|{ if (!d && /actions\/checkout@/) { sub(/@[0-9a-f]+/, \"@v5\"); d = 1 } print }"
-    "signing secret in ci.yml|ci.yml|{ print } END { print \"      KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\" }"
-    "signing secret in a second job|$RELEASE_WORKFLOW|{ print } /^  attach:/ { print \"    env:\"; print \"      KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\" }"
-    "signing secret at workflow level|$RELEASE_WORKFLOW|/^jobs:/ { print \"env:\"; print \"  KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\" } { print }"
-    "signing secret inline in a script|$RELEASE_WORKFLOW|{ sub(/ANDROID_KEY_ALIAS: /, \"run: sign --alias \"); print }"
-    "pull_request trigger|$RELEASE_WORKFLOW|{ print } /^on:/ { print \"  pull_request:\" }"
-    "manual trigger|$RELEASE_WORKFLOW|{ print } /^on:/ { print \"  workflow_dispatch:\" }"
-    "any release activity|$RELEASE_WORKFLOW|{ sub(/types: [[]published[]]/, \"types: [published, created]\"); print }"
-    "workflow-level permissions|$RELEASE_WORKFLOW|{ sub(/^permissions: [{][}]/, \"permissions: write-all\"); print }"
-    "write permission in the secrets job|$RELEASE_WORKFLOW|{ print } /^  build:/ { b = 1 } b && /^      contents: read/ { print \"      packages: write\"; b = 0 }"
-    "shell tracing|$RELEASE_WORKFLOW|{ print } /umask 077/ { print \"          set -x\" }"
-    "echoed password|$RELEASE_WORKFLOW|{ print } /umask 077/ { print \"          echo \\\"\$ANDROID_KEY_PASSWORD\\\"\" }"
-    "whole secrets context|ci.yml|{ print } END { print \"      ALL: \${{ toJSON(secrets) }}\" }"
+    "unpinned action|ci.yml|not pinned|{ if (!d && /actions\/checkout@/) { sub(/@[0-9a-f]+/, \"@v5\"); d = 1 } print }"
+    "signing secret in ci.yml|ci.yml|only $RELEASE_WORKFLOW may|{ print } END { print \"      KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\" }"
+    "signing secret in a second job|$RELEASE_WORKFLOW|exactly one job|{ print } /^    steps:/ && a { print \"      - env:\"; print \"          KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\"; a = 0 } /^  attach:/ { a = 1 }"
+    "signing secret at workflow level|$RELEASE_WORKFLOW|workflow-level env|/^jobs:/ { print \"  KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\" } { print }"
+    "secret in a job-level env|$RELEASE_WORKFLOW|job-level env|/^    outputs:/ { print \"    env:\"; print \"      KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\" } { print }"
+    "signing secret inline in a script|$RELEASE_WORKFLOW|other than as an env mapping|{ sub(/ANDROID_KEY_ALIAS: /, \"run: sign --alias \"); print }"
+    "pull_request trigger|$RELEASE_WORKFLOW|trigger other than release|{ print } /^on:/ { print \"  pull_request:\" }"
+    "manual trigger|$RELEASE_WORKFLOW|trigger other than release|{ print } /^on:/ { print \"  workflow_dispatch:\" }"
+    "any release activity|$RELEASE_WORKFLOW|types: [published]|{ sub(/types: [[]published[]]/, \"types: [published, created]\"); print }"
+    "workflow-level permissions|$RELEASE_WORKFLOW|must be {}|{ sub(/^permissions: [{][}]/, \"permissions: write-all\"); print }"
+    "write permission in the secrets job|$RELEASE_WORKFLOW|write permission|{ print } /^  build:/ { b = 1 } b && /^      contents: read/ { print \"      packages: write\"; b = 0 }"
+    "shell tracing|$RELEASE_WORKFLOW|shell tracing|{ print } /umask 077/ { print \"          set -x\" }"
+    "echoed password|$RELEASE_WORKFLOW|echoes a signing variable|{ print } /umask 077/ { print \"          echo \\\"\$ANDROID_KEY_PASSWORD\\\"\" }"
+    "whole secrets context|ci.yml|whole secrets context|{ print } END { print \"      ALL: \${{ toJSON(secrets) }}\" }"
+    "no environment on the signing job|$RELEASE_WORKFLOW|must name environment|!/^    environment: android-release/ { print }"
+    "environment on another job|$RELEASE_WORKFLOW|not the signing job: attach|{ print } /^  attach:/ { print \"    environment: android-release\" }"
+    "keystore delete not always|$RELEASE_WORKFLOW|deleting the keystore|!/^        if: always[(][)]/ { print }"
+    "keystore delete removed|$RELEASE_WORKFLOW|deleting the keystore|{ sub(/rm -f \"[\$]RUNNER_TEMP\/budget-owl-release[.]jks\"/, \"true\"); print }"
+    "checkout keeps credentials|$RELEASE_WORKFLOW|persist-credentials|{ sub(/persist-credentials: false/, \"persist-credentials: true\"); print }"
+    "a ci.yml checkout keeps credentials|ci.yml|persist-credentials|{ if (!d && /^ +persist-credentials: false/) { d = 1; next } print }"
+    "certificate check passes when unset|$RELEASE_WORKFLOW|fail-closed certificate check|{ sub(/if [[] -z \"[\$]expected\" []]; then/, \"if false; then\"); print }"
+    "certificate check may fail|$RELEASE_WORKFLOW|fail-closed certificate check|{ print } /name: Verify the signature, certificate and version/ { print \"        continue-on-error: true\" }"
+    "certificate check skippable|$RELEASE_WORKFLOW|fail-closed certificate check|{ print } /name: Verify the signature, certificate and version/ { print \"        if: vars.ANDROID_CERT_SHA256 != ''\" }"
+    "certificate check after the hand-off|$RELEASE_WORKFLOW|before the APK is handed on|/^      - name: Verify the signature/ { hold = 1 } /^      - uses: actions\/upload-artifact/ && hold { up = 1 } hold && !up { buf = buf \$0 \"\\n\"; next } { print } up && /if-no-files-found/ { printf \"%s\", buf; up = 0; hold = 0 }"
+    "cache in the signing job|$RELEASE_WORKFLOW|uses a cache|{ print } /^          distribution: temurin/ { print \"          cache: gradle\" }"
+    "cache action in the signing job|$RELEASE_WORKFLOW|uses a cache|/^      - name: Dependencies, from the lockfile only/ { print \"      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0\"; print \"        with:\"; print \"          path: ~/.gradle\"; print \"          key: gradle\" } { print }"
   )
-  local entry name file prog
+  local entry name file expect prog
   for entry in "${cases[@]}"; do
-    name="${entry%%|*}"; entry="${entry#*|}"; file="${entry%%|*}"; prog="${entry#*|}"
+    name="${entry%%|*}"; entry="${entry#*|}"; file="${entry%%|*}"; entry="${entry#*|}"
+    expect="${entry%%|*}"; prog="${entry#*|}"
     fresh
     awk "$prog" ".github/workflows/$file" > "$tmp/w/$file"
     if cmp -s ".github/workflows/$file" "$tmp/w/$file"; then
       printf '  sabotage "%s" changed nothing; fix the self-check\n' "$name"; failed=1
     elif out=$(check "$tmp/w"); then
       printf '  NOT refused: %s\n' "$name"; failed=1
+    elif ! printf '%s\n' "$out" | grep -qF -- "$expect"; then
+      printf '  refused for the wrong reason: %s (wanted "%s"; got: %s)\n' \
+        "$name" "$expect" "$(printf '%s' "$out" | tr '\n' ';')"; failed=1
     else
-      printf '  refused: %s (%s)\n' "$name" "$(printf '%s\n' "$out" | head -1 | sed 's/^[^ ]*: //')"
+      printf '  refused: %s (%s)\n' "$name" "$(printf '%s\n' "$out" | grep -F -- "$expect" | head -1 | sed 's/^[^ ]*: //')"
     fi
   done
   return "$failed"

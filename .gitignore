@@ -121,6 +121,7 @@ frontend/.angular/
 # and the owner's own backup, never in a checkout.
 *.keystore
 *.keystore.b64
+*.jks.b64
 key.properties
 id_rsa*
 

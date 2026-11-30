@@ -30,6 +30,15 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner does the rest
    attached and that the run's summary shows the certificate SHA-256 in
    [Android release signing](android-release-signing.md#release-certificate).
 
+**Gradle dependency verification.** Every Android build checks each Maven artifact against
+`mobile/android/gradle/verification-metadata.xml` (ADR-0048), because the release build runs with
+the signing key on disk. When a change upgrades Flutter, the Android Gradle Plugin or Kotlin, or
+brings in a new Android plugin, the build fails with "Dependency verification failed" until the
+file is refreshed, in the same change: in `mobile/android`, after one `flutter build apk` has
+generated the wrapper, run
+`./gradlew --write-verification-metadata sha256 assembleRelease assembleDebug`, then read the diff:
+it should add only what the change meant to bring in. Never turn verification off to get past it.
+
 The key, the GitHub environment and secrets it needs, how to check an APK, and the one-time
 reinstall for phones that had a debug-signed build are in
 [Android release signing](android-release-signing.md) (ADR-0048).

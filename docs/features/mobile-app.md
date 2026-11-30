@@ -691,7 +691,9 @@ through (now opaque).
   `BUDGET_OWL_REQUIRE_RELEASE_KEY=true` the fallback is a failure. Publishing a GitHub Release runs
   `.github/workflows/release-apk.yml`, which builds on the pinned Flutter, checks the certificate
   against the `ANDROID_CERT_SHA256` variable and attaches `budget-owl-<version>.apk` with its
-  SHA-256; `tools/workflow-check.sh` keeps the signing secrets in that one job. The owner's
+  SHA-256; `tools/workflow-check.sh` keeps the signing secrets in that one job. Every Android build
+  checks its Gradle artifacts against `android/gradle/verification-metadata.xml` (refreshing it:
+  `docs/guides/releasing.md`). The owner's
   procedure is `docs/guides/android-release-signing.md`. Still open: phones with a debug-signed
   APK reinstall once at 0.5.0, and the owner registers for Google's developer verification before
   2027. Release signing is not exercised by `tools/verify.sh` (it has no key); CI's first run is

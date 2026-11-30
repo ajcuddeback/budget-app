@@ -115,9 +115,9 @@ gh secret set ANDROID_KEY_ALIAS --env android-release
 gh secret set ANDROID_KEY_PASSWORD --env android-release
 ```
 
-Then delete the base64 copy: `rm budget-owl-release.jks.b64`. Once the backup in step 2 is tested,
-delete `budget-owl-release.jks` from this folder too. GitHub never shows a secret again, so the
-password manager is now the only place you can read it.
+Then delete the base64 copy: `rm budget-owl-release.jks.b64`. **Keep `budget-owl-release.jks` for
+now**: step 6 reads the fingerprint from it, and deletes it after. GitHub never shows a secret
+again, so the password manager is the only place you can read it later.
 
 The workflow also works with the same four names as **repository** secrets (the **Repository
 secrets** section of the same page). Don't: every workflow on every branch can read those.
@@ -139,6 +139,9 @@ It asks for the password. Under **Certificate fingerprints**, copy the line star
    keystore in the secrets fails the build instead of shipping.
 2. Put the fingerprint in the [Release certificate](#release-certificate) table above, in a pull
    request, and in the password manager entry.
+3. Now, with the backup from step 2 tested and the fingerprint recorded, delete the working copy:
+   `rm budget-owl-release.jks`. From here on, the key exists only in the GitHub secrets and your
+   backups.
 
 ## 7. Publish a Release
 

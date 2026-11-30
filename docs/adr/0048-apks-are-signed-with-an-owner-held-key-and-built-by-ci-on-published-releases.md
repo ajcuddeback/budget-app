@@ -45,13 +45,28 @@ reach of a mistake or a prompt injection.
    `$RUNNER_TEMP`, written under `umask 077` and removed by an `if: always()` step; passwords reach
    Gradle as environment variables; nothing echoes a secret or traces the shell.
    `tools/workflow-check.sh`, run by `tools/verify.sh` in every stage, enforces the trigger, the
-   permissions, the one job and the pins, and proves each rule with a sabotage.
-5. **`build.gradle.kts` signs with the release key when all four variables are set**, fails when
+   permissions, the one job and its environment, step-level secrets only, the keystore delete,
+   the fail-closed certificate check, no cache in the signing job, `persist-credentials: false`
+   and the pins, and proves each rule with a sabotage.
+5. **Every Gradle dependency is hash-checked** (security audit of #38). While the keystore is on
+   disk, any Maven artifact the build loads (the Android Gradle Plugin, Kotlin, AndroidX, the
+   Flutter engine jars) runs with the passwords in its environment.
+   `mobile/android/gradle/verification-metadata.xml` records the SHA-256 of every artifact the
+   debug and release builds resolve, so Gradle refuses one whose bytes changed, and it is on by default (strict) once the
+   file exists, in CI's Mobile job, the release workflow and every local build. `tools/verify.sh`
+   fails if the file is missing or verification is turned off. **Refresh it whenever a dependency
+   changes** (a Flutter, AGP, Kotlin or plugin upgrade, or a `pubspec.lock` change that brings a
+   new Android plugin): in `mobile/android`, after one `flutter build apk` has generated the
+   wrapper, run `./gradlew --write-verification-metadata sha256 assembleRelease assembleDebug`,
+   then review the diff, which should name only the artifacts the change meant to bring in.
+   The first entries were trusted on first use, from the artifacts this repository already built
+   against.
+6. **`build.gradle.kts` signs with the release key when all four variables are set**, fails when
    only some are (a missing secret is never a reason to fall back), and otherwise signs with the
    local debug key and prints a `WARNING`, so a self-hoster can still build their own APK without
    our key. The release workflow sets `BUDGET_OWL_REQUIRE_RELEASE_KEY`, which turns that fallback
    into a failure.
-6. **Switching keys is a one-time reinstall.** Phones with a debug-signed APK sign out, uninstall
+7. **Switching keys is a one-time reinstall.** Phones with a debug-signed APK sign out, uninstall
    and reinstall once from Obtainium. The 0.5.0 release notes say so.
 
 ## Alternatives considered
