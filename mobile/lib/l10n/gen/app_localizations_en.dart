@@ -307,6 +307,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Who can sign in to this server, and how. Everything else an operator does — backups, upgrades, the database — is done on the machine, because the machine is yours.';
 
   @override
+  String get admin_metalPrices_heading => 'Live metal prices';
+
+  @override
+  String get admin_metalPrices_off => 'Off. This server looks nothing up.';
+
+  @override
+  String get admin_metalPrices_on => 'On. This server looks up metal prices.';
+
+  @override
+  String get admin_metalPrices_savedOff => 'Live metal prices are off. Nothing more is sent.';
+
+  @override
+  String get admin_metalPrices_savedOn =>
+      'Live metal prices are on. The first prices arrive within a few minutes.';
+
+  @override
+  String get admin_metalPrices_turnOff => 'Turn off live metal prices';
+
+  @override
+  String get admin_metalPrices_turnOn => 'Turn on live metal prices';
+
+  @override
+  String admin_metalPrices_whatIsSent(String host) {
+    return 'When on, your server asks $host for the spot price of gold, silver, platinum and palladium: one request per metal, carrying only its symbol (XAU, XAG, XPT, XPD), at most every 4 hours. Nothing about your holdings, accounts or household is sent. $host sees your server\'s IP address.';
+  }
+
+  @override
+  String get admin_metalPrices_whenOff =>
+      'Off, nothing is sent anywhere. Holdings already following the price keep the last one stored, with its date, and any asset can be valued by hand.';
+
+  @override
   String get admin_nothingChanged => 'Nothing had changed, so nothing was saved.';
 
   @override
@@ -455,6 +486,219 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get app_skipToContent => 'Skip to main content';
+
+  @override
+  String get assets_add => 'Add an asset';
+
+  @override
+  String assets_created(String name) {
+    return '$name added.';
+  }
+
+  @override
+  String get assets_delete_confirm => 'Delete';
+
+  @override
+  String get assets_delete_heading => 'Delete this asset?';
+
+  @override
+  String assets_delete_message(String name) {
+    return '$name and every value you recorded for it will be deleted. A loan it secured stays.';
+  }
+
+  @override
+  String assets_deleted(String name) {
+    return '$name deleted.';
+  }
+
+  @override
+  String get assets_dialog_addTitle => 'Add an asset';
+
+  @override
+  String get assets_dialog_editTitle => 'Edit asset';
+
+  @override
+  String get assets_empty_body =>
+      'Add your home or car at a value you choose, or a metal holding by its weight and purity. Link a home to its mortgage to see your equity.';
+
+  @override
+  String get assets_empty_heading => 'No assets yet';
+
+  @override
+  String assets_equity(String equity, String owed, String debt) {
+    return 'Equity $equity · owes $owed on $debt';
+  }
+
+  @override
+  String assets_equityCurrency(String owed, String debt) {
+    return 'Owes $owed on $debt, in another currency, so no equity is worked out.';
+  }
+
+  @override
+  String assets_equityNoValue(String owed, String debt) {
+    return 'Owes $owed on $debt. Equity appears once this has a value.';
+  }
+
+  @override
+  String get assets_field_chooseMetal => 'Choose a metal';
+
+  @override
+  String get assets_field_currency => 'Currency';
+
+  @override
+  String assets_field_currencyDefault(String currency) {
+    return 'Your household\'s currency ($currency)';
+  }
+
+  @override
+  String get assets_field_currencyHint => 'The currency this value is in.';
+
+  @override
+  String get assets_field_debt => 'Loan it secures';
+
+  @override
+  String get assets_field_debtHint =>
+      'A mortgage for a home, a car loan for a car. Your equity is the value less what that loan owes.';
+
+  @override
+  String get assets_field_kind => 'What it is';
+
+  @override
+  String get assets_field_liveHint =>
+      'Your server looks up the spot price every few hours. The value is in US dollars.';
+
+  @override
+  String get assets_field_liveOff =>
+      'Live spot prices are off on this server. Your administrator can turn them on in Admin.';
+
+  @override
+  String get assets_field_metal => 'Metal';
+
+  @override
+  String get assets_field_name => 'Name';
+
+  @override
+  String get assets_field_noDebt => 'None';
+
+  @override
+  String get assets_field_note => 'Note';
+
+  @override
+  String get assets_field_purity => 'Purity';
+
+  @override
+  String get assets_field_purityHint =>
+      'As a fraction: 0.9999 for fine gold, 0.9167 for 22 carat, 0.925 for sterling silver.';
+
+  @override
+  String get assets_field_quantity => 'Weight';
+
+  @override
+  String get assets_field_unit => 'Unit';
+
+  @override
+  String get assets_field_valuation => 'Value it at';
+
+  @override
+  String get assets_field_value => 'Value';
+
+  @override
+  String get assets_field_valueAsOf => 'Value as of';
+
+  @override
+  String assets_holdingGrams(String quantity, String purity) {
+    return '$quantity g, purity $purity';
+  }
+
+  @override
+  String assets_holdingOunces(String quantity, String purity) {
+    return '$quantity troy oz, purity $purity';
+  }
+
+  @override
+  String get assets_kind_OTHER => 'Other assets';
+
+  @override
+  String get assets_kind_PRECIOUS_METAL => 'Precious metals';
+
+  @override
+  String get assets_kind_PROPERTY => 'Homes and property';
+
+  @override
+  String get assets_kind_VEHICLE => 'Vehicles';
+
+  @override
+  String get assets_lede =>
+      'What you own that isn\'t in an account: a home, a car, gold and silver. Linked to the loan it secures, an asset shows your equity.';
+
+  @override
+  String get assets_metal_GOLD => 'Gold';
+
+  @override
+  String get assets_metal_PALLADIUM => 'Palladium';
+
+  @override
+  String get assets_metal_PLATINUM => 'Platinum';
+
+  @override
+  String get assets_metal_SILVER => 'Silver';
+
+  @override
+  String get assets_noPriceYet =>
+      'No spot price yet. It appears within a few minutes of live prices being turned on.';
+
+  @override
+  String get assets_noValue => 'No value yet';
+
+  @override
+  String get assets_noValueShort => 'No value yet';
+
+  @override
+  String assets_notInTotal(String currency) {
+    return 'In $currency: shown here, not added to your net worth.';
+  }
+
+  @override
+  String get assets_notSpendable =>
+      'Assets count towards net worth. They are never part of what\'s left to spend.';
+
+  @override
+  String assets_saved(String name) {
+    return '$name saved.';
+  }
+
+  @override
+  String get assets_seeNetWorth => 'Net worth';
+
+  @override
+  String assets_spotAgo(String price, String age) {
+    return 'Spot $price/oz, $age ago';
+  }
+
+  @override
+  String assets_spotOn(String price, String date) {
+    return 'Spot $price/oz on $date';
+  }
+
+  @override
+  String get assets_title => 'Assets';
+
+  @override
+  String get assets_unit_GRAM => 'grams';
+
+  @override
+  String get assets_unit_TROY_OUNCE => 'troy oz';
+
+  @override
+  String assets_updated(String month) {
+    return 'Updated $month';
+  }
+
+  @override
+  String get assets_valuation_LIVE_PRICE => 'The live spot price';
+
+  @override
+  String get assets_valuation_MANUAL => 'A value I type';
 
   @override
   String get bills_actualAmount => 'Amount paid';
@@ -2730,6 +2974,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_detail_confirmBalance => 'Confirm the balance';
 
   @override
+  String debt_detail_equity(String name, String equity, String value, String owed, String month) {
+    return '$name equity $equity · value $value, owed $owed, updated $month';
+  }
+
+  @override
+  String debt_detail_equityLive(String name, String equity, String value, String owed) {
+    return '$name equity $equity · value $value at today\'s spot price, owed $owed';
+  }
+
+  @override
   String get debt_detail_fromCard =>
       'This card\'s balance comes from its transactions, so it\'s paid from the card\'s page.';
 
@@ -4068,6 +4322,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has transactions recorded against it, so it cannot be deleted. Archive it instead — it keeps its history and disappears from your lists.';
 
   @override
+  String get error_asset_debt_taken =>
+      'That debt already secures another asset. A debt can secure one asset.';
+
+  @override
+  String get error_asset_limit_reached =>
+      'This household has as many assets, or this asset as many values, as one household can hold. Delete one first.';
+
+  @override
   String get error_authentication_failed => 'The email address or password is not right.';
 
   @override
@@ -4284,6 +4546,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_malformed_request =>
       'That request could not be understood. Reload the page and try again.';
+
+  @override
+  String get error_metal_prices_off =>
+      'Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.';
 
   @override
   String get error_network =>
@@ -5014,6 +5280,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String home_left_stillToPay(String outstanding, String bills) {
     return '$outstanding of $bills still to pay';
+  }
+
+  @override
+  String get home_netWorth_heading => 'Net worth';
+
+  @override
+  String home_netWorth_parts(String assets, String accounts, String debts) {
+    return 'Assets $assets · accounts $accounts · debts $debts';
   }
 
   @override
@@ -6168,6 +6442,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_admin => 'Admin';
 
   @override
+  String get nav_assets => 'Assets';
+
+  @override
   String get nav_bills => 'Bills';
 
   @override
@@ -6214,6 +6491,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_transactions => 'Transactions';
+
+  @override
+  String get netWorth_accounts => 'Accounts';
+
+  @override
+  String get netWorth_assets => 'Assets';
+
+  @override
+  String get netWorth_byKind => 'Assets by kind';
+
+  @override
+  String get netWorth_countedOnce =>
+      'Accounts are your open accounts\' balances, cards included. Debts are what the debt plan owes, except a card already counted as an account.';
+
+  @override
+  String get netWorth_debts => 'Debts';
+
+  @override
+  String get netWorth_headlineLabel => 'Net worth today';
+
+  @override
+  String get netWorth_lede => 'What you own minus what you owe, with each thing counted once.';
+
+  @override
+  String get netWorth_notInTotal => 'Not in this total';
+
+  @override
+  String netWorth_notInTotalBody(String currency) {
+    return 'These are in another currency, so they are shown in their own and not added to your total in $currency.';
+  }
+
+  @override
+  String get netWorth_part_ACCOUNT => 'Account';
+
+  @override
+  String get netWorth_part_ASSET => 'Asset';
+
+  @override
+  String get netWorth_part_DEBT => 'Debt';
+
+  @override
+  String get netWorth_seeAssets => 'Assets';
+
+  @override
+  String get netWorth_title => 'Net worth';
+
+  @override
+  String get netWorth_trend_body =>
+      'At the end of each month, from the values you recorded and the spot prices stored. Accounts and debts keep no history, so this is your assets alone.';
+
+  @override
+  String get netWorth_trend_heading => 'What your assets were worth';
+
+  @override
+  String get netWorth_trend_line => 'Assets';
+
+  @override
+  String get netWorth_trend_month => 'Month';
+
+  @override
+  String get netWorth_trend_notYet =>
+      'A line appears once your assets have values in two different months.';
+
+  @override
+  String netWorth_trend_said(String from, String fromMonth, String to, String toMonth) {
+    return 'Assets: $from in $fromMonth to $to in $toMonth';
+  }
+
+  @override
+  String get netWorth_trend_value => 'Assets';
 
   @override
   String get noHousehold_body =>
@@ -6469,6 +6816,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_admin => 'Admin';
 
   @override
+  String get title_assets => 'Assets';
+
+  @override
   String get title_bills => 'Bills & income';
 
   @override
@@ -6515,6 +6865,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_login => 'Sign in';
+
+  @override
+  String get title_netWorth => 'Net worth';
 
   @override
   String get title_preferences => 'Preferences';

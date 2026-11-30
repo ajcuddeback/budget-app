@@ -34,7 +34,9 @@ else in the app depends on that.
 - **Kind:** `PROPERTY` (home or property), `VEHICLE`, `PRECIOUS_METAL`, `OTHER`. Fixed at creation.
 - **Name** 1–60 characters, an optional **note** up to 500.
 - **Currency:** a manual asset's own, defaulting to the household's base currency. A live-priced
-  holding is in **USD**, the provider's currency, and that is not settable.
+  holding is in **USD**, the provider's currency, and that is not settable. Like the kind, the
+  currency is fixed at creation, so a manual holding can switch to the live price only if it was
+  created in USD.
 - **Value**, one of two **valuations**:
   - `MANUAL` — a value the household types (≥ 0) and the date it was true (`valueAsOf`, not in the
     future, not before 1900). Any kind. Every value typed is kept as a row of history.
@@ -168,9 +170,9 @@ Error codes: `asset-limit-reached` (409), `asset-debt-taken` (409), `metal-price
 ### Web
 
 - **`/assets`** in the main nav after Goals. A list grouped by kind; each row: name, value (or
-  *"No price yet"*), *"Updated Nov 2026"* for a manual value or *"Spot $2,341.10/oz, 2 h ago"*,
-  the metal's quantity and purity, and for a secured asset *"Equity $142,000.00 · owes $268,000.00
-  on Mortgage"*. **Add asset** and per-row **Edit** / **Delete** for writers. The add/edit dialog
+  *"No value yet"*), *"Updated November 2026"* for a manual value or *"Spot $2,341.10/oz, 3 hours
+  ago"*, the metal's quantity and purity, and for a secured asset *"Equity $142,000.00 · owes
+  $268,000.00 on Mortgage"*. **Add an asset** and per-row **Edit** / **Delete** for writers. The add/edit dialog
   shows the metal fields for a metal and the debt picker for any kind.
 - **`/net-worth`**, linked from Assets and Home: the headline, the three parts, assets by kind,
   *Not in this total*, and the assets trend as a line chart with a table beneath it.

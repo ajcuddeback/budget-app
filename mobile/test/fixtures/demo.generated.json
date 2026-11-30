@@ -1487,6 +1487,30 @@
   }, {
     "state" : "demo",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9538.6100",
+      "assets" : "0.0000",
+      "accounts" : "9538.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "demo",
+    "method" : "GET",
     "path" : "/api/debts?includeArchived=false",
     "auth" : "owner",
     "request" : null,
@@ -3698,6 +3722,30 @@
   }, {
     "state" : "viewer",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9538.6100",
+      "assets" : "0.0000",
+      "accounts" : "9538.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
     "path" : "/api/debts?includeArchived=false",
     "auth" : "viewer",
     "request" : null,
@@ -5251,6 +5299,30 @@
   }, {
     "state" : "added",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9534.1100",
+      "assets" : "0.0000",
+      "accounts" : "9534.1100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "added",
+    "method" : "GET",
     "path" : "/api/debts?includeArchived=false",
     "auth" : "owner",
     "request" : null,
@@ -6693,6 +6765,30 @@
   }, {
     "state" : "deleted",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9538.6100",
+      "assets" : "0.0000",
+      "accounts" : "9538.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "deleted",
+    "method" : "GET",
     "path" : "/api/debts?includeArchived=false",
     "auth" : "owner",
     "request" : null,
@@ -8090,6 +8186,30 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "categorised",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9538.6100",
+      "assets" : "0.0000",
+      "accounts" : "9538.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "categorised",
@@ -9578,6 +9698,30 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "moved",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9538.6100",
+      "assets" : "0.0000",
+      "accounts" : "9538.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "moved",
@@ -11075,6 +11219,30 @@
   }, {
     "state" : "transfer-edited",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9538.6100",
+      "assets" : "0.0000",
+      "accounts" : "9538.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "transfer-edited",
+    "method" : "GET",
     "path" : "/api/debts?includeArchived=false",
     "auth" : "owner",
     "request" : null,
@@ -12446,6 +12614,30 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "transfer-deleted",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9538.6100",
+      "assets" : "0.0000",
+      "accounts" : "9538.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1200.0000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "transfer-deleted",
@@ -13915,6 +14107,30 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "crossed",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9438.6100",
+      "assets" : "0.0000",
+      "accounts" : "9438.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1292.5000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "crossed",
@@ -15546,6 +15762,30 @@
   }, {
     "state" : "split",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9438.6100",
+      "assets" : "0.0000",
+      "accounts" : "9438.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1292.5000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "split",
+    "method" : "GET",
     "path" : "/api/debts?includeArchived=false",
     "auth" : "owner",
     "request" : null,
@@ -17013,6 +17253,30 @@
   }, {
     "state" : "paired",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "9438.6100",
+      "assets" : "0.0000",
+      "accounts" : "9438.6100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ {
+        "part" : "ACCOUNT",
+        "id" : "acc-0004",
+        "name" : "Berlin Savings",
+        "amount" : "1292.5000",
+        "currency" : "EUR"
+      } ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "paired",
+    "method" : "GET",
     "path" : "/api/debts?includeArchived=false",
     "auth" : "owner",
     "request" : null,
@@ -17470,6 +17734,22 @@
       "status" : 401,
       "detail" : "Not authenticated.",
       "instance" : "/api/debt-plan",
+      "code" : "not-authenticated",
+      "correlationId" : "fixture-correlation"
+    }
+  }, {
+    "state" : "revoked",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 401,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/not-authenticated",
+      "title" : "Not authenticated",
+      "status" : 401,
+      "detail" : "Not authenticated.",
+      "instance" : "/api/net-worth",
       "code" : "not-authenticated",
       "correlationId" : "fixture-correlation"
     }

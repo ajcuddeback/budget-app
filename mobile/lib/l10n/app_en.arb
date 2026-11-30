@@ -393,6 +393,47 @@
   "@admin_lede": {
     "description": "Web en.json \"admin.lede\"."
   },
+  "admin_metalPrices_heading": "Live metal prices",
+  "@admin_metalPrices_heading": {
+    "description": "Web en.json \"admin.metalPrices.heading\"."
+  },
+  "admin_metalPrices_off": "Off. This server looks nothing up.",
+  "@admin_metalPrices_off": {
+    "description": "Web en.json \"admin.metalPrices.off\"."
+  },
+  "admin_metalPrices_on": "On. This server looks up metal prices.",
+  "@admin_metalPrices_on": {
+    "description": "Web en.json \"admin.metalPrices.on\"."
+  },
+  "admin_metalPrices_savedOff": "Live metal prices are off. Nothing more is sent.",
+  "@admin_metalPrices_savedOff": {
+    "description": "Web en.json \"admin.metalPrices.savedOff\"."
+  },
+  "admin_metalPrices_savedOn": "Live metal prices are on. The first prices arrive within a few minutes.",
+  "@admin_metalPrices_savedOn": {
+    "description": "Web en.json \"admin.metalPrices.savedOn\"."
+  },
+  "admin_metalPrices_turnOff": "Turn off live metal prices",
+  "@admin_metalPrices_turnOff": {
+    "description": "Web en.json \"admin.metalPrices.turnOff\"."
+  },
+  "admin_metalPrices_turnOn": "Turn on live metal prices",
+  "@admin_metalPrices_turnOn": {
+    "description": "Web en.json \"admin.metalPrices.turnOn\"."
+  },
+  "admin_metalPrices_whatIsSent": "When on, your server asks {host} for the spot price of gold, silver, platinum and palladium: one request per metal, carrying only its symbol (XAU, XAG, XPT, XPD), at most every 4 hours. Nothing about your holdings, accounts or household is sent. {host} sees your server's IP address.",
+  "@admin_metalPrices_whatIsSent": {
+    "description": "Web en.json \"admin.metalPrices.whatIsSent\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "admin_metalPrices_whenOff": "Off, nothing is sent anywhere. Holdings already following the price keep the last one stored, with its date, and any asset can be valued by hand.",
+  "@admin_metalPrices_whenOff": {
+    "description": "Web en.json \"admin.metalPrices.whenOff\"."
+  },
   "admin_nothingChanged": "Nothing had changed, so nothing was saved.",
   "@admin_nothingChanged": {
     "description": "Web en.json \"admin.nothingChanged\"."
@@ -577,6 +618,336 @@
   "app_skipToContent": "Skip to main content",
   "@app_skipToContent": {
     "description": "Web en.json \"app.skipToContent\"."
+  },
+  "assets_add": "Add an asset",
+  "@assets_add": {
+    "description": "Web en.json \"assets.add\"."
+  },
+  "assets_created": "{name} added.",
+  "@assets_created": {
+    "description": "Web en.json \"assets.created\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_delete_confirm": "Delete",
+  "@assets_delete_confirm": {
+    "description": "Web en.json \"assets.delete.confirm\"."
+  },
+  "assets_delete_heading": "Delete this asset?",
+  "@assets_delete_heading": {
+    "description": "Web en.json \"assets.delete.heading\"."
+  },
+  "assets_delete_message": "{name} and every value you recorded for it will be deleted. A loan it secured stays.",
+  "@assets_delete_message": {
+    "description": "Web en.json \"assets.delete.message\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_deleted": "{name} deleted.",
+  "@assets_deleted": {
+    "description": "Web en.json \"assets.deleted\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_dialog_addTitle": "Add an asset",
+  "@assets_dialog_addTitle": {
+    "description": "Web en.json \"assets.dialog.addTitle\"."
+  },
+  "assets_dialog_editTitle": "Edit asset",
+  "@assets_dialog_editTitle": {
+    "description": "Web en.json \"assets.dialog.editTitle\"."
+  },
+  "assets_empty_body": "Add your home or car at a value you choose, or a metal holding by its weight and purity. Link a home to its mortgage to see your equity.",
+  "@assets_empty_body": {
+    "description": "Web en.json \"assets.empty.body\"."
+  },
+  "assets_empty_heading": "No assets yet",
+  "@assets_empty_heading": {
+    "description": "Web en.json \"assets.empty.heading\"."
+  },
+  "assets_equity": "Equity {equity} · owes {owed} on {debt}",
+  "@assets_equity": {
+    "description": "Web en.json \"assets.equity\".",
+    "placeholders": {
+      "equity": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_equityCurrency": "Owes {owed} on {debt}, in another currency, so no equity is worked out.",
+  "@assets_equityCurrency": {
+    "description": "Web en.json \"assets.equityCurrency\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_equityNoValue": "Owes {owed} on {debt}. Equity appears once this has a value.",
+  "@assets_equityNoValue": {
+    "description": "Web en.json \"assets.equityNoValue\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_field_chooseMetal": "Choose a metal",
+  "@assets_field_chooseMetal": {
+    "description": "Web en.json \"assets.field.chooseMetal\"."
+  },
+  "assets_field_currency": "Currency",
+  "@assets_field_currency": {
+    "description": "Web en.json \"assets.field.currency\"."
+  },
+  "assets_field_currencyDefault": "Your household's currency ({currency})",
+  "@assets_field_currencyDefault": {
+    "description": "Web en.json \"assets.field.currencyDefault\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_field_currencyHint": "The currency this value is in.",
+  "@assets_field_currencyHint": {
+    "description": "Web en.json \"assets.field.currencyHint\"."
+  },
+  "assets_field_debt": "Loan it secures",
+  "@assets_field_debt": {
+    "description": "Web en.json \"assets.field.debt\"."
+  },
+  "assets_field_debtHint": "A mortgage for a home, a car loan for a car. Your equity is the value less what that loan owes.",
+  "@assets_field_debtHint": {
+    "description": "Web en.json \"assets.field.debtHint\"."
+  },
+  "assets_field_kind": "What it is",
+  "@assets_field_kind": {
+    "description": "Web en.json \"assets.field.kind\"."
+  },
+  "assets_field_liveHint": "Your server looks up the spot price every few hours. The value is in US dollars.",
+  "@assets_field_liveHint": {
+    "description": "Web en.json \"assets.field.liveHint\"."
+  },
+  "assets_field_liveOff": "Live spot prices are off on this server. Your administrator can turn them on in Admin.",
+  "@assets_field_liveOff": {
+    "description": "Web en.json \"assets.field.liveOff\"."
+  },
+  "assets_field_metal": "Metal",
+  "@assets_field_metal": {
+    "description": "Web en.json \"assets.field.metal\"."
+  },
+  "assets_field_name": "Name",
+  "@assets_field_name": {
+    "description": "Web en.json \"assets.field.name\"."
+  },
+  "assets_field_noDebt": "None",
+  "@assets_field_noDebt": {
+    "description": "Web en.json \"assets.field.noDebt\"."
+  },
+  "assets_field_note": "Note",
+  "@assets_field_note": {
+    "description": "Web en.json \"assets.field.note\"."
+  },
+  "assets_field_purity": "Purity",
+  "@assets_field_purity": {
+    "description": "Web en.json \"assets.field.purity\"."
+  },
+  "assets_field_purityHint": "As a fraction: 0.9999 for fine gold, 0.9167 for 22 carat, 0.925 for sterling silver.",
+  "@assets_field_purityHint": {
+    "description": "Web en.json \"assets.field.purityHint\"."
+  },
+  "assets_field_quantity": "Weight",
+  "@assets_field_quantity": {
+    "description": "Web en.json \"assets.field.quantity\"."
+  },
+  "assets_field_unit": "Unit",
+  "@assets_field_unit": {
+    "description": "Web en.json \"assets.field.unit\"."
+  },
+  "assets_field_valuation": "Value it at",
+  "@assets_field_valuation": {
+    "description": "Web en.json \"assets.field.valuation\"."
+  },
+  "assets_field_value": "Value",
+  "@assets_field_value": {
+    "description": "Web en.json \"assets.field.value\"."
+  },
+  "assets_field_valueAsOf": "Value as of",
+  "@assets_field_valueAsOf": {
+    "description": "Web en.json \"assets.field.valueAsOf\"."
+  },
+  "assets_holdingGrams": "{quantity} g, purity {purity}",
+  "@assets_holdingGrams": {
+    "description": "Web en.json \"assets.holdingGrams\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "purity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_holdingOunces": "{quantity} troy oz, purity {purity}",
+  "@assets_holdingOunces": {
+    "description": "Web en.json \"assets.holdingOunces\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "purity": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_kind_OTHER": "Other assets",
+  "@assets_kind_OTHER": {
+    "description": "Web en.json \"assets.kind.OTHER\"."
+  },
+  "assets_kind_PRECIOUS_METAL": "Precious metals",
+  "@assets_kind_PRECIOUS_METAL": {
+    "description": "Web en.json \"assets.kind.PRECIOUS_METAL\"."
+  },
+  "assets_kind_PROPERTY": "Homes and property",
+  "@assets_kind_PROPERTY": {
+    "description": "Web en.json \"assets.kind.PROPERTY\"."
+  },
+  "assets_kind_VEHICLE": "Vehicles",
+  "@assets_kind_VEHICLE": {
+    "description": "Web en.json \"assets.kind.VEHICLE\"."
+  },
+  "assets_lede": "What you own that isn't in an account: a home, a car, gold and silver. Linked to the loan it secures, an asset shows your equity.",
+  "@assets_lede": {
+    "description": "Web en.json \"assets.lede\"."
+  },
+  "assets_metal_GOLD": "Gold",
+  "@assets_metal_GOLD": {
+    "description": "Web en.json \"assets.metal.GOLD\"."
+  },
+  "assets_metal_PALLADIUM": "Palladium",
+  "@assets_metal_PALLADIUM": {
+    "description": "Web en.json \"assets.metal.PALLADIUM\"."
+  },
+  "assets_metal_PLATINUM": "Platinum",
+  "@assets_metal_PLATINUM": {
+    "description": "Web en.json \"assets.metal.PLATINUM\"."
+  },
+  "assets_metal_SILVER": "Silver",
+  "@assets_metal_SILVER": {
+    "description": "Web en.json \"assets.metal.SILVER\"."
+  },
+  "assets_noPriceYet": "No spot price yet. It appears within a few minutes of live prices being turned on.",
+  "@assets_noPriceYet": {
+    "description": "Web en.json \"assets.noPriceYet\"."
+  },
+  "assets_noValue": "No value yet",
+  "@assets_noValue": {
+    "description": "Web en.json \"assets.noValue\"."
+  },
+  "assets_noValueShort": "No value yet",
+  "@assets_noValueShort": {
+    "description": "Web en.json \"assets.noValueShort\"."
+  },
+  "assets_notInTotal": "In {currency}: shown here, not added to your net worth.",
+  "@assets_notInTotal": {
+    "description": "Web en.json \"assets.notInTotal\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_notSpendable": "Assets count towards net worth. They are never part of what's left to spend.",
+  "@assets_notSpendable": {
+    "description": "Web en.json \"assets.notSpendable\"."
+  },
+  "assets_saved": "{name} saved.",
+  "@assets_saved": {
+    "description": "Web en.json \"assets.saved\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_seeNetWorth": "Net worth",
+  "@assets_seeNetWorth": {
+    "description": "Web en.json \"assets.seeNetWorth\"."
+  },
+  "assets_spotAgo": "Spot {price}/oz, {age} ago",
+  "@assets_spotAgo": {
+    "description": "Web en.json \"assets.spotAgo\".",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_spotOn": "Spot {price}/oz on {date}",
+  "@assets_spotOn": {
+    "description": "Web en.json \"assets.spotOn\".",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_title": "Assets",
+  "@assets_title": {
+    "description": "Web en.json \"assets.title\"."
+  },
+  "assets_unit_GRAM": "grams",
+  "@assets_unit_GRAM": {
+    "description": "Web en.json \"assets.unit.GRAM\"."
+  },
+  "assets_unit_TROY_OUNCE": "troy oz",
+  "@assets_unit_TROY_OUNCE": {
+    "description": "Web en.json \"assets.unit.TROY_OUNCE\"."
+  },
+  "assets_updated": "Updated {month}",
+  "@assets_updated": {
+    "description": "Web en.json \"assets.updated\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "assets_valuation_LIVE_PRICE": "The live spot price",
+  "@assets_valuation_LIVE_PRICE": {
+    "description": "Web en.json \"assets.valuation.LIVE_PRICE\"."
+  },
+  "assets_valuation_MANUAL": "A value I type",
+  "@assets_valuation_MANUAL": {
+    "description": "Web en.json \"assets.valuation.MANUAL\"."
   },
   "bills_actualAmount": "Amount paid",
   "@bills_actualAmount": {
@@ -4142,6 +4513,45 @@
   "@debt_detail_confirmBalance": {
     "description": "Web en.json \"debt.detail.confirmBalance\"."
   },
+  "debt_detail_equity": "{name} equity {equity} · value {value}, owed {owed}, updated {month}",
+  "@debt_detail_equity": {
+    "description": "Web en.json \"debt.detail.equity\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "equity": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_detail_equityLive": "{name} equity {equity} · value {value} at today's spot price, owed {owed}",
+  "@debt_detail_equityLive": {
+    "description": "Web en.json \"debt.detail.equityLive\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "equity": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
   "debt_detail_fromCard": "This card's balance comes from its transactions, so it's paid from the card's page.",
   "@debt_detail_fromCard": {
     "description": "Web en.json \"debt.detail.fromCard\"."
@@ -6270,6 +6680,14 @@
   "@error_account_not_empty": {
     "description": "Web en.json \"error.account-not-empty\"."
   },
+  "error_asset_debt_taken": "That debt already secures another asset. A debt can secure one asset.",
+  "@error_asset_debt_taken": {
+    "description": "Web en.json \"error.asset-debt-taken\"."
+  },
+  "error_asset_limit_reached": "This household has as many assets, or this asset as many values, as one household can hold. Delete one first.",
+  "@error_asset_limit_reached": {
+    "description": "Web en.json \"error.asset-limit-reached\"."
+  },
   "error_authentication_failed": "The email address or password is not right.",
   "@error_authentication_failed": {
     "description": "Web en.json \"error.authentication-failed\"."
@@ -6497,6 +6915,10 @@
   "error_malformed_request": "That request could not be understood. Reload the page and try again.",
   "@error_malformed_request": {
     "description": "Web en.json \"error.malformed-request\"."
+  },
+  "error_metal_prices_off": "Live metal prices are switched off on this server. Type a value instead, or ask your administrator to turn them on.",
+  "@error_metal_prices_off": {
+    "description": "Web en.json \"error.metal-prices-off\"."
   },
   "error_network": "Budget Owl could not be reached. Check that the server is running and that you are connected, then try again.",
   "@error_network": {
@@ -7636,6 +8058,25 @@
         "type": "String"
       },
       "bills": {
+        "type": "String"
+      }
+    }
+  },
+  "home_netWorth_heading": "Net worth",
+  "@home_netWorth_heading": {
+    "description": "Web en.json \"home.netWorth.heading\"."
+  },
+  "home_netWorth_parts": "Assets {assets} · accounts {accounts} · debts {debts}",
+  "@home_netWorth_parts": {
+    "description": "Web en.json \"home.netWorth.parts\".",
+    "placeholders": {
+      "assets": {
+        "type": "String"
+      },
+      "accounts": {
+        "type": "String"
+      },
+      "debts": {
         "type": "String"
       }
     }
@@ -9356,6 +9797,10 @@
   "@nav_admin": {
     "description": "Web en.json \"nav.admin\"."
   },
+  "nav_assets": "Assets",
+  "@nav_assets": {
+    "description": "Web en.json \"nav.assets\"."
+  },
   "nav_bills": "Bills",
   "@nav_bills": {
     "description": "Web en.json \"nav.bills\"."
@@ -9419,6 +9864,109 @@
   "nav_transactions": "Transactions",
   "@nav_transactions": {
     "description": "Web en.json \"nav.transactions\"."
+  },
+  "netWorth_accounts": "Accounts",
+  "@netWorth_accounts": {
+    "description": "Web en.json \"netWorth.accounts\"."
+  },
+  "netWorth_assets": "Assets",
+  "@netWorth_assets": {
+    "description": "Web en.json \"netWorth.assets\"."
+  },
+  "netWorth_byKind": "Assets by kind",
+  "@netWorth_byKind": {
+    "description": "Web en.json \"netWorth.byKind\"."
+  },
+  "netWorth_countedOnce": "Accounts are your open accounts' balances, cards included. Debts are what the debt plan owes, except a card already counted as an account.",
+  "@netWorth_countedOnce": {
+    "description": "Web en.json \"netWorth.countedOnce\"."
+  },
+  "netWorth_debts": "Debts",
+  "@netWorth_debts": {
+    "description": "Web en.json \"netWorth.debts\"."
+  },
+  "netWorth_headlineLabel": "Net worth today",
+  "@netWorth_headlineLabel": {
+    "description": "Web en.json \"netWorth.headlineLabel\"."
+  },
+  "netWorth_lede": "What you own minus what you owe, with each thing counted once.",
+  "@netWorth_lede": {
+    "description": "Web en.json \"netWorth.lede\"."
+  },
+  "netWorth_notInTotal": "Not in this total",
+  "@netWorth_notInTotal": {
+    "description": "Web en.json \"netWorth.notInTotal\"."
+  },
+  "netWorth_notInTotalBody": "These are in another currency, so they are shown in their own and not added to your total in {currency}.",
+  "@netWorth_notInTotalBody": {
+    "description": "Web en.json \"netWorth.notInTotalBody\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_part_ACCOUNT": "Account",
+  "@netWorth_part_ACCOUNT": {
+    "description": "Web en.json \"netWorth.part.ACCOUNT\"."
+  },
+  "netWorth_part_ASSET": "Asset",
+  "@netWorth_part_ASSET": {
+    "description": "Web en.json \"netWorth.part.ASSET\"."
+  },
+  "netWorth_part_DEBT": "Debt",
+  "@netWorth_part_DEBT": {
+    "description": "Web en.json \"netWorth.part.DEBT\"."
+  },
+  "netWorth_seeAssets": "Assets",
+  "@netWorth_seeAssets": {
+    "description": "Web en.json \"netWorth.seeAssets\"."
+  },
+  "netWorth_title": "Net worth",
+  "@netWorth_title": {
+    "description": "Web en.json \"netWorth.title\"."
+  },
+  "netWorth_trend_body": "At the end of each month, from the values you recorded and the spot prices stored. Accounts and debts keep no history, so this is your assets alone.",
+  "@netWorth_trend_body": {
+    "description": "Web en.json \"netWorth.trend.body\"."
+  },
+  "netWorth_trend_heading": "What your assets were worth",
+  "@netWorth_trend_heading": {
+    "description": "Web en.json \"netWorth.trend.heading\"."
+  },
+  "netWorth_trend_line": "Assets",
+  "@netWorth_trend_line": {
+    "description": "Web en.json \"netWorth.trend.line\"."
+  },
+  "netWorth_trend_month": "Month",
+  "@netWorth_trend_month": {
+    "description": "Web en.json \"netWorth.trend.month\"."
+  },
+  "netWorth_trend_notYet": "A line appears once your assets have values in two different months.",
+  "@netWorth_trend_notYet": {
+    "description": "Web en.json \"netWorth.trend.notYet\"."
+  },
+  "netWorth_trend_said": "Assets: {from} in {fromMonth} to {to} in {toMonth}",
+  "@netWorth_trend_said": {
+    "description": "Web en.json \"netWorth.trend.said\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "fromMonth": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toMonth": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_trend_value": "Assets",
+  "@netWorth_trend_value": {
+    "description": "Web en.json \"netWorth.trend.value\"."
   },
   "noHousehold_body": "You are signed in, but nobody has added you to a household. Ask the person who runs this instance for an invitation link, then open it in this browser.",
   "@noHousehold_body": {
@@ -9762,6 +10310,10 @@
   "@title_admin": {
     "description": "Web en.json \"title.admin\"."
   },
+  "title_assets": "Assets",
+  "@title_assets": {
+    "description": "Web en.json \"title.assets\"."
+  },
   "title_bills": "Bills & income",
   "@title_bills": {
     "description": "Web en.json \"title.bills\"."
@@ -9825,6 +10377,10 @@
   "title_login": "Sign in",
   "@title_login": {
     "description": "Web en.json \"title.login\"."
+  },
+  "title_netWorth": "Net worth",
+  "@title_netWorth": {
+    "description": "Web en.json \"title.netWorth\"."
   },
   "title_preferences": "Preferences",
   "@title_preferences": {

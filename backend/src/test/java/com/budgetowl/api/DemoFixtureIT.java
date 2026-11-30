@@ -1634,7 +1634,8 @@ class DemoFixtureIT extends ApiTestBase {
                     "/api/bills?period=2026-09&includeInactive=true",
                     "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
                     "/api/goals?includeArchived=true&page=0&size=200",
-                    "/api/debt-plan");
+                    "/api/debt-plan",
+                    "/api/net-worth");
 
     /**
      * {@link #HOME_READS} as the server answers them on the demo day. The check-in's week and every

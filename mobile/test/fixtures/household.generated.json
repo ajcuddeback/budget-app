@@ -494,6 +494,24 @@
   }, {
     "state" : "household",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
     "path" : "/api/households/current",
     "auth" : "owner",
     "request" : null,
@@ -1011,6 +1029,24 @@
   }, {
     "state" : "household",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
     "path" : "/api/households/current",
     "auth" : "member",
     "request" : null,
@@ -1524,6 +1560,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "household",
@@ -2320,6 +2374,24 @@
   }, {
     "state" : "renamed",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "EUR",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "renamed",
+    "method" : "GET",
     "path" : "/api/households/current",
     "auth" : "owner",
     "request" : null,
@@ -2874,6 +2946,24 @@
     }
   }, {
     "state" : "prefs-saved",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "prefs-saved",
     "method" : "PATCH",
     "path" : "/api/households/current/members/me",
     "auth" : "viewer",
@@ -3416,6 +3506,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "grace-owner",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "grace-owner",
@@ -4000,6 +4108,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "grace-demoted",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "grace-demoted",
@@ -4667,6 +4793,24 @@
   }, {
     "state" : "oidc-on",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "oidc-on",
+    "method" : "GET",
     "path" : "/api/admin/instance",
     "auth" : "owner",
     "request" : null,
@@ -5258,6 +5402,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "admin-stale",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "admin-stale",
@@ -5902,6 +6064,24 @@
   }, {
     "state" : "oidc-proven",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "oidc-proven",
+    "method" : "GET",
     "path" : "/api/admin/instance",
     "auth" : "owner",
     "request" : null,
@@ -6430,6 +6610,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "proof-withdrawn",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "proof-withdrawn",

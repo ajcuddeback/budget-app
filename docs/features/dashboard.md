@@ -44,6 +44,7 @@ Same cards, same fields, same order on every viewport (`design/README.md` rule 1
 | 5 | **Accounts** | `GET /api/accounts` (open only) | Up to 6 accounts, name ·•lastFour · `balance`, in the endpoint's order, grouped by currency (in currency-code order, as Accounts does) only when the rows shown are in more than one; **no total or subtotal**; "All accounts (9)" | "No accounts yet" | `/accounts` |
 | 6 | **Goals** | `GET /api/goals` (open only, first page) | Up to 3, not-reached first, else the server's order (soonest target month): the shared goal row, "£890.00 of £3,500.00" and its bar | "No goals yet" | `/goals/{id}` per row; header to `/goals` |
 | 7 | **Debt** | `GET /api/debt-plan` | The plan currency's group: `owed`, `debtCount`, and the selected strategy's `debtFreeMonth` ("Debt-free March 2029", the debt plan's own wording); "and debts in 1 other currency" when `mixedCurrency` | Hidden when `debtCount` is 0. No `debtFreeMonth` (below minimums): owed only, "See the plan" | `/debt-plan` |
+| 8 | **Net worth** | `GET /api/net-worth` | `netWorth` as the headline and the sentence "Assets £… · accounts £… · debts £…" from its three parts, in the base currency only (`assets.md`) | Hidden when `assetCount` is 0, or on any error (an older server has no endpoint) | `/net-worth` |
 
 **Check-in's "needs you" items stay in the check-in.** Home shows the count the prompt already
 shows and a button into the check-in; it does not list or answer items. Answering is a versioned
@@ -57,7 +58,7 @@ card's heading opens its page, where adding happens.
 
 ## Endpoint decision: compose, no new endpoint
 
-Home makes seven or eight parallel `GET`s to endpoints that exist, are household-scoped from the
+Home makes eight or nine parallel `GET`s to endpoints that exist, are household-scoped from the
 caller's membership, and are what the linked pages already call. **No server change.**
 
 - *Correct:* `PeriodController` exists as one endpoint so a headline cannot disagree with blocks
@@ -94,7 +95,7 @@ caller's membership, and are what the linked pages already call. **No server cha
   and Home's check-in card is its everyday entry; it is used weekly, while Accounts, Bills and
   Transactions are opened daily. Its route becomes `/more/check-in`; nothing outside the app links
   to it.
-- The same seven cards, one column, same order and empty states, light and dark, at text 2×, from
+- The same eight cards, one column, same order and empty states, light and dark, at text 2×, from
   the app's theme (no literal colours). Pull to refresh re-reads every card. Taps go to the tab or
   More entry each card names; a goal row to `/more/goals/:id`.
 
@@ -114,8 +115,6 @@ caller's membership, and are what the linked pages already call. **No server cha
   keeping Home read-only keeps the `VIEWER` case trivial. First candidate to iterate on.
 - **Safe to spend / runway to payday, and paydays in Coming up:** a second "what you can spend"
   figure is what ADR-0040 refused; paydays add a third bills-like source to one card.
-- **A household or net-worth total:** `accounts.md` leaves it open; Home must not answer it by
-  accident.
 - **The debt plan's "4 months earlier" delta:** slice 10 stores snapshots but no endpoint reads one.
 - **Income vs spending chart and recent transactions:** they live on Insights and Transactions.
 - **"Running over your usual pace" nudges:** reporting decision 7 refused a baseline.

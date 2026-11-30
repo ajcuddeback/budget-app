@@ -10,6 +10,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/assets/presentation/secured_equity_line.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
@@ -282,6 +283,7 @@ class _DetailBody extends StatelessWidget {
               final Said progress => Sentence(context.said(progress)),
               null => CardNote(l.debt_noProgress),
             },
+            SecuredEquityLine(debtId: debt.id),
             if (debt.estimated && canWrite) ...[
               const SizedBox(height: SpaceTokens.s3),
               Align(
