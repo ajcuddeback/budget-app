@@ -18,6 +18,25 @@
       <section class="card" aria-labelledby="admin-instance-heading">
         <h2 class="card-title" id="admin-instance-heading">{{ 'admin.instanceHeading' | t }}</h2>
         <app-instance-facts [instance]="server" />
+        <!-- In "This instance" because it is about what the server does, not who signs in. A
+             server a release behind sends no source, and gets no switch. -->
+        @if (settings(); as current) {
+          @if (current.metalPricesSource !== undefined) {
+            <section class="subsection" aria-labelledby="admin-metal-prices-heading">
+              <h3 class="subsection-title" id="admin-metal-prices-heading">
+                {{ 'admin.metalPrices.heading' | t }}
+              </h3>
+              <app-metal-prices-switch
+                [enabled]="current.metalPricesEnabled === true"
+                [source]="current.metalPricesSource"
+                [busy]="metalSaving()"
+                [error]="metalError()"
+                [savedOn]="metalSavedOn()"
+                (toggled)="setMetalPrices($event)"
+              />
+            </section>
+          }
+        }
       </section>
     }
 

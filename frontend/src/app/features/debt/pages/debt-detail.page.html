@@ -199,6 +199,12 @@
       } @else {
         <p class="card-note">{{ 'debt.noProgress' | t }}</p>
       }
+      <!-- The asset this debt secures, linked by the household on the asset (assets.md). -->
+      @if (equity(); as said) {
+        <p class="progress">
+          <a class="link" routerLink="/assets">{{ said.key | t: said.params }}</a>
+        </p>
+      }
       @if (estimated() && canWrite()) {
         <div>
           <button type="button" class="btn btn-secondary" (click)="openConfirm()">

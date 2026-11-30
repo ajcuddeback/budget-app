@@ -5,6 +5,7 @@ import { HouseholdRole } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { OWNER, OWNER_MEMBERSHIP, apiError, fakeAuth, settle } from '../../../testing/helpers';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
 import { CheckInService } from '../../check-in/data/check-in.service';
@@ -35,8 +36,21 @@ describe('HomePage', () => {
   const goals = { list: vi.fn() };
   const debtPlan = { get: vi.fn() };
   const checkIns = { current: vi.fn() };
+  const assets = { netWorth: vi.fn() };
+  const worth = (assetCount: number) => ({
+    currency: 'GBP',
+    netWorth: '141800.0000',
+    assets: '410000.0000',
+    accounts: '-200.0000',
+    debts: '268000.0000',
+    assetsByKind: [],
+    notInTotal: [],
+    trend: [],
+    assetCount,
+  });
 
   beforeEach(() => {
+    assets.netWorth.mockReturnValue(of(worth(0)));
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 29, 9, 0));
     summary.get.mockReturnValue(of(SUMMARY));
@@ -79,6 +93,7 @@ describe('HomePage', () => {
         { provide: GoalsService, useValue: goals },
         { provide: DebtPlanService, useValue: debtPlan },
         { provide: CheckInService, useValue: checkIns },
+        { provide: AssetsService, useValue: assets },
       ],
     });
     const fixture = TestBed.createComponent(HomePage);
@@ -159,6 +174,24 @@ describe('HomePage', () => {
     const fixture = await render();
 
     expect(headings(fixture)).not.toContain('Debt');
+  });
+
+  it('adds a net worth card, last, once the household has an asset, restating the server', async () => {
+    assets.netWorth.mockReturnValue(of(worth(1)));
+    const fixture = await render();
+
+    expect(headings(fixture).at(-1)).toBe('Net worth');
+    expect(card(fixture, 'Net worth')?.textContent).toContain('£141,800.00');
+    expect(card(fixture, 'Net worth')?.textContent).toContain(
+      'Assets £410,000.00 · accounts -£200.00 · debts £268,000.00',
+    );
+  });
+
+  it('shows no net worth card when it cannot be read', async () => {
+    assets.netWorth.mockReturnValue(throwError(() => apiError(500)));
+    const fixture = await render();
+
+    expect(headings(fixture)).not.toContain('Net worth');
   });
 
   it('hides the check-in prompt on a completed week and when it cannot be read', async () => {

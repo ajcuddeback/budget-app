@@ -1611,6 +1611,8 @@
       "oidcClientSecretSet" : false,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 0
     }
@@ -4127,6 +4129,8 @@
       "oidcClientSecretSet" : false,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 1
     },
@@ -4148,6 +4152,8 @@
       "oidcClientSecretSet" : false,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 1
     }
@@ -4189,6 +4195,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 2
     },
@@ -4688,6 +4696,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 2
     }
@@ -4743,6 +4753,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 3
     },
@@ -4764,6 +4776,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 3
     }
@@ -5277,6 +5291,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 3
     }
@@ -5350,6 +5366,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 4
     }
@@ -5375,6 +5393,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     },
@@ -5396,6 +5416,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -5909,6 +5931,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -6439,6 +6463,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -6511,6 +6537,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 5
     }
@@ -6534,6 +6562,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 6
     },
@@ -6555,6 +6585,8 @@
       "oidcClientSecretSet" : true,
       "oidcProvisioningEnabled" : false,
       "oidcOwnerLoginAt" : "2026-08-20T12:00:00Z",
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
       "updatedAt" : "2026-08-20T12:00:00Z",
       "version" : 6
     }

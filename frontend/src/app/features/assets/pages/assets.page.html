@@ -1,0 +1,135 @@
+<div class="stack">
+  <div class="cluster section-head">
+    <div>
+      <h1 class="page-title">{{ 'assets.title' | t }}</h1>
+      <p class="page-lede">{{ 'assets.lede' | t }}</p>
+    </div>
+    <div class="cluster">
+      <a class="btn btn-secondary" routerLink="/net-worth">{{ 'assets.seeNetWorth' | t }}</a>
+      @if (canWrite() && !loading() && !empty()) {
+        <button type="button" class="btn btn-primary" (click)="openAdd()">
+          {{ 'assets.add' | t }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (noHousehold()) {
+    <app-no-household />
+  } @else if (loadError(); as failure) {
+    <app-error-alert [error]="failure" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    @if (notice(); as said) {
+      <div class="alert alert-success" role="status">
+        <p>{{ said.key | t: said.params }}</p>
+      </div>
+    }
+    <app-error-alert [error]="deleteError()" />
+
+    @if (empty()) {
+      <section class="card" aria-labelledby="assets-empty-heading">
+        <h2 class="card-title" id="assets-empty-heading">{{ 'assets.empty.heading' | t }}</h2>
+        <p class="card-note">{{ 'assets.empty.body' | t }}</p>
+        @if (canWrite()) {
+          <div>
+            <button type="button" class="btn btn-primary" (click)="openAdd()">
+              {{ 'assets.add' | t }}
+            </button>
+          </div>
+        }
+      </section>
+    } @else {
+      @for (group of groups(); track group.kind) {
+        <section class="card" [attr.aria-labelledby]="'assets-' + group.kind">
+          <h2 class="card-title" [id]="'assets-' + group.kind">{{ group.heading | t }}</h2>
+          <ul class="rows">
+            @for (row of group.rows; track row.asset.id) {
+              <li class="row">
+                <div class="row-main">
+                  <span class="row-title" dir="auto">{{ row.asset.name }}</span>
+                  @if (row.holding; as holding) {
+                    <span class="row-sub">
+                      {{ holding.key | t: holding.params }}
+                      @if (row.metal; as metal) {
+                        · {{ metal | t }}
+                      }
+                    </span>
+                  }
+                  <span class="row-sub">{{ row.source.key | t: row.source.params }}</span>
+                  @if (row.equity; as equity) {
+                    <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
+                  }
+                  @if (row.otherCurrency) {
+                    <span class="row-sub">
+                      {{ 'assets.notInTotal' | t: { currency: row.asset.currency } }}
+                    </span>
+                  }
+                </div>
+                <div class="row-actions">
+                  <span class="amount">
+                    @if (row.asset.value !== null) {
+                      {{ row.asset.value | money: row.asset.currency }}
+                    } @else {
+                      <span class="muted">{{ 'assets.noValueShort' | t }}</span>
+                    }
+                  </span>
+                  @if (canWrite()) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      (click)="openEdit(row.asset)"
+                    >
+                      {{ 'common.edit' | t }}
+                      <span class="visually-hidden">{{ row.asset.name }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-small"
+                      (click)="askDelete(row.asset)"
+                    >
+                      {{ 'common.delete' | t }}
+                      <span class="visually-hidden">{{ row.asset.name }}</span>
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      <p class="card-note">{{ 'assets.notSpendable' | t }}</p>
+    }
+  }
+</div>
+
+@if (dialogOpen()) {
+  <app-asset-dialog
+    [asset]="dialogAsset()"
+    [debts]="debts()"
+    [takenDebtIds]="takenDebtIds()"
+    [baseCurrency]="baseCurrency()"
+    [livePricesEnabled]="livePrices()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submit($event)"
+    (closed)="closeDialog()"
+  />
+}
+
+@if (deleting()) {
+  <app-confirm-dialog
+    [heading]="deleteText().heading"
+    [message]="deleteText().message"
+    [confirmLabel]="deleteText().action"
+    tone="destructive"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}

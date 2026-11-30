@@ -1,0 +1,74 @@
+/* Every value here is a design token (design/README.md). */
+
+.headline {
+  margin: 0 0 var(--space-4);
+}
+
+.headline-amount {
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.headline-label {
+  display: block;
+  color: var(--color-muted);
+}
+
+/* Below zero is said by the sign; the colour agrees with it, as Bills' "short" does. */
+.headline.is-negative .headline-amount {
+  color: var(--color-accent-text);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.figure dd {
+  margin: 0;
+}
+
+.figure-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.trend-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  margin-block-start: var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-table th,
+.trend-table td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-divider);
+  text-align: start;
+}
+
+.trend-table th {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.trend-table .num {
+  text-align: end;
+}

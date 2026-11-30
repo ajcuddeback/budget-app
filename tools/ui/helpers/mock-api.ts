@@ -52,6 +52,7 @@ import {
   DEMO_REPORT_STATES,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
+import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
@@ -282,6 +283,9 @@ export type AdminSettingsState = {
   oidcClientSecretSet: boolean;
   oidcProvisioningEnabled: boolean;
   oidcOwnerLoginAt: string | null;
+  metalPricesEnabled: boolean;
+  /** The host the server would ask; from its environment, never settable. */
+  metalPricesSource: string;
   updatedAt: string;
   version: number;
 };
@@ -471,6 +475,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       'passwordLoginEnabled',
       'oidcEnabled',
       'oidcProvisioningEnabled',
+      'metalPricesEnabled',
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
@@ -1734,6 +1739,29 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         });
       }
       return json(route, 200, answer);
+    }
+
+    // ---- assets and net worth (#36) -------------------------------------------------------
+    // Served from asset-api.generated.ts, which `DemoFixtureIT` GENERATES from the real
+    // application. Nothing here computes a value, an equity or a net worth. A debt no generated
+    // asset secures answers an empty page, as the server would.
+    if (at === 'GET /api/assets') {
+      const debtId = url.searchParams.get('debtId');
+      if (debtId === null) {
+        return json(route, 200, ASSET_API['GET /api/assets']);
+      }
+      const secured = (ASSET_API as Record<string, unknown>)[`GET /api/assets?debtId=${debtId}`];
+      return json(
+        route,
+        200,
+        secured ?? { content: [], page: 0, size: 1, totalElements: 0, totalPages: 0 },
+      );
+    }
+    if (at === 'GET /api/net-worth') {
+      return json(route, 200, ASSET_API['GET /api/net-worth']);
+    }
+    if (at === 'GET /api/metal-prices') {
+      return json(route, 200, ASSET_API['GET /api/metal-prices']);
     }
 
     // ---- goals (slice 11) -----------------------------------------------------------------

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * The phone's Household, Preferences and Admin screens, recorded <b>from the real stack</b> into
@@ -39,6 +40,7 @@ import org.springframework.context.annotation.Import;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @Import(DemoFixtureIT.DemoClock.class)
+@TestPropertySource(properties = DemoFixtureIT.DEMO_PRICE_SOURCE)
 class MobileHouseholdFixtureIT extends ApiTestBase {
 
     @Autowired private DemoFixtureIT.SettableClock clock;

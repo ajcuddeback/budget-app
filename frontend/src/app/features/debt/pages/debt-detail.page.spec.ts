@@ -17,6 +17,8 @@ import {
   type,
 } from '../../../testing/helpers';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { Asset } from '../../assets/data/asset.models';
+import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { Debt, DebtDetail, DebtPayment, Schedule, SeriesPoint } from '../data/debt.models';
 import { DebtsService } from '../data/debts.service';
@@ -165,9 +167,11 @@ describe('DebtDetailPage', () => {
   };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
+  const assetsService = { securing: vi.fn() };
 
   async function render(
     options: {
+      secured?: Asset;
       role?: HouseholdRole;
       detail?: DebtDetail;
       payments?: readonly DebtPayment[];
@@ -213,6 +217,10 @@ describe('DebtDetailPage', () => {
     billsService.list.mockReturnValue(
       of({ content: [], total: '0', outstanding: '0', overdue: '0', currency: 'GBP' }),
     );
+    const secured = options.secured ? [options.secured] : [];
+    assetsService.securing.mockReturnValue(
+      of({ content: secured, page: 0, size: 1, totalElements: secured.length, totalPages: 1 }),
+    );
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -224,6 +232,7 @@ describe('DebtDetailPage', () => {
         { provide: DebtsService, useValue: debtsService },
         { provide: AccountsService, useValue: accountsService },
         { provide: BillsService, useValue: billsService },
+        { provide: AssetsService, useValue: assetsService },
         {
           provide: ActivatedRoute,
           useValue: (options.route ?? {
@@ -250,6 +259,46 @@ describe('DebtDetailPage', () => {
     }
     return found;
   };
+
+  it('states the equity in the asset this debt secures, from the server’s figures', async () => {
+    const fixture = await render({
+      secured: {
+        id: 'ast-0001',
+        name: 'Home',
+        kind: 'PROPERTY',
+        currency: 'GBP',
+        valuation: 'MANUAL',
+        value: '410000.0000',
+        valueAsOf: '2026-11-02',
+        metal: null,
+        quantity: null,
+        unit: null,
+        purity: null,
+        price: null,
+        debtId: 'deb-0001',
+        debtName: 'Mortgage',
+        debtBalance: '268000.0000',
+        debtCurrency: 'GBP',
+        equity: '142000.0000',
+        equityReason: null,
+        note: null,
+        createdAt: '2026-11-02T09:00:00Z',
+        updatedAt: '2026-11-02T09:00:00Z',
+        version: 1,
+      },
+    });
+
+    expect(text(fixture)).toContain(
+      'Home equity £142,000.00 · value £410,000.00, owed £268,000.00, updated November 2026',
+    );
+    expect(assetsService.securing).toHaveBeenCalledWith('deb-0001');
+  });
+
+  it('says nothing about equity for a debt no asset secures', async () => {
+    const fixture = await render();
+
+    expect(text(fixture)).not.toContain('equity');
+  });
 
   it('tags what it worked out, names what the plan assigned, and leaves your own word unmarked', () => {
     // Three labels, not two. This is the whole point of the panel: a figure the app worked out
