@@ -264,15 +264,6 @@ public class Asset implements HouseholdOwned {
         this.currency = LIVE_PRICE_CURRENCY.getCurrencyCode();
     }
 
-    /** A manual asset's currency. A live-priced holding's is the provider's. */
-    public void denominateIn(Currency newCurrency) {
-        Objects.requireNonNull(newCurrency, "currency");
-        if (isLivePriced() && !newCurrency.equals(LIVE_PRICE_CURRENCY)) {
-            throw new IllegalStateException("a live-priced holding is in USD");
-        }
-        this.currency = newCurrency.getCurrencyCode();
-    }
-
     /**
      * The debt this asset secures, or {@code null} for none. The caller has resolved it through the
      * household; this entity holds an id and cannot.

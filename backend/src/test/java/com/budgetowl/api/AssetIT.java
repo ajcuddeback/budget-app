@@ -501,6 +501,234 @@ class AssetIT extends ApiTestBase {
         assertThat(settings.get("metalPricesSource").asString()).isEqualTo("metal-prices.invalid");
     }
 
+    @Test
+    void an_edit_renames_annotates_and_links_then_clears_the_note_and_the_loan() throws Exception {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        UUID mortgage = mortgage(owner, "268000.00");
+        UUID home = create(owner, HOME);
+        String path = "/api/assets/" + home;
+
+        ApiResponse linked =
+                owner.patch(
+                        path,
+                        "{\"name\":\"House\",\"note\":\"Valued by the agent\",\"debtId\":\"%s\",\"version\":%d}"
+                                .formatted(mortgage, owner.get(path).numberField("version")));
+        assertThat(linked.status()).isEqualTo(200);
+        assertThat(json(linked).get("name").asString()).isEqualTo("House");
+        assertThat(json(linked).get("note").asString()).isEqualTo("Valued by the agent");
+        assertThat(json(linked).get("equity").asString()).isEqualTo("142000.0000");
+
+        ApiResponse cleared =
+                owner.patch(
+                        path,
+                        "{\"note\":null,\"debtId\":null,\"version\":%d}"
+                                .formatted(owner.get(path).numberField("version")));
+        assertThat(cleared.status()).isEqualTo(200);
+        assertThat(json(cleared).get("note").isNull()).isTrue();
+        assertThat(json(cleared).get("debtId").isNull()).isTrue();
+    }
+
+    @Test
+    void a_home_is_given_no_metal_facts_by_an_edit_either() {
+        Household household = seedHousehold();
+        UUID home = create(household.owner(), HOME);
+        String path = "/api/assets/" + home;
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                path,
+                                "{\"quantity\":\"2\",\"version\":%d}"
+                                        .formatted(
+                                                household
+                                                        .owner()
+                                                        .get(path)
+                                                        .numberField("version")));
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.body()).contains("metal");
+    }
+
+    @Test
+    void a_holdings_weight_changes_on_its_own_and_its_value_with_it() throws Exception {
+        Household household = seedHousehold();
+        switchLivePricesOn();
+        storePrice("GOLD", LocalDate.now(ZoneOffset.UTC), "2000.00");
+        UUID coins = create(household.owner(), liveGold("1"));
+        String path = "/api/assets/" + coins;
+
+        ApiResponse heavier =
+                household
+                        .owner()
+                        .patch(
+                                path,
+                                "{\"quantity\":\"2\",\"version\":%d}"
+                                        .formatted(
+                                                household
+                                                        .owner()
+                                                        .get(path)
+                                                        .numberField("version")));
+
+        assertThat(heavier.status()).isEqualTo(200);
+        JsonNode read = json(heavier);
+        assertThat(read.get("metal").asString()).isEqualTo("GOLD");
+        assertThat(read.get("purity").asString()).isEqualTo("0.9999");
+        // 2 oz × 0.9999 × 2000.00
+        assertThat(read.get("value").asString()).isEqualTo("3999.6000");
+    }
+
+    @Test
+    void a_holding_moves_between_a_typed_value_and_the_spot_price() throws Exception {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        switchLivePricesOn();
+        storePrice("GOLD", LocalDate.now(ZoneOffset.UTC), "2000.00");
+        UUID coins =
+                create(
+                        owner,
+                        """
+                        {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL",
+                         "currency":"USD","value":"1900","valueAsOf":"%s","metal":"GOLD",
+                         "quantity":"1","unit":"TROY_OUNCE","purity":"1"}
+                        """
+                                .formatted(TODAY));
+        String path = "/api/assets/" + coins;
+
+        ApiResponse live =
+                owner.patch(
+                        path,
+                        "{\"valuation\":\"LIVE_PRICE\",\"version\":%d}"
+                                .formatted(owner.get(path).numberField("version")));
+        assertThat(live.status()).isEqualTo(200);
+        assertThat(json(live).get("value").asString()).isEqualTo("2000.0000");
+
+        ApiResponse typed =
+                owner.patch(
+                        path,
+                        "{\"value\":\"1\",\"valueAsOf\":\"%s\",\"version\":%d}"
+                                .formatted(TODAY, owner.get(path).numberField("version")));
+        assertThat(typed.status()).isEqualTo(400);
+
+        // Back to the value typed before: its history is still there.
+        ApiResponse manual =
+                owner.patch(
+                        path,
+                        "{\"valuation\":\"MANUAL\",\"version\":%d}"
+                                .formatted(owner.get(path).numberField("version")));
+        assertThat(manual.status()).isEqualTo(200);
+        assertThat(json(manual).get("value").asString()).isEqualTo("1900.0000");
+    }
+
+    @Test
+    void a_holding_that_never_had_a_typed_value_needs_one_to_leave_the_spot_price() {
+        Household household = seedHousehold();
+        switchLivePricesOn();
+        UUID coins = create(household.owner(), liveGold("1"));
+        String path = "/api/assets/" + coins;
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                path,
+                                "{\"valuation\":\"MANUAL\",\"version\":%d}"
+                                        .formatted(
+                                                household
+                                                        .owner()
+                                                        .get(path)
+                                                        .numberField("version")));
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(refused.body()).contains("value");
+    }
+
+    @Test
+    void only_a_dollar_metal_holding_can_follow_the_spot_price() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        switchLivePricesOn();
+        UUID home = create(owner, HOME);
+        // In the household's pounds.
+        UUID coins =
+                create(
+                        owner,
+                        """
+                        {"name":"Coins","kind":"PRECIOUS_METAL","valuation":"MANUAL",
+                         "value":"1500","valueAsOf":"%s","metal":"GOLD","quantity":"1",
+                         "unit":"TROY_OUNCE","purity":"1"}
+                        """
+                                .formatted(TODAY));
+
+        for (UUID asset : List.of(home, coins)) {
+            String path = "/api/assets/" + asset;
+            ApiResponse refused =
+                    owner.patch(
+                            path,
+                            "{\"valuation\":\"LIVE_PRICE\",\"version\":%d}"
+                                    .formatted(owner.get(path).numberField("version")));
+            assertThat(refused.status()).as("%s", asset).isEqualTo(400);
+            assertThat(refused.body()).contains("valuation");
+        }
+    }
+
+    @Test
+    void a_new_asset_names_a_currency_it_can_be_in() {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        switchLivePricesOn();
+
+        ApiResponse unknown =
+                owner.post("/api/assets", HOME.replace("}", ",\"currency\":\"XXZ\"}"));
+        ApiResponse liveInEuros =
+                owner.post("/api/assets", liveGold("1").replace("}", ",\"currency\":\"EUR\"}"));
+        ApiResponse liveWithAValue =
+                owner.post(
+                        "/api/assets",
+                        liveGold("1")
+                                .replace("}", ",\"value\":\"1\",\"valueAsOf\":\"" + TODAY + "\"}"));
+
+        assertThat(unknown.status()).isEqualTo(400);
+        assertThat(unknown.body()).contains("currency");
+        assertThat(liveInEuros.status()).isEqualTo(400);
+        assertThat(liveInEuros.body()).contains("currency");
+        assertThat(liveWithAValue.status()).isEqualTo(400);
+        assertThat(liveWithAValue.body()).contains("value");
+    }
+
+    @Test
+    void a_second_value_on_the_same_day_replaces_the_first() throws Exception {
+        Household household = seedHousehold();
+        ApiClient owner = household.owner();
+        UUID home = create(owner, HOME);
+        String path = "/api/assets/" + home;
+
+        ApiResponse corrected =
+                owner.patch(
+                        path,
+                        "{\"value\":\"405000\",\"valueAsOf\":\"%s\",\"version\":%d}"
+                                .formatted(TODAY, owner.get(path).numberField("version")));
+
+        assertThat(corrected.status()).isEqualTo(200);
+        JsonNode history = json(owner.get(path + "/values"));
+        assertThat(history.get("totalElements").asLong()).isEqualTo(1L);
+        assertThat(history.get("content").get(0).get("value").asString()).isEqualTo("405000.0000");
+    }
+
+    @Test
+    void a_household_holds_at_most_a_hundred_assets() {
+        Household household = seedHousehold();
+        for (int i = 0; i < 100; i++) {
+            create(household.owner(), HOME.replace("Home", "Home " + i));
+        }
+
+        ApiResponse refused = household.owner().post("/api/assets", HOME);
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.stringField("code")).isEqualTo("asset-limit-reached");
+    }
+
     // ------------------------------------------------------------------------------ helpers
 
     private UUID create(ApiClient client, String body) {
