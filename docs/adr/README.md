@@ -74,3 +74,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0047](0047-a-linked-bill-pays-its-debt-on-its-cadence-less-its-confirmed-parts.md) | A linked bill pays its debt on its cadence, less its confirmed parts | Accepted      | 2026-11-29 |
 | [0048](0048-apks-are-signed-with-an-owner-held-key-and-built-by-ci-on-published-releases.md) | APKs are signed with an owner-held release key and built by CI on published Releases | Accepted      | 2026-11-30 |
 | [0049](0049-whats-left-is-income-less-one-committed-figure.md) | What's left is income less one committed figure, with debts shown as debts | Accepted      | 2026-11-29 |
+| [0050](0050-live-metal-prices-are-an-opt-in-server-side-call-carrying-only-a-symbol.md) | Live metal prices are an opt-in, server-side call that carries only a symbol | Accepted      | 2026-11-30 |

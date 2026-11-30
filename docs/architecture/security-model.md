@@ -199,6 +199,33 @@ largest privacy surface in the product. It is constrained structurally rather th
 - Anything it **proposes** — a changed goal contribution, a moved envelope amount — is a proposal
   until a human confirms it. The model never writes to financial data directly.
 
+## Outbound requests the server makes (ADR-0050)
+
+A fresh instance makes no request to the internet. The one built-in outbound call is **live metal
+prices**, off until an instance administrator turns it on in Admin, which states what is sent and
+to which host before the switch is used:
+
+- **Only a public symbol leaves the box.** One `GET {base}/price/{XAU|XAG|XPT|XPD}` per metal,
+  with no household, holding, account or user data, no cookie and no credential. The provider
+  learns the server's IP address and that it holds some interest in metal prices; nothing more.
+- **Server-side only, on a schedule.** The browser and the phone never call the provider. A
+  background task refreshes at most every few hours; no user request triggers a fetch, so a
+  user cannot make the server send anything.
+- **The destination is configuration, not input.** `BUDGETOWL_METAL_PRICES_BASE_URL` is read at
+  startup, must be `https://` with a host and nothing else (no user-info, query or fragment), and
+  defaults to `https://api.gold-api.com`. No API field can change it.
+- **The response is untrusted.** Redirects are not followed; one deadline covers the whole
+  exchange, body included, and cancels it on expiry, so a provider that stalls mid-body cannot pin
+  the scheduler's thread. The body is capped at 16 KB and parsed with a streaming parser under
+  tight limits. A price must be a JSON number in plain decimal text (no sign, no exponent, at most
+  7 + 8 digits), checked before any `BigDecimal` exists: `1e600000000` is a short token whose
+  scaling would cost minutes and gigabytes. Non-positive, absurd (≥ 1,000,000 USD/oz) or
+  implausibly moved prices (more than ×2 from the last within a week) are refused and the previous
+  stored price stays; the provider's timestamp is held to the week before receipt.
+- **A failure degrades, never breaks.** Holdings keep the last stored price with its date, and an
+  offline instance works exactly as before. Every try, failed or not, waits the full refresh
+  interval, and an unforeseen error is caught and counted as a try.
+
 ## Database privileges (ADR-0030)
 
 **The application does not connect as the role that owns the schema.** Two roles: the owner runs

@@ -10,6 +10,7 @@ import 'package:budget_owl/features/admin/domain/admin.dart';
 import 'package:budget_owl/features/admin/domain/settings_patch.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, PlanCard, Sentence;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +59,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   List<SettingsField>? _conflict;
 
   bool _saving = false;
+  bool _metalSaving = false;
+  AppError? _metalError;
+  bool? _metalSavedOn;
   String? _notice;
   AppError? _error;
 
@@ -256,6 +260,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (stale != null && !instance.isStale) Gutter(child: stale),
+                  if (_opened?.metalPricesSource != null) _metalPrices(context, _opened!),
                   if (_opened != null) _signingIn(context, _opened!),
                 ],
               ),
@@ -269,6 +274,78 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         ],
       ),
     );
+  }
+
+  /// Live metal prices (ADR-0050): what is sent and where, said whether the switch is on or off,
+  /// and its own save — never half a signing-in form. What was typed below stays as it was.
+  Widget _metalPrices(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final on = opened.metalPricesEnabled ?? false;
+    final host = opened.metalPricesSource ?? '';
+    final online = canWriteNow(ref);
+    final error = _metalError;
+    return PlanCard(
+      title: l.admin_metalPrices_heading,
+      children: [
+        CardNote(on ? l.admin_metalPrices_on : l.admin_metalPrices_off),
+        const SizedBox(height: SpaceTokens.s2),
+        Sentence(l.admin_metalPrices_whatIsSent(host)),
+        CardNote(l.admin_metalPrices_whenOff),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: context.errorMessage(error)),
+          ),
+        if (_metalSavedOn != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(
+              success: true,
+              text: _metalSavedOn! ? l.admin_metalPrices_savedOn : l.admin_metalPrices_savedOff,
+            ),
+          ),
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: on
+              ? OutlinedButton(
+                  onPressed: _metalSaving || !online ? null : () => _setMetalPrices(opened, false),
+                  child: Text(l.admin_metalPrices_turnOff),
+                )
+              : FilledButton(
+                  onPressed: _metalSaving || !online ? null : () => _setMetalPrices(opened, true),
+                  child: Text(l.admin_metalPrices_turnOn),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setMetalPrices(InstanceSettings opened, bool on) async {
+    setState(() {
+      _metalSaving = true;
+      _metalError = null;
+      _metalSavedOn = null;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'metalPricesEnabled': on,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _metalSavedOn = saved.metalPricesEnabled ?? false;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _metalError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _metalSaving = false);
+    }
   }
 
   Widget _signingIn(BuildContext context, InstanceSettings opened) {

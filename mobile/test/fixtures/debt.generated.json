@@ -508,6 +508,24 @@
   }, {
     "state" : "empty",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "empty",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -4097,6 +4115,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "plans",
@@ -8606,6 +8642,20 @@
   }, {
     "state" : "plans",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -9306,6 +9356,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -10215,6 +10279,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "plans",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -13952,6 +14030,24 @@
   }, {
     "state" : "viewer",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24140.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26480.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "viewer",
     "request" : null,
@@ -18457,6 +18553,20 @@
   }, {
     "state" : "viewer",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "viewer",
     "request" : null,
@@ -19157,6 +19267,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -20066,6 +20190,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -23592,6 +23730,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "payment-logged",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-23645.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "25985.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "payment-logged",
@@ -28008,6 +28164,20 @@
   }, {
     "state" : "payment-logged",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "payment-logged",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -28702,6 +28872,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "payment-logged",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -29611,6 +29795,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "payment-logged",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -33776,6 +33974,24 @@
   }, {
     "state" : "terms-edited",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-23645.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "25985.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "terms-edited",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -38188,6 +38404,20 @@
   }, {
     "state" : "terms-edited",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "terms-edited",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -38882,6 +39112,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "terms-edited",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -39791,6 +40035,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "terms-edited",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -43887,6 +44145,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24841.6400",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "27181.6400",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "debt-added",
@@ -48564,6 +48840,20 @@
   }, {
     "state" : "debt-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -49264,6 +49554,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -50173,6 +50477,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -51106,6 +51424,20 @@
   }, {
     "state" : "debt-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -51806,6 +52138,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -52721,6 +53067,20 @@
   }, {
     "state" : "debt-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -53287,6 +53647,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "debt-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -57368,6 +57742,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "estimate-corrected",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24825.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "27165.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "estimate-corrected",
@@ -62045,6 +62437,20 @@
   }, {
     "state" : "estimate-corrected",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "estimate-corrected",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -62745,6 +63151,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "estimate-corrected",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -63660,6 +64080,20 @@
   }, {
     "state" : "estimate-corrected",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "estimate-corrected",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -64234,6 +64668,20 @@
       "size" : 50,
       "totalElements" : 1,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "estimate-corrected",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
     }
   }, {
     "state" : "estimate-corrected",
@@ -67403,6 +67851,24 @@
   }, {
     "state" : "stale-added",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -71226,6 +71692,20 @@
   }, {
     "state" : "stale-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -71926,6 +72406,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -72841,6 +73335,20 @@
   }, {
     "state" : "stale-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -73551,6 +74059,20 @@
       "size" : 50,
       "totalElements" : 1,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
     }
   }, {
     "state" : "stale-added",
@@ -74488,6 +75010,20 @@
   }, {
     "state" : "stale-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -75188,6 +75724,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -76103,6 +76653,20 @@
   }, {
     "state" : "stale-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -76817,6 +77381,20 @@
   }, {
     "state" : "stale-added",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -76918,6 +77496,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-added",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -80083,6 +80675,24 @@
   }, {
     "state" : "stale-confirmed",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "stale-confirmed",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -83906,6 +84516,20 @@
   }, {
     "state" : "stale-confirmed",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-confirmed",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -84606,6 +85230,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-confirmed",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -85521,6 +86159,20 @@
   }, {
     "state" : "stale-confirmed",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-confirmed",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -86235,6 +86887,20 @@
   }, {
     "state" : "stale-confirmed",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-confirmed",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -86336,6 +87002,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "stale-confirmed",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -90464,6 +91144,24 @@
   }, {
     "state" : "snowball",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "snowball",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -94329,6 +95027,20 @@
   }, {
     "state" : "snowball",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "snowball",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -95077,6 +95789,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "snowball",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -95992,6 +96718,20 @@
   }, {
     "state" : "snowball",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "snowball",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -96706,6 +97446,20 @@
   }, {
     "state" : "snowball",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "snowball",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -96807,6 +97561,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "snowball",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -100887,6 +101655,24 @@
   }, {
     "state" : "avalanche",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "avalanche",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -104710,6 +105496,20 @@
   }, {
     "state" : "avalanche",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "avalanche",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -105410,6 +106210,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "avalanche",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -106325,6 +107139,20 @@
   }, {
     "state" : "avalanche",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "avalanche",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -107039,6 +107867,20 @@
   }, {
     "state" : "avalanche",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "avalanche",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -107140,6 +107982,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "avalanche",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -111221,6 +112077,24 @@
   }, {
     "state" : "custom",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "custom",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -115044,6 +115918,20 @@
   }, {
     "state" : "custom",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -115744,6 +116632,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -116659,6 +117561,20 @@
   }, {
     "state" : "custom",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -117373,6 +118289,20 @@
   }, {
     "state" : "custom",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -117474,6 +118404,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -121561,6 +122505,24 @@
   }, {
     "state" : "custom-moved",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "custom-moved",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -125393,6 +126355,20 @@
   }, {
     "state" : "custom-moved",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom-moved",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -126093,6 +127069,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom-moved",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -127008,6 +127998,20 @@
   }, {
     "state" : "custom-moved",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom-moved",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -127586,6 +128590,20 @@
   }, {
     "state" : "custom-moved",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom-moved",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -127679,6 +128697,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "custom-moved",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -131165,6 +132197,24 @@
   }, {
     "state" : "amount",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "amount",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -134346,6 +135396,20 @@
   }, {
     "state" : "amount",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "amount",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -134962,6 +136026,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "amount",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -135769,6 +136847,20 @@
   }, {
     "state" : "amount",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "amount",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -136311,6 +137403,20 @@
   }, {
     "state" : "amount",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "amount",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -136422,6 +137528,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "amount",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -141740,6 +142860,24 @@
   }, {
     "state" : "minimums",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-25685.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "28025.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "minimums",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -146066,6 +147204,20 @@
   }, {
     "state" : "minimums",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "minimums",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -146819,6 +147971,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "minimums",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -147836,6 +149002,20 @@
   }, {
     "state" : "minimums",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "minimums",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -148711,6 +149891,20 @@
   }, {
     "state" : "minimums",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "minimums",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -148804,6 +149998,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "minimums",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -152788,6 +153996,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "paid-off",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24505.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26845.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "paid-off",
@@ -157035,6 +158261,20 @@
   }, {
     "state" : "paid-off",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "paid-off",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -157788,6 +159028,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "paid-off",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -158775,6 +160029,20 @@
   }, {
     "state" : "paid-off",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "paid-off",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -158884,6 +160152,20 @@
       "size" : 50,
       "totalElements" : 2,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "paid-off",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
     }
   }, {
     "state" : "paid-off",
@@ -159028,6 +160310,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "paid-off",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -163222,6 +164518,24 @@
   }, {
     "state" : "freed",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-24505.0000",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "26845.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "freed",
+    "method" : "GET",
     "path" : "/api/debt-plan",
     "auth" : "owner",
     "request" : null,
@@ -167176,6 +168490,20 @@
   }, {
     "state" : "freed",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0001",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "freed",
+    "method" : "GET",
     "path" : "/api/debts/deb-0002",
     "auth" : "owner",
     "request" : null,
@@ -167900,6 +169228,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "freed",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0002",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -168845,6 +170187,20 @@
   }, {
     "state" : "freed",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0003",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "freed",
+    "method" : "GET",
     "path" : "/api/debts/deb-0004",
     "auth" : "owner",
     "request" : null,
@@ -168958,6 +170314,20 @@
   }, {
     "state" : "freed",
     "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0004",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "freed",
+    "method" : "GET",
     "path" : "/api/debts/deb-0005",
     "auth" : "owner",
     "request" : null,
@@ -169065,6 +170435,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "freed",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0005",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }
@@ -173846,6 +175230,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "mortgage",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-242959.9300",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "245299.9300",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "mortgage",
@@ -178775,6 +180177,20 @@
     }
   }, {
     "state" : "mortgage",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0009",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "mortgage",
     "method" : "PATCH",
     "path" : "/api/debts/deb-0009",
     "auth" : "owner",
@@ -183406,6 +184822,24 @@
           "excludedNoRate" : 0
         }
       } ]
+    }
+  }, {
+    "state" : "mortgage-answered",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "-242959.9300",
+      "assets" : "0.0000",
+      "accounts" : "2340.0000",
+      "debts" : "245299.9300",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "mortgage-answered",
@@ -188177,6 +189611,20 @@
       "content" : [ ],
       "page" : 0,
       "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "mortgage-answered",
+    "method" : "GET",
+    "path" : "/api/assets?debtId=deb-0009",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 1,
       "totalElements" : 0,
       "totalPages" : 0
     }

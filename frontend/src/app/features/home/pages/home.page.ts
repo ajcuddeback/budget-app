@@ -6,6 +6,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
 import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
@@ -18,6 +19,7 @@ import { DebtCardComponent } from '../components/debt-card.component';
 import { EnvelopesCardComponent } from '../components/envelopes-card.component';
 import { GoalsCardComponent } from '../components/goals-card.component';
 import { CardState, HomeCardComponent } from '../components/home-card.component';
+import { NetWorthCardComponent } from '../components/net-worth-card.component';
 import { WhatsLeftCardComponent } from '../components/whats-left-card.component';
 
 /**
@@ -37,6 +39,7 @@ import { WhatsLeftCardComponent } from '../components/whats-left-card.component'
     EnvelopesCardComponent,
     GoalsCardComponent,
     HomeCardComponent,
+    NetWorthCardComponent,
     NoHouseholdComponent,
     WhatsLeftCardComponent,
   ],
@@ -53,6 +56,7 @@ export class HomePage {
   private readonly accountsService = inject(AccountsService);
   private readonly goalsService = inject(GoalsService);
   private readonly debtPlanService = inject(DebtPlanService);
+  private readonly assetsService = inject(AssetsService);
 
   private readonly now = new Date();
   protected readonly today = currentDate(this.now);
@@ -116,6 +120,19 @@ export class HomePage {
   protected readonly accountsState = computed(() => cardState(this.accounts));
   protected readonly goalsState = computed(() => cardState(this.goals));
   protected readonly debtState = computed(() => cardState(this.debt));
+
+  protected readonly netWorth = rxResource({
+    params: this.ask,
+    stream: () => this.assetsService.netWorth(),
+  });
+
+  /**
+   * Net worth is shown once the household has an asset, and never while unknown: a household that
+   * records no assets sees Home as it was, and a failed read does not add a card that says so.
+   */
+  protected readonly netWorthShown = computed(
+    () => this.netWorth.hasValue() && this.netWorth.value().assetCount > 0,
+  );
 
   /** A household with no debts has nothing for this card to say, so it is not shown. */
   protected readonly debtShown = computed(

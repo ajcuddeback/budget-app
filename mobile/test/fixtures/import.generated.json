@@ -581,6 +581,24 @@
     }
   }, {
     "state" : "viewer",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1422.0100",
+      "assets" : "0.0000",
+      "accounts" : "1422.0100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "viewer",
     "method" : "POST",
     "path" : "/api/imports/preview",
     "auth" : "viewer",
@@ -1162,6 +1180,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "ready",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1422.0100",
+      "assets" : "0.0000",
+      "accounts" : "1422.0100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "ready",
@@ -2301,6 +2337,24 @@
   }, {
     "state" : "imported",
     "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "4402.8100",
+      "assets" : "0.0000",
+      "accounts" : "4402.8100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "imported",
+    "method" : "GET",
     "path" : "/api/imports?page=0&size=10",
     "auth" : "owner",
     "request" : null,
@@ -2897,6 +2951,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "undone",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1422.0100",
+      "assets" : "0.0000",
+      "accounts" : "1422.0100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "undone",
@@ -3723,6 +3795,24 @@
       "currencies" : [ ],
       "version" : 0,
       "groups" : [ ]
+    }
+  }, {
+    "state" : "stale",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "1207.3100",
+      "assets" : "0.0000",
+      "accounts" : "1207.3100",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
     }
   }, {
     "state" : "stale",

@@ -10,6 +10,7 @@ import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.service.MetalPriceSource;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -49,16 +50,19 @@ public class AdminService {
     private final AdministratorAccess administrators;
     private final InstanceSettingsRepository settings;
     private final UserAccountRepository users;
+    private final MetalPriceSource metalPrices;
     private final String version;
 
     public AdminService(
             AdministratorAccess administrators,
             InstanceSettingsRepository settings,
             UserAccountRepository users,
+            MetalPriceSource metalPrices,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
         this.users = users;
+        this.metalPrices = metalPrices;
         this.version = version;
     }
 
@@ -114,6 +118,10 @@ public class AdminService {
         }
 
         applyOidc(current, changes);
+
+        if (changes.metalPricesEnabled() != null) {
+            current.allowMetalPrices(changes.metalPricesEnabled());
+        }
 
         // LAST, and deliberately: disabling password login is only legal once OIDC is on and an
         // OWNER has signed in through it, and a single request may be doing both. Applying it
@@ -306,10 +314,13 @@ public class AdminService {
         if (changes.oidcProvisioningEnabled() != null) {
             named.add("oidcProvisioningEnabled");
         }
+        if (changes.metalPricesEnabled() != null) {
+            named.add("metalPricesEnabled");
+        }
         return String.join(",", named);
     }
 
-    private static SettingsView view(InstanceSettings current) {
+    private SettingsView view(InstanceSettings current) {
         return new SettingsView(
                 current.isRegistrationOpen(),
                 current.isPasswordLoginEnabled(),
@@ -321,6 +332,8 @@ public class AdminService {
                 current.hasOidcClientSecret(),
                 current.isOidcProvisioningEnabled(),
                 current.oidcOwnerLoginAt(),
+                current.isMetalPricesEnabled(),
+                metalPrices.host(),
                 current.updatedAt(),
                 current.version());
     }

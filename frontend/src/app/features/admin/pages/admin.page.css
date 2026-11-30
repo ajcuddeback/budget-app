@@ -10,6 +10,18 @@
   padding-inline-start: var(--space-6);
 }
 
+/* Live metal prices sit inside "This instance", set off from the facts above by a rule. */
+.subsection {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-divider);
+}
+
+.subsection-title {
+  font-size: 1.125rem;
+  margin-block-end: var(--space-3);
+}
+
 .conflict-actions {
   margin-block-start: var(--space-2);
 }

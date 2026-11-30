@@ -112,6 +112,7 @@ describe('App', () => {
       'Bills',
       'Debt plan',
       'Goals',
+      'Assets',
       'Envelopes',
       'Categories',
       'Insights',

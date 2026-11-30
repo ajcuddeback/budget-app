@@ -77,6 +77,9 @@ services:
       # startup with an authentication error rather than quietly connecting as something else.
       DB_APP_USER:
       DB_APP_PASSWORD:
+      # Where live metal prices come from, when an administrator turns them on (ADR-0050). Unset,
+      # it is https://api.gold-api.com; the app refuses anything but an https:// address.
+      BUDGETOWL_METAL_PRICES_BASE_URL:
     expose:
       - "8080"
     healthcheck:

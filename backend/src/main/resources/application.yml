@@ -133,6 +133,16 @@ budgetowl:
     ofx-maximum-name-length: 64
     ofx-maximum-leaf-length: 1024
     parse-deadline: 15s
+  # Live metal prices (docs/features/assets.md, ADR-0050). Nothing is fetched until the instance
+  # administrator switches them on in the admin console. The base URL is set here, by the
+  # environment, and by nothing a request can reach: https only, checked at start-up.
+  metal-prices:
+    base-url: ${BUDGETOWL_METAL_PRICES_BASE_URL:https://api.gold-api.com}
+    scheduler-enabled: true
+    check-interval: 5m
+    refresh-after: 4h
+    connect-timeout: 5s
+    request-timeout: 10s
 
 logging:
   level:

@@ -17,4 +17,5 @@ public record SettingsChanges(
         String oidcClientId,
         Change<String> oidcClientSecret,
         Boolean oidcProvisioningEnabled,
+        Boolean metalPricesEnabled,
         long version) {}

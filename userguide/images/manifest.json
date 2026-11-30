@@ -2408,7 +2408,7 @@
     "guide": "see-who-can-sign-in",
     "caption": "The Accounts block listing four people, one tagged Administrator, one tagged Disabled.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "1280x720"
   },
   {
@@ -2417,25 +2417,25 @@
     "guide": "see-who-can-sign-in",
     "caption": "The Admin link at the end of the navigation bar.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "1280x720"
   },
   {
     "name": "see-who-can-sign-in--admin-page",
     "file": "userguide/images/see-who-can-sign-in--admin-page.png",
     "guide": "see-who-can-sign-in",
-    "caption": "The whole Administration screen: This instance, Signing in, and Accounts.",
+    "caption": "The whole Administration screen: This instance with Live metal prices, Signing in, and Accounts.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "1280x720"
   },
   {
     "name": "see-who-can-sign-in--instance",
     "file": "userguide/images/see-who-can-sign-in--instance.png",
     "guide": "see-who-can-sign-in",
-    "caption": "The This instance block: version, when the server was set up, who administers it, and how many accounts exist.",
+    "caption": "The This instance block: version, when the server was set up, who administers it, how many accounts exist, and the Live metal prices switch.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "1280x720"
   },
   {
@@ -2445,6 +2445,42 @@
     "caption": "The navigation bar as somebody who is not the administrator: no Admin link.",
     "capturedAt": "2026-11-30",
     "commit": "eb05c52",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-your-net-worth--home-card",
+    "file": "userguide/images/see-your-net-worth--home-card.png",
+    "guide": "see-your-net-worth",
+    "caption": "The Net worth card on Home: $8,585.12, with assets, accounts and debts underneath.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-your-net-worth--not-in-total",
+    "file": "userguide/images/see-your-net-worth--not-in-total.png",
+    "guide": "see-your-net-worth",
+    "caption": "The Not in this total card listing Berlin Savings in euros.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-your-net-worth--page",
+    "file": "userguide/images/see-your-net-worth--page.png",
+    "guide": "see-your-net-worth",
+    "caption": "The Net worth page: net worth today with assets, accounts and debts, assets by kind, the Berlin Savings account not in the total, and what the assets were worth each month.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-your-net-worth--trend",
+    "file": "userguide/images/see-your-net-worth--trend.png",
+    "guide": "see-your-net-worth",
+    "caption": "What your assets were worth: a line from June to August 2026 and a table of the three month-end figures.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
     "viewport": "1280x720"
   },
   {
@@ -2502,12 +2538,94 @@
     "viewport": "1280x720"
   },
   {
+    "name": "track-what-you-own--add-button",
+    "file": "userguide/images/track-what-you-own--add-button.png",
+    "guide": "track-what-you-own",
+    "caption": "The Add an asset button at the top of the Assets page.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "track-what-you-own--add-dialog",
+    "file": "userguide/images/track-what-you-own--add-dialog.png",
+    "guide": "track-what-you-own",
+    "caption": "The Add an asset window filled in for a home: what it is, its name, a value of 410000 and the date that value is from, with a choice of the loan it secures.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "track-what-you-own--add-metal",
+    "file": "userguide/images/track-what-you-own--add-metal.png",
+    "guide": "track-what-you-own",
+    "caption": "The Add an asset window filled in for two troy ounces of 22 carat gold, valued at the live spot price, so it asks for no value of its own.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "track-what-you-own--assets-link",
+    "file": "userguide/images/track-what-you-own--assets-link.png",
+    "guide": "track-what-you-own",
+    "caption": "The Assets link in the navigation bar.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "track-what-you-own--debt-equity",
+    "file": "userguide/images/track-what-you-own--debt-equity.png",
+    "guide": "track-what-you-own",
+    "caption": "The car loan’s page, with the line under its balance saying the Subaru Outback’s equity, its value and what the loan owes.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "track-what-you-own--list",
+    "file": "userguide/images/track-what-you-own--list.png",
+    "guide": "track-what-you-own",
+    "caption": "The Assets page: the Subaru Outback under Vehicles with its equity against the car loan, gold sovereigns and silver bars under Precious metals at the spot price, and a guitar under Other assets.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "track-what-you-own--phone",
+    "file": "userguide/images/track-what-you-own--phone.png",
+    "guide": "track-what-you-own",
+    "caption": "The Assets screen in the app: the Subaru Outback under Vehicles with its equity against the car loan, and gold sovereigns under Precious metals at the spot price.",
+    "capturedAt": "2026-11-30",
+    "commit": "c7bbec6",
+    "viewport": "390x844",
+    "source": "mobile/test/goldens/png/assets__light.png"
+  },
+  {
+    "name": "turn-on-live-metal-prices--off",
+    "file": "userguide/images/turn-on-live-metal-prices--off.png",
+    "guide": "turn-on-live-metal-prices",
+    "caption": "The Live metal prices part of Admin, switched off, saying exactly what the server would send and to which address.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "turn-on-live-metal-prices--on",
+    "file": "userguide/images/turn-on-live-metal-prices--on.png",
+    "guide": "turn-on-live-metal-prices",
+    "caption": "Live metal prices switched on, with the confirmation and a button to turn them off again.",
+    "capturedAt": "2026-11-30",
+    "commit": "1b826bf",
+    "viewport": "1280x720"
+  },
+  {
     "name": "use-budget-owl-on-your-phone--authority-missing",
     "file": "userguide/images/use-budget-owl-on-your-phone--authority-missing.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
@@ -2517,7 +2635,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
@@ -2527,7 +2645,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
@@ -2537,7 +2655,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect__light.png"
   },
@@ -2547,7 +2665,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices__light.png"
   },
@@ -2557,7 +2675,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
@@ -2567,7 +2685,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Home: the weekly check-in, What's left this month, and the bills coming up, two of them overdue.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home__light.png"
   },
@@ -2577,7 +2695,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices-household__light.png"
   },
@@ -2587,7 +2705,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
@@ -2597,7 +2715,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
@@ -2605,9 +2723,9 @@
     "name": "use-budget-owl-on-your-phone--more",
     "file": "userguide/images/use-budget-owl-on-your-phone--more.png",
     "guide": "use-budget-owl-on-your-phone",
-    "caption": "The More tab: Check-in, Debt plan, Goals, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
+    "caption": "The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
@@ -2617,7 +2735,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
@@ -2627,7 +2745,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
@@ -2637,7 +2755,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
@@ -2647,7 +2765,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
@@ -2657,7 +2775,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Transactions tab, with the Record a transaction button and the five tabs along the bottom.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
@@ -2667,7 +2785,7 @@
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
     "capturedAt": "2026-11-30",
-    "commit": "eb05c52",
+    "commit": "c7bbec6",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pinned__light.png"
   },

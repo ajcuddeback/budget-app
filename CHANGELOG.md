@@ -82,6 +82,19 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   SHA-256 checksum. Install Obtainium and add `https://github.com/ajcuddeback/budget-app`; the
   phone page of the user guide has the steps. A build of your own still works, and says it is
   signed with your computer's key. (#38)
+- **Assets and net worth.** Record what you own that isn't in an account: a home, a car, gold,
+  silver, platinum, palladium or anything else, each at a value and the date it is from. Link a
+  home or car to the loan it secures and both pages show your equity. A metal holding is its
+  weight, in troy ounces or grams, and its purity. The new **Net worth** page adds assets and
+  your open accounts and takes off your debts, counting each thing once, and shows what your
+  assets were worth at each month's end; Home gains a small Net worth card once you have an asset.
+  On the web and on the phone. See [Track what you own](userguide/features/track-what-you-own.md)
+  and [See your net worth](userguide/features/see-your-net-worth.md). (#36)
+- **Live metal prices, off unless you turn them on.** An administrator can switch them on in
+  Admin → This instance, which says exactly what is sent: your server asks
+  `api.gold-api.com` for the spot price of each metal, one request per metal carrying only its
+  symbol, at most every four hours. Nothing about your holdings, accounts or household is sent.
+  See [Turn on live metal prices](userguide/features/turn-on-live-metal-prices.md). (#36)
 
 ### Fixed
 
@@ -126,6 +139,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   nothing on the server changes, and signing out first ends that phone's old sign-in (otherwise
   sign it out from Devices on the web). From then on each release updates the last. As before,
   upgrade the server before accepting a phone update. (#38)
+- Assets add three tables and one setting. After upgrading you have no assets, net worth equals
+  your open accounts less your debts, and live metal prices are **off**: your server makes no new
+  outbound request until an administrator turns them on. To point it at a different price source
+  of the same shape, set `BUDGETOWL_METAL_PRICES_BASE_URL` (HTTPS only). Upgrade the server before
+  installing the new phone app; an older phone simply has no Assets screen. (#36)
 
 ## [0.4.0] - 2026-11-29
 

@@ -28,7 +28,11 @@ Owl** and created the very first account on it. That person, and only that perso
 The first block is four facts about the server itself. **Instance** is the word Budget Owl uses
 for this installation of it — the one running on your hardware.
 
-![The This instance block: Version 0.1.0, Set up Jun 1 2026 8:55 AM, Administrator Alex Rivera alex@example.test, Accounts 4.](../images/see-who-can-sign-in--instance.png)
+![The This instance block: Version 0.1.0, Set up Jun 1 2026 8:55 AM, Administrator Alex Rivera alex@example.test, Accounts 4, and under them Live metal prices, switched off.](../images/see-who-can-sign-in--instance.png)
+
+Under the four facts is **Live metal prices**. It's off until you turn it on, and it says exactly
+what your server would send and where. See
+[Turn on live metal prices](turn-on-live-metal-prices.md).
 
 | What it says      | What it means                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------ |

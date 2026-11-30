@@ -84,6 +84,20 @@
             }
           </app-home-card>
         }
+
+        @if (netWorthShown()) {
+          <app-home-card
+            heading="home.netWorth.heading"
+            headingId="home-net-worth-heading"
+            link="/net-worth"
+            [state]="'ready'"
+            (retry)="netWorth.reload()"
+          >
+            @if (netWorth.hasValue()) {
+              <app-net-worth-card [worth]="netWorth.value()" />
+            }
+          </app-home-card>
+        }
       </div>
     </div>
   }

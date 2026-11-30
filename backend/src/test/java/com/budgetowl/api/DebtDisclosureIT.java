@@ -94,6 +94,8 @@ class DebtDisclosureIT extends ApiTestBase {
                     Pattern.compile("219734\\.56"), // the balance
                     Pattern.compile("251873\\.12")); // the original balance
 
+    private static final String HIBERNATE_SESSION_METRICS = "org.hibernate.session.metrics ";
+
     @Test
     void logs_none_of_a_bills_split_its_own_extra_its_term_or_its_schedule_at_debug() {
         captureLogs(Level.DEBUG);
@@ -161,8 +163,11 @@ class DebtDisclosureIT extends ApiTestBase {
         assertThat(household.owner().get("/api/debt-plan").status()).isEqualTo(200);
 
         assertThat(lines()).as("the journey logged nothing, so this proves nothing").isNotEmpty();
+        // Hibernate's session metrics are only timings and counts, and a timing such as "293 ns"
+        // matches the term's sentinel by chance; nothing a household entered can reach them.
         assertThat(
                         lines().stream()
+                                .filter(line -> !line.startsWith(HIBERNATE_SESSION_METRICS))
                                 .filter(
                                         line ->
                                                 FIGURES_NEVER_LOGGED.stream()

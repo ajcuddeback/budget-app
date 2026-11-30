@@ -47,6 +47,7 @@ public final class AdminResponses {
      * @param oidcClientSecretSet whether one is configured. The only thing said about it
      * @param passwordLoginLocked whether the switch cannot be used yet, so the console can state
      *     the rule beside it instead of offering a control that fails
+     * @param metalPricesSource the host the server asks for spot prices while they are on
      */
     public record SettingsResponse(
             boolean registrationOpen,
@@ -58,6 +59,8 @@ public final class AdminResponses {
             boolean oidcClientSecretSet,
             boolean oidcProvisioningEnabled,
             Instant oidcOwnerLoginAt,
+            boolean metalPricesEnabled,
+            String metalPricesSource,
             Instant updatedAt,
             long version) {
 
@@ -72,6 +75,8 @@ public final class AdminResponses {
                     view.oidcClientSecretSet(),
                     view.oidcProvisioningEnabled(),
                     view.oidcOwnerLoginAt(),
+                    view.metalPricesEnabled(),
+                    view.metalPricesSource(),
                     view.updatedAt(),
                     view.version());
         }

@@ -1,0 +1,322 @@
+import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
+import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/assets/data/assets_repository.dart';
+import 'package:budget_owl/features/assets/domain/asset.dart';
+import 'package:budget_owl/features/assets/presentation/asset_text.dart';
+import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/widgets/plan_widgets.dart';
+import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/validation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Add an asset, or edit one (assets.md) — the web's asset dialog.
+///
+/// - **The kind is chosen once.** A metal holding asks for its metal, weight, unit and purity.
+/// - **A live price is offered only for a metal**, and only while the administrator has live
+///   prices on; otherwise the sheet says why. A live holding is in USD, so no currency is asked.
+/// - **The secured debt is picked from a list**, never guessed from a name or a type.
+class AssetSheet extends ConsumerStatefulWidget {
+  const AssetSheet({
+    required this.debts,
+    required this.takenDebtIds,
+    required this.baseCurrency,
+    required this.livePrices,
+    this.asset,
+    super.key,
+  });
+
+  final Asset? asset;
+  final List<Debt> debts;
+  final Set<String> takenDebtIds;
+  final String baseCurrency;
+  final bool livePrices;
+
+  @override
+  ConsumerState<AssetSheet> createState() => _AssetSheetState();
+}
+
+class _AssetSheetState extends ConsumerState<AssetSheet> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.asset?.name ?? '');
+  late final _value = TextEditingController(
+    text: widget.asset?.value != null && !(widget.asset?.isLive ?? false)
+        ? trimAmount(widget.asset!.value!)
+        : '',
+  );
+  late final _quantity = TextEditingController(text: trimDecimal(widget.asset?.quantity ?? ''));
+  late final _purity = TextEditingController(text: trimDecimal(widget.asset?.purity ?? ''));
+  final _currency = TextEditingController();
+  final _note = TextEditingController();
+  late String _kind = widget.asset?.kind ?? 'PROPERTY';
+  late String _valuation = widget.asset?.valuation ?? 'MANUAL';
+  late String? _metal = widget.asset?.metal;
+  late String _unit = widget.asset?.unit ?? 'TROY_OUNCE';
+  late String? _debtId = widget.asset?.debtId;
+  late String _asOf = widget.asset?.valueAsOf ?? '';
+  AppError? _error;
+  bool _busy = false;
+
+  bool get _adding => widget.asset == null;
+  bool get _metalKind => _kind == 'PRECIOUS_METAL';
+  bool get _manual => !_metalKind || _valuation == 'MANUAL';
+  bool get _liveOffered => widget.livePrices || (widget.asset?.isLive ?? false);
+
+  @override
+  void initState() {
+    super.initState();
+    _note.text = widget.asset?.note ?? '';
+    if (_asOf.isEmpty) _asOf = CalendarDate.of(ref.read(clockProvider)()).toString();
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_name, _value, _quantity, _purity, _currency, _note]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  AssetForm get _formValue => AssetForm(
+    name: _name.text,
+    kind: _kind,
+    valuation: _metalKind ? _valuation : 'MANUAL',
+    value: _value.text,
+    valueAsOf: _asOf,
+    currency: _adding ? _currency.text : '',
+    metal: _metal,
+    quantity: _quantity.text,
+    unit: _unit,
+    purity: _purity.text,
+    debtId: _debtId,
+    note: _note.text,
+  );
+
+  Future<void> _pickDate() async {
+    final today = ref.read(clockProvider)();
+    final initial = DateTime.tryParse(_asOf) ?? today;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: today,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _asOf = CalendarDate.of(picked).toString());
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final l = context.l10n;
+    final form = _formValue;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final writer = ref.read(assetsWriterProvider);
+      final asset = widget.asset;
+      if (asset == null) {
+        await writer.create(form);
+        if (mounted) Navigator.of(context).pop(l.assets_created(form.name.trim()));
+      } else {
+        final sent = await writer.update(asset, form);
+        if (mounted) Navigator.of(context).pop(sent ? l.assets_saved(form.name.trim()) : null);
+      }
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String? _required(String? typed) =>
+      (typed ?? '').trim().isEmpty ? context.l10n.validation_required : null;
+
+  String? _decimal(String? typed, RegExp shape) {
+    final text = (typed ?? '').trim();
+    if (text.isEmpty) return context.l10n.validation_required;
+    return shape.hasMatch(text) ? null : context.l10n.validation_positiveAmount;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final online = canWriteNow(ref);
+    final own = widget.asset?.debtId;
+    final debts = widget.debts
+        .where((d) => d.id == own || (!d.archived && !widget.takenDebtIds.contains(d.id)))
+        .toList();
+    final ownMissing = own != null && !debts.any((d) => d.id == own);
+    return SheetFrame(
+      title: _adding ? l.assets_dialog_addTitle : l.assets_dialog_editTitle,
+      busy: _busy,
+      formKey: _form,
+      error: _error,
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: _kind,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: l.assets_field_kind),
+          items: [
+            for (final kind in assetKinds)
+              DropdownMenuItem(value: kind, child: Text(kindLabel(l, kind))),
+          ],
+          onChanged: _adding ? (kind) => setState(() => _kind = kind ?? _kind) : null,
+        ),
+        fieldGap,
+        TextFormField(
+          controller: _name,
+          maxLength: 60,
+          decoration: InputDecoration(labelText: l.assets_field_name),
+          validator: _required,
+        ),
+        if (_metalKind) ...[
+          fieldGap,
+          DropdownButtonFormField<String>(
+            initialValue: _metal,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.assets_field_metal),
+            hint: Text(l.assets_field_chooseMetal),
+            items: [
+              for (final metal in metals)
+                DropdownMenuItem(value: metal, child: Text(metalLabel(l, metal))),
+            ],
+            validator: (metal) => metal == null ? l.validation_required : null,
+            onChanged: (metal) => setState(() => _metal = metal),
+          ),
+          fieldGap,
+          TextFormField(
+            controller: _quantity,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(labelText: l.assets_field_quantity),
+            validator: (v) => _decimal(v, RegExp(r'^\d{1,9}(\.\d{1,6})?$')),
+          ),
+          fieldGap,
+          DropdownButtonFormField<String>(
+            initialValue: _unit,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.assets_field_unit),
+            items: [
+              for (final unit in massUnits)
+                DropdownMenuItem(value: unit, child: Text(unitLabel(l, unit))),
+            ],
+            onChanged: (unit) => setState(() => _unit = unit ?? _unit),
+          ),
+          fieldGap,
+          TextFormField(
+            controller: _purity,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l.assets_field_purity,
+              helperText: l.assets_field_purityHint,
+              helperMaxLines: 3,
+            ),
+            validator: (v) => _decimal(v, RegExp(r'^(0(\.\d{1,4})?|1(\.0{1,4})?)$')),
+          ),
+          fieldGap,
+          Text(l.assets_field_valuation, style: Theme.of(context).textTheme.titleSmall),
+          RadioGroup<String>(
+            groupValue: _valuation,
+            onChanged: (v) => setState(() => _valuation = v ?? _valuation),
+            child: Column(
+              children: [
+                RadioListTile<String>(
+                  value: 'MANUAL',
+                  title: Text(l.assets_valuation_MANUAL),
+                  contentPadding: EdgeInsetsDirectional.zero,
+                ),
+                if (_liveOffered)
+                  RadioListTile<String>(
+                    value: 'LIVE_PRICE',
+                    title: Text(l.assets_valuation_LIVE_PRICE),
+                    contentPadding: EdgeInsetsDirectional.zero,
+                  ),
+              ],
+            ),
+          ),
+          CardNote(_liveOffered ? l.assets_field_liveHint : l.assets_field_liveOff),
+        ],
+        if (_manual) ...[
+          fieldGap,
+          TextFormField(
+            controller: _value,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(labelText: l.assets_field_value),
+            validator: (value) => amountProblem(context, value),
+          ),
+          fieldGap,
+          InkWell(
+            onTap: _pickDate,
+            child: InputDecorator(
+              decoration: InputDecoration(
+                labelText: l.assets_field_valueAsOf,
+                suffixIcon: const Icon(Icons.calendar_today_outlined),
+              ),
+              child: Text(context.date(CalendarDate.parse(_asOf))),
+            ),
+          ),
+          if (_adding) ...[
+            fieldGap,
+            TextFormField(
+              controller: _currency,
+              maxLength: 3,
+              textCapitalization: TextCapitalization.characters,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: l.assets_field_currency,
+                hintText: l.assets_field_currencyDefault(widget.baseCurrency),
+                helperText: l.assets_field_currencyHint,
+              ),
+              validator: (value) =>
+                  (value ?? '').trim().isEmpty ? null : Rules.currency(l, value ?? ''),
+            ),
+          ],
+        ],
+        fieldGap,
+        DropdownButtonFormField<String?>(
+          initialValue: _debtId,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l.assets_field_debt,
+            helperText: l.assets_field_debtHint,
+            helperMaxLines: 3,
+          ),
+          items: [
+            DropdownMenuItem<String?>(child: Text(l.assets_field_noDebt)),
+            for (final d in debts) DropdownMenuItem<String?>(value: d.id, child: Text(d.name)),
+            if (ownMissing)
+              DropdownMenuItem<String?>(value: own, child: Text(widget.asset?.debtName ?? '')),
+          ],
+          onChanged: (id) => setState(() => _debtId = id),
+        ),
+        fieldGap,
+        TextFormField(
+          controller: _note,
+          maxLength: 500,
+          maxLines: 2,
+          decoration: InputDecoration(labelText: l.assets_field_note),
+        ),
+        fieldGap,
+        FilledButton(
+          onPressed: _busy || !online ? null : _save,
+          child: Text(_busy ? l.common_saving : (_adding ? l.assets_add : l.common_save)),
+        ),
+        const OfflineNote(),
+        const SizedBox(height: SpaceTokens.s4),
+      ],
+    );
+  }
+}

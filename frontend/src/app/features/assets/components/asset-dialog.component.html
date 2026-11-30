@@ -1,0 +1,184 @@
+<dialog appModal class="dialog" aria-labelledby="asset-dialog-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="asset-dialog-title">
+      {{ (adding() ? 'assets.dialog.addTitle' : 'assets.dialog.editTitle') | t }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    <div class="field">
+      <label for="asset-kind">{{ 'assets.field.kind' | t }}</label>
+      <select id="asset-kind" class="input" formControlName="kind">
+        @for (kind of kinds; track kind) {
+          <option [value]="kind">{{ kindKey[kind] | t }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="asset-name">{{ 'assets.field.name' | t }}</label>
+      <input
+        id="asset-name"
+        class="input"
+        type="text"
+        maxlength="60"
+        autocomplete="off"
+        formControlName="name"
+        aria-describedby="asset-name-error"
+        [attr.aria-invalid]="
+          form.controls.name.invalid && form.controls.name.touched ? 'true' : null
+        "
+      />
+      <app-field-error [control]="form.controls.name" errorId="asset-name-error" />
+    </div>
+
+    @if (isMetal()) {
+      <div class="field">
+        <label for="asset-metal">{{ 'assets.field.metal' | t }}</label>
+        <select
+          id="asset-metal"
+          class="input"
+          formControlName="metal"
+          aria-describedby="asset-metal-error"
+        >
+          <option value="">{{ 'assets.field.chooseMetal' | t }}</option>
+          @for (metal of metals; track metal) {
+            <option [value]="metal">{{ metalKey[metal] | t }}</option>
+          }
+        </select>
+        <app-field-error [control]="form.controls.metal" errorId="asset-metal-error" />
+      </div>
+
+      <div class="cluster metal-weight">
+        <div class="field">
+          <label for="asset-quantity">{{ 'assets.field.quantity' | t }}</label>
+          <!-- type="text" with inputmode="decimal", never type="number" (ADR-0006). -->
+          <input
+            id="asset-quantity"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            formControlName="quantity"
+            aria-describedby="asset-quantity-error"
+          />
+          <app-field-error [control]="form.controls.quantity" errorId="asset-quantity-error" />
+        </div>
+        <div class="field">
+          <label for="asset-unit">{{ 'assets.field.unit' | t }}</label>
+          <select id="asset-unit" class="input" formControlName="unit">
+            @for (unit of units; track unit) {
+              <option [value]="unit">{{ unitKey[unit] | t }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="asset-purity">{{ 'assets.field.purity' | t }}</label>
+        <input
+          id="asset-purity"
+          class="input"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          formControlName="purity"
+          aria-describedby="asset-purity-hint asset-purity-error"
+        />
+        <p class="field-hint" id="asset-purity-hint">{{ 'assets.field.purityHint' | t }}</p>
+        <app-field-error [control]="form.controls.purity" errorId="asset-purity-error" />
+      </div>
+
+      <fieldset class="field">
+        <legend class="field-label">{{ 'assets.field.valuation' | t }}</legend>
+        <label class="checkbox">
+          <input type="radio" formControlName="valuation" value="MANUAL" />
+          {{ 'assets.valuation.MANUAL' | t }}
+        </label>
+        @if (liveOffered()) {
+          <label class="checkbox">
+            <input type="radio" formControlName="valuation" value="LIVE_PRICE" />
+            {{ 'assets.valuation.LIVE_PRICE' | t }}
+          </label>
+        }
+        <p class="field-hint">
+          {{ (liveOffered() ? 'assets.field.liveHint' : 'assets.field.liveOff') | t }}
+        </p>
+      </fieldset>
+    }
+
+    @if (isManual()) {
+      <div class="cluster metal-weight">
+        <div class="field">
+          <label for="asset-value">{{ 'assets.field.value' | t }}</label>
+          <input
+            id="asset-value"
+            class="input"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            formControlName="value"
+            aria-describedby="asset-value-error"
+          />
+          <app-field-error [control]="form.controls.value" errorId="asset-value-error" />
+        </div>
+        <div class="field">
+          <label for="asset-as-of">{{ 'assets.field.valueAsOf' | t }}</label>
+          <input
+            id="asset-as-of"
+            class="input"
+            type="date"
+            formControlName="valueAsOf"
+            aria-describedby="asset-as-of-error"
+          />
+          <app-field-error [control]="form.controls.valueAsOf" errorId="asset-as-of-error" />
+        </div>
+      </div>
+      @if (adding()) {
+        <app-currency-field
+          [control]="form.controls.currency"
+          fieldId="asset-currency"
+          [label]="'assets.field.currency' | t"
+          [hint]="'assets.field.currencyHint' | t"
+          [emptyLabel]="'assets.field.currencyDefault' | t: { currency: baseCurrency() }"
+        />
+      }
+    }
+
+    <div class="field">
+      <label for="asset-debt">{{ 'assets.field.debt' | t }}</label>
+      <select
+        id="asset-debt"
+        class="input"
+        formControlName="debtId"
+        aria-describedby="asset-debt-hint"
+      >
+        <option value="">{{ 'assets.field.noDebt' | t }}</option>
+        @for (debt of choosableDebts(); track debt.id) {
+          <option [value]="debt.id">{{ debt.name }}</option>
+        }
+      </select>
+      <p class="field-hint" id="asset-debt-hint">{{ 'assets.field.debtHint' | t }}</p>
+    </div>
+
+    <div class="field">
+      <label for="asset-note">{{ 'assets.field.note' | t }}</label>
+      <textarea
+        id="asset-note"
+        class="input"
+        rows="2"
+        maxlength="500"
+        formControlName="note"
+      ></textarea>
+    </div>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ submitLabel() | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

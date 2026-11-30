@@ -19,19 +19,20 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The phone's Bills &amp; income, Debt plan and Goals fixtures (slice 15, phase 2), <b>from the
- * real application</b>.
+ * The phone's Bills &amp; income, Debt plan, Goals and Assets fixtures, <b>from the real
+ * application</b>.
  *
- * <p>The mobile twin of {@link DemoFixtureIT}'s mobile section, in a class of its own so the areas
- * phase 2 builds in parallel each record their own file. Every response in {@code
- * mobile/test/fixtures/{bills,debt,goals}.generated.json} is one the API returned to the request
- * the app makes: a "what's left" figure, a payoff month, a payment's interest split or a goal's
- * projection drawn in a golden is the server's arithmetic, never a hand's.
+ * <p>The mobile twin of {@link DemoFixtureIT}'s mobile section, in a class of its own so each area
+ * records its own file. Every response in {@code
+ * mobile/test/fixtures/{bills,debt,goals,assets}.generated.json} is one the API returned to the
+ * request the app makes: a "what's left" figure, a payoff month, a payment's interest split or a
+ * goal's projection drawn in a golden is the server's arithmetic, never a hand's.
  *
  * <p><b>One household, told three ways.</b> Each test seeds the same "plans household" through the
  * API — bills on every schedule, a fortnightly wage, the designs' three debts with the car payment
@@ -52,6 +53,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 @Import(DemoFixtureIT.DemoClock.class)
+@TestPropertySource(properties = DemoFixtureIT.DEMO_PRICE_SOURCE)
 class MobilePlansFixtureIT extends ApiTestBase {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
@@ -750,6 +752,8 @@ class MobilePlansFixtureIT extends ApiTestBase {
             String path = "/api/debts/" + plans.id(debt);
             record.send(who, "GET", path, null);
             record.send(who, "GET", path + "/payments" + FIRST_PAGE, null);
+            // The equity line's read: no asset secures a demo debt, so it says nothing.
+            record.send(who, "GET", "/api/assets?debtId=" + plans.id(debt), null);
         }
     }
 
@@ -995,6 +999,200 @@ class MobilePlansFixtureIT extends ApiTestBase {
             record.send(who, "GET", path, null);
             record.send(who, "GET", path + "/contribution-plan" + FIRST_PAGE, null);
             record.send(who, "GET", path + "/contributions" + FIRST_PAGE, null);
+        }
+    }
+
+    // =============================================================================== assets
+
+    private static final String ASSETS = "/api/assets?page=0&size=200";
+
+    @Test
+    void the_committed_mobile_asset_fixtures_are_what_the_application_returns() throws IOException {
+        clock.moveTo(Instant.now());
+        Household household = seedHousehold("USD");
+        Phones phones = issuePhones();
+        clock.moveTo(DemoFixtureIT.DEMO_TODAY);
+
+        MobileRecorder record = new MobileRecorder();
+        phones.hide(record);
+        record.in("*");
+        record.send(Caller.stranger(anonymous()), "GET", "/api/meta", null);
+
+        record.in("empty");
+        readAssets(record, phones.owner(), null, List.of());
+
+        Plans plans = seedThePlans(household);
+        seedTheAssets(household.owner(), plans);
+        Caller owner = phones.owner();
+        List<String> assets = new ArrayList<>(List.of("ast-0001", "ast-0002", "ast-0003"));
+
+        record.in("plans");
+        readAssets(record, owner, plans, assets);
+        // The car loan's page, whose equity line names the car that secures it.
+        readDebtPlan(record, owner);
+        readDebtDetails(record, owner, plans, List.of("deb-0002"));
+
+        record.in("viewer");
+        readAssets(record, phones.viewer(), plans, assets);
+        record.send(
+                phones.viewer(),
+                "POST",
+                "/api/assets",
+                "{\"name\":\"Bike\",\"kind\":\"OTHER\",\"valuation\":\"MANUAL\","
+                        + "\"value\":\"900\",\"valueAsOf\":\""
+                        + TODAY
+                        + "\"}");
+
+        ApiResponse bike =
+                assetStep(
+                        record,
+                        owner,
+                        plans,
+                        assets,
+                        "plans",
+                        "asset-added",
+                        "POST",
+                        "/api/assets",
+                        "{\"name\":\"Bike\",\"kind\":\"OTHER\",\"valuation\":\"MANUAL\","
+                                + "\"value\":\"900\",\"valueAsOf\":\""
+                                + TODAY
+                                + "\"}");
+        UUID bikeId = id(bike);
+        plans.ids().put("ast-0004", bikeId);
+        plans.stable().put(bikeId, "ast-0004");
+        assets.add("ast-0004");
+        record.in("asset-added");
+        readAssets(record, owner, plans, assets);
+
+        String guitar = "/api/assets/" + plans.id("ast-0003");
+        assetStep(
+                record,
+                owner,
+                plans,
+                assets,
+                "asset-added",
+                "value-updated",
+                "PATCH",
+                guitar,
+                "{\"value\":\"4400\",\"valueAsOf\":\""
+                        + TODAY
+                        + "\",\"version\":"
+                        + version(owner, guitar)
+                        + "}");
+        assets.remove("ast-0004");
+        assetStep(
+                record,
+                owner,
+                plans,
+                assets,
+                "value-updated",
+                "deleted",
+                "DELETE",
+                "/api/assets/" + bikeId,
+                null);
+
+        write(record, plans, "assets");
+    }
+
+    private ApiResponse assetStep(
+            MobileRecorder record,
+            Caller who,
+            Plans plans,
+            List<String> assets,
+            String from,
+            String to,
+            String method,
+            String path,
+            String body) {
+        record.in(from);
+        ApiResponse response = record.sendThen(to, who, method, path, body);
+        if (response.status() >= 300) {
+            throw new AssertionError(method + " " + path + " failed: " + response.body());
+        }
+        record.in(to);
+        readAssets(record, who, plans, assets);
+        return response;
+    }
+
+    /**
+     * Home, the Assets screen, the sheet's reads (the debts it offers, whether live prices are on)
+     * and every asset's history; {@code /api/net-worth} is one of Home's reads.
+     */
+    private static void readAssets(
+            MobileRecorder record, Caller who, Plans plans, List<String> assets) {
+        readHome(record, who);
+        record.send(who, "GET", ASSETS, null);
+        record.send(who, "GET", DEBTS, null);
+        record.send(who, "GET", "/api/metal-prices", null);
+        for (String asset : assets) {
+            record.send(who, "GET", "/api/assets/" + plans.id(asset) + "/values", null);
+        }
+    }
+
+    /**
+     * The plans household's assets, with live prices switched on and the spot prices written
+     * straight into {@code metal_prices}, as the background refresh would: the car, secured by the
+     * car loan and revalued once; gold sovereigns at the live price; and a guitar.
+     */
+    private void seedTheAssets(ApiClient owner, Plans plans) {
+        jdbc.update("UPDATE instance_settings SET metal_prices_enabled = true");
+        String[][] prices = {
+            {"GOLD", "2026-06-30", "2302.40", "2026-06-30T20:00:00Z"},
+            {"GOLD", "2026-07-31", "2318.75", "2026-07-31T20:00:00Z"},
+            {"GOLD", "2026-08-20", "2341.10", "2026-08-20T09:12:00Z"}
+        };
+        for (String[] price : prices) {
+            jdbc.update(
+                    "INSERT INTO metal_prices (metal, price_day, price, currency, taken_at,"
+                            + " fetched_at) VALUES (?, ?::date, ?::numeric, 'USD', ?::timestamptz,"
+                            + " ?::timestamptz)",
+                    price[0],
+                    price[1],
+                    price[2],
+                    price[3],
+                    price[3]);
+        }
+        UUID car =
+                id(
+                        created(
+                                owner.post(
+                                        "/api/assets",
+                                        """
+                                        {"name":"Subaru Outback","kind":"VEHICLE",
+                                         "valuation":"MANUAL","value":"17200.00",
+                                         "valueAsOf":"2026-06-01","debtId":"%s"}
+                                        """
+                                                .formatted(plans.id("deb-0002")))));
+        ok(
+                owner.patch(
+                        "/api/assets/" + car,
+                        "{\"value\":\"16500.00\",\"valueAsOf\":\"2026-08-15\",\"version\":"
+                                + version(owner, "/api/assets/" + car)
+                                + "}"));
+        UUID sovereigns =
+                id(
+                        created(
+                                owner.post(
+                                        "/api/assets",
+                                        """
+                                        {"name":"Gold sovereigns","kind":"PRECIOUS_METAL",
+                                         "valuation":"LIVE_PRICE","metal":"GOLD",
+                                         "quantity":"79.880000","unit":"GRAM","purity":"0.9167"}
+                                        """)));
+        UUID guitar =
+                id(
+                        created(
+                                owner.post(
+                                        "/api/assets",
+                                        """
+                                        {"name":"1968 Gibson guitar","kind":"OTHER",
+                                         "valuation":"MANUAL","value":"4200.00",
+                                         "valueAsOf":"2026-07-12"}
+                                        """)));
+        for (Map.Entry<String, UUID> asset :
+                Map.of("ast-0001", car, "ast-0002", sovereigns, "ast-0003", guitar).entrySet()) {
+            plans.ids().put(asset.getKey(), asset.getValue());
+            plans.stable().put(asset.getValue(), asset.getKey());
         }
     }
 

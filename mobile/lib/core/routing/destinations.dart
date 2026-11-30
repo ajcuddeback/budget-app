@@ -1,5 +1,7 @@
 import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart';
 import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
+import 'package:budget_owl/features/assets/presentation/assets_screen.dart';
+import 'package:budget_owl/features/assets/presentation/net_worth_screen.dart';
 import 'package:budget_owl/features/bills/presentation/bills_screen.dart';
 import 'package:budget_owl/features/categories/presentation/categories_screen.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_screen.dart';
@@ -93,6 +95,20 @@ final List<Destination> moreEntries = [
     label: (l) => l.nav_goals,
     icon: Icons.flag_outlined,
     screen: (_) => const GoalsScreen(),
+  ),
+
+  Destination(
+    path: '/more/assets',
+    label: (l) => l.nav_assets,
+    icon: Icons.diamond_outlined,
+    screen: (_) => const AssetsScreen(),
+  ),
+
+  Destination(
+    path: '/more/net-worth',
+    label: (l) => l.netWorth_title,
+    icon: Icons.account_balance_wallet_outlined,
+    screen: (_) => const NetWorthScreen(),
   ),
 
   Destination(
