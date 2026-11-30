@@ -20,8 +20,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *     reach the internet whatever it switches on
  * @param checkInterval how often the background check wakes; it calls nothing while the
  *     administrator's switch is off
- * @param refreshAfter how old a stored price must be before it is fetched again
- * @param retryAfter how long a failed fetch waits before the next try
+ * @param refreshAfter how long after one try, successful or not, a metal is asked for again
+ * @param requestTimeout the deadline for a whole exchange, headers and body
  */
 @ConfigurationProperties("budgetowl.metal-prices")
 public record MetalPriceProperties(
@@ -29,7 +29,6 @@ public record MetalPriceProperties(
         @DefaultValue("true") boolean schedulerEnabled,
         @DefaultValue("5m") Duration checkInterval,
         @DefaultValue("4h") Duration refreshAfter,
-        @DefaultValue("30m") Duration retryAfter,
         @DefaultValue("5s") Duration connectTimeout,
         @DefaultValue("10s") Duration requestTimeout) {
 

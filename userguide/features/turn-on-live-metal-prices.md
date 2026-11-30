@@ -23,7 +23,7 @@ Read this before you turn it on. The **Live metal prices** section in **Admin** 
 - It makes one request per metal, and the request carries only the metal's symbol: **XAU**,
   **XAG**, **XPT** or **XPD**. It's the same request whatever you own, or whether you own any
   metal at all.
-- It asks at most every 4 hours.
+- It asks at most every 4 hours, including after a failed try.
 - Nothing about your holdings, accounts or household is sent. The price service sees your server's
   internet address, as any website you visit sees yours.
 
@@ -61,7 +61,8 @@ give an asset a value by hand.
 
 **Holdings still say "No value yet" after a few minutes.**
 Your server couldn't reach the price service, or it's blocked by a firewall. Your server tries
-again within the hour. Everything else in Budget Owl works as before in the meantime.
+again 4 hours later: it never asks more often than that, even after a failure. Everything else in
+Budget Owl works as before in the meantime, and you can give the holding a value by hand.
 
 **A price hasn't changed for days.**
 If the price service sends something that isn't a sensible price, such as zero or more than double

@@ -214,12 +214,17 @@ to which host before the switch is used:
 - **The destination is configuration, not input.** `BUDGETOWL_METAL_PRICES_BASE_URL` is read at
   startup, must be `https://` with a host and nothing else (no user-info, query or fragment), and
   defaults to `https://api.gold-api.com`. No API field can change it.
-- **The response is untrusted.** Redirects are not followed, timeouts are short, the body is capped
-  at 16 KB and parsed with a streaming parser under tight limits, and a price must be a JSON number
-  read straight into `BigDecimal`. Non-positive, absurd (≥ 1,000,000 USD/oz) or implausibly moved
-  prices (more than ×2 from the last within a week) are refused and the previous stored price stays.
+- **The response is untrusted.** Redirects are not followed; one deadline covers the whole
+  exchange, body included, and cancels it on expiry, so a provider that stalls mid-body cannot pin
+  the scheduler's thread. The body is capped at 16 KB and parsed with a streaming parser under
+  tight limits. A price must be a JSON number in plain decimal text (no sign, no exponent, at most
+  7 + 8 digits), checked before any `BigDecimal` exists: `1e600000000` is a short token whose
+  scaling would cost minutes and gigabytes. Non-positive, absurd (≥ 1,000,000 USD/oz) or
+  implausibly moved prices (more than ×2 from the last within a week) are refused and the previous
+  stored price stays; the provider's timestamp is held to the week before receipt.
 - **A failure degrades, never breaks.** Holdings keep the last stored price with its date, and an
-  offline instance works exactly as before.
+  offline instance works exactly as before. Every try, failed or not, waits the full refresh
+  interval, and an unforeseen error is caught and counted as a try.
 
 ## Database privileges (ADR-0030)
 

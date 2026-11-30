@@ -20,7 +20,6 @@ class MetalPricePropertiesTest {
                 true,
                 Duration.ofMinutes(5),
                 Duration.ofHours(4),
-                Duration.ofMinutes(30),
                 Duration.ofSeconds(5),
                 Duration.ofSeconds(10));
     }

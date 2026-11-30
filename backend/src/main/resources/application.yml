@@ -141,7 +141,6 @@ budgetowl:
     scheduler-enabled: true
     check-interval: 5m
     refresh-after: 4h
-    retry-after: 30m
     connect-timeout: 5s
     request-timeout: 10s
 

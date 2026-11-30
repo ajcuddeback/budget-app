@@ -34,16 +34,22 @@ is taken from its documentation and the parser accepts only what it needs.
   credential. All four symbols are fetched whether or not they are held, so the request pattern
   reveals nothing about holdings.
 - **At most every 4 hours per symbol**, from a background check every 5 minutes, never inside a
-  user's request or a database transaction. A failure waits 30 minutes before the next try.
+  user's request or a database transaction. Every try counts, whatever came of it: a failure,
+  a refused price or an unforeseen error waits the same 4 hours, so the statement holds while the
+  provider is down too.
   Prices are stored, one row per metal per day (V42), and a holding is valued from the stored
   price and shows when it was taken.
 - **The provider sits behind a small interface** (`MetalPriceSource`), with gold-api.com as the
   one implementation. Its base URL comes from `BUDGETOWL_METAL_PRICES_BASE_URL` only, validated at
   start-up (`https`, a host, no user info, query or fragment). Redirects are not followed.
-- **The response is distrusted**: 5 s connect and 10 s request timeouts, a 16 KB cap, streaming
-  JSON parsing, the price read from its JSON text into `BigDecimal` and refused unless it is a
-  number in (0, 1,000,000) with at most 8 decimals, within a factor of two of the last stored price
-  from the past week, for the symbol asked and in USD. A refusal keeps the last good price.
+- **The response is distrusted**: a 5 s connect timeout and one 10 s deadline over the whole
+  exchange, body included (cancelled on expiry); a 16 KB cap; streaming JSON parsing. The price
+  must be a JSON number written as plain decimal text — at most 7 whole digits and 8 decimals, no
+  sign, no exponent — checked before any `BigDecimal` exists, so a short `1e600000000` cannot cost
+  minutes and gigabytes to scale. It is then refused unless it is in (0, 1,000,000), within a
+  factor of two of the last stored price from the past week, for the symbol asked and in USD. The
+  provider's timestamp is held to [received − 7 days, received + 5 minutes]. A refusal keeps the
+  last good price.
 - **Prices are USD.** A live-priced holding is a USD asset; in a household whose base currency is
   not USD it is shown in USD and left out of base-currency totals, as ADR-0022 requires.
 - **Tests stub the provider** (a local HTTP server and a fake source); the gate never needs the

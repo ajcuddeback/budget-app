@@ -92,14 +92,18 @@ debt balances have no stored history, so the trend is of assets, and says so.
 - **The server calls, never the browser or the phone.** All four symbols are asked for whether or
   not anything is held, so the requests say nothing about the holdings.
 - A background check runs every 5 minutes; it calls nothing while the switch is off, and fetches a
-  symbol only when its last stored price is over 4 hours old. A failed fetch is not retried for 30
-  minutes. Each stored price keeps the provider's timestamp (`takenAt`); a holding shows *"Spot
-  $2,341.10/oz, 2 h ago"*.
+  symbol only when it has not been asked for in 4 hours. Every try counts, so a failed fetch, a
+  refused price or an unforeseen error also waits 4 hours, and "at most every 4 hours" holds while
+  the provider is down. Each stored price keeps the provider's timestamp (`takenAt`), held to
+  [received − 7 days, received + 5 minutes]; a holding shows *"Spot $2,341.10/oz, 2 h ago"*.
 - **The base URL is an environment variable only** (`BUDGETOWL_METAL_PRICES_BASE_URL`, default
   `https://api.gold-api.com`), checked at start-up: `https`, a host, no user info, query or
   fragment. Nothing in a request can change where the server connects.
-- **A response is refused** unless it is `200`, at most 16 KB, a JSON object whose `price` is a
-  number, parsed from its text to a `BigDecimal` (never a `double`), greater than zero and below
+- **A response is refused** unless it arrives whole within the 10 s deadline (headers and body;
+  the exchange is cancelled on expiry), is `200`, at most 16 KB, a JSON object whose `price` is a
+  number written as plain decimal text (`^\d{1,7}(\.\d{1,8})?$`, checked before any arithmetic, so
+  an exponent cannot be expanded), parsed from its text to a `BigDecimal` (never a `double`),
+  greater than zero and below
   1,000,000, at most 8 decimals; whose `symbol`, if present, is the one asked for; and whose
   `currency`, if present, is `USD`. A price more than double or less than half the last stored one
   from the past 7 days is refused as absurd. A refused or failed fetch keeps the last good price.

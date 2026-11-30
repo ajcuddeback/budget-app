@@ -7,18 +7,29 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.instance.domain.Metal;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import com.budgetowl.instance.persistence.MetalPriceRepository;
+import com.budgetowl.instance.service.GoldApiPriceSource;
 import com.budgetowl.instance.service.MetalPriceService;
 import com.budgetowl.instance.service.MetalPriceSource;
+import com.sun.net.httpserver.HttpServer;
+import java.io.OutputStream;
 import java.math.BigDecimal;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -103,20 +114,110 @@ class MetalPriceRefreshIT extends ApiTestBase {
     }
 
     @Test
-    void a_failed_fetch_waits_half_an_hour_before_the_next_try() {
+    void a_failed_fetch_is_not_tried_again_for_four_hours() {
         switchOn();
         provider.failing = true;
         service.refreshIfDue();
         provider.asked.clear();
 
-        clock.advance(Duration.ofMinutes(10));
+        clock.advance(Duration.ofMinutes(35));
+        service.refreshIfDue();
+        clock.advance(Duration.ofHours(3));
         service.refreshIfDue();
         assertThat(provider.asked).isEmpty();
 
-        clock.advance(Duration.ofMinutes(25));
+        clock.advance(Duration.ofMinutes(30));
         provider.failing = false;
         assertThat(service.refreshIfDue()).isEqualTo(4);
         assertThat(service.latest()).hasSize(4);
+    }
+
+    @Test
+    void a_refused_price_or_an_unforeseen_error_waits_as_long_as_a_failure() {
+        switchOn();
+        provider.prices.put(Metal.GOLD, new BigDecimal("0"));
+        provider.exploding = Metal.SILVER;
+
+        assertThat(service.refreshIfDue()).isEqualTo(2);
+        provider.asked.clear();
+        clock.advance(Duration.ofMinutes(5));
+        service.refreshIfDue();
+
+        assertThat(provider.asked).isEmpty();
+        assertThat(service.latest()).containsOnlyKeys(Metal.PLATINUM, Metal.PALLADIUM);
+    }
+
+    @Test
+    void a_price_dated_days_ago_is_not_asked_for_again_every_few_minutes() {
+        switchOn();
+        service.refreshIfDue();
+        clock.advance(Duration.ofHours(5));
+        provider.takenAgo = Duration.ofDays(3);
+        service.refreshIfDue();
+        provider.asked.clear();
+
+        clock.advance(Duration.ofMinutes(5));
+        service.refreshIfDue();
+
+        assertThat(provider.asked).isEmpty();
+    }
+
+    @Test
+    void a_provider_whose_body_stalls_costs_one_deadline_per_metal_and_counts_as_a_try()
+            throws Exception {
+        CountDownLatch release = new CountDownLatch(1);
+        List<String> requests = new CopyOnWriteArrayList<>();
+        HttpServer stalling = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        stalling.createContext(
+                "/",
+                exchange -> {
+                    requests.add(exchange.getRequestURI().getPath());
+                    byte[] body = "{\"price\":2341.1}".getBytes(StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(200, body.length);
+                    try (OutputStream out = exchange.getResponseBody()) {
+                        out.write(body, 0, 2);
+                        out.flush();
+                        release.await(30, TimeUnit.SECONDS);
+                    } catch (InterruptedException stopped) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+        stalling.setExecutor(Executors.newCachedThreadPool());
+        stalling.start();
+        try {
+            GoldApiPriceSource slow =
+                    new GoldApiPriceSource(
+                            HttpClient.newBuilder()
+                                    .followRedirects(HttpClient.Redirect.NEVER)
+                                    .connectTimeout(Duration.ofSeconds(1))
+                                    .build(),
+                            URI.create("http://127.0.0.1:" + stalling.getAddress().getPort()),
+                            Duration.ofSeconds(1),
+                            clock);
+            MetalPriceService stalled =
+                    new MetalPriceService(
+                            prices,
+                            settings,
+                            memberships,
+                            slow,
+                            properties,
+                            transactionManager,
+                            clock);
+            switchOn();
+            long started = System.nanoTime();
+
+            assertThat(stalled.refreshIfDue()).isZero();
+
+            assertThat(Duration.ofNanos(System.nanoTime() - started))
+                    .isLessThan(Duration.ofSeconds(15));
+            assertThat(requests).hasSize(4);
+            clock.advance(Duration.ofMinutes(5));
+            stalled.refreshIfDue();
+            assertThat(requests).hasSize(4);
+        } finally {
+            release.countDown();
+            stalling.stop(0);
+        }
     }
 
     private void switchOn() {
@@ -129,6 +230,8 @@ class MetalPriceRefreshIT extends ApiTestBase {
         final Map<Metal, BigDecimal> prices = new EnumMap<>(Metal.class);
         final List<Metal> asked = new CopyOnWriteArrayList<>();
         volatile boolean failing;
+        volatile Metal exploding;
+        volatile Duration takenAgo = Duration.ZERO;
 
         @Override
         public String host() {
@@ -141,13 +244,18 @@ class MetalPriceRefreshIT extends ApiTestBase {
             if (failing) {
                 throw new Unavailable("unreachable");
             }
-            return new Quote(metal, prices.get(metal), clock.instant());
+            if (metal == exploding) {
+                throw new IllegalStateException("a failure nobody foresaw");
+            }
+            return new Quote(metal, prices.get(metal), clock.instant().minus(takenAgo));
         }
     }
 
     private static final class MovableClock extends Clock {
 
-        private Instant now = Instant.now();
+        // Whole microseconds, as PostgreSQL stores them: a nanosecond instant is rounded on write,
+        // and rounding up would leave a fetch that is exactly 4 hours old looking younger.
+        private Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
 
         void advance(Duration by) {
             now = now.plus(by);

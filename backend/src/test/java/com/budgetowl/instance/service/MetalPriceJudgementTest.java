@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -31,8 +32,13 @@ class MetalPriceJudgementTest {
         "0.00001, not-positive",
         "1000000, too-large",
         "999999.99999, too-large",
-        "1.123456789, too-precise"
+        "1.123456789, too-precise",
+        // Huge exponents are refused by comparison, before setScale could expand them.
+        "1E+600000000, too-large",
+        "-1E+600000000, not-positive",
+        "1E-600000000, too-precise"
     })
+    @Timeout(5)
     void a_price_outside_the_range_is_refused(String price, String reason) {
         assertThat(MetalPriceService.judge(new BigDecimal(price), Optional.empty(), NOW))
                 .contains(reason);

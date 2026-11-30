@@ -31,8 +31,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p><b>With the administrator's switch off, nothing here makes a request.</b> {@link
  * #refreshIfDue} reads the switch first and returns. With it on, each of the four metals is fetched
- * when its stored price is older than {@code refreshAfter} — all four whether or not anybody holds
- * them, so the requests say nothing about the holdings — one at a time, outside any transaction.
+ * when it has not been asked for in {@code refreshAfter}, successfully or not — all four whether or
+ * not anybody holds them, so the requests say nothing about the holdings — one at a time, outside
+ * any transaction.
  *
  * <p><b>A price is judged before it is kept</b> ({@link #judge}): above zero, below 1,000,000, at
  * most eight decimals, and within a factor of two of the last price stored in the past week. A
@@ -63,8 +64,8 @@ public class MetalPriceService {
     private final TransactionTemplate transactions;
     private final Clock clock;
 
-    /** When each metal last failed, so a provider that is down is not asked every few minutes. */
-    private final Map<Metal, Instant> failedAt = new ConcurrentHashMap<>();
+    /** When each metal was last asked for, whatever the answer. */
+    private final Map<Metal, Instant> triedAt = new ConcurrentHashMap<>();
 
     public MetalPriceService(
             MetalPriceRepository prices,
@@ -136,10 +137,15 @@ public class MetalPriceService {
         return stored;
     }
 
+    /**
+     * A metal is asked for at most once per {@code refreshAfter}, whatever came of the last try —
+     * stored, refused or failed — so the admin console's "at most every 4 hours" holds while the
+     * provider is down too. After a restart the stored price's fetch time stands in for the try.
+     */
     private boolean isDue(Metal metal) {
         Instant now = clock.instant();
-        Instant failed = failedAt.get(metal);
-        if (failed != null && failed.plus(properties.retryAfter()).isAfter(now)) {
+        Instant tried = triedAt.get(metal);
+        if (tried != null && tried.plus(properties.refreshAfter()).isAfter(now)) {
             return false;
         }
         Optional<MetalPrice> last =
@@ -149,22 +155,25 @@ public class MetalPriceService {
                 || !last.get().fetchedAt().plus(properties.refreshAfter()).isAfter(now);
     }
 
+    /**
+     * One try. Any failure, including one nobody foresaw, is logged by metal and the exception's
+     * type only, and counts as the try: it is not repeated until {@code refreshAfter} has passed.
+     */
     private boolean fetchAndStore(Metal metal) {
-        MetalPriceSource.Quote quote;
+        triedAt.put(metal, clock.instant());
         try {
-            quote = source.fetch(metal);
+            MetalPriceSource.Quote quote = source.fetch(metal);
+            return Boolean.TRUE.equals(transactions.execute(status -> keep(quote)));
         } catch (MetalPriceSource.Unavailable unavailable) {
-            failedAt.put(metal, clock.instant());
             log.warn("metal price not fetched metal={} reason={}", metal, unavailable.getMessage());
             return false;
+        } catch (RuntimeException unexpected) {
+            log.warn(
+                    "metal price not fetched metal={} reason=unexpected type={}",
+                    metal,
+                    unexpected.getClass().getSimpleName());
+            return false;
         }
-        Boolean kept = transactions.execute(status -> keep(quote));
-        if (Boolean.TRUE.equals(kept)) {
-            failedAt.remove(metal);
-            return true;
-        }
-        failedAt.put(metal, clock.instant());
-        return false;
     }
 
     private boolean keep(MetalPriceSource.Quote quote) {
@@ -195,7 +204,16 @@ public class MetalPriceService {
      *     recent enough to be one
      */
     static Optional<String> judge(BigDecimal price, Optional<MetalPrice> last, Instant now) {
-        if (price.stripTrailingZeros().scale() > MAXIMUM_SCALE) {
+        // Sign and size first: both compare without building a number, so a huge exponent is
+        // refused before setScale could expand it. The source refuses exponents already; this
+        // keeps the judgement safe for any caller.
+        if (price.signum() <= 0) {
+            return Optional.of("not-positive");
+        }
+        if (price.compareTo(MAXIMUM_PRICE) >= 0) {
+            return Optional.of("too-large");
+        }
+        if (price.scale() > MAXIMUM_SCALE && price.stripTrailingZeros().scale() > MAXIMUM_SCALE) {
             return Optional.of("too-precise");
         }
         // Judged as it will be stored, at four places, so the CHECK can never be the one to refuse.
