@@ -79,18 +79,19 @@ interface Axis {
 /** One of {@link LineChartComponent.markers}, placed. */
 interface PlacedMarker {
   readonly x: number;
+  /** Its number in the list under the chart, or the numbers of the marks it shares a label with. */
   readonly label: string;
-  /** Drawn on the plot. When markers crowd, alternate ones are; every one is in the list below. */
+  /** Drawn on the plot. Of marks sharing a label, the first is; every one is in the list below. */
   readonly labelled: boolean;
   /** Which of two label rows, so neighbouring labels never sit side by side. */
   readonly row: number;
 }
 
 /**
- * Closer than this, as a share of the plot's width, and two markers' labels would overlap at a
- * phone's width; alternate ones are then labelled on the plot. A display threshold only.
+ * Closer than this, as a percentage of the plot's width, and two marks share one label. A display
+ * threshold only.
  */
-const CROWDED = 14;
+const SHARED_MARK = 4;
 
 interface Plot {
   readonly lines: readonly PlottedLine[];
@@ -588,28 +589,34 @@ export class LineChartComponent {
   });
 
   /**
-   * Each marker on the plot's month scale, in order. When any two land within {@link CROWDED} of
-   * each other, only alternate ones carry a label on the plot; the list under it has them all.
+   * Each marker on the plot's month scale, in order. On the plot a marker is labelled with its
+   * number in the list under it, since names run into each other at a phone's width. Marks within
+   * {@link SHARED_MARK} of each other share one label ("4, 5"); labels alternate between two rows.
    */
   private placedMarkers(span: Axis): PlacedMarker[] {
-    const placed: { x: number; label: string }[] = [];
-    for (const mark of this.markers()) {
+    const placed: { x: number; number: number }[] = [];
+    this.markers().forEach((mark, index) => {
       const ordinal = monthOrdinal(mark.month);
       if (ordinal === null || ordinal < span.from || ordinal > span.from + span.months) {
-        continue;
+        return;
       }
-      placed.push({ x: round(((ordinal - span.from) / span.months) * 100), label: mark.label });
-    }
-    placed.sort((left, right) => left.x - right.x);
-    const crowded = placed.some(
-      (mark, index) => index > 0 && mark.x - placed[index - 1].x < CROWDED,
-    );
-    // Labels alternate between two rows, so neighbours never share one.
-    let labels = 0;
-    return placed.map((mark, index) => {
-      const labelled = !crowded || index % 2 === 0;
-      return { ...mark, labelled, row: labelled ? labels++ % 2 : 0 };
+      placed.push({ x: round(((ordinal - span.from) / span.months) * 100), number: index + 1 });
     });
+    placed.sort((left, right) => left.x - right.x || left.number - right.number);
+    const result: PlacedMarker[] = [];
+    let groups = 0;
+    for (let i = 0; i < placed.length; ) {
+      let j = i + 1;
+      while (j < placed.length && placed[j].x - placed[i].x < SHARED_MARK) {
+        j++;
+      }
+      const shared = placed.slice(i, j);
+      const label = shared.map((mark) => mark.number).join(', ');
+      const row = groups++ % 2;
+      shared.forEach((mark, k) => result.push({ x: mark.x, label, labelled: k === 0, row }));
+      i = j;
+    }
+    return result;
   }
 
   /**

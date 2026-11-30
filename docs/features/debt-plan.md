@@ -474,8 +474,8 @@ pressed, and only from a server whose debt response carries `interestSaved` (the
 the schedule); a server a release behind is never asked for a route it does not have.
 
 **On the phone**, the plan carries the same roll-over line on each rung, *By type*, *Interest:
-before and after* with both charts, the payoff markers (labelled in two rows above the plot,
-alternate ones when crowded, all listed under it and named for a screen reader as *"When each debt
+before and after* with both charts, the payoff markers (numbered in two rows above the plot,
+marks a month or so apart sharing one number label, all listed under it and named for a screen reader as *"When each debt
 clears"*), and *"Snowball gives the same date"*. A debt's page carries both dates, the origination
 note, the bill's split or the question, and the schedule. The edit sheet takes the debt's own
 extra, its original term (not offered for a revolving type) and *Don't roll money onto this debt*;
@@ -492,11 +492,11 @@ uses it; an adjustable rate is out of scope.
 
 ### Payoff markers on *Balance to zero*
 
-The plan's chart draws a vertical marker at each rung's payoff month, labelled *"Visa · Jan 2028"*
+The plan's chart draws a vertical marker at each rung's payoff month, listed under the chart as *"Visa · Jan 2028"*
 (*"Credit cards · Jan 2028"* where that rung's month is also its type group's debt-free month). A
-marker's month is the rung's *Clears* month, from the same response. Where markers crowd on a phone,
-alternate labels are drawn and every one is listed under the chart; each marker has an accessible
-label. Colours are tokens (`design/README.md`, the `dataviz` guidance). Labels sit in a band above
+marker's month is the rung's *Clears* month, from the same response. On the plot each marker is
+labelled with its number in the numbered list under the chart, which carries the names (marks within
+4% of the width share one label, *"4, 5"*); each marker has an accessible label. Colours are tokens (`design/README.md`, the `dataviz` guidance). Labels sit in a band above
 the plot, in two alternating rows, so no label covers a line. Under the headline, when the plan in
 force is not snowball and snowball's debt-free month is the same as the plan's, the page says
 *"Snowball gives the same date"*; under snowball there is nothing to compare it with.

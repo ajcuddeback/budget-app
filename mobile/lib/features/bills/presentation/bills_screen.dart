@@ -25,7 +25,7 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
     show canWriteNowFrom;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/snapshots.dart';
-import 'package:budget_owl/shared/widgets/grouped_row.dart' show ActionsHeading;
+import 'package:budget_owl/shared/widgets/grouped_row.dart' show ActionsHeading, WordsBesideFigure;
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
@@ -1330,7 +1330,12 @@ class _Row extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         figure,
-        if (note != null) Text(note!, style: text.labelSmall?.copyWith(color: c.muted)),
+        if (note != null)
+          Text(
+            note!,
+            textAlign: stacked ? TextAlign.start : TextAlign.end,
+            style: text.labelSmall?.copyWith(color: c.muted),
+          ),
       ],
     );
     final open = busy ? null : onActions;
@@ -1341,13 +1346,10 @@ class _Row extends StatelessWidget {
       onActions: open,
       child: stacked
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [naming, figures])
-          : Row(
+          : WordsBesideFigure(
+              words: naming,
+              figure: figures,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: naming),
-                const SizedBox(width: SpaceTokens.s2),
-                figures,
-              ],
             ),
     );
     return Opacity(

@@ -172,7 +172,7 @@ void main() {
   });
 
   group('the chart', () {
-    test('crowded markers label alternate ones, on alternating rows, and keep every one', () {
+    test('markers are labelled with their list number, close ones share a label', () {
       final points = [
         for (var m = 1; m <= 12; m++) ChartPoint('2027-${'$m'.padLeft(2, '0')}', '${13 - m}00'),
       ];
@@ -181,14 +181,16 @@ void main() {
         null,
         markers: const [
           ChartMarker('2027-02', 'Visa'),
-          ChartMarker('2027-03', 'Car'),
-          ChartMarker('2027-04', 'Loan'),
+          ChartMarker('2027-04', 'Car'),
+          ChartMarker('2027-04', 'Tesla'),
+          ChartMarker('2027-03', 'Loan'),
         ],
       )!;
 
-      expect(plot.markers.map((m) => m.label), ['Visa', 'Car', 'Loan']);
-      expect(plot.markers.map((m) => m.labelled), [true, false, true]);
-      expect([for (final m in plot.markers.where((m) => m.labelled)) m.row], [0, 1]);
+      // In month order; the list under the chart keeps the order given.
+      expect(plot.markers.map((m) => m.label), ['1', '4', '2, 3', '2, 3']);
+      expect(plot.markers.map((m) => m.labelled), [true, true, true, false]);
+      expect([for (final m in plot.markers.where((m) => m.labelled)) m.row], [0, 1, 0]);
     });
   });
 

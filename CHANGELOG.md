@@ -11,6 +11,14 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### Fixed
+
+- **The debt plan's chart no longer piles debt names on top of each other.** Each payoff line is
+  numbered to match the list under the chart, and debts paid off in the same month share one
+  number label.
+- **Income with a pay range no longer squeezes its details into a narrow column on the phone.**
+  The "Each time" range now wraps under the amount instead.
+
 ## [0.5.1] - 2026-11-30
 
 ### What's new
