@@ -605,7 +605,7 @@ export class LineChartComponent {
     placed.sort((left, right) => left.x - right.x || left.number - right.number);
     const result: PlacedMarker[] = [];
     let groups = 0;
-    for (let i = 0; i < placed.length; ) {
+    for (let i = 0; i < placed.length;) {
       let j = i + 1;
       while (j < placed.length && placed[j].x - placed[i].x < SHARED_MARK) {
         j++;
