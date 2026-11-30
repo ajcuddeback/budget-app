@@ -40,12 +40,13 @@ public final class TransferRequests {
             @NotNull LocalDate date,
             @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
             @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amountReceived,
-            @Size(max = Transaction.NOTE_MAX_LENGTH) String note) {
+            @Size(max = Transaction.NOTE_MAX_LENGTH) String note,
+            UUID goalId) {
 
         /** Redacted — see the class Javadoc. */
         @Override
         public String toString() {
-            return "CreateTransferRequest[date=" + date + "]";
+            return "CreateTransferRequest[date=" + date + ", goalId=" + goalId + "]";
         }
     }
 

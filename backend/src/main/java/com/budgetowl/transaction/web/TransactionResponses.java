@@ -35,6 +35,7 @@ public final class TransactionResponses {
      *     expense
      * @param envelope the envelope this transaction fills, or null — the row's chip
      * @param bill the bill occurrence this transaction pays, or null — the row's chip
+     * @param goal the goal contribution this transaction is linked to, or null — the row's chip
      */
     public record TransactionResponse(
             UUID id,
@@ -58,7 +59,8 @@ public final class TransactionResponses {
             CardCharge cardCharge,
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+            GoalChip goal) {
 
         /**
          * Redacted. A generated {@code toString} would put the household's amounts, payees and
@@ -96,7 +98,24 @@ public final class TransactionResponses {
                     transaction.cardCharge(),
                     transaction.createdAt(),
                     transaction.updatedAt(),
-                    transaction.version());
+                    transaction.version(),
+                    GoalChip.of(transaction.goal()));
+        }
+    }
+
+    /** The goal contribution a transaction is linked to. */
+    public record GoalChip(UUID goalId, String name, UUID contributionId) {
+
+        static GoalChip of(TransactionView.GoalLink link) {
+            return link == null
+                    ? null
+                    : new GoalChip(link.goalId(), link.name(), link.contributionId());
+        }
+
+        /** Redacted: a goal's name says what somebody is saving for. */
+        @Override
+        public String toString() {
+            return "GoalChip[goalId=" + goalId + "]";
         }
     }
 

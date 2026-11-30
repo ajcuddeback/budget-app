@@ -103,9 +103,11 @@ Where a rule follows from one of the [decisions](#decisions), the rule names it.
 household logs against a goal. It is a **plan record, not a transaction**, for the reasons
 ADR-0035 gives for debt payments, which carry over unchanged:
 
-- Logging a contribution **writes no transaction and no transfer, and moves no account balance.**
-  The household's accounts are the record of what happened. A goal screen that writes ledger rows
-  edits another part of the app in response to a figure typed about something else.
+- Logging a contribution **writes no transaction and no transfer, and moves no account balance**,
+  unless the person names the account it came **From**. Then the same save records the transfer into
+  the account the goal is kept in, linked to the contribution (`money-flow.md`, "Goals: From an
+  account"). A transfer can likewise be marked **Counts toward a goal**. Nothing is ever recorded
+  without somebody choosing it.
 - If logging wrote a transfer into savings, every contribution would turn into two rows the moment
   file import (12) or bank connections (16) brought the real transfer in. That is ADR-0035's
   double-counting argument, word for word.
@@ -744,8 +746,8 @@ upload**. Path parameters are two UUIDs and one `YearMonth`. Query parameters ar
 - **Interest, returns and growth on savings.** A goal is a sum of what was put in. Modelling a
   savings rate needs a rate per account and a compounding rule, and an investment goal needs
   market values, which `accounts.md` already defers.
-- **Moving money, or writing a transfer when a contribution is logged.** ADR-0035's reasoning, and
-  the vision: we never move money.
+- **Moving money.** Budget Owl records a transfer somebody made (**From**, `money-flow.md`); it never
+  makes one at a bank.
 - **Allocating the surplus.** Check-in step 4 (slice 14) will call `POST …/contributions`. This slice
   builds the endpoint, not the step.
 - **Owl's proposed change** (slice 17, optional, ADR-0027).

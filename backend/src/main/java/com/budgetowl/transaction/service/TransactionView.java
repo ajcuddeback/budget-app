@@ -49,7 +49,11 @@ public record TransactionView(
         CardCharge cardCharge,
         Instant createdAt,
         Instant updatedAt,
-        long version) {
+        long version,
+        GoalLink goal) {
+
+    /** The goal contribution a transaction is linked to: the row's goal chip. */
+    public record GoalLink(UUID goalId, String name, UUID contributionId) {}
 
     /** The envelope entry a transaction fills. */
     public record EnvelopeLink(UUID envelopeId, UUID entryId, String name, YearMonth period) {}

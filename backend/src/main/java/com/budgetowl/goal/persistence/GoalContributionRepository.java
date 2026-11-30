@@ -96,4 +96,30 @@ public interface GoalContributionRepository extends Repository<GoalContribution,
             """)
     Optional<GoalContribution> findByTransaction(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /** The contributions linked to any of these transactions: a transfer's two legs, say. */
+    @Query(
+            """
+            select c from GoalContribution c
+            where c.householdId = :householdId
+              and c.transactionId in :transactionIds
+            """)
+    List<GoalContribution> findByTransactions(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") Collection<UUID> transactionIds);
+
+    /** The goal each of these transactions counts toward, for the ledger's chips. One query. */
+    @Query(
+            """
+            select new com.budgetowl.goal.persistence.FundingContribution(
+                c.transactionId, c.id, g.id, g.name)
+            from GoalContribution c, Goal g
+            where c.householdId = :householdId
+              and g.householdId = :householdId
+              and g.id = c.goalId
+              and c.transactionId in :transactionIds
+            """)
+    List<FundingContribution> findFunding(
+            @Param("householdId") UUID householdId,
+            @Param("transactionIds") Collection<UUID> transactionIds);
 }

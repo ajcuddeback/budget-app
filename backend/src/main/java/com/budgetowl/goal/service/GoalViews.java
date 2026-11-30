@@ -59,6 +59,9 @@ public final class GoalViews {
      *
      * @param amount signed: negative is a withdrawal
      * @param period the month it counts towards
+     * @param recordedTransaction whether it and its transfer were recorded together: removing one
+     *     removes both
+     * @param fromAccountId the account its transfer left, or null with no transfer behind it
      */
     public record ContributionView(
             UUID id,
@@ -70,7 +73,10 @@ public final class GoalViews {
             UUID transactionId,
             Instant createdAt,
             Instant updatedAt,
-            long version) {
+            long version,
+            boolean recordedTransaction,
+            UUID fromAccountId,
+            String fromAccountName) {
 
         @Override
         public String toString() {

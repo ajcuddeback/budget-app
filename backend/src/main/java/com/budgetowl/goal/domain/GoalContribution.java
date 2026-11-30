@@ -73,6 +73,10 @@ public class GoalContribution implements HouseholdOwned {
     @Column(name = "transaction_id")
     private UUID transactionId;
 
+    /** True when this and its transfer were recorded in one save (V44). */
+    @Column(name = "recorded_transaction", nullable = false)
+    private boolean recordedTransaction;
+
     /**
      * Fixed at creation. See {@link ContributionProvenance}: it changes how the month counts it.
      */
@@ -219,6 +223,38 @@ public class GoalContribution implements HouseholdOwned {
      */
     public void evidencedBy(UUID newTransactionId) {
         this.transactionId = newTransactionId;
+        this.recordedTransaction = false;
+    }
+
+    /**
+     * The arriving leg of the transfer recorded in the same save as this contribution: the two are
+     * one movement, and removing either removes both (docs/features/money-flow.md, step 3).
+     */
+    public void recordedWith(UUID arrivingLegId) {
+        this.transactionId = Objects.requireNonNull(arrivingLegId, "arrivingLegId");
+        this.recordedTransaction = true;
+    }
+
+    /** Whether this contribution and its transfer were recorded together. */
+    public boolean recordedTransaction() {
+        return recordedTransaction && transactionId != null;
+    }
+
+    /** Its transfer was turned back into two ordinary rows: still linked, no longer owned. */
+    public void onlyLinked() {
+        this.recordedTransaction = false;
+    }
+
+    /**
+     * Follows the transfer it recorded after that was changed: the arriving leg's date and amount.
+     * The leg is in the goal's currency by construction, and money arriving is never zero.
+     */
+    public void follow(LocalDate legDate, BigDecimal arrived) {
+        on(legDate);
+        if (Objects.requireNonNull(arrived, "arrived").signum() <= 0) {
+            throw new IllegalArgumentException("a transfer's arriving leg is positive");
+        }
+        this.amount = arrived;
     }
 
     /** Ids only: the amount is a household's disposable income, and the note may hold anything. */

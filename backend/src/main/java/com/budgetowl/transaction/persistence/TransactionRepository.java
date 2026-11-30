@@ -285,4 +285,25 @@ public interface TransactionRepository extends Repository<Transaction, UUID> {
             """)
     List<TransactionAccount> accountsOf(
             @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
+
+    /**
+     * For each of these transfer legs, the account its other leg is in: where the money a goal
+     * contribution records came <b>from</b>. A row that is not half of a transfer has no answer.
+     */
+    @Query(
+            """
+            select new com.budgetowl.transaction.persistence.TransactionAccount(
+                t.id, a.id, a.name)
+            from Transaction t, Transaction o, Account a
+            where t.householdId = :householdId
+              and o.householdId = :householdId
+              and a.householdId = :householdId
+              and t.id in :ids
+              and t.transferGroupId is not null
+              and o.transferGroupId = t.transferGroupId
+              and o.id <> t.id
+              and a.id = o.accountId
+            """)
+    List<TransactionAccount> otherLegAccountsOf(
+            @Param("householdId") UUID householdId, @Param("ids") Collection<UUID> ids);
 }

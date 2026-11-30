@@ -188,7 +188,8 @@ public final class GoalRequests {
                     String amount,
             @NotNull LocalDate date,
             @Size(max = GoalContribution.NOTE_MAX_LENGTH) String note,
-            UUID transactionId) {
+            UUID transactionId,
+            UUID fromAccountId) {
 
         @Override
         public String toString() {
@@ -196,6 +197,8 @@ public final class GoalRequests {
                     + date
                     + ", linked="
                     + (transactionId != null)
+                    + ", fromAccountId="
+                    + fromAccountId
                     + "]";
         }
     }

@@ -1,8 +1,8 @@
 # Feature: Money flow
 
-- **Status:** Agreed 2026-11-28 — steps 1 and 2 shipped on the web and the phone; the rest in the order below (#24, #30, #31)
+- **Status:** Agreed 2026-11-28 — steps 1 to 3 shipped on the web and the phone; the rest in the order below (#30, #31)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-29
+- **Last updated:** 2026-11-30
 - **Related:** ADR-0045 (this rule), ADR-0033 (transfers), ADR-0035, ADR-0043, ADR-0044, `transactions.md`,
   `envelopes.md`, `bills-and-income.md`, `goals.md`, `debt-plan.md`, `file-import.md`
 
@@ -162,6 +162,44 @@ service; the trigger holds the item and payment rows (`FOR UPDATE`) while it jud
 that skips the service still queues. No amount, name or digit is logged; log lines carry ids. Not addressed: who made a payment
 (the same gap transfers have), and `Idempotency-Key`, which no money endpoint has yet: a retried
 **Pay from** after a timeout can record a second payment, which the person can see and undo.
+
+## Goals: From an account, and Counts toward a goal
+
+Step 3 (#24). A goal contribution is still a plan record (`goals.md`); these are the two ways one
+can now record the real movement with it, in one save.
+
+- **Set money aside, From an account** (`fromAccountId` on `POST /api/goals/{id}/contributions`),
+  on a goal kept in an account (its `accountId`):
+  - from **another** account: one **transfer** from it into the kept-in account, of the
+    contribution's amount on its date, and the contribution **linked to the transfer's arriving
+    leg**, `recorded_transaction` true;
+  - from the **kept-in account itself**: an **earmark**, the contribution alone, because the money is
+    already there.
+  - Refused with `400 validation-failed` (field `fromAccountId`): with a `transactionId`; on a
+    withdrawal (reason `withdrawal`); on a goal kept in no account (reason
+    `goal-not-kept-in-an-account`); from an account in another currency (reason
+    `currency-mismatch`). Another household's account is `404`; an archived one, or an archived
+    kept-in account, `409 account-archived`.
+- **Counts toward a goal** (`goalId` on `POST /api/transfers`): the transfer, and a contribution to
+  that goal of what **arrived**, dated the transfer's date and linked to the arriving leg,
+  `recorded_transaction` true. The goal must be the household's (`404`), not archived (`409
+  goal-archived`) and in the destination account's currency (`400 validation-failed`, field `goalId`,
+  reason `currency-mismatch`); the date no later than tomorrow, as for any contribution.
+- **One movement, recorded once.** A contribution and the transfer it recorded are one pair:
+  deleting either deletes both, and changing the transfer's date or amounts moves the contribution
+  to the arriving leg's date and amount. Such a contribution's own date, amount and link are changed
+  through the transfer (`409 conflict`); its note is its own. Splitting the transfer leaves the
+  contribution linked to the arriving row, no longer owning it. A contribution merely **linked** to a
+  transaction (`transactionId`) is unlinked when that goes, as before.
+- **What's left counts it once.** `goalsSetAside` counts a contribution the same however it was
+  recorded, `max(planned, recorded)`; the transfer is neither income nor spending.
+- A contribution adds `recordedTransaction`, `fromAccountId` and `fromAccountName` (the account the
+  transfer left; null for an earmark or no account). A ledger row adds `goal` (`goalId`, `name`,
+  `contributionId`) on the leg a contribution is linked to.
+- A `VIEWER` gets `403` on both, before any id is looked up. Every id resolves through the
+  caller's household: another household's account, goal or transfer is `404`.
+- **Upgrade:** `V44` adds `goal_contributions.recorded_transaction`, false for every existing row, so
+  every existing link stays a link and nothing is recorded or deleted.
 
 ## Cards and the debt plan
 

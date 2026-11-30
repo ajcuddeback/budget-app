@@ -56,12 +56,25 @@ public final class GoalCommands {
         }
     }
 
-    /** A contribution to record. Signed: negative is a withdrawal. */
-    public record NewContribution(String amount, LocalDate date, String note, UUID transactionId) {
+    /**
+     * A contribution to record. Signed: negative is a withdrawal.
+     *
+     * @param fromAccountId optional, positive amounts only: the account the money came from. A
+     *     transfer into the account the goal is kept in is recorded with it, or nothing more when
+     *     it is that account (docs/features/money-flow.md, step 3)
+     */
+    public record NewContribution(
+            String amount, LocalDate date, String note, UUID transactionId, UUID fromAccountId) {
 
         @Override
         public String toString() {
-            return "NewContribution[date=" + date + ", linked=" + (transactionId != null) + "]";
+            return "NewContribution[date="
+                    + date
+                    + ", linked="
+                    + (transactionId != null)
+                    + ", fromAccountId="
+                    + fromAccountId
+                    + "]";
         }
     }
 

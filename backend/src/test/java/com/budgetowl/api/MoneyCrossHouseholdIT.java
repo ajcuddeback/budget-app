@@ -384,6 +384,41 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
     }
 
     @Test
+    void cannotRepeatOrStopAnotherHouseholdsEnvelopeNorReceiveTheirRepeats() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        java.time.YearMonth now = java.time.YearMonth.now(java.time.ZoneOffset.UTC);
+        jdbc.update(
+                """
+                INSERT INTO envelope_series (id, household_id, name, amount, first_period,
+                                             filled_through)
+                VALUES (gen_random_uuid(), ?, 'Grace''s envelope', 654, ?::date, ?::date)
+                """,
+                theirs.household(),
+                now.minusMonths(1).atDay(1).toString(),
+                now.minusMonths(1).atDay(1).toString());
+
+        ApiResponse repeat =
+                household.owner().post("/api/envelopes/" + theirs.envelope() + "/repeat", null);
+        ApiResponse stop =
+                household
+                        .owner()
+                        .post(
+                                "/api/envelopes/" + theirs.envelope() + "/stop-repeating",
+                                "{\"from\":\"%s\"}".formatted(now.plusMonths(1)));
+        ApiResponse ours = household.owner().get("/api/envelopes?period=" + now.plusMonths(2));
+        ApiResponse summary =
+                household.owner().get("/api/periods/" + now.plusMonths(2) + "/summary");
+
+        assertThat(repeat.status()).isEqualTo(404);
+        assertThat(stop.status()).isEqualTo(404);
+        assertThat(ours.body()).doesNotContain("Grace's envelope");
+        assertThat(ours.stringField("totalAllocated")).isEqualTo("0.0000");
+        assertThat(summary.body()).doesNotContain("Grace's envelope");
+        assertThat(summary.stringField("envelopesAllocated")).isEqualTo("0.0000");
+    }
+
+    @Test
     void doesNotLeakAnotherHouseholdsEnvelopesIntoTheMonth() {
         Household household = seedHousehold();
         seedASecondHousehold();
@@ -978,6 +1013,49 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
         // £150 a month more than it does, and nobody files a bug about that.
         assertThat(summary.stringField("goalsSetAside")).isEqualTo("0.0000");
         assertThat(summary.numberField("goalsCounted")).isZero();
+    }
+
+    @Test
+    void cannotSetMoneyAsideFromTheirAccountNorCountOurTransferTowardTheirGoal() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        TheirGoal theirGoal = seedTheirGoal(theirs);
+        UUID checking = createAccount(household.owner(), "Checking", "1111");
+        UUID savings = createAccount(household.owner(), "Savings", "2222");
+        ApiResponse ours =
+                household
+                        .owner()
+                        .post(
+                                "/api/goals",
+                                "{\"name\":\"Ours\",\"targetAmount\":\"100\",\"accountId\":\"%s\"}"
+                                        .formatted(savings));
+        String today = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString();
+
+        ApiResponse fromTheirs =
+                household
+                        .owner()
+                        .post(
+                                "/api/goals/" + ours.stringField("id") + "/contributions",
+                                "{\"amount\":\"10.00\",\"date\":\"%s\",\"fromAccountId\":\"%s\"}"
+                                        .formatted(today, theirs.account()));
+        ApiResponse towardTheirs =
+                household
+                        .owner()
+                        .post(
+                                "/api/transfers",
+                                ("{\"fromAccountId\":\"%s\",\"toAccountId\":\"%s\",\"date\":\"%s\","
+                                                + "\"amount\":\"10.00\",\"goalId\":\"%s\"}")
+                                        .formatted(checking, savings, today, theirGoal.goal()));
+
+        assertThat(fromTheirs.status()).isEqualTo(404);
+        assertThat(towardTheirs.status()).isEqualTo(404);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM transactions WHERE household_id <> ?",
+                                Long.class,
+                                theirs.household()))
+                .as("a refused save records no transfer")
+                .isZero();
     }
 
     /** Their goal, its plan and a contribution, in plain SQL for the reason the class gives. */

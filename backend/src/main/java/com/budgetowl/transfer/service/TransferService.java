@@ -12,6 +12,8 @@ import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
+import com.budgetowl.goal.domain.GoalContribution;
+import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -84,6 +86,7 @@ public class TransferService {
     private final TransactionService ledger;
     private final EnvelopeEntryRepository envelopeEntries;
     private final BillOccurrenceRepository billOccurrences;
+    private final GoalContributionRepository goalContributions;
 
     public TransferService(
             TransactionRepository transactions,
@@ -91,13 +94,24 @@ public class TransferService {
             MembershipService memberships,
             TransactionService ledger,
             EnvelopeEntryRepository envelopeEntries,
-            BillOccurrenceRepository billOccurrences) {
+            BillOccurrenceRepository billOccurrences,
+            GoalContributionRepository goalContributions) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.memberships = memberships;
         this.ledger = ledger;
         this.envelopeEntries = envelopeEntries;
         this.billOccurrences = billOccurrences;
+        this.goalContributions = goalContributions;
+    }
+
+    /**
+     * The leg of this transfer that arrived, for a caller in the service layer that has just made
+     * it and resolved the household.
+     */
+    @Transactional(readOnly = true)
+    public Transaction arrivingLeg(UUID householdId, UUID transferGroupId) {
+        return requireLegs(transferGroupId, householdId).get(1);
     }
 
     @Transactional(readOnly = true)
@@ -208,6 +222,16 @@ public class TransferService {
             }
         }
 
+        // A goal contribution recorded with this transfer counts what arrived, when it arrived.
+        goalContributions
+                .findByTransaction(household.id(), in.id())
+                .filter(GoalContribution::recordedTransaction)
+                .ifPresent(
+                        contribution -> {
+                            contribution.follow(in.date(), in.amount());
+                            goalContributions.saveAndFlush(contribution);
+                        });
+
         log.info(
                 "transfer updated householdId={} transferGroupId={} byUserId={}",
                 household.id(),
@@ -227,7 +251,17 @@ public class TransferService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
 
-        for (Transaction leg : requireLegs(transferGroupId, householdId)) {
+        List<Transaction> legs = requireLegs(transferGroupId, householdId);
+        // A goal contribution recorded with this transfer is the same movement, so it goes too. One
+        // merely linked to a leg is detached by fk_goal_contributions_transaction and stays.
+        for (GoalContribution contribution :
+                goalContributions.findByTransactions(
+                        householdId, legs.stream().map(Transaction::id).toList())) {
+            if (contribution.recordedTransaction()) {
+                goalContributions.delete(contribution);
+            }
+        }
+        for (Transaction leg : legs) {
             transactions.delete(leg);
         }
         log.info(
@@ -367,6 +401,14 @@ public class TransferService {
 
         for (Transaction leg : legs) {
             leg.linkToTransfer(null);
+        }
+        // A contribution recorded with the transfer stays linked to the row that arrived, but no
+        // longer owns it: deleting the contribution must not delete what is now an ordinary row.
+        for (GoalContribution contribution :
+                goalContributions.findByTransactions(
+                        householdId, legs.stream().map(Transaction::id).toList())) {
+            contribution.onlyLinked();
+            goalContributions.saveAndFlush(contribution);
         }
         List<Transaction> saved =
                 List.of(

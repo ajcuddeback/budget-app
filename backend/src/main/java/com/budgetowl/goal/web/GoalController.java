@@ -215,7 +215,11 @@ public class GoalController {
         return page(found, ContributionResponse::of);
     }
 
-    /** Writes no transaction and moves no account balance (ADR-0035). */
+    /**
+     * Writes no transaction and moves no account balance (ADR-0035), unless {@code fromAccountId}
+     * names where the money came from: then the transfer into the goal's account is recorded with
+     * it (docs/features/money-flow.md, step 3).
+     */
     @PostMapping("/{id}/contributions")
     ResponseEntity<ContributionResponse> contribute(
             TransportAuthentication caller,
@@ -226,7 +230,11 @@ public class GoalController {
                         caller.userId(),
                         id,
                         new NewContribution(
-                                body.amount(), body.date(), body.note(), body.transactionId()));
+                                body.amount(),
+                                body.date(),
+                                body.note(),
+                                body.transactionId(),
+                                body.fromAccountId()));
         return ResponseEntity.created(
                         URI.create("/api/goals/" + id + "/contributions/" + created.id()))
                 .body(ContributionResponse.of(created));

@@ -34,7 +34,12 @@ import com.budgetowl.goal.service.GoalViews.SetAside;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.transaction.domain.Transaction;
+import com.budgetowl.transaction.persistence.TransactionAccount;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import com.budgetowl.transfer.service.NewTransfer;
+import com.budgetowl.transfer.service.TransferService;
+import com.budgetowl.transfer.service.TransferView;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -115,6 +120,7 @@ public class GoalService {
     private final GoalContributionRepository contributions;
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
+    private final TransferService transfers;
     private final Clock clock;
 
     public GoalService(
@@ -124,6 +130,7 @@ public class GoalService {
             GoalContributionRepository contributions,
             AccountRepository accounts,
             TransactionRepository transactions,
+            TransferService transfers,
             Clock clock) {
         this.memberships = memberships;
         this.goals = goals;
@@ -131,6 +138,7 @@ public class GoalService {
         this.contributions = contributions;
         this.accounts = accounts;
         this.transactions = transactions;
+        this.transfers = transfers;
         this.clock = clock;
     }
 
@@ -239,10 +247,7 @@ public class GoalService {
         Goal goal = require(goalId, household.id());
         org.springframework.data.domain.Page<GoalContribution> found =
                 contributions.findHistory(household.id(), goal.id(), pageable(page, size));
-        List<ContributionView> content = new ArrayList<>(found.getNumberOfElements());
-        for (GoalContribution contribution : found.getContent()) {
-            content.add(contributionView(goal, contribution));
-        }
+        List<ContributionView> content = contributionViews(goal, found.getContent());
         return new Page<>(
                 List.copyOf(content),
                 found.getNumber(),
@@ -485,12 +490,7 @@ public class GoalService {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
         requireNotArchived(goal);
-        if (contributions.countByHouseholdIdAndGoalId(household.id(), goal.id())
-                >= MAXIMUM_CONTRIBUTIONS_PER_GOAL) {
-            throw new ConflictException(
-                    ErrorCode.GOAL_LIMIT_REACHED,
-                    "a goal is limited to " + MAXIMUM_CONTRIBUTIONS_PER_GOAL + " contributions");
-        }
+        requireRoomFor(goal, household.id());
 
         GoalContribution contribution =
                 GoalContribution.to(
@@ -503,19 +503,117 @@ public class GoalService {
                                 "amount"));
         contribution.annotate(requested.note());
         if (requested.transactionId() != null) {
+            if (requested.fromAccountId() != null) {
+                throw invalid("a linked transaction is already in its account", "fromAccountId");
+            }
             contribution.evidencedBy(
                     requireUnattachedTransaction(requested.transactionId(), household.id(), null));
+        }
+        if (requested.fromAccountId() != null) {
+            recordFrom(actorId, household.id(), goal, contribution, requested);
         }
 
         GoalContribution saved = saveContribution(contribution);
         log.info(
                 "goal contribution recorded householdId={} goalId={} contributionId={}"
-                        + " byUserId={}",
+                        + " byUserId={} recordedTransfer={}",
                 household.id(),
                 goalId,
                 saved.id(),
-                actorId);
+                actorId,
+                saved.recordedTransaction());
         return contributionView(goal, saved);
+    }
+
+    /**
+     * "Set money aside, From an account": a transfer from it into the account the goal is kept in,
+     * recorded with the contribution, or nothing more when it is that account — the money is
+     * already there (docs/features/money-flow.md, step 3).
+     */
+    private void recordFrom(
+            UUID actorId,
+            UUID householdId,
+            Goal goal,
+            GoalContribution contribution,
+            NewContribution requested) {
+        if (contribution.amount().signum() < 0) {
+            throw refused("money taken out is not set aside from an account", "withdrawal");
+        }
+        UUID keptIn =
+                goal.accountId()
+                        .orElseThrow(
+                                () ->
+                                        refused(
+                                                "this goal is kept in no account",
+                                                "goal-not-kept-in-an-account"));
+        Account from = requireAccount(requested.fromAccountId(), householdId);
+        if (from.isArchived()) {
+            throw new ConflictException(
+                    ErrorCode.ACCOUNT_ARCHIVED,
+                    "the account is archived; un-archive it to record against it");
+        }
+        if (!from.currency().equals(goal.currency())) {
+            throw refused("this account is in a different currency", "currency-mismatch");
+        }
+        if (from.id().equals(keptIn)) {
+            return;
+        }
+        TransferView moved =
+                transfers.create(
+                        actorId,
+                        new NewTransfer(
+                                from.id(),
+                                keptIn,
+                                contribution.contributedOn(),
+                                requested.amount(),
+                                null,
+                                null));
+        contribution.recordedWith(transfers.arrivingLeg(householdId, moved.id()).id());
+    }
+
+    /**
+     * A transfer marked "Counts toward a goal": the transfer and a contribution of what arrived,
+     * dated the transfer's date and linked to its arriving leg, in one save.
+     *
+     * @throws NotFoundException for a goal, or either account, that is not this household's
+     * @throws ConflictException {@code goal-archived}, {@code goal-limit-reached}
+     * @throws InvalidRequestException {@code validation-failed} naming {@code goalId} for a goal in
+     *     another currency than the account the money arrives in
+     */
+    @Transactional
+    public TransferView recordTransferToward(UUID actorId, UUID goalId, NewTransfer requested) {
+        Household household = memberships.requireWriteAccess(actorId).household();
+        Goal goal = require(goalId, household.id());
+        requireNotArchived(goal);
+        requireRoomFor(goal, household.id());
+        requireNoLaterThanTomorrow(requested.date());
+        if (requested.toAccountId() == null) {
+            throw invalid("an account is required", "toAccountId");
+        }
+        Account to = requireAccount(requested.toAccountId(), household.id());
+        if (!to.currency().equals(goal.currency())) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "the goal is in a different currency from the account the money arrives in",
+                    Map.of("field", "goalId", "reason", "currency-mismatch"));
+        }
+
+        TransferView moved = transfers.create(actorId, requested);
+        Transaction arrived = transfers.arrivingLeg(household.id(), moved.id());
+        GoalContribution contribution =
+                GoalContribution.to(
+                        goal, arrived.date(), Money.of(arrived.amount(), goal.currency()));
+        contribution.recordedWith(arrived.id());
+        GoalContribution saved = saveContribution(contribution);
+        log.info(
+                "transfer counted toward a goal householdId={} goalId={} contributionId={}"
+                        + " transferGroupId={} byUserId={}",
+                household.id(),
+                goalId,
+                saved.id(),
+                moved.id(),
+                actorId);
+        return moved;
     }
 
     /**
@@ -562,6 +660,14 @@ public class GoalService {
         Goal goal = require(goalId, household.id());
         GoalContribution contribution = requireContribution(contributionId, goal, household.id());
         requireCurrentVersion(contribution.version(), changes.version(), "contribution");
+        if (contribution.recordedTransaction()
+                && (changes.date() != null
+                        || changes.amount() != null
+                        || !(changes.transactionId() instanceof Change.Unchanged<UUID>))) {
+            throw new ConflictException(
+                    ErrorCode.CONFLICT,
+                    "this was recorded with its transfer; change the transfer instead");
+        }
 
         if (changes.date() != null) {
             contribution.on(requireNoLaterThanTomorrow(changes.date()));
@@ -600,12 +706,27 @@ public class GoalService {
         return contributionView(goal, saved);
     }
 
-    /** Removes one contribution. The transaction it pointed at, if any, is untouched. */
+    /**
+     * Removes one contribution. A transfer recorded with it goes too, because the two are one
+     * movement; a transaction it was merely linked to is untouched.
+     */
     @Transactional
     public void removeContribution(UUID actorId, UUID goalId, UUID contributionId) {
         Household household = memberships.requireWriteAccess(actorId).household();
         Goal goal = require(goalId, household.id());
-        contributions.delete(requireContribution(contributionId, goal, household.id()));
+        GoalContribution contribution = requireContribution(contributionId, goal, household.id());
+        UUID recordedTransfer =
+                contribution.recordedTransaction()
+                        ? transactions
+                                .findByIdAndHouseholdId(
+                                        contribution.transactionId().orElseThrow(), household.id())
+                                .flatMap(Transaction::transferGroupId)
+                                .orElse(null)
+                        : null;
+        contributions.delete(contribution);
+        if (recordedTransfer != null) {
+            transfers.delete(actorId, recordedTransfer);
+        }
         log.info(
                 "goal contribution removed householdId={} goalId={} contributionId={}"
                         + " byUserId={}",
@@ -857,7 +978,33 @@ public class GoalService {
         return ledgers;
     }
 
-    private static ContributionView contributionView(Goal goal, GoalContribution contribution) {
+    private ContributionView contributionView(Goal goal, GoalContribution contribution) {
+        return contributionViews(goal, List.of(contribution)).getFirst();
+    }
+
+    /** The views, with the account each one's transfer left, in one query for the lot. */
+    private List<ContributionView> contributionViews(Goal goal, List<GoalContribution> found) {
+        List<UUID> linked = new ArrayList<>();
+        for (GoalContribution contribution : found) {
+            contribution.transactionId().ifPresent(linked::add);
+        }
+        Map<UUID, TransactionAccount> from = new HashMap<>();
+        if (!linked.isEmpty()) {
+            for (TransactionAccount other :
+                    transactions.otherLegAccountsOf(goal.householdId(), linked)) {
+                from.put(other.transactionId(), other);
+            }
+        }
+        List<ContributionView> views = new ArrayList<>(found.size());
+        for (GoalContribution contribution : found) {
+            TransactionAccount source = contribution.transactionId().map(from::get).orElse(null);
+            views.add(contributionView(goal, contribution, source));
+        }
+        return views;
+    }
+
+    private static ContributionView contributionView(
+            Goal goal, GoalContribution contribution, TransactionAccount from) {
         return new ContributionView(
                 contribution.id(),
                 contribution.goalId(),
@@ -868,7 +1015,10 @@ public class GoalService {
                 contribution.transactionId().orElse(null),
                 contribution.createdAt(),
                 contribution.updatedAt(),
-                contribution.version());
+                contribution.version(),
+                contribution.recordedTransaction(),
+                from == null ? null : from.accountId(),
+                from == null ? null : from.accountName());
     }
 
     private Goal require(UUID goalId, UUID householdId) {
@@ -917,6 +1067,23 @@ public class GoalService {
     private static ConflictException alreadyAttached() {
         return new ConflictException(
                 ErrorCode.CONFLICT, "this transaction is already attached to a contribution");
+    }
+
+    private void requireRoomFor(Goal goal, UUID householdId) {
+        if (contributions.countByHouseholdIdAndGoalId(householdId, goal.id())
+                >= MAXIMUM_CONTRIBUTIONS_PER_GOAL) {
+            throw new ConflictException(
+                    ErrorCode.GOAL_LIMIT_REACHED,
+                    "a goal is limited to " + MAXIMUM_CONTRIBUTIONS_PER_GOAL + " contributions");
+        }
+    }
+
+    /** {@code fromAccountId} refused for a reason the client words. */
+    private static InvalidRequestException refused(String detail, String reason) {
+        return new InvalidRequestException(
+                ErrorCode.VALIDATION_FAILED,
+                detail,
+                Map.of("field", "fromAccountId", "reason", reason));
     }
 
     private static void requireNotArchived(Goal goal) {

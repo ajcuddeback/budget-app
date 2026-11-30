@@ -21,6 +21,8 @@ import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.envelope.domain.EnvelopeEntry;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
 import com.budgetowl.envelope.persistence.FiledEntry;
+import com.budgetowl.goal.persistence.FundingContribution;
+import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
@@ -34,6 +36,7 @@ import com.budgetowl.transaction.persistence.TransactionRepository;
 import com.budgetowl.transaction.service.TransactionView.BillLink;
 import com.budgetowl.transaction.service.TransactionView.CardItemLink;
 import com.budgetowl.transaction.service.TransactionView.EnvelopeLink;
+import com.budgetowl.transaction.service.TransactionView.GoalLink;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -101,6 +104,7 @@ public class TransactionService {
     private final EnvelopeEntryRepository envelopeEntries;
     private final BillOccurrenceRepository billOccurrences;
     private final CardItemPaymentRepository cardItems;
+    private final GoalContributionRepository goalContributions;
 
     public TransactionService(
             TransactionRepository transactions,
@@ -111,7 +115,8 @@ public class TransactionService {
             MembershipService memberships,
             EnvelopeEntryRepository envelopeEntries,
             BillOccurrenceRepository billOccurrences,
-            CardItemPaymentRepository cardItems) {
+            CardItemPaymentRepository cardItems,
+            GoalContributionRepository goalContributions) {
         this.transactions = transactions;
         this.accounts = accounts;
         this.categories = categories;
@@ -121,6 +126,7 @@ public class TransactionService {
         this.envelopeEntries = envelopeEntries;
         this.billOccurrences = billOccurrences;
         this.cardItems = cardItems;
+        this.goalContributions = goalContributions;
     }
 
     /** The ledger, newest first, narrowed by whichever filters were supplied. */
@@ -687,6 +693,12 @@ public class TransactionService {
                     paying.transactionId(),
                     new BillLink(paying.billId(), paying.billName(), paying.dueDate()));
         }
+        Map<UUID, GoalLink> goalsById = new HashMap<>();
+        for (FundingContribution funding : goalContributions.findFunding(householdId, ids)) {
+            goalsById.put(
+                    funding.transactionId(),
+                    new GoalLink(funding.goalId(), funding.goalName(), funding.contributionId()));
+        }
 
         List<TransactionView> views = new ArrayList<>(found.size());
         for (Transaction transaction : found) {
@@ -698,7 +710,8 @@ public class TransactionService {
                             payeeNames,
                             envelopesById.get(transaction.id()),
                             billsById.get(transaction.id()),
-                            cardItemsById.get(transaction.id())));
+                            cardItemsById.get(transaction.id()),
+                            goalsById.get(transaction.id())));
         }
         return views;
     }
@@ -764,7 +777,8 @@ public class TransactionService {
             Map<UUID, String> payeeNames,
             EnvelopeLink envelope,
             BillLink bill,
-            CardItemLink cardItem) {
+            CardItemLink cardItem,
+            GoalLink goal) {
 
         Account account = accountsById.get(transaction.accountId());
         // Unreachable through the API — fk_transactions_account guarantees the row exists and
@@ -808,7 +822,8 @@ public class TransactionService {
                 transaction.cardCharge().orElse(null),
                 transaction.createdAt(),
                 transaction.updatedAt(),
-                transaction.version());
+                transaction.version(),
+                goal);
     }
 
     /**
