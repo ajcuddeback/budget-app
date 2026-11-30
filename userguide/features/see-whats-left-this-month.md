@@ -113,16 +113,17 @@ For the example household, two goals have a plan this month: **Japan** at $110.0
 fund** at $200.00. That's **Goals $310.00**. **New laptop** is already reached, so it takes nothing
 off. The figure went from $335.90 to **$25.90**.
 
-### When your debt plan puts in more than is left
+### Your debt plan's extra
 
 If your [debt plan](choose-how-to-clear-your-debts.md) puts money towards debt beyond the minimums,
-and that extra is more than what's left after your goals, the card says so. For the example
-household: _"Your debt plan puts $260.00 a month towards debt beyond the minimums, which is more
-than the $25.90 left this month after your goals. Nothing has been changed — adjust the plan or a
-goal if you need to."_
+that extra is money you've committed, so it's taken off what's left. Open **Debt payments** and it
+is its own row, **Debt plan extra**. With a $20.00 extra, **Debt payments** goes from $645.00 to
+$665.00 and the figure under **What's left this month** drops by the same $20.00:
 
-That extra is **not** taken off the figure, because it's a choice you can change, not a payment
-that's due. Budget Owl tells you the two don't fit and leaves the decision to you.
+![Debt payments opened: Car loan, paid by Car payment, $342.00; Student loan $118.00; Visa $185.00; and Debt plan extra $20.00.](../images/see-whats-left-this-month--plan-extra.png)
+
+A month that can't pay the whole plan reads as **short this month**, with the figure itself, not a
+separate warning. Change the plan on the **Debt plan** page if you'd rather it fit.
 
 ### Debt minimums are the fourth
 

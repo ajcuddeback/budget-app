@@ -764,8 +764,8 @@ match bills to envelopes that way.
 So: `debtMinimumsNotInBills = Σ minimumPayment over active debts whose minimum **this month's
 bills term does not already carry**`, and that is the only debt figure the Bills & Income period
 summary adds to anything. The plan's extra is on top of every minimum, linked to a bill or not, so
-it never counts a minimum a second time; the summary reports it as `planExtra` beside `left` and
-does not subtract it (`goals.md`, decision 3).
+it never counts a minimum a second time; the summary subtracts it from `left` as its own row of
+the debt payments (ADR-0052).
 
 **"Already a bill" means the month's bills term actually carried it** — not that the debt names a
 bill. `PeriodSummaryService` reads the set of such bills off the very `BillsForPeriod` the bills

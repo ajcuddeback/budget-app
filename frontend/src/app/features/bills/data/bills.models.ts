@@ -411,10 +411,10 @@ export interface PeriodSummary {
   goalsCounted: number;
   /**
    * What the debt plan puts towards debt beyond its minimums, or `null` with no plan or one below
-   * them. **Reported, never subtracted** (`goals.md`, decision 3).
+   * them. Counted in `debtPayments` and taken off `left` (ADR-0052).
    */
   debtPlanExtra: string | null;
-  /** Compared on the server, so this client compares no amounts to say it. */
+  /** Always false since ADR-0052: the extra is inside `left`. Kept so the shape does not change. */
   debtPlanExtraExceedsLeft: boolean;
   /** Negative when the month does not add up. Never clamp it. */
   left: string;
@@ -463,7 +463,11 @@ export interface DebtPaymentItem extends CommittedItem {
 export interface CommittedBreakdown {
   bills: CommittedLine;
   envelopes: CommittedLine;
-  debtPayments: CommittedLine & { items: DebtPaymentItem[] };
+  debtPayments: CommittedLine & {
+    items: DebtPaymentItem[];
+    /** The payoff plan's monthly extra, counted in `amount` as its own row; absent or `null`. */
+    planExtra?: string | null;
+  };
   goals: CommittedLine;
 }
 

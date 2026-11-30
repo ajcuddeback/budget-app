@@ -413,7 +413,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -616,7 +617,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1410,15 +1412,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1117.1000",
+            "amount" : "857.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "977.4600",
+            "amount" : "749.9600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "139.6300",
+            "amount" : "107.1300",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -1467,11 +1469,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -1519,7 +1521,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -1539,7 +1541,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -6270,11 +6273,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -6322,7 +6325,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -6342,7 +6345,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -11333,15 +11337,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1117.1000",
+            "amount" : "857.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "977.4600",
+            "amount" : "749.9600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "139.6300",
+            "amount" : "107.1300",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -11390,11 +11394,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -11442,7 +11446,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -11462,7 +11466,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -16193,11 +16198,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -16245,7 +16250,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -16265,7 +16270,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -21064,15 +21070,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1117.1000",
+            "amount" : "857.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "977.4600",
+            "amount" : "749.9600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "139.6300",
+            "amount" : "107.1300",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -21121,11 +21127,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -21173,7 +21179,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -21193,7 +21199,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -25894,11 +25901,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -25946,7 +25953,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -25966,7 +25973,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -31316,15 +31324,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1117.1000",
+            "amount" : "857.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "977.4600",
+            "amount" : "749.9600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "139.6300",
+            "amount" : "107.1300",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -31373,11 +31381,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -31425,7 +31433,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -31445,7 +31453,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -36146,11 +36155,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1117.1000",
+      "left" : "857.1000",
       "currency" : "USD",
-      "committed" : "2685.3000",
+      "committed" : "2945.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "645.0000",
+      "debtPayments" : "905.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -36198,7 +36207,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "645.0000",
+          "amount" : "905.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -36218,7 +36227,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -41454,15 +41464,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1072.1000",
+            "amount" : "812.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "938.0900",
+            "amount" : "710.5900",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "134.0100",
+            "amount" : "101.5100",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -41511,11 +41521,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1072.1000",
+      "left" : "812.1000",
       "currency" : "USD",
-      "committed" : "2730.3000",
+      "committed" : "2990.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "690.0000",
+      "debtPayments" : "950.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -41563,7 +41573,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "690.0000",
+          "amount" : "950.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -41589,7 +41599,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -46436,11 +46447,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1072.1000",
+      "left" : "812.1000",
       "currency" : "USD",
-      "committed" : "2730.3000",
+      "committed" : "2990.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "690.0000",
+      "debtPayments" : "950.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -46488,7 +46499,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "690.0000",
+          "amount" : "950.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -46514,7 +46525,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -55063,15 +55075,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1072.1000",
+            "amount" : "812.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "938.0900",
+            "amount" : "710.5900",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "134.0100",
+            "amount" : "101.5100",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -55120,11 +55132,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1072.1000",
+      "left" : "812.1000",
       "currency" : "USD",
-      "committed" : "2730.3000",
+      "committed" : "2990.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "690.0000",
+      "debtPayments" : "950.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -55172,7 +55184,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "690.0000",
+          "amount" : "950.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -55198,7 +55210,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -60045,11 +60058,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1072.1000",
+      "left" : "812.1000",
       "currency" : "USD",
-      "committed" : "2730.3000",
+      "committed" : "2990.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "690.0000",
+      "debtPayments" : "950.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -60097,7 +60110,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "690.0000",
+          "amount" : "950.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -60123,7 +60136,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -65644,15 +65658,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1047.1000",
+            "amount" : "787.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "916.2100",
+            "amount" : "688.7100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "130.8800",
+            "amount" : "98.3800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -65701,11 +65715,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -65753,7 +65767,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -65785,7 +65799,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -69752,11 +69767,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -69804,7 +69819,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -69836,7 +69851,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -78480,15 +78496,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1047.1000",
+            "amount" : "787.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "916.2100",
+            "amount" : "688.7100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "130.8800",
+            "amount" : "98.3800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -78537,11 +78553,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -78589,7 +78605,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -78621,7 +78637,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -82588,11 +82605,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -82640,7 +82657,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -82672,7 +82689,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -88937,15 +88955,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1047.1000",
+            "amount" : "787.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "916.2100",
+            "amount" : "688.7100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "130.8800",
+            "amount" : "98.3800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -88994,11 +89012,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -89046,7 +89064,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -89078,7 +89096,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -93093,11 +93112,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -93145,7 +93164,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -93177,7 +93196,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -99484,15 +99504,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1047.1000",
+            "amount" : "787.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "916.2100",
+            "amount" : "688.7100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "130.8800",
+            "amount" : "98.3800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -99541,11 +99561,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -99593,7 +99613,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -99625,7 +99645,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -103592,11 +103613,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -103644,7 +103665,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -103676,7 +103697,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -109918,15 +109940,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1047.1000",
+            "amount" : "787.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "916.2100",
+            "amount" : "688.7100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "130.8800",
+            "amount" : "98.3800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -109975,11 +109997,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -110027,7 +110049,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -110059,7 +110081,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -114026,11 +114049,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -114078,7 +114101,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -114110,7 +114133,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -120355,15 +120379,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1047.1000",
+            "amount" : "787.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "916.2100",
+            "amount" : "688.7100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "130.8800",
+            "amount" : "98.3800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -120412,11 +120436,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -120464,7 +120488,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -120496,7 +120520,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -124469,11 +124494,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1047.1000",
+      "left" : "787.1000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "3015.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "975.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -124521,7 +124546,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "975.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -124553,7 +124578,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "260.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -130359,15 +130385,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1047.1000",
+            "amount" : "-307.9000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "916.2100",
+            "amount" : "-269.4100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "130.8800",
+            "amount" : "-38.4900",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -130415,12 +130441,12 @@
       "goalsSetAside" : "310.0000",
       "goalsCounted" : 3,
       "debtPlanExtra" : "1355.0000",
-      "debtPlanExtraExceedsLeft" : true,
-      "left" : "1047.1000",
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-307.9000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "4110.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "2070.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -130468,7 +130494,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "2070.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -130500,7 +130526,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "1355.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -133872,12 +133899,12 @@
       "goalsSetAside" : "310.0000",
       "goalsCounted" : 3,
       "debtPlanExtra" : "1355.0000",
-      "debtPlanExtraExceedsLeft" : true,
-      "left" : "1047.1000",
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-307.9000",
       "currency" : "USD",
-      "committed" : "2755.3000",
+      "committed" : "4110.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "715.0000",
+      "debtPayments" : "2070.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -133925,7 +133952,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "715.0000",
+          "amount" : "2070.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -133957,7 +133984,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "1355.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -140748,7 +140776,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "310.0000",
@@ -145052,7 +145081,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "310.0000",
@@ -151707,15 +151737,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1092.1000",
+            "amount" : "1047.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "955.5900",
+            "amount" : "916.2100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "136.5100",
+            "amount" : "130.8800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -151764,11 +151794,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "45.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1092.1000",
+      "left" : "1047.1000",
       "currency" : "USD",
-      "committed" : "2710.3000",
+      "committed" : "2755.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "670.0000",
+      "debtPayments" : "715.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -151816,7 +151846,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "670.0000",
+          "amount" : "715.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -151842,7 +151872,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "45.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -156171,11 +156202,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "45.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1092.1000",
+      "left" : "1047.1000",
       "currency" : "USD",
-      "committed" : "2710.3000",
+      "committed" : "2755.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "670.0000",
+      "debtPayments" : "715.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -156223,7 +156254,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "670.0000",
+          "amount" : "715.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -156249,7 +156280,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "45.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -162365,15 +162397,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "1092.1000",
+            "amount" : "947.1000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "955.5900",
+            "amount" : "828.7100",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "136.5100",
+            "amount" : "118.3800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -162422,11 +162454,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1092.1000",
+      "left" : "947.1000",
       "currency" : "USD",
-      "committed" : "2710.3000",
+      "committed" : "2855.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "670.0000",
+      "debtPayments" : "815.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -162474,7 +162506,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "670.0000",
+          "amount" : "815.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -162500,7 +162532,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "145.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -166580,11 +166613,11 @@
       "goalsCounted" : 3,
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "1092.1000",
+      "left" : "947.1000",
       "currency" : "USD",
-      "committed" : "2710.3000",
+      "committed" : "2855.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "670.0000",
+      "debtPayments" : "815.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -166632,7 +166665,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "670.0000",
+          "amount" : "815.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -166658,7 +166691,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "145.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -172624,15 +172658,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1007.9000",
+            "amount" : "-1152.9000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-881.9100",
+            "amount" : "-1008.7900",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-125.9900",
+            "amount" : "-144.1200",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -172680,12 +172714,12 @@
       "goalsSetAside" : "310.0000",
       "goalsCounted" : 3,
       "debtPlanExtra" : "145.0000",
-      "debtPlanExtraExceedsLeft" : true,
-      "left" : "-1007.9000",
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-1152.9000",
       "currency" : "USD",
-      "committed" : "4810.3000",
+      "committed" : "4955.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "2770.0000",
+      "debtPayments" : "2915.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -172733,7 +172767,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "2770.0000",
+          "amount" : "2915.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -172765,7 +172799,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "145.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -177800,12 +177835,12 @@
       "goalsSetAside" : "310.0000",
       "goalsCounted" : 3,
       "debtPlanExtra" : "145.0000",
-      "debtPlanExtraExceedsLeft" : true,
-      "left" : "-1007.9000",
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-1152.9000",
       "currency" : "USD",
-      "committed" : "4810.3000",
+      "committed" : "4955.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "2770.0000",
+      "debtPayments" : "2915.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -177853,7 +177888,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "2770.0000",
+          "amount" : "2915.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -177885,7 +177920,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "145.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -182288,15 +182324,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-1007.9000",
+            "amount" : "-1152.9000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-881.9100",
+            "amount" : "-1008.7900",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-125.9900",
+            "amount" : "-144.1200",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -182344,12 +182380,12 @@
       "goalsSetAside" : "310.0000",
       "goalsCounted" : 3,
       "debtPlanExtra" : "145.0000",
-      "debtPlanExtraExceedsLeft" : true,
-      "left" : "-1007.9000",
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-1152.9000",
       "currency" : "USD",
-      "committed" : "4810.3000",
+      "committed" : "4955.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "2770.0000",
+      "debtPayments" : "2915.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -182397,7 +182433,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "2770.0000",
+          "amount" : "2915.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -182429,7 +182465,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "145.0000"
         },
         "goals" : {
           "amount" : "310.0000",
@@ -187344,12 +187381,12 @@
       "goalsSetAside" : "310.0000",
       "goalsCounted" : 3,
       "debtPlanExtra" : "145.0000",
-      "debtPlanExtraExceedsLeft" : true,
-      "left" : "-1007.9000",
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "-1152.9000",
       "currency" : "USD",
-      "committed" : "4810.3000",
+      "committed" : "4955.3000",
       "billsExcludingDebts" : "1730.3000",
-      "debtPayments" : "2770.0000",
+      "debtPayments" : "2915.0000",
       "breakdown" : {
         "bills" : {
           "amount" : "1730.3000",
@@ -187397,7 +187434,7 @@
           "notCounted" : [ ]
         },
         "debtPayments" : {
-          "amount" : "2770.0000",
+          "amount" : "2915.0000",
           "items" : [ {
             "id" : "deb-0002",
             "name" : "Car loan",
@@ -187429,7 +187466,8 @@
             "billId" : null,
             "billName" : null
           } ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : "145.0000"
         },
         "goals" : {
           "amount" : "310.0000",

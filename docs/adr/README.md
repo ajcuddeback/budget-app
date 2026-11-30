@@ -76,3 +76,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0049](0049-whats-left-is-income-less-one-committed-figure.md) | What's left is income less one committed figure, with debts shown as debts | Accepted      | 2026-11-29 |
 | [0050](0050-live-metal-prices-are-an-opt-in-server-side-call-carrying-only-a-symbol.md) | Live metal prices are an opt-in, server-side call that carries only a symbol | Accepted      | 2026-11-30 |
 | [0051](0051-a-repeating-envelope-is-a-series-that-copies-itself-into-each-month.md) | A repeating envelope is a series that copies itself into each month | Accepted      | 2026-11-30 |
+| [0052](0052-the-debt-plans-extra-is-committed-and-comes-off-whats-left.md) | The debt plan's extra is committed money and comes off What's left | Accepted      | 2026-11-30 |

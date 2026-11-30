@@ -1478,6 +1478,12 @@ abstract class AppLocalizations {
   /// **'{debt} · paid by {bill}'**
   String bills_committed_paidBy(String debt, String bill);
 
+  /// Web en.json "bills.committed.planExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt plan extra'**
+  String get bills_committed_planExtra;
+
   /// Web en.json "bills.committed.reason.ARCHIVED".
   ///
   /// In en, this message translates to:
@@ -1579,12 +1585,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which debt'**
   String get bills_debt_which;
-
-  /// Web en.json "bills.debtExtraExceedsLeft".
-  ///
-  /// In en, this message translates to:
-  /// **'Your debt plan puts {extra} a month towards debt beyond the minimums, which is more than the {left} left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.'**
-  String bills_debtExtraExceedsLeft(String extra, String left);
 
   /// Web en.json "bills.deleteHeading".
   ///
@@ -5497,12 +5497,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra saved.'**
   String get debt_extraAmountSaved;
-
-  /// Web en.json "debt.extraExceedsLeft".
-  ///
-  /// In en, this message translates to:
-  /// **'This plan\'s extra of {extra} a month is more than the {left} left this month after your bills, envelopes and goals. Nothing changes automatically.'**
-  String debt_extraExceedsLeft(String extra, String left);
 
   /// Web en.json "debt.extraSaves.months".
   ///

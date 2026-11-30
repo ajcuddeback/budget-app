@@ -808,6 +808,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_committed_planExtra => 'Debt plan extra';
+
+  @override
   String get bills_committed_reason_ARCHIVED => 'archived';
 
   @override
@@ -864,11 +867,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_debt_which => 'Which debt';
-
-  @override
-  String bills_debtExtraExceedsLeft(String extra, String left) {
-    return 'Your debt plan puts $extra a month towards debt beyond the minimums, which is more than the $left left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.';
-  }
 
   @override
   String bills_deleteHeading(String name) {
@@ -3273,11 +3271,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_extraAmountSaved => 'Extra saved.';
-
-  @override
-  String debt_extraExceedsLeft(String extra, String left) {
-    return 'This plan\'s extra of $extra a month is more than the $left left this month after your bills, envelopes and goals. Nothing changes automatically.';
-  }
 
   @override
   String debt_extraSaves_months(String months, String interest) {

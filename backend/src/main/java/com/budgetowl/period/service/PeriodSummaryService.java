@@ -120,19 +120,25 @@ public class PeriodSummaryService {
         // `minimums` instead would count the car payment twice — once as its bill and once as its
         // debt — and understate what is left by a figure that looks reasonable. The fifth is
         // `goalsTerm.total()`, the same object reported below: there is no second reading of it.
+        Money extra = owed.planExtra();
+        // The plan's extra is money the household has committed to debt, so it is a part of the
+        // debt payments and comes off what is left (ADR-0052). Positive only: a plan with no extra
+        // adds no row, and a household without a plan is unchanged to the cent.
+        Money planExtra = extra != null && extra.isPositive() ? extra : null;
         Money left =
                 expected.total()
                         .minus(due.total())
                         .minus(allocated)
                         .minus(owed.minimumsNotInBills())
+                        .minus(planExtra == null ? Money.zero(due.total().currency()) : planExtra)
                         .minus(goalsTerm.total());
-        Money extra = owed.planExtra();
 
         Map<UUID, BillView> billsById = new HashMap<>();
         for (BillView bill : due.bills()) {
             billsById.put(bill.id(), bill);
         }
-        Breakdown.DebtPayments debtLine = debtPayments(owed, billsById, due.total().currency());
+        Breakdown.DebtPayments debtLine =
+                debtPayments(owed, billsById, due.total().currency(), planExtra);
         Set<UUID> moved = new HashSet<>();
         Money movedAmount = Money.zero(due.total().currency());
         for (Breakdown.DebtPayment payment : debtLine.items()) {
@@ -161,9 +167,9 @@ public class PeriodSummaryService {
                 goalsTerm.total(),
                 goalsTerm.goalsCounted(),
                 extra,
-                // Reported, never subtracted (decision 3): the plan's extra is the household's own
-                // figure, and the page only says in words when it is more than what is left.
-                extra != null && extra.compareTo(left) > 0,
+                // Always false: the extra is already inside `left`, so a plan that cannot be paid
+                // shows as a negative `left`. Kept so a phone that reads the field still decodes.
+                false,
                 left,
                 committed,
                 billsLine.amount(),
@@ -176,8 +182,8 @@ public class PeriodSummaryService {
      * the bills term counted for that bill, or else the minimum (ADR-0049).
      */
     private static Breakdown.DebtPayments debtPayments(
-            DebtFigures owed, Map<UUID, BillView> billsById, Currency currency) {
-        Money amount = Money.zero(currency);
+            DebtFigures owed, Map<UUID, BillView> billsById, Currency currency, Money planExtra) {
+        Money amount = planExtra == null ? Money.zero(currency) : planExtra;
         List<Breakdown.DebtPayment> items = new ArrayList<>();
         List<MonthTerm.NotCounted> notCounted = new ArrayList<>(owed.notCounted());
         for (DebtFigures.Share share : owed.shares()) {
@@ -199,7 +205,7 @@ public class PeriodSummaryService {
                                 share.debtId(), share.name(), share.minimum(), null, null));
             }
         }
-        return new Breakdown.DebtPayments(amount, items, notCounted);
+        return new Breakdown.DebtPayments(amount, items, notCounted, planExtra);
     }
 
     /** The bills no debt claims, and the listed and retired ones that add nothing this month. */

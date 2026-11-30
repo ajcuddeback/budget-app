@@ -1,6 +1,10 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { DEMO_PERIOD_SUMMARY, DEMO_PERIOD_SUMMARY_SHORT } from '../../fixtures/demo-data.js';
+import {
+    DEMO_PERIOD_SUMMARY,
+    DEMO_PERIOD_SUMMARY_SHORT,
+    DEMO_PERIOD_SUMMARY_WITH_EXTRA,
+} from '../../fixtures/demo-data.js';
 import type { Page } from '@playwright/test';
 
 /**
@@ -91,6 +95,27 @@ test('@doc the bills page in a month that does not add up', async ({ page, doc }
   );
 });
 
+test('@doc the debt plan\'s extra is its own row of the debt payments', async ({ page, doc }) => {
+  doc.guide('see-whats-left-this-month');
+
+  await page.route('**/api/periods/*/summary', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(DEMO_PERIOD_SUMMARY_WITH_EXTRA),
+    }),
+  );
+
+  await page.goto('/bills');
+  await whatsLeft(page).getByRole('button', { name: /Debt payments/ }).click();
+  await expect(page.getByText('Debt plan extra')).toBeVisible();
+  await doc.capture(
+    'plan-extra',
+    'Debt payments opened: the car loan, the student loan and Visa, and Debt plan extra $20.00 as its own row.',
+    { focus: whatsLeft(page) },
+  );
+});
+
 test('@doc a committed part at zero says why', async ({ page, doc }) => {
   doc.guide('see-whats-left-this-month');
 
@@ -101,8 +126,6 @@ test('@doc a committed part at zero says why', async ({ page, doc }) => {
     ...DEMO_PERIOD_SUMMARY,
     goalsSetAside: '0.0000',
     left: (Number(DEMO_PERIOD_SUMMARY.left) + goals).toFixed(4),
-    debtPlanExtraExceedsLeft:
-      Number(DEMO_PERIOD_SUMMARY.debtPlanExtra) > Number(DEMO_PERIOD_SUMMARY.left) + goals,
     committed: (Number(DEMO_PERIOD_SUMMARY.committed) - goals).toFixed(4),
     breakdown: {
       ...DEMO_PERIOD_SUMMARY.breakdown,

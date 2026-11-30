@@ -115,10 +115,12 @@ final class CanvasWeek {
         ids.put(
                 "carDebt",
                 debt("Car loan", "INSTALLMENT", "10650.00", "6.90", "342.00", ids.get("car")));
+        // The plan pays exactly the two minimums, so it has no extra: an extra is committed money
+        // and comes off What's left (ADR-0052), and the canvas's 550 is a week without one.
         ok(
                 owner.put(
                         "/api/debt-plan",
-                        "{\"strategy\":\"AVALANCHE\",\"monthlyAmount\":\"645.00\",\"version\":0}"),
+                        "{\"strategy\":\"AVALANCHE\",\"monthlyAmount\":\"527.00\",\"version\":0}"),
                 200);
         ok(
                 owner.put(

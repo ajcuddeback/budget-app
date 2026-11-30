@@ -1722,8 +1722,19 @@ export const DEMO_GOAL_CONTRIBUTIONS = {
  */
 const GOAL_SUMMARY = GOAL_API['GET /api/periods/2026-08/summary'];
 const GOALS_SET_ASIDE = Number(GOAL_SUMMARY.goalsSetAside);
+/**
+ * The plan's extra is committed money: a row of the debt payments and off `left` (ADR-0052). This
+ * month's household pays its minimums and nothing more, so it is 0 here;
+ * `DEMO_PERIOD_SUMMARY_WITH_EXTRA` below is the same month with one.
+ */
+const PLAN_EXTRA = 0;
 const LEFT =
-  INCOME_TOTAL - BILLS_TOTAL - ENVELOPES_ALLOCATED - DEBT_MINIMUMS_NOT_IN_BILLS - GOALS_SET_ASIDE;
+  INCOME_TOTAL -
+  BILLS_TOTAL -
+  ENVELOPES_ALLOCATED -
+  DEBT_MINIMUMS_NOT_IN_BILLS -
+  PLAN_EXTRA -
+  GOALS_SET_ASIDE;
 
 /**
  * "Committed this month" and its breakdown (ADR-0049), derived as the server derives them: a bill
@@ -1793,12 +1804,18 @@ export const DEMO_BREAKDOWN = {
       reason: 'ARCHIVED',
     })),
   },
-  debtPayments: { amount: DEBT_PAYMENTS.toFixed(4), items: DEBT_PAYMENT_ITEMS, notCounted: [] },
+  debtPayments: { amount: DEBT_PAYMENTS.toFixed(4), items: DEBT_PAYMENT_ITEMS, notCounted: [], planExtra: null },
   goals: GOAL_SUMMARY.breakdown.goals,
 };
-const COMMITTED = BILLS_EXCLUDING_DEBTS + ENVELOPES_ALLOCATED + DEBT_PAYMENTS + GOALS_SET_ASIDE;
+const COMMITTED =
+  BILLS_EXCLUDING_DEBTS + ENVELOPES_ALLOCATED + DEBT_PAYMENTS + PLAN_EXTRA + GOALS_SET_ASIDE;
 const SHORT_LEFT =
-  1800 - BILLS_TOTAL - ENVELOPES_ALLOCATED - DEBT_MINIMUMS_NOT_IN_BILLS - GOALS_SET_ASIDE;
+  1800 -
+  BILLS_TOTAL -
+  ENVELOPES_ALLOCATED -
+  DEBT_MINIMUMS_NOT_IN_BILLS -
+  PLAN_EXTRA -
+  GOALS_SET_ASIDE;
 
 export const DEMO_PERIOD_SUMMARY = {
   period: '2026-08',
@@ -1813,13 +1830,13 @@ export const DEMO_PERIOD_SUMMARY = {
   debtMinimumsNotInBills: DEBT_MINIMUMS_NOT_IN_BILLS.toFixed(4),
   goalsSetAside: GOAL_SUMMARY.goalsSetAside,
   goalsCounted: GOAL_SUMMARY.goalsCounted,
-  debtPlanExtra: GOAL_SUMMARY.debtPlanExtra,
-  debtPlanExtraExceedsLeft: Number(GOAL_SUMMARY.debtPlanExtra) > LEFT,
+  debtPlanExtra: null,
+  debtPlanExtraExceedsLeft: false,
   left: LEFT.toFixed(4),
   currency: 'USD',
   committed: COMMITTED.toFixed(4),
   billsExcludingDebts: BILLS_EXCLUDING_DEBTS.toFixed(4),
-  debtPayments: DEBT_PAYMENTS.toFixed(4),
+  debtPayments: (DEBT_PAYMENTS + PLAN_EXTRA).toFixed(4),
   breakdown: DEMO_BREAKDOWN,
 } as const;
 
@@ -1832,8 +1849,25 @@ export const DEMO_PERIOD_SUMMARY = {
 export const DEMO_PERIOD_SUMMARY_SHORT = {
   ...DEMO_PERIOD_SUMMARY,
   income: '1800.0000',
-  debtPlanExtraExceedsLeft: Number(GOAL_SUMMARY.debtPlanExtra) > SHORT_LEFT,
   left: SHORT_LEFT.toFixed(4),
+} as const;
+
+/** The same month for a household whose plan puts $20.00 a month towards debt beyond its minimums. */
+const WITH_EXTRA = 20;
+export const DEMO_PERIOD_SUMMARY_WITH_EXTRA = {
+  ...DEMO_PERIOD_SUMMARY,
+  debtPlanExtra: WITH_EXTRA.toFixed(4),
+  left: (LEFT - WITH_EXTRA).toFixed(4),
+  committed: (COMMITTED + WITH_EXTRA).toFixed(4),
+  debtPayments: (DEBT_PAYMENTS + WITH_EXTRA).toFixed(4),
+  breakdown: {
+    ...DEMO_BREAKDOWN,
+    debtPayments: {
+      ...DEMO_BREAKDOWN.debtPayments,
+      amount: (DEBT_PAYMENTS + WITH_EXTRA).toFixed(4),
+      planExtra: WITH_EXTRA.toFixed(4),
+    },
+  },
 } as const;
 
 export const DEMO_BUDGET = {

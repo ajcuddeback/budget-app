@@ -19,10 +19,16 @@ public record Breakdown(
 
     /**
      * Every base-currency debt in the plan: at its bill's amount where this month's bills carry the
-     * minimum, else at the minimum.
+     * minimum, else at the minimum, plus the payoff plan's extra (ADR-0052).
+     *
+     * @param planExtra the plan's monthly extra beyond its minimums, counted in {@code amount} but
+     *     not one of {@code items}; null when the plan has none
      */
     public record DebtPayments(
-            Money amount, List<DebtPayment> items, List<MonthTerm.NotCounted> notCounted) {
+            Money amount,
+            List<DebtPayment> items,
+            List<MonthTerm.NotCounted> notCounted,
+            Money planExtra) {
 
         public DebtPayments {
             items = List.copyOf(items);

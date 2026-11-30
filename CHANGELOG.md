@@ -20,6 +20,11 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   says **Updated to 0.5.1** once after an update, with a link there; dismiss it and it stays away
   until the next update. Any member can read it, a viewer included, and nothing leaves your server.
 
+- **Your debt plan's extra now counts in Committed this month.** If your plan puts $1,000 a month
+  towards debt beyond the minimums, **Debt payments** lists it as its own row, **Debt plan extra**,
+  and **What's left** is lower by that amount, on the web and on the phone. The warning that the extra
+  was more than what is left is gone: a month that cannot pay it simply reads as short.
+
 ### Fixed
 
 - **A debt paid by a bill no longer looks as if its extra is missing.** On a monthly bill whose split
@@ -30,6 +35,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Upgrading
 
+- **What's left now subtracts your debt plan's monthly extra.** After upgrading, What's left and the
+  weekly check-in's figure are lower by exactly that extra; a household with no plan, or a plan that
+  pays only the minimums, sees no change. Nothing else moves, and a phone one release behind still
+  works.
 - Upgrade the server before installing the new phone app: the phone's What's new screen reads a
   route the older server does not have.
 

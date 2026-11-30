@@ -1111,6 +1111,10 @@
       }
     }
   },
+  "bills_committed_planExtra": "Debt plan extra",
+  "@bills_committed_planExtra": {
+    "description": "Web en.json \"bills.committed.planExtra\"."
+  },
   "bills_committed_reason_ARCHIVED": "archived",
   "@bills_committed_reason_ARCHIVED": {
     "description": "Web en.json \"bills.committed.reason.ARCHIVED\"."
@@ -1191,18 +1195,6 @@
   "bills_debt_which": "Which debt",
   "@bills_debt_which": {
     "description": "Web en.json \"bills.debt.which\"."
-  },
-  "bills_debtExtraExceedsLeft": "Your debt plan puts {extra} a month towards debt beyond the minimums, which is more than the {left} left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.",
-  "@bills_debtExtraExceedsLeft": {
-    "description": "Web en.json \"bills.debtExtraExceedsLeft\".",
-    "placeholders": {
-      "extra": {
-        "type": "String"
-      },
-      "left": {
-        "type": "String"
-      }
-    }
   },
   "bills_deleteHeading": "Delete {name}?",
   "@bills_deleteHeading": {
@@ -4995,18 +4987,6 @@
   "debt_extraAmountSaved": "Extra saved.",
   "@debt_extraAmountSaved": {
     "description": "Web en.json \"debt.extraAmountSaved\"."
-  },
-  "debt_extraExceedsLeft": "This plan's extra of {extra} a month is more than the {left} left this month after your bills, envelopes and goals. Nothing changes automatically.",
-  "@debt_extraExceedsLeft": {
-    "description": "Web en.json \"debt.extraExceedsLeft\".",
-    "placeholders": {
-      "extra": {
-        "type": "String"
-      },
-      "left": {
-        "type": "String"
-      }
-    }
   },
   "debt_extraSaves_months": "{months} months sooner and {interest} less interest than with no extra, where freed minimums still roll.",
   "@debt_extraSaves_months": {

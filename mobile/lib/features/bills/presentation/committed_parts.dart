@@ -80,7 +80,7 @@ class _CommittedPartsState extends State<CommittedParts> {
             ..._notCounted(context, key, line),
           ],
           if (open) ...[
-            if (line.items.isEmpty) CardNote(l.bills_committed_none),
+            if (line.items.isEmpty && line.planExtra == null) CardNote(l.bills_committed_none),
             for (final item in line.items)
               _row(
                 Text(
@@ -90,6 +90,8 @@ class _CommittedPartsState extends State<CommittedParts> {
                 ),
                 Text(context.money(s.money(item.amount))),
               ),
+            if (line.planExtra case final String extra)
+              _row(Text(l.bills_committed_planExtra), Text(context.money(s.money(extra)))),
             if (!zero && line.notCounted.isNotEmpty) ...[
               CardNote(l.bills_committed_notCounted),
               ..._notCounted(context, key, line),

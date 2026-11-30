@@ -56,9 +56,10 @@ public class PeriodController {
      *     once (docs/features/debt-plan.md)
      * @param goalsSetAside the fifth term (slice 11): what the month's goals set aside, each the
      *     greater of its plan and what was recorded (docs/features/goals.md)
-     * @param debtPlanExtra the payoff plan's amount beyond its minimums, or null. <b>Reported, not
-     *     subtracted</b>
-     * @param debtPlanExtraExceedsLeft compared on the server, so the client compares no amounts
+     * @param debtPlanExtra the payoff plan's amount beyond its minimums, or null. Counted in the
+     *     debt payments, so in {@code committed}, and subtracted from {@code left} (ADR-0052)
+     * @param debtPlanExtraExceedsLeft always false: the extra is already inside {@code left}, so a
+     *     plan the month cannot pay reads as a negative {@code left}
      * @param left <b>goes negative</b>, and a client must render that rather than clamping it: "you
      *     are £180 short this month" is the information
      * @param committed {@code income − left}, with its four parts (ADR-0049). New and optional:
@@ -198,10 +199,15 @@ public class PeriodController {
         }
     }
 
+    /**
+     * @param planExtra the payoff plan's monthly extra, counted in {@code amount} as its own row,
+     *     or null. New and optional (ADR-0052)
+     */
     public record DebtPaymentsResponse(
             BigDecimal amount,
             List<DebtPaymentResponse> items,
-            List<NotCountedResponse> notCounted) {
+            List<NotCountedResponse> notCounted,
+            BigDecimal planExtra) {
 
         @Override
         public String toString() {
@@ -221,7 +227,8 @@ public class PeriodController {
                                                     item.billId(),
                                                     item.billName()))
                             .toList(),
-                    NotCountedResponse.of(line.notCounted()));
+                    NotCountedResponse.of(line.notCounted()),
+                    line.planExtra() == null ? null : line.planExtra().amount());
         }
     }
 

@@ -394,19 +394,6 @@ describe('BillsPage', () => {
     expect(left?.textContent).toContain('-£180.00');
   });
 
-  it('says so when the debt plan’s extra is more than what is left, and only then', async () => {
-    const quiet = await render({ summary: { ...SHORT, debtPlanExtra: '50.0000' } });
-    expect(root(quiet).textContent).not.toContain('beyond the minimums');
-
-    const fixture = await render({
-      summary: { ...SHORT, debtPlanExtra: '260.0000', debtPlanExtraExceedsLeft: true },
-    });
-
-    expect(root(fixture).textContent).toContain(
-      'Your debt plan puts £260.00 a month towards debt beyond the minimums',
-    );
-  });
-
   it('reports what is still to pay without leading with it', async () => {
     const fixture = await render();
 
