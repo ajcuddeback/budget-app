@@ -32,4 +32,4 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner does the rest
 
 The key, the GitHub environment and secrets it needs, how to check an APK, and the one-time
 reinstall for phones that had a debug-signed build are in
-[Android release signing](android-release-signing.md) (ADR-0047).
+[Android release signing](android-release-signing.md) (ADR-0048).

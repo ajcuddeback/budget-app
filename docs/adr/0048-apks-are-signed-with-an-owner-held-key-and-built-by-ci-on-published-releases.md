@@ -1,4 +1,4 @@
-# ADR-0047: APKs are signed with an owner-held release key and built by CI on published Releases
+# ADR-0048: APKs are signed with an owner-held release key and built by CI on published Releases
 
 - **Status:** Accepted
 - **Date:** 2026-11-30

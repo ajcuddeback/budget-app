@@ -2,7 +2,7 @@ name: Release APK
 
 # Builds the Android app for a GitHub Release the owner has published, signs it with the owner's
 # release key, and attaches `budget-owl-<version>.apk` and its SHA-256 to that Release, where
-# Obtainium finds it. Issue #38, ADR-0047, docs/guides/android-release-signing.md.
+# Obtainium finds it. Issue #38, ADR-0048, docs/guides/android-release-signing.md.
 #
 # Security, in short (tools/workflow-check.sh enforces the first four):
 # - Only a published Release starts it: never a pull request, a push, a fork's event or a manual run.

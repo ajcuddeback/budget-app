@@ -89,7 +89,7 @@ else
 fi
 
 # The workflows: every action pinned to a commit, and the Android release-signing secrets only in
-# release-apk.yml's one job, only on a published Release (issue #38, ADR-0047). The self-check
+# release-apk.yml's one job, only on a published Release (issue #38, ADR-0048). The self-check
 # proves each rule refuses the mistake it is for.
 run "workflows: actions pinned, signing secrets in one release-only job" tools/workflow-check.sh
 run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" tools/workflow-check.sh --selfcheck

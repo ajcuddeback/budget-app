@@ -382,7 +382,7 @@ been removed; someone reading a bug report or crash log.
 - **Home-screen widgets, share-sheet import, background sync** — platform channels, later.
 - **Store publishing** — this slice produces builds the owner installs (a debug APK, and iOS from
   the Mac). App Store and Play Store listings are paperwork, not code. Since 0.5.0 the Android app
-  is distributed through GitHub Releases and Obtainium instead (issue #38, ADR-0047): see
+  is distributed through GitHub Releases and Obtainium instead (issue #38, ADR-0048): see
   *Release builds* under Known gaps.
 
 ## Testing notes
@@ -682,7 +682,7 @@ through (now opaque).
   which it does not today (`deploy/README.md`).
 - **Pairing offers candidates from the ledger's first page only**, because only the first page is
   read and cached. A transfer's other half older than 50 rows cannot be picked yet.
-- **Release builds** (closed by issue #38, ADR-0047; was "release signing still uses Flutter's debug
+- **Release builds** (closed by issue #38, ADR-0048; was "release signing still uses Flutter's debug
   keys"). `android/app/build.gradle.kts` signs a release build with the owner's release key when
   `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
   `ANDROID_KEY_PASSWORD` are all set; fails when only some are; and otherwise falls back to the

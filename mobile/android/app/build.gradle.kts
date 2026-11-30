@@ -4,7 +4,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing (docs/guides/android-release-signing.md, ADR-0047).
+// Release signing (docs/guides/android-release-signing.md, ADR-0048).
 //
 // The release key belongs to the repository owner and is never in the repository. For a published
 // GitHub Release, .github/workflows/release-apk.yml decodes it from the Actions secrets into the

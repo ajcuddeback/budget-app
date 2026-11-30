@@ -5,7 +5,7 @@
 #   tools/workflow-check.sh --selfcheck
 #                                     prove each rule refuses the mistake it exists for
 #
-# Rules (issue #38, ADR-0047):
+# Rules (issue #38, ADR-0048):
 #   1. Every `uses:` names a full 40-character commit SHA, never a tag or a branch.
 #   2. No workflow passes the whole secrets context anywhere (`toJSON(secrets)`, `secrets[...]`).
 #   3. The Android release-signing secrets (secrets.ANDROID_*) appear only in release-apk.yml,

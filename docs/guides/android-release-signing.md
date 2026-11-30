@@ -2,7 +2,7 @@
 
 For the repository owner. This is how the Android app gets the release key it is signed with, and
 how a published GitHub Release turns into an APK that Obtainium installs and updates (issue #38,
-[ADR-0047](../adr/0047-apks-are-signed-with-an-owner-held-key-and-built-by-ci-on-published-releases.md)).
+[ADR-0048](../adr/0048-apks-are-signed-with-an-owner-held-key-and-built-by-ci-on-published-releases.md)).
 
 **Why it matters.** Android installs an update only when it is signed with the same key as the app
 already on the phone. One key, kept by you, used by CI for every release, is what lets every
