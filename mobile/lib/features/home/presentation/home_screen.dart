@@ -15,12 +15,14 @@ import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
     show accountTitle, groupByCurrency;
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/check_in/data/check_in_repository.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/envelopes/data/envelopes.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart' show EnvelopePage;
+import 'package:budget_owl/features/envelopes/presentation/envelope_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/home/domain/home_cards.dart';
@@ -100,6 +102,23 @@ class HomeScreen extends ConsumerWidget {
           if (stale != null)
             Gutter(
               child: StaleBanner(fetchedAt: stale.fetchedAt!, error: stale.error!),
+            ),
+          if (canWrite)
+            // The one quick action: it opens the envelope sheet, which writes; Home itself does not.
+            Gutter(
+              child: OutlinedButton.icon(
+                onPressed: () => unawaited(
+                  showEnvelopeSheet(
+                    context,
+                    period: period.wire,
+                    currency: ref.read(signedInProvider)?.membership?.baseCurrency ?? '',
+                    categories: ref.read(categoriesProvider).data ?? const [],
+                    quick: true,
+                  ),
+                ),
+                icon: const Icon(Icons.add),
+                label: Text(l.envelopes_addToThisMonth),
+              ),
             ),
           _CheckInCard(snapshot: checkIn, canWrite: canWrite),
           _LeftCard(snapshot: summary, period: period),

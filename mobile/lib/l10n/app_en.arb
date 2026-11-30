@@ -670,6 +670,10 @@
   "@bills_committed": {
     "description": "Web en.json \"bills.committed\"."
   },
+  "bills_committed_addEnvelope": "Add one",
+  "@bills_committed_addEnvelope": {
+    "description": "Web en.json \"bills.committed.addEnvelope\"."
+  },
   "bills_committed_bills": "Bills",
   "@bills_committed_bills": {
     "description": "Web en.json \"bills.committed.bills\"."
@@ -681,6 +685,15 @@
   "bills_committed_envelopes": "Envelopes",
   "@bills_committed_envelopes": {
     "description": "Web en.json \"bills.committed.envelopes\"."
+  },
+  "bills_committed_envelopesFor": "Open envelopes for {month}",
+  "@bills_committed_envelopesFor": {
+    "description": "Web en.json \"bills.committed.envelopesFor\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "bills_committed_goals": "Goals",
   "@bills_committed_goals": {
@@ -694,6 +707,15 @@
         "type": "String"
       },
       "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_noEnvelopes": "No envelopes for {month}.",
+  "@bills_committed_noEnvelopes": {
+    "description": "Web en.json \"bills.committed.noEnvelopes\".",
+    "placeholders": {
+      "month": {
         "type": "String"
       }
     }
@@ -729,6 +751,18 @@
   "bills_committed_reason_OTHER_CURRENCY": "in another currency",
   "@bills_committed_reason_OTHER_CURRENCY": {
     "description": "Web en.json \"bills.committed.reason.OTHER_CURRENCY\"."
+  },
+  "bills_committed_repeatsFrom": "{name} repeats from {month}",
+  "@bills_committed_repeatsFrom": {
+    "description": "Web en.json \"bills.committed.repeatsFrom\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "bills_committed_zeroWhy": "Nothing counts here this month:",
   "@bills_committed_zeroWhy": {
@@ -6179,6 +6213,19 @@
   "@envelopes_addTitle": {
     "description": "Web en.json \"envelopes.addTitle\"."
   },
+  "envelopes_addToMonthTitle": "Add an envelope to {month}",
+  "@envelopes_addToMonthTitle": {
+    "description": "Web en.json \"envelopes.addToMonthTitle\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "envelopes_addToThisMonth": "Add envelope to this month",
+  "@envelopes_addToThisMonth": {
+    "description": "Web en.json \"envelopes.addToThisMonth\"."
+  },
   "envelopes_amount": "Amount",
   "@envelopes_amount": {
     "description": "Web en.json \"envelopes.amount\"."
@@ -6191,6 +6238,18 @@
         "type": "String"
       }
     }
+  },
+  "envelopes_applyTo": "Change which months?",
+  "@envelopes_applyTo": {
+    "description": "Web en.json \"envelopes.applyTo\"."
+  },
+  "envelopes_applyTo_THIS_AND_LATER": "This month and later",
+  "@envelopes_applyTo_THIS_AND_LATER": {
+    "description": "Web en.json \"envelopes.applyTo.THIS_AND_LATER\"."
+  },
+  "envelopes_applyTo_THIS_MONTH": "This month only",
+  "@envelopes_applyTo_THIS_MONTH": {
+    "description": "Web en.json \"envelopes.applyTo.THIS_MONTH\"."
   },
   "envelopes_archive": "Archive",
   "@envelopes_archive": {
@@ -6394,6 +6453,28 @@
   "@envelopes_note": {
     "description": "Web en.json \"envelopes.note\"."
   },
+  "envelopes_offerAction": "Repeat {name} every month",
+  "@envelopes_offerAction": {
+    "description": "Web en.json \"envelopes.offerAction\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "envelopes_offerBody": "Last month had these envelopes, and {month} has none like them yet.",
+  "@envelopes_offerBody": {
+    "description": "Web en.json \"envelopes.offerBody\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "envelopes_offerHeading": "Repeat this every month?",
+  "@envelopes_offerHeading": {
+    "description": "Web en.json \"envelopes.offerHeading\"."
+  },
   "envelopes_optional": "Optional.",
   "@envelopes_optional": {
     "description": "Web en.json \"envelopes.optional\"."
@@ -6430,6 +6511,27 @@
   "envelopes_previousMonth": "Previous month",
   "@envelopes_previousMonth": {
     "description": "Web en.json \"envelopes.previousMonth\"."
+  },
+  "envelopes_repeated": "It repeats every month now.",
+  "@envelopes_repeated": {
+    "description": "Web en.json \"envelopes.repeated\"."
+  },
+  "envelopes_repeats": "Repeats every month",
+  "@envelopes_repeats": {
+    "description": "Web en.json \"envelopes.repeats\"."
+  },
+  "envelopes_repeatsHint": "Each month gets its own copy, with the same name, category and amount, and its own spending.",
+  "@envelopes_repeatsHint": {
+    "description": "Web en.json \"envelopes.repeatsHint\"."
+  },
+  "envelopes_repeatsUntil": "Repeats until {month}",
+  "@envelopes_repeatsUntil": {
+    "description": "Web en.json \"envelopes.repeatsUntil\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "envelopes_runningTotal": "Spent so far",
   "@envelopes_runningTotal": {
@@ -6468,6 +6570,35 @@
   "envelopes_source_unknown": "Other",
   "@envelopes_source_unknown": {
     "description": "Web en.json \"envelopes.source.unknown\"."
+  },
+  "envelopes_stopFrom": "First month without it",
+  "@envelopes_stopFrom": {
+    "description": "Web en.json \"envelopes.stopFrom\"."
+  },
+  "envelopes_stopHint": "Earlier months keep their envelope. From that month on, a copy with nothing logged is removed, and one with spending is kept on its own.",
+  "@envelopes_stopHint": {
+    "description": "Web en.json \"envelopes.stopHint\"."
+  },
+  "envelopes_stopRepeating": "Stop repeating",
+  "@envelopes_stopRepeating": {
+    "description": "Web en.json \"envelopes.stopRepeating\"."
+  },
+  "envelopes_stopTitle": "Stop repeating {name}?",
+  "@envelopes_stopTitle": {
+    "description": "Web en.json \"envelopes.stopTitle\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "envelopes_stopped": "It no longer repeats.",
+  "@envelopes_stopped": {
+    "description": "Web en.json \"envelopes.stopped\"."
+  },
+  "envelopes_thisMonth": "This month",
+  "@envelopes_thisMonth": {
+    "description": "Web en.json \"envelopes.thisMonth\"."
   },
   "envelopes_title": "Envelopes",
   "@envelopes_title": {
@@ -6576,6 +6707,14 @@
   "error_debt_balance_from_account": "This card's balance comes from its transactions. Pay it, or log interest, from the card's page.",
   "@error_debt_balance_from_account": {
     "description": "Web en.json \"error.debt-balance-from-account\"."
+  },
+  "error_envelope_limit_reached": "As many envelopes repeat every month as a household can hold. Stop one repeating first.",
+  "@error_envelope_limit_reached": {
+    "description": "Web en.json \"error.envelope-limit-reached\"."
+  },
+  "error_envelope_period_past": "A repeat can only stop from this month on. Earlier months keep their envelope.",
+  "@error_envelope_period_past": {
+    "description": "Web en.json \"error.envelope-period-past\"."
   },
   "error_forbidden": "You do not have permission to do that.",
   "@error_forbidden": {
@@ -6886,6 +7025,10 @@
   "@error_validation_failed_currency_mismatch": {
     "description": "Web en.json \"error.validation-failed.currency-mismatch\"."
   },
+  "error_validation_failed_goal_not_kept_in_an_account": "This goal isn't kept in an account, so there is nowhere to move the money to. Choose the account it is kept in on the goal first.",
+  "@error_validation_failed_goal_not_kept_in_an_account": {
+    "description": "Web en.json \"error.validation-failed.goal-not-kept-in-an-account\"."
+  },
   "error_validation_failed_items_exceed_amount": "The ticked items come to more than the amount.",
   "@error_validation_failed_items_exceed_amount": {
     "description": "Web en.json \"error.validation-failed.items-exceed-amount\"."
@@ -6901,6 +7044,10 @@
   "error_validation_failed_same_account": "A card can't be paid from itself.",
   "@error_validation_failed_same_account": {
     "description": "Web en.json \"error.validation-failed.same-account\"."
+  },
+  "error_validation_failed_withdrawal": "Money taken out of a goal isn't recorded from an account.",
+  "@error_validation_failed_withdrawal": {
+    "description": "Web en.json \"error.validation-failed.withdrawal\"."
   },
   "goals_add": "Add a goal",
   "@goals_add": {
@@ -6966,6 +7113,28 @@
   "goals_contribute_date": "Date",
   "@goals_contribute_date": {
     "description": "Web en.json \"goals.contribute.date\"."
+  },
+  "goals_contribute_earmark": "The money is already in {account}, so nothing moves.",
+  "@goals_contribute_earmark": {
+    "description": "Web en.json \"goals.contribute.earmark\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "goals_contribute_from": "From",
+  "@goals_contribute_from": {
+    "description": "Web en.json \"goals.contribute.from\"."
+  },
+  "goals_contribute_fromHint": "Records the transfer into {account} too. Choose {account} itself when the money is already there.",
+  "@goals_contribute_fromHint": {
+    "description": "Web en.json \"goals.contribute.fromHint\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
   },
   "goals_contribute_inSave": "Set aside",
   "@goals_contribute_inSave": {
@@ -7613,6 +7782,10 @@
         "type": "String"
       }
     }
+  },
+  "goals_removeContribution_recordedBody": "The goal's figure changes to match, and the transfer recorded with it is deleted too, so both accounts go back to what they were.",
+  "@goals_removeContribution_recordedBody": {
+    "description": "Web en.json \"goals.removeContribution.recordedBody\"."
   },
   "goals_required_beyondHorizon": "The month you picked is more than fifty years away, so there is no monthly figure for it.",
   "@goals_required_beyondHorizon": {
@@ -9529,6 +9702,24 @@
   "@members_soleOwner": {
     "description": "Web en.json \"members.soleOwner\"."
   },
+  "moneyFlow_from": "From {account}",
+  "@moneyFlow_from": {
+    "description": "Web en.json \"moneyFlow.from\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyFlow_goalChip": "Goal: {name}",
+  "@moneyFlow_goalChip": {
+    "description": "Web en.json \"moneyFlow.goalChip\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "moneyFlow_notFromAnAccount": "Not from an account",
   "@moneyFlow_notFromAnAccount": {
     "description": "Web en.json \"moneyFlow.notFromAnAccount\"."
@@ -10540,6 +10731,14 @@
   "@transfers_chooseAccount": {
     "description": "Web en.json \"transfers.chooseAccount\"."
   },
+  "transfers_countsToward": "Counts toward a goal",
+  "@transfers_countsToward": {
+    "description": "Web en.json \"transfers.countsToward\"."
+  },
+  "transfers_countsTowardHint": "What arrives is set aside for that goal too. Only goals in the currency it arrives in are offered.",
+  "@transfers_countsTowardHint": {
+    "description": "Web en.json \"transfers.countsTowardHint\"."
+  },
   "transfers_created": "Money moved.",
   "@transfers_created": {
     "description": "Web en.json \"transfers.created\"."
@@ -10614,6 +10813,10 @@
   "transfers_noCategoryNote": "Moving money between two of your own accounts isn't spending and isn't income, so a transfer has no category and nobody to pay.",
   "@transfers_noCategoryNote": {
     "description": "Web en.json \"transfers.noCategoryNote\"."
+  },
+  "transfers_noGoal": "No goal",
+  "@transfers_noGoal": {
+    "description": "Web en.json \"transfers.noGoal\"."
   },
   "transfers_note": "Note",
   "@transfers_note": {

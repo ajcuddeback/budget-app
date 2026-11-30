@@ -196,7 +196,10 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
     final confirmed = await confirmAction(
       context,
       heading: l.goals_removeContribution_heading(goal.name),
-      message: l.goals_removeContribution_body,
+      // Says that the transfer goes too, before two balances move.
+      message: contribution.recordedTransaction
+          ? l.goals_removeContribution_recordedBody
+          : l.goals_removeContribution_body,
       action: l.goals_removeContribution_confirm,
       destructive: true,
     );
@@ -430,6 +433,11 @@ class _GoalDetailScreenState extends ConsumerState<GoalDetailScreen> {
                                   if (row.note != null)
                                     Text(
                                       row.note!,
+                                      style: text.bodySmall?.copyWith(color: c.muted),
+                                    ),
+                                  if (row.fromAccountName case final String from)
+                                    Text(
+                                      l.moneyFlow_from(from),
                                       style: text.bodySmall?.copyWith(color: c.muted),
                                     ),
                                 ],

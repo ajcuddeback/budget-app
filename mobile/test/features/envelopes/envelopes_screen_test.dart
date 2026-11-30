@@ -161,6 +161,43 @@ void main() {
     expect(find.text('Coffee'), findsOneWidget);
   });
 
+  testWidgets('Add envelope to this month: the amount first, repeating, one save', (tester) async {
+    final (server, _) = await open(tester, state: 'repeating');
+
+    await tap(tester, l.envelopes_addToThisMonth);
+    expect(find.text(l.envelopes_addToMonthTitle('August 2026')), findsOneWidget);
+    final amount = tester.getTopLeft(field('Amount')).dy;
+    expect(amount, lessThan(tester.getTopLeft(field('Name')).dy));
+    expect(
+      tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, l.envelopes_repeats)).value,
+      isTrue,
+    );
+    await tester.enterText(field('Amount'), '80.00');
+    await tester.enterText(field('Name'), 'Pet food');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save'));
+
+    expect(writes(server), ['POST /api/envelopes']);
+    expect(server.state, 'repeat-added');
+    expect(find.text('Pet food'), findsOneWidget);
+    expect(find.text(l.envelopes_repeats), findsOneWidget);
+  });
+
+  testWidgets('a repeat stops from the month after this one, chosen in its actions', (
+    tester,
+  ) async {
+    final (server, _) = await open(tester, state: 'repeat-added');
+
+    await actionsFor(tester, 'Pet food');
+    await tap(tester, l.envelopes_stopRepeating);
+    expect(find.text(l.envelopes_stopTitle('Pet food')), findsOneWidget);
+    expect(find.text('September 2026'), findsOneWidget);
+    await tapVisible(tester, find.widgetWithText(FilledButton, l.envelopes_stopRepeating));
+
+    expect(writes(server), ['POST /api/envelopes/env-2026-08-01-pet-food/stop-repeating']);
+    expect(server.state, 'repeat-stopped');
+    expect(find.text(l.envelopes_repeatsUntil('August 2026')), findsOneWidget);
+  });
+
   testWidgets('re-amounting sends the amount and the version, never the month', (tester) async {
     final (server, _) = await open(tester, state: 'envelope-added');
 

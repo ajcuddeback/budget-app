@@ -3,6 +3,7 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/envelopes/domain/envelope.dart' show periodName;
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +70,12 @@ class _CommittedPartsState extends State<CommittedParts> {
               ),
             ),
           ),
-          if (zero && line.notCounted.isNotEmpty) ...[
+          if (zero && line.notCounted.isNotEmpty && key == _Part.envelopes) ...[
+            // "No envelopes for July 2026 — add one", then any repeat that starts later.
+            CardNote(l.bills_committed_noEnvelopes(_monthName(context))),
+            _row(_envelopesLink(context, l.bills_committed_addEnvelope), const SizedBox.shrink()),
+            ..._notCounted(context, key, line),
+          ] else if (zero && line.notCounted.isNotEmpty) ...[
             CardNote(l.bills_committed_zeroWhy),
             ..._notCounted(context, key, line),
           ],
@@ -88,6 +94,11 @@ class _CommittedPartsState extends State<CommittedParts> {
               CardNote(l.bills_committed_notCounted),
               ..._notCounted(context, key, line),
             ],
+            if (key == _Part.envelopes)
+              _row(
+                _envelopesLink(context, l.bills_committed_envelopesFor(_monthName(context))),
+                const SizedBox.shrink(),
+              ),
           ],
         ],
       ),
@@ -98,6 +109,18 @@ class _CommittedPartsState extends State<CommittedParts> {
     final l = context.l10n;
     final muted = TextStyle(color: context.colors.muted);
     for (final item in line.notCounted) {
+      final from = item.repeatsFrom;
+      if (key == _Part.envelopes && from != null) {
+        yield _row(
+          _envelopesLink(
+            context,
+            l.bills_committed_repeatsFrom(item.name, periodName(from, context.localeName)),
+            period: from,
+          ),
+          const SizedBox.shrink(),
+        );
+        continue;
+      }
       final why = switch (item.reason) {
         'NOTHING_THIS_MONTH' => l.bills_committed_reason_NOTHING_THIS_MONTH,
         'OTHER_CURRENCY' => l.bills_committed_reason_OTHER_CURRENCY,
@@ -106,7 +129,7 @@ class _CommittedPartsState extends State<CommittedParts> {
       };
       final path = switch (key) {
         _Part.bills => null,
-        _Part.envelopes => '/more/envelopes',
+        _Part.envelopes => _envelopesPath(widget.summary.period),
         _Part.debtPayments => '/more/debt-plan/${Uri.encodeComponent(item.id)}',
         _Part.goals => '/more/goals/${Uri.encodeComponent(item.id)}',
       };
@@ -125,6 +148,21 @@ class _CommittedPartsState extends State<CommittedParts> {
       );
     }
   }
+
+  static String _envelopesPath(String period) =>
+      '/more/envelopes?period=${Uri.encodeQueryComponent(period)}';
+
+  String _monthName(BuildContext context) => periodName(widget.summary.period, context.localeName);
+
+  /// A link to the Envelopes screen on [period], this summary's month unless named.
+  Widget _envelopesLink(BuildContext context, String label, {String? period}) => TextButton(
+    style: TextButton.styleFrom(
+      padding: EdgeInsets.zero,
+      alignment: AlignmentDirectional.centerStart,
+    ),
+    onPressed: () => context.go(_envelopesPath(period ?? widget.summary.period)),
+    child: Text(label),
+  );
 
   Widget _row(Widget start, Widget end) => Padding(
     padding: const EdgeInsetsDirectional.only(start: SpaceTokens.s6, top: SpaceTokens.s1),

@@ -83,6 +83,59 @@ void main() {
     expect(find.text('in another currency'), findsOneWidget);
   });
 
+  testWidgets('envelopes at zero say so for the month, and when a repeat starts', (tester) async {
+    PeriodSummary july(List<Object?> notCounted) => PeriodSummary.fromJson({
+      'period': '2026-07',
+      'income': '0.0000',
+      'bills': '0.0000',
+      'billsOutstanding': '0.0000',
+      'billsOverdue': '0.0000',
+      'envelopesAllocated': '0.0000',
+      'owed': '0.0000',
+      'debtCount': 0,
+      'debtMinimums': '0.0000',
+      'debtMinimumsNotInBills': '0.0000',
+      'goalsSetAside': '0.0000',
+      'goalsCounted': 0,
+      'debtPlanExtra': null,
+      'debtPlanExtraExceedsLeft': false,
+      'left': '0.0000',
+      'currency': 'USD',
+      'committed': '0.0000',
+      'breakdown': {
+        'bills': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'envelopes': {'amount': '0.0000', 'items': none, 'notCounted': notCounted},
+        'debtPayments': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'goals': {'amount': '0.0000', 'items': none, 'notCounted': none},
+      },
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CommittedParts(
+            summary: july([
+              {
+                'id': 'ser-1',
+                'name': 'Groceries',
+                'reason': 'NOTHING_THIS_MONTH',
+                'repeatsFrom': '2026-08',
+              },
+            ]),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('No envelopes for July 2026.'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Add one'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextButton, 'Groceries repeats from August 2026'),
+      findsOneWidget,
+    );
+  });
+
   test('an older server sends no committed figure, and the summary still reads', () {
     final older = PeriodSummary.fromJson({
       'period': '2026-08',

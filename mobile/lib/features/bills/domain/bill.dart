@@ -712,15 +712,25 @@ final class CommittedItem {
 /// One thing that adds nothing this month, and why: `NOTHING_THIS_MONTH`, `OTHER_CURRENCY` or
 /// `ARCHIVED`. A reason this phone does not know is shown as the name alone.
 final class NotCountedItem {
-  const NotCountedItem({required this.id, required this.name, required this.reason});
+  const NotCountedItem({
+    required this.id,
+    required this.name,
+    required this.reason,
+    this.repeatsFrom,
+  });
 
   factory NotCountedItem.fromJson(JsonMap json) => NotCountedItem(
     id: json.string('id'),
     name: json.string('name'),
     reason: json.string('reason'),
+    // Absent from a server older than repeating envelopes.
+    repeatsFrom: json.stringOrNull('repeatsFrom'),
   );
 
   final String id;
   final String name;
   final String reason;
+
+  /// An envelope that repeats every month from this later month, `YYYY-MM`; else null.
+  final String? repeatsFrom;
 }

@@ -34,13 +34,16 @@ import 'package:material_ui/material_ui.dart';
 ///   has none, and names the month it is showing either way.
 /// - **A `VIEWER` sees no write control.** The API refuses one regardless.
 class EnvelopesScreen extends ConsumerStatefulWidget {
-  const EnvelopesScreen({super.key});
+  const EnvelopesScreen({this.period, super.key});
+
+  /// The month asked for, `YYYY-MM` (Bills & income's Envelopes line); else the opening rule.
+  final String? period;
 
   @override
   ConsumerState<EnvelopesScreen> createState() => _EnvelopesScreenState();
 }
 
-enum _Action { edit, archive, unarchive, delete }
+enum _Action { edit, stopRepeating, archive, unarchive, delete }
 
 enum _EntryAction { edit, delete }
 
@@ -129,6 +132,8 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
           RowAction(_Action.unarchive, Icons.unarchive_outlined, l.envelopes_unarchive)
         else ...[
           RowAction(_Action.edit, Icons.edit_outlined, l.common_edit),
+          if (_repeatsOn(envelope))
+            RowAction(_Action.stopRepeating, Icons.event_busy_outlined, l.envelopes_stopRepeating),
           RowAction(_Action.archive, Icons.archive_outlined, l.envelopes_archive),
         ],
         RowAction(_Action.delete, Icons.delete_outline, l.common_delete, danger: true),
@@ -147,6 +152,15 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
           editing: envelope,
         );
         _said(saved?.notice);
+      case _Action.stopRepeating:
+        final from = await _stopFrom(envelope);
+        if (from != null) {
+          await _run(
+            envelope.name,
+            () => writer.stopRepeating(envelope, from),
+            l.envelopes_stopped,
+          );
+        }
       case _Action.archive:
         final confirmed = await confirmAction(
           context,
@@ -173,6 +187,85 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
           await _run(envelope.name, () => writer.delete(envelope), l.envelopes_deleted);
         }
     }
+  }
+
+  String get _thisMonth => currentPeriod(ref.read(clockProvider)());
+
+  /// Whether this month of a repeat is followed by more: only then is there something to stop.
+  bool _repeatsOn(Envelope envelope) {
+    final until = envelope.repeatsUntil;
+    return envelope.repeats && (until == null || until.compareTo(_thisMonth) >= 0);
+  }
+
+  /// "Stop repeating": the first month without it, from this month on — never a past one.
+  Future<String?> _stopFrom(Envelope envelope) {
+    final l = context.l10n;
+    final thisMonth = _thisMonth;
+    final next = shiftPeriod(envelope.period, 1);
+    var from = next.compareTo(thisMonth) < 0 ? thisMonth : next;
+    return showDialog<String>(
+      context: context,
+      builder: (dialog) => StatefulBuilder(
+        builder: (dialog, setInner) => AlertDialog(
+          title: Text(l.envelopes_stopTitle(envelope.name)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.envelopes_stopFrom, style: Theme.of(dialog).textTheme.labelLarge),
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: l.envelopes_previousMonth,
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: from.compareTo(thisMonth) > 0
+                        ? () => setInner(() => from = shiftPeriod(from, -1))
+                        : null,
+                  ),
+                  Expanded(
+                    child: Text(
+                      periodName(from, dialog.localeName),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l.envelopes_nextMonth,
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: () => setInner(() => from = shiftPeriod(from, 1)),
+                  ),
+                ],
+              ),
+              Text(l.envelopes_stopHint, style: Theme.of(dialog).textTheme.bodySmall),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(),
+              child: Text(l.common_cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialog).pop(from),
+              child: Text(l.envelopes_stopRepeating),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// "Add envelope to this month": always the current month, whichever one is on screen.
+  Future<void> _addToThisMonth(String currency) async {
+    setState(_clear);
+    final saved = await showEnvelopeSheet(
+      context,
+      period: _thisMonth,
+      currency: currency,
+      categories: ref.read(categoriesProvider).data ?? const [],
+      quick: true,
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _period = saved.period);
+    _said(saved.notice);
   }
 
   Future<void> _entryActions(Envelope envelope, EnvelopeEntry entry) async {
@@ -221,7 +314,10 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
     final canWrite = membership?.role.canWrite ?? false;
     final online = canWriteNow(ref);
     final periods = ref.watch(envelopePeriodsProvider);
-    if (_period == null && (periods.hasValue || periods.hasError)) {
+    final asked = widget.period;
+    if (_period == null && asked != null && RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(asked)) {
+      _period = asked;
+    } else if (_period == null && (periods.hasValue || periods.hasError)) {
       // Decided once, before anything is read for a month — offline, the current one.
       _period = openingPeriod(periods.value ?? const [], currentPeriod(ref.read(clockProvider)()));
     }
@@ -255,6 +351,25 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
               onPrevious: () => _shift(period, -1),
               onNext: () => _shift(period, 1),
             ),
+            if (period != _thisMonth)
+              Center(
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    _clear();
+                    _period = _thisMonth;
+                    _openLog = null;
+                  }),
+                  child: Text(l.envelopes_thisMonth),
+                ),
+              ),
+            if (canWrite)
+              Gutter(
+                child: FilledButton.icon(
+                  onPressed: online ? () => _addToThisMonth(currency) : _offline,
+                  icon: const Icon(Icons.add),
+                  label: Text(l.envelopes_addToThisMonth),
+                ),
+              ),
             if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),
             if (error != null)
               Gutter(child: NoticeBanner(text: subjectAndMessage(_actionSubject, error))),
@@ -268,6 +383,7 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
                 canWrite: canWrite,
                 online: online,
                 onAddFirst: online ? () => _add(period, currency) : _offline,
+                offers: period == _thisMonth ? page.couldRepeat : const [],
               ),
             ),
           ],
@@ -285,8 +401,10 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
     required bool canWrite,
     required bool online,
     required VoidCallback onAddFirst,
+    required List<Envelope> offers,
   }) {
     final l = context.l10n;
+    final writer = ref.read(envelopesWriterProvider);
     final active = [
       for (final e in page.envelopes)
         if (!e.archived) e,
@@ -299,6 +417,29 @@ class _EnvelopesScreenState extends ConsumerState<EnvelopesScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (stale != null) Gutter(child: stale),
+        if (canWrite && offers.isNotEmpty) ...[
+          // Last month's single envelopes that this month has none like (ADR-0051).
+          Overline(l.envelopes_offerHeading),
+          Lede(l.envelopes_offerBody(periodName(_thisMonth, context.localeName))),
+          for (final offered in offers)
+            Gutter(
+              child: Row(
+                children: [
+                  Expanded(child: Text('${offered.name} · ${context.money(offered.amount)}')),
+                  OutlinedButton(
+                    onPressed: online
+                        ? () => _run(
+                            offered.name,
+                            () => writer.repeat(offered),
+                            l.envelopes_repeated,
+                          )
+                        : _offline,
+                    child: Text(l.envelopes_offerAction(offered.name)),
+                  ),
+                ],
+              ),
+            ),
+        ],
         Overline(l.envelopes_heading),
         if (active.isNotEmpty) _Totals(page: page),
         if (active.isEmpty) ...[
@@ -493,6 +634,13 @@ class _EnvelopeCard extends ConsumerWidget {
         Text(e.name, style: text.titleMedium),
         if (categoryLine != null)
           Text(categoryLine, style: text.bodySmall?.copyWith(color: c.muted)),
+        if (e.repeats)
+          Text(
+            e.repeatsUntil == null
+                ? l.envelopes_repeats
+                : l.envelopes_repeatsUntil(periodName(e.repeatsUntil!, context.localeName)),
+            style: text.bodySmall?.copyWith(color: c.muted),
+          ),
       ],
     );
     // The headline. Negative when overspent, and never clamped.

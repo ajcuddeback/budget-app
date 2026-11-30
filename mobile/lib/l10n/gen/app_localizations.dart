@@ -1004,6 +1004,12 @@ abstract class AppLocalizations {
   /// **'Committed this month'**
   String get bills_committed;
 
+  /// Web en.json "bills.committed.addEnvelope".
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get bills_committed_addEnvelope;
+
   /// Web en.json "bills.committed.bills".
   ///
   /// In en, this message translates to:
@@ -1022,6 +1028,12 @@ abstract class AppLocalizations {
   /// **'Envelopes'**
   String get bills_committed_envelopes;
 
+  /// Web en.json "bills.committed.envelopesFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Open envelopes for {month}'**
+  String bills_committed_envelopesFor(String month);
+
   /// Web en.json "bills.committed.goals".
   ///
   /// In en, this message translates to:
@@ -1033,6 +1045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{income} income − {committed} committed'**
   String bills_committed_leftIs(String income, String committed);
+
+  /// Web en.json "bills.committed.noEnvelopes".
+  ///
+  /// In en, this message translates to:
+  /// **'No envelopes for {month}.'**
+  String bills_committed_noEnvelopes(String month);
 
   /// Web en.json "bills.committed.none".
   ///
@@ -1069,6 +1087,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in another currency'**
   String get bills_committed_reason_OTHER_CURRENCY;
+
+  /// Web en.json "bills.committed.repeatsFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} repeats from {month}'**
+  String bills_committed_repeatsFrom(String name, String month);
 
   /// Web en.json "bills.committed.zeroWhy".
   ///
@@ -6608,6 +6632,18 @@ abstract class AppLocalizations {
   /// **'Add an envelope'**
   String get envelopes_addTitle;
 
+  /// Web en.json "envelopes.addToMonthTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an envelope to {month}'**
+  String envelopes_addToMonthTitle(String month);
+
+  /// Web en.json "envelopes.addToThisMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Add envelope to this month'**
+  String get envelopes_addToThisMonth;
+
   /// Web en.json "envelopes.amount".
   ///
   /// In en, this message translates to:
@@ -6619,6 +6655,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In {currency}.'**
   String envelopes_amountHint(String currency);
+
+  /// Web en.json "envelopes.applyTo".
+  ///
+  /// In en, this message translates to:
+  /// **'Change which months?'**
+  String get envelopes_applyTo;
+
+  /// Web en.json "envelopes.applyTo.THIS_AND_LATER".
+  ///
+  /// In en, this message translates to:
+  /// **'This month and later'**
+  String get envelopes_applyTo_THIS_AND_LATER;
+
+  /// Web en.json "envelopes.applyTo.THIS_MONTH".
+  ///
+  /// In en, this message translates to:
+  /// **'This month only'**
+  String get envelopes_applyTo_THIS_MONTH;
 
   /// Web en.json "envelopes.archive".
   ///
@@ -6854,6 +6908,24 @@ abstract class AppLocalizations {
   /// **'Note'**
   String get envelopes_note;
 
+  /// Web en.json "envelopes.offerAction".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat {name} every month'**
+  String envelopes_offerAction(String name);
+
+  /// Web en.json "envelopes.offerBody".
+  ///
+  /// In en, this message translates to:
+  /// **'Last month had these envelopes, and {month} has none like them yet.'**
+  String envelopes_offerBody(String month);
+
+  /// Web en.json "envelopes.offerHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat this every month?'**
+  String get envelopes_offerHeading;
+
   /// Web en.json "envelopes.optional".
   ///
   /// In en, this message translates to:
@@ -6902,6 +6974,30 @@ abstract class AppLocalizations {
   /// **'Previous month'**
   String get envelopes_previousMonth;
 
+  /// Web en.json "envelopes.repeated".
+  ///
+  /// In en, this message translates to:
+  /// **'It repeats every month now.'**
+  String get envelopes_repeated;
+
+  /// Web en.json "envelopes.repeats".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats every month'**
+  String get envelopes_repeats;
+
+  /// Web en.json "envelopes.repeatsHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Each month gets its own copy, with the same name, category and amount, and its own spending.'**
+  String get envelopes_repeatsHint;
+
+  /// Web en.json "envelopes.repeatsUntil".
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats until {month}'**
+  String envelopes_repeatsUntil(String month);
+
   /// Web en.json "envelopes.runningTotal".
   ///
   /// In en, this message translates to:
@@ -6943,6 +7039,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get envelopes_source_unknown;
+
+  /// Web en.json "envelopes.stopFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'First month without it'**
+  String get envelopes_stopFrom;
+
+  /// Web en.json "envelopes.stopHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier months keep their envelope. From that month on, a copy with nothing logged is removed, and one with spending is kept on its own.'**
+  String get envelopes_stopHint;
+
+  /// Web en.json "envelopes.stopRepeating".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop repeating'**
+  String get envelopes_stopRepeating;
+
+  /// Web en.json "envelopes.stopTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Stop repeating {name}?'**
+  String envelopes_stopTitle(String name);
+
+  /// Web en.json "envelopes.stopped".
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer repeats.'**
+  String get envelopes_stopped;
+
+  /// Web en.json "envelopes.thisMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get envelopes_thisMonth;
 
   /// Web en.json "envelopes.title".
   ///
@@ -7105,6 +7237,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.'**
   String get error_debt_balance_from_account;
+
+  /// Web en.json "error.envelope-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'As many envelopes repeat every month as a household can hold. Stop one repeating first.'**
+  String get error_envelope_limit_reached;
+
+  /// Web en.json "error.envelope-period-past".
+  ///
+  /// In en, this message translates to:
+  /// **'A repeat can only stop from this month on. Earlier months keep their envelope.'**
+  String get error_envelope_period_past;
 
   /// Web en.json "error.forbidden".
   ///
@@ -7532,6 +7676,12 @@ abstract class AppLocalizations {
   /// **'That account is in a different currency. Choose one in your household\'s currency.'**
   String get error_validation_failed_currency_mismatch;
 
+  /// Web en.json "error.validation-failed.goal-not-kept-in-an-account".
+  ///
+  /// In en, this message translates to:
+  /// **'This goal isn\'t kept in an account, so there is nowhere to move the money to. Choose the account it is kept in on the goal first.'**
+  String get error_validation_failed_goal_not_kept_in_an_account;
+
   /// Web en.json "error.validation-failed.items-exceed-amount".
   ///
   /// In en, this message translates to:
@@ -7555,6 +7705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A card can\'t be paid from itself.'**
   String get error_validation_failed_same_account;
+
+  /// Web en.json "error.validation-failed.withdrawal".
+  ///
+  /// In en, this message translates to:
+  /// **'Money taken out of a goal isn\'t recorded from an account.'**
+  String get error_validation_failed_withdrawal;
 
   /// Web en.json "goals.add".
   ///
@@ -7645,6 +7801,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Date'**
   String get goals_contribute_date;
+
+  /// Web en.json "goals.contribute.earmark".
+  ///
+  /// In en, this message translates to:
+  /// **'The money is already in {account}, so nothing moves.'**
+  String goals_contribute_earmark(String account);
+
+  /// Web en.json "goals.contribute.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get goals_contribute_from;
+
+  /// Web en.json "goals.contribute.fromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Records the transfer into {account} too. Choose {account} itself when the money is already there.'**
+  String goals_contribute_fromHint(String account);
 
   /// Web en.json "goals.contribute.inSave".
   ///
@@ -8239,6 +8413,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove this from {name}?'**
   String goals_removeContribution_heading(String name);
+
+  /// Web en.json "goals.removeContribution.recordedBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The goal\'s figure changes to match, and the transfer recorded with it is deleted too, so both accounts go back to what they were.'**
+  String get goals_removeContribution_recordedBody;
 
   /// Web en.json "goals.required.beyondHorizon".
   ///
@@ -10363,6 +10543,18 @@ abstract class AppLocalizations {
   /// **'You are the only owner. Make someone else an owner before you can leave.'**
   String get members_soleOwner;
 
+  /// Web en.json "moneyFlow.from".
+  ///
+  /// In en, this message translates to:
+  /// **'From {account}'**
+  String moneyFlow_from(String account);
+
+  /// Web en.json "moneyFlow.goalChip".
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {name}'**
+  String moneyFlow_goalChip(String name);
+
   /// Web en.json "moneyFlow.notFromAnAccount".
   ///
   /// In en, this message translates to:
@@ -11659,6 +11851,18 @@ abstract class AppLocalizations {
   /// **'Choose an account'**
   String get transfers_chooseAccount;
 
+  /// Web en.json "transfers.countsToward".
+  ///
+  /// In en, this message translates to:
+  /// **'Counts toward a goal'**
+  String get transfers_countsToward;
+
+  /// Web en.json "transfers.countsTowardHint".
+  ///
+  /// In en, this message translates to:
+  /// **'What arrives is set aside for that goal too. Only goals in the currency it arrives in are offered.'**
+  String get transfers_countsTowardHint;
+
   /// Web en.json "transfers.created".
   ///
   /// In en, this message translates to:
@@ -11742,6 +11946,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moving money between two of your own accounts isn\'t spending and isn\'t income, so a transfer has no category and nobody to pay.'**
   String get transfers_noCategoryNote;
+
+  /// Web en.json "transfers.noGoal".
+  ///
+  /// In en, this message translates to:
+  /// **'No goal'**
+  String get transfers_noGoal;
 
   /// Web en.json "transfers.note".
   ///

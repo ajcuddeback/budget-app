@@ -220,6 +220,8 @@ final class Contribution {
     required this.amount,
     required this.currency,
     this.note,
+    this.recordedTransaction = false,
+    this.fromAccountName,
   });
 
   factory Contribution.fromJson(JsonMap json) => Contribution(
@@ -228,6 +230,9 @@ final class Contribution {
     amount: json.amount('amount'),
     currency: json.string('currency'),
     note: json.stringOrNull('note'),
+    // Absent from a server older than money-flow step 3.
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
+    fromAccountName: json.stringOrNull('fromAccountName'),
   );
 
   final String id;
@@ -235,6 +240,12 @@ final class Contribution {
   final String amount;
   final String currency;
   final String? note;
+
+  /// Recorded with its transfer: removing one removes both.
+  final bool recordedTransaction;
+
+  /// The account the transfer behind it left: "From Everyday Checking".
+  final String? fromAccountName;
 
   bool get withdrawal => isNegativeWire(amount);
 

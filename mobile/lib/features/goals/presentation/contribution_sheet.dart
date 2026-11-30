@@ -3,6 +3,9 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/session/last_account.dart';
+import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/goals/domain/requests.dart';
@@ -45,7 +48,21 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
   AppError? _error;
   bool _busy = false;
 
+  /// "From", once chosen; until then the account last used here, while it is still offered.
+  String? _from;
+
   bool get _into => widget.direction == ContributionDirection.into;
+
+  /// "From" is offered when setting aside for a goal kept in an account (money-flow.md, step 3).
+  bool get _offersFrom => _into && widget.goal.accountId != null;
+
+  List<Account> _fromChoices(List<Account> accounts) => payableAccounts(accounts, widget.goal.currency);
+
+  String _fromNow(List<Account> choices) =>
+      _from ??
+      ref.read(lastAccountProvider.notifier).pick(AccountAction.goalContribution, [
+        for (final account in choices) account.id,
+      ]);
 
   @override
   void dispose() {
@@ -71,6 +88,9 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
       _busy = true;
       _error = null;
     });
+    final from = _offersFrom
+        ? _fromNow(_fromChoices(ref.read(accountsProvider).data ?? const <Account>[]))
+        : '';
     try {
       await ref
           .read(goalsWriterProvider)
@@ -81,8 +101,14 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
               date: _date,
               direction: widget.direction,
               note: _note.text,
+              fromAccountId: from,
             ),
           );
+      if (_offersFrom) {
+        await ref
+            .read(lastAccountProvider.notifier)
+            .remember(AccountAction.goalContribution, from);
+      }
       if (mounted) {
         Navigator.of(context)
             .pop(_into ? l.goals_contribute_recordedIn : l.goals_contribute_recordedOut);
@@ -93,6 +119,42 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// The household's accounts, watched only when "From" is offered.
+  List<Account> _accounts() =>
+      _offersFrom ? ref.watch(accountsProvider).data ?? const <Account>[] : const <Account>[];
+
+  List<Widget> _fromField(BuildContext context) {
+    if (!_offersFrom) return const [];
+    final l = context.l10n;
+    ref.watch(lastAccountProvider);
+    final accounts = _accounts();
+    final choices = _fromChoices(accounts);
+    final keptInId = widget.goal.accountId!;
+    final keptIn = accounts.where((a) => a.id == keptInId).map((a) => a.name).firstOrNull ?? '';
+    final chosen = _fromNow(choices);
+    return [
+      DropdownButtonFormField<String>(
+        key: ValueKey('from-$chosen'),
+        initialValue: chosen,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: l.goals_contribute_from,
+          helperText: chosen == keptInId
+              ? l.goals_contribute_earmark(keptIn)
+              : l.goals_contribute_fromHint(keptIn),
+          helperMaxLines: 4,
+        ),
+        items: [
+          DropdownMenuItem(value: '', child: Text(l.moneyFlow_notFromAnAccount)),
+          for (final account in choices)
+            DropdownMenuItem(value: account.id, child: Text(account.name)),
+        ],
+        onChanged: (value) => setState(() => _from = value ?? ''),
+      ),
+      fieldGap,
+    ];
   }
 
   @override
@@ -141,7 +203,9 @@ class _ContributionSheetState extends ConsumerState<ContributionSheet> {
           maxLength: 500,
           decoration: InputDecoration(labelText: l.goals_contribute_note),
         ),
-        CardNote(l.goals_contribute_noLedger),
+        ..._fromField(context),
+        if (!_offersFrom || _fromNow(_fromChoices(_accounts())).isEmpty)
+          CardNote(l.goals_contribute_noLedger),
         fieldGap,
         FilledButton(
           onPressed: _busy || !online ? null : _save,

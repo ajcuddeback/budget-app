@@ -15,6 +15,7 @@ import 'package:budget_owl/features/more/presentation/about_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One place a member can go: a bottom-navigation tab, or an entry under More.
@@ -99,7 +100,9 @@ final List<Destination> moreEntries = [
     path: '/more/envelopes',
     label: (l) => l.nav_envelopes,
     icon: Icons.mail_outline,
-    screen: (_) => const EnvelopesScreen(),
+    // `?period=2026-08`, from Bills & income's Envelopes line: the month to open on.
+    screen: (context) =>
+        EnvelopesScreen(period: GoRouterState.of(context).uri.queryParameters['period']),
   ),
 
   Destination(

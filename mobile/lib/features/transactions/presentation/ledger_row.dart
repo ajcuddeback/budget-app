@@ -65,6 +65,7 @@ class LedgerRow extends StatelessWidget {
       if (t.envelope case final EnvelopeChip envelope)
         l.transactions_fulfilsEnvelope(envelope.name),
       if (t.bill case final BillChip bill) l.transactions_fulfilsBill(bill.name),
+      if (t.goalName case final String goal) l.moneyFlow_goalChip(goal),
     ];
 
     const big = Radius.circular(RadiusTokens.md + 2);

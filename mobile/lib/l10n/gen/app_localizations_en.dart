@@ -523,6 +523,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed => 'Committed this month';
 
   @override
+  String get bills_committed_addEnvelope => 'Add one';
+
+  @override
   String get bills_committed_bills => 'Bills';
 
   @override
@@ -532,11 +535,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_envelopes => 'Envelopes';
 
   @override
+  String bills_committed_envelopesFor(String month) {
+    return 'Open envelopes for $month';
+  }
+
+  @override
   String get bills_committed_goals => 'Goals';
 
   @override
   String bills_committed_leftIs(String income, String committed) {
     return '$income income − $committed committed';
+  }
+
+  @override
+  String bills_committed_noEnvelopes(String month) {
+    return 'No envelopes for $month.';
   }
 
   @override
@@ -558,6 +571,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_committed_reason_OTHER_CURRENCY => 'in another currency';
+
+  @override
+  String bills_committed_repeatsFrom(String name, String month) {
+    return '$name repeats from $month';
+  }
 
   @override
   String get bills_committed_zeroWhy => 'Nothing counts here this month:';
@@ -3993,12 +4011,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopes_addTitle => 'Add an envelope';
 
   @override
+  String envelopes_addToMonthTitle(String month) {
+    return 'Add an envelope to $month';
+  }
+
+  @override
+  String get envelopes_addToThisMonth => 'Add envelope to this month';
+
+  @override
   String get envelopes_amount => 'Amount';
 
   @override
   String envelopes_amountHint(String currency) {
     return 'In $currency.';
   }
+
+  @override
+  String get envelopes_applyTo => 'Change which months?';
+
+  @override
+  String get envelopes_applyTo_THIS_AND_LATER => 'This month and later';
+
+  @override
+  String get envelopes_applyTo_THIS_MONTH => 'This month only';
 
   @override
   String get envelopes_archive => 'Archive';
@@ -4140,6 +4175,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopes_note => 'Note';
 
   @override
+  String envelopes_offerAction(String name) {
+    return 'Repeat $name every month';
+  }
+
+  @override
+  String envelopes_offerBody(String month) {
+    return 'Last month had these envelopes, and $month has none like them yet.';
+  }
+
+  @override
+  String get envelopes_offerHeading => 'Repeat this every month?';
+
+  @override
   String get envelopes_optional => 'Optional.';
 
   @override
@@ -4167,6 +4215,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get envelopes_previousMonth => 'Previous month';
 
   @override
+  String get envelopes_repeated => 'It repeats every month now.';
+
+  @override
+  String get envelopes_repeats => 'Repeats every month';
+
+  @override
+  String get envelopes_repeatsHint =>
+      'Each month gets its own copy, with the same name, category and amount, and its own spending.';
+
+  @override
+  String envelopes_repeatsUntil(String month) {
+    return 'Repeats until $month';
+  }
+
+  @override
   String get envelopes_runningTotal => 'Spent so far';
 
   @override
@@ -4190,6 +4253,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get envelopes_source_unknown => 'Other';
+
+  @override
+  String get envelopes_stopFrom => 'First month without it';
+
+  @override
+  String get envelopes_stopHint =>
+      'Earlier months keep their envelope. From that month on, a copy with nothing logged is removed, and one with spending is kept on its own.';
+
+  @override
+  String get envelopes_stopRepeating => 'Stop repeating';
+
+  @override
+  String envelopes_stopTitle(String name) {
+    return 'Stop repeating $name?';
+  }
+
+  @override
+  String get envelopes_stopped => 'It no longer repeats.';
+
+  @override
+  String get envelopes_thisMonth => 'This month';
 
   @override
   String get envelopes_title => 'Envelopes';
@@ -4287,6 +4371,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_debt_balance_from_account =>
       'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.';
+
+  @override
+  String get error_envelope_limit_reached =>
+      'As many envelopes repeat every month as a household can hold. Stop one repeating first.';
+
+  @override
+  String get error_envelope_period_past =>
+      'A repeat can only stop from this month on. Earlier months keep their envelope.';
 
   @override
   String get error_forbidden => 'You do not have permission to do that.';
@@ -4564,6 +4656,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That account is in a different currency. Choose one in your household\'s currency.';
 
   @override
+  String get error_validation_failed_goal_not_kept_in_an_account =>
+      'This goal isn\'t kept in an account, so there is nowhere to move the money to. Choose the account it is kept in on the goal first.';
+
+  @override
   String get error_validation_failed_items_exceed_amount =>
       'The ticked items come to more than the amount.';
 
@@ -4576,6 +4672,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
+
+  @override
+  String get error_validation_failed_withdrawal =>
+      'Money taken out of a goal isn\'t recorded from an account.';
 
   @override
   String get goals_add => 'Add a goal';
@@ -4625,6 +4725,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_contribute_date => 'Date';
+
+  @override
+  String goals_contribute_earmark(String account) {
+    return 'The money is already in $account, so nothing moves.';
+  }
+
+  @override
+  String get goals_contribute_from => 'From';
+
+  @override
+  String goals_contribute_fromHint(String account) {
+    return 'Records the transfer into $account too. Choose $account itself when the money is already there.';
+  }
 
   @override
   String get goals_contribute_inSave => 'Set aside';
@@ -5010,6 +5123,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String goals_removeContribution_heading(String name) {
     return 'Remove this from $name?';
   }
+
+  @override
+  String get goals_removeContribution_recordedBody =>
+      'The goal\'s figure changes to match, and the transfer recorded with it is deleted too, so both accounts go back to what they were.';
 
   @override
   String get goals_required_beyondHorizon =>
@@ -6278,6 +6395,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are the only owner. Make someone else an owner before you can leave.';
 
   @override
+  String moneyFlow_from(String account) {
+    return 'From $account';
+  }
+
+  @override
+  String moneyFlow_goalChip(String name) {
+    return 'Goal: $name';
+  }
+
+  @override
   String get moneyFlow_notFromAnAccount => 'Not from an account';
 
   @override
@@ -7006,6 +7133,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transfers_chooseAccount => 'Choose an account';
 
   @override
+  String get transfers_countsToward => 'Counts toward a goal';
+
+  @override
+  String get transfers_countsTowardHint =>
+      'What arrives is set aside for that goal too. Only goals in the currency it arrives in are offered.';
+
+  @override
   String get transfers_created => 'Money moved.';
 
   @override
@@ -7055,6 +7189,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transfers_noCategoryNote =>
       'Moving money between two of your own accounts isn\'t spending and isn\'t income, so a transfer has no category and nobody to pay.';
+
+  @override
+  String get transfers_noGoal => 'No goal';
 
   @override
   String get transfers_note => 'Note';
