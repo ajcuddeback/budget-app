@@ -1,0 +1,230 @@
+package com.budgetowl.instance.service;
+
+import com.budgetowl.config.MetalPriceProperties;
+import com.budgetowl.household.service.MembershipService;
+import com.budgetowl.instance.domain.Metal;
+import com.budgetowl.instance.domain.MetalPrice;
+import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.persistence.MetalPriceRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Spot prices: the stored ones, and the background refresh that adds to them (ADR-0049).
+ *
+ * <p><b>With the administrator's switch off, nothing here makes a request.</b> {@link
+ * #refreshIfDue} reads the switch first and returns. With it on, each of the four metals is fetched
+ * when its stored price is older than {@code refreshAfter} — all four whether or not anybody holds
+ * them, so the requests say nothing about the holdings — one at a time, outside any transaction.
+ *
+ * <p><b>A price is judged before it is kept</b> ({@link #judge}): above zero, below 1,000,000, at
+ * most eight decimals, and within a factor of two of the last price stored in the past week. A
+ * refusal keeps the last good price. Nothing here logs a price: a refusal names the metal and a
+ * fixed reason.
+ */
+@Service
+public class MetalPriceService {
+
+    /** A spot price at or above this per troy ounce is not a price. */
+    static final BigDecimal MAXIMUM_PRICE = new BigDecimal("1000000");
+
+    static final int MAXIMUM_SCALE = 8;
+
+    /** How far a new price may move from the last one before it is refused as absurd. */
+    static final BigDecimal MAXIMUM_RATIO = new BigDecimal("2");
+
+    /** A stored price older than this is not a reference for the ratio check. */
+    static final Duration RATIO_WINDOW = Duration.ofDays(7);
+
+    private static final Logger log = LoggerFactory.getLogger(MetalPriceService.class);
+
+    private final MetalPriceRepository prices;
+    private final InstanceSettingsRepository settings;
+    private final MembershipService memberships;
+    private final MetalPriceSource source;
+    private final MetalPriceProperties properties;
+    private final TransactionTemplate transactions;
+    private final Clock clock;
+
+    /** When each metal last failed, so a provider that is down is not asked every few minutes. */
+    private final Map<Metal, Instant> failedAt = new ConcurrentHashMap<>();
+
+    public MetalPriceService(
+            MetalPriceRepository prices,
+            InstanceSettingsRepository settings,
+            MembershipService memberships,
+            MetalPriceSource source,
+            MetalPriceProperties properties,
+            PlatformTransactionManager transactionManager,
+            Clock clock) {
+        this.prices = prices;
+        this.settings = settings;
+        this.memberships = memberships;
+        this.source = source;
+        this.properties = properties;
+        this.transactions = new TransactionTemplate(transactionManager);
+        this.clock = clock;
+    }
+
+    /** What {@code GET /api/metal-prices} answers. No household data; any member may read it. */
+    @Transactional(readOnly = true)
+    public PricesView view(UUID actorId) {
+        memberships.requireMembership(actorId);
+        return new PricesView(isEnabled(), source.host(), latest());
+    }
+
+    /** Whether the administrator has switched live prices on. */
+    @Transactional(readOnly = true)
+    public boolean isEnabled() {
+        return settings.findMetalPricesEnabled().orElse(false);
+    }
+
+    /** The host requests go to, for the admin console. */
+    public String sourceHost() {
+        return source.host();
+    }
+
+    /** Each metal's most recent stored price. A metal never fetched is absent. */
+    @Transactional(readOnly = true)
+    public Map<Metal, MetalPrice> latest() {
+        Map<Metal, MetalPrice> found = new EnumMap<>(Metal.class);
+        for (MetalPrice price : prices.findLatestPerMetal()) {
+            found.put(price.metal(), price);
+        }
+        return found;
+    }
+
+    /** Every stored day from {@code from} on, and each metal's last day before it. */
+    @Transactional(readOnly = true)
+    public List<MetalPrice> historyFrom(LocalDate from) {
+        return prices.findHistoryFrom(from);
+    }
+
+    /**
+     * The background check's whole job. Not transactional: the outbound calls happen between short
+     * transactions, never inside one.
+     *
+     * @return how many prices were stored
+     */
+    public int refreshIfDue() {
+        if (!isEnabled()) {
+            return 0;
+        }
+        int stored = 0;
+        for (Metal metal : Metal.values()) {
+            if (isDue(metal) && fetchAndStore(metal)) {
+                stored++;
+            }
+        }
+        return stored;
+    }
+
+    private boolean isDue(Metal metal) {
+        Instant now = clock.instant();
+        Instant failed = failedAt.get(metal);
+        if (failed != null && failed.plus(properties.retryAfter()).isAfter(now)) {
+            return false;
+        }
+        Optional<MetalPrice> last =
+                transactions.execute(status -> prices.findFirstByKeyMetalOrderByKeyDayDesc(metal));
+        return last == null
+                || last.isEmpty()
+                || !last.get().fetchedAt().plus(properties.refreshAfter()).isAfter(now);
+    }
+
+    private boolean fetchAndStore(Metal metal) {
+        MetalPriceSource.Quote quote;
+        try {
+            quote = source.fetch(metal);
+        } catch (MetalPriceSource.Unavailable unavailable) {
+            failedAt.put(metal, clock.instant());
+            log.warn("metal price not fetched metal={} reason={}", metal, unavailable.getMessage());
+            return false;
+        }
+        Boolean kept = transactions.execute(status -> keep(quote));
+        if (Boolean.TRUE.equals(kept)) {
+            failedAt.remove(metal);
+            return true;
+        }
+        failedAt.put(metal, clock.instant());
+        return false;
+    }
+
+    private boolean keep(MetalPriceSource.Quote quote) {
+        Optional<MetalPrice> last = prices.findFirstByKeyMetalOrderByKeyDayDesc(quote.metal());
+        Instant now = clock.instant();
+        Optional<String> refusal = judge(quote.pricePerOunce(), last, now);
+        if (refusal.isPresent()) {
+            log.warn("metal price refused metal={} reason={}", quote.metal(), refusal.get());
+            return false;
+        }
+        LocalDate day = LocalDate.ofInstant(quote.takenAt(), ZoneOffset.UTC);
+        MetalPrice.Key key = new MetalPrice.Key(quote.metal(), day);
+        Optional<MetalPrice> sameDay = prices.findByKey(key);
+        if (sameDay.isPresent()) {
+            sameDay.get().replaceWith(quote.pricePerOunce(), quote.takenAt(), now);
+        } else {
+            prices.save(
+                    MetalPrice.of(quote.metal(), day, quote.pricePerOunce(), quote.takenAt(), now));
+        }
+        log.info("metal price stored metal={} day={}", quote.metal(), day);
+        return true;
+    }
+
+    /**
+     * Why this price is not believable, or empty when it is.
+     *
+     * @param last the most recent stored price, the reference for the ratio check while it is
+     *     recent enough to be one
+     */
+    static Optional<String> judge(BigDecimal price, Optional<MetalPrice> last, Instant now) {
+        if (price.stripTrailingZeros().scale() > MAXIMUM_SCALE) {
+            return Optional.of("too-precise");
+        }
+        // Judged as it will be stored, at four places, so the CHECK can never be the one to refuse.
+        BigDecimal stored = price.setScale(4, RoundingMode.HALF_EVEN);
+        if (stored.signum() <= 0) {
+            return Optional.of("not-positive");
+        }
+        if (stored.compareTo(MAXIMUM_PRICE) >= 0) {
+            return Optional.of("too-large");
+        }
+        if (last.isPresent() && last.get().takenAt().plus(RATIO_WINDOW).isAfter(now)) {
+            BigDecimal previous = last.get().price();
+            if (price.compareTo(previous.multiply(MAXIMUM_RATIO)) > 0
+                    || price.multiply(MAXIMUM_RATIO).compareTo(previous) < 0) {
+                return Optional.of("implausible-move");
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * What any member may know about prices.
+     *
+     * @param source the host requests go to, so a screen can say where a price came from
+     */
+    public record PricesView(boolean enabled, String source, Map<Metal, MetalPrice> latest) {
+
+        public PricesView {
+            latest = Map.copyOf(latest);
+        }
+    }
+}

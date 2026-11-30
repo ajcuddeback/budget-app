@@ -1,0 +1,105 @@
+package com.budgetowl.asset.domain;
+
+import com.budgetowl.common.HouseholdOwned;
+import com.budgetowl.common.Money;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
+
+/**
+ * One value a household typed for an asset, and the day it was true. The latest is the asset's
+ * value; the rest are its history, which the assets trend reads. One per asset per day.
+ */
+@Entity
+@Table(name = "asset_values")
+public class AssetValue implements HouseholdOwned {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @Column(name = "household_id", nullable = false, updatable = false)
+    private UUID householdId;
+
+    @Column(name = "asset_id", nullable = false, updatable = false)
+    private UUID assetId;
+
+    @Column(name = "value", nullable = false)
+    private BigDecimal value;
+
+    @Column(name = "value_as_of", nullable = false, updatable = false)
+    private LocalDate valueAsOf;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    protected AssetValue() {
+        // Hibernate, and of().
+    }
+
+    /**
+     * @param value not negative, in the asset's currency
+     */
+    public static AssetValue of(Asset asset, Money value, LocalDate asOf) {
+        Objects.requireNonNull(asset, "asset");
+        AssetValue row = new AssetValue();
+        row.householdId = asset.householdId();
+        row.assetId = Objects.requireNonNull(asset.id(), "a saved asset");
+        row.valueAsOf = Objects.requireNonNull(asOf, "asOf");
+        row.revalue(asset, value);
+        return row;
+    }
+
+    /** A second value for the same day replaces the first. */
+    public void revalue(Asset asset, Money newValue) {
+        Objects.requireNonNull(newValue, "value");
+        if (!newValue.currency().equals(asset.currency())) {
+            throw new IllegalArgumentException("a value is in its asset's currency");
+        }
+        if (newValue.isNegative()) {
+            throw new IllegalArgumentException("a value cannot be negative");
+        }
+        this.value = newValue.amount();
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    @Override
+    public UUID householdId() {
+        return householdId;
+    }
+
+    public UUID assetId() {
+        return assetId;
+    }
+
+    public BigDecimal value() {
+        return value;
+    }
+
+    public LocalDate valueAsOf() {
+        return valueAsOf;
+    }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    @Override
+    public String toString() {
+        return "AssetValue[id=" + id + ", assetId=" + assetId + "]";
+    }
+}

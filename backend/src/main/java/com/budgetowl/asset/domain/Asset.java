@@ -1,0 +1,318 @@
+package com.budgetowl.asset.domain;
+
+import com.budgetowl.common.HouseholdOwned;
+import com.budgetowl.common.Money;
+import com.budgetowl.household.domain.Household;
+import com.budgetowl.instance.domain.Metal;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Currency;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+/**
+ * Something a household owns that is not an account (docs/features/assets.md).
+ *
+ * <p><b>There is no value column.</b> A manual value is the latest {@link AssetValue}, so the
+ * figure and its history cannot disagree; a live-priced holding is valued on read from the stored
+ * spot price by {@link #valueAt}.
+ *
+ * <p>The kind is fixed at creation. A metal holding carries its metal, quantity, unit and purity,
+ * and nothing else carries any of them — {@code ck_assets_metal_facts}.
+ */
+@Entity
+@Table(name = "assets")
+public class Asset implements HouseholdOwned {
+
+    /** 1–60 characters after trimming, matching {@code ck_assets_name_length}. */
+    public static final int NAME_MAX_LENGTH = 60;
+
+    public static final int NOTE_MAX_LENGTH = 500;
+
+    /** The provider's currency. A live-priced holding is in it (ADR-0049). */
+    public static final Currency LIVE_PRICE_CURRENCY = Currency.getInstance("USD");
+
+    /** Below the {@code quantity < 1000000000} CHECK. */
+    public static final BigDecimal MAXIMUM_QUANTITY = new BigDecimal("1000000000");
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @Column(name = "household_id", nullable = false, updatable = false)
+    private UUID householdId;
+
+    @Column(name = "name", nullable = false)
+    private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kind", nullable = false, updatable = false)
+    private AssetKind kind;
+
+    @Column(name = "currency", nullable = false)
+    private String currency;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "valuation", nullable = false)
+    private AssetValuation valuation;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "metal")
+    private Metal metal;
+
+    @Column(name = "quantity")
+    private BigDecimal quantity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "unit")
+    private MassUnit unit;
+
+    @Column(name = "purity")
+    private BigDecimal purity;
+
+    @Column(name = "debt_id")
+    private UUID debtId;
+
+    @Column(name = "note")
+    private String note;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
+
+    /** For Hibernate and the factory. */
+    protected Asset() {
+        // Hibernate, and of().
+    }
+
+    /**
+     * A manually valued asset. A metal holding is given its facts with {@link #holding} before it
+     * is saved.
+     *
+     * @param household the owner, never an id a caller supplied
+     */
+    public static Asset of(Household household, String name, AssetKind kind, Currency currency) {
+        Objects.requireNonNull(household, "household");
+        Asset asset = new Asset();
+        asset.householdId = household.id();
+        asset.kind = Objects.requireNonNull(kind, "kind");
+        asset.currency = Objects.requireNonNull(currency, "currency").getCurrencyCode();
+        asset.valuation = AssetValuation.MANUAL;
+        asset.rename(name);
+        return asset;
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    @Override
+    public UUID householdId() {
+        return householdId;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    public AssetKind kind() {
+        return kind;
+    }
+
+    public Currency currency() {
+        return Currency.getInstance(currency);
+    }
+
+    public AssetValuation valuation() {
+        return valuation;
+    }
+
+    public boolean isLivePriced() {
+        return valuation == AssetValuation.LIVE_PRICE;
+    }
+
+    public Optional<Metal> metal() {
+        return Optional.ofNullable(metal);
+    }
+
+    public Optional<BigDecimal> quantity() {
+        return Optional.ofNullable(quantity);
+    }
+
+    public Optional<MassUnit> unit() {
+        return Optional.ofNullable(unit);
+    }
+
+    public Optional<BigDecimal> purity() {
+        return Optional.ofNullable(purity);
+    }
+
+    public Optional<UUID> debtId() {
+        return Optional.ofNullable(debtId);
+    }
+
+    public Optional<String> note() {
+        return Optional.ofNullable(note);
+    }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    public Instant updatedAt() {
+        return updatedAt;
+    }
+
+    public long version() {
+        return version;
+    }
+
+    public void rename(String newName) {
+        String trimmed = Objects.requireNonNull(newName, "name").strip();
+        if (trimmed.isEmpty() || trimmed.length() > NAME_MAX_LENGTH) {
+            throw new IllegalArgumentException(
+                    "an asset name must be 1–" + NAME_MAX_LENGTH + " characters");
+        }
+        this.name = trimmed;
+    }
+
+    /** {@code null} or blank removes the note. */
+    public void annotate(String newNote) {
+        if (newNote == null || newNote.isBlank()) {
+            this.note = null;
+            return;
+        }
+        String trimmed = newNote.strip();
+        if (trimmed.length() > NOTE_MAX_LENGTH) {
+            throw new IllegalArgumentException(
+                    "a note is at most " + NOTE_MAX_LENGTH + " characters");
+        }
+        this.note = trimmed;
+    }
+
+    /**
+     * What a metal holding holds.
+     *
+     * @throws IllegalArgumentException on anything that is not a metal, or a quantity or purity out
+     *     of range
+     */
+    public void holding(
+            Metal newMetal, BigDecimal newQuantity, MassUnit newUnit, BigDecimal newPurity) {
+        if (kind != AssetKind.PRECIOUS_METAL) {
+            throw new IllegalArgumentException("only a metal holding has a metal");
+        }
+        Objects.requireNonNull(newMetal, "metal");
+        Objects.requireNonNull(newUnit, "unit");
+        if (newQuantity == null
+                || newQuantity.signum() <= 0
+                || newQuantity.compareTo(MAXIMUM_QUANTITY) >= 0
+                || newQuantity.stripTrailingZeros().scale() > 6) {
+            throw new IllegalArgumentException("a quantity is above zero, with at most 6 decimals");
+        }
+        if (newPurity == null
+                || newPurity.signum() <= 0
+                || newPurity.compareTo(BigDecimal.ONE) > 0
+                || newPurity.stripTrailingZeros().scale() > 4) {
+            throw new IllegalArgumentException(
+                    "a purity is above 0 and at most 1, with 4 decimals");
+        }
+        this.metal = newMetal;
+        this.quantity = newQuantity;
+        this.unit = newUnit;
+        this.purity = newPurity;
+    }
+
+    /** Valued by what the household types. */
+    public void valueManually() {
+        this.valuation = AssetValuation.MANUAL;
+    }
+
+    /**
+     * Valued at the spot price, in the provider's currency. Whether live prices are switched on is
+     * the service's question; whether this asset can follow one is this class's.
+     *
+     * @throws IllegalStateException for anything that is not a metal holding
+     */
+    public void followSpotPrice() {
+        if (kind != AssetKind.PRECIOUS_METAL || metal == null) {
+            throw new IllegalStateException("only a metal holding follows a spot price");
+        }
+        this.valuation = AssetValuation.LIVE_PRICE;
+        this.currency = LIVE_PRICE_CURRENCY.getCurrencyCode();
+    }
+
+    /** A manual asset's currency. A live-priced holding's is the provider's. */
+    public void denominateIn(Currency newCurrency) {
+        Objects.requireNonNull(newCurrency, "currency");
+        if (isLivePriced() && !newCurrency.equals(LIVE_PRICE_CURRENCY)) {
+            throw new IllegalStateException("a live-priced holding is in USD");
+        }
+        this.currency = newCurrency.getCurrencyCode();
+    }
+
+    /**
+     * The debt this asset secures, or {@code null} for none. The caller has resolved it through the
+     * household; this entity holds an id and cannot.
+     */
+    public void secures(UUID newDebtId) {
+        this.debtId = newDebtId;
+    }
+
+    /**
+     * Marks the asset changed although none of its own columns did: a new value is a change to the
+     * asset, and the version is what a client holds to say which value it read. Strictly later by a
+     * microsecond, so a stopped clock still dirties the row (docs/memory/gotchas.md).
+     */
+    public void touch(Instant now) {
+        Objects.requireNonNull(now, "now");
+        Instant floor = updatedAt == null ? now : updatedAt.plus(1, ChronoUnit.MICROS);
+        this.updatedAt = now.isAfter(floor) ? now : floor;
+    }
+
+    /**
+     * What this holding is worth at a spot price per troy ounce: troy ounces × purity × spot,
+     * rounded half-even to the currency's minor unit once, at the end.
+     *
+     * <p>Grams are divided by 31.1034768 in the same step, so no intermediate figure is rounded.
+     */
+    public Money valueAt(BigDecimal spotPerTroyOunce) {
+        if (metal == null) {
+            throw new IllegalStateException("only a metal holding has a spot value");
+        }
+        int minor = Math.max(currency().getDefaultFractionDigits(), 0);
+        BigDecimal value =
+                quantity.multiply(purity)
+                        .multiply(spotPerTroyOunce)
+                        .divide(unit.perTroyOunce(), minor, RoundingMode.HALF_EVEN);
+        return Money.of(value, currency());
+    }
+
+    /** Ids only: a name says what is in the house. */
+    @Override
+    public String toString() {
+        return "Asset[id=" + id + ", kind=" + kind + ", version=" + version + "]";
+    }
+}

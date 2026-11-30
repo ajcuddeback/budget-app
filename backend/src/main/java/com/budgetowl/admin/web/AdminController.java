@@ -62,6 +62,7 @@ public class AdminController {
                                 body.oidcClientId(),
                                 body.oidcClientSecretChange(),
                                 body.oidcProvisioningEnabled(),
+                                body.metalPricesEnabled(),
                                 body.version())));
     }
 

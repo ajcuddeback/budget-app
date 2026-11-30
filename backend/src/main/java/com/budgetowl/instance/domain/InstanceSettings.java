@@ -68,6 +68,10 @@ public class InstanceSettings {
     @Column(name = "setup_completed_at")
     private Instant setupCompletedAt;
 
+    /** Live metal prices (V40, ADR-0049). Off until the administrator turns them on. */
+    @Column(name = "metal_prices_enabled", nullable = false)
+    private boolean metalPricesEnabled;
+
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private Instant createdAt;
 
@@ -218,6 +222,18 @@ public class InstanceSettings {
         this.passwordLoginEnabled = true;
     }
 
+    public boolean isMetalPricesEnabled() {
+        return metalPricesEnabled;
+    }
+
+    /**
+     * Whether this server may ask a price provider for spot prices. Off means no outbound request
+     * at all; the prices already stored stay, and holdings keep showing their age.
+     */
+    public void allowMetalPrices(boolean allowed) {
+        this.metalPricesEnabled = allowed;
+    }
+
     /** An OIDC login may provision a user; it never grants household membership. */
     public void allowOidcProvisioning(boolean allowed) {
         this.oidcProvisioningEnabled = allowed;
@@ -261,6 +277,8 @@ public class InstanceSettings {
                 + oidcEnabled
                 + ", setupComplete="
                 + isSetupComplete()
+                + ", metalPricesEnabled="
+                + metalPricesEnabled
                 + "]";
     }
 }
