@@ -1,0 +1,232 @@
+# Android release signing
+
+For the repository owner. This is how the Android app gets the release key it is signed with, and
+how a published GitHub Release turns into an APK that Obtainium installs and updates (issue #38,
+[ADR-0048](../adr/0048-apks-are-signed-with-an-owner-held-key-and-built-by-ci-on-published-releases.md)).
+
+**Why it matters.** Android installs an update only when it is signed with the same key as the app
+already on the phone. One key, kept by you, used by CI for every release, is what lets every
+release install over the last. **A lost key means every phone uninstalls and reinstalls. A leaked
+key lets someone else make an "update" that phones accept.** Steps 1 to 6 happen once; steps 7 and
+8 happen at every release.
+
+The key never goes in the repository, an issue, a pull request, a chat or a log. It exists in three
+places only: the GitHub secrets, your password manager, and (briefly, while you set it up) a folder
+on your own computer that is **not** the source checkout.
+
+## Release certificate
+
+The certificate every Budget Owl APK on GitHub Releases is signed with. Compare it with what
+`apksigner` prints for a downloaded APK (step 8).
+
+| | |
+| --- | --- |
+| Package | `app.budgetowl.budget_owl` |
+| Certificate SHA-256 | **Not generated yet.** After step 6, replace this cell with the fingerprint, in a pull request. |
+| First signed release | 0.5.0 |
+
+## 1. Generate the key
+
+On your own computer, with a JDK installed (`keytool` comes with it), in a new folder outside the
+source checkout:
+
+```bash
+mkdir -p ~/budget-owl-signing && chmod 700 ~/budget-owl-signing
+cd ~/budget-owl-signing
+keytool -genkeypair -v \
+  -keystore budget-owl-release.jks \
+  -storetype PKCS12 \
+  -alias budget-owl \
+  -keyalg RSA -keysize 4096 \
+  -validity 10000
+```
+
+- `keytool` asks for a password, then for a name and organisation. Use a long random password from
+  your password manager. **Type it at the prompt; never put it on the command line** (`-storepass`),
+  where it lands in your shell history.
+- The names are written into the certificate, which anyone can read from the APK. `Budget Owl` for
+  the name and your own name for the organisation is enough; nothing else is needed.
+- A PKCS12 keystore has one password for the store and the key. `keytool` does not ask for a second
+  one; the key password **is** the store password.
+- 10000 days is about 27 years. Android has no way to renew a certificate without a key change, so it
+  has to outlast the app.
+
+## 2. Back it up, before anything else
+
+In your password manager, make one entry called **Budget Owl Android release key** holding:
+
+- the file `budget-owl-release.jks`, as an attachment;
+- the password;
+- the alias, `budget-owl`;
+- the certificate SHA-256 from step 6, once you have it.
+
+Keep a second copy somewhere that is not the password manager's cloud, such as an encrypted USB
+stick in a drawer. Then **test the backup**: download the attachment to a new folder and run
+`keytool -list -keystore budget-owl-release.jks` against it. It asks for the password and lists
+one `PrivateKeyEntry` named `budget-owl`. If it doesn't, the backup is not a backup yet.
+
+## 3. Base64 it
+
+GitHub secrets are text, so the keystore goes in as one line of base64.
+
+```bash
+# Linux
+base64 -w0 budget-owl-release.jks > budget-owl-release.jks.b64
+# macOS (does not wrap lines)
+base64 -i budget-owl-release.jks -o budget-owl-release.jks.b64
+```
+
+You paste this file's contents in step 5 and delete it straight after.
+
+## 4. Create the `android-release` environment
+
+An environment's secrets reach only a job that names that environment and runs on a ref it allows.
+That keeps the key away from any workflow pushed on a branch, which repository-level secrets would
+not.
+
+1. On GitHub, go to the repository's **Settings › Environments**, and select **New environment**.
+2. Name it `android-release` and select **Configure environment**.
+3. Under **Deployment branches and tags**, choose **Selected branches and tags**, select **Add
+   deployment branch or tag rule**, choose **Tag**, enter `v*` and select **Add rule**.
+4. Then protect who can make such a tag: **Settings › Rules › Rulesets › New ruleset › New tag
+   ruleset**. Name it `release tags`, set **Enforcement status** to **Active**, add the target
+   `v*` (**Include by pattern**), tick **Restrict creations**, **Restrict updates** and **Restrict
+   deletions**, add **Repository admin** to the bypass list, and select **Create**.
+
+## 5. Create the four secrets and one variable
+
+Go to **Settings › Secrets and variables › Actions**. On the **Secrets** tab, select **Manage
+environment secrets**, then `android-release`, then **Add environment secret** for each:
+
+| Secret name | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | the whole contents of `budget-owl-release.jks.b64` (one line) |
+| `ANDROID_KEYSTORE_PASSWORD` | the password from step 1 |
+| `ANDROID_KEY_ALIAS` | `budget-owl` |
+| `ANDROID_KEY_PASSWORD` | the same password again (step 1: PKCS12 has one) |
+
+The `gh` CLI does the same without the clipboard, and prompts for each value so it stays out of
+your shell history:
+
+```bash
+gh secret set ANDROID_KEYSTORE_BASE64 --env android-release < budget-owl-release.jks.b64
+gh secret set ANDROID_KEYSTORE_PASSWORD --env android-release
+gh secret set ANDROID_KEY_ALIAS --env android-release
+gh secret set ANDROID_KEY_PASSWORD --env android-release
+```
+
+Then delete the base64 copy: `rm budget-owl-release.jks.b64`. **Keep `budget-owl-release.jks` for
+now**: step 6 reads the fingerprint from it, and deletes it after. GitHub never shows a secret
+again, so the password manager is the only place you can read it later.
+
+The workflow also works with the same four names as **repository** secrets (the **Repository
+secrets** section of the same page). Don't: every workflow on every branch can read those.
+
+## 6. Record the certificate fingerprint
+
+The fingerprint is public (it is in every APK), and writing it down is what lets anyone check that
+an APK is yours.
+
+```bash
+keytool -list -v -keystore budget-owl-release.jks -alias budget-owl
+```
+
+It asks for the password. Under **Certificate fingerprints**, copy the line starting `SHA256:`.
+
+1. In **Settings › Secrets and variables › Actions**, on the **Variables** tab, select **New
+   repository variable**. Name it `ANDROID_CERT_SHA256` and paste the fingerprint (colons and case
+   don't matter). The workflow refuses to attach an APK signed by any other certificate, so a wrong
+   keystore in the secrets fails the build instead of shipping.
+2. Put the fingerprint in the [Release certificate](#release-certificate) table above, in a pull
+   request, and in the password manager entry.
+3. Now, with the backup from step 2 tested and the fingerprint recorded, delete the working copy:
+   `rm budget-owl-release.jks`. From here on, the key exists only in the GitHub secrets and your
+   backups.
+
+## 7. Publish a Release
+
+Agents prepare the release change (`VERSION`, the build number, `CHANGELOG.md`, the goldens) as in
+[Releasing](releasing.md); they never tag or publish. You do:
+
+1. Merge the release pull request.
+2. Tag the merge commit on `main` and push the tag:
+
+   ```bash
+   git switch main && git pull
+   git tag -a v0.5.0 -m v0.5.0
+   git push origin v0.5.0
+   ```
+
+3. On GitHub, go to **Releases › Draft a new release**, choose the tag, set the title to
+   `Budget Owl 0.5.0`, paste that version's section of `CHANGELOG.md` as the notes, leave
+   **Set as a pre-release** unticked (Obtainium skips pre-releases), and select **Publish release**.
+   `gh release create v0.5.0 --title "Budget Owl 0.5.0" --notes-file <notes.md>` does the same.
+
+Publishing starts **Release APK** (`.github/workflows/release-apk.yml`) under **Actions**. It
+refuses to build unless the repository is `ajcuddeback/budget-app`, you published the Release (and
+you, if anyone, re-run it), the tag is exactly `v` plus `VERSION`, `mobile/pubspec.yaml` carries the
+same version, and the tag is on `main`. It then builds with the pinned Flutter, signs with the
+key, checks the signature, certificate and version, and attaches two files to the Release:
+
+- `budget-owl-0.5.0.apk`
+- `budget-owl-0.5.0.apk.sha256`
+
+The run takes about fifteen minutes. Its summary page shows the certificate SHA-256 it found.
+
+**If it fails**, the log says which check refused. Fix the cause, then **Re-run all jobs** on that
+run. It never replaces an APK already attached to the Release: if one is there and must change, delete
+it from the Release page first, and say why in the notes.
+
+## 8. Check what Obtainium installs
+
+Download both files from the Release, then, with the Android SDK's build tools:
+
+```bash
+sha256sum --check budget-owl-0.5.0.apk.sha256
+apksigner verify --print-certs budget-owl-0.5.0.apk
+```
+
+The first says `OK`. The second prints `Signer #1 certificate SHA-256 digest:`, which must be the
+fingerprint in the [Release certificate](#release-certificate) table. After the first install,
+Android itself refuses any update signed by another key.
+
+## 9. The one-time reinstall (0.5.0)
+
+Every APK before 0.5.0 was signed with the debug key of whichever computer built it, so the first
+signed release cannot install over it. **Once**, on each Android phone:
+
+1. In Budget Owl, select **More**, then **Sign out**. That ends the phone's sign-in on the server.
+2. Uninstall Budget Owl. Android erases what the app kept on the phone: its cached copy of the
+   household and its saved sign-in. Nothing on the server changes.
+3. Install it with Obtainium, as the user guide's
+   [phone page](../../userguide/features/use-budget-owl-on-your-phone.md#on-android) says.
+4. Connect to the server and sign in again.
+
+If a phone was uninstalled without signing out first, sign its old entry out from **Devices** on the
+web. The 0.5.0 notes in `CHANGELOG.md` (**Upgrading**) say this for everyone else.
+
+A phone that has an APK you built yourself (`flutter build apk --release` without the key) is in the
+same position: that build is signed with your computer's debug key, and the build says so with a
+`WARNING` line.
+
+## 10. Before 2027: register as a verified Android developer
+
+Google is rolling out developer verification for Android apps installed from outside the Play
+Store, country by country; it is due to reach the United States in 2027. Once it applies, a phone may
+refuse or warn about an app whose developer and package are not registered. **Before 2027**:
+
+1. Register as a verified developer, following Google's current instructions at
+   <https://developer.android.com/developer-verification>.
+2. Register the package `app.budgetowl.budget_owl` with the release certificate's SHA-256 from the
+   table above. Google may ask you to prove you hold the key by signing a small file or APK with it:
+   do that on your own computer from the backup, never in CI.
+3. Note the date you registered here, and in `CHANGELOG.md` if anything changes for phones.
+
+## If the key is lost or leaked
+
+- **Lost** (no backup works): make a new key with steps 1 to 6. Every phone then goes through step 9
+  again. Put that in the next release's **Upgrading** notes.
+- **Leaked** (the file and password may be in someone else's hands): delete the four secrets at
+  once so no further build uses them, then make a new key as above. Phones that already have the app
+  keep trusting the old key, so tell your household not to install a Budget Owl APK from anywhere
+  but Obtainium until every phone has reinstalled from the new one.
