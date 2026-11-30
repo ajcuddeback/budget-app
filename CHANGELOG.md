@@ -92,6 +92,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   with a leading zero or as a single number, such as `http://010.8.8.8`. A browser reads those as
   a different, public address. Use `https://`, or write the address the usual way, such as
   `http://10.0.0.5`.
+- On the phone, a bill's **First payment** date and the transactions list's **From** and **To**
+  filters open their calendars on the app's today, as every other date field does.
 
 ### Upgrading
 

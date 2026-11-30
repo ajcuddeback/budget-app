@@ -1,9 +1,11 @@
+import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,7 +61,7 @@ String monthDayName(int month, int day, String locale) {
 /// uses. Changing the kind clears the parameters that stopped applying ([ScheduleForm.withKind]),
 /// because sending one is a `400`. Its heading is the caller's: "When it is due" for a bill, "When
 /// it arrives" for income.
-class ScheduleFields extends StatelessWidget {
+class ScheduleFields extends ConsumerWidget {
   const ScheduleFields({
     required this.heading,
     required this.value,
@@ -76,10 +78,10 @@ class ScheduleFields extends StatelessWidget {
   /// only the date it counts from.
   final bool firstPayment;
 
-  Future<void> _pickAnchor(BuildContext context) async {
+  Future<void> _pickAnchor(BuildContext context, WidgetRef ref) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: (value.anchorDate ?? CalendarDate.of(DateTime.now())).forPicker,
+      initialDate: (value.anchorDate ?? CalendarDate.of(ref.read(clockProvider)())).forPicker,
       firstDate: DateTime(1970),
       lastDate: DateTime(2100),
     );
@@ -91,7 +93,7 @@ class ScheduleFields extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final locale = context.localeName;
     final uses = value.kind.parameters;
@@ -181,7 +183,7 @@ class ScheduleFields extends StatelessWidget {
             initialValue: value.anchorDate,
             validator: (_) => required(value.anchorDate),
             builder: (field) => InkWell(
-              onTap: () => _pickAnchor(context),
+              onTap: () => _pickAnchor(context, ref),
               child: InputDecorator(
                 decoration: InputDecoration(
                   labelText: firstPayment ? l.bills_firstPayment : l.bills_anchorDate,
