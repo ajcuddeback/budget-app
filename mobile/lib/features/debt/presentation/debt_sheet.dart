@@ -3,11 +3,14 @@ import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/detail_view.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
+import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
@@ -170,6 +173,10 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
     final open = widget.accounts.where((a) => !a.archived).toList();
     final accountId = _accountId;
     final billId = _billId;
+    final linked = widget.debt;
+    final billExtra = billId != null && linked != null
+        ? billExtraOf(linked, formatsOf(context))
+        : null;
     String? rate(String? typed) {
       if (_aprSolved) return null;
       final text = (typed ?? '').trim();
@@ -371,14 +378,35 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
           onChanged: (id) => setState(() => _billId = id),
         ),
         fieldGap,
+        if (billExtra != null) ...[
+          // Read-only, not disabled, so a screen reader reads it as a value. The editable field
+          // below is for money paid outside the bill.
+          TextFormField(
+            key: ValueKey('extra-from-bill-${billExtra.extra}'),
+            initialValue: l.debt_field_extraFromBillValue(billExtra.extra),
+            readOnly: true,
+            decoration: InputDecoration(
+              labelText: l.debt_field_extraFromBill,
+              filled: true,
+              fillColor: context.colors.surface,
+              helperText: l.debt_field_extraFromBillHint(billExtra.bill),
+              helperMaxLines: 3,
+            ),
+          ),
+          fieldGap,
+        ],
         TextFormField(
           controller: _extra,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           autocorrect: false,
           enableSuggestions: false,
           decoration: InputDecoration(
-            labelText: l.debt_field_extraPerMonth,
-            helperText: l.debt_field_extraPerMonthHint,
+            labelText: billExtra == null
+                ? l.debt_field_extraPerMonth
+                : l.debt_field_extraOnTopOfBill,
+            helperText: billExtra == null
+                ? l.debt_field_extraPerMonthHint
+                : l.debt_field_extraOnTopOfBillHint,
             helperMaxLines: 4,
           ),
           validator: (value) => amountProblem(context, value, required: false),

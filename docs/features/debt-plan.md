@@ -361,7 +361,12 @@ Parts above the bill are stored, the loan is paid nothing from it, and the page 
 
 **A debt can carry its own regular extra** (`extraPerMonth`), paid every month on top of the rest,
 linked to a bill or not. It is the household's, not the plan's: the plan's extra still goes to the
-top rung and is not reallocated. When the debt clears, its own payment rolls down like a minimum, and
+top rung and is not reallocated. Where the debt's bill is monthly, its split is confirmed and it pays
+something above the minimum, the form shows that figure read-only as **Extra from your bill**, above
+the editable field, which is then named **Extra you pay on top of the bill**: the bill's extra is
+already counted, and typing it into the field would count it twice. Wording only, from the
+`billPayment` the server already sends; the page adds *"Extra each month: $160.41 from the bill +
+$0.00 on your own."* When the debt clears, its own payment rolls down like a minimum, and
 when it is paid off for real it frees its minimum **and** its own extra (ADR-0046). What its bill
 paid above the minimum is not freed: the bill stops.
 

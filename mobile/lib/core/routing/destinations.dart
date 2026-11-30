@@ -16,6 +16,7 @@ import 'package:budget_owl/features/insights/presentation/insights_screen.dart';
 import 'package:budget_owl/features/more/presentation/about_screen.dart';
 import 'package:budget_owl/features/preferences/presentation/preferences_screen.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart';
+import 'package:budget_owl/features/whats_new/presentation/whats_new_screen.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -169,6 +170,13 @@ final List<Destination> moreEntries = [
     icon: Icons.admin_panel_settings_outlined,
     screen: (_) => const AdminScreen(),
     adminOnly: true,
+  ),
+
+  Destination(
+    path: '/more/whats-new',
+    label: (l) => l.nav_whatsNew,
+    icon: Icons.new_releases_outlined,
+    screen: (_) => const WhatsNewScreen(),
   ),
 
   Destination(

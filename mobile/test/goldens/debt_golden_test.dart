@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/harness.dart';
 import 'golden_harness.dart';
@@ -170,6 +171,22 @@ final List<Scenario> scenarios = [
   Scenario('debt-detail-split-answered', bothThemes, (tester, v) async {
     final phone = await mortgagePhone(tester, v, state: 'mortgage-answered');
     await scrollTo(tester, 'Loan terms');
+    return phone;
+  }),
+
+  Scenario('debt-edit-terms-bill-extra', bothThemes, (tester, v) async {
+    final phone = await mortgagePhone(tester, v, state: 'mortgage-answered');
+    await tapText(tester, 'Edit terms');
+    // The sheet's list builds its rows lazily: scroll its own vertical list until the field is built.
+    await tester.scrollUntilVisible(
+      find.text('Extra you pay on top of the bill'),
+      100,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+      maxScrolls: 30,
+    );
+    await settle(tester);
     return phone;
   }),
 

@@ -23,6 +23,7 @@ import { GoalsCardComponent } from '../components/goals-card.component';
 import { CardState, HomeCardComponent } from '../components/home-card.component';
 import { NetWorthCardComponent } from '../components/net-worth-card.component';
 import { WhatsLeftCardComponent } from '../components/whats-left-card.component';
+import { WhatsNewNoticeComponent } from '../../whats-new/components/whats-new-notice.component';
 
 /**
  * Home (`docs/features/dashboard.md`): one window onto each page that already exists.
@@ -46,6 +47,7 @@ import { WhatsLeftCardComponent } from '../components/whats-left-card.component'
     RouterLink,
     TranslatePipe,
     WhatsLeftCardComponent,
+    WhatsNewNoticeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.page.html',

@@ -261,6 +261,17 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  // ---- What's new: the server's release notes, and Home's notice that the app was updated
+  Scenario('whats-new', bothThemes, (tester, v) => openFromMore(tester, v, "What's new")),
+
+  Scenario('whats-new-home-notice', bothThemes, (tester, v) {
+    final phone = TestPhone(
+      server: FixtureServer.load('household', state: 'household'),
+      releaseNoticeSeen: false,
+    )..signedIn('owner');
+    return pumpPhone(tester, v, phone);
+  }),
+
   // ---- About: this app's version, and the server's for its administrator
   Scenario('about', bothThemes, (tester, v) => openFromMore(tester, v, 'About')),
 

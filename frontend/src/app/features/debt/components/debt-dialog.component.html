@@ -241,8 +241,30 @@
       <p class="field-hint" id="debt-split-hint">{{ 'debt.field.splitHint' | t }}</p>
     }
 
+    @if (billExtra(); as paid) {
+      <!-- What the bill already pays above the minimum: read-only, not disabled, so it is read out
+           as a value and not skipped. The editable field below is for money paid outside the bill. -->
+      <div class="field">
+        <label for="debt-extra-from-bill">{{ 'debt.field.extraFromBill' | t }}</label>
+        <input
+          id="debt-extra-from-bill"
+          class="input"
+          type="text"
+          readonly
+          aria-readonly="true"
+          [value]="'debt.field.extraFromBillValue' | t: { amount: paid.extra }"
+          aria-describedby="debt-extra-from-bill-hint"
+        />
+        <p class="field-hint" id="debt-extra-from-bill-hint">
+          {{ 'debt.field.extraFromBillHint' | t: { bill: paid.bill } }}
+        </p>
+      </div>
+    }
+
     <div class="field">
-      <label for="debt-extra">{{ 'debt.field.extraPerMonth' | t }}</label>
+      <label for="debt-extra">{{
+        (billExtra() ? 'debt.field.extraOnTopOfBill' : 'debt.field.extraPerMonth') | t
+      }}</label>
       <input
         id="debt-extra"
         class="input"
@@ -252,7 +274,13 @@
         formControlName="extraPerMonth"
         aria-describedby="debt-extra-hint"
       />
-      <p class="field-hint" id="debt-extra-hint">{{ 'debt.field.extraPerMonthHint' | t }}</p>
+      <p class="field-hint" id="debt-extra-hint">
+        @if (billExtra(); as paid) {
+          {{ 'debt.field.extraOnTopOfBillHint' | t }}
+        } @else {
+          {{ 'debt.field.extraPerMonthHint' | t }}
+        }
+      </p>
     </div>
 
     @if (

@@ -21,6 +21,7 @@ account to seeing your first month's budget.
 | [Join a household](features/join-a-household.md)                                | Accept an invitation, as a new person or as someone who already has an account                                   |
 | [See who is in your household](features/manage-members.md)                      | What Owner, Member and Viewer mean; change a role, remove someone, leave                                         |
 | [Your signed-in devices](features/your-devices.md)                              | See where you are signed in, and sign a device out                                                               |
+| [See what's new](features/see-whats-new.md)                                         | Read what changed in each version, on the web and the phone                                                     |
 | [Your display currency and language](features/your-display-settings.md)         | Choose the currency and language you see                                                                         |
 | [See who can sign in to your server](features/see-who-can-sign-in.md)           | The Admin screen: what this server is running, who looks after it, and who has an account                        |
 | [Choose how people sign in](features/choose-how-people-sign-in.md)              | Open registration, email and password sign-in, and using your own sign-in provider                               |

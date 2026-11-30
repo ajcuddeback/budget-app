@@ -13,7 +13,7 @@
 
   <groupId>com.budgetowl</groupId>
   <artifactId>budget-owl-api</artifactId>
-  <version>0.5.0</version>
+  <version>0.5.1</version>
   <name>Budget Owl API</name>
   <description>Self-hosted budgeting for your household</description>
 
@@ -166,6 +166,34 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+
+      <!-- The repository's CHANGELOG.md goes into the jar as it is, so the app can show what is new
+           (ReleaseNotesService) without a second copy in git. In the Docker build it sits one
+           level above the pom, as it does in the repository. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>copy-changelog</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/..</directory>
+                  <includes>
+                    <include>CHANGELOG.md</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
 
       <!-- Formatting is not a matter of opinion: google-java-format AOSP (docs/guides/java-style.md) -->

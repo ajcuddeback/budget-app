@@ -6,9 +6,11 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 # Dependencies first, so a source change does not re-download the internet.
-COPY pom.xml .
+COPY backend/pom.xml .
 RUN mvn -B -q dependency:go-offline
-COPY src ./src
+COPY backend/src ./src
+# The app shows this file as "What's new". The pom reads it from one level above itself.
+COPY CHANGELOG.md /CHANGELOG.md
 # What the app reports as its version: <VERSION>+<commit> between releases, as deploy/upgrade.sh
 # passes it. Empty means the release in pom.xml alone. It reaches Maven's command line, so it is
 # held to the characters a version has.

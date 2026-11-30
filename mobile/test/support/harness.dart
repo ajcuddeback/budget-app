@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:budget_owl/app.dart';
+import 'package:budget_owl/core/config/app_version.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/http/http_adapter.dart';
 import 'package:budget_owl/core/platform/sensitive_clipboard.dart';
@@ -8,6 +9,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/storage/install_marker.dart';
 import 'package:budget_owl/core/storage/secure_store.dart';
 import 'package:budget_owl/core/storage/temp_files.dart';
+import 'package:budget_owl/features/whats_new/data/whats_new_dismissed.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -117,6 +119,7 @@ final class TestPhone {
     Directory? temporaryDirectory,
     this.allowLocalCleartext = false,
     bool freshInstall = false,
+    bool releaseNoticeSeen = true,
   }) : store = store ?? MemorySecureStore(),
        cacheDirectory = cacheDirectory ?? Directory.systemTemp.createTempSync('budget-owl-cache'),
        supportDirectory =
@@ -125,6 +128,11 @@ final class TestPhone {
            temporaryDirectory ?? Directory.systemTemp.createTempSync('budget-owl-temp') {
     // Every phone has run the app before, unless a test says this launch is its first.
     if (!freshInstall) File(installMarker).writeAsStringSync('');
+    // And has dismissed this release's "Updated to …" notice, unless a test is about it.
+    if (releaseNoticeSeen) {
+      File('${this.supportDirectory.path}/${WhatsNewDismissedNotifier.fileName}')
+          .writeAsStringSync(appVersion);
+    }
   }
 
   final HttpClientAdapter server;

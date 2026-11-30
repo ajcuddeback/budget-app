@@ -2232,3 +2232,22 @@ export const DEMO_PAIRING_LEDGER = {
   totalElements: DEMO_PAIRING_ROWS.length + DEMO_TRANSACTIONS.length,
   totalPages: 1,
 } as const;
+
+/** What `GET /api/release-notes` answers, newest first: plain text, as the server sends it. */
+export const DEMO_RELEASE_NOTES = { releases: [
+  {
+    version: '0.5.1',
+    date: '2026-11-30',
+    whatsNew: ["What's new in each version, on the web and the phone."],
+    fixed: ['A repair worth reading about, written in a sentence.'],
+  },
+  {
+    version: '0.5.0',
+    date: '2026-11-29',
+    whatsNew: [
+      'Debts have a type: credit card, car loan, mortgage and more. Pick it when you add a debt.',
+      'Debts grouped by type in the debt plan, soonest first.',
+    ],
+    fixed: [],
+  },
+] };

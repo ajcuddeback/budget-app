@@ -140,7 +140,7 @@ jobs:
 
       - name: Build images
         run: |
-          docker build -t budget-owl-api:ci ./backend
+          docker build -t budget-owl-api:ci -f backend/Dockerfile .
           docker build -t budget-owl-web:ci ./frontend
 
       - name: Backup, destroy the volume, restore

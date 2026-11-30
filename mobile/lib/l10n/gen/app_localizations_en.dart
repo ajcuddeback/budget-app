@@ -2742,6 +2742,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_delete => 'Delete';
 
   @override
+  String get common_dismiss => 'Dismiss';
+
+  @override
   String get common_done => 'Done';
 
   @override
@@ -3351,6 +3354,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_field_escrow => 'Escrow, each payment';
+
+  @override
+  String get debt_field_extraFromBill => 'Extra from your bill';
+
+  @override
+  String debt_field_extraFromBillHint(String bill) {
+    return 'Worked out from your $bill bill, less the minimum and escrow.';
+  }
+
+  @override
+  String debt_field_extraFromBillValue(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get debt_field_extraOnTopOfBill => 'Extra you pay on top of the bill';
+
+  @override
+  String get debt_field_extraOnTopOfBillHint => 'Only add money you pay separately.';
 
   @override
   String get debt_field_extraPerMonth => 'Your own extra each month';
@@ -3975,6 +3997,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_split_exceeds(String bill) {
     return 'The escrow, insurance and fees add up to more than the $bill bill, so none of it is counted toward the loan. Check the figures.';
+  }
+
+  @override
+  String debt_split_extraLine(String fromBill, String own) {
+    return 'Extra each month: $fromBill from the bill + $own on your own.';
   }
 
   @override
@@ -6777,6 +6804,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_transactions => 'Transactions';
 
   @override
+  String get nav_whatsNew => 'What\'s new';
+
+  @override
   String get netWorth_accounts => 'Accounts';
 
   @override
@@ -7161,6 +7191,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_transactions => 'Transactions';
+
+  @override
+  String get title_whatsNew => 'What\'s new';
 
   @override
   String get transactions_account => 'Account';
@@ -7618,4 +7651,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validation_server => 'This value was not accepted. Check it and try again.';
+
+  @override
+  String get whatsNew_empty => 'This server has no release notes.';
+
+  @override
+  String get whatsNew_fixed => 'Fixed';
+
+  @override
+  String get whatsNew_lede => 'What changed in each version of Budget Owl.';
+
+  @override
+  String get whatsNew_new => 'New';
+
+  @override
+  String whatsNew_notice(String version) {
+    return 'Updated to $version';
+  }
+
+  @override
+  String get whatsNew_seeIt => 'See what\'s new';
+
+  @override
+  String get whatsNew_title => 'What\'s new';
 }

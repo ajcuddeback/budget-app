@@ -17,6 +17,7 @@ import {
 } from '@angular/forms';
 import { looksLikePayUrl } from '../../bills/data/bill-patch';
 import { ApiError } from '../../../core/api-error';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CurrencyFieldComponent } from '../../../shared/components/currency-field.component';
@@ -72,6 +73,7 @@ const RATE = /^\d{1,3}(\.\d{1,3})?$/;
 })
 export class DebtDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly i18n = inject(I18nService);
 
   readonly debt = input<Debt | null>(null);
   readonly accounts = input.required<readonly Account[]>();
@@ -131,6 +133,31 @@ export class DebtDialogComponent {
 
   /** A bill is named, so what each of its payments carries can be said. */
   protected readonly billNamed = signal(false);
+
+  /**
+   * What the linked bill already pays above the minimum, once its split is confirmed. The field
+   * below is only for money paid outside the bill, so a blank there is not a missing extra. Said
+   * for a monthly bill only: a fortnightly one pays that much each payment, not each month.
+   */
+  protected readonly billExtra = computed(() => {
+    const debt = this.debt();
+    const payment = debt?.billPayment;
+    if (
+      !debt ||
+      !payment ||
+      !this.billNamed() ||
+      payment.needsConfirming ||
+      payment.partsExceedBill ||
+      payment.schedule !== 'MONTHLY' ||
+      !(Number(payment.extraPerPayment) > 0)
+    ) {
+      return null;
+    }
+    return {
+      bill: this.i18n.formatMoney(payment.billAmount, debt.currency),
+      extra: this.i18n.formatMoney(payment.extraPerPayment, debt.currency),
+    };
+  });
 
   /** The bill's three parts, in the order a statement lists them. */
   protected readonly parts: readonly {

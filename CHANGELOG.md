@@ -11,6 +11,28 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-30
+
+### What's new
+
+- **What's new in each version, on the web and the phone.** Open **What's new** in the web menu,
+  or **More → What's new** on the phone, to read what changed in every version, newest first. Home
+  says **Updated to 0.5.1** once after an update, with a link there; dismiss it and it stays away
+  until the next update. Any member can read it, a viewer included, and nothing leaves your server.
+
+### Fixed
+
+- **A debt paid by a bill no longer looks as if its extra is missing.** On a monthly bill whose split
+  you have confirmed, the debt form shows **Extra from your bill** (for example $160.41 a month),
+  read-only, above the field now named **Extra you pay on top of the bill**, and the debt's page
+  reads _"Extra each month: $160.41 from the bill + $0.00 on your own."_ Only add money you pay
+  separately; typing the bill's extra there counted it twice. No figure changes.
+
+### Upgrading
+
+- Upgrade the server before installing the new phone app: the phone's What's new screen reads a
+  route the older server does not have.
+
 ## [0.5.0] - 2026-11-30
 
 ### What's new

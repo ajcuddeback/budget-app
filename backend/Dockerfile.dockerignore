@@ -1,0 +1,6 @@
+# The API image is built from the repository root, because it carries CHANGELOG.md. Send the
+# build only what it uses.
+*
+!backend/pom.xml
+!backend/src
+!CHANGELOG.md

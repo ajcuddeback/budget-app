@@ -115,6 +115,12 @@ export const routes: Routes = [
           import('./features/preferences/preferences.routes').then((m) => m.PREFERENCES_ROUTES),
       },
       {
+        path: 'whats-new',
+        title: 'title.whatsNew',
+        loadChildren: () =>
+          import('./features/whats-new/whats-new.routes').then((m) => m.WHATS_NEW_ROUTES),
+      },
+      {
         // A household page, not the admin console: importing is a household write by an owner or
         // a member (file-import.md decision 2, ADR-0029).
         path: 'import',

@@ -4113,6 +4113,10 @@
   "@common_delete": {
     "description": "Web en.json \"common.delete\"."
   },
+  "common_dismiss": "Dismiss",
+  "@common_dismiss": {
+    "description": "Web en.json \"common.dismiss\"."
+  },
   "common_done": "Done",
   "@common_done": {
     "description": "Web en.json \"common.done\"."
@@ -5111,6 +5115,36 @@
   "debt_field_escrow": "Escrow, each payment",
   "@debt_field_escrow": {
     "description": "Web en.json \"debt.field.escrow\"."
+  },
+  "debt_field_extraFromBill": "Extra from your bill",
+  "@debt_field_extraFromBill": {
+    "description": "Web en.json \"debt.field.extraFromBill\"."
+  },
+  "debt_field_extraFromBillHint": "Worked out from your {bill} bill, less the minimum and escrow.",
+  "@debt_field_extraFromBillHint": {
+    "description": "Web en.json \"debt.field.extraFromBillHint\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_field_extraFromBillValue": "{amount} a month",
+  "@debt_field_extraFromBillValue": {
+    "description": "Web en.json \"debt.field.extraFromBillValue\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_field_extraOnTopOfBill": "Extra you pay on top of the bill",
+  "@debt_field_extraOnTopOfBill": {
+    "description": "Web en.json \"debt.field.extraOnTopOfBill\"."
+  },
+  "debt_field_extraOnTopOfBillHint": "Only add money you pay separately.",
+  "@debt_field_extraOnTopOfBillHint": {
+    "description": "Web en.json \"debt.field.extraOnTopOfBillHint\"."
   },
   "debt_field_extraPerMonth": "Your own extra each month",
   "@debt_field_extraPerMonth": {
@@ -6178,6 +6212,18 @@
     "description": "Web en.json \"debt.split.exceeds\".",
     "placeholders": {
       "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_split_extraLine": "Extra each month: {fromBill} from the bill + {own} on your own.",
+  "@debt_split_extraLine": {
+    "description": "Web en.json \"debt.split.extraLine\".",
+    "placeholders": {
+      "fromBill": {
+        "type": "String"
+      },
+      "own": {
         "type": "String"
       }
     }
@@ -10295,6 +10341,10 @@
   "@nav_transactions": {
     "description": "Web en.json \"nav.transactions\"."
   },
+  "nav_whatsNew": "What's new",
+  "@nav_whatsNew": {
+    "description": "Web en.json \"nav.whatsNew\"."
+  },
   "netWorth_accounts": "Accounts",
   "@netWorth_accounts": {
     "description": "Web en.json \"netWorth.accounts\"."
@@ -10823,6 +10873,10 @@
   "title_transactions": "Transactions",
   "@title_transactions": {
     "description": "Web en.json \"title.transactions\"."
+  },
+  "title_whatsNew": "What's new",
+  "@title_whatsNew": {
+    "description": "Web en.json \"title.whatsNew\"."
   },
   "transactions_account": "Account",
   "@transactions_account": {
@@ -11473,5 +11527,38 @@
   "validation_server": "This value was not accepted. Check it and try again.",
   "@validation_server": {
     "description": "Web en.json \"validation.server\"."
+  },
+  "whatsNew_empty": "This server has no release notes.",
+  "@whatsNew_empty": {
+    "description": "Web en.json \"whatsNew.empty\"."
+  },
+  "whatsNew_fixed": "Fixed",
+  "@whatsNew_fixed": {
+    "description": "Web en.json \"whatsNew.fixed\"."
+  },
+  "whatsNew_lede": "What changed in each version of Budget Owl.",
+  "@whatsNew_lede": {
+    "description": "Web en.json \"whatsNew.lede\"."
+  },
+  "whatsNew_new": "New",
+  "@whatsNew_new": {
+    "description": "Web en.json \"whatsNew.new\"."
+  },
+  "whatsNew_notice": "Updated to {version}",
+  "@whatsNew_notice": {
+    "description": "Web en.json \"whatsNew.notice\".",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNew_seeIt": "See what's new",
+  "@whatsNew_seeIt": {
+    "description": "Web en.json \"whatsNew.seeIt\"."
+  },
+  "whatsNew_title": "What's new",
+  "@whatsNew_title": {
+    "description": "Web en.json \"whatsNew.title\"."
   }
 }

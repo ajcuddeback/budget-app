@@ -220,7 +220,10 @@ void main() {
       expect(lines.first.key, 'debt.split.line');
       expect(lines.first.params['toward'], 'USD 1500.0000');
       expect(lines.first.params['extra'], 'USD 153.3200');
-      expect(lines[1].params['parts'], 'debt.split.escrow');
+      expect(lines[1].key, 'debt.split.extraLine');
+      expect(lines[1].params, {'fromBill': 'USD 153.3200', 'own': 'USD 0'});
+      expect(billExtraOf(mortgage, f), (bill: 'USD 2100.0000', extra: 'USD 153.3200'));
+      expect(lines[2].params['parts'], 'debt.split.escrow');
       expect(lines.last.key, 'debt.split.cadence.MONTHLY');
       expect(originationOf(mortgage, f)!.key, 'debt.origination.differs');
     });

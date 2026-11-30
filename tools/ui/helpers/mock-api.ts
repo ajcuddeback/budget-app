@@ -38,6 +38,7 @@ import {
   DEMO_GOAL_CONTRIBUTIONS,
   DEMO_PERIOD_SUMMARY,
   DEMO_PROBLEMS,
+  DEMO_RELEASE_NOTES,
   DEMO_TOKENS,
   DEMO_TRANSFER,
   DEMO_IMPORT_BATCH,
@@ -1793,6 +1794,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
     if (at === 'GET /api/metal-prices') {
       return json(route, 200, ASSET_API['GET /api/metal-prices']);
+    }
+    if (at === 'GET /api/release-notes') {
+      return json(route, 200, DEMO_RELEASE_NOTES);
     }
 
     // ---- goals (slice 11) -----------------------------------------------------------------

@@ -4652,6 +4652,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get common_delete;
 
+  /// Web en.json "common.dismiss".
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get common_dismiss;
+
   /// Web en.json "common.done".
   ///
   /// In en, this message translates to:
@@ -5618,6 +5624,36 @@ abstract class AppLocalizations {
   /// **'Escrow, each payment'**
   String get debt_field_escrow;
 
+  /// Web en.json "debt.field.extraFromBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra from your bill'**
+  String get debt_field_extraFromBill;
+
+  /// Web en.json "debt.field.extraFromBillHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from your {bill} bill, less the minimum and escrow.'**
+  String debt_field_extraFromBillHint(String bill);
+
+  /// Web en.json "debt.field.extraFromBillValue".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String debt_field_extraFromBillValue(String amount);
+
+  /// Web en.json "debt.field.extraOnTopOfBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra you pay on top of the bill'**
+  String get debt_field_extraOnTopOfBill;
+
+  /// Web en.json "debt.field.extraOnTopOfBillHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Only add money you pay separately.'**
+  String get debt_field_extraOnTopOfBillHint;
+
   /// Web en.json "debt.field.extraPerMonth".
   ///
   /// In en, this message translates to:
@@ -6565,6 +6601,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The escrow, insurance and fees add up to more than the {bill} bill, so none of it is counted toward the loan. Check the figures.'**
   String debt_split_exceeds(String bill);
+
+  /// Web en.json "debt.split.extraLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra each month: {fromBill} from the bill + {own} on your own.'**
+  String debt_split_extraLine(String fromBill, String own);
 
   /// Web en.json "debt.split.fees".
   ///
@@ -11191,6 +11233,12 @@ abstract class AppLocalizations {
   /// **'Transactions'**
   String get nav_transactions;
 
+  /// Web en.json "nav.whatsNew".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get nav_whatsNew;
+
   /// Web en.json "netWorth.accounts".
   ///
   /// In en, this message translates to:
@@ -11886,6 +11934,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get title_transactions;
+
+  /// Web en.json "title.whatsNew".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get title_whatsNew;
 
   /// Web en.json "transactions.account".
   ///
@@ -12666,6 +12720,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This value was not accepted. Check it and try again.'**
   String get validation_server;
+
+  /// Web en.json "whatsNew.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no release notes.'**
+  String get whatsNew_empty;
+
+  /// Web en.json "whatsNew.fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get whatsNew_fixed;
+
+  /// Web en.json "whatsNew.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What changed in each version of Budget Owl.'**
+  String get whatsNew_lede;
+
+  /// Web en.json "whatsNew.new".
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get whatsNew_new;
+
+  /// Web en.json "whatsNew.notice".
+  ///
+  /// In en, this message translates to:
+  /// **'Updated to {version}'**
+  String whatsNew_notice(String version);
+
+  /// Web en.json "whatsNew.seeIt".
+  ///
+  /// In en, this message translates to:
+  /// **'See what\'s new'**
+  String get whatsNew_seeIt;
+
+  /// Web en.json "whatsNew.title".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew_title;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
