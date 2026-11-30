@@ -48,7 +48,7 @@ public class MetalPriceService {
     static final int MAXIMUM_SCALE = 8;
 
     /** How far a new price may move from the last one before it is refused as absurd. */
-    static final BigDecimal MAXIMUM_RATIO = new BigDecimal("2");
+    static final BigDecimal MAXIMUM_RATIO = BigDecimal.TWO;
 
     /** A stored price older than this is not a reference for the ratio check. */
     static final Duration RATIO_WINDOW = Duration.ofDays(7);

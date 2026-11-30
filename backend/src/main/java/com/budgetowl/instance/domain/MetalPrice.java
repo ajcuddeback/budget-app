@@ -93,7 +93,7 @@ public class MetalPrice {
 
     /** The primary key: one row per metal per day. */
     @Embeddable
-    public static class Key implements Serializable {
+    public static final class Key implements Serializable {
 
         private static final long serialVersionUID = 1L;
 
@@ -104,7 +104,7 @@ public class MetalPrice {
         @Column(name = "price_day", nullable = false)
         private LocalDate day;
 
-        protected Key() {
+        Key() {
             // for JPA
         }
 
