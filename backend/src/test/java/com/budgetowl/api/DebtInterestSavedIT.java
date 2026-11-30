@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,12 @@ class DebtInterestSavedIT extends ApiTestBase {
 
     @Autowired private ReportTestBase.MovableClock clock;
 
+    // The clock is shared with every class that imports ReportClock, so a class that ran before
+    // this
+    // one may have left it on a past day. Seeding a household there writes invitations that expire
+    // before the database's own now(), which the expiry CHECK refuses. Start each test at real
+    // time.
+    @BeforeEach
     @AfterEach
     void runAtRealTime() {
         clock.moveTo(Instant.now());
