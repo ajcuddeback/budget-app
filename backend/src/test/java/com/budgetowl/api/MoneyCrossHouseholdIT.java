@@ -421,6 +421,78 @@ class MoneyCrossHouseholdIT extends ApiTestBase {
     }
 
     @Test
+    void cannotPayOneOfOurBillsFromOneOfTheirAccounts() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15},
+                                 "paidFromAccountId":"%s"}
+                                """
+                                        .formatted(theirs.account()));
+        ApiResponse ours =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15}}
+                                """);
+        ApiResponse patched =
+                household
+                        .owner()
+                        .patch(
+                                "/api/bills/" + ours.stringField("id"),
+                                "{\"version\":0,\"paidFromAccountId\":\"%s\"}"
+                                        .formatted(theirs.account()));
+
+        // Paying from their account would leak its name through our bill's paidFromAccountName.
+        assertThat(created.status()).isEqualTo(404);
+        assertThat(patched.status()).isEqualTo(404);
+    }
+
+    @Test
+    void cannotPayOffAnotherHouseholdsDebtFromOneOfOurBills() {
+        Household household = seedHousehold();
+        Theirs theirs = seedASecondHousehold();
+        String before = theirDebtsBill(theirs);
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .post(
+                                "/api/bills",
+                                """
+                                {"name":"Rent","expectedAmount":"1200.00",
+                                 "schedule":{"kind":"MONTHLY","dayOfMonth":15},
+                                 "paysOffDebt":{"debtId":"%s"}}
+                                """
+                                        .formatted(theirs.debt()));
+
+        // Linking would leak their debt's name through our bill's debtName.
+        assertThat(refused.status()).isEqualTo(404);
+        assertThat(theirDebtsBill(theirs)).isEqualTo(before);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM bills WHERE name = 'Rent'", Integer.class))
+                .as("and our bill went with the refusal")
+                .isZero();
+    }
+
+    private String theirDebtsBill(Theirs theirs) {
+        return String.valueOf(
+                jdbc.queryForObject(
+                        "SELECT bill_id FROM debts WHERE id = ?", UUID.class, theirs.debt()));
+    }
+
+    @Test
     void cannotPointOneOfOurIncomeSourcesAtOneOfTheirAccounts() {
         Household household = seedHousehold();
         Theirs theirs = seedASecondHousehold();

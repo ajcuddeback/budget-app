@@ -51,6 +51,17 @@ it leaves it unpaid, showing what's still owed.
    The payment is one transfer: the money leaves the account you chose and arrives on the card. In
    **Transactions**, each purchase it paid says **Paid**, with the account and the date.
 
+## Bills you pay with the card
+
+A bill whose **Paid from** is the card (see [Add a bill](add-a-bill.md)) is listed on the card's
+page under **Bills paid with this card**, with what they come to this month.
+
+![Bills paid with this card: the Phone bill, $120.00, and $163.10 this month.](../images/pay-a-credit-card--bills.png)
+
+When you mark one paid, the payment becomes an unpaid purchase on the card, like anything else you
+bought with it, until you pay the card. What's left this month doesn't change: the bill already
+counts there.
+
 ## Log interest or the annual fee
 
 When your statement charges interest or the yearly fee, select **Log interest** or **Log annual

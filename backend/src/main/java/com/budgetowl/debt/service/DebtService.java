@@ -7,6 +7,7 @@ import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.RateText;
 import com.budgetowl.debt.domain.BalanceSource;
@@ -25,6 +26,7 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
@@ -141,7 +143,7 @@ public class DebtService {
         // Three figures, not four: the split of the minimums depends on which bills a given
         // month's bills term carries, and this request names no month. See DebtsView.
         // No plan extra either: the list reports none, so it is not computed for it.
-        DebtFigures figures = figures(facts, household.baseCurrency(), Set.of(), null);
+        DebtFigures figures = figures(facts, household.baseCurrency(), Set.of(), null, List.of());
         return new DebtsView(
                 List.copyOf(views),
                 plans.selectedStrategyFor(household.id()),
@@ -181,11 +183,20 @@ public class DebtService {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
         List<DebtFacts> facts = balances.factsFor(household.id(), false);
+        List<MonthTerm.NotCounted> archived = new ArrayList<>();
+        for (Debt debt : debts.findAllForHousehold(household.id(), true)) {
+            if (debt.isArchived()) {
+                archived.add(
+                        new MonthTerm.NotCounted(
+                                debt.id(), debt.name(), MonthTerm.Reason.ARCHIVED));
+            }
+        }
         return figures(
                 facts,
                 household.baseCurrency(),
                 billsAlreadyCounted,
-                plans.extraFor(household, facts).orElse(null));
+                plans.extraFor(household, facts).orElse(null),
+                archived);
     }
 
     /**
@@ -267,6 +278,7 @@ public class DebtService {
         if (requested.billId() != null) {
             debt.minimumPaidBy(links.requireBill(requested.billId(), household.id()));
         }
+        debt.payAt(requested.payUrl());
         applyOptional(debt, requested.optional(), currency);
 
         requireWithinDegreesOfFreedom(debt);
@@ -470,6 +482,13 @@ public class DebtService {
             case Change.Cleared<Integer> ignored -> debt.placeAt(null);
             case Change.SetTo<Integer> placed -> debt.placeAt(placed.value());
         }
+        switch (changes.payUrl()) {
+            case Change.Unchanged<String> ignored -> {
+                // Not mentioned.
+            }
+            case Change.Cleared<String> ignored -> debt.payAt(null);
+            case Change.SetTo<String> url -> debt.payAt(url.value());
+        }
         applyOptional(debt, changes.optional(), currency);
 
         requireWithinDegreesOfFreedom(debt);
@@ -486,6 +505,31 @@ public class DebtService {
                 debtId,
                 actorId);
         return detail(household, saved);
+    }
+
+    /**
+     * Names the bill whose occurrence pays this debt, from the bill form ({@code BillDebts}).
+     *
+     * @throws ConflictException {@code debt-paid-off}, {@code debt-balance-from-account}, or {@code
+     *     conflict} when the bill already pays another debt
+     */
+    @Transactional
+    public void linkToBill(UUID actorId, UUID debtId, UUID billId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        Debt debt = require(debtId, household.id());
+        requireNotSettled(debt);
+        if (debt.isBalanceFromAccount()) {
+            throw fromItsCard();
+        }
+        debt.minimumPaidBy(links.requireBill(billId, household.id()));
+        save(debt);
+        log.info(
+                "debt linked to a bill householdId={} debtId={} billId={} byUserId={}",
+                household.id(),
+                debtId,
+                billId,
+                actorId);
     }
 
     /** Takes the debt and its own payment history. No transactions, ever. */
@@ -789,6 +833,17 @@ public class DebtService {
                 debt.accountId().orElse(null),
                 debt.isBalanceFromAccount(),
                 debt.billId().orElse(null),
+                debt.payUrl().orElse(null),
+                // A linked bill and debt share an address when only one has it.
+                debt.payUrl()
+                        .or(
+                                () ->
+                                        debt.billId()
+                                                .flatMap(
+                                                        bill ->
+                                                                links.billPayUrl(
+                                                                        bill, debt.householdId())))
+                        .orElse(null),
                 debt.customOrder().orElse(null),
                 debt.isArchived(),
                 debt.paidOffAt().orElse(null),
@@ -985,11 +1040,17 @@ public class DebtService {
     }
 
     private static DebtFigures figures(
-            List<DebtFacts> facts, Currency base, Set<UUID> billsAlreadyCounted, Money planExtra) {
+            List<DebtFacts> facts,
+            Currency base,
+            Set<UUID> billsAlreadyCounted,
+            Money planExtra,
+            List<MonthTerm.NotCounted> archived) {
         Money owed = Money.zero(base);
         Money minimums = Money.zero(base);
         Money notInBills = Money.zero(base);
         int count = 0;
+        List<DebtFigures.Share> shares = new ArrayList<>();
+        List<MonthTerm.NotCounted> notCounted = new ArrayList<>(archived);
         for (DebtFacts debt : facts) {
             // The plan's own test, so this summary and the plan count the same minimums.
             if (!debt.isInThePlan()) {
@@ -999,6 +1060,9 @@ public class DebtService {
             if (!debt.debt().currency().equals(base)) {
                 // Counted, listed, and not added in: a combined figure across currencies would
                 // need a rate the instance may not have (ADR-0022).
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                debt.id(), debt.debt().name(), MonthTerm.Reason.OTHER_CURRENCY));
                 continue;
             }
             owed = owed.plus(debt.balance());
@@ -1007,11 +1071,23 @@ public class DebtService {
             // names a bill. Retired, yearly-and-not-due, and skipped all leave the link in place
             // while contributing nothing to the total, and treating the debt as covered would
             // leave that minimum counted in neither term, raising `left` by it silently.
-            if (debt.debt().billId().filter(billsAlreadyCounted::contains).isEmpty()) {
+            UUID carriedBy =
+                    debt.debt().billId().filter(billsAlreadyCounted::contains).orElse(null);
+            if (carriedBy == null) {
                 notInBills = notInBills.plus(debt.debt().minimumPayment());
             }
+            shares.add(
+                    new DebtFigures.Share(
+                            debt.id(),
+                            debt.debt().name(),
+                            debt.debt().minimumPayment(),
+                            carriedBy));
         }
-        return new DebtFigures(owed, count, minimums, notInBills, planExtra);
+        shares.sort(
+                Comparator.comparing(
+                                (DebtFigures.Share share) -> share.name().toLowerCase(Locale.ROOT))
+                        .thenComparing(DebtFigures.Share::debtId));
+        return new DebtFigures(owed, count, minimums, notInBills, planExtra, shares, notCounted);
     }
 
     // ------------------------------------------------------------------------------- internals

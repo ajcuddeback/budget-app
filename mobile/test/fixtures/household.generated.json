@@ -408,7 +408,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "household",
@@ -422,7 +447,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "household",
@@ -436,7 +462,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "household",
@@ -925,7 +952,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "household",
@@ -939,7 +991,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "household",
@@ -953,7 +1006,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "household",
@@ -1442,7 +1496,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "household",
@@ -1456,7 +1535,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "household",
@@ -1470,7 +1550,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "household",
@@ -2232,7 +2313,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "EUR"
+      "currency" : "EUR",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "renamed",
@@ -2246,7 +2352,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "EUR"
+      "currency" : "EUR",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "renamed",
@@ -2260,7 +2367,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "EUR"
+      "currency" : "EUR",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "renamed",
@@ -2787,7 +2895,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "prefs-saved",
@@ -2801,7 +2934,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "prefs-saved",
@@ -2815,7 +2949,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "prefs-saved",
@@ -3332,7 +3467,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "grace-owner",
@@ -3346,7 +3506,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "grace-owner",
@@ -3360,7 +3521,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "grace-owner",
@@ -3916,7 +4078,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "grace-demoted",
@@ -3930,7 +4117,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "grace-demoted",
@@ -3944,7 +4132,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "grace-demoted",
@@ -4573,7 +4762,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "oidc-on",
@@ -4587,7 +4801,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "oidc-on",
@@ -4601,7 +4816,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "oidc-on",
@@ -5162,7 +5378,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "admin-stale",
@@ -5176,7 +5417,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "admin-stale",
@@ -5190,7 +5432,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "admin-stale",
@@ -5794,7 +6037,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "oidc-proven",
@@ -5808,7 +6076,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "oidc-proven",
@@ -5822,7 +6091,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "oidc-proven",
@@ -6324,7 +6594,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "proof-withdrawn",
@@ -6338,7 +6633,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "proof-withdrawn",
@@ -6352,7 +6648,8 @@
       "total" : "0.0000",
       "outstanding" : "0.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "proof-withdrawn",

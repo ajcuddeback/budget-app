@@ -576,7 +576,7 @@ public class DebtBalanceService {
         }
         YearMonth month = YearMonth.from(today);
         for (YearMonth candidate : List.of(month, month.plusMonths(1))) {
-            for (LocalDate date : bill.recurrence().datesIn(candidate)) {
+            for (LocalDate date : bill.datesIn(candidate)) {
                 if (!date.isBefore(today)) {
                     return Optional.of(date);
                 }

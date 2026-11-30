@@ -420,6 +420,82 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "bill.bill-streaming.2026-07-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-07-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "bill.bill-streaming.2026-08-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-08-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : [ ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -439,15 +515,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-103.2000",
+            "amount" : "-119.1900",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-90.3000",
+            "amount" : "-104.2900",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-12.9000",
+            "amount" : "-14.9000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -476,9 +552,9 @@
     "body" : {
       "period" : "2026-08",
       "income" : "0.0000",
-      "bills" : "0.0000",
-      "billsOutstanding" : "0.0000",
-      "billsOverdue" : "0.0000",
+      "bills" : "15.9900",
+      "billsOutstanding" : "15.9900",
+      "billsOverdue" : "15.9900",
       "envelopesAllocated" : "0.0000",
       "owed" : "0.0000",
       "debtCount" : 0,
@@ -488,8 +564,37 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
-      "currency" : "USD"
+      "left" : "-15.9900",
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card",
@@ -499,11 +604,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
-      "overdue" : "0.0000",
-      "currency" : "USD"
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card",
@@ -513,11 +675,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-09-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card",
@@ -613,6 +832,77 @@
       "itemsTruncated" : false,
       "payments" : [ ],
       "debtId" : null
+    }
+  }, {
+    "state" : "card",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-viewer",
@@ -1019,6 +1309,82 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "bill.bill-streaming.2026-07-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-07-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "bill.bill-streaming.2026-08-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-08-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : [ ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -1038,15 +1404,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-103.2000",
+            "amount" : "-119.1900",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-90.3000",
+            "amount" : "-104.2900",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-12.9000",
+            "amount" : "-14.9000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -1075,9 +1441,9 @@
     "body" : {
       "period" : "2026-08",
       "income" : "0.0000",
-      "bills" : "0.0000",
-      "billsOutstanding" : "0.0000",
-      "billsOverdue" : "0.0000",
+      "bills" : "15.9900",
+      "billsOutstanding" : "15.9900",
+      "billsOverdue" : "15.9900",
       "envelopesAllocated" : "0.0000",
       "owed" : "0.0000",
       "debtCount" : 0,
@@ -1087,8 +1453,37 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
-      "currency" : "USD"
+      "left" : "-15.9900",
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-viewer",
@@ -1098,11 +1493,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
-      "overdue" : "0.0000",
-      "currency" : "USD"
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-viewer",
@@ -1112,11 +1564,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-09-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-viewer",
@@ -1212,6 +1721,77 @@
       "itemsTruncated" : false,
       "payments" : [ ],
       "debtId" : null
+    }
+  }, {
+    "state" : "card-viewer",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=false",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-viewer",
@@ -1708,6 +2288,82 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "bill.bill-streaming.2026-07-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-07-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "bill.bill-streaming.2026-08-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-08-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : [ ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -1727,15 +2383,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-103.2000",
+            "amount" : "-119.1900",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-90.3000",
+            "amount" : "-104.2900",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-12.9000",
+            "amount" : "-14.9000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -1764,9 +2420,9 @@
     "body" : {
       "period" : "2026-08",
       "income" : "0.0000",
-      "bills" : "0.0000",
-      "billsOutstanding" : "0.0000",
-      "billsOverdue" : "0.0000",
+      "bills" : "15.9900",
+      "billsOutstanding" : "15.9900",
+      "billsOverdue" : "15.9900",
       "envelopesAllocated" : "0.0000",
       "owed" : "0.0000",
       "debtCount" : 0,
@@ -1776,8 +2432,37 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
-      "currency" : "USD"
+      "left" : "-15.9900",
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-paid",
@@ -1787,11 +2472,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
-      "overdue" : "0.0000",
-      "currency" : "USD"
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-paid",
@@ -1801,11 +2543,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-09-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-paid",
@@ -1902,6 +2701,77 @@
         "itemsPaid" : 2
       } ],
       "debtId" : null
+    }
+  }, {
+    "state" : "card-paid",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-paid",
@@ -2437,6 +3307,82 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "bill.bill-streaming.2026-07-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-07-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "bill.bill-streaming.2026-08-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-08-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : [ ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -2456,15 +3402,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-108.0500",
+            "amount" : "-124.0400",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-94.5400",
+            "amount" : "-108.5400",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-13.5100",
+            "amount" : "-15.5100",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -2493,9 +3439,9 @@
     "body" : {
       "period" : "2026-08",
       "income" : "0.0000",
-      "bills" : "0.0000",
-      "billsOutstanding" : "0.0000",
-      "billsOverdue" : "0.0000",
+      "bills" : "15.9900",
+      "billsOutstanding" : "15.9900",
+      "billsOverdue" : "15.9900",
       "envelopesAllocated" : "0.0000",
       "owed" : "0.0000",
       "debtCount" : 0,
@@ -2505,8 +3451,37 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "0.0000",
-      "currency" : "USD"
+      "left" : "-15.9900",
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-interest",
@@ -2516,11 +3491,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
-      "overdue" : "0.0000",
-      "currency" : "USD"
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-interest",
@@ -2530,11 +3562,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-09-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-interest",
@@ -2642,6 +3731,77 @@
     }
   }, {
     "state" : "card-interest",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
+    }
+  }, {
+    "state" : "card-interest",
     "method" : "POST",
     "path" : "/api/accounts/acc-travel-card/debt",
     "auth" : "owner",
@@ -2685,6 +3845,9 @@
         "accountId" : "acc-travel-card",
         "balanceFromAccount" : true,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : null,
         "archived" : false,
         "paidOffAt" : null,
@@ -3396,6 +4559,82 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "bill.bill-streaming.2026-07-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-07-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "bill.bill-streaming.2026-08-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-08-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : [ ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -3415,15 +4654,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-143.0500",
+            "amount" : "-159.0400",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-125.1700",
+            "amount" : "-139.1600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-17.8900",
+            "amount" : "-19.8800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -3452,9 +4691,9 @@
     "body" : {
       "period" : "2026-08",
       "income" : "0.0000",
-      "bills" : "0.0000",
-      "billsOutstanding" : "0.0000",
-      "billsOverdue" : "0.0000",
+      "bills" : "15.9900",
+      "billsOutstanding" : "15.9900",
+      "billsOverdue" : "15.9900",
       "envelopesAllocated" : "0.0000",
       "owed" : "243.2900",
       "debtCount" : 1,
@@ -3464,8 +4703,43 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-35.0000",
-      "currency" : "USD"
+      "left" : "-50.9900",
+      "currency" : "USD",
+      "committed" : "50.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "35.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "35.0000",
+          "items" : [ {
+            "id" : "deb-travel-card",
+            "name" : "Travel Card",
+            "amount" : "35.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-in-plan",
@@ -3475,11 +4749,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
-      "overdue" : "0.0000",
-      "currency" : "USD"
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-in-plan",
@@ -3489,11 +4820,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-09-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-in-plan",
@@ -3949,6 +5337,77 @@
     }
   }, {
     "state" : "card-in-plan",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
+    }
+  }, {
+    "state" : "card-in-plan",
     "method" : "DELETE",
     "path" : "/api/transfers/tg-2026-08-20",
     "auth" : "owner",
@@ -4401,6 +5860,82 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "WHATS_NEW",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "bill.bill-streaming.2026-07-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-07-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "bill.bill-streaming.2026-08-03",
+          "kind" : "OVERDUE_BILL",
+          "question" : true,
+          "transactionId" : null,
+          "transactionVersion" : null,
+          "date" : null,
+          "amount" : null,
+          "payeeName" : null,
+          "accountId" : null,
+          "accountName" : null,
+          "accountLastFour" : null,
+          "billId" : "bill-streaming",
+          "billName" : "Streaming",
+          "dueDate" : "2026-08-03",
+          "expected" : {
+            "amount" : "15.9900",
+            "currency" : "USD"
+          },
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : [ ],
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -4420,15 +5955,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "-143.0500",
+            "amount" : "-159.0400",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "-125.1700",
+            "amount" : "-139.1600",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "-17.8900",
+            "amount" : "-19.8800",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -4457,9 +5992,9 @@
     "body" : {
       "period" : "2026-08",
       "income" : "0.0000",
-      "bills" : "0.0000",
-      "billsOutstanding" : "0.0000",
-      "billsOverdue" : "0.0000",
+      "bills" : "15.9900",
+      "billsOutstanding" : "15.9900",
+      "billsOverdue" : "15.9900",
       "envelopesAllocated" : "0.0000",
       "owed" : "323.2900",
       "debtCount" : 1,
@@ -4469,8 +6004,43 @@
       "goalsCounted" : 0,
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
-      "left" : "-35.0000",
-      "currency" : "USD"
+      "left" : "-50.9900",
+      "currency" : "USD",
+      "committed" : "50.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "35.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "35.0000",
+          "items" : [ {
+            "id" : "deb-travel-card",
+            "name" : "Travel Card",
+            "amount" : "35.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-undone",
@@ -4480,11 +6050,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
-      "overdue" : "0.0000",
-      "currency" : "USD"
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-undone",
@@ -4494,11 +6121,68 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "content" : [ ],
-      "total" : "0.0000",
-      "outstanding" : "0.0000",
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-09-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : false,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   }, {
     "state" : "card-undone",
@@ -4998,6 +6682,77 @@
       "itemsTruncated" : false,
       "payments" : [ ],
       "debtId" : "deb-travel-card"
+    }
+  }, {
+    "state" : "card-undone",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=false",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "bill-streaming",
+        "name" : "Streaming",
+        "categoryId" : null,
+        "categoryName" : null,
+        "categoryParentName" : null,
+        "expectedAmount" : "15.9900",
+        "currency" : "USD",
+        "schedule" : {
+          "kind" : "MONTHLY",
+          "dayOfMonth" : 3,
+          "month" : null,
+          "dayOfWeek" : null,
+          "anchorDate" : null
+        },
+        "amountVaries" : false,
+        "tolerance" : null,
+        "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : "acc-travel-card",
+        "paidFromAccountName" : "Travel Card",
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : true,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
+        "occurrences" : [ {
+          "billId" : "bill-streaming",
+          "dueDate" : "2026-08-03",
+          "expectedAmount" : "15.9900",
+          "status" : "DUE",
+          "actualAmount" : null,
+          "paidDate" : null,
+          "transactionId" : null,
+          "paidFromAccountId" : null,
+          "paidFromAccountName" : null,
+          "recordedTransaction" : false,
+          "statusSource" : "MANUAL",
+          "recorded" : false,
+          "overdue" : true,
+          "surprising" : false,
+          "beforeStart" : false,
+          "version" : null
+        } ],
+        "mappings" : [ ],
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "total" : "15.9900",
+      "outstanding" : "15.9900",
+      "overdue" : "15.9900",
+      "currency" : "USD",
+      "byAccount" : [ {
+        "accountId" : "acc-travel-card",
+        "accountName" : "Travel Card",
+        "archived" : false,
+        "billIds" : [ "bill-streaming" ],
+        "total" : "15.9900"
+      } ]
     }
   } ]
 }

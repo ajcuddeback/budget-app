@@ -16,6 +16,7 @@ import {
   settle,
 } from '../../../testing/helpers';
 import { AccountsService } from '../../accounts/data/accounts.service';
+import { DebtsService } from '../../debt/data/debts.service';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import {
@@ -211,6 +212,18 @@ describe('BillsPage', () => {
   const summaries = { get: vi.fn() };
   const categoriesService = { list: vi.fn() };
   const accountsService = { list: vi.fn() };
+  const debtsService = {
+    list: vi.fn(() =>
+      of({
+        debts: [],
+        strategy: 'AVALANCHE',
+        currency: 'GBP',
+        owed: '0',
+        debtMinimums: '0',
+        debtCount: 0,
+      }),
+    ),
+  };
 
   async function render(
     options: {
@@ -257,6 +270,7 @@ describe('BillsPage', () => {
         { provide: PeriodSummaryService, useValue: summaries },
         { provide: CategoriesService, useValue: categoriesService },
         { provide: AccountsService, useValue: accountsService },
+        { provide: DebtsService, useValue: debtsService },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -554,6 +568,43 @@ describe('BillsPage', () => {
       status: 'PAID',
       today: '2026-09-01',
     });
+  });
+
+  it('pays from the bill’s own account, and says which on the row', async () => {
+    const fixture = await render({
+      bills: [{ ...RENT, paidFromAccountId: 'amex', paidFromAccountName: 'AMEX' }],
+    });
+    bills.record.mockReturnValue(of(due({ status: 'PAID' })));
+
+    expect(text(fixture)).toContain('Paid from AMEX');
+    buttonNamed(root(fixture), /Mark paid/).click();
+    await settle(fixture);
+
+    expect(bills.record).toHaveBeenCalledWith(
+      'b1',
+      '2026-08-15',
+      expect.objectContaining({ status: 'PAID', paidFromAccountId: 'amex' }),
+    );
+  });
+
+  it('asks for another account when the bill’s own is archived, rather than using it', async () => {
+    const fixture = await render({
+      bills: [
+        {
+          ...RENT,
+          paidFromAccountId: 'amex',
+          paidFromAccountName: 'AMEX',
+          paidFromAccountArchived: true,
+        },
+      ],
+    });
+
+    expect(text(fixture)).toContain('Paid from AMEX · archived');
+    buttonNamed(root(fixture), /Mark paid/).click();
+    await settle(fixture);
+
+    expect(bills.record).not.toHaveBeenCalled();
+    expect(root(fixture).querySelector('dialog')).not.toBeNull();
   });
 
   it('says an occurrence is overdue', async () => {

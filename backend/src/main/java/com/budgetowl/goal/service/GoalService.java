@@ -9,6 +9,7 @@ import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.goal.domain.ContributionProvenance;
@@ -166,6 +167,8 @@ public class GoalService {
      * <p>The starting amount is in no month: it was set aside before tracking began, and {@link
      * GoalLedger#monthContribution} never reads it.
      *
+     * <p>Every goal left out, or counting zero, is listed with the reason (ADR-0049).
+     *
      * @throws com.budgetowl.common.ForbiddenException if the caller is not a member. A {@code
      *     VIEWER} may read this, as it may read everything
      */
@@ -173,12 +176,37 @@ public class GoalService {
     public SetAside setAsideFor(UUID actorId, YearMonth period) {
         Household household = memberships.requireMembership(actorId).household();
         Currency base = household.baseCurrency();
-        List<Goal> counted = goals.findUnarchivedInCurrency(household.id(), base.getCurrencyCode());
-        Money total = Money.zero(base);
-        for (GoalLedger ledger : ledgers(household.id(), counted).values()) {
-            total = total.plus(ledger.monthContribution(period));
+        List<Goal> all = goals.findAllForHousehold(household.id());
+        List<Goal> counted = new ArrayList<>();
+        List<MonthTerm.NotCounted> notCounted = new ArrayList<>();
+        for (Goal goal : all) {
+            if (goal.isArchived()) {
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                goal.id(), goal.name(), MonthTerm.Reason.ARCHIVED));
+            } else if (!goal.currency().equals(base)) {
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                goal.id(), goal.name(), MonthTerm.Reason.OTHER_CURRENCY));
+            } else {
+                counted.add(goal);
+            }
         }
-        return new SetAside(total, counted.size());
+        Map<UUID, GoalLedger> ledgers = ledgers(household.id(), counted);
+        Money total = Money.zero(base);
+        List<MonthTerm.Item> items = new ArrayList<>();
+        for (Goal goal : counted) {
+            Money share = ledgers.get(goal.id()).monthContribution(period);
+            total = total.plus(share);
+            if (share.isZero()) {
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                goal.id(), goal.name(), MonthTerm.Reason.NOTHING_THIS_MONTH));
+            } else {
+                items.add(new MonthTerm.Item(goal.id(), goal.name(), share));
+            }
+        }
+        return new SetAside(total, counted.size(), new MonthTerm(total, items, notCounted));
     }
 
     /** The plan's steps, oldest first. A {@code VIEWER} may read. */

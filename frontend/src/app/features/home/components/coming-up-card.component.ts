@@ -3,6 +3,7 @@ import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { daysBetween, shiftDate } from '../../../core/period';
+import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Bill } from '../../bills/data/bills.models';
 
 /** How far ahead Coming up looks: today and the thirteen days after it. */
@@ -17,6 +18,8 @@ interface Row {
   currency: string;
   overdue: boolean;
   when: { key: MessageKey; params?: MessageParams };
+  payAtUrl: string | null;
+  payAtHost: string | null;
 }
 
 /**
@@ -27,7 +30,7 @@ interface Row {
  */
 @Component({
   selector: 'app-coming-up-card',
-  imports: [DateOnlyPipe, MoneyPipe, TranslatePipe],
+  imports: [DateOnlyPipe, MoneyPipe, TranslatePipe, PayLinkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (rows().length === 0) {
@@ -45,6 +48,11 @@ interface Row {
                   {{ row.when.key | t: row.when.params }}
                 }
               </span>
+              @if (row.payAtUrl) {
+                <span class="row-sub">
+                  <app-pay-link [url]="row.payAtUrl" [host]="row.payAtHost" />
+                </span>
+              }
             </div>
             <div class="cluster figure">
               @if (row.overdue) {
@@ -96,6 +104,8 @@ export class ComingUpCardComponent {
           currency: bill.currency,
           overdue: occurrence.overdue,
           when: when(daysBetween(today, occurrence.dueDate)),
+          payAtUrl: bill.payAtUrl ?? null,
+          payAtHost: bill.payAtHost ?? null,
         });
       }
     }

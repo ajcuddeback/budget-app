@@ -34,7 +34,10 @@ bank connection.
    line of credit are balances that can go up again; every other type is a loan you pay down. The
    type shows beside the lender's name on the debt's row, under the name you gave it, even when
    the two are the same.
-   **Who you owe it to** is optional, and it's the lender's name off the statement.
+   **Who you owe it to** is optional, and it's the lender's name off the statement. So is **Where
+   to pay**: the lender's web address, starting `https://`. The debt's page then says **Pay at**
+   and the site, and opens it in a new tab. A debt paid by a bill shows the bill's address if it
+   has none of its own.
 
 4. Enter the balance in **Balance now**.
 

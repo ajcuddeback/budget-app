@@ -8,6 +8,8 @@ import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.NewBill;
 import com.budgetowl.bill.service.StatusRecord;
 import com.budgetowl.bill.web.BillRequests.CreateBillRequest;
+import com.budgetowl.bill.web.BillRequests.DebtFromBillRequest;
+import com.budgetowl.bill.web.BillRequests.PaysOffDebtRequest;
 import com.budgetowl.bill.web.BillRequests.RecordStatusRequest;
 import com.budgetowl.bill.web.BillRequests.UpdateBillRequest;
 import com.budgetowl.bill.web.BillResponses.BillResponse;
@@ -16,6 +18,8 @@ import com.budgetowl.bill.web.BillResponses.MappingResponse;
 import com.budgetowl.bill.web.BillResponses.OccurrenceResponse;
 import com.budgetowl.checkin.service.ChargeRuleService;
 import com.budgetowl.checkin.service.CheckInViews.ChargeRuleView;
+import com.budgetowl.debt.service.BillDebts;
+import com.budgetowl.debt.service.BillDebts.DebtForBill;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
@@ -61,10 +65,12 @@ public class BillController {
 
     private final BillService bills;
     private final ChargeRuleService chargeRules;
+    private final BillDebts billDebts;
 
-    public BillController(BillService bills, ChargeRuleService chargeRules) {
+    public BillController(BillService bills, ChargeRuleService chargeRules, BillDebts billDebts) {
         this.bills = bills;
         this.chargeRules = chargeRules;
+        this.billDebts = billDebts;
     }
 
     /**
@@ -104,12 +110,15 @@ public class BillController {
         return BillsResponse.of(found, mappings);
     }
 
-    /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
+    /**
+     * {@code OWNER} or {@code MEMBER}, enforced in the service. With {@code paysOffDebt}, the debt
+     * is created or linked in the same transaction.
+     */
     @PostMapping
     ResponseEntity<BillResponse> create(
             TransportAuthentication caller, @Valid @RequestBody CreateBillRequest body) {
         BillView created =
-                bills.create(
+                billDebts.create(
                         caller.userId(),
                         new NewBill(
                                 body.name(),
@@ -117,7 +126,11 @@ public class BillController {
                                 body.schedule().toRecurrence(),
                                 body.categoryId(),
                                 body.varies(),
-                                body.tolerance()));
+                                body.tolerance(),
+                                body.startDate(),
+                                body.paidFromAccountId(),
+                                body.payUrl()),
+                        debtFor(body.paysOffDebt()));
         return ResponseEntity.created(URI.create("/api/bills/" + created.id()))
                 .body(BillResponse.of(created));
     }
@@ -134,7 +147,7 @@ public class BillController {
             @PathVariable UUID id,
             @Valid @RequestBody UpdateBillRequest body) {
         return BillResponse.of(
-                bills.update(
+                billDebts.update(
                         caller.userId(),
                         id,
                         new BillChanges(
@@ -145,7 +158,28 @@ public class BillController {
                                 body.amountVaries(),
                                 body.tolerance(),
                                 body.active(),
-                                body.version())));
+                                body.startDateChange(),
+                                body.paidFromAccountIdChange(),
+                                body.payUrlChange(),
+                                body.version()),
+                        debtFor(body.paysOffDebt())));
+    }
+
+    private static DebtForBill debtFor(PaysOffDebtRequest request) {
+        if (request == null) {
+            return null;
+        }
+        DebtFromBillRequest create = request.create();
+        return create == null
+                ? new DebtForBill(request.debtId(), null, null, null, null, null, null)
+                : new DebtForBill(
+                        request.debtId(),
+                        create.name(),
+                        create.type(),
+                        create.servicer(),
+                        create.balance(),
+                        create.balanceDate(),
+                        create.apr());
     }
 
     /**

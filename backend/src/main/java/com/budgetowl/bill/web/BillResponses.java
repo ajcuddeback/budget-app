@@ -3,8 +3,10 @@ package com.budgetowl.bill.web;
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.bill.service.BillView;
+import com.budgetowl.bill.service.BillView.LinkedDebt;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.OccurrenceView;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.web.ScheduleResponse;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,6 +28,7 @@ public final class BillResponses {
      * @param overdue derived per request, never stored
      * @param surprising whether what was paid is further from what was budgeted than the bill says
      *     is unremarkable
+     * @param beforeStart recorded before the bill's start date, and kept
      * @param version null for a projected occurrence, which has no row to be stale against
      */
     public record OccurrenceResponse(
@@ -43,6 +46,7 @@ public final class BillResponses {
             boolean recorded,
             boolean overdue,
             boolean surprising,
+            boolean beforeStart,
             Long version) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
@@ -67,6 +71,7 @@ public final class BillResponses {
                     view.recorded(),
                     view.overdue(),
                     view.surprising(),
+                    view.beforeStart(),
                     view.version());
         }
     }
@@ -89,6 +94,16 @@ public final class BillResponses {
             boolean amountVaries,
             BigDecimal tolerance,
             boolean active,
+            LocalDate startDate,
+            UUID paidFromAccountId,
+            String paidFromAccountName,
+            boolean paidFromAccountArchived,
+            boolean paidFromCard,
+            UUID debtId,
+            String debtName,
+            String payUrl,
+            String payAtUrl,
+            String payAtHost,
             List<OccurrenceResponse> occurrences,
             List<MappingResponse> mappings,
             Instant createdAt,
@@ -111,6 +126,7 @@ public final class BillResponses {
          *     answers with none, as it answers with no occurrences
          */
         static BillResponse of(BillView view, List<MappingResponse> mappings) {
+            LinkedDebt debt = view.debt();
             return new BillResponse(
                     view.id(),
                     view.name(),
@@ -123,6 +139,16 @@ public final class BillResponses {
                     view.amountVaries(),
                     view.tolerance(),
                     view.active(),
+                    view.startDate(),
+                    view.paidFrom() == null ? null : view.paidFrom().accountId(),
+                    view.paidFrom() == null ? null : view.paidFrom().accountName(),
+                    view.paidFrom() != null && view.paidFrom().archived(),
+                    view.paidFrom() != null && view.paidFrom().card(),
+                    debt == null ? null : debt.debtId(),
+                    debt == null ? null : debt.name(),
+                    view.payUrl(),
+                    view.payAtUrl(),
+                    PayUrls.host(view.payAtUrl()),
                     view.occurrences().stream().map(OccurrenceResponse::of).toList(),
                     List.copyOf(mappings),
                     view.createdAt(),
@@ -160,16 +186,13 @@ public final class BillResponses {
             BigDecimal total,
             BigDecimal outstanding,
             BigDecimal overdue,
-            String currency) {
+            String currency,
+            List<AccountBillsResponse> byAccount) {
 
         /** Redacted, for the reason {@code LedgerResponse} is. */
         @Override
         public String toString() {
             return "BillsResponse[bills=" + content.size() + "]";
-        }
-
-        static BillsResponse of(BillsForPeriod found) {
-            return of(found, Map.of());
         }
 
         static BillsResponse of(BillsForPeriod found, Map<UUID, List<MappingResponse>> mappings) {
@@ -184,7 +207,32 @@ public final class BillResponses {
                     found.total().amount(),
                     found.outstanding().amount(),
                     found.overdue().amount(),
-                    found.total().currency().getCurrencyCode());
+                    found.total().currency().getCurrencyCode(),
+                    found.byAccount().stream()
+                            .map(
+                                    group ->
+                                            new AccountBillsResponse(
+                                                    group.accountId(),
+                                                    group.accountName(),
+                                                    group.archived(),
+                                                    group.billIds(),
+                                                    group.total().amount()))
+                            .toList());
+        }
+    }
+
+    /** The bills one account pays this month, and what they come to by the rule total uses. */
+    public record AccountBillsResponse(
+            UUID accountId,
+            String accountName,
+            boolean archived,
+            List<UUID> billIds,
+            BigDecimal total) {
+
+        /** Redacted — amounts are financial data. */
+        @Override
+        public String toString() {
+            return "AccountBillsResponse[accountId=" + accountId + "]";
         }
     }
 }

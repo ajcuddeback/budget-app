@@ -138,6 +138,9 @@ export interface OccurrenceLine {
   status: OccurrenceStatus;
   amount: Money;
   overdue: boolean;
+  /** "Where to pay", the bill's or its debt's, and its host. Absent from an older server. */
+  payAtUrl?: string | null;
+  payAtHost?: string | null;
 }
 
 /** A bill the "Different bill" picker offers, with the dates a charge may attach to. */

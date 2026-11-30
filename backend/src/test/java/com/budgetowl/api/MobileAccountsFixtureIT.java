@@ -207,6 +207,16 @@ class MobileAccountsFixtureIT extends ApiTestBase {
                                 201));
         UUID transit = spend(owner, travel, "2026-08-05", "-62.00", "City Transit", "Transport");
         spend(owner, travel, "2026-08-09", "-41.20", "Corner Kitchen", "Eating Out");
+        // A bill paid with the card, so its page lists it.
+        ok(
+                owner.post(
+                        "/api/bills",
+                        """
+                        {"name":"Streaming","expectedAmount":"15.99",
+                         "schedule":{"kind":"MONTHLY","dayOfMonth":3},"paidFromAccountId":"%s"}
+                        """
+                                .formatted(travel)),
+                201);
         nameCards(stable);
 
         MobileRecorder record = phones.record();
@@ -270,6 +280,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
     private void readCard(MobileRecorder record, Caller who, String card) {
         readAll(record, who);
         record.send(who, "GET", card, null);
+        record.send(who, "GET", "/api/bills?period=2026-08&includeInactive=false", null);
     }
 
     /** As {@link #name}, and the two things only a card story has: its transfer and its debt. */
@@ -284,6 +295,7 @@ class MobileAccountsFixtureIT extends ApiTestBase {
                   FROM transactions WHERE transfer_group_id IS NOT NULL ORDER BY label
                 """);
         nameAll(stable, used, "SELECT id, 'deb-' || name AS label FROM debts ORDER BY name");
+        nameAll(stable, used, "SELECT id, 'bill-' || name AS label FROM bills ORDER BY name");
     }
 
     // =============================================================================== categories

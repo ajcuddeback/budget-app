@@ -64,12 +64,17 @@ class ScheduleFields extends StatelessWidget {
     required this.heading,
     required this.value,
     required this.onChanged,
+    this.firstPayment = false,
     super.key,
   });
 
   final String heading;
   final ScheduleForm value;
   final ValueChanged<ScheduleForm> onChanged;
+
+  /// A bill's fortnightly date is its **first payment**, and it also sets the weekday. Income's is
+  /// only the date it counts from.
+  final bool firstPayment;
 
   Future<void> _pickAnchor(BuildContext context) async {
     final picked = await showDatePicker(
@@ -78,7 +83,11 @@ class ScheduleFields extends StatelessWidget {
       firstDate: DateTime(1970),
       lastDate: DateTime(2100),
     );
-    if (picked != null) onChanged(value.copyWith(anchorDate: () => CalendarDate.of(picked)));
+    if (picked == null) return;
+    final next = value.copyWith(anchorDate: () => CalendarDate.of(picked));
+    onChanged(
+      firstPayment ? next.copyWith(dayOfWeek: () => DayOfWeek.values[picked.weekday - 1]) : next,
+    );
   }
 
   @override
@@ -152,7 +161,7 @@ class ScheduleFields extends StatelessWidget {
         if (uses.contains(ScheduleParameter.dayOfWeek)) ...[
           gap,
           DropdownButtonFormField<DayOfWeek>(
-            key: ValueKey('weekday-${value.kind.name}'),
+            key: ValueKey('weekday-${value.kind.name}-${value.dayOfWeek?.name}'),
             initialValue: value.dayOfWeek,
             isExpanded: true,
             hint: Text(l.bills_choose),
@@ -175,8 +184,8 @@ class ScheduleFields extends StatelessWidget {
               onTap: () => _pickAnchor(context),
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: l.bills_anchorDate,
-                  helperText: l.bills_anchorDateHint,
+                  labelText: firstPayment ? l.bills_firstPayment : l.bills_anchorDate,
+                  helperText: firstPayment ? l.bills_firstPaymentHint : l.bills_anchorDateHint,
                   helperMaxLines: 3,
                   errorText: field.errorText,
                   suffixIcon: const Icon(Icons.calendar_today_outlined),

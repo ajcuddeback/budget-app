@@ -26,6 +26,7 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
 import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/snapshots.dart';
 import 'package:budget_owl/shared/widgets/months_line_chart.dart';
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -216,6 +217,10 @@ class _DetailBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Lede(context.said(namingOf(debt, f))),
+        if (debt.payAtUrl != null)
+          Gutter(
+            child: PayLink(url: debt.payAtUrl, host: debt.payAtHost),
+          ),
         if (previous != null || next != null)
           Gutter(
             child: Semantics(

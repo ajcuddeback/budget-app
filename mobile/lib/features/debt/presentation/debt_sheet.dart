@@ -9,6 +9,7 @@ import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/validation.dart';
@@ -64,6 +65,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   late final _minimum = TextEditingController(text: _initial.minimumPayment);
   late final _original = TextEditingController(text: _initial.originalBalance);
   late final _currency = TextEditingController();
+  late final _payUrl = TextEditingController(text: _initial.payUrl);
   late final _extra = TextEditingController(text: _initial.extraPerMonth);
   late final _term = TextEditingController(text: _initial.originalTermMonths);
   late bool _noRollOver = _initial.noRollOver;
@@ -92,6 +94,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
       _currency,
       _extra,
       _term,
+      _payUrl,
     ]) {
       c.dispose();
     }
@@ -126,6 +129,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
       originalBalance: _original.text,
       accountId: _accountId,
       billId: _billId,
+      payUrl: _payUrl.text,
       extraPerMonth: _extra.text,
       // A revolving balance has no original term: the field is not offered, and nothing is sent.
       originalTermMonths: _revolving ? _initial.originalTermMonths : _term.text,
@@ -212,6 +216,8 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
             helperText: l.debt_field_servicerHint,
           ),
         ),
+        fieldGap,
+        PayUrlField(controller: _payUrl),
         fieldGap,
         if (_editing)
           InputDecorator(

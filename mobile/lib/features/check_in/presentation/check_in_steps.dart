@@ -5,6 +5,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/check_in/domain/check_in.dart';
 import 'package:budget_owl/features/check_in/domain/requests.dart';
 import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a step may do. Every write goes back to the screen, which holds the one write in flight
@@ -315,6 +316,8 @@ class StepSection extends StatelessWidget {
                                       : context.colors.muted,
                                 ),
                               ),
+                              if (line.payAtUrl != null)
+                                PayLink(url: line.payAtUrl, host: line.payAtHost),
                             ],
                           ),
                         ),

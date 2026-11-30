@@ -128,6 +128,8 @@ export interface DebtFormValue {
   accountId: string;
   /** `''` means no bill carries this minimum — so it counts into Bills &amp; Income. */
   billId: string;
+  /** "Where to pay", `''` for none. Optional so a caller without the field leaves it alone. */
+  payUrl?: string;
   /** Per payment of the bill; `''` means none (ADR-0047). Offered only with a bill. */
   escrowPerPayment: string;
   insurancePerPayment: string;
@@ -154,6 +156,7 @@ export function newDebtForm(): DebtFormValue {
     originalBalance: '',
     accountId: '',
     billId: '',
+    payUrl: '',
     escrowPerPayment: '',
     insurancePerPayment: '',
     feesPerPayment: '',
@@ -180,6 +183,7 @@ export function debtFormFrom(debt: Debt): DebtFormValue {
     originalBalance: debt.originalBalance === null ? '' : trimAmount(debt.originalBalance),
     accountId: debt.accountId ?? '',
     billId: debt.billId ?? '',
+    payUrl: debt.payUrl ?? '',
     escrowPerPayment: trimmedOrEmpty(debt.escrowPerPayment),
     insurancePerPayment: trimmedOrEmpty(debt.insurancePerPayment),
     feesPerPayment: trimmedOrEmpty(debt.feesPerPayment),
@@ -256,6 +260,10 @@ export function buildDebtCreate(form: DebtFormValue): CreateDebtRequest {
   if (form.noRollOver) {
     request.noRollOver = true;
   }
+  const payUrl = form.payUrl?.trim() ?? '';
+  if (payUrl !== '') {
+    request.payUrl = payUrl;
+  }
   return request;
 }
 
@@ -288,6 +296,13 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
   const servicer = form.servicer.trim() === '' ? null : form.servicer.trim();
   if (servicer !== (original.servicer ?? null)) {
     patch.servicer = servicer;
+  }
+
+  if (form.payUrl !== undefined) {
+    const payUrl = form.payUrl.trim() === '' ? null : form.payUrl.trim();
+    if (payUrl !== (original.payUrl ?? null)) {
+      patch.payUrl = payUrl;
+    }
   }
 
   const originalBalance = form.originalBalance.trim();

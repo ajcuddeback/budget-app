@@ -66,6 +66,8 @@ public record DebtView(
         UUID accountId,
         boolean balanceFromAccount,
         UUID billId,
+        String payUrl,
+        String payAtUrl,
         Integer customOrder,
         boolean archived,
         Instant paidOffAt,

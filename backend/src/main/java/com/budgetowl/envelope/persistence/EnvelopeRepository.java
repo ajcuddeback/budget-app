@@ -66,6 +66,20 @@ public interface EnvelopeRepository extends Repository<Envelope, UUID> {
             @Param("includeArchived") boolean includeArchived,
             Pageable pageable);
 
+    /**
+     * One month's envelopes, archived ones included, by name: what the month's envelopes line is
+     * made of. A month holds as many envelopes as a household plans, so it needs no page.
+     */
+    @Query(
+            """
+            select e from Envelope e
+            where e.householdId = :householdId
+              and e.period = :period
+            order by lower(e.name) asc, e.id asc
+            """)
+    List<Envelope> findAllForPeriod(
+            @Param("householdId") UUID householdId, @Param("period") LocalDate period);
+
     /** The months this household has envelopes for, newest first — for a period picker. */
     @Query(
             """

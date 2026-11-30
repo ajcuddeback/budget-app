@@ -27,6 +27,7 @@ import {
   LineChartComponent,
 } from '../../../shared/components/line-chart.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Bill } from '../../bills/data/bills.models';
@@ -142,6 +143,7 @@ interface PaymentRow {
     DebtDialogComponent,
     LogPaymentComponent,
     ConfirmEstimateComponent,
+    PayLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-detail.page.html',

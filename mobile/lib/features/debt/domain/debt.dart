@@ -138,6 +138,9 @@ final class Debt {
     this.accountId,
     this.billId,
     this.balanceFromAccount = false,
+    this.payUrl,
+    this.payAtUrl,
+    this.payAtHost,
     this.escrowPerPayment,
     this.insurancePerPayment,
     this.feesPerPayment,
@@ -188,6 +191,10 @@ final class Debt {
     billId: json.stringOrNull('billId'),
     // Absent from a server older than card items: no debt there reads its card's ledger.
     balanceFromAccount: json.booleanOr('balanceFromAccount', fallback: false),
+    // Absent from a server older than pay addresses: read as none.
+    payUrl: json.stringOrNull('payUrl'),
+    payAtUrl: json.stringOrNull('payAtUrl'),
+    payAtHost: json.stringOrNull('payAtHost'),
     archived: json.boolean('archived'),
     paymentCount: json.integer('paymentCount'),
     version: json.integer('version'),
@@ -292,6 +299,12 @@ final class Debt {
   /// A card added to the plan from its page: its balance is the card's ledger, and it is paid from
   /// the card, so this debt takes no payment and no statement here.
   final bool balanceFromAccount;
+
+  /// "Where to pay", as stored; and the address to show (the debt's own, else its bill's) with its
+  /// host, the visible text.
+  final String? payUrl;
+  final String? payAtUrl;
+  final String? payAtHost;
   final bool archived;
   final int paymentCount;
   final int version;

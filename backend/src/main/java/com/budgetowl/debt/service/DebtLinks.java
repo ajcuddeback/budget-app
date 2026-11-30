@@ -2,11 +2,13 @@ package com.budgetowl.debt.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
+import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
 import com.budgetowl.bill.persistence.BillRepository;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.transaction.persistence.TransactionRepository;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -73,6 +75,11 @@ public class DebtLinks {
         return bills.findByIdAndHouseholdId(billId, householdId)
                 .orElseThrow(() -> new NotFoundException("no such bill"))
                 .id();
+    }
+
+    /** Where the linked bill is paid, for a debt that has no address of its own. */
+    public Optional<String> billPayUrl(UUID billId, UUID householdId) {
+        return bills.findByIdAndHouseholdId(billId, householdId).flatMap(Bill::payUrl);
     }
 
     /**

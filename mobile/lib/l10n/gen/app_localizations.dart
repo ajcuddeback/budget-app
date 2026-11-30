@@ -950,11 +950,41 @@ abstract class AppLocalizations {
   /// **'A date it was due. “Every other week” needs one, or it names two different sets of days.'**
   String get bills_anchorDateHint;
 
+  /// Web en.json "bills.beforeStart".
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded before it starts on {date} · kept'**
+  String bills_beforeStart(String date);
+
+  /// Web en.json "bills.billPaidFromHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The account or card you usually pay it from. Mark paid uses it, and you can change it for one payment.'**
+  String get bills_billPaidFromHint;
+
   /// Web en.json "bills.billsCountEitherWay".
   ///
   /// In en, this message translates to:
   /// **'Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.'**
   String get bills_billsCountEitherWay;
+
+  /// Web en.json "bills.byAccount.all".
+  ///
+  /// In en, this message translates to:
+  /// **'Every account'**
+  String get bills_byAccount_all;
+
+  /// Web en.json "bills.byAccount.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Show bills paid from'**
+  String get bills_byAccount_label;
+
+  /// Web en.json "bills.byAccount.summary".
+  ///
+  /// In en, this message translates to:
+  /// **'On {account}: {bills} · {amount} this month'**
+  String bills_byAccount_summary(String account, String bills, String amount);
 
   /// Web en.json "bills.category".
   ///
@@ -967,6 +997,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose…'**
   String get bills_choose;
+
+  /// Web en.json "bills.committed".
+  ///
+  /// In en, this message translates to:
+  /// **'Committed this month'**
+  String get bills_committed;
+
+  /// Web en.json "bills.committed.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get bills_committed_bills;
+
+  /// Web en.json "bills.committed.debtPayments".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get bills_committed_debtPayments;
+
+  /// Web en.json "bills.committed.envelopes".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes'**
+  String get bills_committed_envelopes;
+
+  /// Web en.json "bills.committed.goals".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get bills_committed_goals;
+
+  /// Web en.json "bills.committed.leftIs".
+  ///
+  /// In en, this message translates to:
+  /// **'{income} income − {committed} committed'**
+  String bills_committed_leftIs(String income, String committed);
+
+  /// Web en.json "bills.committed.none".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here this month.'**
+  String get bills_committed_none;
+
+  /// Web en.json "bills.committed.notCounted".
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted this month:'**
+  String get bills_committed_notCounted;
+
+  /// Web en.json "bills.committed.paidBy".
+  ///
+  /// In en, this message translates to:
+  /// **'{debt} · paid by {bill}'**
+  String bills_committed_paidBy(String debt, String bill);
+
+  /// Web en.json "bills.committed.reason.ARCHIVED".
+  ///
+  /// In en, this message translates to:
+  /// **'archived'**
+  String get bills_committed_reason_ARCHIVED;
+
+  /// Web en.json "bills.committed.reason.NOTHING_THIS_MONTH".
+  ///
+  /// In en, this message translates to:
+  /// **'nothing planned for this month'**
+  String get bills_committed_reason_NOTHING_THIS_MONTH;
+
+  /// Web en.json "bills.committed.reason.OTHER_CURRENCY".
+  ///
+  /// In en, this message translates to:
+  /// **'in another currency'**
+  String get bills_committed_reason_OTHER_CURRENCY;
+
+  /// Web en.json "bills.committed.zeroWhy".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing counts here this month:'**
+  String get bills_committed_zeroWhy;
 
   /// Web en.json "bills.created".
   ///
@@ -991,6 +1099,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day of the week'**
   String get bills_dayOfWeek;
+
+  /// Web en.json "bills.debt.create".
+  ///
+  /// In en, this message translates to:
+  /// **'Create the debt now'**
+  String get bills_debt_create;
+
+  /// Web en.json "bills.debt.createHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Its minimum is this bill\'s amount and it\'s paid on this bill\'s dates, so you enter the amount once. Add what you owe and the rate.'**
+  String get bills_debt_createHint;
+
+  /// Web en.json "bills.debt.link".
+  ///
+  /// In en, this message translates to:
+  /// **'Link a debt you already have'**
+  String get bills_debt_link;
+
+  /// Web en.json "bills.debt.linked".
+  ///
+  /// In en, this message translates to:
+  /// **'Pays off {debt}.'**
+  String bills_debt_linked(String debt);
+
+  /// Web en.json "bills.debt.noneToLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Every debt is already paid by a bill, or there are none yet.'**
+  String get bills_debt_noneToLink;
+
+  /// Web en.json "bills.debt.openDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Change it on the debt'**
+  String get bills_debt_openDebt;
+
+  /// Web en.json "bills.debt.paysOff".
+  ///
+  /// In en, this message translates to:
+  /// **'This bill pays off a debt'**
+  String get bills_debt_paysOff;
+
+  /// Web en.json "bills.debt.which".
+  ///
+  /// In en, this message translates to:
+  /// **'Which debt'**
+  String get bills_debt_which;
 
   /// Web en.json "bills.debtExtraExceedsLeft".
   ///
@@ -1087,6 +1243,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budgeted'**
   String get bills_expectedLabel;
+
+  /// Web en.json "bills.firstPayment".
+  ///
+  /// In en, this message translates to:
+  /// **'First payment'**
+  String get bills_firstPayment;
+
+  /// Web en.json "bills.firstPaymentHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The first date it is due. Nothing is due before it, and it repeats every other week from there.'**
+  String get bills_firstPaymentHint;
 
   /// Web en.json "bills.forget".
   ///
@@ -1730,6 +1898,24 @@ abstract class AppLocalizations {
   /// **'Paid from'**
   String get bills_paidFrom;
 
+  /// Web en.json "bills.paidFromArchived".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} (archived)'**
+  String bills_paidFromArchived(String account);
+
+  /// Web en.json "bills.paidFromArchivedAsk".
+  ///
+  /// In en, this message translates to:
+  /// **'{account} is archived. Choose the account you paid it from this time.'**
+  String bills_paidFromArchivedAsk(String account);
+
+  /// Web en.json "bills.paidFromArchivedLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from {account} · archived'**
+  String bills_paidFromArchivedLine(String account);
+
   /// Web en.json "bills.paidFromFixed".
   ///
   /// In en, this message translates to:
@@ -1741,6 +1927,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records the payment in that account too.'**
   String get bills_paidFromHint;
+
+  /// Web en.json "bills.paidFromNone".
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get bills_paidFromNone;
 
   /// Web en.json "bills.paidLabel".
   ///
@@ -1759,6 +1951,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What did you pay for {name}?'**
   String bills_paidTitle(String name);
+
+  /// Web en.json "bills.payAt".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at {host} ↗'**
+  String bills_payAt(String host);
+
+  /// Web en.json "bills.payAtNewTab".
+  ///
+  /// In en, this message translates to:
+  /// **'(opens in a new tab)'**
+  String get bills_payAtNewTab;
+
+  /// Web en.json "bills.payUrl".
+  ///
+  /// In en, this message translates to:
+  /// **'Where to pay (optional)'**
+  String get bills_payUrl;
+
+  /// Web en.json "bills.payUrlHint".
+  ///
+  /// In en, this message translates to:
+  /// **'The web address you pay it at, starting https://. Budget Owl only links to it; it never visits it.'**
+  String get bills_payUrlHint;
+
+  /// Web en.json "bills.payUrlInvalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Use an address that starts with https://'**
+  String get bills_payUrlInvalid;
 
   /// Web en.json "bills.periodLabel".
   ///
@@ -1915,6 +2137,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recorded'**
   String get bills_source_unknown;
+
+  /// Web en.json "bills.startsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts on (optional)'**
+  String get bills_startsOn;
+
+  /// Web en.json "bills.startsOnHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due before this date. Leave it empty for a bill you already pay.'**
+  String get bills_startsOnHint;
+
+  /// Web en.json "bills.startsOnLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String bills_startsOnLine(String date);
 
   /// Web en.json "bills.status.DUE".
   ///
@@ -2077,6 +2317,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to accounts'**
   String get card_back;
+
+  /// Web en.json "card.billsHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills paid with this card'**
+  String get card_billsHeading;
+
+  /// Web en.json "card.billsLink".
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bills'**
+  String get card_billsLink;
+
+  /// Web en.json "card.billsTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this month. Each one becomes an unpaid purchase here when you mark it paid.'**
+  String card_billsTotal(String amount);
 
   /// Web en.json "card.chargeAmount".
   ///

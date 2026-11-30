@@ -79,6 +79,7 @@ final class DebtForm {
     this.originalBalance = '',
     this.accountId,
     this.billId,
+    this.payUrl = '',
     this.extraPerMonth = '',
     this.originalTermMonths = '',
     this.noRollOver = false,
@@ -100,6 +101,7 @@ final class DebtForm {
     originalBalance: debt.originalBalance == null ? '' : trimAmount(debt.originalBalance!),
     accountId: debt.accountId,
     billId: debt.billId,
+    payUrl: debt.payUrl ?? '',
     extraPerMonth: debt.extraPerMonth == null ? '' : trimAmount(debt.extraPerMonth!),
     originalTermMonths: debt.originalTermMonths?.toString() ?? '',
     noRollOver: debt.noRollOver,
@@ -141,6 +143,9 @@ final class DebtForm {
 
   /// The bill that pays its minimum, so the minimum is counted once.
   final String? billId;
+
+  /// "Where to pay"; empty means none — on an edit, a **clear**.
+  final String payUrl;
 }
 
 /// `POST /api/debts`. **The rate is required here**: solving for one needs a payment and a
@@ -160,6 +165,7 @@ Map<String, Object?> createDebtBody(DebtForm form) => {
   if (form.originalBalance.trim().isNotEmpty) 'originalBalance': form.originalBalance.trim(),
   if (form.accountId != null) 'accountId': form.accountId,
   if (form.billId != null) 'billId': form.billId,
+  if (form.payUrl.trim().isNotEmpty) 'payUrl': form.payUrl.trim(),
   // Optional, and sent only when given: a server a release behind refuses no field it lacks, so
   // a phone ahead of it stays as close as it can to what it sent before.
   if (form.extraPerMonth.trim().isNotEmpty) 'extraPerMonth': form.extraPerMonth.trim(),
@@ -198,6 +204,8 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   // Nullable text and the links: absent keeps them, null clears them.
   final servicer = form.servicer.trim().isEmpty ? null : form.servicer.trim();
   if (servicer != original.servicer) patch['servicer'] = servicer;
+  final payUrl = form.payUrl.trim().isEmpty ? null : form.payUrl.trim();
+  if (payUrl != original.payUrl) patch['payUrl'] = payUrl;
   final originalBalance = form.originalBalance.trim();
   if (originalBalance.isEmpty) {
     if (original.originalBalance != null) patch['originalBalance'] = null;

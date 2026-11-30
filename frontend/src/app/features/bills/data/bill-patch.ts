@@ -5,6 +5,7 @@ import {
   CreateIncomeRequest,
   IncomeSource,
   PayKind,
+  PaysOffDebtRequest,
   PayTermsRequest,
   RecordStatusRequest,
   UpdateBillRequest,
@@ -44,6 +45,67 @@ export interface BillFormValue {
   /** Only meaningful when `amountVaries`; `''` otherwise. */
   tolerance: string;
   schedule: ScheduleFormValue;
+  /**
+   * "Starts on", `YYYY-MM-DD` or `''` for none. Not sent for a fortnightly bill, whose first
+   * payment is its start.
+   */
+  startDate: string;
+  /** "Paid from", or `''` for none. */
+  paidFromAccountId: string;
+  /** "Where to pay", or `''` for none. Optional so a caller without the field leaves it alone. */
+  payUrl?: string;
+  /** "This bill pays off a debt". Optional so a caller with no debt section leaves it out. */
+  debt?: BillDebtFormValue;
+}
+
+/** The debt part of the bill form. Amounts and the rate stay strings (ADR-0006). */
+export interface BillDebtFormValue {
+  mode: 'none' | 'create' | 'link';
+  debtId: string;
+  name: string;
+  type: string;
+  balance: string;
+  balanceDate: string;
+  apr: string;
+}
+
+/**
+ * Whether the form may send an address: https anywhere, http only to a host at home. The server
+ * decides; this only saves a round trip, and errs towards letting the server say no.
+ */
+export function looksLikePayUrl(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed === '') {
+    return true;
+  }
+  try {
+    const url = new URL(trimmed);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname !== '';
+  } catch {
+    return false;
+  }
+}
+
+/** The `paysOffDebt` body for the form, or `undefined` when the bill pays off no debt. */
+export function buildPaysOffDebt(
+  debt: BillDebtFormValue | undefined,
+): PaysOffDebtRequest | undefined {
+  if (!debt || debt.mode === 'none') {
+    return undefined;
+  }
+  if (debt.mode === 'link') {
+    return { debtId: debt.debtId };
+  }
+  const create: NonNullable<PaysOffDebtRequest['create']> = {
+    type: debt.type,
+    balance: debt.balance.trim(),
+    balanceDate: debt.balanceDate,
+    apr: debt.apr.trim(),
+  };
+  if (debt.name.trim() !== '') {
+    create.name = debt.name.trim();
+  }
+  return { create };
 }
 
 /**
@@ -176,7 +238,37 @@ export function buildBillCreate(form: BillFormValue): CreateBillRequest {
     request.amountVaries = true;
     request.tolerance = form.tolerance.trim();
   }
+  if (startsOnItsOwn(form) && form.startDate !== '') {
+    request.startDate = form.startDate;
+  }
+  if (form.paidFromAccountId !== '') {
+    request.paidFromAccountId = form.paidFromAccountId;
+  }
+  const debt = buildPaysOffDebt(form.debt);
+  if (debt) {
+    request.paysOffDebt = debt;
+  }
+  const payUrl = form.payUrl?.trim() ?? '';
+  if (payUrl !== '') {
+    request.payUrl = payUrl;
+  }
   return request;
+}
+
+/**
+ * The account Mark paid uses for a bill: its own **Paid from**, else the one this person last paid
+ * a bill from. `null` when the bill's own is archived: the payment sheet asks for another.
+ */
+export function markPaidAccount(bill: Bill, lastUsed: string): string | null {
+  if (bill.paidFromAccountId) {
+    return bill.paidFromAccountArchived ? null : bill.paidFromAccountId;
+  }
+  return lastUsed;
+}
+
+/** Whether "Starts on" is the form's to send: a fortnightly bill starts on its first payment. */
+function startsOnItsOwn(form: BillFormValue): boolean {
+  return form.schedule.kind !== 'FORTNIGHTLY';
 }
 
 /**
@@ -217,6 +309,29 @@ export function buildBillPatch(original: Bill, form: BillFormValue): UpdateBillR
     if (form.amountVaries) {
       patch.tolerance = tolerance;
     }
+  }
+
+  const start = form.startDate === '' ? null : form.startDate;
+  if (startsOnItsOwn(form) && start !== (original.startDate ?? null)) {
+    patch.startDate = start;
+  }
+
+  const paidFrom = form.paidFromAccountId === '' ? null : form.paidFromAccountId;
+  if (paidFrom !== (original.paidFromAccountId ?? null)) {
+    patch.paidFromAccountId = paidFrom;
+  }
+
+  if (form.payUrl !== undefined) {
+    const payUrl = form.payUrl.trim() === '' ? null : form.payUrl.trim();
+    if (payUrl !== (original.payUrl ?? null)) {
+      patch.payUrl = payUrl;
+    }
+  }
+
+  // Only for a bill that pays off no debt yet: a linked one names its debt instead.
+  const debt = original.debtId ? undefined : buildPaysOffDebt(form.debt);
+  if (debt) {
+    patch.paysOffDebt = debt;
   }
 
   return patch;

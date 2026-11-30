@@ -54,6 +54,22 @@
     </div>
 
     <div class="field">
+      <label for="debt-pay-url">{{ 'bills.payUrl' | t }}</label>
+      <input
+        id="debt-pay-url"
+        class="input"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        maxlength="2048"
+        formControlName="payUrl"
+        aria-describedby="debt-pay-url-hint debt-pay-url-error"
+      />
+      <p class="field-hint" id="debt-pay-url-hint">{{ 'bills.payUrlHint' | t }}</p>
+      <app-field-error [control]="form.controls.payUrl" errorId="debt-pay-url-error" />
+    </div>
+
+    <div class="field">
       <label for="debt-balance">{{ 'debt.field.balance' | t }}</label>
       <!-- type="text" with inputmode="decimal", never type="number": a number input hands back a
            double and an amount that has been through one has already lost it (ADR-0006). -->

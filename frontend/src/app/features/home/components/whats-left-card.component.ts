@@ -6,7 +6,8 @@ import { PeriodSummary, isNegative } from '../../bills/data/bills.models';
 
 /**
  * The month's **What's left**, exactly as Bills & Income leads with it: the summary's `left`, never
- * re-derived, negative shown negative. Every term zero is a month with nothing planned yet.
+ * re-derived, negative shown negative, and the income and committed figures it is the difference
+ * of (ADR-0049). Every term zero is a month with nothing planned yet.
  */
 @Component({
   selector: 'app-whats-left-card',
@@ -21,6 +22,18 @@ import { PeriodSummary, isNegative } from '../../bills/data/bills.models';
         <span class="headline-amount">{{ sums.left | money: sums.currency }}</span>
         <span class="headline-label">{{ (short() ? 'bills.short' : 'bills.left') | t }}</span>
       </p>
+      @if (sums.committed; as committed) {
+        <p class="card-note">
+          {{
+            'bills.committed.leftIs'
+              | t
+                : {
+                    income: sums.income | money: sums.currency,
+                    committed: committed | money: sums.currency,
+                  }
+          }}
+        </p>
+      }
       @if (!noBills()) {
         <p class="card-note">
           {{

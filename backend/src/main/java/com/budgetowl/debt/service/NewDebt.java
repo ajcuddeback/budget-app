@@ -37,6 +37,7 @@ public record NewDebt(
         YearMonth payoffMonth,
         UUID accountId,
         UUID billId,
+        String payUrl,
         OptionalTerms optional) {
 
     public NewDebt {

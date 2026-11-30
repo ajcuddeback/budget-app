@@ -618,9 +618,45 @@
   "@bills_anchorDateHint": {
     "description": "Web en.json \"bills.anchorDateHint\"."
   },
+  "bills_beforeStart": "Recorded before it starts on {date} · kept",
+  "@bills_beforeStart": {
+    "description": "Web en.json \"bills.beforeStart\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_billPaidFromHint": "The account or card you usually pay it from. Mark paid uses it, and you can change it for one payment.",
+  "@bills_billPaidFromHint": {
+    "description": "Web en.json \"bills.billPaidFromHint\"."
+  },
   "bills_billsCountEitherWay": "Bills count here whether or not you have paid them. Money that has already gone is not money you still have, so ticking one off does not change this figure.",
   "@bills_billsCountEitherWay": {
     "description": "Web en.json \"bills.billsCountEitherWay\"."
+  },
+  "bills_byAccount_all": "Every account",
+  "@bills_byAccount_all": {
+    "description": "Web en.json \"bills.byAccount.all\"."
+  },
+  "bills_byAccount_label": "Show bills paid from",
+  "@bills_byAccount_label": {
+    "description": "Web en.json \"bills.byAccount.label\"."
+  },
+  "bills_byAccount_summary": "On {account}: {bills} · {amount} this month",
+  "@bills_byAccount_summary": {
+    "description": "Web en.json \"bills.byAccount.summary\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "bills": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "bills_category": "Category",
   "@bills_category": {
@@ -629,6 +665,74 @@
   "bills_choose": "Choose…",
   "@bills_choose": {
     "description": "Web en.json \"bills.choose\"."
+  },
+  "bills_committed": "Committed this month",
+  "@bills_committed": {
+    "description": "Web en.json \"bills.committed\"."
+  },
+  "bills_committed_bills": "Bills",
+  "@bills_committed_bills": {
+    "description": "Web en.json \"bills.committed.bills\"."
+  },
+  "bills_committed_debtPayments": "Debt payments",
+  "@bills_committed_debtPayments": {
+    "description": "Web en.json \"bills.committed.debtPayments\"."
+  },
+  "bills_committed_envelopes": "Envelopes",
+  "@bills_committed_envelopes": {
+    "description": "Web en.json \"bills.committed.envelopes\"."
+  },
+  "bills_committed_goals": "Goals",
+  "@bills_committed_goals": {
+    "description": "Web en.json \"bills.committed.goals\"."
+  },
+  "bills_committed_leftIs": "{income} income − {committed} committed",
+  "@bills_committed_leftIs": {
+    "description": "Web en.json \"bills.committed.leftIs\".",
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_none": "Nothing here this month.",
+  "@bills_committed_none": {
+    "description": "Web en.json \"bills.committed.none\"."
+  },
+  "bills_committed_notCounted": "Not counted this month:",
+  "@bills_committed_notCounted": {
+    "description": "Web en.json \"bills.committed.notCounted\"."
+  },
+  "bills_committed_paidBy": "{debt} · paid by {bill}",
+  "@bills_committed_paidBy": {
+    "description": "Web en.json \"bills.committed.paidBy\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      },
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_reason_ARCHIVED": "archived",
+  "@bills_committed_reason_ARCHIVED": {
+    "description": "Web en.json \"bills.committed.reason.ARCHIVED\"."
+  },
+  "bills_committed_reason_NOTHING_THIS_MONTH": "nothing planned for this month",
+  "@bills_committed_reason_NOTHING_THIS_MONTH": {
+    "description": "Web en.json \"bills.committed.reason.NOTHING_THIS_MONTH\"."
+  },
+  "bills_committed_reason_OTHER_CURRENCY": "in another currency",
+  "@bills_committed_reason_OTHER_CURRENCY": {
+    "description": "Web en.json \"bills.committed.reason.OTHER_CURRENCY\"."
+  },
+  "bills_committed_zeroWhy": "Nothing counts here this month:",
+  "@bills_committed_zeroWhy": {
+    "description": "Web en.json \"bills.committed.zeroWhy\"."
   },
   "bills_created": "Bill added.",
   "@bills_created": {
@@ -645,6 +749,43 @@
   "bills_dayOfWeek": "Day of the week",
   "@bills_dayOfWeek": {
     "description": "Web en.json \"bills.dayOfWeek\"."
+  },
+  "bills_debt_create": "Create the debt now",
+  "@bills_debt_create": {
+    "description": "Web en.json \"bills.debt.create\"."
+  },
+  "bills_debt_createHint": "Its minimum is this bill's amount and it's paid on this bill's dates, so you enter the amount once. Add what you owe and the rate.",
+  "@bills_debt_createHint": {
+    "description": "Web en.json \"bills.debt.createHint\"."
+  },
+  "bills_debt_link": "Link a debt you already have",
+  "@bills_debt_link": {
+    "description": "Web en.json \"bills.debt.link\"."
+  },
+  "bills_debt_linked": "Pays off {debt}.",
+  "@bills_debt_linked": {
+    "description": "Web en.json \"bills.debt.linked\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_debt_noneToLink": "Every debt is already paid by a bill, or there are none yet.",
+  "@bills_debt_noneToLink": {
+    "description": "Web en.json \"bills.debt.noneToLink\"."
+  },
+  "bills_debt_openDebt": "Change it on the debt",
+  "@bills_debt_openDebt": {
+    "description": "Web en.json \"bills.debt.openDebt\"."
+  },
+  "bills_debt_paysOff": "This bill pays off a debt",
+  "@bills_debt_paysOff": {
+    "description": "Web en.json \"bills.debt.paysOff\"."
+  },
+  "bills_debt_which": "Which debt",
+  "@bills_debt_which": {
+    "description": "Web en.json \"bills.debt.which\"."
   },
   "bills_debtExtraExceedsLeft": "Your debt plan puts {extra} a month towards debt beyond the minimums, which is more than the {left} left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.",
   "@bills_debtExtraExceedsLeft": {
@@ -727,6 +868,14 @@
   "bills_expectedLabel": "Budgeted",
   "@bills_expectedLabel": {
     "description": "Web en.json \"bills.expectedLabel\"."
+  },
+  "bills_firstPayment": "First payment",
+  "@bills_firstPayment": {
+    "description": "Web en.json \"bills.firstPayment\"."
+  },
+  "bills_firstPaymentHint": "The first date it is due. Nothing is due before it, and it repeats every other week from there.",
+  "@bills_firstPaymentHint": {
+    "description": "Web en.json \"bills.firstPaymentHint\"."
   },
   "bills_forget": "Forget",
   "@bills_forget": {
@@ -1243,6 +1392,33 @@
   "@bills_paidFrom": {
     "description": "Web en.json \"bills.paidFrom\"."
   },
+  "bills_paidFromArchived": "{account} (archived)",
+  "@bills_paidFromArchived": {
+    "description": "Web en.json \"bills.paidFromArchived\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_paidFromArchivedAsk": "{account} is archived. Choose the account you paid it from this time.",
+  "@bills_paidFromArchivedAsk": {
+    "description": "Web en.json \"bills.paidFromArchivedAsk\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_paidFromArchivedLine": "Paid from {account} · archived",
+  "@bills_paidFromArchivedLine": {
+    "description": "Web en.json \"bills.paidFromArchivedLine\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "bills_paidFromFixed": "Paid from {account}, by the charge it was matched to.",
   "@bills_paidFromFixed": {
     "description": "Web en.json \"bills.paidFromFixed\".",
@@ -1255,6 +1431,10 @@
   "bills_paidFromHint": "Records the payment in that account too.",
   "@bills_paidFromHint": {
     "description": "Web en.json \"bills.paidFromHint\"."
+  },
+  "bills_paidFromNone": "Not set",
+  "@bills_paidFromNone": {
+    "description": "Web en.json \"bills.paidFromNone\"."
   },
   "bills_paidLabel": "Paid",
   "@bills_paidLabel": {
@@ -1272,6 +1452,31 @@
         "type": "String"
       }
     }
+  },
+  "bills_payAt": "Pay at {host} ↗",
+  "@bills_payAt": {
+    "description": "Web en.json \"bills.payAt\".",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_payAtNewTab": "(opens in a new tab)",
+  "@bills_payAtNewTab": {
+    "description": "Web en.json \"bills.payAtNewTab\"."
+  },
+  "bills_payUrl": "Where to pay (optional)",
+  "@bills_payUrl": {
+    "description": "Web en.json \"bills.payUrl\"."
+  },
+  "bills_payUrlHint": "The web address you pay it at, starting https://. Budget Owl only links to it; it never visits it.",
+  "@bills_payUrlHint": {
+    "description": "Web en.json \"bills.payUrlHint\"."
+  },
+  "bills_payUrlInvalid": "Use an address that starts with https://",
+  "@bills_payUrlInvalid": {
+    "description": "Web en.json \"bills.payUrlInvalid\"."
   },
   "bills_periodLabel": "Choose a month",
   "@bills_periodLabel": {
@@ -1410,6 +1615,23 @@
   "@bills_source_unknown": {
     "description": "Web en.json \"bills.source.unknown\"."
   },
+  "bills_startsOn": "Starts on (optional)",
+  "@bills_startsOn": {
+    "description": "Web en.json \"bills.startsOn\"."
+  },
+  "bills_startsOnHint": "Nothing is due before this date. Leave it empty for a bill you already pay.",
+  "@bills_startsOnHint": {
+    "description": "Web en.json \"bills.startsOnHint\"."
+  },
+  "bills_startsOnLine": "Starts {date}",
+  "@bills_startsOnLine": {
+    "description": "Web en.json \"bills.startsOnLine\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_status_DUE": "Due",
   "@bills_status_DUE": {
     "description": "Web en.json \"bills.status.DUE\"."
@@ -1545,6 +1767,23 @@
   "card_back": "Back to accounts",
   "@card_back": {
     "description": "Web en.json \"card.back\"."
+  },
+  "card_billsHeading": "Bills paid with this card",
+  "@card_billsHeading": {
+    "description": "Web en.json \"card.billsHeading\"."
+  },
+  "card_billsLink": "Open Bills",
+  "@card_billsLink": {
+    "description": "Web en.json \"card.billsLink\"."
+  },
+  "card_billsTotal": "{amount} this month. Each one becomes an unpaid purchase here when you mark it paid.",
+  "@card_billsTotal": {
+    "description": "Web en.json \"card.billsTotal\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "card_chargeAmount": "Amount",
   "@card_chargeAmount": {

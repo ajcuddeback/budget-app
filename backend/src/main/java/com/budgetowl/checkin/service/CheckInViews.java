@@ -254,7 +254,9 @@ public final class CheckInViews {
             LocalDate dueDate,
             OccurrenceStatus status,
             Money amount,
-            boolean overdue) {
+            boolean overdue,
+            String payAtUrl,
+            String payAtHost) {
 
         @Override
         public String toString() {

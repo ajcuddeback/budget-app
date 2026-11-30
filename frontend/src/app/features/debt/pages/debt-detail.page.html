@@ -18,6 +18,9 @@
       @if (naming(); as said) {
         <p class="page-lede">{{ said.key | t: said.params }}</p>
       }
+      @if (one.payAtUrl) {
+        <p><app-pay-link [url]="one.payAtUrl" [host]="one.payAtHost" /></p>
+      }
     </div>
 
     <!-- The rung switcher on desktop, the stepper on a phone. Only one is in the accessibility

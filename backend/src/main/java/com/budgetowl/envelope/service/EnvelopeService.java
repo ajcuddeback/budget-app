@@ -13,6 +13,7 @@ import com.budgetowl.common.ErrorCode;
 import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.envelope.domain.Envelope;
@@ -192,6 +193,56 @@ public class EnvelopeService {
         return allocated == null
                 ? Money.zero(household.baseCurrency())
                 : Money.of(allocated, household.baseCurrency());
+    }
+
+    /**
+     * {@link #allocatedFor} envelope by envelope, with the envelopes that add nothing and why
+     * (ADR-0049). A month with no envelopes lists the latest earlier month's as {@code
+     * NOTHING_THIS_MONTH}, which is the usual reason the line reads zero.
+     */
+    @Transactional(readOnly = true)
+    public MonthTerm termFor(UUID actorId, YearMonth period) {
+        Money allocated = allocatedFor(actorId, period);
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        List<Envelope> found = envelopes.findAllForPeriod(householdId, period.atDay(1));
+        List<MonthTerm.Item> items = new ArrayList<>();
+        List<MonthTerm.NotCounted> notCounted = new ArrayList<>();
+        if (found.isEmpty()) {
+            for (LocalDate other : envelopes.periodsWithEnvelopes(householdId)) {
+                if (other.isBefore(period.atDay(1))) {
+                    for (Envelope earlier : envelopes.findAllForPeriod(householdId, other)) {
+                        if (!earlier.isArchived()) {
+                            notCounted.add(
+                                    new MonthTerm.NotCounted(
+                                            earlier.id(),
+                                            earlier.name(),
+                                            MonthTerm.Reason.NOTHING_THIS_MONTH));
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        for (Envelope envelope : found) {
+            if (envelope.isArchived()) {
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                envelope.id(), envelope.name(), MonthTerm.Reason.ARCHIVED));
+            } else if (envelope.amount().signum() == 0) {
+                notCounted.add(
+                        new MonthTerm.NotCounted(
+                                envelope.id(),
+                                envelope.name(),
+                                MonthTerm.Reason.NOTHING_THIS_MONTH));
+            } else {
+                items.add(
+                        new MonthTerm.Item(
+                                envelope.id(),
+                                envelope.name(),
+                                Money.of(envelope.amount(), allocated.currency())));
+            }
+        }
+        return new MonthTerm(allocated, items, notCounted);
     }
 
     @Transactional(readOnly = true)

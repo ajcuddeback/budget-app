@@ -808,7 +808,8 @@ class DemoFixtureIT extends ApiTestBase {
                                         "/api/bills",
                                         """
                                         {"name":"Car payment","expectedAmount":"342.00",
-                                         "schedule":{"kind":"MONTHLY","dayOfMonth":5}}
+                                         "schedule":{"kind":"MONTHLY","dayOfMonth":5},
+                                         "payUrl":"https://www.ally.com/auto/pay"}
                                         """)
                                 .stringField("id"));
         stable.put(carPaymentBill, "bil-0008");

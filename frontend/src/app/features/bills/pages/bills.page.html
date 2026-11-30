@@ -48,35 +48,50 @@
           </span>
         </p>
 
-        <!-- The three terms, so a plan counted twice — rent as a bill *and* an envelope — is
-             visible rather than hidden. -->
-        <dl class="cluster terms">
-          <div>
-            <dt>{{ 'bills.termIncome' | t }}</dt>
-            <dd>{{ sums.income | money: sums.currency }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'bills.termBills' | t }}</dt>
-            <dd>{{ sums.bills | money: sums.currency }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'bills.termEnvelopes' | t }}</dt>
-            <dd>{{ sums.envelopesAllocated | money: sums.currency }}</dd>
-          </div>
-          <!-- The fourth term (debt-plan.md, decision 2). Shown beside the other three so the
+        @if (sums.breakdown && sums.committed; as committed) {
+          <!-- ADR-0049: income less one committed figure, whose four parts open their items. -->
+          <dl class="totals">
+            <div>
+              <dt>{{ 'bills.termIncome' | t }}</dt>
+              <dd>{{ sums.income | money: sums.currency }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'bills.committed' | t }}</dt>
+              <dd>{{ committed | money: sums.currency }}</dd>
+            </div>
+          </dl>
+          <app-committed-parts [breakdown]="sums.breakdown" [currency]="sums.currency" />
+        } @else {
+          <!-- The terms, from a server older than 0.5.0, so a plan counted twice — rent as a bill
+             *and* an envelope — is visible rather than hidden. -->
+          <dl class="cluster terms">
+            <div>
+              <dt>{{ 'bills.termIncome' | t }}</dt>
+              <dd>{{ sums.income | money: sums.currency }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'bills.termBills' | t }}</dt>
+              <dd>{{ sums.bills | money: sums.currency }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'bills.termEnvelopes' | t }}</dt>
+              <dd>{{ sums.envelopesAllocated | money: sums.currency }}</dd>
+            </div>
+            <!-- The fourth term (debt-plan.md, decision 2). Shown beside the other three so the
                subtraction is explainable on the page rather than mysterious: only the minimums no
                bill row already carries come off, which is how a card's minimum is counted once. -->
-          <div>
-            <dt>{{ 'bills.termDebtMinimums' | t }}</dt>
-            <dd>{{ sums.debtMinimumsNotInBills | money: sums.currency }}</dd>
-          </div>
-          <!-- The fifth term (goals.md, decision 2): each goal counts the greater of its plan and
+            <div>
+              <dt>{{ 'bills.termDebtMinimums' | t }}</dt>
+              <dd>{{ sums.debtMinimumsNotInBills | money: sums.currency }}</dd>
+            </div>
+            <!-- The fifth term (goals.md, decision 2): each goal counts the greater of its plan and
                what was recorded for the month, so setting money aside never makes this go up. -->
-          <div>
-            <dt>{{ 'bills.termGoals' | t }}</dt>
-            <dd>{{ sums.goalsSetAside | money: sums.currency }}</dd>
-          </div>
-        </dl>
+            <div>
+              <dt>{{ 'bills.termGoals' | t }}</dt>
+              <dd>{{ sums.goalsSetAside | money: sums.currency }}</dd>
+            </div>
+          </dl>
+        }
         <p class="card-note">{{ 'bills.goalsNote' | t }}</p>
         <!-- Decision 3: the debt plan's extra is the household's own figure and is never taken off
              here. When it is more than what is left, the page says so in words and changes
@@ -435,13 +450,74 @@
           </dl>
         }
 
+        @if (byAccount().length > 0) {
+          <div class="account-filter">
+            <div class="field">
+              <label for="bills-account-filter">{{ 'bills.byAccount.label' | t }}</label>
+              <select
+                id="bills-account-filter"
+                class="input"
+                [value]="accountFilter()"
+                (change)="filterBy($event)"
+              >
+                <option value="">{{ 'bills.byAccount.all' | t }}</option>
+                @for (group of byAccount(); track group.accountId) {
+                  <option [value]="group.accountId">
+                    @if (group.archived) {
+                      {{ 'bills.paidFromArchived' | t: { account: group.accountName } }}
+                    } @else {
+                      {{ group.accountName }}
+                    }
+                  </option>
+                }
+              </select>
+            </div>
+            @if (filteredAccount(); as group) {
+              <!-- "On AMEX: Netflix, Spotify, Phone · $187.00 this month". The figure is the
+                 server's, by the rule the bills total uses. -->
+              <p class="card-note" aria-live="polite">
+                {{
+                  'bills.byAccount.summary'
+                    | t
+                      : {
+                          account: group.accountName,
+                          bills: filteredNames(),
+                          amount: (group.total | money: currency()),
+                        }
+                }}
+              </p>
+            }
+          </div>
+        }
+
         <ul class="bills">
-          @for (bill of activeBills(); track bill.id) {
-            <li class="bill">
+          @for (bill of shownBills(); track bill.id) {
+            <li class="bill" [id]="'bill-' + bill.id">
               <div class="bill-head">
                 <div class="bill-naming">
                   <p class="row-title">{{ bill.name }}</p>
                   <p class="row-sub">{{ said(bill.schedule) }}</p>
+                  @if (bill.startDate) {
+                    <p class="row-sub">
+                      {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
+                    </p>
+                  }
+                  @if (bill.payAtUrl) {
+                    <p class="row-sub">
+                      <app-pay-link [url]="bill.payAtUrl" [host]="bill.payAtHost" />
+                    </p>
+                  }
+                  @if (bill.paidFromAccountName) {
+                    <p class="row-sub">
+                      @if (bill.paidFromAccountArchived) {
+                        {{
+                          'bills.paidFromArchivedLine' | t: { account: bill.paidFromAccountName }
+                        }}
+                      } @else {
+                        {{ 'moneyFlow.paidFrom' | t: { account: bill.paidFromAccountName } }}
+                      }
+                    </p>
+                  }
                   @if (bill.categoryName) {
                     <p class="row-sub">
                       @if (bill.categoryParentName) {
@@ -568,6 +644,12 @@
                         }
                         @if (occurrence.surprising) {
                           <span class="tag">{{ 'bills.surprising' | t }}</span>
+                        }
+                        @if (occurrence.beforeStart && bill.startDate) {
+                          <!-- A start date never removes a record; it says so instead. -->
+                          <span class="tag tag-neutral">{{
+                            'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) }
+                          }}</span>
                         }
                         @if (occurrence.recorded) {
                           <!-- A figure somebody asserted is never shown as one the app inferred. -->
@@ -721,7 +803,7 @@
         <p class="card-note">{{ 'bills.retiredNote' | t }}</p>
         <ul class="rows">
           @for (bill of retiredBills(); track bill.id) {
-            <li class="row retired" [class.is-busy]="busyId() === bill.id">
+            <li class="row retired" [id]="'bill-' + bill.id" [class.is-busy]="busyId() === bill.id">
               <span class="row-main">
                 <span class="row-title">{{ bill.name }}</span>
                 <span class="row-sub">{{ said(bill.schedule) }}</span>
@@ -821,6 +903,9 @@
   <app-bill-dialog
     [bill]="target.bill"
     [categories]="categories()"
+    [accounts]="payableAccounts()"
+    [debts]="debts()"
+    [today]="today()"
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
@@ -869,7 +954,7 @@
     [bill]="target.bill"
     [occurrence]="target.occurrence"
     [accounts]="payableAccounts()"
-    [defaultAccountId]="lastPaidFrom()"
+    [defaultAccountId]="paymentAccount()"
     [today]="today()"
     [busy]="dialogBusy()"
     [error]="dialogError()"

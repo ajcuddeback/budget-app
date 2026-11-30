@@ -1295,6 +1295,11 @@ export const DEMO_BILLS = [
     amountVaries: true,
     tolerance: '22.0000',
     active: true,
+    // Paid on the Travel Card: listed on the card's page, and Mark paid preselects it.
+    paidFromAccountId: 'acc-0003',
+    paidFromAccountName: 'Travel Card',
+    paidFromAccountArchived: false,
+    paidFromCard: true,
     occurrences: [
       // £43.10 over a £120 plan that allows £22 of variation, so the app says so rather than
       // letting it pass as ordinary.
@@ -1364,6 +1369,13 @@ export const DEMO_BILLS = [
     amountVaries: false,
     tolerance: null,
     active: true,
+    // The generated car loan's billId names this bill.
+    debtId: 'deb-0002',
+    debtName: 'Car loan',
+    // Where it is paid: the generated car loan shares it, having no address of its own.
+    payUrl: 'https://www.ally.com/auto/pay',
+    payAtUrl: 'https://www.ally.com/auto/pay',
+    payAtHost: 'ally.com',
     occurrences: [occurrence('bil-0008', '2026-08-05', '342.0000')],
     createdAt: '2026-07-01T09:00:00Z',
     updatedAt: '2026-07-01T09:00:00Z',
@@ -1406,6 +1418,20 @@ export const DEMO_BILLS = [
 ] as const;
 
 export const DEMO_BILLS_ACTIVE = DEMO_BILLS.filter((bill) => bill.active);
+
+/**
+ * `byAccount`, as `BillsResponse` sends it: the Phone bill is the only one with a Paid from, and
+ * August's figure is what was paid for it, by the rule `total` uses.
+ */
+export const DEMO_BILLS_BY_ACCOUNT = [
+  {
+    accountId: 'acc-0003',
+    accountName: 'Travel Card',
+    archived: false,
+    billIds: ['bil-0003'],
+    total: '163.1000',
+  },
+] as const;
 
 /** One paycheck, in the shape `PaycheckResponse` sends. */
 function paycheck(incomeSourceId: string, payDate: string, planned: string) {
@@ -1675,6 +1701,79 @@ const GOAL_SUMMARY = GOAL_API['GET /api/periods/2026-08/summary'];
 const GOALS_SET_ASIDE = Number(GOAL_SUMMARY.goalsSetAside);
 const LEFT =
   INCOME_TOTAL - BILLS_TOTAL - ENVELOPES_ALLOCATED - DEBT_MINIMUMS_NOT_IN_BILLS - GOALS_SET_ASIDE;
+
+/**
+ * "Committed this month" and its breakdown (ADR-0049), derived as the server derives them: a bill
+ * carrying a base-currency debt's minimum moves from Bills to Debt payments at what Bills counted.
+ * The goals line is the generated household's own.
+ */
+type DemoBill = (typeof DEMO_BILLS_ACTIVE)[number];
+const billMonth = (bill: DemoBill) =>
+  sum(
+    bill.occurrences
+      .filter((one) => one.status !== 'SKIPPED')
+      .map((one) =>
+        one.status === 'PAID' ? (one.actualAmount ?? one.expectedAmount) : one.expectedAmount,
+      ),
+  );
+const byName = (a: { name: string }, b: { name: string }) =>
+  a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+const DEBT_PAYMENT_ITEMS = DEMO_DEBTS.debts
+  .filter((debt) => !debt.archived && debt.paidOffAt === null && debt.currency === 'USD')
+  .map((debt) => {
+    const bill =
+      debt.billId !== null && BILL_IDS_THIS_MONTH.has(debt.billId)
+        ? DEMO_BILLS_ACTIVE.find((one) => one.id === debt.billId)
+        : undefined;
+    return {
+      id: debt.id,
+      name: debt.name,
+      amount: (bill ? billMonth(bill) : Number(debt.minimumPayment)).toFixed(4),
+      billId: bill?.id ?? null,
+      billName: bill?.name ?? null,
+    };
+  })
+  .sort(byName);
+const MOVED_BILLS = new Set<string>(DEBT_PAYMENT_ITEMS.flatMap((item) => (item.billId ? [item.billId] : [])));
+const BILL_ITEMS = DEMO_BILLS_ACTIVE.filter(
+  (bill) => BILL_IDS_THIS_MONTH.has(bill.id) && !MOVED_BILLS.has(bill.id),
+).map((bill) => ({ id: bill.id, name: bill.name, amount: billMonth(bill).toFixed(4) }));
+const BILLS_EXCLUDING_DEBTS = sum(BILL_ITEMS.map((item) => item.amount));
+const DEBT_PAYMENTS = sum(DEBT_PAYMENT_ITEMS.map((item) => item.amount));
+const AUGUST_ENVELOPES = DEMO_ENVELOPES.filter((envelope) => envelope.period === '2026-08');
+
+export const DEMO_BREAKDOWN = {
+  bills: {
+    amount: BILLS_EXCLUDING_DEBTS.toFixed(4),
+    items: BILL_ITEMS,
+    notCounted: [
+      ...DEMO_BILLS_ACTIVE.filter((bill) => !BILL_IDS_THIS_MONTH.has(bill.id)).map((bill) => ({
+        id: bill.id,
+        name: bill.name,
+        reason: 'NOTHING_THIS_MONTH',
+      })),
+      ...DEMO_BILLS.filter((bill) => !bill.active).map((bill) => ({
+        id: bill.id,
+        name: bill.name,
+        reason: 'ARCHIVED',
+      })),
+    ],
+  },
+  envelopes: {
+    amount: ENVELOPES_ALLOCATED.toFixed(4),
+    items: AUGUST_ENVELOPES.filter((envelope) => !envelope.archived)
+      .map((envelope) => ({ id: envelope.id, name: envelope.name, amount: envelope.amount }))
+      .sort(byName),
+    notCounted: AUGUST_ENVELOPES.filter((envelope) => envelope.archived).map((envelope) => ({
+      id: envelope.id,
+      name: envelope.name,
+      reason: 'ARCHIVED',
+    })),
+  },
+  debtPayments: { amount: DEBT_PAYMENTS.toFixed(4), items: DEBT_PAYMENT_ITEMS, notCounted: [] },
+  goals: GOAL_SUMMARY.breakdown.goals,
+};
+const COMMITTED = BILLS_EXCLUDING_DEBTS + ENVELOPES_ALLOCATED + DEBT_PAYMENTS + GOALS_SET_ASIDE;
 const SHORT_LEFT =
   1800 - BILLS_TOTAL - ENVELOPES_ALLOCATED - DEBT_MINIMUMS_NOT_IN_BILLS - GOALS_SET_ASIDE;
 
@@ -1695,6 +1794,10 @@ export const DEMO_PERIOD_SUMMARY = {
   debtPlanExtraExceedsLeft: Number(GOAL_SUMMARY.debtPlanExtra) > LEFT,
   left: LEFT.toFixed(4),
   currency: 'USD',
+  committed: COMMITTED.toFixed(4),
+  billsExcludingDebts: BILLS_EXCLUDING_DEBTS.toFixed(4),
+  debtPayments: DEBT_PAYMENTS.toFixed(4),
+  breakdown: DEMO_BREAKDOWN,
 } as const;
 
 /**

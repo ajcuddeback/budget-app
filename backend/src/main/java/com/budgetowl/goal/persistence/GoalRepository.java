@@ -57,7 +57,8 @@ public interface GoalRepository extends Repository<Goal, UUID> {
             Pageable pageable);
 
     /**
-     * Every unarchived goal in one currency — the goals a month's left-over figure is made of.
+     * Every goal, archived ones included, by name — what a month's left-over figure is made of and
+     * what it leaves out.
      *
      * <p>Bounded by the per-household cap, so it needs no page.
      */
@@ -65,10 +66,7 @@ public interface GoalRepository extends Repository<Goal, UUID> {
             """
             select g from Goal g
             where g.householdId = :householdId
-              and g.archived = false
-              and g.currency = :currency
-            order by g.id asc
+            order by lower(g.name) asc, g.id asc
             """)
-    List<Goal> findUnarchivedInCurrency(
-            @Param("householdId") UUID householdId, @Param("currency") String currency);
+    List<Goal> findAllForHousehold(@Param("householdId") UUID householdId);
 }

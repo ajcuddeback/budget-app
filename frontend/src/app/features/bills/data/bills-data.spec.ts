@@ -16,6 +16,7 @@ import {
   buildPaidRecord,
   buildScheduleRequest,
   clearUnusedParameters,
+  markPaidAccount,
   patchIsEmpty,
   scheduleFormFrom,
 } from './bill-patch';
@@ -32,7 +33,7 @@ import { BillsService } from './bills.service';
 import { IncomeService } from './income.service';
 import { applyScheduleKind, buildScheduleGroup } from './schedule-form';
 import { scheduleSaid } from './schedule-text';
-import { Schedule, isoWeekday, scheduleKindKey } from './schedule.models';
+import { Schedule, isoWeekday, scheduleKindKey, weekdayOf } from './schedule.models';
 import { PeriodSummaryService } from './summary.service';
 
 const MONTHLY: Schedule = {
@@ -129,6 +130,8 @@ const billForm = (overrides: Partial<BillFormValue> = {}): BillFormValue => ({
   amountVaries: false,
   tolerance: '',
   schedule: schedule(),
+  startDate: '',
+  paidFromAccountId: '',
   ...overrides,
 });
 
@@ -203,6 +206,15 @@ describe('clearUnusedParameters', () => {
       dayOfMonth: '6',
       month: '',
     });
+  });
+});
+
+describe('weekdayOf', () => {
+  it('names the weekday a first payment falls on', () => {
+    expect(weekdayOf('2026-12-24')).toBe('THURSDAY');
+    expect(weekdayOf('2026-11-30')).toBe('MONDAY');
+    expect(weekdayOf('2026-11-29')).toBe('SUNDAY');
+    expect(weekdayOf('')).toBeNull();
   });
 });
 
@@ -329,9 +341,102 @@ describe('buildBillCreate', () => {
     expect('tolerance' in buildBillCreate(billForm())).toBe(false);
     expect('amountVaries' in buildBillCreate(billForm())).toBe(false);
   });
+
+  it('sends a start date, and none for a fortnightly bill, which starts on its first payment', () => {
+    expect(buildBillCreate(billForm({ startDate: '2026-12-05' }))).toMatchObject({
+      startDate: '2026-12-05',
+    });
+    expect('startDate' in buildBillCreate(billForm())).toBe(false);
+    const fortnightly = billForm({
+      startDate: '2026-12-05',
+      schedule: schedule({ kind: 'FORTNIGHTLY', dayOfWeek: 'THURSDAY', anchorDate: '2026-12-24' }),
+    });
+    expect('startDate' in buildBillCreate(fortnightly)).toBe(false);
+  });
+});
+
+describe('Paid from on a bill', () => {
+  it('is sent when chosen, and set and cleared by a patch', () => {
+    expect(buildBillCreate(billForm({ paidFromAccountId: 'amex' }))).toMatchObject({
+      paidFromAccountId: 'amex',
+    });
+    expect('paidFromAccountId' in buildBillCreate(billForm())).toBe(false);
+    expect(buildBillPatch(RENT, billForm({ paidFromAccountId: 'amex' }))).toEqual({
+      version: 1,
+      paidFromAccountId: 'amex',
+    });
+    expect(buildBillPatch({ ...RENT, paidFromAccountId: 'amex' }, billForm())).toEqual({
+      version: 1,
+      paidFromAccountId: null,
+    });
+  });
+
+  it('is what Mark paid uses, ahead of the last account, and asks again once archived', () => {
+    expect(markPaidAccount({ ...RENT, paidFromAccountId: 'amex' }, 'checking')).toBe('amex');
+    expect(markPaidAccount(RENT, 'checking')).toBe('checking');
+    expect(
+      markPaidAccount(
+        { ...RENT, paidFromAccountId: 'amex', paidFromAccountArchived: true },
+        'checking',
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('This bill pays off a debt', () => {
+  const debt = {
+    mode: 'create' as const,
+    debtId: '',
+    name: ' Car loan ',
+    type: 'CAR_LOAN',
+    balance: ' 18400 ',
+    balanceDate: '2026-11-29',
+    apr: '6.4',
+  };
+
+  it('creates the debt from the bill, sending only what the household adds', () => {
+    expect(buildBillCreate(billForm({ debt })).paysOffDebt).toEqual({
+      create: {
+        name: 'Car loan',
+        type: 'CAR_LOAN',
+        balance: '18400',
+        balanceDate: '2026-11-29',
+        apr: '6.4',
+      },
+    });
+  });
+
+  it('links an existing debt by id alone, and sends nothing when the box is not ticked', () => {
+    expect(
+      buildBillCreate(billForm({ debt: { ...debt, mode: 'link', debtId: 'd1' } })).paysOffDebt,
+    ).toEqual({
+      debtId: 'd1',
+    });
+    expect('paysOffDebt' in buildBillCreate(billForm({ debt: { ...debt, mode: 'none' } }))).toBe(
+      false,
+    );
+  });
+
+  it('is not offered again on an edit of a bill that already pays off a debt', () => {
+    const linked = { ...RENT, debtId: 'd1', debtName: 'Car loan' };
+    expect('paysOffDebt' in buildBillPatch(linked, billForm({ debt }))).toBe(false);
+    expect(buildBillPatch(RENT, billForm({ debt })).paysOffDebt?.create?.type).toBe('CAR_LOAN');
+  });
 });
 
 describe('buildBillPatch', () => {
+  it('sets and clears a start date', () => {
+    expect(buildBillPatch(RENT, billForm({ startDate: '2026-12-05' }))).toEqual({
+      version: 1,
+      startDate: '2026-12-05',
+    });
+    expect(buildBillPatch({ ...RENT, startDate: '2026-12-05' }, billForm())).toEqual({
+      version: 1,
+      startDate: null,
+    });
+    expect(patchIsEmpty(buildBillPatch({ ...RENT, startDate: null }, billForm()))).toBe(true);
+  });
+
   it('sends only what changed', () => {
     expect(buildBillPatch(RENT, billForm({ expectedAmount: '1250' }))).toEqual({
       version: 1,

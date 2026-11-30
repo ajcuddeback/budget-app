@@ -43,6 +43,16 @@ void main() {
     expect(find.text('Pay from…'), findsOneWidget);
   });
 
+  testWidgets('lists the bills paid with the card and what they come to this month', (
+    tester,
+  ) async {
+    await open(tester);
+
+    await tester.scrollUntilVisible(find.text('Bills paid with this card'), 200);
+    expect(find.text('Streaming'), findsOneWidget);
+    expect(find.textContaining(r'$15.99 this month'), findsOneWidget);
+  });
+
   testWidgets('a viewer reads the card and is offered nothing to do', (tester) async {
     final server = await open(tester, state: 'card-viewer', who: 'viewer');
 
@@ -68,7 +78,7 @@ void main() {
 
     expect(writes(server), [startsWith('POST /api/accounts/')]);
     expect(server.state, 'card-paid');
-    expect(find.text(r'Payment of $80.00 recorded.'), findsOneWidget);
+    expect(find.text(r'Payment of $80.00 recorded.', skipOffstage: false), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
   });
 
@@ -80,7 +90,7 @@ void main() {
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Log it'));
 
     expect(server.state, 'card-interest');
-    expect(find.text(r'Interest of $4.85 logged.'), findsOneWidget);
+    expect(find.text(r'Interest of $4.85 logged.', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('add to debt plan opens on the card’s APR, then says the card is in the plan', (

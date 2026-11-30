@@ -3,7 +3,10 @@ package com.budgetowl.bill.web;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.common.Change;
+import com.budgetowl.common.PayUrl;
+import com.budgetowl.common.PayUrls;
 import com.budgetowl.common.schedule.web.ScheduleRequest;
+import com.budgetowl.debt.domain.Debt;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -35,6 +38,12 @@ public final class BillRequests {
 
     private static final String NOT_BLANK = ".*\\S.*";
 
+    /** A percentage as a statement prints it, as {@code DebtRequests} takes it. */
+    private static final String RATE = "^\\d{1,3}(\\.\\d{1,3})?$";
+
+    private static final String RATE_MESSAGE =
+            "must be a percentage under 1000 with at most 3 decimal places";
+
     private BillRequests() {}
 
     public record CreateBillRequest(
@@ -51,7 +60,15 @@ public final class BillRequests {
              * (docs/memory/gotchas.md).
              */
             Boolean amountVaries,
-            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String tolerance) {
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String tolerance,
+            /** The first day an occurrence can fall on. Optional; checked in the service. */
+            LocalDate startDate,
+            /** The account Mark paid preselects. Optional; resolved in the household. */
+            UUID paidFromAccountId,
+            /** "This bill pays off a debt": create one from the bill, or link one. Optional. */
+            @Valid PaysOffDebtRequest paysOffDebt,
+            /** Where it is paid. Optional; never fetched. */
+            @Size(max = PayUrls.MAX_LENGTH) @PayUrl String payUrl) {
 
         /** Absent means a bill whose amount is what it says it is, which is the common case. */
         public boolean varies() {
@@ -96,8 +113,59 @@ public final class BillRequests {
         /** Retiring a bill: it stops projecting and keeps every period already recorded. */
         private Boolean active;
 
+        private LocalDate startDate;
+
+        private boolean startDateMentioned;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
+
+        public void setStartDate(LocalDate startDate) {
+            this.startDate = startDate;
+            this.startDateMentioned = true;
+        }
+
+        public Change<LocalDate> startDateChange() {
+            return Change.of(startDate, startDateMentioned);
+        }
+
+        private UUID paidFromAccountId;
+
+        private boolean paidFromAccountIdMentioned;
+
+        public void setPaidFromAccountId(UUID paidFromAccountId) {
+            this.paidFromAccountId = paidFromAccountId;
+            this.paidFromAccountIdMentioned = true;
+        }
+
+        public Change<UUID> paidFromAccountIdChange() {
+            return Change.of(paidFromAccountId, paidFromAccountIdMentioned);
+        }
+
+        @Valid private PaysOffDebtRequest paysOffDebt;
+
+        public void setPaysOffDebt(PaysOffDebtRequest paysOffDebt) {
+            this.paysOffDebt = paysOffDebt;
+        }
+
+        public PaysOffDebtRequest paysOffDebt() {
+            return paysOffDebt;
+        }
+
+        @Size(max = PayUrls.MAX_LENGTH)
+        @PayUrl
+        private String payUrl;
+
+        private boolean payUrlMentioned;
+
+        public void setPayUrl(String payUrl) {
+            this.payUrl = payUrl;
+            this.payUrlMentioned = true;
+        }
+
+        public Change<String> payUrlChange() {
+            return Change.of(payUrl, payUrlMentioned);
+        }
 
         public void setName(String name) {
             this.name = name;
@@ -169,6 +237,45 @@ public final class BillRequests {
         @Override
         public String toString() {
             return "UpdateBillRequest[version=" + version + "]";
+        }
+    }
+
+    /**
+     * "This bill pays off a debt": exactly one of {@code debtId} (link one) and {@code create}
+     * (make one from the bill), checked in the service where both are visible.
+     */
+    public record PaysOffDebtRequest(UUID debtId, @Valid DebtFromBillRequest create) {
+
+        /** Redacted — see the class Javadoc. */
+        @Override
+        public String toString() {
+            return "PaysOffDebtRequest[link=" + (debtId != null) + "]";
+        }
+    }
+
+    /**
+     * The debt a bill creates. Its minimum is the bill's amount and its currency the household's,
+     * so neither is here; the household adds the type, the balance with its date, and the rate.
+     *
+     * @param name optional: absent takes the bill's
+     */
+    public record DebtFromBillRequest(
+            @Size(max = Debt.NAME_MAX_LENGTH)
+                    @Pattern(
+                            regexp = NOT_BLANK,
+                            flags = Pattern.Flag.DOTALL,
+                            message = "must not be blank")
+                    String name,
+            @NotBlank @Size(max = 40) String type,
+            @Size(max = Debt.SERVICER_MAX_LENGTH) String servicer,
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String balance,
+            @NotNull LocalDate balanceDate,
+            @NotNull @Pattern(regexp = RATE, message = RATE_MESSAGE) String apr) {
+
+        /** Redacted — see the class Javadoc. */
+        @Override
+        public String toString() {
+            return "DebtFromBillRequest[type=" + type + "]";
         }
     }
 

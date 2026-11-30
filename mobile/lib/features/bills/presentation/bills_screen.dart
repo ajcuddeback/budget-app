@@ -14,6 +14,7 @@ import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
@@ -25,6 +26,7 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/snapshots.dart';
 import 'package:budget_owl/shared/widgets/grouped_row.dart' show ActionsHeading;
+import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
@@ -45,8 +47,9 @@ import 'package:material_ui/material_ui.dart';
 /// - **A bill has 0..n occurrences this month**, each its own row addressed by its due date. **Mark
 ///   paid is the only control in the open**, on a `DUE` row; the corrections are behind *Correct
 ///   this*. *Forget* is offered only on a recorded occurrence, with a confirmation.
-/// - **Mark paid records the payment in the account this person last paid a bill from** (money-flow
-///   step 1), and a paid row says "Paid from …", which opens the transaction.
+/// - **Mark paid records the payment in the bill's own Paid from account, else the one this person
+///   last paid a bill from** (money-flow step 1), and a paid row says "Paid from …", which opens
+///   the transaction. A bill whose own account is archived opens the payment sheet instead.
 /// - **Owed is a balance, not part of the subtraction**; the fourth term is the minimums not
 ///   already a bill row.
 /// - **A `VIEWER` sees every figure and no write control.**
@@ -69,6 +72,9 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
 
   /// The row a request is in flight for, so only its own controls go quiet.
   String? _busy;
+
+  /// "Show bills paid from": `''` for every bill.
+  String _accountFilter = '';
 
   BillsQuery get _query => BillsQuery(_period);
 
@@ -144,14 +150,22 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
           account.id,
       ]);
 
-  Future<void> _markPaid(Bill bill, BillOccurrence occurrence) => _run(
-    _rowId(occurrence),
-    bill.name,
-    () => ref
-        .read(billsWriterProvider)
-        .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: _lastPaidFrom(bill)),
-    context.l10n.bills_markedPaid,
-  );
+  Future<void> _markPaid(Bill bill, BillOccurrence occurrence) async {
+    final account = bill.markPaidAccount(_lastPaidFrom(bill));
+    if (account == null) {
+      // The bill's own account is archived: ask for another rather than guess.
+      await _openSheet(RecordPaymentSheet(bill: bill, occurrence: occurrence));
+      return;
+    }
+    await _run(
+      _rowId(occurrence),
+      bill.name,
+      () => ref
+          .read(billsWriterProvider)
+          .markPaid(bill.id, occurrence.dueDate, paidFromAccountId: account),
+      context.l10n.bills_markedPaid,
+    );
+  }
 
   Future<void> _refresh() => Future.wait([
     ref.read(billsProvider(_query).notifier).refresh(),
@@ -236,9 +250,13 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                   canWrite: canWrite,
                   busy: _busy,
                   onAdd: () => _openSheet(
-                    BillSheet(categories: categories, currency: data.summary.currency),
+                    BillSheet(
+                      categories: categories,
+                      accounts: accounts,
+                      currency: data.summary.currency,
+                    ),
                   ),
-                  onBillActions: (bill) => _billActions(bill, categories),
+                  onBillActions: (bill) => _billActions(bill, categories, accounts),
                   onMarkPaid: _markPaid,
                   onCorrect: _correct,
                   onUnmap: (bill, mapping) => _run(
@@ -254,6 +272,8 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     l.bills_restored,
                   ),
                   onDelete: _deleteBill,
+                  accountFilter: _accountFilter,
+                  onFilter: (id) => setState(() => _accountFilter = id),
                 ),
                 _OwedCard(summary: data.summary),
                 _EnvelopesCard(summary: data.summary),
@@ -321,7 +341,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     }
   }
 
-  Future<void> _billActions(Bill bill, List<Category> categories) async {
+  Future<void> _billActions(Bill bill, List<Category> categories, List<Account> accounts) async {
     final l = context.l10n;
     final choice = await showModalBottomSheet<_BillAction>(
       useRootNavigator: true,
@@ -332,7 +352,14 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     if (choice == null || !mounted) return;
     switch (choice) {
       case _BillAction.edit:
-        await _openSheet(BillSheet(bill: bill, categories: categories, currency: bill.currency));
+        await _openSheet(
+          BillSheet(
+            bill: bill,
+            categories: categories,
+            accounts: accounts,
+            currency: bill.currency,
+          ),
+        );
       case _BillAction.recordPayment:
         await _openSheet(RecordPaymentSheet(bill: bill));
       case _BillAction.retire:
@@ -471,7 +498,7 @@ class _PeriodBar extends StatelessWidget {
   }
 }
 
-/// 1. What's left — the one figure the page is for, its five terms, and what it means.
+/// 1. What's left — the one figure the page is for, what it is made of, and what it means.
 class _LeftCard extends StatelessWidget {
   const _LeftCard({required this.summary});
 
@@ -504,15 +531,25 @@ class _LeftCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: SpaceTokens.s2),
-        // The five terms beside the figure, so a plan counted twice is visible, not hidden.
         FigureLine(label: l.bills_termIncome, figure: AmountText(s.money(s.income))),
-        FigureLine(label: l.bills_termBills, figure: AmountText(s.money(s.bills))),
-        FigureLine(label: l.bills_termEnvelopes, figure: AmountText(s.money(s.envelopesAllocated))),
-        FigureLine(
-          label: l.bills_termDebtMinimums,
-          figure: AmountText(s.money(s.debtMinimumsNotInBills)),
-        ),
-        FigureLine(label: l.bills_termGoals, figure: AmountText(s.money(s.goalsSetAside))),
+        if (s.committed != null && s.breakdown != null) ...[
+          // ADR-0049: income less one committed figure, whose four parts open their items.
+          FigureLine(label: l.bills_committed, figure: AmountText(s.money(s.committed!))),
+          CommittedParts(summary: s),
+        ] else ...[
+          // A server older than 0.5.0: the terms beside the figure, so a plan counted twice is
+          // visible, not hidden.
+          FigureLine(label: l.bills_termBills, figure: AmountText(s.money(s.bills))),
+          FigureLine(
+            label: l.bills_termEnvelopes,
+            figure: AmountText(s.money(s.envelopesAllocated)),
+          ),
+          FigureLine(
+            label: l.bills_termDebtMinimums,
+            figure: AmountText(s.money(s.debtMinimumsNotInBills)),
+          ),
+          FigureLine(label: l.bills_termGoals, figure: AmountText(s.money(s.goalsSetAside))),
+        ],
         CardNote(l.bills_goalsNote),
         if (s.debtPlanExtraExceedsLeft && s.debtPlanExtra != null)
           CardNote(l.bills_debtExtraExceedsLeft(money(s.debtPlanExtra!), money(s.left))),
@@ -755,6 +792,8 @@ class _BillsCard extends StatelessWidget {
     required this.onUnmap,
     required this.onRestore,
     required this.onDelete,
+    required this.accountFilter,
+    required this.onFilter,
   });
 
   final BillsPage page;
@@ -768,11 +807,18 @@ class _BillsCard extends StatelessWidget {
   final void Function(Bill bill) onRestore;
   final void Function(Bill bill) onDelete;
 
+  /// `''` for every bill; else the account whose bills are shown.
+  final String accountFilter;
+  final ValueChanged<String> onFilter;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final locale = context.localeName;
-    final active = page.active;
+    final group = page.byAccount.where((g) => g.accountId == accountFilter).firstOrNull;
+    final active = group == null
+        ? page.active
+        : page.active.where((b) => b.paidFromAccountId == group.accountId).toList();
     final retired = page.retired;
     Money money(String wire) => Money.fromWire(wire, page.currency);
     return PlanCard(
@@ -803,6 +849,37 @@ class _BillsCard extends StatelessWidget {
               ),
             ),
           ),
+          if (page.byAccount.isNotEmpty) ...[
+            const SizedBox(height: SpaceTokens.s3),
+            DropdownButtonFormField<String>(
+              key: ValueKey('bills-by-account-${group?.accountId}'),
+              initialValue: group?.accountId ?? '',
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l.bills_byAccount_label),
+              items: [
+                DropdownMenuItem(value: '', child: Text(l.bills_byAccount_all)),
+                for (final g in page.byAccount)
+                  DropdownMenuItem(
+                    value: g.accountId,
+                    child: Text(
+                      g.archived ? l.bills_paidFromArchived(g.accountName) : g.accountName,
+                    ),
+                  ),
+              ],
+              onChanged: (id) => onFilter(id ?? ''),
+            ),
+            if (group != null) ...[
+              const SizedBox(height: SpaceTokens.s2),
+              // The figure is the server's, by the rule the bills total uses.
+              Sentence(
+                l.bills_byAccount_summary(
+                  group.accountName,
+                  active.map((b) => b.name).join(', '),
+                  context.money(money(group.total)),
+                ),
+              ),
+            ],
+          ],
           for (final bill in active)
             _BillBlock(
               bill: bill,
@@ -886,6 +963,11 @@ class _BillBlock extends StatelessWidget {
             busy: busy == bill.id,
             lines: [
               scheduleSaid(l, bill.schedule, locale),
+              if (bill.startDate != null) l.bills_startsOnLine(context.date(bill.startDate!)),
+              if (bill.paidFromAccountName != null && bill.paidFromAccountArchived)
+                l.bills_paidFromArchivedLine(bill.paidFromAccountName!)
+              else if (bill.paidFromAccountName != null)
+                l.moneyFlow_paidFrom(bill.paidFromAccountName!),
               if (bill.categoryName != null && bill.categoryParentName == null)
                 bill.categoryName!
               else if (bill.categoryName != null)
@@ -898,6 +980,7 @@ class _BillBlock extends StatelessWidget {
             onActions: canWrite ? onActions : null,
             actionsLabel: l.transactions_actionsFor(bill.name),
           ),
+          PayLink(url: bill.payAtUrl, host: bill.payAtHost),
           for (final mapping in bill.mappings)
             _MappingLine(
               bill: bill,
@@ -1058,6 +1141,9 @@ class _OccurrenceRow extends StatelessWidget {
               Tag(context.message(o.status.messageKey)),
               if (o.overdue) Tag(l.bills_overdue, strong: true),
               if (o.surprising) Tag(l.bills_surprising, strong: true),
+              // A start date never removes a record; it says so instead.
+              if (o.beforeStart && bill.startDate != null)
+                Tag(l.bills_beforeStart(context.date(bill.startDate!))),
               // A figure somebody asserted is never shown as one the app inferred.
               if (o.recorded) Tag(context.message(o.sourceKey)),
               if (skipped)

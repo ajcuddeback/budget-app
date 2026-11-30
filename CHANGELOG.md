@@ -52,6 +52,30 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   under _Interest & fees_. A card can now have a credit limit, statement day, due day and APR, and
   **Add to debt plan** puts it in the plan owing what the card owes. See
   [Pay a credit card](userguide/features/pay-a-credit-card.md).
+- **A bill can start on a date**, on the web and on the phone: nothing is due before **Starts on**,
+  so a bill that starts next month adds nothing to this month's bills, what's left, the check-in
+  or Home. An every-other-week bill's date is now its **First payment**, and it is never due before
+  it. (#47)
+- **A bill says which account or card it's paid from**, on the web and on the phone. **Mark paid**
+  uses it, and you can pick another for one payment; a payment keeps the account it really used.
+  **Show bills paid from** lists one account's bills and what they come to this month, and a
+  card's page lists the bills paid with it. A bill paid on a card becomes an unpaid purchase on
+  the card. If the account is archived, the bill still names it and Mark paid asks for another.
+  (#52)
+- **Set up the debt a bill pays off from the bill itself**, on the web and on the phone: tick
+  **This bill pays off a debt**, then **Create the debt now** (its name and minimum come from the
+  bill; you add the type, balance and rate) or **Link a debt you already have**. The bill and the
+  debt are saved together, so the amount is entered once. (#45)
+- **Save where you pay a bill or a debt**, on the web and on the phone: **Where to pay** takes the
+  web address, and the bill, Home's Coming up, the check-in and the debt's page say **Pay at** and
+  the site. It opens in a new tab, or the phone's own browser. Only `https://` addresses are
+  accepted, or `http://` to a computer on your own network; Budget Owl never visits them. (#49)
+- **What's left is your income less one figure: Committed this month**, on Bills & income and
+  Home, on the web and on the phone. Committed has four parts — Bills, Envelopes, Debt payments
+  and Goals — and each opens to what's in it. A bill that pays off a debt is listed under Debt
+  payments with its debt, beside every other debt's minimum. A part at $0.00 with goals, envelopes,
+  bills or debts behind it says why — nothing planned this month, another currency, or archived —
+  and links to where to change it. (#53)
 
 - **The Android app now comes from GitHub Releases, and Obtainium keeps it up to date.** Each
   release attaches `budget-owl-<version>.apk`, signed with the project's own release key, and its
@@ -82,6 +106,16 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - Purchases on a card recorded before this version are not listed as unpaid; the card's balance is
   unchanged and paying the whole balance still pays them. Debts already linked to a card keep their
   own balance. Update the server before the phone.
+- Existing bills have no start date and fall on the same dates as before, except an
+  every-other-week bill counted from a date still in the future: it now starts on that date, so
+  the weeks before it stop showing it as due. A payment you recorded before it is kept and counted,
+  and says so.
+- No existing bill has a **Paid from** account until you choose one, so Mark paid works as before.
+- No bill or debt has a **Where to pay** address until you add one. Upgrade the server before the
+  phone: an older server refuses a save from a new phone that includes an address.
+- **What's left is unchanged to the cent** after upgrading; it is only grouped differently. A bill
+  linked to a debt moves from Bills to Debt payments, so Bills goes down by what Debt payments
+  goes up. An older phone keeps showing the five figures it showed before.
 - **once, on each Android phone, sign out, uninstall Budget Owl and install it again
   with Obtainium.** Every earlier APK was signed with the key of the computer that built it, so the
   signed release cannot install over it. Uninstalling erases only the app's copy on the phone;

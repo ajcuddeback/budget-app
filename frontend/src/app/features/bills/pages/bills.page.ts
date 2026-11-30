@@ -13,12 +13,16 @@ import { currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
+import { PayLinkComponent } from '../../../shared/components/pay-link.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
+import { Debt } from '../../debt/data/debt.models';
+import { DebtsService } from '../../debt/data/debts.service';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import { BillDialogComponent } from '../components/bill-dialog.component';
+import { CommittedPartsComponent } from '../components/committed-parts.component';
 import { IncomeDialogComponent } from '../components/income-dialog.component';
 import { PaycheckDialogComponent } from '../components/paycheck-dialog.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
@@ -33,9 +37,11 @@ import {
   buildIncomePatch,
   buildMarkPaidRecord,
   buildPaidRecord,
+  markPaidAccount,
   patchIsEmpty,
 } from '../data/bill-patch';
 import {
+  AccountBills,
   Bill,
   BillOccurrence,
   IncomeSource,
@@ -114,10 +120,12 @@ type PendingAction =
     NoHouseholdComponent,
     ConfirmDialogComponent,
     BillDialogComponent,
+    CommittedPartsComponent,
     IncomeDialogComponent,
     PaycheckDialogComponent,
     RecordPaymentComponent,
     RetireIncomeComponent,
+    PayLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bills.page.html',
@@ -129,6 +137,7 @@ export class BillsPage {
   private readonly summaries = inject(PeriodSummaryService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly accountsService = inject(AccountsService);
+  private readonly debtsService = inject(DebtsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly checkIns = inject(CheckInService);
@@ -156,6 +165,7 @@ export class BillsPage {
   protected readonly incomeTotal = signal<string | null>(null);
   protected readonly categories = signal<readonly Category[]>([]);
   protected readonly accounts = signal<readonly Account[]>([]);
+  protected readonly debts = signal<readonly Debt[]>([]);
 
   protected readonly canWrite = computed(() => {
     const role = this.auth.membership()?.role;
@@ -272,12 +282,15 @@ export class BillsPage {
       return;
     }
     try {
-      const [categories, accounts] = await Promise.all([
+      const [categories, accounts, debts] = await Promise.all([
         firstValueFrom(this.categoriesService.list()),
         firstValueFrom(this.accountsService.list()),
+        // Only for "This bill pays off a debt": the page reads without it.
+        firstValueFrom(this.debtsService.list()).catch(() => null),
       ]);
       this.categories.set(categories.content);
       this.accounts.set(accounts.content);
+      this.debts.set(debts?.debts ?? []);
       await this.readPeriod();
       this.noHousehold.set(false);
     } catch (thrown) {
@@ -306,6 +319,10 @@ export class BillsPage {
       firstValueFrom(this.summaries.get(period)),
     ]);
     this.allBills.set(bills.content);
+    this.byAccount.set(bills.byAccount ?? []);
+    if (!this.byAccount().some((group) => group.accountId === this.accountFilter())) {
+      this.accountFilter.set('');
+    }
     this.billTotals.set({
       total: bills.total,
       outstanding: bills.outstanding,
@@ -372,6 +389,11 @@ export class BillsPage {
       }
       this.billDialog.set(null);
       await this.reload();
+      if (form.debt && form.debt.mode !== 'none') {
+        // A debt was created or linked with the bill: the list the form offers has changed.
+        const debts = await firstValueFrom(this.debtsService.list()).catch(() => null);
+        this.debts.set(debts?.debts ?? this.debts());
+      }
     } catch (thrown) {
       this.dialogError.set(asApiError(thrown));
     } finally {
@@ -389,18 +411,50 @@ export class BillsPage {
    * a bank app.
    */
   protected async markPaid(bill: Bill, occurrence: BillOccurrence): Promise<void> {
+    const account = markPaidAccount(bill, this.lastPaidFrom());
+    if (account === null) {
+      // The bill's own account is archived: ask for another rather than guess.
+      this.openPayment(bill, occurrence);
+      return;
+    }
     await this.run(
       occurrenceId(occurrence),
       bill.name,
       () =>
-        this.bills.record(
-          bill.id,
-          occurrence.dueDate,
-          buildMarkPaidRecord(new Date(), this.lastPaidFrom()),
-        ),
+        this.bills.record(bill.id, occurrence.dueDate, buildMarkPaidRecord(new Date(), account)),
       'bills.markedPaid',
     );
   }
+
+  /** What the payment sheet preselects: the bill's own account, else this person's last one. */
+  protected readonly paymentAccount = computed(() => {
+    const target = this.paymentDialog();
+    return target ? (markPaidAccount(target.bill, this.lastPaidFrom()) ?? '') : '';
+  });
+
+  // ----------------------------------------------------------------------- bills by account
+
+  /** `''` for every bill; otherwise the account whose bills are shown. */
+  protected readonly accountFilter = signal('');
+  protected readonly byAccount = signal<readonly AccountBills[]>([]);
+  protected readonly shownBills = computed(() => {
+    const filter = this.accountFilter();
+    return filter === ''
+      ? this.activeBills()
+      : this.activeBills().filter((bill) => bill.paidFromAccountId === filter);
+  });
+  protected readonly filteredAccount = computed(
+    () => this.byAccount().find((group) => group.accountId === this.accountFilter()) ?? null,
+  );
+  protected filterBy(event: Event): void {
+    this.accountFilter.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected readonly filteredNames = computed(() =>
+    this.shownBills()
+      .map((bill) => bill.name)
+      .join(', '),
+  );
 
   protected async skip(bill: Bill, occurrence: BillOccurrence): Promise<void> {
     await this.run(
