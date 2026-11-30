@@ -55,6 +55,42 @@ skipped one contributes nothing. The outstanding figure is reported alongside, s
 left = income − bills − envelopesAllocated − debtMinimumsNotInBills − goalsSetAside
 ```
 
+### Committed this month
+
+ADR-0048. The page states the same subtraction as one figure and its parts:
+
+```
+committed           = billsExcludingDebts + envelopesAllocated + debtPayments + goalsSetAside
+left                = income − committed
+debtPayments        = debtMinimumsNotInBills + Σ month amount of each moved bill
+billsExcludingDebts = bills − Σ month amount of each moved bill
+```
+
+- **A moved bill** is one this month's `bills` term carries (a non-skipped occurrence) and that an
+  unarchived, unpaid debt in the base currency names as its `bill_id`. Those are exactly the debts
+  `debtMinimumsNotInBills` leaves out. It moves at what `bills` counted for it, paid at what was
+  paid, so `committed` and `left` are unchanged to the cent. A bill linked to any other debt stays
+  under Bills.
+- **Debt payments lists every unarchived, unpaid base-currency debt**: a moved bill's debt at the
+  bill's amount, named with the bill, and every other at its minimum.
+- **Each line has a breakdown** (`breakdown.bills`, `.envelopes`, `.debtPayments`, `.goals`): its
+  `amount`, the `items` that make it up (each `id`, `name`, `amount`, and for a debt payment the
+  `billId` and `billName`), and `notCounted`: items of that kind that add nothing, each with a
+  `reason`. Items sum to the line.
+
+| Line          | `NOTHING_THIS_MONTH`                                                    | `OTHER_CURRENCY`      | `ARCHIVED`         |
+| ------------- | ----------------------------------------------------------------------- | --------------------- | ------------------ |
+| Bills         | listed, and nothing due or every date skipped                           | —                     | a retired bill     |
+| Envelopes     | an amount of zero; or none this month, listing the latest earlier month's | —                   | an archived one    |
+| Debt payments | a minimum of zero and no bill moved                                     | a debt in another one | an archived debt   |
+| Goals         | the month's share is zero (no plan yet, a plan from a later month, reached) | a goal in another one | an archived goal |
+
+- **A $0 line with `notCounted` says why**, each item with its reason and a link to where it is
+  changed: a bill on this page, `/envelopes`, the debt's page, the goal's page. A $0 line with
+  nothing behind it says nothing more.
+- **The fields are new and optional.** `bills`, `envelopesAllocated`, `debtMinimumsNotInBills`,
+  `goalsSetAside` and `left` keep their meaning, so an older phone shows what it showed.
+
 **The fifth term arrived with slice 11** (`goals.md`, decision 2):
 
 ```
@@ -359,8 +395,10 @@ day an undated pay change or retirement takes effect) take the same field, and a
 `/bills` — headed **Bills & income**, reached from **Bills** in the nav, with four blocks in the order the designs show them, under a month
 picker (previous / next) that every block follows at once:
 
-1. **What's left** — the one figure the page is for, with its three terms beneath it, and a
-   secondary line reading "£266.00 of £1,200.00 still to pay" — a sentence rather than the two
+1. **What's left** — the one figure the page is for, with **Income** and **Committed this month**
+   beneath it, and the four parts of committed (**Bills**, **Envelopes**, **Debt payments**,
+   **Goals**), each opening its breakdown in place (see
+   [Committed this month](#committed-this-month)). Then a secondary line reading "£266.00 of £1,200.00 still to pay" — a sentence rather than the two
    figures with a slash between them, which reads as a ratio. The card also says in so many words
    that bills count whether or not they are paid: the headline not moving when you tick one off
    is correct, and is the thing people misread. It comes from
@@ -397,12 +435,12 @@ picker (previous / next) that every block follows at once:
 5. **Owed** — the fourth block, added by slice 10 and linking to `/debt-plan`: `owed`, `debtCount`,
    and the counted-once sentence in the household's own language (*"Minimums · each counted once
    here (the car payment is its bill row) — £645"*). The **What's left** card shows
-   `debtMinimumsNotInBills` as its fourth term beside the other three, so the subtraction is
-   visible rather than mysterious. The card and the headline both come from
+   `debtPayments` as **Debt payments**, so the car payment is listed with its debt. The card and
+   the headline both come from
    `GET /api/periods/{period}/summary`, which composes them from the debt service — so the page
    cannot show an Owed card its own headline disagrees with.
 6. **Goals** — slice 11 adds no block, only the fifth term. The **What's left** card shows
-   `goalsSetAside` as **Goals** beside the other four, with a one-line note on how a goal counts.
+   `goalsSetAside` as **Goals**, with a one-line note on how a goal counts.
    When `debtPlanExtraExceedsLeft` is set, the card says so in a sentence. The goals themselves
    are on `/goals`.
 

@@ -408,7 +408,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "household",
@@ -927,7 +952,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "household",
@@ -1446,7 +1496,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "household",
@@ -2238,7 +2313,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "EUR"
+      "currency" : "EUR",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "renamed",
@@ -2795,7 +2895,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "prefs-saved",
@@ -3342,7 +3467,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "grace-owner",
@@ -3928,7 +4078,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "grace-demoted",
@@ -4587,7 +4762,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "oidc-on",
@@ -5178,7 +5378,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "admin-stale",
@@ -5812,7 +6037,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "oidc-proven",
@@ -6344,7 +6594,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "proof-withdrawn",

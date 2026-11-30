@@ -1,6 +1,9 @@
 package com.budgetowl.debt.service;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * The four debt figures the Bills &amp; Income period summary carries, and the one it subtracts.
@@ -29,13 +32,40 @@ import com.budgetowl.common.Money;
  *     currency, or null with no plan or one below its minimums. <b>Reported, never subtracted</b>:
  *     slice 11's decision 3 keeps goals and the plan uncoupled, and the summary only says so in
  *     words when this exceeds what is left (docs/features/goals.md)
+ * @param shares each base-currency debt in the plan, by name, summed into {@code minimums}
+ * @param notCounted the debts that add nothing this month, and why (ADR-0048)
  */
 public record DebtFigures(
-        Money owed, int count, Money minimums, Money minimumsNotInBills, Money planExtra) {
+        Money owed,
+        int count,
+        Money minimums,
+        Money minimumsNotInBills,
+        Money planExtra,
+        List<Share> shares,
+        List<MonthTerm.NotCounted> notCounted) {
+
+    public DebtFigures {
+        shares = List.copyOf(shares);
+        notCounted = List.copyOf(notCounted);
+    }
 
     /** Redacted: four amounts, and one of them is everything the household owes. */
     @Override
     public String toString() {
         return "DebtFigures[count=" + count + "]";
+    }
+
+    /**
+     * One debt's minimum, and the bill that carries it this month.
+     *
+     * @param carriedBy the bill this month's bills term carries it as, or null when the minimum is
+     *     in {@code minimumsNotInBills}
+     */
+    public record Share(UUID debtId, String name, Money minimum, UUID carriedBy) {
+
+        @Override
+        public String toString() {
+            return "Share[debtId=" + debtId + "]";
+        }
     }
 }

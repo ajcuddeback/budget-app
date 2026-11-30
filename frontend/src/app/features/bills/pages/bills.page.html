@@ -48,35 +48,50 @@
           </span>
         </p>
 
-        <!-- The three terms, so a plan counted twice — rent as a bill *and* an envelope — is
-             visible rather than hidden. -->
-        <dl class="cluster terms">
-          <div>
-            <dt>{{ 'bills.termIncome' | t }}</dt>
-            <dd>{{ sums.income | money: sums.currency }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'bills.termBills' | t }}</dt>
-            <dd>{{ sums.bills | money: sums.currency }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'bills.termEnvelopes' | t }}</dt>
-            <dd>{{ sums.envelopesAllocated | money: sums.currency }}</dd>
-          </div>
-          <!-- The fourth term (debt-plan.md, decision 2). Shown beside the other three so the
+        @if (sums.breakdown && sums.committed; as committed) {
+          <!-- ADR-0048: income less one committed figure, whose four parts open their items. -->
+          <dl class="totals">
+            <div>
+              <dt>{{ 'bills.termIncome' | t }}</dt>
+              <dd>{{ sums.income | money: sums.currency }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'bills.committed' | t }}</dt>
+              <dd>{{ committed | money: sums.currency }}</dd>
+            </div>
+          </dl>
+          <app-committed-parts [breakdown]="sums.breakdown" [currency]="sums.currency" />
+        } @else {
+          <!-- The terms, from a server older than 0.5.0, so a plan counted twice — rent as a bill
+             *and* an envelope — is visible rather than hidden. -->
+          <dl class="cluster terms">
+            <div>
+              <dt>{{ 'bills.termIncome' | t }}</dt>
+              <dd>{{ sums.income | money: sums.currency }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'bills.termBills' | t }}</dt>
+              <dd>{{ sums.bills | money: sums.currency }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'bills.termEnvelopes' | t }}</dt>
+              <dd>{{ sums.envelopesAllocated | money: sums.currency }}</dd>
+            </div>
+            <!-- The fourth term (debt-plan.md, decision 2). Shown beside the other three so the
                subtraction is explainable on the page rather than mysterious: only the minimums no
                bill row already carries come off, which is how a card's minimum is counted once. -->
-          <div>
-            <dt>{{ 'bills.termDebtMinimums' | t }}</dt>
-            <dd>{{ sums.debtMinimumsNotInBills | money: sums.currency }}</dd>
-          </div>
-          <!-- The fifth term (goals.md, decision 2): each goal counts the greater of its plan and
+            <div>
+              <dt>{{ 'bills.termDebtMinimums' | t }}</dt>
+              <dd>{{ sums.debtMinimumsNotInBills | money: sums.currency }}</dd>
+            </div>
+            <!-- The fifth term (goals.md, decision 2): each goal counts the greater of its plan and
                what was recorded for the month, so setting money aside never makes this go up. -->
-          <div>
-            <dt>{{ 'bills.termGoals' | t }}</dt>
-            <dd>{{ sums.goalsSetAside | money: sums.currency }}</dd>
-          </div>
-        </dl>
+            <div>
+              <dt>{{ 'bills.termGoals' | t }}</dt>
+              <dd>{{ sums.goalsSetAside | money: sums.currency }}</dd>
+            </div>
+          </dl>
+        }
         <p class="card-note">{{ 'bills.goalsNote' | t }}</p>
         <!-- Decision 3: the debt plan's extra is the household's own figure and is never taken off
              here. When it is more than what is left, the page says so in words and changes
@@ -477,7 +492,7 @@
 
         <ul class="bills">
           @for (bill of shownBills(); track bill.id) {
-            <li class="bill">
+            <li class="bill" [id]="'bill-' + bill.id">
               <div class="bill-head">
                 <div class="bill-naming">
                   <p class="row-title">{{ bill.name }}</p>
@@ -788,7 +803,7 @@
         <p class="card-note">{{ 'bills.retiredNote' | t }}</p>
         <ul class="rows">
           @for (bill of retiredBills(); track bill.id) {
-            <li class="row retired" [class.is-busy]="busyId() === bill.id">
+            <li class="row retired" [id]="'bill-' + bill.id" [class.is-busy]="busyId() === bill.id">
               <span class="row-main">
                 <span class="row-title">{{ bill.name }}</span>
                 <span class="row-sub">{{ said(bill.schedule) }}</span>

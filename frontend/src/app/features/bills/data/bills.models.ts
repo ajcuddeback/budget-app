@@ -419,6 +419,50 @@ export interface PeriodSummary {
   /** Negative when the month does not add up. Never clamp it. */
   left: string;
   currency: string;
+  /**
+   * `income − left`, as one figure with four parts (ADR-0048). Absent from a server older than
+   * 0.5.0, so every reader falls back to the five terms above.
+   */
+  committed?: string;
+  /** `bills` less the bills that pay a debt's minimum. */
+  billsExcludingDebts?: string;
+  /** Every debt's payment this month: by its bill, or at its minimum. */
+  debtPayments?: string;
+  breakdown?: CommittedBreakdown;
+}
+
+/** Why an item adds nothing to the month. A reason this client does not know shows no words. */
+export type NotCountedReason = 'NOTHING_THIS_MONTH' | 'OTHER_CURRENCY' | 'ARCHIVED';
+
+export interface CommittedItem {
+  id: string;
+  name: string;
+  amount: string;
+}
+
+export interface NotCountedItem {
+  id: string;
+  name: string;
+  reason: NotCountedReason | string;
+}
+
+export interface CommittedLine {
+  amount: string;
+  items: CommittedItem[];
+  notCounted: NotCountedItem[];
+}
+
+export interface DebtPaymentItem extends CommittedItem {
+  /** The bill that pays it this month, or `null` when it counts at its minimum. */
+  billId: string | null;
+  billName: string | null;
+}
+
+export interface CommittedBreakdown {
+  bills: CommittedLine;
+  envelopes: CommittedLine;
+  debtPayments: CommittedLine & { items: DebtPaymentItem[] };
+  goals: CommittedLine;
 }
 
 /** Whether a figure the server sent is negative, read from its sign and never from a parse. */

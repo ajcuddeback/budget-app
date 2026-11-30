@@ -520,6 +520,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_choose => 'Choose…';
 
   @override
+  String get bills_committed => 'Committed this month';
+
+  @override
+  String get bills_committed_bills => 'Bills';
+
+  @override
+  String get bills_committed_debtPayments => 'Debt payments';
+
+  @override
+  String get bills_committed_envelopes => 'Envelopes';
+
+  @override
+  String get bills_committed_goals => 'Goals';
+
+  @override
+  String bills_committed_leftIs(String income, String committed) {
+    return '$income income − $committed committed';
+  }
+
+  @override
+  String get bills_committed_none => 'Nothing here this month.';
+
+  @override
+  String get bills_committed_notCounted => 'Not counted this month:';
+
+  @override
+  String bills_committed_paidBy(String debt, String bill) {
+    return '$debt · paid by $bill';
+  }
+
+  @override
+  String get bills_committed_reason_ARCHIVED => 'archived';
+
+  @override
+  String get bills_committed_reason_NOTHING_THIS_MONTH => 'nothing planned for this month';
+
+  @override
+  String get bills_committed_reason_OTHER_CURRENCY => 'in another currency';
+
+  @override
+  String get bills_committed_zeroWhy => 'Nothing counts here this month:';
+
+  @override
   String get bills_created => 'Bill added.';
 
   @override

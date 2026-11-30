@@ -65,6 +65,17 @@ describe('WhatsLeftCardComponent', () => {
 
     expect(text(fixture)).toContain('£837.00 left to spend');
     expect(text(fixture)).toContain('£266.00 of £1,200.00 still to pay');
+    // A server older than 0.5.0 sends no committed figure, and the card says nothing of one.
+    expect(text(fixture)).not.toContain('committed');
+  });
+
+  it('says what is left is the income less what is committed, as the server sent them', async () => {
+    const fixture = await render(WhatsLeftCardComponent, {
+      summary: { ...SUMMARY, committed: '2363.0000' },
+      monthName: 'November 2026',
+    });
+
+    expect(text(fixture)).toContain('£3,200.00 income − £2,363.00 committed');
   });
 
   it('shows a short month as negative, never clamped', async () => {

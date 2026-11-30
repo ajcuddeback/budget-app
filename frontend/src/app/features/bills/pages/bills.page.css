@@ -46,6 +46,28 @@
   color: var(--color-muted);
 }
 
+/* Income, then what is committed: two lines that read as the subtraction above them. */
+.totals {
+  margin: 0 0 var(--space-2);
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+}
+
+.totals dt {
+  color: var(--color-muted);
+}
+
+.totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
 .account-filter {
   max-inline-size: 24rem;
   margin-block-end: var(--space-3);

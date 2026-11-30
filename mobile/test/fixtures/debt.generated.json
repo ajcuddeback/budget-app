@@ -395,7 +395,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "empty",
@@ -554,7 +579,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "plans",
@@ -1398,7 +1448,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "plans",
@@ -6072,7 +6213,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "plans",
@@ -11043,7 +11275,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "viewer",
@@ -15717,7 +16040,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "viewer",
@@ -20496,7 +20910,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "payment-logged",
@@ -25140,7 +25645,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "payment-logged",
@@ -30469,7 +31065,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "terms-edited",
@@ -35113,7 +35800,98 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1117.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2685.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "645.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "645.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "terms-edited",
@@ -40328,7 +41106,104 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1072.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2730.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "690.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "690.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "debt-added",
@@ -45116,7 +45991,104 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1072.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2730.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "690.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "690.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "debt-added",
@@ -53583,7 +54555,104 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1072.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2730.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "690.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "690.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "estimate-corrected",
@@ -58371,7 +59440,104 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1072.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2730.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "690.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "690.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "estimate-corrected",
@@ -63855,7 +65021,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "stale-added",
@@ -67761,7 +69030,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "stale-added",
@@ -76292,7 +77664,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "stale-confirmed",
@@ -80198,7 +81673,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "stale-confirmed",
@@ -86402,7 +87980,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "snowball",
@@ -90356,7 +92037,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "snowball",
@@ -96602,7 +98386,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "avalanche",
@@ -100508,7 +102395,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "avalanche",
@@ -106689,7 +108679,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "custom",
@@ -110595,7 +112688,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "custom",
@@ -116779,7 +118975,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "custom-moved",
@@ -120691,7 +122990,110 @@
       "debtPlanExtra" : "260.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "custom-moved",
@@ -126436,7 +128838,110 @@
       "debtPlanExtra" : "1355.0000",
       "debtPlanExtraExceedsLeft" : true,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "amount",
@@ -129748,7 +132253,110 @@
       "debtPlanExtra" : "1355.0000",
       "debtPlanExtraExceedsLeft" : true,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "amount",
@@ -136328,7 +138936,110 @@
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "minimums",
@@ -140487,7 +143198,110 @@
       "debtPlanExtra" : "0.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1047.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2755.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "715.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "715.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0004",
+            "name" : "Store card",
+            "amount" : "45.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "minimums",
@@ -147081,7 +149895,104 @@
       "debtPlanExtra" : "45.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1092.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2710.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "670.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "670.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "paid-off",
@@ -151351,7 +154262,104 @@
       "debtPlanExtra" : "45.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1092.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2710.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "670.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "670.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "paid-off",
@@ -157409,7 +160417,104 @@
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1092.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2710.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "670.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "670.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "freed",
@@ -161430,7 +164535,104 @@
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : false,
       "left" : "1092.1000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "2710.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "670.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "670.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "freed",
@@ -167338,7 +170540,110 @@
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : true,
       "left" : "-1007.9000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "4810.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "2770.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "2770.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0009",
+            "name" : "Mortgage",
+            "amount" : "2100.0000",
+            "billId" : "bil-0011",
+            "billName" : "Mortgage payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "mortgage",
@@ -167366,6 +170671,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -167389,6 +170704,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -167404,6 +170729,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -167428,6 +170754,16 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -167443,6 +170779,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -167467,6 +170804,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -167482,6 +170829,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -167498,6 +170846,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -167514,6 +170863,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -167530,6 +170880,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -167546,6 +170897,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -167570,6 +170922,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -167585,6 +170947,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -167615,6 +170978,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0009",
+        "debtName" : "Mortgage",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0011",
           "dueDate" : "2026-08-01",
@@ -167630,6 +171003,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -167654,6 +171028,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -167669,6 +171053,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -167693,6 +171078,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -167708,6 +171103,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -167732,6 +171128,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -167755,6 +171161,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -167764,7 +171180,8 @@
       "total" : "4172.3000",
       "outstanding" : "2316.0000",
       "overdue" : "2232.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mortgage",
@@ -167792,6 +171209,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -167815,6 +171242,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -167830,6 +171267,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -167854,6 +171292,16 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -167869,6 +171317,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -167893,6 +171342,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -167908,6 +171367,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -167924,6 +171384,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -167940,6 +171401,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -167956,6 +171418,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -167980,6 +171443,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -167995,6 +171468,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -168025,6 +171499,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0009",
+        "debtName" : "Mortgage",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0011",
           "dueDate" : "2026-09-01",
@@ -168040,6 +171524,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -168064,6 +171549,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -168079,6 +171574,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -168103,6 +171599,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -168118,6 +171624,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -168142,6 +171649,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -168165,6 +171682,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -168174,7 +171701,8 @@
       "total" : "4165.0000",
       "outstanding" : "4165.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mortgage",
@@ -171208,6 +174736,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : "bil-0006",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 3,
         "archived" : false,
         "paidOffAt" : null,
@@ -171278,6 +174809,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : "bil-0011",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : null,
         "archived" : false,
         "paidOffAt" : null,
@@ -171355,6 +174889,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 1,
         "archived" : false,
         "paidOffAt" : null,
@@ -171405,6 +174942,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 0,
         "archived" : false,
         "paidOffAt" : "2026-08-20T12:00:07Z",
@@ -171455,6 +174995,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 4,
         "archived" : false,
         "paidOffAt" : null,
@@ -171512,6 +175055,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 2,
         "archived" : false,
         "paidOffAt" : null,
@@ -171568,6 +175114,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -171591,6 +175147,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -171606,6 +175172,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -171630,6 +175197,16 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -171645,6 +175222,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -171669,6 +175247,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -171684,6 +175272,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -171700,6 +175289,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -171716,6 +175306,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -171732,6 +175323,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -171748,6 +175340,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -171772,6 +175365,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -171787,6 +175390,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -171817,6 +175421,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0009",
+        "debtName" : "Mortgage",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0011",
           "dueDate" : "2026-08-01",
@@ -171832,6 +175446,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -171856,6 +175471,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -171871,6 +175496,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -171895,6 +175521,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -171910,6 +175546,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -171934,6 +175571,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -171943,7 +175590,8 @@
       "total" : "4172.3000",
       "outstanding" : "2316.0000",
       "overdue" : "2232.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mortgage",
@@ -171968,7 +175616,110 @@
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : true,
       "left" : "-1007.9000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "4810.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "2770.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "2770.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0009",
+            "name" : "Mortgage",
+            "amount" : "2100.0000",
+            "billId" : "bil-0011",
+            "billName" : "Mortgage payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "mortgage",
@@ -173385,6 +177136,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : "bil-0011",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : null,
         "archived" : false,
         "paidOffAt" : null,
@@ -174470,6 +178224,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : "bil-0011",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : null,
         "archived" : false,
         "paidOffAt" : null,
@@ -176371,7 +180128,110 @@
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : true,
       "left" : "-1007.9000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "4810.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "2770.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "2770.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0009",
+            "name" : "Mortgage",
+            "amount" : "2100.0000",
+            "billId" : "bil-0011",
+            "billName" : "Mortgage payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "mortgage-answered",
@@ -176399,6 +180259,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -176422,6 +180292,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -176437,6 +180317,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -176461,6 +180342,16 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -176476,6 +180367,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -176500,6 +180392,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -176515,6 +180417,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -176531,6 +180434,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -176547,6 +180451,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -176563,6 +180468,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -176579,6 +180485,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -176603,6 +180510,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -176618,6 +180535,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -176648,6 +180566,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0009",
+        "debtName" : "Mortgage",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0011",
           "dueDate" : "2026-08-01",
@@ -176663,6 +180591,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -176687,6 +180616,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -176702,6 +180641,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -176726,6 +180666,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -176741,6 +180691,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -176765,6 +180716,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -176788,6 +180749,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -176797,7 +180768,8 @@
       "total" : "4172.3000",
       "outstanding" : "2316.0000",
       "overdue" : "2232.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mortgage-answered",
@@ -176825,6 +180797,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -176848,6 +180830,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-09-05",
@@ -176863,6 +180855,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -176887,6 +180880,16 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-09-18",
@@ -176902,6 +180905,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -176926,6 +180930,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-09-07",
@@ -176941,6 +180955,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -176957,6 +180972,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -176973,6 +180989,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -176989,6 +181006,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -177013,6 +181031,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-09-25",
@@ -177028,6 +181056,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -177058,6 +181087,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0009",
+        "debtName" : "Mortgage",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0011",
           "dueDate" : "2026-09-01",
@@ -177073,6 +181112,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -177097,6 +181137,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-09-12",
@@ -177112,6 +181162,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -177136,6 +181187,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-09-01",
@@ -177151,6 +181212,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -177175,6 +181237,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : false,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -177198,6 +181270,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -177207,7 +181289,8 @@
       "total" : "4165.0000",
       "outstanding" : "4165.0000",
       "overdue" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mortgage-answered",
@@ -180121,6 +184204,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : "bil-0006",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 3,
         "archived" : false,
         "paidOffAt" : null,
@@ -180191,6 +184277,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : "bil-0011",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : null,
         "archived" : false,
         "paidOffAt" : null,
@@ -180268,6 +184357,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 1,
         "archived" : false,
         "paidOffAt" : null,
@@ -180318,6 +184410,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 0,
         "archived" : false,
         "paidOffAt" : "2026-08-20T12:00:07Z",
@@ -180368,6 +184463,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 4,
         "archived" : false,
         "paidOffAt" : null,
@@ -180425,6 +184523,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : 2,
         "archived" : false,
         "paidOffAt" : null,
@@ -180481,6 +184582,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -180504,6 +184615,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0002",
+        "debtName" : "Car loan",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0006",
           "dueDate" : "2026-08-05",
@@ -180519,6 +184640,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -180543,6 +184665,16 @@
         "amountVaries" : true,
         "tolerance" : "22.0000",
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0003",
           "dueDate" : "2026-08-18",
@@ -180558,6 +184690,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -180582,6 +184715,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0005",
           "dueDate" : "2026-08-03",
@@ -180597,6 +184740,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -180613,6 +184757,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         }, {
           "billId" : "bil-0005",
@@ -180629,6 +184774,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -180645,6 +184791,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         }, {
           "billId" : "bil-0005",
@@ -180661,6 +184808,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -180685,6 +184833,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0004",
           "dueDate" : "2026-08-25",
@@ -180700,6 +184858,7 @@
           "recorded" : false,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ {
@@ -180730,6 +184889,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : "deb-0009",
+        "debtName" : "Mortgage",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0011",
           "dueDate" : "2026-08-01",
@@ -180745,6 +184914,7 @@
           "recorded" : false,
           "overdue" : true,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : null
         } ],
         "mappings" : [ ],
@@ -180769,6 +184939,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0002",
           "dueDate" : "2026-08-12",
@@ -180784,6 +184964,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : true,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -180808,6 +184989,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ {
           "billId" : "bil-0001",
           "dueDate" : "2026-08-01",
@@ -180823,6 +185014,7 @@
           "recorded" : true,
           "overdue" : false,
           "surprising" : false,
+          "beforeStart" : false,
           "version" : 0
         } ],
         "mappings" : [ ],
@@ -180847,6 +185039,16 @@
         "amountVaries" : false,
         "tolerance" : null,
         "active" : true,
+        "startDate" : null,
+        "paidFromAccountId" : null,
+        "paidFromAccountName" : null,
+        "paidFromAccountArchived" : false,
+        "paidFromCard" : false,
+        "debtId" : null,
+        "debtName" : null,
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "occurrences" : [ ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -180856,7 +185058,8 @@
       "total" : "4172.3000",
       "outstanding" : "2316.0000",
       "overdue" : "2232.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "byAccount" : [ ]
     }
   }, {
     "state" : "mortgage-answered",
@@ -180881,7 +185084,110 @@
       "debtPlanExtra" : "145.0000",
       "debtPlanExtraExceedsLeft" : true,
       "left" : "-1007.9000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "4810.3000",
+      "billsExcludingDebts" : "1730.3000",
+      "debtPayments" : "2770.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "1730.3000",
+          "items" : [ {
+            "id" : "bil-0003",
+            "name" : "Electricity",
+            "amount" : "120.0000"
+          }, {
+            "id" : "bil-0005",
+            "name" : "Gym",
+            "amount" : "48.0000"
+          }, {
+            "id" : "bil-0004",
+            "name" : "Internet",
+            "amount" : "60.0000"
+          }, {
+            "id" : "bil-0002",
+            "name" : "Phone",
+            "amount" : "52.3000"
+          }, {
+            "id" : "bil-0001",
+            "name" : "Rent",
+            "amount" : "1450.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "bil-0007",
+            "name" : "Car insurance",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0008",
+            "name" : "Window cleaner",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "bil-0009",
+            "name" : "Streaming",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "2770.0000",
+          "items" : [ {
+            "id" : "deb-0002",
+            "name" : "Car loan",
+            "amount" : "342.0000",
+            "billId" : "bil-0006",
+            "billName" : "Car payment"
+          }, {
+            "id" : "deb-0009",
+            "name" : "Mortgage",
+            "amount" : "2100.0000",
+            "billId" : "bil-0011",
+            "billName" : "Mortgage payment"
+          }, {
+            "id" : "deb-0005",
+            "name" : "Old overdraft",
+            "amount" : "25.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0003",
+            "name" : "Student loan",
+            "amount" : "118.0000",
+            "billId" : null,
+            "billName" : null
+          }, {
+            "id" : "deb-0001",
+            "name" : "Visa",
+            "amount" : "185.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "310.0000",
+          "items" : [ {
+            "id" : "gol-0002",
+            "name" : "Emergency fund",
+            "amount" : "200.0000"
+          }, {
+            "id" : "gol-0001",
+            "name" : "Japan",
+            "amount" : "110.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "gol-0004",
+            "name" : "Wedding gift",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "gol-0003",
+            "name" : "New laptop",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        }
+      }
     }
   }, {
     "state" : "mortgage-answered",
@@ -182238,6 +186544,9 @@
         "accountId" : null,
         "balanceFromAccount" : false,
         "billId" : "bil-0011",
+        "payUrl" : null,
+        "payAtUrl" : null,
+        "payAtHost" : null,
         "customOrder" : null,
         "archived" : false,
         "paidOffAt" : null,

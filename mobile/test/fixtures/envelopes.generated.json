@@ -440,7 +440,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1070.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1070.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1070.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "amount" : "120.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "600.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelopes",
@@ -1003,7 +1048,48 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "NOTHING_THIS_MONTH"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "reason" : "NOTHING_THIS_MONTH"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelopes",
@@ -1463,7 +1549,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1070.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1070.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1070.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "amount" : "120.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "600.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelopes-viewer",
@@ -2392,7 +2523,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1070.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1070.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1070.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "amount" : "120.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "600.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "entry-logged",
@@ -3319,7 +3495,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1070.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1070.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1070.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "amount" : "120.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "600.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "entry-edited",
@@ -4226,7 +4447,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1070.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1070.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1070.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "amount" : "120.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "600.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "entry-deleted",
@@ -5137,7 +5403,56 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1110.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1110.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1110.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "amount" : "120.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "600.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelope-added",
@@ -6081,7 +6396,56 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1160.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1160.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1160.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "amount" : "120.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelope-edited",
@@ -7022,7 +7386,56 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1040.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1040.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1040.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelope-archived",
@@ -7963,7 +8376,56 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1340.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1340.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1340.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-adhoc",
+            "name" : "Adhoc",
+            "amount" : "200.0000"
+          }, {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelope-unarchived",
@@ -8887,7 +9349,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1140.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1140.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1140.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "envelope-deleted",
@@ -9809,7 +10316,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1140.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1140.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1140.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "money-flow",
@@ -10758,7 +11310,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1140.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1140.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1140.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "paid-with",
@@ -11807,7 +12404,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1140.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1140.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1140.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "put-in",
@@ -12866,7 +13508,52 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-1140.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "1140.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "1140.0000",
+          "items" : [ {
+            "id" : "env-2026-08-01-coffee",
+            "name" : "Coffee",
+            "amount" : "40.0000"
+          }, {
+            "id" : "env-2026-08-01-eating-out",
+            "name" : "Eating Out",
+            "amount" : "150.0000"
+          }, {
+            "id" : "env-2026-08-01-groceries",
+            "name" : "Groceries",
+            "amount" : "650.0000"
+          }, {
+            "id" : "env-2026-08-01-holiday",
+            "name" : "Holiday",
+            "amount" : "300.0000"
+          } ],
+          "notCounted" : [ {
+            "id" : "env-2026-08-01-fuel",
+            "name" : "Fuel",
+            "reason" : "ARCHIVED"
+          } ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "recorded-in-envelope",

@@ -22,6 +22,7 @@ import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import { BillDialogComponent } from '../components/bill-dialog.component';
+import { CommittedPartsComponent } from '../components/committed-parts.component';
 import { IncomeDialogComponent } from '../components/income-dialog.component';
 import { PaycheckDialogComponent } from '../components/paycheck-dialog.component';
 import { RecordPaymentComponent } from '../components/record-payment.component';
@@ -119,6 +120,7 @@ type PendingAction =
     NoHouseholdComponent,
     ConfirmDialogComponent,
     BillDialogComponent,
+    CommittedPartsComponent,
     IncomeDialogComponent,
     PaycheckDialogComponent,
     RecordPaymentComponent,

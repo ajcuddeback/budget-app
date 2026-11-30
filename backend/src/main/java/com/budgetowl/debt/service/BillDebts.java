@@ -130,10 +130,11 @@ public class BillDebts {
                         null,
                         null,
                         bill.id(),
+                        null,
                         null));
     }
 
-    /** A credit card is the revolving kind; every other type is an installment loan. */
+    /** The kind the type implies. */
     private static String kindOf(String type) {
         if (type == null) {
             throw new InvalidRequestException(

@@ -565,7 +565,36 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-15.9900",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card",
@@ -1425,7 +1454,36 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-15.9900",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-viewer",
@@ -2375,7 +2433,36 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-15.9900",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-paid",
@@ -3365,7 +3452,36 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-15.9900",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "15.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-interest",
@@ -3704,11 +3820,11 @@
         "currency" : "USD",
         "balance" : "243.2900",
         "balanceSource" : "CONFIRMED",
-        "balanceAsOf" : "2026-11-29",
+        "balanceAsOf" : "2026-11-30",
         "estimatedMonths" : 0,
         "balanceStale" : false,
         "anchorBalance" : "243.2900",
-        "anchorDate" : "2026-11-29",
+        "anchorDate" : "2026-11-30",
         "apr" : "22.9",
         "aprSource" : "ENTERED",
         "aprDerivable" : true,
@@ -4569,7 +4685,42 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-50.9900",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "50.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "35.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "35.0000",
+          "items" : [ {
+            "id" : "deb-travel-card",
+            "name" : "Travel Card",
+            "amount" : "35.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-in-plan",
@@ -5832,7 +5983,42 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "-50.9900",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "50.9900",
+      "billsExcludingDebts" : "15.9900",
+      "debtPayments" : "35.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "15.9900",
+          "items" : [ {
+            "id" : "bill-streaming",
+            "name" : "Streaming",
+            "amount" : "15.9900"
+          } ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "35.0000",
+          "items" : [ {
+            "id" : "deb-travel-card",
+            "name" : "Travel Card",
+            "amount" : "35.0000",
+            "billId" : null,
+            "billName" : null
+          } ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "card-undone",

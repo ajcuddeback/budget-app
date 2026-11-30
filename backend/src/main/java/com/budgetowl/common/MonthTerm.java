@@ -1,0 +1,47 @@
+package com.budgetowl.common;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * One part of a month's committed figure: what it adds up, item by item, and the items of the same
+ * kind that add nothing, each with the reason (ADR-0048).
+ *
+ * @param amount the sum of {@code items}
+ */
+public record MonthTerm(Money amount, List<Item> items, List<NotCounted> notCounted) {
+
+    public MonthTerm {
+        items = List.copyOf(items);
+        notCounted = List.copyOf(notCounted);
+    }
+
+    /** Redacted: names and amounts are the household's month. */
+    @Override
+    public String toString() {
+        return "MonthTerm[items=" + items.size() + ", notCounted=" + notCounted.size() + "]";
+    }
+
+    /** Why an item adds nothing to the month. */
+    public enum Reason {
+        NOTHING_THIS_MONTH,
+        OTHER_CURRENCY,
+        ARCHIVED
+    }
+
+    public record Item(UUID id, String name, Money amount) {
+
+        @Override
+        public String toString() {
+            return "Item[id=" + id + "]";
+        }
+    }
+
+    public record NotCounted(UUID id, String name, Reason reason) {
+
+        @Override
+        public String toString() {
+            return "NotCounted[id=" + id + ", reason=" + reason + "]";
+        }
+    }
+}

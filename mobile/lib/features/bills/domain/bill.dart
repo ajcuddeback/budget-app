@@ -575,7 +575,7 @@ final class IncomeList {
   List<IncomeSource> get retired => content.where((s) => !s.active).toList();
 }
 
-/// The **five** terms and the subtraction — the figure the page exists for, from
+/// The terms and the subtraction — the figure the page exists for, from
 /// `GET /api/periods/{period}/summary`. `left` goes negative and is never clamped; `owed` is never
 /// part of the subtraction.
 final class PeriodSummary {
@@ -596,6 +596,8 @@ final class PeriodSummary {
     required this.left,
     required this.currency,
     this.debtPlanExtra,
+    this.committed,
+    this.breakdown,
   });
 
   factory PeriodSummary.fromJson(JsonMap json) => PeriodSummary(
@@ -615,7 +617,19 @@ final class PeriodSummary {
     debtPlanExtraExceedsLeft: json.boolean('debtPlanExtraExceedsLeft'),
     left: json.amount('left'),
     currency: json.string('currency'),
+    // Absent from a server older than 0.5.0: the screen then shows the five terms.
+    committed: json.amountOrNull('committed'),
+    breakdown: switch (json.objectOrNull('breakdown')) {
+      final JsonMap parts => CommittedBreakdown.fromJson(parts),
+      null => null,
+    },
   );
+
+  /// `income − left` as one figure (ADR-0048), or null from an older server.
+  final String? committed;
+
+  /// The four parts of [committed], item by item, or null from an older server.
+  final CommittedBreakdown? breakdown;
 
   final String period;
   final String income;
@@ -639,4 +653,74 @@ final class PeriodSummary {
   final String currency;
 
   Money money(String wire) => Money.fromWire(wire, currency);
+}
+
+/// Bills, envelopes, debt payments and goals: the parts of what is committed this month.
+final class CommittedBreakdown {
+  const CommittedBreakdown({
+    required this.bills,
+    required this.envelopes,
+    required this.debtPayments,
+    required this.goals,
+  });
+
+  factory CommittedBreakdown.fromJson(JsonMap json) => CommittedBreakdown(
+    bills: CommittedLine.fromJson(json.object('bills')),
+    envelopes: CommittedLine.fromJson(json.object('envelopes')),
+    debtPayments: CommittedLine.fromJson(json.object('debtPayments')),
+    goals: CommittedLine.fromJson(json.object('goals')),
+  );
+
+  final CommittedLine bills;
+  final CommittedLine envelopes;
+  final CommittedLine debtPayments;
+  final CommittedLine goals;
+}
+
+/// One part: its amount, the items that sum to it, and the items of its kind that add nothing.
+final class CommittedLine {
+  const CommittedLine({required this.amount, required this.items, required this.notCounted});
+
+  factory CommittedLine.fromJson(JsonMap json) => CommittedLine(
+    amount: json.amount('amount'),
+    items: [for (final item in json.objects('items')) CommittedItem.fromJson(item)],
+    notCounted: [for (final item in json.objects('notCounted')) NotCountedItem.fromJson(item)],
+  );
+
+  final String amount;
+  final List<CommittedItem> items;
+  final List<NotCountedItem> notCounted;
+}
+
+/// One thing a part adds up. A debt payment made by a bill names the bill.
+final class CommittedItem {
+  const CommittedItem({required this.id, required this.name, required this.amount, this.billName});
+
+  factory CommittedItem.fromJson(JsonMap json) => CommittedItem(
+    id: json.string('id'),
+    name: json.string('name'),
+    amount: json.amount('amount'),
+    billName: json.stringOrNull('billName'),
+  );
+
+  final String id;
+  final String name;
+  final String amount;
+  final String? billName;
+}
+
+/// One thing that adds nothing this month, and why: `NOTHING_THIS_MONTH`, `OTHER_CURRENCY` or
+/// `ARCHIVED`. A reason this phone does not know is shown as the name alone.
+final class NotCountedItem {
+  const NotCountedItem({required this.id, required this.name, required this.reason});
+
+  factory NotCountedItem.fromJson(JsonMap json) => NotCountedItem(
+    id: json.string('id'),
+    name: json.string('name'),
+    reason: json.string('reason'),
+  );
+
+  final String id;
+  final String name;
+  final String reason;
 }

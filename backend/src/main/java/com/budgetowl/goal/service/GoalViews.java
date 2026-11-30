@@ -1,6 +1,7 @@
 package com.budgetowl.goal.service;
 
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -94,8 +95,9 @@ public final class GoalViews {
      * page and the term taken off {@code left} cannot be two different readings.
      *
      * @param goalsCounted how many goals the figure was summed over
+     * @param term {@code total} goal by goal, with the goals that add nothing and why
      */
-    public record SetAside(Money total, int goalsCounted) {
+    public record SetAside(Money total, int goalsCounted, MonthTerm term) {
 
         @Override
         public String toString() {

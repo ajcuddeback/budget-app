@@ -81,29 +81,49 @@ test.describe('bills and income, as an owner', () => {
     await mockApi(page, { session: 'owner' });
   });
 
-  test('leads with what is left, and shows the three terms under it', async ({ page, ui }) => {
+  test('leads with what is left, income less what is committed, in four parts', async ({
+    page,
+    ui,
+  }) => {
     await page.goto('/bills');
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-    // 3,640 income − 2,301.10 bills − 700 set aside − 303 of debt minimums = 335.90. The fourth
-    // term is new (debt-plan.md, decision 2) and it changed a figure that had already shipped:
-    // only the minimums NOT already carried by a bill row come off, so the car loan's 342 is in
-    // the bills term and not here, and nothing is counted twice. Every figure derives from the
-    // same fixtures the blocks below render, so a headline disagreeing with them is a real defect.
+    // 3,640 income − 2,301.10 bills − 700 set aside − 303 of debt minimums − 310 of goals = 25.90.
+    // Committed regroups the same terms (ADR-0048): the car payment's 342 moves from Bills to Debt
+    // payments, so Bills is 1,959.10 and Debt payments 303 + 342 = 645, and 3,614.10 in all.
     const whatsLeft = page.getByRole('region', { name: /What's left/ });
-    // Slice 11 took a fifth term, the goals' $310.00 (goals.md, decision 2): 335.90 − 310 = 25.90.
     await expect(whatsLeft).toContainText('$25.90');
-
     await expect(whatsLeft).toContainText('$3,640.00');
-    await expect(whatsLeft).toContainText('$2,301.10');
-    await expect(whatsLeft).toContainText('$700.00');
-    await expect(whatsLeft).toContainText('$303.00');
+    await expect(whatsLeft).toContainText('$3,614.10');
+    await expect(whatsLeft.getByRole('button', { name: /Bills \$1,959\.10/ })).toBeVisible();
+    await expect(whatsLeft.getByRole('button', { name: /Envelopes \$700\.00/ })).toBeVisible();
+    await expect(whatsLeft.getByRole('button', { name: /Debt payments \$645\.00/ })).toBeVisible();
+    await expect(whatsLeft.getByRole('button', { name: /Goals \$310\.00/ })).toBeVisible();
     // The secondary line, not the headline.
     await expect(whatsLeft).toContainText('$608.00');
 
     await ui.shot('bills-overview');
     expect(await ui.a11y('bills and income, populated')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('opens a committed part to its items, the car loan named with its bill', async ({
+    page,
+    ui,
+  }) => {
+    await page.goto('/bills');
+
+    const whatsLeft = page.getByRole('region', { name: /What's left/ });
+    const debts = whatsLeft.getByRole('button', { name: /Debt payments/ });
+    await debts.click();
+
+    await expect(debts).toHaveAttribute('aria-expanded', 'true');
+    await expect(whatsLeft).toContainText('Car loan · paid by Car payment');
+    await expect(whatsLeft).toContainText('$185.00');
+    await ui.shot('bills-committed-open');
+    expect(await ui.a11y('bills, a committed part open')).toBe(0);
     await ui.noOverflow();
     ui.noErrors();
   });

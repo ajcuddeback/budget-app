@@ -998,6 +998,84 @@ abstract class AppLocalizations {
   /// **'Choose…'**
   String get bills_choose;
 
+  /// Web en.json "bills.committed".
+  ///
+  /// In en, this message translates to:
+  /// **'Committed this month'**
+  String get bills_committed;
+
+  /// Web en.json "bills.committed.bills".
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get bills_committed_bills;
+
+  /// Web en.json "bills.committed.debtPayments".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt payments'**
+  String get bills_committed_debtPayments;
+
+  /// Web en.json "bills.committed.envelopes".
+  ///
+  /// In en, this message translates to:
+  /// **'Envelopes'**
+  String get bills_committed_envelopes;
+
+  /// Web en.json "bills.committed.goals".
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get bills_committed_goals;
+
+  /// Web en.json "bills.committed.leftIs".
+  ///
+  /// In en, this message translates to:
+  /// **'{income} income − {committed} committed'**
+  String bills_committed_leftIs(String income, String committed);
+
+  /// Web en.json "bills.committed.none".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here this month.'**
+  String get bills_committed_none;
+
+  /// Web en.json "bills.committed.notCounted".
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted this month:'**
+  String get bills_committed_notCounted;
+
+  /// Web en.json "bills.committed.paidBy".
+  ///
+  /// In en, this message translates to:
+  /// **'{debt} · paid by {bill}'**
+  String bills_committed_paidBy(String debt, String bill);
+
+  /// Web en.json "bills.committed.reason.ARCHIVED".
+  ///
+  /// In en, this message translates to:
+  /// **'archived'**
+  String get bills_committed_reason_ARCHIVED;
+
+  /// Web en.json "bills.committed.reason.NOTHING_THIS_MONTH".
+  ///
+  /// In en, this message translates to:
+  /// **'nothing planned for this month'**
+  String get bills_committed_reason_NOTHING_THIS_MONTH;
+
+  /// Web en.json "bills.committed.reason.OTHER_CURRENCY".
+  ///
+  /// In en, this message translates to:
+  /// **'in another currency'**
+  String get bills_committed_reason_OTHER_CURRENCY;
+
+  /// Web en.json "bills.committed.zeroWhy".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing counts here this month:'**
+  String get bills_committed_zeroWhy;
+
   /// Web en.json "bills.created".
   ///
   /// In en, this message translates to:

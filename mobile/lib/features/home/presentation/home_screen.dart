@@ -324,6 +324,8 @@ class _LeftCard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: SpaceTokens.s2),
+              if (s.committed != null)
+                Sentence(l.bills_committed_leftIs(money(s.income), money(s.committed!))),
               Sentence(l.bills_stillToPayOf(money(s.billsOutstanding), money(s.bills))),
             ];
           },

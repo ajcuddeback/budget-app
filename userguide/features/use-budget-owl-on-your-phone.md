@@ -302,13 +302,14 @@ under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Envelopes**
 **Insights**, **Import**, **Household**, **Devices** and **Preferences**, plus **Admin** for the
 person who runs the server.
 
-**Home is where the app opens.** It shows how this month is going: **What's left this month**,
-the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
+**Home is where the app opens.** It shows how this month is going: **What's left this month**
+(your income less what's committed, as on the
+[Bills tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
 left, your **Accounts**, **Goals** and **Debt plan**. Select a card to open its screen, or a goal
 to open that goal. Home only shows; you change things on each card's own screen. While a weekly
 check-in is waiting, its card is at the top: select **Start now** or **Continue** to do it.
 
-![Home: the weekly check-in, What's left this month, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
+![Home: the weekly check-in, What's left this month with the income and committed figures it is the difference of, and the bills coming up, two of them overdue.](../images/use-budget-owl-on-your-phone--home.png)
 
 ![The Transactions tab, with the Record a transaction button and the five tabs along the bottom.](../images/use-budget-owl-on-your-phone--transactions.png)
 

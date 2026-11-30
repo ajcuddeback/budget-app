@@ -14,6 +14,7 @@ import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
+import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
@@ -497,7 +498,7 @@ class _PeriodBar extends StatelessWidget {
   }
 }
 
-/// 1. What's left — the one figure the page is for, its five terms, and what it means.
+/// 1. What's left — the one figure the page is for, what it is made of, and what it means.
 class _LeftCard extends StatelessWidget {
   const _LeftCard({required this.summary});
 
@@ -530,15 +531,25 @@ class _LeftCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: SpaceTokens.s2),
-        // The five terms beside the figure, so a plan counted twice is visible, not hidden.
         FigureLine(label: l.bills_termIncome, figure: AmountText(s.money(s.income))),
-        FigureLine(label: l.bills_termBills, figure: AmountText(s.money(s.bills))),
-        FigureLine(label: l.bills_termEnvelopes, figure: AmountText(s.money(s.envelopesAllocated))),
-        FigureLine(
-          label: l.bills_termDebtMinimums,
-          figure: AmountText(s.money(s.debtMinimumsNotInBills)),
-        ),
-        FigureLine(label: l.bills_termGoals, figure: AmountText(s.money(s.goalsSetAside))),
+        if (s.committed != null && s.breakdown != null) ...[
+          // ADR-0048: income less one committed figure, whose four parts open their items.
+          FigureLine(label: l.bills_committed, figure: AmountText(s.money(s.committed!))),
+          CommittedParts(summary: s),
+        ] else ...[
+          // A server older than 0.5.0: the terms beside the figure, so a plan counted twice is
+          // visible, not hidden.
+          FigureLine(label: l.bills_termBills, figure: AmountText(s.money(s.bills))),
+          FigureLine(
+            label: l.bills_termEnvelopes,
+            figure: AmountText(s.money(s.envelopesAllocated)),
+          ),
+          FigureLine(
+            label: l.bills_termDebtMinimums,
+            figure: AmountText(s.money(s.debtMinimumsNotInBills)),
+          ),
+          FigureLine(label: l.bills_termGoals, figure: AmountText(s.money(s.goalsSetAside))),
+        ],
         CardNote(l.bills_goalsNote),
         if (s.debtPlanExtraExceedsLeft && s.debtPlanExtra != null)
           CardNote(l.bills_debtExtraExceedsLeft(money(s.debtPlanExtra!), money(s.left))),

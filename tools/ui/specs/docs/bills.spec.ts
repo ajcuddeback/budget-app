@@ -1,6 +1,6 @@
 import { expect, test } from '../../helpers/doc-capture.js';
 import { mockApi } from '../../helpers/mock-api.js';
-import { DEMO_PERIOD_SUMMARY_SHORT } from '../../fixtures/demo-data.js';
+import { DEMO_PERIOD_SUMMARY, DEMO_PERIOD_SUMMARY_SHORT } from '../../fixtures/demo-data.js';
 import type { Page } from '@playwright/test';
 
 /**
@@ -36,9 +36,17 @@ test('@doc the bills page, and the figure it leads with', async ({ page, doc }) 
 
   await doc.capture(
     'whats-left',
-    'The What’s left this month card: one figure, with income expected, bills this month, set aside in envelopes and still to pay beneath it.',
+    'The What’s left this month card: one figure, with income expected, committed this month and its four parts, and still to pay beneath it.',
     { focus: whatsLeft(page) },
   );
+
+  await whatsLeft(page).getByRole('button', { name: /Debt payments/ }).click();
+  await doc.capture(
+    'debt-payments',
+    'Debt payments opened: the car loan paid by the Car payment bill, the student loan and Visa at their minimums.',
+    { focus: whatsLeft(page) },
+  );
+  await whatsLeft(page).getByRole('button', { name: /Debt payments/ }).click();
 
   await doc.capture(
     'month',
@@ -79,6 +87,44 @@ test('@doc the bills page in a month that does not add up', async ({ page, doc }
   await doc.capture(
     'short',
     'The same card showing a negative figure labelled short this month, with a note under it.',
+    { focus: whatsLeft(page) },
+  );
+});
+
+test('@doc a committed part at zero says why', async ({ page, doc }) => {
+  doc.guide('see-whats-left-this-month');
+
+  // The same household with its two planned goals gone: what remains is one goal already reached
+  // and one archived. The goals' $310.00 comes back to what is left, and the line says why.
+  const goals = Number(DEMO_PERIOD_SUMMARY.goalsSetAside);
+  const noGoals = {
+    ...DEMO_PERIOD_SUMMARY,
+    goalsSetAside: '0.0000',
+    left: (Number(DEMO_PERIOD_SUMMARY.left) + goals).toFixed(4),
+    debtPlanExtraExceedsLeft:
+      Number(DEMO_PERIOD_SUMMARY.debtPlanExtra) > Number(DEMO_PERIOD_SUMMARY.left) + goals,
+    committed: (Number(DEMO_PERIOD_SUMMARY.committed) - goals).toFixed(4),
+    breakdown: {
+      ...DEMO_PERIOD_SUMMARY.breakdown,
+      goals: {
+        amount: '0.0000',
+        items: [],
+        notCounted: [
+          { id: 'gol-0003', name: 'New laptop', reason: 'NOTHING_THIS_MONTH' },
+          { id: 'gol-0004', name: 'Wedding gift', reason: 'ARCHIVED' },
+        ],
+      },
+    },
+  };
+  await page.route('**/api/periods/*/summary', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(noGoals) }),
+  );
+
+  await page.goto('/bills');
+  await expect(page.getByText('Nothing counts here this month:')).toBeVisible();
+  await doc.capture(
+    'zero-why',
+    'Goals at $0.00, with Nothing counts here this month: New laptop, nothing planned for this month, and Wedding gift, archived.',
     { focus: whatsLeft(page) },
   );
 });

@@ -383,10 +383,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W48",
-      "weekStart" : "2026-11-23",
-      "weekEnd" : "2026-11-29",
-      "windowStart" : "2026-11-02",
+      "week" : "2026-W49",
+      "weekStart" : "2026-11-30",
+      "weekEnd" : "2026-12-06",
+      "windowStart" : "2026-11-09",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -469,7 +469,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "viewer",
@@ -942,10 +967,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W48",
-      "weekStart" : "2026-11-23",
-      "weekEnd" : "2026-11-29",
-      "windowStart" : "2026-11-02",
+      "week" : "2026-W49",
+      "weekStart" : "2026-11-30",
+      "weekEnd" : "2026-12-06",
+      "windowStart" : "2026-11-09",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -1028,7 +1053,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "ready",
@@ -1913,10 +1963,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W48",
-      "weekStart" : "2026-11-23",
-      "weekEnd" : "2026-11-29",
-      "windowStart" : "2026-11-02",
+      "week" : "2026-W49",
+      "weekStart" : "2026-11-30",
+      "weekEnd" : "2026-12-06",
+      "windowStart" : "2026-11-09",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -1999,7 +2049,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "imported",
@@ -2488,10 +2563,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W48",
-      "weekStart" : "2026-11-23",
-      "weekEnd" : "2026-11-29",
-      "windowStart" : "2026-11-02",
+      "week" : "2026-W49",
+      "weekStart" : "2026-11-30",
+      "weekEnd" : "2026-12-06",
+      "windowStart" : "2026-11-09",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -2574,7 +2649,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "undone",
@@ -3210,10 +3310,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W48",
-      "weekStart" : "2026-11-23",
-      "weekEnd" : "2026-11-29",
-      "windowStart" : "2026-11-02",
+      "week" : "2026-W49",
+      "weekStart" : "2026-11-30",
+      "weekEnd" : "2026-12-06",
+      "windowStart" : "2026-11-09",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -3296,7 +3396,32 @@
       "debtPlanExtra" : null,
       "debtPlanExtraExceedsLeft" : false,
       "left" : "0.0000",
-      "currency" : "USD"
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
     }
   }, {
     "state" : "stale",

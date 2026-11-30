@@ -666,6 +666,74 @@
   "@bills_choose": {
     "description": "Web en.json \"bills.choose\"."
   },
+  "bills_committed": "Committed this month",
+  "@bills_committed": {
+    "description": "Web en.json \"bills.committed\"."
+  },
+  "bills_committed_bills": "Bills",
+  "@bills_committed_bills": {
+    "description": "Web en.json \"bills.committed.bills\"."
+  },
+  "bills_committed_debtPayments": "Debt payments",
+  "@bills_committed_debtPayments": {
+    "description": "Web en.json \"bills.committed.debtPayments\"."
+  },
+  "bills_committed_envelopes": "Envelopes",
+  "@bills_committed_envelopes": {
+    "description": "Web en.json \"bills.committed.envelopes\"."
+  },
+  "bills_committed_goals": "Goals",
+  "@bills_committed_goals": {
+    "description": "Web en.json \"bills.committed.goals\"."
+  },
+  "bills_committed_leftIs": "{income} income − {committed} committed",
+  "@bills_committed_leftIs": {
+    "description": "Web en.json \"bills.committed.leftIs\".",
+    "placeholders": {
+      "income": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_none": "Nothing here this month.",
+  "@bills_committed_none": {
+    "description": "Web en.json \"bills.committed.none\"."
+  },
+  "bills_committed_notCounted": "Not counted this month:",
+  "@bills_committed_notCounted": {
+    "description": "Web en.json \"bills.committed.notCounted\"."
+  },
+  "bills_committed_paidBy": "{debt} · paid by {bill}",
+  "@bills_committed_paidBy": {
+    "description": "Web en.json \"bills.committed.paidBy\".",
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      },
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_reason_ARCHIVED": "archived",
+  "@bills_committed_reason_ARCHIVED": {
+    "description": "Web en.json \"bills.committed.reason.ARCHIVED\"."
+  },
+  "bills_committed_reason_NOTHING_THIS_MONTH": "nothing planned for this month",
+  "@bills_committed_reason_NOTHING_THIS_MONTH": {
+    "description": "Web en.json \"bills.committed.reason.NOTHING_THIS_MONTH\"."
+  },
+  "bills_committed_reason_OTHER_CURRENCY": "in another currency",
+  "@bills_committed_reason_OTHER_CURRENCY": {
+    "description": "Web en.json \"bills.committed.reason.OTHER_CURRENCY\"."
+  },
+  "bills_committed_zeroWhy": "Nothing counts here this month:",
+  "@bills_committed_zeroWhy": {
+    "description": "Web en.json \"bills.committed.zeroWhy\"."
+  },
   "bills_created": "Bill added.",
   "@bills_created": {
     "description": "Web en.json \"bills.created\"."

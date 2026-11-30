@@ -19,6 +19,7 @@ import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
+import com.budgetowl.common.MonthTerm;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.common.schedule.ScheduleKind;
 import com.budgetowl.debt.domain.Debt;
@@ -175,6 +176,21 @@ public class BillService {
             }
         }
         return new BillsForPeriod(views, total, outstanding, overdue, byAccount(views, currency));
+    }
+
+    /** The retired bills, by name: a month's bills line says they count nothing (ADR-0048). */
+    @Transactional(readOnly = true)
+    public List<MonthTerm.NotCounted> retired(UUID actorId) {
+        Household household = memberships.requireMembership(actorId).household();
+        List<MonthTerm.NotCounted> found = new ArrayList<>();
+        for (Bill bill : bills.findAllForHousehold(household.id(), true)) {
+            if (!bill.isActive()) {
+                found.add(
+                        new MonthTerm.NotCounted(
+                                bill.id(), bill.name(), MonthTerm.Reason.ARCHIVED));
+            }
+        }
+        return found;
     }
 
     private static List<BillsForPeriod.AccountBills> byAccount(

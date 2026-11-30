@@ -179,7 +179,7 @@ test.describe('goals, as an owner', () => {
         await page.goto('/bills');
 
         const left = page.getByRole('region', { name: "What's left this month" });
-        await expect(left.getByText('Goals', { exact: true })).toBeVisible();
+        await expect(left.getByRole('button', { name: /Goals/ })).toBeVisible();
         await expect(left.getByText(/Goals count what you plan to set aside/)).toBeVisible();
         await ui.shot('bills-goals-term');
         ui.noErrors();

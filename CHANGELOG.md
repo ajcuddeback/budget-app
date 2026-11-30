@@ -65,6 +65,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   web address, and the bill, Home's Coming up, the check-in and the debt's page say **Pay at** and
   the site. It opens in a new tab, or the phone's own browser. Only `https://` addresses are
   accepted, or `http://` to a computer on your own network; Budget Owl never visits them. (#49)
+- **What's left is your income less one figure: Committed this month**, on Bills & income and
+  Home, on the web and on the phone. Committed has four parts — Bills, Envelopes, Debt payments
+  and Goals — and each opens to what's in it. A bill that pays off a debt is listed under Debt
+  payments with its debt, beside every other debt's minimum. A part at $0.00 with goals, envelopes,
+  bills or debts behind it says why — nothing planned this month, another currency, or archived —
+  and links to where to change it. (#53)
 
 ### Upgrading
 
@@ -87,6 +93,9 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - No existing bill has a **Paid from** account until you choose one, so Mark paid works as before.
 - No bill or debt has a **Where to pay** address until you add one. Upgrade the server before the
   phone: an older server refuses a save from a new phone that includes an address.
+- **What's left is unchanged to the cent** after upgrading; it is only grouped differently. A bill
+  linked to a debt moves from Bills to Debt payments, so Bills goes down by what Debt payments
+  goes up. An older phone keeps showing the five figures it showed before.
 
 ## [0.4.0] - 2026-11-29
 
