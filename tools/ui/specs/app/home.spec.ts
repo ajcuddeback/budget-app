@@ -95,7 +95,10 @@ test.describe('home, as a viewer', () => {
     }
     const prompt = page.getByRole('complementary', { name: 'Weekly check-in' });
     await expect(prompt.getByRole('link', { name: 'Open' })).toBeVisible();
-    await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+    // Only the update notice's Dismiss: Home itself offers a viewer nothing to write with.
+    await expect(
+      page.getByRole('main').getByRole('button').filter({ hasNotText: 'Dismiss' }),
+    ).toHaveCount(0);
 
     ui.noErrors();
   });
