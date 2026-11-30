@@ -153,7 +153,13 @@ class AccountDisclosureIT extends ApiTestBase {
 
         for (ApiResponse refusal : refusals) {
             assertThat(refusal.status()).isGreaterThanOrEqualTo(400);
-            assertThat(refusal.body())
+            // The correlation id is 32 random hex digits, so it contains these four digits by
+            // chance about once in two thousand bodies. Blank it before looking for them.
+            assertThat(
+                            refusal.body()
+                                    .replaceAll(
+                                            "\"correlationId\":\"[0-9a-f]+\"",
+                                            "\"correlationId\":\"\""))
                     .as("a problem body carries a code and a correlation id, never a value")
                     .doesNotContain(DIGITS)
                     .doesNotContain(ACCOUNT_NAME);
