@@ -1111,6 +1111,10 @@
       }
     }
   },
+  "bills_committed_planExtra": "Debt plan extra",
+  "@bills_committed_planExtra": {
+    "description": "Web en.json \"bills.committed.planExtra\"."
+  },
   "bills_committed_reason_ARCHIVED": "archived",
   "@bills_committed_reason_ARCHIVED": {
     "description": "Web en.json \"bills.committed.reason.ARCHIVED\"."
@@ -1191,18 +1195,6 @@
   "bills_debt_which": "Which debt",
   "@bills_debt_which": {
     "description": "Web en.json \"bills.debt.which\"."
-  },
-  "bills_debtExtraExceedsLeft": "Your debt plan puts {extra} a month towards debt beyond the minimums, which is more than the {left} left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.",
-  "@bills_debtExtraExceedsLeft": {
-    "description": "Web en.json \"bills.debtExtraExceedsLeft\".",
-    "placeholders": {
-      "extra": {
-        "type": "String"
-      },
-      "left": {
-        "type": "String"
-      }
-    }
   },
   "bills_deleteHeading": "Delete {name}?",
   "@bills_deleteHeading": {
@@ -2089,7 +2081,7 @@
   "@bills_termIncome": {
     "description": "Web en.json \"bills.termIncome\"."
   },
-  "bills_title": "Bills & income",
+  "bills_title": "Budget",
   "@bills_title": {
     "description": "Web en.json \"bills.title\"."
   },
@@ -2177,7 +2169,7 @@
   "@card_billsHeading": {
     "description": "Web en.json \"card.billsHeading\"."
   },
-  "card_billsLink": "Open Bills",
+  "card_billsLink": "Open Budget",
   "@card_billsLink": {
     "description": "Web en.json \"card.billsLink\"."
   },
@@ -3339,7 +3331,7 @@
   "@checkIn_income_markReceived": {
     "description": "Web en.json \"checkIn.income.markReceived\"."
   },
-  "checkIn_income_markReceivedNote": "Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn't part of this check-in's answers.",
+  "checkIn_income_markReceivedNote": "Marking a paycheck received counts it straight away, as it does on Budget. It isn't part of this check-in's answers.",
   "@checkIn_income_markReceivedNote": {
     "description": "Web en.json \"checkIn.income.markReceivedNote\"."
   },
@@ -3799,7 +3791,7 @@
       }
     }
   },
-  "checkIn_stale_already_recorded": "This was recorded on Bills & income in the meantime.",
+  "checkIn_stale_already_recorded": "This was recorded on Budget in the meantime.",
   "@checkIn_stale_already_recorded": {
     "description": "Web en.json \"checkIn.stale.already-recorded\"."
   },
@@ -4112,6 +4104,10 @@
   "common_delete": "Delete",
   "@common_delete": {
     "description": "Web en.json \"common.delete\"."
+  },
+  "common_dismiss": "Dismiss",
+  "@common_dismiss": {
+    "description": "Web en.json \"common.dismiss\"."
   },
   "common_done": "Done",
   "@common_done": {
@@ -4992,18 +4988,6 @@
   "@debt_extraAmountSaved": {
     "description": "Web en.json \"debt.extraAmountSaved\"."
   },
-  "debt_extraExceedsLeft": "This plan's extra of {extra} a month is more than the {left} left this month after your bills, envelopes and goals. Nothing changes automatically.",
-  "@debt_extraExceedsLeft": {
-    "description": "Web en.json \"debt.extraExceedsLeft\".",
-    "placeholders": {
-      "extra": {
-        "type": "String"
-      },
-      "left": {
-        "type": "String"
-      }
-    }
-  },
   "debt_extraSaves_months": "{months} months sooner and {interest} less interest than with no extra, where freed minimums still roll.",
   "@debt_extraSaves_months": {
     "description": "Web en.json \"debt.extraSaves.months\".",
@@ -5112,6 +5096,36 @@
   "@debt_field_escrow": {
     "description": "Web en.json \"debt.field.escrow\"."
   },
+  "debt_field_extraFromBill": "Extra from your bill",
+  "@debt_field_extraFromBill": {
+    "description": "Web en.json \"debt.field.extraFromBill\"."
+  },
+  "debt_field_extraFromBillHint": "Worked out from your {bill} bill, less the minimum and escrow.",
+  "@debt_field_extraFromBillHint": {
+    "description": "Web en.json \"debt.field.extraFromBillHint\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_field_extraFromBillValue": "{amount} a month",
+  "@debt_field_extraFromBillValue": {
+    "description": "Web en.json \"debt.field.extraFromBillValue\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_field_extraOnTopOfBill": "Extra you pay on top of the bill",
+  "@debt_field_extraOnTopOfBill": {
+    "description": "Web en.json \"debt.field.extraOnTopOfBill\"."
+  },
+  "debt_field_extraOnTopOfBillHint": "Only add money you pay separately.",
+  "@debt_field_extraOnTopOfBillHint": {
+    "description": "Web en.json \"debt.field.extraOnTopOfBillHint\"."
+  },
   "debt_field_extraPerMonth": "Your own extra each month",
   "@debt_field_extraPerMonth": {
     "description": "Web en.json \"debt.field.extraPerMonth\"."
@@ -5196,7 +5210,7 @@
   "@debt_field_typeHint": {
     "description": "Web en.json \"debt.field.typeHint\"."
   },
-  "debt_footer": "Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — {minimums}",
+  "debt_footer": "Minimums · each counted once in Budget, so a debt whose minimum is already a bill row is not asked for twice — {minimums}",
   "@debt_footer": {
     "description": "Web en.json \"debt.footer\".",
     "placeholders": {
@@ -6182,6 +6196,18 @@
       }
     }
   },
+  "debt_split_extraLine": "Extra each month: {fromBill} from the bill + {own} on your own.",
+  "@debt_split_extraLine": {
+    "description": "Web en.json \"debt.split.extraLine\".",
+    "placeholders": {
+      "fromBill": {
+        "type": "String"
+      },
+      "own": {
+        "type": "String"
+      }
+    }
+  },
   "debt_split_fees": "{amount} fees",
   "@debt_split_fees": {
     "description": "Web en.json \"debt.split.fees\".",
@@ -7086,7 +7112,7 @@
   "@error_card_payment_allocated": {
     "description": "Web en.json \"error.card-payment-allocated\"."
   },
-  "error_charge_rule_limit_reached": "This household has as many bill mappings as it can hold. Unmap one on Bills & income first.",
+  "error_charge_rule_limit_reached": "This household has as many bill mappings as it can hold. Unmap one on Budget first.",
   "@error_charge_rule_limit_reached": {
     "description": "Web en.json \"error.charge-rule-limit-reached\"."
   },
@@ -7612,7 +7638,7 @@
   "@goals_contribute_recordedOut": {
     "description": "Web en.json \"goals.contribute.recordedOut\"."
   },
-  "goals_countsTowardsLeft": "Each goal's monthly amount is taken off what's left to spend this month, on Bills & income. It counts in full whether or not you have set it aside yet.",
+  "goals_countsTowardsLeft": "Each goal's monthly amount is taken off what's left to spend this month, on Budget. It counts in full whether or not you have set it aside yet.",
   "@goals_countsTowardsLeft": {
     "description": "Web en.json \"goals.countsTowardsLeft\"."
   },
@@ -10231,7 +10257,7 @@
   "@nav_assets": {
     "description": "Web en.json \"nav.assets\"."
   },
-  "nav_bills": "Bills",
+  "nav_bills": "Budget",
   "@nav_bills": {
     "description": "Web en.json \"nav.bills\"."
   },
@@ -10294,6 +10320,10 @@
   "nav_transactions": "Transactions",
   "@nav_transactions": {
     "description": "Web en.json \"nav.transactions\"."
+  },
+  "nav_whatsNew": "What's new",
+  "@nav_whatsNew": {
+    "description": "Web en.json \"nav.whatsNew\"."
   },
   "netWorth_accounts": "Accounts",
   "@netWorth_accounts": {
@@ -10744,7 +10774,7 @@
   "@title_assets": {
     "description": "Web en.json \"title.assets\"."
   },
-  "title_bills": "Bills & income",
+  "title_bills": "Budget",
   "@title_bills": {
     "description": "Web en.json \"title.bills\"."
   },
@@ -10823,6 +10853,10 @@
   "title_transactions": "Transactions",
   "@title_transactions": {
     "description": "Web en.json \"title.transactions\"."
+  },
+  "title_whatsNew": "What's new",
+  "@title_whatsNew": {
+    "description": "Web en.json \"title.whatsNew\"."
   },
   "transactions_account": "Account",
   "@transactions_account": {
@@ -11473,5 +11507,38 @@
   "validation_server": "This value was not accepted. Check it and try again.",
   "@validation_server": {
     "description": "Web en.json \"validation.server\"."
+  },
+  "whatsNew_empty": "This server has no release notes.",
+  "@whatsNew_empty": {
+    "description": "Web en.json \"whatsNew.empty\"."
+  },
+  "whatsNew_fixed": "Fixed",
+  "@whatsNew_fixed": {
+    "description": "Web en.json \"whatsNew.fixed\"."
+  },
+  "whatsNew_lede": "What changed in each version of Budget Owl.",
+  "@whatsNew_lede": {
+    "description": "Web en.json \"whatsNew.lede\"."
+  },
+  "whatsNew_new": "New",
+  "@whatsNew_new": {
+    "description": "Web en.json \"whatsNew.new\"."
+  },
+  "whatsNew_notice": "Updated to {version}",
+  "@whatsNew_notice": {
+    "description": "Web en.json \"whatsNew.notice\".",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNew_seeIt": "See what's new",
+  "@whatsNew_seeIt": {
+    "description": "Web en.json \"whatsNew.seeIt\"."
+  },
+  "whatsNew_title": "What's new",
+  "@whatsNew_title": {
+    "description": "Web en.json \"whatsNew.title\"."
   }
 }

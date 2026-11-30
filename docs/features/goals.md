@@ -221,12 +221,10 @@ why. This doc does not edit them.
   never roll down into a goal. ADR-0036's flow-down is right for a ladder the household asked to
   have allocated. Nobody has ranked goals against debts, and an app that did it for them would be
   making a financial-priority call nobody asked for.
-- `left`, with goals subtracted, **is** the pool the debt plan's extra comes from, which is what the
-  designs' copy already says. So the only interaction is a disclosure. When the plan's extra
-  (`monthlyAmount − Σ minimums`, base currency) is more than this month's `left`, both Bills &
-  Income and `/debt-plan` say so in words, and nothing changes automatically. The summary reports
-  the extra beside `left` (see [API](#api)). Comparing them needs no arithmetic in the browser, but
-  the sentence needs both figures.
+- The plan's extra (`monthlyAmount − Σ minimums`, base currency) is committed money: it is a row of
+  the debt payments and comes off `left` (ADR-0052, which supersedes this decision's earlier
+  disclosure-only rule). A month that cannot pay it reads as a negative `left`; there is no separate
+  warning.
 
 **Rejected: deriving `monthlyAmount` from `left` after goals.** `left` varies from month to month,
 and a fortnightly wage arrives two or three times. So every payoff date on `/debt-plan` would move
@@ -466,8 +464,8 @@ rule).
 - **`goalsSetAside`**, the fifth term. `left` subtracts it. `PeriodSummaryService` composes it from
   `GoalService`, as it composes the other four, and runs no query of its own.
 - **`debtPlanExtra`**: `monthlyAmount − Σ minimums` in the base currency, `null` with no plan or a
-  plan below its minimums. It is **reported and not subtracted**, so the card can say when the
-  extra exceeds what is left.
+  plan below its minimums. It is counted in the debt payments and subtracted from `left`
+  (ADR-0052).
 
 Both are base-currency figures, like `owed`.
 

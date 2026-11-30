@@ -1478,6 +1478,12 @@ abstract class AppLocalizations {
   /// **'{debt} · paid by {bill}'**
   String bills_committed_paidBy(String debt, String bill);
 
+  /// Web en.json "bills.committed.planExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Debt plan extra'**
+  String get bills_committed_planExtra;
+
   /// Web en.json "bills.committed.reason.ARCHIVED".
   ///
   /// In en, this message translates to:
@@ -1579,12 +1585,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Which debt'**
   String get bills_debt_which;
-
-  /// Web en.json "bills.debtExtraExceedsLeft".
-  ///
-  /// In en, this message translates to:
-  /// **'Your debt plan puts {extra} a month towards debt beyond the minimums, which is more than the {left} left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.'**
-  String bills_debtExtraExceedsLeft(String extra, String left);
 
   /// Web en.json "bills.deleteHeading".
   ///
@@ -2657,7 +2657,7 @@ abstract class AppLocalizations {
   /// Web en.json "bills.title".
   ///
   /// In en, this message translates to:
-  /// **'Bills & income'**
+  /// **'Budget'**
   String get bills_title;
 
   /// Web en.json "bills.tolerance".
@@ -2759,7 +2759,7 @@ abstract class AppLocalizations {
   /// Web en.json "card.billsLink".
   ///
   /// In en, this message translates to:
-  /// **'Open Bills'**
+  /// **'Open Budget'**
   String get card_billsLink;
 
   /// Web en.json "card.billsTotal".
@@ -3905,7 +3905,7 @@ abstract class AppLocalizations {
   /// Web en.json "checkIn.income.markReceivedNote".
   ///
   /// In en, this message translates to:
-  /// **'Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn\'t part of this check-in\'s answers.'**
+  /// **'Marking a paycheck received counts it straight away, as it does on Budget. It isn\'t part of this check-in\'s answers.'**
   String get checkIn_income_markReceivedNote;
 
   /// Web en.json "checkIn.income.notYet".
@@ -4325,7 +4325,7 @@ abstract class AppLocalizations {
   /// Web en.json "checkIn.stale.already-recorded".
   ///
   /// In en, this message translates to:
-  /// **'This was recorded on Bills & income in the meantime.'**
+  /// **'This was recorded on Budget in the meantime.'**
   String get checkIn_stale_already_recorded;
 
   /// Web en.json "checkIn.stale.basis-changed".
@@ -4651,6 +4651,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get common_delete;
+
+  /// Web en.json "common.dismiss".
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get common_dismiss;
 
   /// Web en.json "common.done".
   ///
@@ -5492,12 +5498,6 @@ abstract class AppLocalizations {
   /// **'Extra saved.'**
   String get debt_extraAmountSaved;
 
-  /// Web en.json "debt.extraExceedsLeft".
-  ///
-  /// In en, this message translates to:
-  /// **'This plan\'s extra of {extra} a month is more than the {left} left this month after your bills, envelopes and goals. Nothing changes automatically.'**
-  String debt_extraExceedsLeft(String extra, String left);
-
   /// Web en.json "debt.extraSaves.months".
   ///
   /// In en, this message translates to:
@@ -5617,6 +5617,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Escrow, each payment'**
   String get debt_field_escrow;
+
+  /// Web en.json "debt.field.extraFromBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra from your bill'**
+  String get debt_field_extraFromBill;
+
+  /// Web en.json "debt.field.extraFromBillHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from your {bill} bill, less the minimum and escrow.'**
+  String debt_field_extraFromBillHint(String bill);
+
+  /// Web en.json "debt.field.extraFromBillValue".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String debt_field_extraFromBillValue(String amount);
+
+  /// Web en.json "debt.field.extraOnTopOfBill".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra you pay on top of the bill'**
+  String get debt_field_extraOnTopOfBill;
+
+  /// Web en.json "debt.field.extraOnTopOfBillHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Only add money you pay separately.'**
+  String get debt_field_extraOnTopOfBillHint;
 
   /// Web en.json "debt.field.extraPerMonth".
   ///
@@ -5747,7 +5777,7 @@ abstract class AppLocalizations {
   /// Web en.json "debt.footer".
   ///
   /// In en, this message translates to:
-  /// **'Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — {minimums}'**
+  /// **'Minimums · each counted once in Budget, so a debt whose minimum is already a bill row is not asked for twice — {minimums}'**
   String debt_footer(String minimums);
 
   /// Web en.json "debt.freed.many".
@@ -6565,6 +6595,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The escrow, insurance and fees add up to more than the {bill} bill, so none of it is counted toward the loan. Check the figures.'**
   String debt_split_exceeds(String bill);
+
+  /// Web en.json "debt.split.extraLine".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra each month: {fromBill} from the bill + {own} on your own.'**
+  String debt_split_extraLine(String fromBill, String own);
 
   /// Web en.json "debt.split.fees".
   ///
@@ -7613,7 +7649,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.charge-rule-limit-reached".
   ///
   /// In en, this message translates to:
-  /// **'This household has as many bill mappings as it can hold. Unmap one on Bills & income first.'**
+  /// **'This household has as many bill mappings as it can hold. Unmap one on Budget first.'**
   String get error_charge_rule_limit_reached;
 
   /// Web en.json "error.check-in-completed".
@@ -8315,7 +8351,7 @@ abstract class AppLocalizations {
   /// Web en.json "goals.countsTowardsLeft".
   ///
   /// In en, this message translates to:
-  /// **'Each goal\'s monthly amount is taken off what\'s left to spend this month, on Bills & income. It counts in full whether or not you have set it aside yet.'**
+  /// **'Each goal\'s monthly amount is taken off what\'s left to spend this month, on Budget. It counts in full whether or not you have set it aside yet.'**
   String get goals_countsTowardsLeft;
 
   /// Web en.json "goals.created".
@@ -11098,7 +11134,7 @@ abstract class AppLocalizations {
   /// Web en.json "nav.bills".
   ///
   /// In en, this message translates to:
-  /// **'Bills'**
+  /// **'Budget'**
   String get nav_bills;
 
   /// Web en.json "nav.categories".
@@ -11190,6 +11226,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get nav_transactions;
+
+  /// Web en.json "nav.whatsNew".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get nav_whatsNew;
 
   /// Web en.json "netWorth.accounts".
   ///
@@ -11770,7 +11812,7 @@ abstract class AppLocalizations {
   /// Web en.json "title.bills".
   ///
   /// In en, this message translates to:
-  /// **'Bills & income'**
+  /// **'Budget'**
   String get title_bills;
 
   /// Web en.json "title.card".
@@ -11886,6 +11928,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get title_transactions;
+
+  /// Web en.json "title.whatsNew".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get title_whatsNew;
 
   /// Web en.json "transactions.account".
   ///
@@ -12666,6 +12714,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This value was not accepted. Check it and try again.'**
   String get validation_server;
+
+  /// Web en.json "whatsNew.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no release notes.'**
+  String get whatsNew_empty;
+
+  /// Web en.json "whatsNew.fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get whatsNew_fixed;
+
+  /// Web en.json "whatsNew.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What changed in each version of Budget Owl.'**
+  String get whatsNew_lede;
+
+  /// Web en.json "whatsNew.new".
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get whatsNew_new;
+
+  /// Web en.json "whatsNew.notice".
+  ///
+  /// In en, this message translates to:
+  /// **'Updated to {version}'**
+  String whatsNew_notice(String version);
+
+  /// Web en.json "whatsNew.seeIt".
+  ///
+  /// In en, this message translates to:
+  /// **'See what\'s new'**
+  String get whatsNew_seeIt;
+
+  /// Web en.json "whatsNew.title".
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew_title;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

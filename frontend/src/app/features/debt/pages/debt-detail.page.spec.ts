@@ -997,6 +997,47 @@ describe('DebtDetailPage', () => {
     expect(text(fixture)).not.toContain('What is the rest?');
   });
 
+  it('says the bill already pays its extra, in the field for money paid outside it', async () => {
+    const fixture = await render({
+      detail: detailOf({
+        ...VISA,
+        billId: 'bill-1',
+        extraPerMonth: null,
+        billPayment: {
+          ...BILL,
+          escrow: '592.9100',
+          towardTheLoan: '1346.6800',
+          extraPerPayment: '160.4100',
+          needsConfirming: false,
+          unexplained: '0.0000',
+        },
+      }),
+    });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(text(fixture)).toContain('Extra each month: £160.41 from the bill + £0.00 on your own.');
+    buttonNamed(root, 'Edit terms').click();
+    await settle(fixture);
+
+    expect(root.querySelector('label[for="debt-extra"]')?.textContent).toContain(
+      'Extra you pay on top of the bill',
+    );
+    expect(root.querySelector('#debt-extra-hint')?.textContent).toContain(
+      'Only add money you pay separately.',
+    );
+    const fromBill = root.querySelector<HTMLInputElement>('#debt-extra-from-bill');
+    expect(root.querySelector('label[for="debt-extra-from-bill"]')?.textContent).toContain(
+      'Extra from your bill',
+    );
+    expect(fromBill?.value).toBe('£160.41 a month');
+    expect(fromBill?.readOnly).toBe(true);
+    expect(fromBill?.disabled).toBe(false);
+    expect(fromBill?.getAttribute('aria-readonly')).toBe('true');
+    expect(root.querySelector('#debt-extra-from-bill-hint')?.textContent).toContain(
+      'Worked out from your £2,100.00 bill, less the minimum and escrow.',
+    );
+  });
+
   it('shows both dates for a debt the plan pays off sooner, with the roll-over month', async () => {
     const fixture = await render({
       detail: detailOf({

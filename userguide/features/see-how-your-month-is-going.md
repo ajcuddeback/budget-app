@@ -22,7 +22,7 @@ opens **Envelopes** with that window ready (see [Set up an envelope](set-up-an-e
 
 2. Read **What's left** for the month.
 
-   It's the same figure as on **Bills & income**: what's left to spend once this month's bills,
+   It's the same figure as on **Budget**: what's left to spend once this month's bills,
    envelopes, debt minimums and goals are taken off your expected income. Below it you see how
    much of this month's bills is still to pay. If the month doesn't add up, the figure shows as
    a minus amount and says **short this month**.
@@ -73,7 +73,7 @@ Budget Owl couldn't get that card's figures just then. The other cards are fine.
 **Try again** on that card.
 
 **A bill from last month that's still unpaid isn't in Coming up.**
-Coming up only looks at this month and the next two weeks. Go to **Bills & income** and move back
+Coming up only looks at this month and the next two weeks. Go to **Budget** and move back
 a month to see it there.
 
 **The Weekly check-in card isn't there.**

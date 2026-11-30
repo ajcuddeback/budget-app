@@ -212,7 +212,7 @@ void main() {
   });
 
   group('bills: Paid from', () {
-    Future<void> billsTab(WidgetTester tester) => tap(tester, 'Bills');
+    Future<void> billsTab(WidgetTester tester) => tap(tester, 'Budget');
 
     Future<void> correct(WidgetTester tester, String anchor) =>
         tapVisible(tester, below(tester, find.text(l.bills_moreActions), anchor));

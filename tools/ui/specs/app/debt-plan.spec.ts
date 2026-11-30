@@ -82,7 +82,7 @@ test.describe('the debt plan, as an owner', () => {
     );
 
     // The counted-once rule, which is the whole reason a minimum is not asked for twice.
-    await expect(page.getByText(/counted once in Bills & income/i)).toBeVisible();
+    await expect(page.getByText(/counted once in Budget/i)).toBeVisible();
 
     // The table on a desktop, the ladder on a phone — and the table no wider than its card: one
     // that scrolls sideways is one nobody reads the right-hand end of.

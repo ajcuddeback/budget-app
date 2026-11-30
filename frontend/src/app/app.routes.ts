@@ -40,6 +40,8 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/check-in/check-in.routes').then((m) => m.CHECK_IN_ROUTES),
       },
+      // The page is called Budget; /bills stays, so bookmarks keep working.
+      { path: 'budget', pathMatch: 'full', redirectTo: 'bills' },
       {
         path: 'bills',
         title: 'title.bills',
@@ -113,6 +115,12 @@ export const routes: Routes = [
         title: 'title.preferences',
         loadChildren: () =>
           import('./features/preferences/preferences.routes').then((m) => m.PREFERENCES_ROUTES),
+      },
+      {
+        path: 'whats-new',
+        title: 'title.whatsNew',
+        loadChildren: () =>
+          import('./features/whats-new/whats-new.routes').then((m) => m.WHATS_NEW_ROUTES),
       },
       {
         // A household page, not the admin console: importing is a household write by an owner or

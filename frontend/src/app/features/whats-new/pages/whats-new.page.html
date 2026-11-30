@@ -1,0 +1,44 @@
+<div class="stack">
+  <div>
+    <h1 class="page-title">{{ 'whatsNew.title' | t }}</h1>
+    <p class="page-lede">{{ 'whatsNew.lede' | t }}</p>
+  </div>
+
+  @if (releases.isLoading()) {
+    <p role="status">{{ 'common.loading' | t }}</p>
+  } @else if (failure(); as error) {
+    <app-error-alert [error]="error" />
+    <div>
+      <button type="button" class="btn btn-secondary" (click)="releases.reload()">
+        {{ 'common.retry' | t }}
+      </button>
+    </div>
+  } @else {
+    @for (release of releases.value(); track release.version) {
+      <section class="card" [attr.aria-labelledby]="'release-' + release.version">
+        <h2 class="card-title" [id]="'release-' + release.version">
+          {{ release.version }}
+          <span class="release-date">{{ release.date | dateOnly }}</span>
+        </h2>
+        @if (release.whatsNew.length) {
+          <h3 class="release-kind">{{ 'whatsNew.new' | t }}</h3>
+          <ul>
+            @for (line of release.whatsNew; track $index) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        }
+        @if (release.fixed.length) {
+          <h3 class="release-kind">{{ 'whatsNew.fixed' | t }}</h3>
+          <ul>
+            @for (line of release.fixed; track $index) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        }
+      </section>
+    } @empty {
+      <p>{{ 'whatsNew.empty' | t }}</p>
+    }
+  }
+</div>

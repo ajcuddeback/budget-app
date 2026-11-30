@@ -551,8 +551,6 @@ class _LeftCard extends StatelessWidget {
           FigureLine(label: l.bills_termGoals, figure: AmountText(s.money(s.goalsSetAside))),
         ],
         CardNote(l.bills_goalsNote),
-        if (s.debtPlanExtraExceedsLeft && s.debtPlanExtra != null)
-          CardNote(l.bills_debtExtraExceedsLeft(money(s.debtPlanExtra!), money(s.left))),
         const SizedBox(height: SpaceTokens.s2),
         // A sentence, not a fraction: "$266.00 / $1,959.10" reads as a ratio.
         Sentence(l.bills_stillToPayOf(money(s.billsOutstanding), money(s.bills))),

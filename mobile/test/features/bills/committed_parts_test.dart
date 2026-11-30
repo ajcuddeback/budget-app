@@ -72,6 +72,55 @@ void main() {
     expect(find.text('Visa'), findsOneWidget);
   });
 
+  testWidgets("lists the debt plan's extra as its own row of the debt payments", (tester) async {
+    final withExtra = PeriodSummary.fromJson({
+      'period': '2026-08',
+      'income': '3640.0000',
+      'bills': '0.0000',
+      'billsOutstanding': '0.0000',
+      'billsOverdue': '0.0000',
+      'envelopesAllocated': '0.0000',
+      'owed': '0.0000',
+      'debtCount': 1,
+      'debtMinimums': '185.0000',
+      'debtMinimumsNotInBills': '185.0000',
+      'goalsSetAside': '0.0000',
+      'goalsCounted': 0,
+      'debtPlanExtra': '1000.0000',
+      'debtPlanExtraExceedsLeft': false,
+      'left': '2455.0000',
+      'currency': 'USD',
+      'committed': '1185.0000',
+      'breakdown': {
+        'bills': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'envelopes': {'amount': '0.0000', 'items': none, 'notCounted': none},
+        'debtPayments': {
+          'amount': '1185.0000',
+          'planExtra': '1000.0000',
+          'items': [
+            {'id': 'deb-2', 'name': 'Visa', 'amount': '185.0000', 'billId': null, 'billName': null},
+          ],
+          'notCounted': none,
+        },
+        'goals': {'amount': '0.0000', 'items': none, 'notCounted': none},
+      },
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: CommittedParts(summary: withExtra)),
+      ),
+    );
+
+    await tester.tap(find.text('Debt payments'));
+    await tester.pump();
+
+    expect(find.text('Debt plan extra'), findsOneWidget);
+    expect(find.text(r'$1,000.00'), findsOneWidget);
+    expect(find.text('Visa'), findsOneWidget);
+  });
+
   testWidgets('says why a part at zero counts nothing, and only where items lie behind it', (
     tester,
   ) async {

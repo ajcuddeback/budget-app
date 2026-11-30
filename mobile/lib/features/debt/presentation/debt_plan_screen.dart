@@ -167,8 +167,6 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     ref
       ..watch(billsProvider(_activeBills(ref)))
       ..watch(accountsProvider);
-    final period = currentPeriod(ref.watch(clockProvider)());
-    final summary = ref.watch(periodSummaryProvider(period)).data;
     final page = combineSnapshots<_Page>([
       planSnapshot,
       debtsSnapshot,
@@ -189,18 +187,6 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Lede(l.debt_lede),
-          // Goals and the plan are coupled by nothing but this sentence; the comparison is the
-          // server's (goals.md, decision 3).
-          if (summary != null && summary.debtPlanExtraExceedsLeft && summary.debtPlanExtra != null)
-            Gutter(
-              child: Sentence(
-                l.debt_extraExceedsLeft(
-                  context.money(summary.money(summary.debtPlanExtra!)),
-                  context.money(summary.money(summary.left)),
-                ),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.muted),
-              ),
-            ),
           // Always in the tree: a live region must exist before its text changes.
           Semantics(liveRegion: true, label: _announcement, child: const SizedBox.shrink()),
           if (_notice != null) Gutter(child: NoticeBanner(text: _notice!, success: true)),

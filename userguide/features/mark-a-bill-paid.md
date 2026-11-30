@@ -17,7 +17,7 @@ so.
 
 ## Steps
 
-1. Select **Bills** in the menu across the top.
+1. Select **Budget** in the menu across the top.
 
 2. Find the bill in **Your bills**.
 

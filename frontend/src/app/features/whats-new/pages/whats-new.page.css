@@ -1,0 +1,16 @@
+.release-date {
+  margin-inline-start: var(--space-2);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.release-kind {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 1rem;
+}
+
+li + li {
+  margin-block-start: var(--space-2);
+}

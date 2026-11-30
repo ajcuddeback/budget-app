@@ -240,7 +240,7 @@ of cards, one per rung, with the same figures.
 
 ![The line at the foot of the page: minimums, each counted once in Bills and income, $645.00.](../images/choose-how-to-clear-your-debts--footer.png)
 
-The $645.00 of minimums here is the same money as the car payment on your **Bills** page. Budget Owl
+The $645.00 of minimums here is the same money as the car payment on your **Budget** page. Budget Owl
 counts it once, not twice — but only because you told it which bill pays which minimum. If a figure
 looks doubled, that link is what's missing: [Add a debt](add-a-debt.md), step 9.
 

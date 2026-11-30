@@ -413,7 +413,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1358,7 +1359,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",

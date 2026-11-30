@@ -21,6 +21,7 @@ account to seeing your first month's budget.
 | [Join a household](features/join-a-household.md)                                | Accept an invitation, as a new person or as someone who already has an account                                   |
 | [See who is in your household](features/manage-members.md)                      | What Owner, Member and Viewer mean; change a role, remove someone, leave                                         |
 | [Your signed-in devices](features/your-devices.md)                              | See where you are signed in, and sign a device out                                                               |
+| [See what's new](features/see-whats-new.md)                                         | Read what changed in each version, on the web and the phone                                                     |
 | [Your display currency and language](features/your-display-settings.md)         | Choose the currency and language you see                                                                         |
 | [See who can sign in to your server](features/see-who-can-sign-in.md)           | The Admin screen: what this server is running, who looks after it, and who has an account                        |
 | [Choose how people sign in](features/choose-how-people-sign-in.md)              | Open registration, email and password sign-in, and using your own sign-in provider                               |
@@ -34,7 +35,7 @@ account to seeing your first month's budget.
 | [Organise your categories](features/organise-your-categories.md)                | Rename, group and retire the categories you file things under                                                    |
 | [Set up an envelope](features/set-up-an-envelope.md)                            | Set money aside for the spending that changes week to week                                                       |
 | [Log spend in an envelope](features/log-spend-in-an-envelope.md)                | Write down what you spent and see what's left, straight away                                                     |
-| [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Bills & income page is for, and why paying a bill doesn't change it                           |
+| [See what's left this month](features/see-whats-left-this-month.md)             | The one figure the Budget page is for, and why paying a bill doesn't change it                           |
 | [Add your income](features/add-your-income.md)                                  | What arrives on a schedule, and how many times it arrives this month                                             |
 | [Add a bill](features/add-a-bill.md)                                            | Something that leaves on a date, the five kinds of schedule, and retiring one you've stopped paying              |
 | [Mark a bill paid](features/mark-a-bill-paid.md)                                | Tick a bill off, say you paid a different amount, skip it, or undo what was recorded                             |

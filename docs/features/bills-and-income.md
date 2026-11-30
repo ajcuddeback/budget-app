@@ -1,5 +1,8 @@
 # Feature: Bills and income
 
+> The page is called **Budget** on screen (the web menu, the page title, the phone's tab). The routes
+> `/bills`, and `/budget` as an alias on the web, are unchanged, and so are the i18n keys.
+
 - **Slice:** 7
 - **Status:** Shipped. **Amended by slice 10** — `left` lost a fourth term — and **by slice 11**,
   which took a fifth, the goals; see [What is left to spend](#what-is-left-to-spend)
@@ -138,11 +141,10 @@ share with `GoalLedger.monthContribution`, which is also what `/goals` reads for
 the term on this page, the term taken off `left`, and the line on the goal's own page cannot be
 three readings of two definitions. That is the `docs/memory/gotchas.md` lesson slice 10 paid for.
 
-**The debt plan's extra is reported beside `left` and never subtracted** (`goals.md`, decision 3):
-`debtPlanExtra` is `monthlyAmount − Σ minimums` for the plan's own debts in the base currency, or
-`null` with no plan or one below its minimums. `debtPlanExtraExceedsLeft` says whether it is more
-than `left`. The comparison is the server's, so the client compares no amounts. When it is, this
-page and `/debt-plan` both say so in words, and nothing changes automatically.
+**The debt plan's extra is committed and comes off `left`** (ADR-0052): `debtPlanExtra` is
+`monthlyAmount − Σ minimums` for the plan's own debts in the base currency, or `null` with no plan or
+one below its minimums. It is its own row, *Debt plan extra*, in the Debt payments line, and a month
+that cannot pay it reads as a negative `left`. `debtPlanExtraExceedsLeft` is always `false`.
 
 The fourth term arrived with slice 10 (`debt-plan.md`, decision 2) and is the part of the debt
 minimums **not already carried by a bill row**. A card's or a car loan's minimum is frequently also
@@ -446,8 +448,7 @@ picker (previous / next) that every block follows at once:
    cannot show an Owed card its own headline disagrees with.
 6. **Goals** — slice 11 adds no block, only the fifth term. The **What's left** card shows
    `goalsSetAside` as **Goals**, with a one-line note on how a goal counts.
-   When `debtPlanExtraExceedsLeft` is set, the card says so in a sentence. The goals themselves
-   are on `/goals`.
+   The goals themselves are on `/goals`.
 
 A bill that is overdue says so. A bill paid for other than its expected amount shows both figures,
 labelled, and is tagged as not what was budgeted — and **one** figure when they agree, because the

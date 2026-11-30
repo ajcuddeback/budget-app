@@ -201,7 +201,7 @@ The one new API route. Public, so the app can identify a server before anyone si
 ### Screens (parity with the web)
 
 Each screen follows its feature doc and the design's 390-wide artboards. Bottom navigation holds
-**Home, Transactions, Bills, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
+**Home, Transactions, Budget, Accounts, More**, and sign-in lands on Home (`dashboard.md`, Phone).
 *More* lists **Check-in** first (`/more/check-in`; Home's card is its everyday way in), then the
 rest in the web's order: Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import,
 Household, Devices, Preferences, and Admin for an instance administrator, then About: this app's

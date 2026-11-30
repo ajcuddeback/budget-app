@@ -131,6 +131,22 @@ describe('CommittedPartsComponent', () => {
     expect(detail?.textContent).toContain('Visa');
   });
 
+  it("lists the debt plan's extra as its own row of the debt payments", async () => {
+    const { root, detect } = await render({
+      ...BREAKDOWN,
+      debtPayments: { ...BREAKDOWN.debtPayments, amount: '1527.0000', planExtra: '1000.0000' },
+    });
+
+    toggle(root, 'Debt payments').click();
+    detect();
+
+    const rows = Array.from(root.querySelectorAll('#committed-debtPayments .item')).map((row) =>
+      row.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows.some((row) => /Debt plan extra\s*\$1,000\.00/.test(row ?? ''))).toBe(true);
+    expect(rows).toHaveLength(3);
+  });
+
   it('says why a zero part counts nothing, each item linked to where it is changed', async () => {
     const { root } = await render();
 

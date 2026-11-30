@@ -28,6 +28,7 @@ import 'package:budget_owl/features/envelopes/presentation/envelope_sheet.dart';
 import 'package:budget_owl/features/goals/data/goals_repository.dart';
 import 'package:budget_owl/features/goals/domain/goal.dart';
 import 'package:budget_owl/features/home/domain/home_cards.dart';
+import 'package:budget_owl/features/whats_new/presentation/whats_new_notice.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/goal_progress.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
@@ -103,6 +104,7 @@ class HomeScreen extends ConsumerWidget {
               numbers.format(daysInMonth),
             ),
           ),
+          const WhatsNewNotice(),
           if (stale != null)
             Gutter(
               child: StaleBanner(fetchedAt: stale.fetchedAt!, error: stale.error!),

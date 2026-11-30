@@ -679,10 +679,16 @@ final class CommittedBreakdown {
 
 /// One part: its amount, the items that sum to it, and the items of its kind that add nothing.
 final class CommittedLine {
-  const CommittedLine({required this.amount, required this.items, required this.notCounted});
+  const CommittedLine({
+    required this.amount,
+    required this.items,
+    required this.notCounted,
+    this.planExtra,
+  });
 
   factory CommittedLine.fromJson(JsonMap json) => CommittedLine(
     amount: json.amount('amount'),
+    planExtra: json.amountOrNull('planExtra'),
     items: [for (final item in json.objects('items')) CommittedItem.fromJson(item)],
     notCounted: [for (final item in json.objects('notCounted')) NotCountedItem.fromJson(item)],
   );
@@ -690,6 +696,10 @@ final class CommittedLine {
   final String amount;
   final List<CommittedItem> items;
   final List<NotCountedItem> notCounted;
+
+  /// The debt payments' own row for the payoff plan's monthly extra (ADR-0052), counted in
+  /// [amount] and not one of [items]; null on any other part, and when the plan has no extra.
+  final String? planExtra;
 }
 
 /// One thing a part adds up. A debt payment made by a bill names the bill.

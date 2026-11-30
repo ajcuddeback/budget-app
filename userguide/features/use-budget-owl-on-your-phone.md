@@ -362,14 +362,14 @@ Full steps for the web: [See where you are signed in, and sign a device out](you
 Most of Budget Owl works the same way on your phone, and the other guides apply as written. These
 are the differences.
 
-**Five tabs along the bottom: Home, Transactions, Bills, Accounts and More.** Everything else is
+**Five tabs along the bottom: Home, Transactions, Budget, Accounts and More.** Everything else is
 under **More**: **Check-in** first, then **Debt plan**, **Goals**, **Assets**, **Net worth**, **Envelopes**, **Categories**,
 **Insights**, **Import**, **Household**, **Devices** and **Preferences**, plus **Admin** for the
 person who runs the server.
 
 **Home is where the app opens.** It shows how this month is going: **What's left this month**
 (your income less what's committed, as on the
-[Bills tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
+[Budget tab](see-whats-left-this-month.md)), the bills **Coming up** in the next two weeks (overdue ones first), the **Envelopes** with least
 left, your **Accounts**, **Goals**, **Debt plan** and, once you have an asset, **Net worth**. Select a card to open its screen, or a goal
 to open that goal. You change things on each card's own screen; the one thing Home does itself is
 **Add envelope to this month**, at the top (see [Set up an envelope](set-up-an-envelope.md)). While
@@ -390,7 +390,7 @@ a weekly check-in is waiting, its card is next: select **Start now** or **Contin
   **Put in envelope**, choose the envelope, and select **Put in envelope** again.
   The row then says **Envelope:** and the envelope's name.
 - **"Envelope: Groceries" and "Bill: Rent" under a transaction are labels.** On the web they open
-  the envelope or the bill; in the app, go to **Envelopes** or **Bills** yourself.
+  the envelope or the bill; in the app, go to **Envelopes** or **Budget** yourself.
 - **"Paid from Everyday Checking"** under an envelope entry or a paid bill opens **Transactions**,
   showing that account on the day the payment was made.
 - **Paid with**, **Paid from** and **Envelope** work as they do on the web (see

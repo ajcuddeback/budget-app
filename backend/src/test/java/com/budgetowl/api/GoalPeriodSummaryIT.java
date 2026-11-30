@@ -195,7 +195,7 @@ class GoalPeriodSummaryIT extends ApiTestBase {
     }
 
     @Test
-    void the_debt_plans_extra_is_reported_beside_left_and_not_subtracted() {
+    void the_debt_plans_extra_is_committed_and_comes_off_left() {
         Household household = seedHousehold();
         createIncome(household.owner(), "2400.00");
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
@@ -210,13 +210,17 @@ class GoalPeriodSummaryIT extends ApiTestBase {
         ApiResponse summary = summary(household.owner(), NOW);
 
         assertThat(summary.stringField("debtPlanExtra")).isEqualTo("382.0000");
-        // 2,400 − 118 (the minimum) − 110 (the goal). The 382 extra is NOT taken off as well.
-        assertThat(summary.stringField("left")).isEqualTo("2172.0000");
+        // 2,400 − 118 (the minimum) − 382 (the plan's extra) − 110 (the goal).
+        assertThat(summary.stringField("left")).isEqualTo("1790.0000");
+        // The extra is one more part of the debt payments, and of committed: 118 + 382 + 110.
+        assertThat(summary.stringField("debtPayments")).isEqualTo("500.0000");
+        assertThat(summary.stringField("committed")).isEqualTo("610.0000");
+        assertThat(summary.body()).contains("\"planExtra\":\"382.0000\"");
         assertThat(summary.body()).contains("\"debtPlanExtraExceedsLeft\":false");
     }
 
     @Test
-    void the_page_is_told_when_the_debt_plans_extra_exceeds_what_is_left() {
+    void a_plan_the_month_cannot_pay_reads_as_a_negative_left() {
         Household household = seedHousehold();
         createIncome(household.owner(), "400.00");
         createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
@@ -230,9 +234,22 @@ class GoalPeriodSummaryIT extends ApiTestBase {
 
         ApiResponse summary = summary(household.owner(), NOW);
 
-        // 400 − 118 − 110 = 172 left, against an extra of 382.
-        assertThat(summary.stringField("left")).isEqualTo("172.0000");
-        assertThat(summary.body()).contains("\"debtPlanExtraExceedsLeft\":true");
+        // 400 − 118 − 382 − 110 = −210: short, and the page says so with the figure itself.
+        assertThat(summary.stringField("left")).isEqualTo("-210.0000");
+        assertThat(summary.body()).contains("\"debtPlanExtraExceedsLeft\":false");
+    }
+
+    @Test
+    void a_household_without_a_plan_extra_has_the_left_it_always_had() {
+        Household household = seedHousehold();
+        createIncome(household.owner(), "2400.00");
+        createDebt(household.owner(), "Visa", "6180.00", "22.900", "118.00", null);
+
+        ApiResponse summary = summary(household.owner(), NOW);
+
+        assertThat(summary.stringField("left")).isEqualTo("2282.0000");
+        assertThat(summary.stringField("debtPayments")).isEqualTo("118.0000");
+        assertThat(summary.body()).contains("\"planExtra\":null");
     }
 
     @Test

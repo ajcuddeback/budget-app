@@ -13,7 +13,7 @@ transaction. It tells Budget Owl what you expect to go out, so the page can say 
 
 ## Steps
 
-1. Select **Bills** in the menu across the top.
+1. Select **Budget** in the menu across the top.
 
 2. Select **Add a bill**, at the top of **Your bills**.
 

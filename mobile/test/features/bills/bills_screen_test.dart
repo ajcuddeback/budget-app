@@ -13,7 +13,7 @@ import '../plans_harness.dart';
 /// chain recorded it from and must leave the server in the state that write produced.
 void main() {
   Future<Plans> bills(WidgetTester tester, {String state = 'plans', String who = 'owner'}) =>
-      Plans.open(tester, file: 'bills', state: state, who: who, on: (p) => p.tap('Bills'));
+      Plans.open(tester, file: 'bills', state: state, who: who, on: (p) => p.tap('Budget'));
 
   /// Chooses [item] from the open drop-down menu, which builds its items lazily.
   Future<void> pick(WidgetTester tester, String item) async {

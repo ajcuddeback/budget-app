@@ -264,6 +264,12 @@ export class DebtDetailPage {
         },
       });
     }
+    if (!bill.partsExceedBill && bill.schedule === 'MONTHLY') {
+      lines.push({
+        key: 'debt.split.extraLine',
+        params: { fromBill: money(bill.extraPerPayment), own: money(debt.extraPerMonth ?? '0') },
+      });
+    }
     const parts = [
       ['debt.split.escrow', bill.escrow],
       ['debt.split.insurance', bill.insurance],

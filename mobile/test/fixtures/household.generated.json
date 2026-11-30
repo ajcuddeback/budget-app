@@ -426,7 +426,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -590,6 +591,26 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/release-notes",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "releases" : [ {
+        "version" : "0.2.0",
+        "date" : "2026-11-28",
+        "whatsNew" : [ "Debts have a type: credit card, car loan, mortgage and more. See the guide. (#37)", "Roll-over in words. Each debt says when money starts rolling onto it." ],
+        "fixed" : [ "The sample data no longer depends on the day it was recorded." ]
+      }, {
+        "version" : "0.1.0",
+        "date" : "2026-11-01",
+        "whatsNew" : [ "The first release, with Home and Bills." ],
+        "fixed" : [ ]
+      } ]
     }
   }, {
     "state" : "household",
@@ -989,7 +1010,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1153,6 +1175,26 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/release-notes",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "releases" : [ {
+        "version" : "0.2.0",
+        "date" : "2026-11-28",
+        "whatsNew" : [ "Debts have a type: credit card, car loan, mortgage and more. See the guide. (#37)", "Roll-over in words. Each debt says when money starts rolling onto it." ],
+        "fixed" : [ "The sample data no longer depends on the day it was recorded." ]
+      }, {
+        "version" : "0.1.0",
+        "date" : "2026-11-01",
+        "whatsNew" : [ "The first release, with Home and Bills." ],
+        "fixed" : [ ]
+      } ]
     }
   }, {
     "state" : "household",
@@ -1552,7 +1594,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1716,6 +1759,26 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "household",
+    "method" : "GET",
+    "path" : "/api/release-notes",
+    "auth" : "viewer",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "releases" : [ {
+        "version" : "0.2.0",
+        "date" : "2026-11-28",
+        "whatsNew" : [ "Debts have a type: credit card, car loan, mortgage and more. See the guide. (#37)", "Roll-over in words. Each debt says when money starts rolling onto it." ],
+        "fixed" : [ "The sample data no longer depends on the day it was recorded." ]
+      }, {
+        "version" : "0.1.0",
+        "date" : "2026-11-01",
+        "whatsNew" : [ "The first release, with Home and Bills." ],
+        "fixed" : [ ]
+      } ]
     }
   }, {
     "state" : "household",
@@ -2390,7 +2453,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -2554,6 +2618,26 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "renamed",
+    "method" : "GET",
+    "path" : "/api/release-notes",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "releases" : [ {
+        "version" : "0.2.0",
+        "date" : "2026-11-28",
+        "whatsNew" : [ "Debts have a type: credit card, car loan, mortgage and more. See the guide. (#37)", "Roll-over in words. Each debt says when money starts rolling onto it." ],
+        "fixed" : [ "The sample data no longer depends on the day it was recorded." ]
+      }, {
+        "version" : "0.1.0",
+        "date" : "2026-11-01",
+        "whatsNew" : [ "The first release, with Home and Bills." ],
+        "fixed" : [ ]
+      } ]
     }
   }, {
     "state" : "renamed",
@@ -2991,7 +3075,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -3582,7 +3667,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -3746,6 +3832,26 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "grace-owner",
+    "method" : "GET",
+    "path" : "/api/release-notes",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "releases" : [ {
+        "version" : "0.2.0",
+        "date" : "2026-11-28",
+        "whatsNew" : [ "Debts have a type: credit card, car loan, mortgage and more. See the guide. (#37)", "Roll-over in words. Each debt says when money starts rolling onto it." ],
+        "fixed" : [ "The sample data no longer depends on the day it was recorded." ]
+      }, {
+        "version" : "0.1.0",
+        "date" : "2026-11-01",
+        "whatsNew" : [ "The first release, with Home and Bills." ],
+        "fixed" : [ ]
+      } ]
     }
   }, {
     "state" : "grace-owner",
@@ -4212,7 +4318,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -4376,6 +4483,26 @@
       "size" : 200,
       "totalElements" : 3,
       "totalPages" : 1
+    }
+  }, {
+    "state" : "grace-demoted",
+    "method" : "GET",
+    "path" : "/api/release-notes",
+    "auth" : "member",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "releases" : [ {
+        "version" : "0.2.0",
+        "date" : "2026-11-28",
+        "whatsNew" : [ "Debts have a type: credit card, car loan, mortgage and more. See the guide. (#37)", "Roll-over in words. Each debt says when money starts rolling onto it." ],
+        "fixed" : [ "The sample data no longer depends on the day it was recorded." ]
+      }, {
+        "version" : "0.1.0",
+        "date" : "2026-11-01",
+        "whatsNew" : [ "The first release, with Home and Bills." ],
+        "fixed" : [ ]
+      } ]
     }
   }, {
     "state" : "grace-owner",
@@ -4921,7 +5048,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -5562,7 +5690,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -6248,7 +6377,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",
@@ -6826,7 +6956,8 @@
         "debtPayments" : {
           "amount" : "0.0000",
           "items" : [ ],
-          "notCounted" : [ ]
+          "notCounted" : [ ],
+          "planExtra" : null
         },
         "goals" : {
           "amount" : "0.0000",

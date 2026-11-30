@@ -176,9 +176,32 @@ List<Said> splitOf(Debt debt, Formats f) {
         'toward': money(bill.towardTheLoan),
         'extra': money(bill.extraPerPayment),
       }),
+    if (!bill.partsExceedBill && bill.schedule == 'MONTHLY')
+      Said('debt.split.extraLine', {
+        'fromBill': money(bill.extraPerPayment),
+        'own': money(debt.extraPerMonth ?? '0'),
+      }),
     if (named.isNotEmpty) Said('debt.split.parts', {'parts': named.join(', ')}),
     Said('debt.split.cadence.${bill.schedule}'),
   ];
+}
+
+/// What the linked bill already pays above the minimum, once its split is confirmed: the debt
+/// form shows it read-only and says the editable extra is for money paid outside the bill. Only
+/// for a monthly bill, whose extra is a monthly figure; null when there is none above zero.
+({String bill, String extra})? billExtraOf(Debt debt, Formats f) {
+  final bill = debt.billPayment;
+  if (bill == null ||
+      bill.needsConfirming ||
+      bill.partsExceedBill ||
+      bill.schedule != 'MONTHLY' ||
+      (signOf(bill.extraPerPayment) ?? 0) <= 0) {
+    return null;
+  }
+  return (
+    bill: f.money(bill.billAmount, debt.currency),
+    extra: f.money(bill.extraPerPayment, debt.currency),
+  );
 }
 
 /// *"Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?"*

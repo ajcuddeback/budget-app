@@ -271,8 +271,9 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
                                 "\"$1\"$2:$3\"" + DemoFixtureIT.DEMO_TODAY + "\"")
                         // The release this build reports changes with every bump of VERSION; the
                         // phone's tests need one that holds still, in the between-releases form.
+                        // A release note's own version, which is followed by its date, stays.
                         .replaceAll(
-                                "\"version\"(\\s*):(\\s*)\"[^\"]+\"",
+                                "\"version\"(\\s*):(\\s*)\"[^\"]+\"(?!\\s*,\\s*\"date\")",
                                 "\"version\"$1:$2\"" + DEMO_SERVER_VERSION + "\"");
         DemoFixtureIT.compareOrWrite(
                 DemoFixtureIT.canonicaliseMobile(document, stable),
@@ -331,6 +332,7 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
         readTheShell(record, who);
         record.send(who, "GET", HOUSEHOLD, null);
         record.send(who, "GET", MEMBERS, null);
+        record.send(who, "GET", "/api/release-notes", null);
     }
 
     private void readTheConsole(MobileRecorder record, Caller who) {

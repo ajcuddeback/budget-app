@@ -808,6 +808,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get bills_committed_planExtra => 'Debt plan extra';
+
+  @override
   String get bills_committed_reason_ARCHIVED => 'archived';
 
   @override
@@ -864,11 +867,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bills_debt_which => 'Which debt';
-
-  @override
-  String bills_debtExtraExceedsLeft(String extra, String left) {
-    return 'Your debt plan puts $extra a month towards debt beyond the minimums, which is more than the $left left this month after your goals. Nothing has been changed — adjust the plan or a goal if you need to.';
-  }
 
   @override
   String bills_deleteHeading(String name) {
@@ -1489,7 +1487,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_termIncome => 'Income expected';
 
   @override
-  String get bills_title => 'Bills & income';
+  String get bills_title => 'Budget';
 
   @override
   String get bills_tolerance => 'Give or take';
@@ -1548,7 +1546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get card_billsHeading => 'Bills paid with this card';
 
   @override
-  String get card_billsLink => 'Open Bills';
+  String get card_billsLink => 'Open Budget';
 
   @override
   String card_billsTotal(String amount) {
@@ -2262,7 +2260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkIn_income_markReceivedNote =>
-      'Marking a paycheck received counts it straight away, as it does on Bills & Income. It isn\'t part of this check-in\'s answers.';
+      'Marking a paycheck received counts it straight away, as it does on Budget. It isn\'t part of this check-in\'s answers.';
 
   @override
   String checkIn_income_notYet(String name, String date, String amount) {
@@ -2536,8 +2534,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get checkIn_stale_already_recorded =>
-      'This was recorded on Bills & income in the meantime.';
+  String get checkIn_stale_already_recorded => 'This was recorded on Budget in the meantime.';
 
   @override
   String get checkIn_stale_basis_changed =>
@@ -2740,6 +2737,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_delete => 'Delete';
+
+  @override
+  String get common_dismiss => 'Dismiss';
 
   @override
   String get common_done => 'Done';
@@ -3272,11 +3272,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_extraAmountSaved => 'Extra saved.';
 
   @override
-  String debt_extraExceedsLeft(String extra, String left) {
-    return 'This plan\'s extra of $extra a month is more than the $left left this month after your bills, envelopes and goals. Nothing changes automatically.';
-  }
-
-  @override
   String debt_extraSaves_months(String months, String interest) {
     return '$months months sooner and $interest less interest than with no extra, where freed minimums still roll.';
   }
@@ -3353,6 +3348,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_field_escrow => 'Escrow, each payment';
 
   @override
+  String get debt_field_extraFromBill => 'Extra from your bill';
+
+  @override
+  String debt_field_extraFromBillHint(String bill) {
+    return 'Worked out from your $bill bill, less the minimum and escrow.';
+  }
+
+  @override
+  String debt_field_extraFromBillValue(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String get debt_field_extraOnTopOfBill => 'Extra you pay on top of the bill';
+
+  @override
+  String get debt_field_extraOnTopOfBillHint => 'Only add money you pay separately.';
+
+  @override
   String get debt_field_extraPerMonth => 'Your own extra each month';
 
   @override
@@ -3424,7 +3438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String debt_footer(String minimums) {
-    return 'Minimums · each counted once in Bills & income, so a debt whose minimum is already a bill row is not asked for twice — $minimums';
+    return 'Minimums · each counted once in Budget, so a debt whose minimum is already a bill row is not asked for twice — $minimums';
   }
 
   @override
@@ -3975,6 +3989,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_split_exceeds(String bill) {
     return 'The escrow, insurance and fees add up to more than the $bill bill, so none of it is counted toward the loan. Check the figures.';
+  }
+
+  @override
+  String debt_split_extraLine(String fromBill, String own) {
+    return 'Extra each month: $fromBill from the bill + $own on your own.';
   }
 
   @override
@@ -4597,7 +4616,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_charge_rule_limit_reached =>
-      'This household has as many bill mappings as it can hold. Unmap one on Bills & income first.';
+      'This household has as many bill mappings as it can hold. Unmap one on Budget first.';
 
   @override
   String get error_check_in_completed =>
@@ -5041,7 +5060,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goals_countsTowardsLeft =>
-      'Each goal\'s monthly amount is taken off what\'s left to spend this month, on Bills & income. It counts in full whether or not you have set it aside yet.';
+      'Each goal\'s monthly amount is taken off what\'s left to spend this month, on Budget. It counts in full whether or not you have set it aside yet.';
 
   @override
   String goals_created(String name) {
@@ -6729,7 +6748,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_assets => 'Assets';
 
   @override
-  String get nav_bills => 'Bills';
+  String get nav_bills => 'Budget';
 
   @override
   String get nav_categories => 'Categories';
@@ -6775,6 +6794,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nav_transactions => 'Transactions';
+
+  @override
+  String get nav_whatsNew => 'What\'s new';
 
   @override
   String get netWorth_accounts => 'Accounts';
@@ -7103,7 +7125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get title_assets => 'Assets';
 
   @override
-  String get title_bills => 'Bills & income';
+  String get title_bills => 'Budget';
 
   @override
   String get title_card => 'Card';
@@ -7161,6 +7183,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get title_transactions => 'Transactions';
+
+  @override
+  String get title_whatsNew => 'What\'s new';
 
   @override
   String get transactions_account => 'Account';
@@ -7618,4 +7643,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validation_server => 'This value was not accepted. Check it and try again.';
+
+  @override
+  String get whatsNew_empty => 'This server has no release notes.';
+
+  @override
+  String get whatsNew_fixed => 'Fixed';
+
+  @override
+  String get whatsNew_lede => 'What changed in each version of Budget Owl.';
+
+  @override
+  String get whatsNew_new => 'New';
+
+  @override
+  String whatsNew_notice(String version) {
+    return 'Updated to $version';
+  }
+
+  @override
+  String get whatsNew_seeIt => 'See what\'s new';
+
+  @override
+  String get whatsNew_title => 'What\'s new';
 }

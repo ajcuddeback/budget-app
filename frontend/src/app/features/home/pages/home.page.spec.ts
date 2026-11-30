@@ -26,6 +26,7 @@ import {
   pageOf,
   plan,
 } from '../testing/home-fixtures';
+import { ReleaseNotesService } from '../../whats-new/data/release-notes.service';
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
@@ -37,6 +38,7 @@ describe('HomePage', () => {
   const debtPlan = { get: vi.fn() };
   const checkIns = { current: vi.fn() };
   const assets = { netWorth: vi.fn() };
+  const releaseNotes = { list: vi.fn() };
   const worth = (assetCount: number) => ({
     currency: 'GBP',
     netWorth: '141800.0000',
@@ -51,6 +53,7 @@ describe('HomePage', () => {
 
   beforeEach(() => {
     assets.netWorth.mockReturnValue(of(worth(0)));
+    releaseNotes.list.mockReturnValue(of([]));
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 29, 9, 0));
     summary.get.mockReturnValue(of(SUMMARY));
@@ -94,6 +97,7 @@ describe('HomePage', () => {
         { provide: DebtPlanService, useValue: debtPlan },
         { provide: CheckInService, useValue: checkIns },
         { provide: AssetsService, useValue: assets },
+        { provide: ReleaseNotesService, useValue: releaseNotes },
       ],
     });
     const fixture = TestBed.createComponent(HomePage);

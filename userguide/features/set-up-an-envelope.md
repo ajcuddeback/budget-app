@@ -70,7 +70,7 @@ screen. **Home** has the same button.
 An envelope that repeats every month says so under its name. Each month gets its own copy, with the
 same name, category and amount, and its own spending, so next month starts with the whole amount
 to spend. A repeat shows up in a month as soon as you look at it, including months ahead, so
-**What's left** on Bills & income and Home already counts it.
+**What's left** on Budget and Home already counts it.
 
 ![The Groceries envelope saying Repeats every month, with Stop repeating among its buttons, and Repeat this every month? offering last month’s Gifts above the list.](../images/set-up-an-envelope--repeating.png)
 

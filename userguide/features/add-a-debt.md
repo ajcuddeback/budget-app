@@ -105,7 +105,8 @@ and the debt's own page asks:
 3. Select **Save what the bill pays**.
 
 Whatever you don't name is counted as extra toward the loan. With $600.00 of escrow, the card then
-reads:
+reads, with a line below it that adds up your extra each month, here
+*"Extra each month: $153.32 from the bill + $0.00 on your own."*:
 
 ![The What the bill pays card once answered: $2,100.00 payment: $1,500.00 to the loan ($153.32 extra). The rest of each payment: $600.00 escrow. Paid once a month, on the bill's date.](../images/add-a-debt--split-answered.png)
 
@@ -133,7 +134,11 @@ marks it **Solved**. Your own figure is removed. Untick it to go back to enterin
 The same window has a few boxes you can leave empty:
 
 - **Your own extra each month**: an amount you pay on top of this debt's minimum every month,
-  outside the plan's extra.
+  outside the plan's extra. On a debt paid by a monthly bill whose split you have confirmed, this
+  box is named **Extra you pay on top of the bill**, and **Extra from your bill** sits above it,
+  read-only, with what the bill already pays above the minimum, for example *$153.32 a month*.
+  Leave the box below empty unless you pay more than that separately; typing the bill's extra there
+  counts it twice.
 - **Original term, in months**: from the loan papers, 360 for 30 years. Used only to check the
   minimum.
 - **Don't roll money onto this debt**: the debt keeps its own payment, and money freed by other

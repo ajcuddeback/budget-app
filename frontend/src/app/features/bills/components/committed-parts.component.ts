@@ -83,7 +83,7 @@ const REASONS: Record<string, MessageKey> = {
           }
           @if (open() === part.key) {
             <div class="detail" [id]="'committed-' + part.key">
-              @if (part.line.items.length === 0) {
+              @if (part.line.items.length === 0 && !planExtra(part.key)) {
                 <p class="card-note">{{ 'bills.committed.none' | t }}</p>
               } @else {
                 <ul class="items">
@@ -95,6 +95,12 @@ const REASONS: Record<string, MessageKey> = {
                         <span>{{ item.name }}</span>
                       }
                       <span class="item-amount">{{ item.amount | money: currency() }}</span>
+                    </li>
+                  }
+                  @if (planExtra(part.key); as extra) {
+                    <li class="item">
+                      <span>{{ 'bills.committed.planExtra' | t }}</span>
+                      <span class="item-amount">{{ extra | money: currency() }}</span>
                     </li>
                   }
                 </ul>
@@ -236,6 +242,11 @@ export class CommittedPartsComponent {
 
   protected zero(line: CommittedLine): boolean {
     return sameAmount(line.amount, '0');
+  }
+
+  /** The payoff plan's monthly extra, shown as its own row of the debt payments (ADR-0052). */
+  protected planExtra(key: PartKey): string | null {
+    return key === 'debtPayments' ? (this.breakdown().debtPayments.planExtra ?? null) : null;
   }
 
   /** The bill a debt payment is made by, for a debt payment that has one. */

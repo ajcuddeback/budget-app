@@ -235,6 +235,54 @@ void main() {
       );
     });
 
+    testWidgets("the form shows the bill's extra read-only above the extra you pay yourself", (
+      tester,
+    ) async {
+      final p = await plan(tester, state: 'mortgage-answered');
+      await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+      expect(
+        find.text(
+          r'Extra each month: $153.32 from the bill + $0.00 on your own.',
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+
+      await p.tap('Edit terms');
+      final fromBill = find.widgetWithText(TextFormField, 'Extra from your bill');
+      await tester.scrollUntilVisible(
+        fromBill,
+        200,
+        scrollable: find
+            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+            .last,
+        maxScrolls: 30,
+      );
+
+      final field = tester.widget<TextField>(
+        find.descendant(of: fromBill, matching: find.byType(TextField)),
+      );
+      expect(field.readOnly, isTrue);
+      expect(field.enabled, isNot(false));
+      expect(find.text(r'$153.32 a month'), findsOneWidget);
+      expect(find.text('Extra from your bill'), findsOneWidget);
+      expect(
+        find.text(r'Worked out from your $2,100.00 bill, less the minimum and escrow.'),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Extra you pay on top of the bill'),
+        100,
+        scrollable: find
+            .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+            .last,
+        maxScrolls: 30,
+      );
+      expect(find.text('Extra you pay on top of the bill'), findsOneWidget);
+      expect(find.text('Only add money you pay separately.'), findsOneWidget);
+      expect(find.text('Your own extra each month'), findsNothing);
+    });
+
     testWidgets('the schedule is read only when it is opened', (tester) async {
       final p = await plan(tester, state: 'mortgage-answered');
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));

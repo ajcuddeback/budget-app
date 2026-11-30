@@ -4,6 +4,8 @@
   @if (!household()) {
     <app-no-household />
   } @else {
+    <app-whats-new-notice />
+
     <!-- Hidden when the week is done, or when it cannot be read: a convenience, never a gate. -->
     <app-check-in-prompt />
 

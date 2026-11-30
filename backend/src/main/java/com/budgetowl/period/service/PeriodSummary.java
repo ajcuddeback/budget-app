@@ -7,9 +7,9 @@ import java.time.YearMonth;
  * What a household has left to spend in one month.
  *
  * <p><b>One subtraction, and the page leads with it:</b> {@code left = income − bills − envelopes −
- * debtMinimumsNotInBills − goalsSetAside}. The four terms are reported alongside so the figure can
- * be explained without a second request, and so a household that disagrees with it can see which
- * term it disagrees with.
+ * debtMinimumsNotInBills − debtPlanExtra − goalsSetAside}. The terms are reported alongside so the
+ * figure can be explained without a second request, and so a household that disagrees with it can
+ * see which term it disagrees with.
  *
  * <p><b>The fourth term arrived with slice 10</b>, and it changed a figure that had already shipped
  * (the repository owner's decision, recorded in {@code docs/features/debt-plan.md}). It is the
@@ -43,9 +43,10 @@ import java.time.YearMonth;
  *     the base currency. A goal's starting amount is in no month
  * @param goalsCounted how many goals that figure was summed over, for the card's own line
  * @param debtPlanExtra what the payoff plan puts towards debt beyond its minimums, or null with no
- *     plan or one below its minimums. <b>Reported and not subtracted</b> (decision 3): the page
- *     says so in words when it exceeds {@code left}
- * @param debtPlanExtraExceedsLeft whether it does. Compared here, so the client compares no amounts
+ *     plan or one below its minimums. <b>Subtracted from {@code left}</b> and counted in {@code
+ *     debtPayments} (ADR-0052)
+ * @param debtPlanExtraExceedsLeft always false now that the extra is inside {@code left}; kept so a
+ *     client that reads it still decodes
  * @param left the headline. It <b>goes negative</b>, and a client must render that rather than
  *     clamping it: "you are £180 short this month" is the information
  * @param committed {@code income − left}: the same terms as one figure (ADR-0049)
