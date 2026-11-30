@@ -195,9 +195,9 @@ class DemoFixtureIT extends ApiTestBase {
         Fixture seeded = seedTheDemoDebts(household);
 
         // Nothing to normalise: the demo household lives in a month that is already in the past,
-        // so every date it enters can be written literally and the API accepts it. Only the
-        // DERIVED dates need the clock — payoff months, the debt-free month, the estimated-months
-        // count — so it moves once, here, after everything is stored.
+        // so every date it enters can be written literally and the API accepts it. The household
+        // is seeded at real time (its invitations need it); the debts, and every read below, on
+        // the demo day — a payment's split and every derived date depend on today.
         clock.moveTo(DEMO_TODAY);
 
         Map<String, String> generated = new LinkedHashMap<>();
@@ -494,10 +494,11 @@ class DemoFixtureIT extends ApiTestBase {
      * $890 of $3,500 by November 2027 at $110 a month, with Owl's $165 from September; an emergency
      * fund part-funded on day one — and the arithmetic is the application's.
      *
-     * <p><b>The clock moves to the demo instant before the goals are seeded</b>, unlike the debts:
+     * <p><b>The clock moves to the demo instant before the goals are seeded</b>, as for the debts:
      * a plan step cannot be set in a month that has already passed, which is the property decision
      * 4 exists for, so August's plan has to be written in August. The demo debts are seeded first,
-     * at real time as the debt scenario does, because the period summary's plan extra reads them.
+     * on the demo day as the debt scenario does, because the period summary's plan extra reads
+     * them.
      */
     @Test
     void the_committed_goal_fixtures_are_what_the_application_returns() throws IOException {
@@ -792,6 +793,10 @@ class DemoFixtureIT extends ApiTestBase {
      * the Bills &amp; Income page rather than merely true.
      */
     private Fixture seedTheDemoDebts(Household household) {
+        // Seeded on the demo day, not at real time: logging a payment splits it against TODAY's
+        // balance (DebtPaymentService.log, a known gap), so the Visa's history — every split
+        // and the statement correction — came out different on every day the fixture was made.
+        clock.moveTo(DEMO_TODAY);
         Map<UUID, String> stable = new LinkedHashMap<>();
         String statementDate = DEMO_STATEMENT_DATE.toString();
 

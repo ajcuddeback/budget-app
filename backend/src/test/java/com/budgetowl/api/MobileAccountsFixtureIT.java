@@ -181,9 +181,14 @@ class MobileAccountsFixtureIT extends ApiTestBase {
      */
     @Test
     void the_committed_mobile_cards_fixtures_are_what_the_application_returns() throws IOException {
-        // The clock bean is shared: this story runs at real time, but for Home's reads.
+        // The clock bean is shared. Phone tokens are issued at real time (a token "issued" in
+        // August 2026 would expire before the database says it was created); then the whole story
+        // is the demo day. "Add to debt plan" takes the debt's balance date from today, and its
+        // payoff months and pace from that, so a story at real time recorded a different file
+        // every day it ran.
         clock.followRealTime();
         Phones phones = seedPhones();
+        clock.moveTo(DemoFixtureIT.DEMO_TODAY);
         ApiClient owner = phones.household().owner();
         Map<UUID, String> stable = new LinkedHashMap<>();
 

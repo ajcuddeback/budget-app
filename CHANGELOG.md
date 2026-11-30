@@ -59,6 +59,12 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   phone page of the user guide has the steps. A build of your own still works, and says it is
   signed with your computer's key. (#38)
 
+### Fixed
+
+- The sample data behind the phone's card and import screens, and behind the web's debt payment
+  history, no longer depends on the day it was recorded. Recording it again gives the same result
+  on any day, so the checks no longer fail the day after a recording.
+
 ### Upgrading
 
 - Upgrade the server before installing the new phone app: a new phone sends a debt's type, which
@@ -82,7 +88,6 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   nothing on the server changes, and signing out first ends that phone's old sign-in (otherwise
   sign it out from Devices on the web). From then on each release updates the last. As before,
   upgrade the server before accepting a phone update. (#38)
-
 
 ## [0.4.0] - 2026-11-29
 

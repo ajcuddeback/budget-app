@@ -1583,3 +1583,30 @@ and let it migrate from scratch. Never `repair` it: that stamps the new checksum
 built from the old text. Never edit a migration once it is in a release.
 
 _Added 2026-11-29 — the debt projection batch's audit follow-up._
+
+---
+
+## A fixture recorder must never read the real clock
+
+**Symptom.** `MobileAccountsFixtureIT` (cards) and `MobileWeeklyFixtureIT` (import) passed on
+the day they were re-recorded, 2026-11-30, and failed in compare mode on every other day. They
+failed locally and in CI. `DemoFixtureIT`'s debt fixture had the same leak with no date anywhere
+in its diff: the Visa's interest/principal splits moved.
+
+**Cause.** The stories ran at real time, apart from Home's reads. "Add to debt plan" took the
+debt's balance date from today, and so did its payoff months and pace. Home's check-in week in
+the import story was today's week. Logging a debt payment splits it against today's balance
+(`DebtPaymentService.log`, a known gap), so a payment seeded at real time records different
+arithmetic every day. A date literal is not the only possible leak: grep finds `"2026-11-30"`,
+but it will not find a split that depends on the day.
+
+**What to do.** Seed only what needs real time: tokens and invitations, because their
+`expires_at` must not come before the database's `created_at`. Then
+`clock.moveTo(DemoFixtureIT.DEMO_TODAY)` before anything is seeded or read. Move the clock a
+second on before each payoff-plan change, because snapshots are unique on `taken_at`. To prove a
+recorder is clean, shift the `SettableClock`'s real-time base by some days in a local,
+uncommitted run. Pass `-Dbudgetowl.security.session.absolute-timeout=1000d`, because web
+sessions are created at real time. Re-record with `-Dfixtures.write=true`: `git diff` must stay
+empty.
+
+_Added 2026-11-30 — the fixture recorders that broke CI the day after they were recorded._

@@ -383,10 +383,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W49",
-      "weekStart" : "2026-11-30",
-      "weekEnd" : "2026-12-06",
-      "windowStart" : "2026-11-09",
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -419,15 +419,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "0.0000",
+            "amount" : "-4.5000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "0.0000",
+            "amount" : "-3.9400",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "0.0000",
+            "amount" : "-0.5700",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -940,10 +940,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W49",
-      "weekStart" : "2026-11-30",
-      "weekEnd" : "2026-12-06",
-      "windowStart" : "2026-11-09",
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -976,15 +976,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "0.0000",
+            "amount" : "-4.5000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "0.0000",
+            "amount" : "-3.9400",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "0.0000",
+            "amount" : "-0.5700",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -1909,13 +1909,13 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W49",
-      "weekStart" : "2026-11-30",
-      "weekEnd" : "2026-12-06",
-      "windowStart" : "2026-11-09",
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
       "status" : "NOT_STARTED",
       "version" : null,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000004",
       "startedBy" : null,
       "completedAt" : null,
       "completedBy" : null,
@@ -1926,6 +1926,145 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 4,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.gen-0005",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "gen-0005",
+          "transactionVersion" : 0,
+          "date" : "2026-08-20",
+          "amount" : {
+            "amount" : "3200.0000",
+            "currency" : "USD"
+          },
+          "payeeName" : "NORTHWIND SYSTEMS",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.gen-0006",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "gen-0006",
+          "transactionVersion" : 0,
+          "date" : "2026-08-15",
+          "amount" : {
+            "amount" : "-128.3000",
+            "currency" : "USD"
+          },
+          "payeeName" : "METRO POWER",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.gen-0007",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "gen-0007",
+          "transactionVersion" : 0,
+          "date" : "2026-08-05",
+          "amount" : {
+            "amount" : "-4.5000",
+            "currency" : "USD"
+          },
+          "payeeName" : "Corner Kitchen",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.gen-0008",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "gen-0008",
+          "transactionVersion" : 0,
+          "date" : "2026-08-03",
+          "amount" : {
+            "amount" : "-86.4000",
+            "currency" : "USD"
+          },
+          "payeeName" : "GREENFIELD MARKET",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "0.0000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -1945,15 +2084,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "0.0000",
+            "amount" : "-223.7000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "0.0000",
+            "amount" : "-195.7400",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "0.0000",
+            "amount" : "-27.9700",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -2482,10 +2621,10 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W49",
-      "weekStart" : "2026-11-30",
-      "weekEnd" : "2026-12-06",
-      "windowStart" : "2026-11-09",
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
       "status" : "NOT_STARTED",
       "version" : null,
       "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
@@ -2518,15 +2657,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "0.0000",
+            "amount" : "-4.5000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "0.0000",
+            "amount" : "-3.9400",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "0.0000",
+            "amount" : "-0.5700",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -3202,13 +3341,13 @@
     "request" : null,
     "status" : 200,
     "body" : {
-      "week" : "2026-W49",
-      "weekStart" : "2026-11-30",
-      "weekEnd" : "2026-12-06",
-      "windowStart" : "2026-11-09",
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
       "status" : "NOT_STARTED",
       "version" : null,
-      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000005",
       "startedBy" : null,
       "completedAt" : null,
       "completedBy" : null,
@@ -3219,6 +3358,85 @@
         "charges" : 0
       },
       "steps" : [ {
+        "step" : "CATEGORIZE",
+        "answered" : false,
+        "questions" : 2,
+        "answeredCount" : 0,
+        "items" : [ {
+          "itemKey" : "cat.row-2026-08-15-everyday-checking-out-128.3",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-15-everyday-checking-out-128.3",
+          "transactionVersion" : 0,
+          "date" : "2026-08-15",
+          "amount" : {
+            "amount" : "-128.3000",
+            "currency" : "USD"
+          },
+          "payeeName" : "METRO POWER",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        }, {
+          "itemKey" : "cat.row-2026-08-03-everyday-checking-out-86.4",
+          "kind" : "CATEGORIZE",
+          "question" : true,
+          "transactionId" : "row-2026-08-03-everyday-checking-out-86.4",
+          "transactionVersion" : 0,
+          "date" : "2026-08-03",
+          "amount" : {
+            "amount" : "-86.4000",
+            "currency" : "USD"
+          },
+          "payeeName" : "GREENFIELD MARKET",
+          "accountId" : "acc-everyday-checking",
+          "accountName" : "Everyday Checking",
+          "accountLastFour" : "4417",
+          "billId" : null,
+          "billName" : null,
+          "dueDate" : null,
+          "expected" : null,
+          "usual" : null,
+          "multiple" : null,
+          "skips" : null,
+          "reason" : null,
+          "suggestedBillId" : null,
+          "suggestedDueDate" : null,
+          "debtPrompt" : null,
+          "ruleCategoryId" : null,
+          "ruleCategoryName" : null,
+          "preAnswer" : null,
+          "answer" : null
+        } ],
+        "income" : null,
+        "more" : 0,
+        "weekSpending" : {
+          "amount" : "0.0000",
+          "currency" : "USD"
+        },
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : null,
+        "choices" : null,
+        "dueNextWeek" : null,
+        "streak" : null
+      }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
         "questions" : 0,
@@ -3238,15 +3456,15 @@
           },
           "surplus" : null,
           "free" : {
-            "amount" : "0.0000",
+            "amount" : "-219.2000",
             "currency" : "USD"
           },
           "base" : {
-            "amount" : "0.0000",
+            "amount" : "-191.8000",
             "currency" : "USD"
           },
           "basePerDay" : {
-            "amount" : "0.0000",
+            "amount" : "-27.4000",
             "currency" : "USD"
           },
           "rolledOver" : null,
@@ -3410,7 +3628,7 @@
     },
     "status" : 200,
     "body" : {
-      "previewDigest" : "0000000000000000000000000000000000000000000000000000000000000004",
+      "previewDigest" : "0000000000000000000000000000000000000000000000000000000000000006",
       "account" : {
         "id" : "acc-everyday-checking",
         "name" : "Everyday Checking",
