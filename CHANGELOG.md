@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
 ### What's new
 
 - **Debts have a type**: credit card, line of credit / overdraft, car loan, student loan,
@@ -149,7 +151,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **What's left is unchanged to the cent** after upgrading; it is only grouped differently. A bill
   linked to a debt moves from Bills to Debt payments, so Bills goes down by what Debt payments
   goes up. An older phone keeps showing the five figures it showed before.
-- **once, on each Android phone, sign out, uninstall Budget Owl and install it again
+- **Once, on each Android phone, sign out, uninstall Budget Owl and install it again
   with Obtainium.** Every earlier APK was signed with the key of the computer that built it, so the
   signed release cannot install over it. Uninstalling erases only the app's copy on the phone;
   nothing on the server changes, and signing out first ends that phone's old sign-in (otherwise
