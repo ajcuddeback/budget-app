@@ -237,8 +237,11 @@ bills step. A linked bill and debt share it when only one has it: responses carr
 
 - **Only `https://`**, or `http://` to a local or private host: `localhost`, a single-label name, a
   name ending `.local`, `.lan`, `.internal` or `.home.arpa`, or a loopback, private or link-local
-  IP literal. Never `javascript:`, `data:`, `file:` or anything else, and never with a user name
-  or password in it. Checked at the edge by `@PayUrl` with `java.net.URI` (not a prefix regex),
+  IP literal. An IPv4 literal counts only in its plain form, four decimal numbers with no leading
+  zero. A browser reads `010.8.8.8` as octal, and `167772161` or `0x0a.0.0.1` as numbers, so it
+  can land on a public address. Over `http` those spellings are refused, and so is any host whose
+  last label is a number. Never `javascript:`, `data:`, `file:` or anything else, and never with a
+  user name or password in it. Checked at the edge by `@PayUrl` with `java.net.URI` (not a prefix regex),
   at most 2,048 characters; `400 validation-failed` names the field. No name is looked up.
 - **The visible text is the host** (a leading `www.` dropped), never the address itself.
 - **The server never fetches it**: no preview, no favicon, no check that it exists.

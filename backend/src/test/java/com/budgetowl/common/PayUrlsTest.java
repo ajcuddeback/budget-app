@@ -61,6 +61,34 @@ class PayUrlsTest {
         assertThat(PayUrls.isAcceptable(url)).isFalse();
     }
 
+    /**
+     * A browser reads a leading-zero octet as octal, and a bare integer or a hex form as an IPv4
+     * address, so each of these goes to a public address however private it looks. Plain http is
+     * allowed only for the canonical dotted-quad spelling.
+     */
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "http://010.8.8.8/", // octal: 8.8.8.8
+                "http://172.016.0.1/", // octal: 172.14.0.1
+                "http://10.08.0.1/",
+                "http://192.168.01.1/",
+                "http://127.0.0.01/",
+                "http://010.0.0.1/",
+                "http://167772161/", // decimal integer: 10.0.0.1, but not this spelling
+                "http://134744072/", // decimal integer: 8.8.8.8
+                "http://0x0a.0.0.1/", // hex octet
+                "http://0x0a000001/", // hex integer
+                "http://0X08080808/",
+                "http://0x/",
+                "http://10.1/", // short form
+                "http://10.0.0.1./", // trailing dot
+                "http://nas.local.10/"
+            })
+    void refuses_http_to_a_non_canonical_ip_address(String url) {
+        assertThat(PayUrls.isAcceptable(url)).isFalse();
+    }
+
     @org.junit.jupiter.api.Test
     void refuses_an_address_over_the_cap() {
         String path = "a".repeat(PayUrls.MAX_LENGTH);

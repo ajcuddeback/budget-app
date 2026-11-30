@@ -23,7 +23,20 @@ public final class PayUrls {
 
     public static final int MAX_LENGTH = 2048;
 
-    private static final Pattern IPV4 = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}$");
+    /**
+     * The one spelling of an IPv4 address this class reads: four decimal octets, none with a
+     * leading zero. A browser reads {@code 010.8.8.8} as octal and goes to the public {@code
+     * 8.8.8.8}, so a leading zero is not ten; it is refused.
+     */
+    private static final Pattern IPV4 =
+            Pattern.compile("^(0|[1-9]\\d{0,2})(\\.(0|[1-9]\\d{0,2})){3}$");
+
+    /**
+     * A label a browser reads as a number (the WHATWG URL standard's "ends in a number"): decimal
+     * digits, or {@code 0x} and hex digits. A host whose last label is one is an IPv4 address to a
+     * browser, whatever else it looks like.
+     */
+    private static final Pattern NUMERIC_LABEL = Pattern.compile("^(\\d+|0x[0-9a-f]*)$");
 
     private static final List<String> LOCAL_SUFFIXES =
             List.of(".localhost", ".local", ".lan", ".internal", ".home.arpa");
@@ -74,6 +87,13 @@ public final class PayUrls {
     }
 
     private static boolean isLocalOrPrivate(String host) {
+        if (endsInANumber(host)) {
+            // An IP address to a browser: private only in its one canonical spelling. A decimal or
+            // hex integer (167772161, 0x0a000001), a short form (10.1), an octal or hex octet
+            // (010.8.8.8, 0x0a.0.0.1) or a trailing dot all go somewhere this check cannot vouch
+            // for, so plain http is refused.
+            return IPV4.matcher(host).matches() && isPrivateIpv4(host.split("\\."));
+        }
         if ("localhost".equals(host) || (!host.contains(".") && !host.startsWith("["))) {
             return true;
         }
@@ -82,13 +102,26 @@ public final class PayUrls {
                 return true;
             }
         }
-        if (IPV4.matcher(host).matches()) {
-            return isPrivateIpv4(host.split("\\."));
-        }
         if (host.startsWith("[") && host.endsWith("]")) {
             return isPrivateIpv6(host.substring(1, host.length() - 1));
         }
         return false;
+    }
+
+    /**
+     * Whether a browser would parse {@code host} as IPv4: its last label, a trailing dot aside, is
+     * a number.
+     */
+    private static boolean endsInANumber(String host) {
+        if (host.startsWith("[")) {
+            return false;
+        }
+        String[] labels = host.split("\\.", -1);
+        String last = labels[labels.length - 1];
+        if (last.isEmpty() && labels.length > 1) {
+            last = labels[labels.length - 2];
+        }
+        return !last.isEmpty() && NUMERIC_LABEL.matcher(last).matches();
     }
 
     private static boolean isPrivateIpv4(String[] parts) {

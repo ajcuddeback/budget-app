@@ -88,6 +88,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - The sample data behind the phone's card and import screens, and behind the web's debt payment
   history, no longer depends on the day it was recorded. Recording it again gives the same result
   on any day, so the checks no longer fail the day after a recording.
+- A **Where to pay** address starting `http://` is no longer accepted for an IP address written
+  with a leading zero or as a single number, such as `http://010.8.8.8`. A browser reads those as
+  a different, public address. Use `https://`, or write the address the usual way, such as
+  `http://10.0.0.5`.
 
 ### Upgrading
 
