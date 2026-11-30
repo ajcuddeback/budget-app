@@ -11,6 +11,18 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **The Android app now comes from GitHub Releases, and Obtainium keeps it up to date.** Each
+  release attaches `budget-owl-<version>.apk`, signed with the project's own release key, and its
+  SHA-256 checksum. Install Obtainium and add `https://github.com/ajcuddeback/budget-app`; the
+  phone page of the user guide has the steps. A build of your own still works, and says it is
+  signed with your computer's key. (#38)
+- Upgrading: **once, on each Android phone, sign out, uninstall Budget Owl and install it again
+  with Obtainium.** Every earlier APK was signed with the key of the computer that built it, so the
+  signed release cannot install over it. Uninstalling erases only the app's copy on the phone;
+  nothing on the server changes, and signing out first ends that phone's old sign-in (otherwise
+  sign it out from Devices on the web). From then on each release updates the last. As before,
+  upgrade the server before accepting a phone update. (#38)
+
 ## [0.4.0] - 2026-11-29
 
 ### What's new

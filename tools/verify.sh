@@ -51,7 +51,7 @@ run() { # run <label> <command...>
 }
 
 section "Repository hygiene"
-if git ls-files | grep -qE '(^|/)\.env$|\.pem$|\.p12$|(^|/)id_rsa'; then
+if git ls-files | grep -qE '(^|/)\.env$|\.pem$|\.p12$|\.jks$|\.keystore$|(^|/)key\.properties$|(^|/)id_rsa'; then
   fail "no secret-shaped files tracked in git"
 else
   pass "no secret-shaped files tracked in git"
@@ -87,6 +87,12 @@ if git grep -nI -E 'fonts\.(googleapis|gstatic)\.com|use\.typekit|fonts\.bunny\.
 else
   pass "no webfont CDN references outside design/canvas/"
 fi
+
+# The workflows: every action pinned to a commit, and the Android release-signing secrets only in
+# release-apk.yml's one job, only on a published Release (issue #38, ADR-0047). The self-check
+# proves each rule refuses the mistake it is for.
+run "workflows: actions pinned, signing secrets in one release-only job" tools/workflow-check.sh
+run "workflow rules refuse each sabotage (tools/workflow-check.sh --selfcheck)" tools/workflow-check.sh --selfcheck
 
 # VERSION is the release. The backend, the web app and the phone each keep a copy where their own
 # tooling reads it, and a copy that disagrees ships a build that names the wrong release.

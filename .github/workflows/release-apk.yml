@@ -1,0 +1,267 @@
+name: Release APK
+
+# Builds the Android app for a GitHub Release the owner has published, signs it with the owner's
+# release key, and attaches `budget-owl-<version>.apk` and its SHA-256 to that Release, where
+# Obtainium finds it. Issue #38, ADR-0047, docs/guides/android-release-signing.md.
+#
+# Security, in short (tools/workflow-check.sh enforces the first four):
+# - Only a published Release starts it: never a pull request, a push, a fork's event or a manual run.
+# - The four signing secrets are referenced in ONE job (`build`), as step env vars, nowhere else.
+# - That job can only read the repository; only `attach`, which holds no secret, can write, and it
+#   writes nothing but the two release assets.
+# - Every action is pinned to a full commit SHA, as in ci.yml.
+# - The keystore exists only in $RUNNER_TEMP, made with umask 077, and is deleted by an
+#   `if: always()` step. Nothing echoes a secret, nothing runs `set -x`, passwords reach Gradle as
+#   environment variables and never as arguments, and the workflow artifact holds only the signed
+#   APK and its checksum.
+on:
+  release:
+    types: [published]
+
+# Nothing by default. Each job states the whole of what it needs.
+permissions: {}
+
+concurrency:
+  group: release-apk-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    # `bash` here (rather than the default) means -eo pipefail.
+    shell: bash
+
+env:
+  JAVA_VERSION: '21'
+  # The same Flutter as the Mobile job in ci.yml, pinned the same three ways. Bump them together.
+  FLUTTER_VERSION: '3.50.1'
+  FLUTTER_SHA256: '4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678'
+  FLUTTER_REVISION: 'ae9b586f34a8443573f82ef57c3bf914a908cbf7'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  DART_SUPPRESS_ANALYTICS: 'true'
+
+jobs:
+  build:
+    name: Build and sign the APK
+    # The same image as ci.yml's Mobile job, for its Android SDK.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # The signing secrets live in this environment, which the owner restricts to `v*` tags
+    # (docs/guides/android-release-signing.md, step 4): a workflow pushed on a branch cannot read
+    # them, as it could repository secrets.
+    environment: android-release
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Refuse anything but the owner's release in this repository
+        env:
+          REPOSITORY: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          if [ "$REPOSITORY" != "ajcuddeback/budget-app" ]; then
+            echo "::error::This workflow builds only for ajcuddeback/budget-app, not $REPOSITORY." >&2
+            exit 1
+          fi
+          if [ "$EVENT" != "release" ] || [ "$ACTION" != "published" ]; then
+            echo "::error::Only a published Release builds the APK (got $EVENT/$ACTION)." >&2
+            exit 1
+          fi
+          # A re-run keeps the original actor and names the re-runner as the triggering actor.
+          if [ "$ACTOR" != "$OWNER" ] || [ "$TRIGGERING_ACTOR" != "$OWNER" ]; then
+            echo "::error::Only $OWNER publishes releases (published by $ACTOR, run by $TRIGGERING_ACTOR)." >&2
+            exit 1
+          fi
+
+      # fetch-depth: 0 so the guard below can see main.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Refuse a tag that is not v<VERSION>
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION is '$version', not MAJOR.MINOR.PATCH." >&2
+            exit 1
+          fi
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The release tag is '$TAG' but VERSION says $version: the tag must be v$version." >&2
+            exit 1
+          fi
+          # The phone's versionName and versionCode come from pubspec.yaml's `version: <name>+<code>`.
+          pubspec=$(sed -n 's/^version: \(.*\)$/\1/p' mobile/pubspec.yaml)
+          if ! [[ "$pubspec" =~ ^([0-9.]+)\+([0-9]+)$ ]] || [ "${BASH_REMATCH[1]}" != "$version" ]; then
+            echo "::error::mobile/pubspec.yaml says version '$pubspec'; expected $version+<build number>." >&2
+            exit 1
+          fi
+          build_number="${BASH_REMATCH[2]}"
+          # Agents never tag; the owner tags the merge commit on main (docs/guides/releasing.md).
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG points at a commit that is not on main." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
+          echo "Building Budget Owl $version (build $build_number) from $GITHUB_SHA"
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Install Flutter
+        # As in ci.yml: Flutter's own release archive, checked against the pinned hash.
+        run: |
+          archive="flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/$archive"
+          echo "$FLUTTER_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict -
+          tar --no-same-owner -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/$archive"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Flutter is the pinned release
+        run: |
+          read -r version revision < <(flutter --version --machine \
+            | python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["frameworkVersion"], d["frameworkRevision"])')
+          if [ "$version" != "$FLUTTER_VERSION" ] || [ "$revision" != "$FLUTTER_REVISION" ]; then
+            echo "::error::Expected Flutter $FLUTTER_VERSION at $FLUTTER_REVISION, got $version at $revision" >&2
+            exit 1
+          fi
+          echo "Flutter $version at $revision"
+
+      - name: Dependencies, from the lockfile only
+        working-directory: mobile
+        run: flutter pub get --enforce-lockfile
+
+      - name: Decode the release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::The ANDROID_KEYSTORE_BASE64 secret is not set (docs/guides/android-release-signing.md)." >&2
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/budget-owl-release.jks"
+          if [ ! -s "$RUNNER_TEMP/budget-owl-release.jks" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 decoded to nothing." >&2
+            exit 1
+          fi
+
+      - name: Build the signed release APK
+        working-directory: mobile
+        env:
+          # Read by android/app/build.gradle.kts. Passwords travel only as environment variables.
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/budget-owl-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # Fail rather than fall back to a debug key if any of the above is missing.
+          BUDGET_OWL_REQUIRE_RELEASE_KEY: 'true'
+          # No Gradle daemon outlives this step holding the passwords in its environment.
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: flutter build apk --release --no-pub
+
+      - name: Delete the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/budget-owl-release.jks"
+
+      - name: Verify the signature, certificate and version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+          # A repository variable (not a secret: a certificate fingerprint is public). The owner
+          # sets it once, from the key, before the first signed release.
+          EXPECTED_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          apk=mobile/build/app/outputs/flutter-apk/app-release.apk
+          tools_dir="$ANDROID_HOME/build-tools/$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -V | tail -1)"
+          certs=$("$tools_dir/apksigner" verify --verbose --print-certs "$apk")
+          printf '%s\n' "$certs" | grep -E '^(Verifies|Verified using|Signer #1 certificate (DN|SHA-256))'
+          if [ "$(printf '%s\n' "$certs" | grep -c '^Signer #[0-9]* certificate DN')" -ne 1 ]; then
+            echo "::error::Expected exactly one signer." >&2
+            exit 1
+          fi
+          if printf '%s\n' "$certs" | grep -q '^Signer #1 certificate DN: .*CN=Android Debug'; then
+            echo "::error::The APK is signed with a debug key." >&2
+            exit 1
+          fi
+          actual=$(printf '%s\n' "$certs" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          expected=$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ': ' | tr '[:upper:]' '[:lower:]')
+          if [ -z "$expected" ]; then
+            echo "::error::Set the ANDROID_CERT_SHA256 repository variable to the release certificate's SHA-256 (docs/guides/android-release-signing.md, step 6). This APK is signed by $actual." >&2
+            exit 1
+          fi
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::The APK is signed by $actual, but ANDROID_CERT_SHA256 says $expected. Wrong keystore in the secrets?" >&2
+            exit 1
+          fi
+          # sed, not head: head would close the pipe early, and pipefail would fail the step.
+          badging=$("$tools_dir/aapt2" dump badging "$apk" | sed -n '1p')
+          echo "$badging"
+          if ! printf '%s' "$badging" | grep -q "versionCode='$BUILD_NUMBER' versionName='$VERSION'"; then
+            echo "::error::The APK is not versionName $VERSION, versionCode $BUILD_NUMBER." >&2
+            exit 1
+          fi
+          {
+            echo "### Budget Owl $VERSION for Android"
+            echo
+            echo "Signing certificate SHA-256: \`$actual\`"
+            echo
+            echo "Compare it with the one in docs/guides/android-release-signing.md."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Name the APK and write its checksum
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir dist
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk "dist/budget-owl-$VERSION.apk"
+          cd dist
+          sha256sum "budget-owl-$VERSION.apk" > "budget-owl-$VERSION.apk.sha256"
+          cat "budget-owl-$VERSION.apk.sha256"
+
+      # Hands the two files to `attach`. They are the only things this job keeps.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-apk
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  attach:
+    name: Attach the APK to the Release
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The one write in this workflow, and the only thing it can write is this repository's
+    # contents (release assets). No signing secret reaches this job.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-apk
+          path: dist
+
+      - name: Check the checksum, then upload
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          apk="budget-owl-$VERSION.apk"
+          sha256sum --check --strict "$apk.sha256"
+          # No --clobber: an APK already attached to this Release is never silently replaced.
+          gh release upload "$TAG" "$apk" "$apk.sha256" --repo "$GITHUB_REPOSITORY"
