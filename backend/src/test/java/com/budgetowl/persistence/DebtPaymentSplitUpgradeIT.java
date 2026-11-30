@@ -69,14 +69,13 @@ class DebtPaymentSplitUpgradeIT {
                                     postgres.getUsername(),
                                     postgres.getPassword()));
             String withoutNew =
-                    "SELECT (to_jsonb(d) - '"
-                            + String.join("' - '", NEW_COLUMNS)
-                            + "')::text FROM debts d ORDER BY name";
-            List<String> before = jdbc.queryForList(withoutNew, String.class);
+                    "SELECT (to_jsonb(d) - string_to_array(?, ','))::text FROM debts d ORDER BY name";
+            String newColumns = String.join(",", NEW_COLUMNS);
+            List<String> before = jdbc.queryForList(withoutNew, String.class, newColumns);
 
             migrate(postgres, "latest");
 
-            assertThat(jdbc.queryForList(withoutNew, String.class)).isEqualTo(before);
+            assertThat(jdbc.queryForList(withoutNew, String.class, newColumns)).isEqualTo(before);
             assertThat(
                             jdbc.queryForList(
                                     "SELECT name || ' ' || coalesce(escrow_per_payment::text, '-')"
