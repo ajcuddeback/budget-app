@@ -1,6 +1,9 @@
 # ADR-0048: APKs are signed with an owner-held release key and built by CI on published Releases
 
 - **Status:** Accepted
+- **Amended by:** [ADR-0054](0054-releases-are-tagged-by-ci-when-the-owner-merges-a-version-bump.md): CI
+  tags and publishes the Release on the owner's merge, then starts the build on the tag with a
+  dispatch; the secrets, the environment and the checks above are unchanged.
 - **Date:** 2026-11-30
 - **Deciders:** Repository owner (GitHub Releases and Obtainium, no Play Store: issue #38); the
   workflow hardening follows CLAUDE.md's "take the secure option and note it"

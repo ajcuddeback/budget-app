@@ -92,6 +92,30 @@ not.
    ruleset**. Name it `release tags`, set **Enforcement status** to **Active**, add the target
    `v*` (**Include by pattern**), tick **Restrict creations**, **Restrict updates** and **Restrict
    deletions**, add **Repository admin** to the bypass list, and select **Create**.
+5. **Required reviewer (mandatory).** Back in the `android-release` environment, tick **Required
+   reviewers**, add yourself, leave **Prevent self-review** off (so you can approve your own run), and
+   select **Save protection rules**. Leave **Allow administrators to bypass configured protection
+   rules** off too: you are the only administrator, so turning it on would only let you skip your own
+   approval, but off means a mistake or a hijacked admin session cannot. The environment only checks
+   the ref's name, and anyone with write access, or any workflow on any branch, can create a `v*` tag
+   whose own workflow file then reads the secrets. The reviewer is the gate: **no run reads the key
+   until you approve it.**
+6. **Before you approve any run**, check all of these on the run's page, and reject it if any is not
+   true (someone could have made a `v*` tag, with a workflow of their own, before you merged):
+   - the workflow file is `.github/workflows/release-apk.yml`;
+   - the event is `workflow_dispatch` started by `github-actions[bot]` from the **Release** run of the
+     merge you just made, or `release` for a Release you published by hand;
+   - the commit is the merge commit you just made;
+   - the **Release** run for that merge is green. If it failed saying the tag already exists on a
+     different commit, delete that tag and approve nothing for it.
+7. `release.yml` makes the tag with the run's own token (ADR-0054), and **Restrict creations**
+   applies to it. Keep **Restrict creations** ticked and add the GitHub Actions app to the ruleset's
+   bypass list (the exact name in the list may vary), so only you and the release run can make a `v*`
+   tag; keep **Restrict updates** and **Restrict deletions**. If GitHub offers no such bypass, untick
+   **Restrict creations** as a fallback: that is safe only because of items 5 and 6. Without item 5
+   `release.yml` refuses to tag (it reads the rule through the API; if that read is denied it refuses
+   too, and you tag and publish by hand as in [Releasing](releasing.md)). Do not enable automatic
+   tagging without it.
 
 ## 5. Create the four secrets and one variable
 
@@ -143,35 +167,34 @@ It asks for the password. Under **Certificate fingerprints**, copy the line star
    `rm budget-owl-release.jks`. From here on, the key exists only in the GitHub secrets and your
    backups.
 
-## 7. Publish a Release
+## 7. Release
 
 Agents prepare the release change (`VERSION`, the build number, `CHANGELOG.md`, the goldens) as in
-[Releasing](releasing.md); they never tag or publish. You do:
+[Releasing](releasing.md); they never tag or publish. You merge the release pull request, and that
+is all: a push of a changed `VERSION` to `main` starts **Release** (`.github/workflows/release.yml`),
+which tags the merge commit `v<version>`, publishes the Release with that version's `CHANGELOG.md`
+section as its notes (not a pre-release: Obtainium skips them) and starts **Release APK**
+(`.github/workflows/release-apk.yml`) on the tag, under **Actions**. The first does nothing unless
+you made the push, in this repository, with a plain `X.Y.Z`, agreeing copies, a dated CHANGELOG
+section and no existing tag.
 
-1. Merge the release pull request.
-2. Tag the merge commit on `main` and push the tag:
+To publish by hand instead (a failed **Release** run that already made the tag), go to **Releases ›
+Draft a new release**, choose the tag, set the title to `Budget Owl 0.5.0`, paste that version's
+section of `CHANGELOG.md` as the notes (`tools/release-notes.sh 0.5.0` prints it), leave **Set as a
+pre-release** unticked, and select **Publish release**; that starts **Release APK** too.
 
-   ```bash
-   git switch main && git pull
-   git tag -a v0.5.0 -m v0.5.0
-   git push origin v0.5.0
-   ```
-
-3. On GitHub, go to **Releases › Draft a new release**, choose the tag, set the title to
-   `Budget Owl 0.5.0`, paste that version's section of `CHANGELOG.md` as the notes, leave
-   **Set as a pre-release** unticked (Obtainium skips pre-releases), and select **Publish release**.
-   `gh release create v0.5.0 --title "Budget Owl 0.5.0" --notes-file <notes.md>` does the same.
-
-Publishing starts **Release APK** (`.github/workflows/release-apk.yml`) under **Actions**. It
-refuses to build unless the repository is `ajcuddeback/budget-app`, you published the Release (and
-you, if anyone, re-run it), the tag is exactly `v` plus `VERSION`, `mobile/pubspec.yaml` carries the
-same version, and the tag is on `main`. It then builds with the pinned Flutter, signs with the
-key, checks the signature, certificate and version, and attaches two files to the Release:
+**Release APK** refuses to build unless the repository is `ajcuddeback/budget-app`, the run is on a tag
+that is exactly `v` plus `VERSION` and on `main`, `mobile/pubspec.yaml` carries the same version,
+and the Release was published by you (or, for the run **Release** starts, by `github-actions[bot]`;
+that run must also be started by you or that bot). These checks are defence in depth: the gate is
+your approval of the run, after the checklist in step 4. It then builds with the pinned Flutter, signs with
+the key, checks the signature, certificate and version, and attaches two files to the Release:
 
 - `budget-owl-0.5.0.apk`
 - `budget-owl-0.5.0.apk.sha256`
 
-The run takes about fifteen minutes. Its summary page shows the certificate SHA-256 it found.
+The run waits for your approval first (**Review deployments** on the run), then takes about fifteen
+minutes. Its summary page shows the certificate SHA-256 it found.
 
 **If it fails**, the log says which check refused. Fix the cause, then **Re-run all jobs** on that
 run. It never replaces an APK already attached to the Release: if one is there and must change, delete

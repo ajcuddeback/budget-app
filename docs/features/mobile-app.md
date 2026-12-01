@@ -689,8 +689,8 @@ through (now opaque).
   `ANDROID_KEY_PASSWORD` are all set; fails when only some are; and otherwise falls back to the
   local debug key with a `WARNING` (proved by a local `flutter build apk --release` with none set:
   the warning printed and `apksigner` showed `CN=Android Debug`). With
-  `BUDGET_OWL_REQUIRE_RELEASE_KEY=true` the fallback is a failure. Publishing a GitHub Release runs
-  `.github/workflows/release-apk.yml`, which builds on the pinned Flutter, checks the certificate
+  `BUDGET_OWL_REQUIRE_RELEASE_KEY=true` the fallback is a failure. Publishing a GitHub Release (the owner's merge of a
+  version bump does it, ADR-0054) runs `.github/workflows/release-apk.yml`, which builds on the pinned Flutter, checks the certificate
   against the `ANDROID_CERT_SHA256` variable and attaches `budget-owl-<version>.apk` with its
   SHA-256; `tools/workflow-check.sh` keeps the signing secrets in that one job. Every Android build
   checks its Gradle artifacts against `android/gradle/verification-metadata.xml` (refreshing it:

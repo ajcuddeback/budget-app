@@ -5,14 +5,16 @@
 #   tools/workflow-check.sh --selfcheck
 #                                     prove each rule refuses the mistake it exists for
 #
-# Rules (issue #38, ADR-0048):
+# Rules (issue #38, ADR-0048, ADR-0054):
 #   1. Every `uses:` names a full 40-character commit SHA, never a tag or a branch.
 #   2. No workflow passes the whole secrets context anywhere (`toJSON(secrets)`, `secrets[...]`).
 #   3. The Android release-signing secrets (secrets.ANDROID_*) appear only in release-apk.yml,
 #      only inside ONE of its jobs, never at workflow level, and only as a step's env mapping
 #      (`NAME: ${{ secrets.ANDROID_X }}`), never inline in a script or an argument.
-#   4. release-apk.yml runs on a published Release and nothing else, starts from `permissions: {}`,
-#      and the job holding the secrets is granted no write permission.
+#   4. release-apk.yml runs on a published Release or a manual dispatch and nothing else, starts
+#      from `permissions: {}`, and the job holding the secrets is granted no write permission.
+#      A dispatch is refused unless its ref is a tag on main with a published Release made by the
+#      owner or github-actions[bot] (the three guards are checked by text).
 #   5. release-apk.yml never turns on shell tracing, and never echoes a signing variable.
 #   6. In release-apk.yml: the signing job alone names `environment: android-release`; no secret
 #      is mapped in a workflow-level or job-level `env:`, only in a step's; the signing job deletes
@@ -21,6 +23,13 @@
 #      no continue-on-error) before the APK is handed on; and it uses no cache, which a poisoned
 #      entry could feed into a build that holds the key.
 #   7. Every actions/checkout, in every workflow, sets `persist-credentials: false`.
+#   8. release.yml (tags and publishes on the owner's merge of a VERSION change) runs on a push
+#      and nothing else, starts from `permissions: {}`, reads no secret but GITHUB_TOKEN (no
+#      personal access token), holds no permission but contents and actions write, never names
+#      the android-release environment except in the one API read of its reviewer rule, runs no
+#      repository script in a step that holds GH_TOKEN, has exactly one job, runs only for the owner's
+#      own push to main that changes VERSION, and refuses to tag unless android-release requires
+#      a reviewer (the gate on the signing key, ADR-0054).
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -28,6 +37,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 RELEASE_WORKFLOW=release-apk.yml
+TAG_WORKFLOW=release.yml
 
 check() { # check <dir>; prints one line per problem, exits 1 if any
   local dir="$1" problems=0 f line report
@@ -87,9 +97,9 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     injobs && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { endstep(); job = $1; sub(/:$/, "", job); step = 0; jobenv = 0 }
 
     # 4. triggers: the keys directly under `on:`
-    top == "on" && /^  [A-Za-z_]+:/ { t = $1; sub(/:.*/, "", t); if (t != "release") bad("trigger other than release: " t) }
+    top == "on" && /^  [A-Za-z_]+:/ { t = $1; sub(/:.*/, "", t); if (t != "release" && t != "workflow_dispatch") bad("trigger other than release or workflow_dispatch: " t) }
     top == "on" && /types:/ { types = $0 }
-    /^on:[[:space:]]*[^[:space:]#]/ { bad("`on:` must be a block naming release only") }
+    /^on:[[:space:]]*[^[:space:]#]/ { bad("`on:` must be a block naming release and workflow_dispatch only") }
     /^permissions:/ { perms = $0 }
 
     # Nothing below looks at comments.
@@ -148,6 +158,57 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     }' "$rel"); then
     while IFS= read -r line; do say "$line"; done <<< "$report"
   fi
+
+  # A dispatch builds only for a tag on main whose Release the owner or the Actions bot made.
+  local live
+  live=$(grep -vE '^[[:space:]]*#' "$rel")
+  # shellcheck disable=SC2016 # the guards are literal text to find, not expansions
+  for guard in 'REF_TYPE" != "tag"' 'releases/tags/$TAG' 'merge-base --is-ancestor "$GITHUB_SHA" origin/main' 'rel_author" != "$GITHUB_REPOSITORY_OWNER"' 'TRIGGERING_ACTOR" != "$OWNER"' 'who" != "github-actions[bot]"'; do
+    grep -qF -- "$guard" <<< "$live" || say "$RELEASE_WORKFLOW: no check for a dispatch: $guard"
+  done
+
+  # 8. the workflow that tags and publishes
+  local tag="$dir/$TAG_WORKFLOW" keys
+  if [ ! -f "$tag" ]; then
+    say "$TAG_WORKFLOW is missing"
+  else
+    live=$(grep -vE '^[[:space:]]*#' "$tag")
+    keys=$(awk '/^[^[:space:]#]/ { top = $1 } top == "on:" && /^  [A-Za-z_]+:/ { printf "%s ", $1 }' <<< "$live")
+    [ "$keys" = "push: " ] || say "$TAG_WORKFLOW: trigger other than push: ${keys:-none}"
+    grep -qE '^permissions:[[:space:]]*[{][}][[:space:]]*$' <<< "$live" || say "$TAG_WORKFLOW: workflow-level permissions must be {}"
+    while IFS= read -r line; do
+      say "$TAG_WORKFLOW: reads $line; only secrets.GITHUB_TOKEN is allowed"
+    done < <(grep -oE 'secrets[.][A-Za-z0-9_]+' <<< "$live" | grep -vx 'secrets[.]GITHUB_TOKEN' | sort -u)
+    while IFS= read -r line; do
+      say "$TAG_WORKFLOW: grants $line; only contents and actions write are allowed"
+    done < <(grep -oE '^[[:space:]]+[a-z-]+:[[:space:]]*write' <<< "$live" | tr -d ' ' | grep -vxE 'contents:write|actions:write')
+    # shellcheck disable=SC2016,SC1003 # literal workflow text, backslash included
+    local pinned='          if ! reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/android-release" \'
+    # The environment is named once, in the API read that checks its reviewer rule; a job that
+    # named it (in any YAML form) would be a second signing job.
+    while IFS= read -r line; do
+      say "$TAG_WORKFLOW: names the android-release environment: ${line#"${line%%[![:space:]]*}"}"
+    done < <(grep -F 'android-release' <<< "$live" | grep -vxF -- "$pinned")
+    # The step that runs the repository's own scripts holds no token.
+    while IFS= read -r line; do
+      say "$TAG_WORKFLOW: $line"
+    done < <(awk '
+      function endstep() { if (tok && scr) print "a step that runs a tools/ script has GH_TOKEN (step at line " at ")"; tok = 0; scr = 0 }
+      /^      - / { endstep(); at = NR }
+      /GH_TOKEN/ { tok = 1 }
+      /tools\/[a-z-]+[.]sh/ { scr = 1 }
+      END { endstep() }' <<< "$live")
+    # One job, running only for the owner's own push in this repository, to main, on VERSION.
+    [ "$(awk '/^[^[:space:]#]/ { top = $1 } top == "jobs:" && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { n++ } END { print n + 0 }' <<< "$live")" -eq 1 ] \
+      || say "$TAG_WORKFLOW: must have exactly one job"
+    grep -qxF "    if: github.repository == 'ajcuddeback/budget-app' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner" <<< "$live" \
+      || say "$TAG_WORKFLOW: the job must run only for the owner in ajcuddeback/budget-app"
+    grep -qxF '    branches: [main]' <<< "$live" || say "$TAG_WORKFLOW: push must be limited to branches: [main]"
+    grep -qxF '    paths: [VERSION]' <<< "$live" || say "$TAG_WORKFLOW: push must be limited to paths: [VERSION]"
+    # The gate on the signing key: no tag unless the environment requires a reviewer.
+    grep -qF 'select(.type == "required_reviewers")' <<< "$live" \
+      || say "$TAG_WORKFLOW: does not check for a required reviewer on android-release"
+  fi
   return "$problems"
 }
 
@@ -173,7 +234,7 @@ selfcheck() {
     "secret in a job-level env|$RELEASE_WORKFLOW|job-level env|/^    outputs:/ { print \"    env:\"; print \"      KEY: \${{ secrets.ANDROID_KEY_PASSWORD }}\" } { print }"
     "signing secret inline in a script|$RELEASE_WORKFLOW|other than as an env mapping|{ sub(/ANDROID_KEY_ALIAS: /, \"run: sign --alias \"); print }"
     "pull_request trigger|$RELEASE_WORKFLOW|trigger other than release|{ print } /^on:/ { print \"  pull_request:\" }"
-    "manual trigger|$RELEASE_WORKFLOW|trigger other than release|{ print } /^on:/ { print \"  workflow_dispatch:\" }"
+    "push trigger|$RELEASE_WORKFLOW|trigger other than release|{ print } /^on:/ { print \"  push:\" }"
     "any release activity|$RELEASE_WORKFLOW|types: [published]|{ sub(/types: [[]published[]]/, \"types: [published, created]\"); print }"
     "workflow-level permissions|$RELEASE_WORKFLOW|must be {}|{ sub(/^permissions: [{][}]/, \"permissions: write-all\"); print }"
     "write permission in the secrets job|$RELEASE_WORKFLOW|write permission|{ print } /^  build:/ { b = 1 } b && /^      contents: read/ { print \"      packages: write\"; b = 0 }"
@@ -192,6 +253,27 @@ selfcheck() {
     "certificate check after the hand-off|$RELEASE_WORKFLOW|before the APK is handed on|/^      - name: Verify the signature/ { hold = 1 } /^      - uses: actions\/upload-artifact/ && hold { up = 1 } hold && !up { buf = buf \$0 \"\\n\"; next } { print } up && /if-no-files-found/ { printf \"%s\", buf; up = 0; hold = 0 }"
     "cache in the signing job|$RELEASE_WORKFLOW|uses a cache|{ print } /^          distribution: temurin/ { print \"          cache: gradle\" }"
     "cache action in the signing job|$RELEASE_WORKFLOW|uses a cache|/^      - name: Dependencies, from the lockfile only/ { print \"      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0\"; print \"        with:\"; print \"          path: ~/.gradle\"; print \"          key: gradle\" } { print }"
+    "fork-event trigger|$RELEASE_WORKFLOW|trigger other than release|{ print } /^on:/ { print \"  pull_request_target:\" }"
+    "dispatch allowed on a branch|$RELEASE_WORKFLOW|no check for a dispatch: REF_TYPE|{ sub(/REF_TYPE/, \"REF_KIND\"); print }"
+    "dispatch without the Release lookup|$RELEASE_WORKFLOW|no check for a dispatch: releases/tags|{ sub(/releases\/tags\/[\$]TAG/, \"releases/latest\"); print }"
+    "dispatch without the main check|$RELEASE_WORKFLOW|no check for a dispatch: merge-base|{ sub(/merge-base --is-ancestor/, \"merge-base --is-descendant\"); print }"
+    "tagger on a pull request|$TAG_WORKFLOW|trigger other than push|{ print } /^on:/ { print \"  pull_request:\" }"
+    "tagger on a dispatch|$TAG_WORKFLOW|trigger other than push|{ print } /^on:/ { print \"  workflow_dispatch:\" }"
+    "tagger with workflow-level permissions|$TAG_WORKFLOW|must be {}|{ sub(/^permissions: [{][}]/, \"permissions: write-all\"); print }"
+    "tagger with a personal access token|$TAG_WORKFLOW|only secrets.GITHUB_TOKEN|{ sub(/secrets[.]GITHUB_TOKEN/, \"secrets.RELEASE_PAT\"); print }"
+    "tagger with another write|$TAG_WORKFLOW|only contents and actions write|{ print } /^      actions: write/ { print \"      packages: write\" }"
+    "tagger beside the signing environment (mapping form)|$TAG_WORKFLOW|names the android-release environment|{ print } /^    timeout-minutes/ { print \"    environment:\"; print \"      name: android-release\" }"
+    "tagger runs a script with a token|$TAG_WORKFLOW|has GH_TOKEN|{ print } /id: plan/ { print \"        env:\"; print \"          GH_TOKEN: x\" }"
+    "tagger beside the signing environment|$TAG_WORKFLOW|android-release environment|{ print } /^    timeout-minutes/ { print \"    environment: android-release\" }"
+    "tagger for anyone|$TAG_WORKFLOW|only for the owner|{ sub(/ && github.actor == github.repository_owner/, \"\"); print }"
+    "tagger for a re-runner|$TAG_WORKFLOW|only for the owner|{ sub(/ && github.triggering_actor == github.repository_owner/, \"\"); print }"
+    "tagger if not at job indentation|$TAG_WORKFLOW|only for the owner|{ sub(/^    if:/, \"      if:\"); print }"
+    "tagger with a second job|$TAG_WORKFLOW|exactly one job|{ print } END { print \"  extra:\"; print \"    runs-on: ubuntu-24.04\" }"
+    "tagger on any branch|$TAG_WORKFLOW|branches: [main]|!/^    branches: [[]main[]]/ { print }"
+    "tagger on any path|$TAG_WORKFLOW|paths: [VERSION]|!/^    paths: [[]VERSION[]]/ { print }"
+    "tagger without the reviewer check|$TAG_WORKFLOW|required reviewer|{ sub(/required_reviewers/, \"anything\"); print }"
+    "dispatch without the Release author check|$RELEASE_WORKFLOW|no check for a dispatch: rel_author|{ sub(/rel_author/, \"rel_who\"); print }"
+    "dispatch without the re-runner check|$RELEASE_WORKFLOW|no check for a dispatch: TRIGGERING_ACTOR|{ sub(/TRIGGERING_ACTOR/, \"TRIG_ACTOR\"); print }"
   )
   local entry name file expect prog
   for entry in "${cases[@]}"; do

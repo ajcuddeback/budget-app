@@ -11,6 +11,8 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- Releases are cut by CI: when the owner merges a version bump, the tag, the GitHub Release with its notes and the signed phone app appear, after you approve the build in Actions. Nothing to do on upgrade.
+
 ## [0.5.3] - 2026-12-01
 
 ### What's new

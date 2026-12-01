@@ -11,7 +11,8 @@ Every change merged to `main` adds a line under `CHANGELOG.md`'s **Unreleased**,
 person running Budget Owl at home: what they notice, the issue number, and anything they must do.
 
 To release (the owner decides when). **Agents never tag, push a tag, or create or publish a
-Release.** They prepare steps 1 and 2 as a pull request; the owner does the rest.
+Release.** They prepare steps 1 and 2 as a pull request; the owner merges it, and CI does the rest
+(ADR-0054).
 
 1. Set `VERSION` and its copies to the new number. Raise the build number after the `+` in
    `pubspec.yaml` by one, so the new phone app installs over the old one.
@@ -20,16 +21,32 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner does the rest
    and the same with `--plain-name whats-new`.
 2. In `CHANGELOG.md`, rename **Unreleased** to `[<version>] - <date>`, sort its lines under
    *What's new*, *Fixed* and *Upgrading*, and add a new empty **Unreleased** above it.
-3. **Owner:** merge that, then tag the merge commit on `main`: `git tag -a v<version> -m v<version>`
-   and push the tag.
-4. **Owner:** publish a GitHub Release from the tag, with that version's `CHANGELOG.md` section as
-   its notes, not marked as a pre-release.
-5. Publishing the Release starts `.github/workflows/release-apk.yml`, which builds the Android app,
-   signs it with the owner's release key and attaches `budget-owl-<version>.apk` and its `.sha256`
-   to the Release, where Obtainium finds it. It refuses a tag that is not exactly `v` plus `VERSION`,
-   a tag not on `main`, and a Release anyone but the owner published. Check that both files are
-   attached and that the run's summary shows the certificate SHA-256 in
+3. **Owner:** merge that. A push to `main` that changes `VERSION` starts
+   `.github/workflows/release.yml`, which tags the merge commit `v<version>`, publishes the GitHub
+   Release with that version's `CHANGELOG.md` section as its notes, and starts the APK build on the
+   tag. It does nothing, with a warning, unless `VERSION` is a plain `X.Y.Z`, the copies agree,
+   `CHANGELOG.md` has a `## [X.Y.Z] - YYYY-MM-DD` section, and the tag does not exist yet; and only
+   for the owner's own push. It also refuses unless the `android-release` environment has a required
+   reviewer, which is a mandatory one-time setup
+   ([Android release signing](android-release-signing.md), step 4).
+4. **Owner:** approve the APK build. It waits in Actions for the `android-release` environment's
+   required reviewer: approve it only for a release you just merged, and reject anything you did not
+   expect. Before approving, check that the workflow file is `release-apk.yml`; the event is
+   `workflow_dispatch` started by `github-actions[bot]` (or `release` for a Release you published by
+   hand); the commit is your merge commit; and the **Release** run for the merge is green. Anything
+   else, reject: someone may have made the `v<version>` tag first, in which case **Release** fails
+   saying the tag is on a different commit, and you delete that tag. `.github/workflows/release-apk.yml` then builds the Android app, signs it with the owner's release key
+   and attaches `budget-owl-<version>.apk` and its `.sha256` to the Release, where Obtainium finds
+   it. It refuses a tag that is not exactly `v` plus `VERSION`, a tag not on `main`, and a Release
+   that neither the owner nor `github-actions[bot]` published. Check that both files are attached
+   and that the run's summary shows the certificate SHA-256 in
    [Android release signing](android-release-signing.md#release-certificate).
+
+If `release.yml` refuses (its run shows a warning saying why, such as a missing required reviewer or a denied
+read of the environment), nothing is tagged: tag the merge commit by hand (`git tag -a v<version> -m v<version>`, push it)
+and publish the Release as below. If it fails after making the tag, re-running it does nothing (the tag exists). Publish
+the Release by hand from that tag with the notes from `tools/release-notes.sh <version>`, not marked
+as a pre-release: publishing it starts `release-apk.yml` as before.
 
 **Gradle dependency verification.** Every Android build checks each Maven artifact against
 `mobile/android/gradle/verification-metadata.xml` (ADR-0048), because the release build runs with
