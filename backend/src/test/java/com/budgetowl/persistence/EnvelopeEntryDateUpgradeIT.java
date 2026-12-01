@@ -17,12 +17,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
  * An existing install upgrading across {@code V46} (docs/features/money-flow.md, "Linked pairs"):
- * the envelope entries that a transaction's later edit left behind come back in step, and nothing
- * else changes.
+ * no entry is rewritten, whatever its date and its transaction's say: nothing stored tells a date
+ * left behind from one chosen on purpose.
  *
  * <p>The database is migrated to {@code V45}, given the demo household's August groceries as they
- * were filed (every entry dated as its transaction is) and four entries a date edit left behind,
- * then upgraded by the application's own start-up.
+ * were filed (every entry dated as its transaction is) and entries whose dates differ from their
+ * transactions', then upgraded by the application's own start-up.
  */
 @SpringBootTest
 class EnvelopeEntryDateUpgradeIT {
@@ -41,6 +41,7 @@ class EnvelopeEntryDateUpgradeIT {
     private static final UUID SAME_MONTH = UUID.fromString("00000000-0000-0000-0000-000000000103");
     private static final UUID NO_ENVELOPE = UUID.fromString("00000000-0000-0000-0000-000000000104");
     private static final UUID EDITED_HERE = UUID.fromString("00000000-0000-0000-0000-000000000105");
+    private static final UUID CHOSEN = UUID.fromString("00000000-0000-0000-0000-000000000107");
     private static final UUID SPLIT = UUID.fromString("00000000-0000-0000-0000-000000000106");
 
     static {
@@ -91,6 +92,8 @@ class EnvelopeEntryDateUpgradeIT {
                     "-40.00",
                     "40.00",
                     true);
+            // Rent dated Dec 1, filed in November's envelope with its own date, then reconciled.
+            filed(owner, CHOSEN, NOVEMBER, "2026-11-30", "2026-12-01", "-900.00", "900.00", false);
             // An amount set apart from its transaction on purpose is left as it is.
             filed(owner, SPLIT, DECEMBER, "2026-12-01", "2026-12-01", "-100.00", "60.00", false);
             owner.commit();
@@ -111,54 +114,23 @@ class EnvelopeEntryDateUpgradeIT {
     }
 
     @Test
-    void an_entry_already_in_step_is_not_touched() {
-        Map<String, Object> entry = entry(IN_STEP);
-
-        assertThat(entry.get("envelope_id")).isEqualTo(AUGUST);
-        assertThat(entry.get("date").toString()).isEqualTo("2026-08-03");
-        assertThat(entry.get("version")).isEqualTo(0L);
+    void no_entry_changes_whichever_way_its_date_and_transaction_differ() {
+        assertThat(entry(IN_STEP).get("envelope_id")).isEqualTo(AUGUST);
+        assertThat(entry(WALMART).get("envelope_id")).isEqualTo(DECEMBER);
+        assertThat(entry(WALMART).get("date").toString()).isEqualTo("2026-12-01");
+        assertThat(entry(SAME_MONTH).get("date").toString()).isEqualTo("2026-12-01");
+        assertThat(entry(NO_ENVELOPE).get("envelope_id")).isEqualTo(DECEMBER);
+        assertThat(entry(EDITED_HERE).get("date").toString()).isEqualTo("2026-12-01");
+        assertThat(entry(SPLIT).get("amount").toString()).isEqualTo("60.0000");
     }
 
     @Test
-    void an_entry_left_behind_by_a_date_edit_moves_to_the_same_envelope_in_that_month() {
-        Map<String, Object> entry = entry(WALMART);
+    void an_entry_dated_on_purpose_and_a_transaction_reconciled_since_is_untouched() {
+        Map<String, Object> entry = entry(CHOSEN);
 
         assertThat(entry.get("envelope_id")).isEqualTo(NOVEMBER);
-        assertThat(entry.get("date").toString()).isEqualTo("2026-11-28");
-        assertThat(entry.get("amount").toString()).isEqualTo("210.1400");
-        assertThat(entry.get("version")).isEqualTo(1L);
-    }
-
-    @Test
-    void an_entry_whose_transaction_stayed_in_its_month_takes_the_transactions_date() {
-        Map<String, Object> entry = entry(SAME_MONTH);
-
-        assertThat(entry.get("envelope_id")).isEqualTo(DECEMBER);
-        assertThat(entry.get("date").toString()).isEqualTo("2026-12-20");
-        assertThat(entry.get("version")).isEqualTo(1L);
-    }
-
-    @Test
-    void an_entry_with_no_envelope_to_follow_into_is_left_as_it_was() {
-        Map<String, Object> entry = entry(NO_ENVELOPE);
-
-        assertThat(entry.get("envelope_id")).isEqualTo(DECEMBER);
-        assertThat(entry.get("date").toString()).isEqualTo("2026-12-01");
+        assertThat(entry.get("date").toString()).isEqualTo("2026-11-30");
         assertThat(entry.get("version")).isEqualTo(0L);
-    }
-
-    @Test
-    void a_date_set_on_the_entry_after_the_transaction_was_edited_is_not_overwritten() {
-        Map<String, Object> entry = entry(EDITED_HERE);
-
-        assertThat(entry.get("envelope_id")).isEqualTo(DECEMBER);
-        assertThat(entry.get("date").toString()).isEqualTo("2026-12-01");
-    }
-
-    @Test
-    void no_amount_changes() {
-        assertThat(entry(SPLIT).get("amount").toString()).isEqualTo("60.0000");
-        assertThat(entry(WALMART).get("amount").toString()).isEqualTo("210.1400");
     }
 
     private Map<String, Object> entry(UUID id) {

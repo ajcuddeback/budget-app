@@ -19,7 +19,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
-- Changing the date of a transaction that is in an envelope now moves its envelope entry too. Into another month, it moves to that month's copy of the same envelope; if that month has none, the save is refused and says so. Changing the amount follows as well. On upgrade, entries a date change had already left behind are brought in step where the same envelope exists in that month, and left alone otherwise. Amounts are not changed on upgrade.
+- Changing the date of a transaction that is in an envelope now moves its envelope entry too. Into another month, it moves to that month's copy of the same envelope; if that month has none, the save is refused and says so. An entry you dated yourself keeps its date, and one you filed in a neighbouring month on purpose stays there. Changing the amount follows as well. Nothing is rewritten on upgrade: entries a past date change left behind stay as they are, and the upgrade only counts them in the server log.
 
 ## [0.5.2] - 2026-12-01
 

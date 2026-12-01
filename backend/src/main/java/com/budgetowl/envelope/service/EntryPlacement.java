@@ -66,31 +66,42 @@ public class EntryPlacement {
     }
 
     /**
-     * Dates an entry's purchase {@code newDate}. When that is another month than {@code oldDate}'s,
-     * the entry moves to the same envelope in the new month: the same repeat if it has one, else
-     * the unarchived envelope of the same name and category. A month the entry's envelope already
-     * is the label of keeps it where it is.
+     * The purchase an entry follows was dated {@code oldDate} and is now dated {@code newDate}.
+     *
+     * <ul>
+     *   <li>An entry dated otherwise than {@code oldDate} carries a date its owner chose, and is
+     *       left alone.
+     *   <li>In the same month, the entry takes the new date.
+     *   <li>In another month, the entry moves to the same envelope in the new month (the same
+     *       repeat, else the unarchived envelope of the same name and category) and takes the new
+     *       date, but only when its envelope is the old month's. One filed in a neighbouring month
+     *       on purpose (ADR-0031) keeps its envelope and its date.
+     * </ul>
      *
      * @throws ConflictException {@code envelope-missing-in-month} when the new month has no such
      *     envelope; nothing has been changed by then
      */
     public void followDate(EnvelopeEntry entry, LocalDate oldDate, LocalDate newDate) {
+        if (!entry.date().equals(oldDate)) {
+            return;
+        }
         YearMonth month = YearMonth.from(newDate);
         if (!month.equals(YearMonth.from(oldDate))) {
-            move(entry, month);
+            Envelope current =
+                    envelopes
+                            .findByIdAndHouseholdId(entry.envelopeId(), entry.householdId())
+                            .orElseThrow(
+                                    () -> new IllegalStateException("an entry has no envelope"));
+            if (!current.period().equals(YearMonth.from(oldDate))) {
+                return;
+            }
+            move(entry, current, month);
         }
         entry.on(newDate);
     }
 
-    private void move(EnvelopeEntry entry, YearMonth month) {
+    private void move(EnvelopeEntry entry, Envelope current, YearMonth month) {
         UUID householdId = entry.householdId();
-        Envelope current =
-                envelopes
-                        .findByIdAndHouseholdId(entry.envelopeId(), householdId)
-                        .orElseThrow(() -> new IllegalStateException("an entry has no envelope"));
-        if (current.period().equals(month)) {
-            return;
-        }
         fill(householdId, month);
         List<Envelope> inMonth = envelopes.findAllForPeriod(householdId, month.atDay(1));
         Envelope target =

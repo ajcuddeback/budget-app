@@ -155,6 +155,44 @@ class EnvelopeEntryFollowsTransactionIT extends ApiTestBase {
     }
 
     @Test
+    void an_entry_dated_on_purpose_keeps_its_date_when_the_transaction_moves_in_its_month() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID november = envelope(household.owner(), "Rent", "2026-11", null, false);
+        UUID rent = createTransaction(household.owner(), current, "2026-12-01", "-900.00", null);
+        household
+                .owner()
+                .post(
+                        "/api/envelopes/" + november + "/entries",
+                        "{\"transactionId\":\"%s\",\"date\":\"2026-11-30\"}".formatted(rent));
+
+        edit(household.owner(), rent, "{\"date\":\"2026-12-05\"}");
+
+        Map<String, Object> entry = entryOf(rent);
+        assertThat(entry.get("envelope_id")).isEqualTo(november);
+        assertThat(entry.get("date").toString()).isEqualTo("2026-11-30");
+    }
+
+    @Test
+    void an_entry_filed_in_a_neighbouring_month_stays_there_when_the_transaction_changes_month() {
+        Household household = seedHousehold();
+        UUID current = createAccount(household.owner(), "Current", null);
+        UUID november = envelope(household.owner(), "Rent", "2026-11", null, false);
+        envelope(household.owner(), "Rent", "2026-10", null, false);
+        UUID rent = createTransaction(household.owner(), current, "2026-12-01", "-900.00", null);
+        file(household.owner(), november, rent);
+
+        ApiResponse edited = edit(household.owner(), rent, "{\"date\":\"2026-10-05\"}");
+
+        assertThat(edited.status()).isEqualTo(200);
+        Map<String, Object> entry = entryOf(rent);
+        assertThat(entry.get("envelope_id")).isEqualTo(november);
+        assertThat(entry.get("date").toString())
+                .as("not stamped with a date its envelope's month does not hold")
+                .isEqualTo("2026-12-01");
+    }
+
+    @Test
     void a_linked_transaction_cannot_become_money_arriving() {
         Household household = seedHousehold();
         UUID current = createAccount(household.owner(), "Current", null);
