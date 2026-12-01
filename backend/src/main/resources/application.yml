@@ -97,6 +97,9 @@ management:
 budgetowl:
   # Filled in by Maven at build time (pom.xml, budgetowl.version), so the jar knows its version.
   version: "@budgetowl.version@"
+  # The instance's time zone, an IANA name such as America/New_York (ADR-0053). Today and this
+  # month are read in it. Unset, UTC.
+  time-zone: ${BUDGETOWL_TIME_ZONE:UTC}
   security:
     # BCrypt via DelegatingPasswordEncoder, strength >= 12 (security-model.md). Configurable only
     # so the test suite can run a cheap factor; a deployment has no reason to lower it.

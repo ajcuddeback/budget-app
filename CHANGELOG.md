@@ -13,11 +13,22 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
+- **Today is your day, not Greenwich's.** Set `BUDGETOWL_TIME_ZONE` in `.env` to your time zone,
+  such as `America/New_York`. Without it, the server's day changed at 7 p.m. in New York, and Net
+  worth showed next month early.
+- **The Budget page lists bills in the order they fall due**, not by name. A bill not due this
+  month comes last.
+
 - **The debt plan's chart no longer piles debt names on top of each other.** Each payoff line is
   numbered to match the list under the chart, and debts paid off in the same month share one
   number label.
 - **Income with a pay range no longer squeezes its details into a narrow column on the phone.**
   The "Each time" range now wraps under the amount instead.
+
+### Upgrading
+
+- Add `BUDGETOWL_TIME_ZONE=America/New_York` (your zone) to `.env`, then run `deploy/upgrade.sh`.
+  Left unset, the server's day stays in UTC, as before.
 
 ## [0.5.1] - 2026-11-30
 
