@@ -258,8 +258,14 @@ members screens are the closest analogues and should be matched, not improvised 
 canvas gains real accounts artboards, this section is what gets reconciled.
 
 - **List.** Grouped by currency when more than one is present, subtotalled per group, never
-  totalled across. Each row: name, `•1234` when set, type, balance. Archived accounts are behind
-  a toggle, visually muted.
+  totalled across. Within a currency, grouped under a heading per type held, in the order
+  Current accounts, Savings, Credit cards, Cash, Investments (a type the client does not know
+  comes last), each group in name order. A type heading shows that type's total — owed for
+  cards, as the rows show it — only when the type holds more than one account and the currency
+  holds more than one type; otherwise the total would repeat a row or the currency's subtotal.
+  Each row: name, `•1234` when set, type, balance. Archived accounts are behind a toggle,
+  visually muted and not grouped by type. Web and phone group the same way; the phone has no
+  per-currency subtotal.
 - **Empty state.** First-run is the common case, not an error: a short line explaining what an
   account is for and a single primary action. No illustration of a sad wallet.
 - **Add / edit** in a modal dialog, matching the invitation dialog's structure: focus trapped,
@@ -290,7 +296,7 @@ trapped and restored and `Escape` closes it, with the heading as `aria-labelledb
    offered on every account and the currency lock was unreachable code. The field was added in
    response. The client needed no change, because it already read an optional `empty`.
 
-2. **With one currency there is no subtotal**, not even a single-group one. A lone subtotal _is_ a
+2. **With one currency there is no currency subtotal**, not even a single-group one. A lone subtotal _is_ a
    household total, and whether this screen shows one is still an Open Question below; rendering
    one here would answer it by accident. Grouping headings and subtotals appear from the second
    currency onwards.
@@ -304,8 +310,8 @@ trapped and restored and `Escape` closes it, with the heading as `aria-labelledb
    the server's copy, "keep mine and save" re-sends the same edit against the version the person
    has just been shown. There is no path that adopts a new version silently.
 
-The subtotals are computed in the browser, which is the one piece of money arithmetic the client
-does. `core/money.ts` adds decimal strings as `bigint` minor units at the server's scale — exact
+The subtotals and type totals are computed in the client, which is the one piece of money
+arithmetic it does. `core/money.ts` adds decimal strings as `bigint` minor units at the server's scale — exact
 for every `NUMERIC(19,4)` — and the result is display-only: nothing here is ever sent back as
 truth. `I18nService.formatMoney` hands the API's string straight to `Intl.NumberFormat`, whose
 string overload formats the digits without a `number` existing; **no amount is parsed anywhere in

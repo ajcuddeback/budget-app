@@ -14,94 +14,113 @@
       </div>
     }
 
-    <ul class="rows" [class.rows-archived]="archived()">
-      @for (account of group.accounts; track account.id) {
-        <li class="row">
-          <div class="row-main">
-            <span class="row-title">
-              @if (isCard(account)) {
-                <!-- A card has a page of its own: its unpaid items, limit and payments. -->
-                <a class="link" [routerLink]="['/accounts', account.id, 'card']">
-                  @if (account.lastFour; as digits) {
-                    {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
-                  } @else {
-                    {{ account.name }}
-                  }
-                </a>
-              } @else if (account.lastFour; as digits) {
-                {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
-              } @else {
-                {{ account.name }}
-              }
-            </span>
-            <span class="row-sub">
-              {{ typeKey(account.type) | t }}
-              @if (archived()) {
-                · {{ 'accounts.archivedTag' | t }}
-              }
-            </span>
-          </div>
-
-          <p class="row-balance">
-            <span class="amount">{{ account.balance | money: account.currency }}</span>
+    @for (section of sectionsOf(group); track section.type) {
+      @if (section.type !== null) {
+        <div class="type-head">
+          <p class="type-title" role="heading" [attr.aria-level]="showSubtotals() ? 4 : 3">
+            {{ typeGroupKey(section.type) | t }}
           </p>
-
-          @if (canWrite()) {
-            <div class="row-actions">
-              @if (archived()) {
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-small"
-                  [disabled]="busyId() === account.id"
-                  (click)="unarchiveRequested.emit(account)"
-                >
-                  {{ 'accounts.unarchive' | t }}
-                  <span class="visually-hidden">{{ account.name }}</span>
-                </button>
+          @if (section.accounts.length > 1 && group.types.length > 1) {
+            <p class="type-total">
+              <span class="small muted">{{ 'accounts.groupTotal' | t }}</span>
+              @if (section.total) {
+                <span class="amount">{{ section.total | money: group.currency }}</span>
               } @else {
-                <!-- Preselects this account on the import page; an archived one takes no import. -->
-                <a
-                  class="btn btn-secondary btn-small"
-                  routerLink="/import"
-                  [queryParams]="{ accountId: account.id }"
-                >
-                  {{ 'accounts.import' | t }}
-                  <span class="visually-hidden">{{ account.name }}</span>
-                </a>
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-small"
-                  [disabled]="busyId() === account.id"
-                  (click)="editRequested.emit(account)"
-                >
-                  {{ 'accounts.edit' | t }}
-                  <span class="visually-hidden">{{ account.name }}</span>
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-small"
-                  [disabled]="busyId() === account.id"
-                  (click)="archiveRequested.emit(account)"
-                >
-                  {{ 'accounts.archive' | t }}
-                  <span class="visually-hidden">{{ account.name }}</span>
-                </button>
+                <span class="small">{{ 'accounts.subtotalUnavailable' | t }}</span>
               }
-              @if (deletable(account)) {
-                <button
-                  type="button"
-                  class="btn btn-danger btn-small"
-                  [disabled]="busyId() === account.id"
-                  (click)="deleteRequested.emit(account)"
-                >
-                  {{ 'accounts.delete' | t }}
-                  <span class="visually-hidden">{{ account.name }}</span>
-                </button>
-              }
-            </div>
+            </p>
           }
-        </li>
+        </div>
       }
-    </ul>
+      <ul class="rows" [class.rows-archived]="archived()">
+        @for (account of section.accounts; track account.id) {
+          <li class="row">
+            <div class="row-main">
+              <span class="row-title">
+                @if (isCard(account)) {
+                  <!-- A card has a page of its own: its unpaid items, limit and payments. -->
+                  <a class="link" [routerLink]="['/accounts', account.id, 'card']">
+                    @if (account.lastFour; as digits) {
+                      {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
+                    } @else {
+                      {{ account.name }}
+                    }
+                  </a>
+                } @else if (account.lastFour; as digits) {
+                  {{ 'accounts.nameWithDigits' | t: { name: account.name, digits: digits } }}
+                } @else {
+                  {{ account.name }}
+                }
+              </span>
+              <span class="row-sub">
+                {{ typeKey(account.type) | t }}
+                @if (archived()) {
+                  · {{ 'accounts.archivedTag' | t }}
+                }
+              </span>
+            </div>
+
+            <p class="row-balance">
+              <span class="amount">{{ account.balance | money: account.currency }}</span>
+            </p>
+
+            @if (canWrite()) {
+              <div class="row-actions">
+                @if (archived()) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === account.id"
+                    (click)="unarchiveRequested.emit(account)"
+                  >
+                    {{ 'accounts.unarchive' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                } @else {
+                  <!-- Preselects this account on the import page; an archived one takes no import. -->
+                  <a
+                    class="btn btn-secondary btn-small"
+                    routerLink="/import"
+                    [queryParams]="{ accountId: account.id }"
+                  >
+                    {{ 'accounts.import' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === account.id"
+                    (click)="editRequested.emit(account)"
+                  >
+                    {{ 'accounts.edit' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === account.id"
+                    (click)="archiveRequested.emit(account)"
+                  >
+                    {{ 'accounts.archive' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                }
+                @if (deletable(account)) {
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-small"
+                    [disabled]="busyId() === account.id"
+                    (click)="deleteRequested.emit(account)"
+                  >
+                    {{ 'accounts.delete' | t }}
+                    <span class="visually-hidden">{{ account.name }}</span>
+                  </button>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
   </div>
 }

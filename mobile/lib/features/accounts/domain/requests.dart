@@ -4,6 +4,10 @@ import 'package:budget_owl/features/accounts/data/accounts.dart';
 /// The closed set the server enforces (accounts.md, Type and currency).
 const List<String> accountTypes = ['CHECKING', 'SAVINGS', 'CREDIT_CARD', 'CASH', 'INVESTMENT'];
 
+/// The web's message key for the plural heading a type's accounts sit under.
+String accountGroupKey(String type) =>
+    accountTypes.contains(type) ? 'accounts.group.$type' : 'accounts.group.unknown';
+
 /// The web's message key for a type. A type this client has never heard of is a newer server: it
 /// gets a neutral word rather than a `SCREAMING_SNAKE` code.
 String accountTypeKey(String type) =>

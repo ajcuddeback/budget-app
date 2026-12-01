@@ -76,13 +76,19 @@ of them.
 Your new account appears in the list with its balance beside it. A balance you owe is shown with
 a minus in front of it, like **-$420.50**.
 
-**If all your accounts are in one currency**, the list is one plain list with no headings and no
-subtotal.
+**Accounts are grouped by type**, in the order **Current accounts**, **Savings**, **Credit cards**,
+**Cash** and **Investments**. Only the types you have appear, and within a group the accounts are
+in name order. When a type holds more than one account, its heading shows their **Total** — for
+credit cards that is what you owe across them, shown with a minus like the accounts themselves.
 
-![The Accounts screen for a household with one currency: three accounts in a single list, no currency headings and no subtotal.](../images/add-an-account--one-currency.png)
+**If all your accounts are in one currency**, there are no currency headings and no subtotal, only
+the type groups.
+
+![The Accounts screen for a household with one currency: three accounts under Current accounts, Savings and Credit cards, with no currency headings and no subtotal.](../images/add-an-account--one-currency.png)
 
 **As soon as you have a second currency**, the accounts are grouped under a heading for each one
-— **Euro (EUR)**, **US Dollar (USD)** — and each group gets its own **Subtotal**. Adding an
+— **Euro (EUR)**, **US Dollar (USD)** — and each group gets its own **Subtotal**, with the type
+groups inside it. Adding an
 account changes that subtotal: the card above brought the **US Dollar (USD)** subtotal down from
 $8,281.71 to $7,861.21.
 

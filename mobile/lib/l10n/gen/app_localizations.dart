@@ -308,6 +308,48 @@ abstract class AppLocalizations {
   /// **'Your role in this household is read-only, so someone else will need to add them.'**
   String get accounts_emptyReadOnly;
 
+  /// Web en.json "accounts.group.CASH".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get accounts_group_CASH;
+
+  /// Web en.json "accounts.group.CHECKING".
+  ///
+  /// In en, this message translates to:
+  /// **'Current accounts'**
+  String get accounts_group_CHECKING;
+
+  /// Web en.json "accounts.group.CREDIT_CARD".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit cards'**
+  String get accounts_group_CREDIT_CARD;
+
+  /// Web en.json "accounts.group.INVESTMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'Investments'**
+  String get accounts_group_INVESTMENT;
+
+  /// Web en.json "accounts.group.SAVINGS".
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get accounts_group_SAVINGS;
+
+  /// Web en.json "accounts.group.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get accounts_group_unknown;
+
+  /// Web en.json "accounts.groupTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get accounts_groupTotal;
+
   /// Web en.json "accounts.heading".
   ///
   /// In en, this message translates to:

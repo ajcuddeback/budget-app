@@ -1,8 +1,10 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/core/http/reachability.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
 import 'package:budget_owl/features/accounts/domain/requests.dart';
+import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart' show groupByType;
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +57,76 @@ void main() {
     expect(find.textContaining('Subtotal'), findsNothing);
     // The archived ones are behind the toggle, not mixed in.
     expect(find.text('Gift Card'), findsNothing);
+  });
+
+  testWidgets('each currency lists its types in reading order, under a heading each', (
+    tester,
+  ) async {
+    await open(tester);
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(find.text('CURRENT ACCOUNTS'), findsOneWidget);
+    expect(find.text('CREDIT CARDS'), findsOneWidget);
+    // USD holds a current account, savings and a card: in that order, whatever the names sort to.
+    expect(top('CURRENT ACCOUNTS'), lessThan(top('Everyday Checking •4417')));
+    expect(top('Everyday Checking •4417'), lessThan(top('Emergency Fund')));
+    expect(top('Emergency Fund'), lessThan(top('Travel Card •8820')));
+    expect(top('CREDIT CARDS'), lessThan(top('Travel Card •8820')));
+    // One account in each type here: a total would only repeat its row.
+    expect(find.textContaining(l.accounts_groupTotal), findsNothing);
+  });
+
+  group('groupByType', () {
+    Account account(String id, String type, String balance, {String currency = 'USD'}) => Account(
+      id: id,
+      name: id,
+      type: type,
+      currency: currency,
+      balance: Money.fromWire(balance, currency),
+      archived: false,
+      version: 0,
+    );
+
+    test('orders types as people read them, and puts one it does not know last', () {
+      final groups = groupByType([
+        account('a', 'BROKERAGE', '1'),
+        account('b', 'CASH', '1'),
+        account('c', 'CREDIT_CARD', '1'),
+        account('d', 'SAVINGS', '1'),
+        account('e', 'CHECKING', '1'),
+        account('f', 'INVESTMENT', '1'),
+      ]);
+
+      expect(groups.map((g) => g.type), [
+        'CHECKING',
+        'SAVINGS',
+        'CREDIT_CARD',
+        'CASH',
+        'INVESTMENT',
+        'BROKERAGE',
+      ]);
+    });
+
+    test('totals a type exactly, and only where that adds something', () {
+      final groups = groupByType([
+        account('a', 'CREDIT_CARD', '-0.1000'),
+        account('b', 'CREDIT_CARD', '-0.2000'),
+        account('c', 'SAVINGS', '10.0000'),
+        account('d', 'CASH', '5.0000'),
+        account('e', 'CASH', '7.5000'),
+      ]);
+
+      expect(groups.map((g) => g.type), ['SAVINGS', 'CREDIT_CARD', 'CASH']);
+      expect(groups[0].total, isNull, reason: 'one account repeats its row');
+      expect(groups[1].total, Money.fromWire('-0.3', 'USD'), reason: 'owed, and exactly -0.3');
+      expect(groups[2].total, Money.fromWire('12.5', 'USD'));
+    });
+
+    test('no total when the currency holds one type: it would repeat the currency', () {
+      final groups = groupByType([account('a', 'CASH', '5.0000'), account('b', 'CASH', '7.5000')]);
+
+      expect(groups.single.total, isNull);
+    });
   });
 
   testWidgets('Delete is offered only where the server said the account is empty', (tester) async {

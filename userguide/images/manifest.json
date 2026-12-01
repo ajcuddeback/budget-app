@@ -228,9 +228,9 @@
     "name": "add-an-account--accounts",
     "file": "userguide/images/add-an-account--accounts.png",
     "guide": "add-an-account",
-    "caption": "The Accounts screen: accounts grouped by currency, each group with its own subtotal.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "caption": "The Accounts screen: accounts grouped by currency, each group with its own subtotal and its types listed beneath.",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -238,8 +238,8 @@
     "file": "userguide/images/add-an-account--add-filled.png",
     "guide": "add-an-account",
     "caption": "The Add an account window filled in for a credit card, with Save account at the bottom.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -247,8 +247,8 @@
     "file": "userguide/images/add-an-account--add-form.png",
     "guide": "add-an-account",
     "caption": "The Add an account window, before anything is filled in.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -256,8 +256,8 @@
     "file": "userguide/images/add-an-account--added.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen after adding the card: \"Account added.\" and the new row in the US Dollar group.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -265,8 +265,8 @@
     "file": "userguide/images/add-an-account--currency-locked.png",
     "guide": "add-an-account",
     "caption": "The Edit account window with Currency greyed out and the reason printed under it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -274,8 +274,8 @@
     "file": "userguide/images/add-an-account--edit-form.png",
     "guide": "add-an-account",
     "caption": "The Edit account window, filled in with what the account says now.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -283,17 +283,17 @@
     "file": "userguide/images/add-an-account--empty.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen with no accounts yet, offering Add your first account.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
     "name": "add-an-account--one-currency",
     "file": "userguide/images/add-an-account--one-currency.png",
     "guide": "add-an-account",
-    "caption": "The Accounts screen for a household with one currency: a plain list, no currency headings and no subtotal.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "caption": "The Accounts screen for a household with one currency: three accounts under their type headings, no currency headings and no subtotal.",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -301,8 +301,8 @@
     "file": "userguide/images/add-an-account--opening-balance.png",
     "guide": "add-an-account",
     "caption": "The Opening balance field, reached by scrolling down inside the window, with a negative amount in it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -310,8 +310,8 @@
     "file": "userguide/images/add-an-account--saved.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen after saving: \"Account saved.\" and the new name in the list.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -319,8 +319,8 @@
     "file": "userguide/images/add-an-account--viewer.png",
     "guide": "add-an-account",
     "caption": "The Accounts screen for someone whose role is Viewer: the balances, and nothing to click.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -409,8 +409,8 @@
     "file": "userguide/images/archive-or-delete-an-account--archive-button.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The Travel Card row, with its Archive button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -418,8 +418,8 @@
     "file": "userguide/images/archive-or-delete-an-account--archive-confirm.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The window asking whether to archive Travel Card.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -427,8 +427,8 @@
     "file": "userguide/images/archive-or-delete-an-account--archived.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The Accounts screen after archiving: the card has left the list and the Archived section now says Show 2 archived.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -436,8 +436,8 @@
     "file": "userguide/images/archive-or-delete-an-account--archived-shown.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The Archived section opened, listing the archived accounts with a Bring back button each.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -445,8 +445,8 @@
     "file": "userguide/images/archive-or-delete-an-account--brought-back.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The Accounts screen after bringing the card back: \"That account is back in your lists.\"",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -454,8 +454,8 @@
     "file": "userguide/images/archive-or-delete-an-account--delete-confirm.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The window asking whether to delete Berlin Savings, saying it cannot be undone.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -463,8 +463,8 @@
     "file": "userguide/images/archive-or-delete-an-account--delete-not-offered.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The Everyday Checking row, which has transactions: Edit and Archive, and no Delete.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -472,8 +472,8 @@
     "file": "userguide/images/archive-or-delete-an-account--delete-refused.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The message shown when an account has transactions: it cannot be deleted, and archiving is offered instead.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {
@@ -481,8 +481,8 @@
     "file": "userguide/images/archive-or-delete-an-account--deleted.png",
     "guide": "archive-or-delete-an-account",
     "caption": "The Accounts screen after deleting: \"That account has been deleted.\" and the row gone.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "682652e",
     "viewport": "1280x720"
   },
   {

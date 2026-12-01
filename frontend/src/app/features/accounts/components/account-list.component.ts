@@ -3,7 +3,20 @@ import { RouterLink } from '@angular/router';
 import { CurrencyNamePipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { CurrencyGroup } from '../data/account-grouping';
-import { Account, accountTypeKey, isCard, isKnownToHaveHistory } from '../data/account.models';
+import {
+  Account,
+  accountGroupKey,
+  accountTypeKey,
+  isCard,
+  isKnownToHaveHistory,
+} from '../data/account.models';
+
+/** A run of rows under one optional type heading. */
+interface Section {
+  type: string | null;
+  accounts: readonly Account[];
+  total: string | null;
+}
 
 /**
  * The accounts, grouped by currency.
@@ -41,6 +54,17 @@ export class AccountListComponent {
   readonly deleteRequested = output<Account>();
 
   protected readonly typeKey = accountTypeKey;
+  protected readonly typeGroupKey = accountGroupKey;
+
+  /**
+   * What the list draws under a currency: the accounts by type, or, for archived ones, a single
+   * unheaded run — they are a separate section, and grouping them would only repeat the headings.
+   * A total shows only where it adds something: a type with one account would repeat the row, and
+   * a currency with one type would repeat the currency's subtotal.
+   */
+  protected sectionsOf(group: CurrencyGroup): readonly Section[] {
+    return this.archived() ? [{ type: null, accounts: group.accounts, total: null }] : group.types;
+  }
   protected readonly isCard = isCard;
 
   /**

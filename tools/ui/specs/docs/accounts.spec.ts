@@ -38,7 +38,7 @@ test('@doc the accounts screen, and adding one', async ({ page, doc }) => {
     doc.guide('add-an-account');
     await page.goto('/accounts');
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
-    await doc.capture('accounts', 'The Accounts screen: accounts grouped by currency, each group with its own subtotal.', {
+    await doc.capture('accounts', 'The Accounts screen: accounts grouped by currency, each group with its own subtotal and its types listed beneath.', {
         fullPage: true,
         highlight: page.getByRole('button', { name: 'Add an account' }),
         step: 2,
@@ -93,7 +93,7 @@ test('@doc a household whose accounts are all in one currency', async ({ page, d
     await serveAccounts(page, DEMO_ACCOUNTS.filter((one) => one.currency === 'USD'));
     await page.goto('/accounts');
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
-    await doc.capture('one-currency', 'The Accounts screen for a household with one currency: a plain list, no currency headings and no subtotal.', {
+    await doc.capture('one-currency', 'The Accounts screen for a household with one currency: three accounts under their type headings, no currency headings and no subtotal.', {
         fullPage: true,
     });
 });

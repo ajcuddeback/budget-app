@@ -14,6 +14,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ### What's new
 
 - Time zone is a dropdown, and it's on the phone too.
+- Accounts are grouped by type — current accounts, savings, credit cards, cash, investments — on the web and the phone, with a total on a group that holds several accounts.
 
 ## [0.5.2] - 2026-12-01
 

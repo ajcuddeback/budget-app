@@ -135,6 +135,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your role in this household is read-only, so someone else will need to add them.';
 
   @override
+  String get accounts_group_CASH => 'Cash';
+
+  @override
+  String get accounts_group_CHECKING => 'Current accounts';
+
+  @override
+  String get accounts_group_CREDIT_CARD => 'Credit cards';
+
+  @override
+  String get accounts_group_INVESTMENT => 'Investments';
+
+  @override
+  String get accounts_group_SAVINGS => 'Savings';
+
+  @override
+  String get accounts_group_unknown => 'Other';
+
+  @override
+  String get accounts_groupTotal => 'Total';
+
+  @override
   String get accounts_heading => 'Your accounts';
 
   @override

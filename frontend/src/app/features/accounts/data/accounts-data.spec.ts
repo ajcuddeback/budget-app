@@ -268,6 +268,30 @@ describe('groupByCurrency', () => {
     expect(groupByCurrency([CHASE, broken])[0].subtotal).toBeNull();
   });
 
+  it('orders types as people read them, keeps only those held, and puts an unknown one last', () => {
+    const cash: Account = { ...SAVINGS, id: 'a5', name: 'Tin', type: 'CASH' };
+    const checking: Account = { ...SAVINGS, id: 'a6', name: 'Current', type: 'CHECKING' };
+    const newer = { ...SAVINGS, id: 'a7', name: 'Odd', type: 'BROKERAGE' } as unknown as Account;
+    const [gbp] = groupByCurrency([newer, cash, CHASE, SAVINGS, checking]);
+
+    expect(gbp.types.map((t) => t.type)).toEqual([
+      'CHECKING',
+      'SAVINGS',
+      'CREDIT_CARD',
+      'CASH',
+      'BROKERAGE',
+    ]);
+    expect(groupByCurrency([SAVINGS])[0].types).toHaveLength(1);
+  });
+
+  it('totals each type in its own currency, exactly', () => {
+    const second: Account = { ...CHASE, id: 'a8', balance: '-0.1000' };
+    const [gbp] = groupByCurrency([CHASE, second, SAVINGS]);
+
+    expect(gbp.types.find((t) => t.type === 'CREDIT_CARD')?.total).toBe('-425.6000');
+    expect(gbp.types.find((t) => t.type === 'SAVINGS')?.total).toBe('1000.0000');
+  });
+
   it('keeps one currency in one group', () => {
     expect(groupByCurrency([CHASE, SAVINGS])).toHaveLength(1);
     expect(groupByCurrency([])).toEqual([]);

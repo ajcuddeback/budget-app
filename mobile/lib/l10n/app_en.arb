@@ -162,6 +162,34 @@
   "@accounts_emptyReadOnly": {
     "description": "Web en.json \"accounts.emptyReadOnly\"."
   },
+  "accounts_group_CASH": "Cash",
+  "@accounts_group_CASH": {
+    "description": "Web en.json \"accounts.group.CASH\"."
+  },
+  "accounts_group_CHECKING": "Current accounts",
+  "@accounts_group_CHECKING": {
+    "description": "Web en.json \"accounts.group.CHECKING\"."
+  },
+  "accounts_group_CREDIT_CARD": "Credit cards",
+  "@accounts_group_CREDIT_CARD": {
+    "description": "Web en.json \"accounts.group.CREDIT_CARD\"."
+  },
+  "accounts_group_INVESTMENT": "Investments",
+  "@accounts_group_INVESTMENT": {
+    "description": "Web en.json \"accounts.group.INVESTMENT\"."
+  },
+  "accounts_group_SAVINGS": "Savings",
+  "@accounts_group_SAVINGS": {
+    "description": "Web en.json \"accounts.group.SAVINGS\"."
+  },
+  "accounts_group_unknown": "Other",
+  "@accounts_group_unknown": {
+    "description": "Web en.json \"accounts.group.unknown\"."
+  },
+  "accounts_groupTotal": "Total",
+  "@accounts_groupTotal": {
+    "description": "Web en.json \"accounts.groupTotal\"."
+  },
   "accounts_heading": "Your accounts",
   "@accounts_heading": {
     "description": "Web en.json \"accounts.heading\"."

@@ -401,8 +401,9 @@ a weekly check-in is waiting, its card is next: select **Start now** or **Contin
 ![Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.](../images/use-budget-owl-on-your-phone--envelope-labels.png)
 
 - **Screens under More have no back arrow.** Select **More** again, or use your phone's back gesture.
-- **Accounts are grouped by currency, with no subtotal.** On the web each currency group has a
-  **Subtotal**; the app shows each account's balance only.
+- **Accounts are grouped by currency, with no currency subtotal.** On the web each currency group
+  has a **Subtotal**; the app shows each account's balance, and a **Total** on a type that holds
+  more than one account, as the web does.
 - **Language and number format** is saved for you, but the app shows English, with English dates and
   numbers, for now.
 - **Appearance** — **Automatic**, **Light** or **Dark** — is under **Preferences**, and is kept on
