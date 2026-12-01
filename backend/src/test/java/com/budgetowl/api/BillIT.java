@@ -45,6 +45,29 @@ class BillIT extends ApiTestBase {
     }
 
     @Test
+    void a_months_bills_are_listed_in_the_order_they_fall_due() {
+        Household household = seedHousehold();
+        createBill(household.owner(), "Water", "40.00", monthly(20));
+        createBill(household.owner(), "Rent", "1200.00", monthly(1));
+        createBill(
+                household.owner(),
+                "Car insurance",
+                "480.00",
+                "{\"kind\":\"YEARLY\",\"month\":4,\"dayOfMonth\":30}");
+        createBill(household.owner(), "Internet", "60.00", monthly(20));
+
+        String body = household.owner().get("/api/bills?period=" + FUTURE).body();
+
+        // By due date; a tie keeps name order; a bill not due this month comes last.
+        assertThat(body)
+                .containsSubsequence(
+                        "\"name\":\"Rent\"",
+                        "\"name\":\"Internet\"",
+                        "\"name\":\"Water\"",
+                        "\"name\":\"Car insurance\"");
+    }
+
+    @Test
     void a_monthly_bill_is_clamped_to_the_months_last_day() {
         Household household = seedHousehold();
         createBill(household.owner(), "Rent", "1200.00", monthly(31));
