@@ -26,7 +26,9 @@
 #   8. release.yml (tags and publishes on the owner's merge of a VERSION change) runs on a push
 #      and nothing else, starts from `permissions: {}`, reads no secret but GITHUB_TOKEN (no
 #      personal access token), holds no permission but contents and actions write, never names
-#      the android-release environment, and its job runs only for the owner in this repository.
+#      the android-release environment as its own, has exactly one job, runs only for the owner's
+#      own push to main that changes VERSION, and refuses to tag unless android-release requires
+#      a reviewer (the gate on the signing key, ADR-0054).
 #
 # A YAML-aware linter would be stricter; these are text rules on purpose, so the gate needs
 # nothing that is not already installed. They rely on the two-space indentation both files use.
@@ -160,7 +162,7 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
   local live
   live=$(grep -vE '^[[:space:]]*#' "$rel")
   # shellcheck disable=SC2016 # the guards are literal text to find, not expansions
-  for guard in 'REF_TYPE" != "tag"' 'releases/tags/$TAG' 'merge-base --is-ancestor "$GITHUB_SHA" origin/main' '"github-actions[bot]"'; do
+  for guard in 'REF_TYPE" != "tag"' 'releases/tags/$TAG' 'merge-base --is-ancestor "$GITHUB_SHA" origin/main' 'rel_author" != "$GITHUB_REPOSITORY_OWNER"' 'TRIGGERING_ACTOR" != "$OWNER"' 'who" != "github-actions[bot]"'; do
     grep -qF -- "$guard" <<< "$live" || say "$RELEASE_WORKFLOW: no check for a dispatch: $guard"
   done
 
@@ -179,9 +181,17 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     while IFS= read -r line; do
       say "$TAG_WORKFLOW: grants $line; only contents and actions write are allowed"
     done < <(grep -oE '^[[:space:]]+[a-z-]+:[[:space:]]*write' <<< "$live" | tr -d ' ' | grep -vxE 'contents:write|actions:write')
-    grep -q 'android-release' <<< "$live" && say "$TAG_WORKFLOW: names the android-release environment"
-    grep -qF "if: github.repository == 'ajcuddeback/budget-app' && github.actor == github.repository_owner" <<< "$live" \
+    grep -qE 'environment:[[:space:]]*android-release' <<< "$live" && say "$TAG_WORKFLOW: names the android-release environment"
+    # One job, running only for the owner's own push in this repository, to main, on VERSION.
+    [ "$(awk '/^[^[:space:]#]/ { top = $1 } top == "jobs:" && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { n++ } END { print n + 0 }' <<< "$live")" -eq 1 ] \
+      || say "$TAG_WORKFLOW: must have exactly one job"
+    grep -qxF "    if: github.repository == 'ajcuddeback/budget-app' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner" <<< "$live" \
       || say "$TAG_WORKFLOW: the job must run only for the owner in ajcuddeback/budget-app"
+    grep -qxF '    branches: [main]' <<< "$live" || say "$TAG_WORKFLOW: push must be limited to branches: [main]"
+    grep -qxF '    paths: [VERSION]' <<< "$live" || say "$TAG_WORKFLOW: push must be limited to paths: [VERSION]"
+    # The gate on the signing key: no tag unless the environment requires a reviewer.
+    grep -qF 'select(.type == "required_reviewers")' <<< "$live" \
+      || say "$TAG_WORKFLOW: does not check for a required reviewer on android-release"
   fi
   return "$problems"
 }
@@ -238,6 +248,14 @@ selfcheck() {
     "tagger with another write|$TAG_WORKFLOW|only contents and actions write|{ print } /^      actions: write/ { print \"      packages: write\" }"
     "tagger beside the signing environment|$TAG_WORKFLOW|android-release environment|{ print } /^    timeout-minutes/ { print \"    environment: android-release\" }"
     "tagger for anyone|$TAG_WORKFLOW|only for the owner|{ sub(/ && github.actor == github.repository_owner/, \"\"); print }"
+    "tagger for a re-runner|$TAG_WORKFLOW|only for the owner|{ sub(/ && github.triggering_actor == github.repository_owner/, \"\"); print }"
+    "tagger if not at job indentation|$TAG_WORKFLOW|only for the owner|{ sub(/^    if:/, \"      if:\"); print }"
+    "tagger with a second job|$TAG_WORKFLOW|exactly one job|{ print } END { print \"  extra:\"; print \"    runs-on: ubuntu-24.04\" }"
+    "tagger on any branch|$TAG_WORKFLOW|branches: [main]|!/^    branches: [[]main[]]/ { print }"
+    "tagger on any path|$TAG_WORKFLOW|paths: [VERSION]|!/^    paths: [[]VERSION[]]/ { print }"
+    "tagger without the reviewer check|$TAG_WORKFLOW|required reviewer|{ sub(/required_reviewers/, \"anything\"); print }"
+    "dispatch without the Release author check|$RELEASE_WORKFLOW|no check for a dispatch: rel_author|{ sub(/rel_author/, \"rel_who\"); print }"
+    "dispatch without the re-runner check|$RELEASE_WORKFLOW|no check for a dispatch: TRIGGERING_ACTOR|{ sub(/TRIGGERING_ACTOR/, \"TRIG_ACTOR\"); print }"
   )
   local entry name file expect prog
   for entry in "${cases[@]}"; do

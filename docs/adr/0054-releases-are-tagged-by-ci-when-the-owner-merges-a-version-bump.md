@@ -19,23 +19,34 @@ design: a Release made with `GITHUB_TOKEN` does not start `release: published` w
 
 ## Decision
 
-1. **`.github/workflows/release.yml` runs on a push to `main` that changes `VERSION`.** Its job
-   runs only for the owner (`github.actor`) in `ajcuddeback/budget-app`. Otherwise it does nothing,
-   successfully. It also does nothing, with a warning, unless `VERSION` is a plain `X.Y.Z`, every
-   copy agrees (`tools/version-check.sh`, the check `tools/verify.sh` runs), `CHANGELOG.md` has a
-   non-empty `## [X.Y.Z] - YYYY-MM-DD` section (`tools/release-notes.sh`), and the tag `vX.Y.Z` does
-   not exist, so a re-run is safe.
-2. **It tags the pushed commit and publishes the Release with `GITHUB_TOKEN` alone.** An annotated
+1. **The gate is a required reviewer on `android-release`.** The owner is a Required reviewer of the
+   environment, with Prevent self-review off, so every run that would read the signing secrets waits
+   for the owner's approval in Actions. Nothing else protects the key against a tag made by someone
+   or something else: the environment checks only the ref's name, and a `v*` tag made on any commit
+   by anyone with write access, or by any workflow, carries its own workflow file, which can read the
+   secrets unless a person has to approve the run. The workflow-file checks below are defence
+   in depth, not the gate. Without the reviewer, automatic tagging must not be enabled.
+2. **`.github/workflows/release.yml` runs on a push to `main` that changes `VERSION`.** Its job
+   runs only for the owner (`github.actor` and `github.triggering_actor`) in
+   `ajcuddeback/budget-app`. Otherwise it does nothing, successfully. It also does nothing, with a
+   warning, unless the `android-release` environment has a `required_reviewers` rule (read through
+   the API; if the read fails, it refuses), `VERSION` is a plain `X.Y.Z`, every copy agrees
+   (`tools/version-check.sh`, the check `tools/verify.sh` runs), `CHANGELOG.md` has a non-empty
+   `## [X.Y.Z] - YYYY-MM-DD` section (`tools/release-notes.sh`), and the tag `vX.Y.Z` does not
+   exist, so a re-run is safe.
+3. **It tags the pushed commit and publishes the Release with `GITHUB_TOKEN` alone.** An annotated
    tag `vX.Y.Z` on `github.sha`, then a published, non-prerelease Release whose notes are exactly
    that CHANGELOG section. The job holds `contents: write` and `actions: write`, nothing else, and
-   reads no secret but `GITHUB_TOKEN`.
-3. **It starts the APK build with a `workflow_dispatch` on the tag.** `release-apk.yml` accepts a
+   reads no secret but `GITHUB_TOKEN`. The tag ruleset may let Actions create `v*` tags (a bypass, or
+   no "Restrict creations"); updates and deletions stay restricted. That is safe only because of 1.
+4. **It starts the APK build with a `workflow_dispatch` on the tag.** `release-apk.yml` accepts a
    dispatch only when the run's ref is a tag, equal to `v` plus `VERSION`, on `main`, with a
    published non-prerelease Release made by the owner or `github-actions[bot]`, started by the
    owner or `github-actions[bot]`. The run's ref is the tag, so the `android-release` environment
-   keeps its `v*`-only rule. The four signing secrets stay in the one `build` job.
-   `release: published` still works for an owner who publishes by hand.
-4. `tools/workflow-check.sh` enforces the above, with a sabotage for each rule.
+   keeps its `v*`-only rule, and the run waits for the reviewer. The four signing secrets stay in
+   the one `build` job. `release: published` still works for an owner who publishes by hand.
+5. `tools/workflow-check.sh` enforces the workflow-file rules, with a sabotage for each. It cannot
+   see the environment's setting; `release.yml` checks that at run time.
 
 ## Alternatives considered
 
@@ -43,18 +54,21 @@ design: a Release made with `GITHUB_TOKEN` does not start `release: published` w
 | --- | --- |
 | Release Please | It writes the changelog from commit messages, where ours is written for the person running Budget Owl; it cannot raise the pubspec build number the phone needs; and the Releases it makes with `GITHUB_TOKEN` cannot start the APK workflow without a PAT. |
 | A personal access token, so the Release starts `release-apk.yml` itself | A long-lived credential able to write to the repository, stored next to the signing key's workflow. A dispatch with the run's own token needs none. |
+| No required reviewer, relying on the guards in `release-apk.yml` | Those guards live in the workflow file of the tag being run, so whoever makes a tag chooses which file runs. They cannot protect the key. |
 | Allow `main` in the `android-release` environment | Any workflow on `main` could then read the signing key, not only a run on an owner-approved tag. The tag ref is what the environment's rule is for. |
 | Keep tagging and publishing by hand | Two manual steps that only restate what the merge already decided. |
 
 ## Consequences
 
 **Good:** merging the release pull request is the whole release: tag, Release with notes, signed
-APK on it. No new credential, and the key is reachable from exactly the runs it was before.
+APK on it. No new credential, and every run that reads the key waits for the owner's approval, including one on a tag nobody expected.
 
-**Bad / costs:** a merge of a `VERSION` change by the owner is now irreversible in effect: it
-publishes. A bad release is fixed with a new version, not a re-tag. `release.yml` creates a `v*`
-tag, so a tag ruleset that restricts creation must let that run through (see
-`docs/guides/android-release-signing.md`, step 4). If the tag exists but the Release step failed,
-the re-run is a no-op and the owner publishes the Release by hand, which still builds the APK.
+**Bad / costs:** every release needs the owner's approval of the APK run, a minute of attention
+after the merge. A merge of a `VERSION` change by the owner is now irreversible in effect: it
+publishes. A bad release is fixed with a new version, not a re-tag. If the tag exists but the
+Release step failed, the re-run is a no-op and the owner publishes the Release by hand, which still
+builds the APK (after approval). If `GITHUB_TOKEN` cannot read the environment's protection rules,
+`release.yml` refuses every time and the owner tags and publishes by hand.
 
-**Follow-ups:** the owner checks the tag ruleset once.
+**Follow-ups:** the owner adds themselves as Required reviewer, then loosens the tag ruleset's
+creation restriction for Actions, once (`docs/guides/android-release-signing.md`, step 4).

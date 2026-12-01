@@ -92,12 +92,19 @@ not.
    ruleset**. Name it `release tags`, set **Enforcement status** to **Active**, add the target
    `v*` (**Include by pattern**), tick **Restrict creations**, **Restrict updates** and **Restrict
    deletions**, add **Repository admin** to the bypass list, and select **Create**.
-5. `release.yml` makes the tag with the run's own token (ADR-0054), and **Restrict creations** applies
-   to it. On the first release, if the run fails at **Tag the pushed commit** with a ruleset error,
-   the ruleset is blocking it. If the bypass list offers no way to let that run through, untick
-   **Restrict creations** and keep the other two: a `v*` tag made anywhere else still builds nothing,
-   because `release-apk.yml` needs the tag to be `v` plus `VERSION`, on `main`, with a Release the
-   owner or `github-actions[bot]` published.
+5. **Required reviewer (mandatory).** Back in the `android-release` environment, tick **Required
+   reviewers**, add yourself, leave **Prevent self-review** off (so you can approve your own run), and
+   select **Save protection rules**. The environment only checks the ref's name, and anyone with
+   write access, or any workflow on any branch, can create a `v*` tag whose own workflow file then
+   reads the secrets. The reviewer is the gate: **no run reads the key until you approve it.**
+   Every release then waits for your approval under **Actions**: approve it only for a release you
+   just merged, and reject anything you did not expect.
+6. `release.yml` makes the tag with the run's own token (ADR-0054), and **Restrict creations**
+   applies to it. Let it through by adding a bypass if GitHub offers one for GitHub Actions, or
+   untick **Restrict creations**; keep **Restrict updates** and **Restrict deletions**. Without step 5
+   this is unsafe, and `release.yml` refuses to tag unless the environment has a required reviewer
+   (it reads the rule through the API; if that read is denied it refuses too, and you tag and publish
+   by hand as in [Releasing](releasing.md)). Do not enable automatic tagging without step 5.
 
 ## 5. Create the four secrets and one variable
 
@@ -168,13 +175,15 @@ pre-release** unticked, and select **Publish release**; that starts **Release AP
 **Release APK** refuses to build unless the repository is `ajcuddeback/budget-app`, the run is on a tag
 that is exactly `v` plus `VERSION` and on `main`, `mobile/pubspec.yaml` carries the same version,
 and the Release was published by you (or, for the run **Release** starts, by `github-actions[bot]`;
-that run must also be started by you or that bot). It then builds with the pinned Flutter, signs with
+that run must also be started by you or that bot). These checks are defence in depth: the gate is
+your approval of the run, as in step 4. It then builds with the pinned Flutter, signs with
 the key, checks the signature, certificate and version, and attaches two files to the Release:
 
 - `budget-owl-0.5.0.apk`
 - `budget-owl-0.5.0.apk.sha256`
 
-The run takes about fifteen minutes. Its summary page shows the certificate SHA-256 it found.
+The run waits for your approval first (**Review deployments** on the run), then takes about fifteen
+minutes. Its summary page shows the certificate SHA-256 it found.
 
 **If it fails**, the log says which check refused. Fix the cause, then **Re-run all jobs** on that
 run. It never replaces an APK already attached to the Release: if one is there and must change, delete

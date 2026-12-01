@@ -26,15 +26,21 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner merges it, an
    Release with that version's `CHANGELOG.md` section as its notes, and starts the APK build on the
    tag. It does nothing, with a warning, unless `VERSION` is a plain `X.Y.Z`, the copies agree,
    `CHANGELOG.md` has a `## [X.Y.Z] - YYYY-MM-DD` section, and the tag does not exist yet; and only
-   for the owner's own push.
-4. `.github/workflows/release-apk.yml` builds the Android app, signs it with the owner's release key
+   for the owner's own push. It also refuses unless the `android-release` environment has a required
+   reviewer, which is a mandatory one-time setup
+   ([Android release signing](android-release-signing.md), step 4).
+4. **Owner:** approve the APK build. It waits in Actions for the `android-release` environment's
+   required reviewer: approve it only for a release you just merged, and reject anything you did not
+   expect. `.github/workflows/release-apk.yml` then builds the Android app, signs it with the owner's release key
    and attaches `budget-owl-<version>.apk` and its `.sha256` to the Release, where Obtainium finds
    it. It refuses a tag that is not exactly `v` plus `VERSION`, a tag not on `main`, and a Release
    that neither the owner nor `github-actions[bot]` published. Check that both files are attached
    and that the run's summary shows the certificate SHA-256 in
    [Android release signing](android-release-signing.md#release-certificate).
 
-If `release.yml` fails after making the tag, re-running it does nothing (the tag exists). Publish
+If `release.yml` refuses (its run shows a warning saying why, such as a missing required reviewer or a denied
+read of the environment), nothing is tagged: tag the merge commit by hand (`git tag -a v<version> -m v<version>`, push it)
+and publish the Release as below. If it fails after making the tag, re-running it does nothing (the tag exists). Publish
 the Release by hand from that tag with the notes from `tools/release-notes.sh <version>`, not marked
 as a pre-release: publishing it starts `release-apk.yml` as before.
 

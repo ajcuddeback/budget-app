@@ -7,12 +7,14 @@ name: Release
 # Security, in short (tools/workflow-check.sh enforces the first three):
 # - Only a push to main that changes VERSION starts it. Nothing in this file reads a secret other
 #   than the run's own GITHUB_TOKEN: no personal access token, no signing secret.
-# - The job refuses, quietly and successfully, anything but the owner's own push in this repository.
+# - The job refuses, quietly and successfully, anything but the owner's own push in this repository,
+#   and refuses to tag unless the android-release environment requires a reviewer. That reviewer is
+#   the gate on the signing key: a tag, however it was made, only builds once the owner approves.
 # - It never runs code from the pushed commit beyond two scripts under tools/, which only read
 #   VERSION, the version copies and CHANGELOG.md.
 # - A Release made with GITHUB_TOKEN does not start `release: published` workflows, so the APK run
 #   is started with a workflow dispatch on the tag. That keeps the signing job on a `v*` tag, where
-#   the `android-release` environment allows it, and release-apk.yml re-checks everything itself.
+#   the `android-release` environment allows it, and release-apk.yml re-checks it (defence in depth).
 on:
   push:
     branches: [main]
@@ -34,7 +36,7 @@ jobs:
   release:
     name: Tag, publish and build
     # A condition GitHub evaluates, so no value of the push is ever pasted into a script.
-    if: github.repository == 'ajcuddeback/budget-app' && github.actor == github.repository_owner
+    if: github.repository == 'ajcuddeback/budget-app' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -63,6 +65,15 @@ jobs:
           tools/release-notes.sh "$version" > "$RUNNER_TEMP/release-notes.md" \
             2>"$RUNNER_TEMP/notes-problems" \
             || skip "$(tr '\n' ' ' < "$RUNNER_TEMP/notes-problems")"
+          # The gate: the android-release environment makes the owner approve every build of the
+          # signing key. Without that rule, a tag made here would let any workflow on that tag read
+          # the key, so nothing is tagged. A failed lookup refuses too.
+          if ! reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/android-release" \
+                --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' 2>&1); then
+            skip "could not read the android-release environment ($reviewers)."
+          elif [ "$reviewers" != "1" ]; then
+            skip "the android-release environment has no required reviewer (docs/guides/android-release-signing.md, step 4)."
+          fi
           # An existing tag is a clean no-op, so a re-run of this workflow is safe.
           if out=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" 2>&1); then
             skip "the tag v$version already exists."
