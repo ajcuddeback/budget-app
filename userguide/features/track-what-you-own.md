@@ -27,6 +27,9 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
    metal at the live price. An asset linked to a loan also says your equity, like _"Equity
    $5,850.00 · owes $10,650.00 on Car loan"_.
 
+   Under **Precious metals**, each metal you hold (gold, silver, platinum or palladium) has its own
+   heading with what that metal comes to in total.
+
    ![The Assets page: the Subaru Outback under Vehicles with its equity against the car loan, gold sovereigns and silver bars under Precious metals at the spot price, and a guitar under Other assets.](../images/track-what-you-own--list.png)
 
 2. Select **Add an asset**.

@@ -18,6 +18,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   worth showed next month early.
 - **The Budget page lists bills in the order they fall due**, not by name. A bill not due this
   month comes last.
+- **Paid bills fold into one line on the Budget page.** Bills with nothing left to pay this month
+  collapse into "Paid (3) · $1,844.30" at the end of the list; tap it to see them.
+- **Precious metals are listed under their metal on the Assets page**, Gold, Silver, Platinum
+  and Palladium, each with its total value.
 
 - **The debt plan's chart no longer piles debt names on top of each other.** Each payoff line is
   numbered to match the list under the chart, and debts paid off in the same month share one

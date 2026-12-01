@@ -27,6 +27,11 @@ so.
    five rows in a month, each with its own date and its own buttons — the two Fridays that have
    been paid, and the two still to come.
 
+   Once every date of a bill this month is paid or skipped, the bill leaves the list and joins a
+   single line at the end, such as **Paid (3) · $1,844.30**: how many bills, and what they came
+   to. Select that line to see those bills again, and select it again to fold them away. It starts
+   folded each time you open the page.
+
 3. Select **Mark paid** on the row you've paid.
 
    ![The Cleaner bill with the Mark paid button on the Nov 20, 2026 row circled.](../images/mark-a-bill-paid--mark-paid.png)
