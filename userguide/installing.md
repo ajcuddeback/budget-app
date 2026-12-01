@@ -134,7 +134,6 @@ installs.
 | `WEB_PORT`            | `8080`          | The port Budget Owl answers on                                                                                                                                              |
 | `BIND_ADDRESS`        | `127.0.0.1`     | The address it answers on. Leave it: `127.0.0.1` means this machine only. Give it an HTTPS address instead (section 4)                                                      |
 | `DB_NAME`, `DB_USER`  | `budgetowl`     | The database's name and its owner's name. Leave them                                                                                                                         |
-| `BUDGETOWL_TIME_ZONE` | `UTC`           | Your time zone, such as `America/New_York` ([the list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)). Budget Owl's "today" and "this month" are in it. A name it doesn't know stops it from starting |
 | `BUDGET_OWL_VERSION`  | `latest`        | The name your built images are tagged with. Leave it                                                                                                                         |
 
 `DB_APP_USER` and `DB_APP_PASSWORD` only take effect on a **new** database. If you add them to an

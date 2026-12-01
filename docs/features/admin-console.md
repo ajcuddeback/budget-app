@@ -143,7 +143,13 @@ Three blocks:
    prices**: off by default, a button to turn them on or off (`metalPricesEnabled` in the settings
    `PATCH`), and the exact sentence of what is sent where, naming `metalPricesSource`, the host the
    server would call (`assets.md`, ADR-0050). The switch is stored in
-   `instance_settings.metal_prices_enabled` (V40).
+   `instance_settings.metal_prices_enabled` (V40). Beside it, **Time zone**: the zone "today" and
+   "this month" are read in (ADR-0053), `timeZone` in the settings `GET` and `PATCH`, stored in
+   `instance_settings.time_zone` (V45). A searchable list of IANA names, always editable. `null`
+   means none chosen yet and reads as UTC; while it is `null` the console saves the browser's zone
+   once on load and says so under the picker. The server accepts only names the tz database
+   lists (`400` otherwise), applies the new zone to the clock without a restart, and the
+   field is optional on the `PATCH`.
 2. **Signing in** — registration open or closed; password login; OIDC configuration. The lockout
    rule is stated here, beside the switch it governs.
 3. **Accounts** — who can sign in, their status and when they joined. Read-only in this slice.

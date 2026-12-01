@@ -29,5 +29,6 @@ public record SettingsView(
         Instant oidcOwnerLoginAt,
         boolean metalPricesEnabled,
         String metalPricesSource,
+        String timeZone,
         Instant updatedAt,
         long version) {}

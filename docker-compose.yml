@@ -81,9 +81,6 @@ services:
       # Where live metal prices come from, when an administrator turns them on (ADR-0050). Unset,
       # it is https://api.gold-api.com; the app refuses anything but an https:// address.
       BUDGETOWL_METAL_PRICES_BASE_URL:
-      # Your time zone, an IANA name such as America/New_York, so today and this month are yours
-      # (ADR-0053). Unset, UTC.
-      BUDGETOWL_TIME_ZONE:
     expose:
       - "8080"
     healthcheck:

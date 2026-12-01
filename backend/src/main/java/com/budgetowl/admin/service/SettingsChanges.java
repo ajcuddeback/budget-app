@@ -18,4 +18,5 @@ public record SettingsChanges(
         Change<String> oidcClientSecret,
         Boolean oidcProvisioningEnabled,
         Boolean metalPricesEnabled,
+        String timeZone,
         long version) {}

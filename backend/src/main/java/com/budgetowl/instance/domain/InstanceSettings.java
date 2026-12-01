@@ -72,6 +72,13 @@ public class InstanceSettings {
     @Column(name = "metal_prices_enabled", nullable = false)
     private boolean metalPricesEnabled;
 
+    /**
+     * The zone "today" is read in (V45, ADR-0053); null until chosen, and then UTC. The service
+     * checks it is a real one.
+     */
+    @Column(name = "time_zone")
+    private String timeZone;
+
     @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private Instant createdAt;
 
@@ -232,6 +239,14 @@ public class InstanceSettings {
      */
     public void allowMetalPrices(boolean allowed) {
         this.metalPricesEnabled = allowed;
+    }
+
+    public String timeZone() {
+        return timeZone;
+    }
+
+    public void useTimeZone(String name) {
+        this.timeZone = Objects.requireNonNull(name, "name");
     }
 
     /** An OIDC login may provision a user; it never grants household membership. */

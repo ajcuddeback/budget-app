@@ -45,6 +45,10 @@ public final class AdminRequests {
         /** Optional; absent leaves live metal prices as they are (ADR-0050). */
         private Boolean metalPricesEnabled;
 
+        /** Optional; absent leaves the time zone as it is. Checked against the tz database. */
+        @Size(max = 64)
+        private String timeZone;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 
@@ -82,8 +86,16 @@ public final class AdminRequests {
             this.metalPricesEnabled = metalPricesEnabled;
         }
 
+        public void setTimeZone(String timeZone) {
+            this.timeZone = timeZone;
+        }
+
         public void setVersion(Long version) {
             this.version = version;
+        }
+
+        public String timeZone() {
+            return timeZone;
         }
 
         public Boolean metalPricesEnabled() {

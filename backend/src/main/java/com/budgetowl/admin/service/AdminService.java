@@ -10,6 +10,7 @@ import com.budgetowl.common.ForbiddenException;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.instance.domain.InstanceSettings;
 import com.budgetowl.instance.persistence.InstanceSettingsRepository;
+import com.budgetowl.instance.service.InstanceTimeZone;
 import com.budgetowl.instance.service.MetalPriceSource;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * The instance an operator runs: who may sign in, and how.
@@ -51,6 +54,7 @@ public class AdminService {
     private final InstanceSettingsRepository settings;
     private final UserAccountRepository users;
     private final MetalPriceSource metalPrices;
+    private final InstanceTimeZone timeZone;
     private final String version;
 
     public AdminService(
@@ -58,11 +62,13 @@ public class AdminService {
             InstanceSettingsRepository settings,
             UserAccountRepository users,
             MetalPriceSource metalPrices,
+            InstanceTimeZone timeZone,
             @Value("${budgetowl.version}") String version) {
         this.administrators = administrators;
         this.settings = settings;
         this.users = users;
         this.metalPrices = metalPrices;
+        this.timeZone = timeZone;
         this.version = version;
     }
 
@@ -121,6 +127,18 @@ public class AdminService {
 
         if (changes.metalPricesEnabled() != null) {
             current.allowMetalPrices(changes.metalPricesEnabled());
+        }
+
+        if (changes.timeZone() != null) {
+            // Validated before anything is written; the clock follows once this commits.
+            current.useTimeZone(InstanceTimeZone.parse(changes.timeZone(), "timeZone").getId());
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            timeZone.use(changes.timeZone());
+                        }
+                    });
         }
 
         // LAST, and deliberately: disabling password login is only legal once OIDC is on and an
@@ -317,6 +335,9 @@ public class AdminService {
         if (changes.metalPricesEnabled() != null) {
             named.add("metalPricesEnabled");
         }
+        if (changes.timeZone() != null) {
+            named.add("timeZone");
+        }
         return String.join(",", named);
     }
 
@@ -334,6 +355,7 @@ public class AdminService {
                 current.oidcOwnerLoginAt(),
                 current.isMetalPricesEnabled(),
                 metalPrices.host(),
+                current.timeZone(),
                 current.updatedAt(),
                 current.version());
     }

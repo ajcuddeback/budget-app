@@ -61,6 +61,7 @@ public final class AdminResponses {
             Instant oidcOwnerLoginAt,
             boolean metalPricesEnabled,
             String metalPricesSource,
+            String timeZone,
             Instant updatedAt,
             long version) {
 
@@ -77,6 +78,7 @@ public final class AdminResponses {
                     view.oidcOwnerLoginAt(),
                     view.metalPricesEnabled(),
                     view.metalPricesSource(),
+                    view.timeZone(),
                     view.updatedAt(),
                     view.version());
         }

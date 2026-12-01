@@ -63,6 +63,7 @@ public class AdminController {
                                 body.oidcClientSecretChange(),
                                 body.oidcProvisioningEnabled(),
                                 body.metalPricesEnabled(),
+                                body.timeZone(),
                                 body.version())));
     }
 

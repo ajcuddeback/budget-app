@@ -13,24 +13,38 @@ ahead. Writes already carry the client's own date (ADR-0043, `HouseholdDay`). Re
 
 ## Decision
 
-1. **One time zone per instance**, `BUDGETOWL_TIME_ZONE`, an IANA name such as `America/New_York`.
-   The injected `Clock` runs in it, so every `LocalDate.now(clock)` and `YearMonth.now(clock)` is
-   the household's date. Unset, it is UTC, which is what every instance had before.
-2. **Instants are stored as they are.** Only dates read from the clock change. A stored metal
+1. **One time zone per instance, set by the administrator in the admin console.** It is an IANA
+   region name such as `America/New_York`, stored in `instance_settings.time_zone`. One household
+   per instance (ADR-0026), so the instance's zone is the household's. It is not an environment
+   variable: the people who run Budget Owl change it in the app, like every other setting.
+2. **The injected `Clock` runs in it.** Every `LocalDate.now(clock)` and `YearMonth.now(clock)` is
+   the household's date. The zone is held in memory, loaded at start-up and replaced when a save
+   commits, so a change needs no restart and a read never queries the database.
+3. **Not chosen yet means UTC.** The column is `NULL` until someone chooses, and reads as UTC,
+   which is what every instance had before. The first time the administrator opens the console on
+   the web while it is `NULL`, the browser's zone is saved once. A zone that was chosen, UTC
+   included, is never overwritten that way, and the picker always lets the administrator change it.
+4. **The server decides what is a zone.** Only names the tz database lists, spelled exactly:
+   offsets such as `+05:00`, `UTC+5` and `Z`, blank values and unknown names are refused with
+   `400`. Only the administrator may change it.
+5. **Instants are stored as they are.** Only dates read from the clock change. A stored metal
    price's day is the day it was taken in this zone.
-3. **A zone that does not exist stops the app at start-up**, rather than silently using UTC.
-4. Writes still accept the client's own date; that check is unchanged.
+6. Writes still accept the client's own date; that check is unchanged.
 
 ## Consequences
 
-- A self-hosted instance is one household or a few in one place, so one zone fits. Households in
-  different zones on one instance would share one; a per-household zone can come later if needed.
-- Existing installs see no change until the variable is set. Set, today moves to that zone at the
-  next start.
+- Households in different zones on one instance would share one zone; a per-household zone can
+  come later if ADR-0026 is ever relaxed.
+- An existing install sees no change until the administrator opens the console (or picks a zone):
+  then "today" moves to that zone for everyone at once.
+- The phone app does not set the zone; its admin screen shows no picker. It keeps working against
+  a server that has one.
 
 ## Alternatives considered
 
-- **A per-household zone in the database.** It's more general, but needs a migration, a setting
-  in the UI, and a zone passed into every service that reads today. Not worth it for one household.
+- **An environment variable.** Simple, but a self-hoster would edit a compose file and restart to
+  fix a setting the app should own, and a wrong value stopped the app from starting.
+- **A per-household zone.** More general, but needs a zone passed into every service that reads
+  today, for a case ADR-0026 rules out.
 - **The client sends its zone on every read.** It spreads to every endpoint, and two phones in two
   zones would see two different months.

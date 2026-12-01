@@ -10,6 +10,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { AdminAccountListComponent } from '../components/account-list.component';
 import { InstanceFactsComponent } from '../components/instance-facts.component';
 import { MetalPricesSwitchComponent } from '../components/metal-prices-switch.component';
+import { TimeZonePickerComponent } from '../components/time-zone-picker.component';
 import { SigningInFormComponent } from '../components/signing-in-form.component';
 import { AdminAccount, InstanceInfo, InstanceSettings } from '../data/admin.models';
 import { AdminService } from '../data/admin.service';
@@ -57,6 +58,7 @@ const FIELD_LABEL_KEY: Readonly<Record<SettingsField, MessageKey>> = {
     ConfirmDialogComponent,
     InstanceFactsComponent,
     MetalPricesSwitchComponent,
+    TimeZonePickerComponent,
     SigningInFormComponent,
     AdminAccountListComponent,
   ],
@@ -109,6 +111,11 @@ export class AdminPage {
   protected readonly metalError = signal<ApiError | null>(null);
   protected readonly metalSavedOn = signal<boolean | null>(null);
 
+  protected readonly zoneSaving = signal(false);
+  protected readonly zoneError = signal<ApiError | null>(null);
+  protected readonly zoneSaved = signal(false);
+  protected readonly zoneFromDevice = signal(false);
+
   /** The last thing submitted, so "save mine anyway" can send it against the refreshed copy. */
   private submittedForm: SigningInFormValue | null = null;
 
@@ -130,8 +137,22 @@ export class AdminPage {
       this.formRevision.update((revision) => revision + 1);
     } catch (thrown) {
       this.loadError.set(asApiError(thrown));
+      return;
     } finally {
       this.loading.set(false);
+    }
+    await this.adoptDeviceZone();
+  }
+
+  /**
+   * Once, and only while no zone has ever been chosen (`null`; an explicit UTC is a choice): the
+   * administrator's own device says where the household is. Only reached by the administrator —
+   * everybody else is refused the reads above. A failed save is not retried; the picker is there.
+   */
+  private async adoptDeviceZone(): Promise<void> {
+    const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (this.settings()?.timeZone === null && deviceZone) {
+      await this.setTimeZone(deviceZone, true);
     }
   }
 
@@ -285,6 +306,34 @@ export class AdminPage {
       }
     } finally {
       this.metalSaving.set(false);
+    }
+  }
+
+  /** The instance's time zone. Its own save, like the metal prices switch, with the same re-read. */
+  protected async setTimeZone(timeZone: string, fromDevice = false): Promise<void> {
+    const current = this.settings();
+    if (!current || this.zoneSaving()) {
+      return;
+    }
+    this.zoneSaving.set(true);
+    this.zoneError.set(null);
+    this.zoneSaved.set(false);
+    this.zoneFromDevice.set(false);
+    try {
+      this.settings.set(
+        await firstValueFrom(this.service.updateSettings({ timeZone, version: current.version })),
+      );
+      this.zoneSaved.set(!fromDevice);
+      this.zoneFromDevice.set(fromDevice);
+    } catch (thrown) {
+      this.zoneError.set(asApiError(thrown));
+      try {
+        this.settings.set(await firstValueFrom(this.service.settings()));
+      } catch {
+        // The alert already says the save failed; a second one adds nothing to act on.
+      }
+    } finally {
+      this.zoneSaving.set(false);
     }
   }
 

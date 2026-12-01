@@ -13,9 +13,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### Fixed
 
-- **Today is your day, not Greenwich's.** Set `BUDGETOWL_TIME_ZONE` in `.env` to your time zone,
-  such as `America/New_York`. Without it, the server's day changed at 7 p.m. in New York, and Net
-  worth showed next month early.
+- **Today is your day, not Greenwich's.** The server's day used to change at 7 p.m. in New York,
+  and Net worth showed next month early. The first time you open Admin, Budget Owl takes your
+  browser's time zone; change it any time under **Time zone** in Admin. Until you open Admin,
+  nothing changes.
 - **The Budget page lists bills in the order they fall due**, not by name. A bill not due this
   month comes last.
 - **Paid bills fold into one line on the Budget page.** Bills with nothing left to pay this month
@@ -28,11 +29,6 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
   number label.
 - **Income with a pay range no longer squeezes its details into a narrow column on the phone.**
   The "Each time" range now wraps under the amount instead.
-
-### Upgrading
-
-- Add `BUDGETOWL_TIME_ZONE=America/New_York` (your zone) to `.env`, then run `deploy/upgrade.sh`.
-  Left unset, the server's day stays in UTC, as before.
 
 ## [0.5.1] - 2026-11-30
 

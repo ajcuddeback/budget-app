@@ -289,6 +289,8 @@ export type AdminSettingsState = {
   metalPricesEnabled: boolean;
   /** The host the server would ask; from its environment, never settable. */
   metalPricesSource: string;
+  /** The zone "today" is read in; null until the administrator's browser or they choose one. */
+  timeZone: string | null;
   updatedAt: string;
   version: number;
 };
@@ -482,7 +484,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     ] as const) {
       if (typeof sent[flag] === 'boolean') adminSettings[flag] = sent[flag];
     }
-    for (const text of ['oidcIssuerUri', 'oidcClientId'] as const) {
+    for (const text of ['oidcIssuerUri', 'oidcClientId', 'timeZone'] as const) {
       if (typeof sent[text] === 'string') adminSettings[text] = sent[text];
     }
     // The secret is the one field whose PRESENCE is the message: present and blank CLEARS the
