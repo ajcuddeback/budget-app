@@ -11,24 +11,33 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
-### Fixed
+## [0.5.2] - 2026-12-01
+
+### What's new
 
 - **Today is your day, not Greenwich's.** The server's day used to change at 7 p.m. in New York,
   and Net worth showed next month early. The first time you open Admin, Budget Owl takes your
   browser's time zone; change it any time under **Time zone** in Admin. Until you open Admin,
   nothing changes.
-- **The Budget page lists bills in the order they fall due**, not by name. A bill not due this
-  month comes last.
 - **Paid bills fold into one line on the Budget page.** Bills with nothing left to pay this month
   collapse into "Paid (3) · $1,844.30" at the end of the list; tap it to see them.
 - **Precious metals are listed under their metal on the Assets page**, Gold, Silver, Platinum
   and Palladium, each with its total value.
 
+### Fixed
+
+- **The Budget page lists bills in the order they fall due**, not by name. A bill not due this
+  month comes last.
 - **The debt plan's chart no longer piles debt names on top of each other.** Each payoff line is
   numbered to match the list under the chart, and debts paid off in the same month share one
   number label.
 - **Income with a pay range no longer squeezes its details into a narrow column on the phone.**
   The "Each time" range now wraps under the amount instead.
+
+### Upgrading
+
+- Run `deploy/upgrade.sh`, then open **Admin** on the web once, on a computer set to your time
+  zone. Budget Owl takes that zone; check it under **Time zone** and change it if it is wrong.
 
 ## [0.5.1] - 2026-11-30
 
