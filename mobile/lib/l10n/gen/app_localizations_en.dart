@@ -473,6 +473,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_status_unknown => 'Unknown status';
 
   @override
+  String get admin_timeZone_fromDevice =>
+      'Set from this device\'s time zone. Change it here if it is not right.';
+
+  @override
+  String get admin_timeZone_heading => 'Time zone';
+
+  @override
+  String get admin_timeZone_label => 'Time zone';
+
+  @override
+  String get admin_timeZone_note =>
+      'Today and this month follow this zone, for everyone on this server.';
+
+  @override
+  String get admin_timeZone_save => 'Set time zone';
+
+  @override
+  String admin_timeZone_saved(String zone) {
+    return 'Time zone saved: $zone.';
+  }
+
+  @override
   String get admin_title => 'Administration';
 
   @override

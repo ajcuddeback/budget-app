@@ -599,6 +599,35 @@
   "@admin_status_unknown": {
     "description": "Web en.json \"admin.status.unknown\"."
   },
+  "admin_timeZone_fromDevice": "Set from this device's time zone. Change it here if it is not right.",
+  "@admin_timeZone_fromDevice": {
+    "description": "Web en.json \"admin.timeZone.fromDevice\"."
+  },
+  "admin_timeZone_heading": "Time zone",
+  "@admin_timeZone_heading": {
+    "description": "Web en.json \"admin.timeZone.heading\"."
+  },
+  "admin_timeZone_label": "Time zone",
+  "@admin_timeZone_label": {
+    "description": "Web en.json \"admin.timeZone.label\"."
+  },
+  "admin_timeZone_note": "Today and this month follow this zone, for everyone on this server.",
+  "@admin_timeZone_note": {
+    "description": "Web en.json \"admin.timeZone.note\"."
+  },
+  "admin_timeZone_save": "Set time zone",
+  "@admin_timeZone_save": {
+    "description": "Web en.json \"admin.timeZone.save\"."
+  },
+  "admin_timeZone_saved": "Time zone saved: {zone}.",
+  "@admin_timeZone_saved": {
+    "description": "Web en.json \"admin.timeZone.saved\".",
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
   "admin_title": "Administration",
   "@admin_title": {
     "description": "Web en.json \"admin.title\"."

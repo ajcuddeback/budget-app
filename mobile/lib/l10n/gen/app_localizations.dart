@@ -914,6 +914,42 @@ abstract class AppLocalizations {
   /// **'Unknown status'**
   String get admin_status_unknown;
 
+  /// Web en.json "admin.timeZone.fromDevice".
+  ///
+  /// In en, this message translates to:
+  /// **'Set from this device\'s time zone. Change it here if it is not right.'**
+  String get admin_timeZone_fromDevice;
+
+  /// Web en.json "admin.timeZone.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get admin_timeZone_heading;
+
+  /// Web en.json "admin.timeZone.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get admin_timeZone_label;
+
+  /// Web en.json "admin.timeZone.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Today and this month follow this zone, for everyone on this server.'**
+  String get admin_timeZone_note;
+
+  /// Web en.json "admin.timeZone.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Set time zone'**
+  String get admin_timeZone_save;
+
+  /// Web en.json "admin.timeZone.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone saved: {zone}.'**
+  String admin_timeZone_saved(String zone);
+
   /// Web en.json "admin.title".
   ///
   /// In en, this message translates to:
