@@ -18,6 +18,7 @@ import 'package:budget_owl/features/transactions/presentation/transactions_scree
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -155,15 +156,40 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
                         PlanCard(
                           title: kindLabel(l, kind),
                           children: [
-                            for (final asset in all.where((a) => a.kind == kind))
-                              _AssetRow(
-                                asset: asset,
-                                now: now,
-                                otherCurrency: asset.currency != base,
-                                canWrite: canWrite,
-                                onEdit: () => _open(asset: asset, all: all),
-                                onDelete: () => _delete(asset),
-                              ),
+                            // Precious metals are split per metal, only the metals held.
+                            for (final group
+                                in kind == 'PRECIOUS_METAL'
+                                    ? [
+                                        for (final metal in metals)
+                                          if (all.any((a) => a.kind == kind && a.metal == metal))
+                                            (
+                                              metal: metal,
+                                              assets: all
+                                                  .where((a) => a.kind == kind && a.metal == metal)
+                                                  .toList(),
+                                            ),
+                                      ]
+                                    : [
+                                        (
+                                          metal: null,
+                                          assets: all.where((a) => a.kind == kind).toList(),
+                                        ),
+                                      ]) ...[
+                              if (group.metal != null)
+                                _MetalHeading(
+                                  metal: metalLabel(l, group.metal!),
+                                  total: _baseTotal(group.assets, base),
+                                ),
+                              for (final asset in group.assets)
+                                _AssetRow(
+                                  asset: asset,
+                                  now: now,
+                                  otherCurrency: asset.currency != base,
+                                  canWrite: canWrite,
+                                  onEdit: () => _open(asset: asset, all: all),
+                                  onDelete: () => _delete(asset),
+                                ),
+                            ],
                           ],
                         ),
                     Gutter(child: CardNote(l.assets_notSpendable)),
@@ -176,6 +202,41 @@ class _AssetsScreenState extends ConsumerState<AssetsScreen> {
       ),
     );
   }
+}
+
+/// The sum of the values held in the household's currency; null when there is none to add.
+Money? _baseTotal(List<Asset> assets, String base) {
+  final values = [
+    for (final a in assets)
+      if (a.currency == base && a.value != null) parseWireAmount(a.value!),
+  ];
+  if (values.isEmpty) return null;
+  return Money(values.fold(Decimal.zero, (sum, v) => sum + v), base);
+}
+
+/// A metal's name and what its holdings are worth together, above its rows.
+class _MetalHeading extends StatelessWidget {
+  const _MetalHeading({required this.metal, required this.total});
+
+  final String metal;
+  final Money? total;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s3, bottom: SpaceTokens.s1),
+    child: Semantics(
+      header: true,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: SpaceTokens.s2,
+        children: [
+          Text(metal, style: Theme.of(context).textTheme.titleSmall),
+          if (total != null) AmountText(total!),
+        ],
+      ),
+    ),
+  );
 }
 
 class _AssetRow extends StatelessWidget {

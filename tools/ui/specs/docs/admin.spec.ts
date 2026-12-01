@@ -55,6 +55,12 @@ test('@doc the Admin screen: see who can sign in to your server', async ({ page,
   );
 
   await doc.capture(
+    'time-zone',
+    'The Time zone part of Admin, showing America/New_York and a Set time zone button.',
+    { focus: page.locator('section[aria-labelledby="admin-time-zone-heading"]') },
+  );
+
+  await doc.capture(
     'accounts',
     'The Accounts block listing four people, one tagged Administrator, one tagged Disabled.',
     {

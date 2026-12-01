@@ -49,59 +49,69 @@
       @for (group of groups(); track group.kind) {
         <section class="card" [attr.aria-labelledby]="'assets-' + group.kind">
           <h2 class="card-title" [id]="'assets-' + group.kind">{{ group.heading | t }}</h2>
-          <ul class="rows">
-            @for (row of group.rows; track row.asset.id) {
-              <li class="row">
-                <div class="row-main">
-                  <span class="row-title" dir="auto">{{ row.asset.name }}</span>
-                  @if (row.holding; as holding) {
-                    <span class="row-sub">
-                      {{ holding.key | t: holding.params }}
-                      @if (row.metal; as metal) {
-                        · {{ metal | t }}
+          @for (section of group.sections; track section.metal) {
+            @if (section.metal; as sectionMetal) {
+              <h3 class="metal-heading">
+                <span>{{ sectionMetal | t }}</span>
+                @if (section.total; as total) {
+                  <span class="amount">{{ total | money: baseCurrency() }}</span>
+                }
+              </h3>
+            }
+            <ul class="rows">
+              @for (row of section.rows; track row.asset.id) {
+                <li class="row">
+                  <div class="row-main">
+                    <span class="row-title" dir="auto">{{ row.asset.name }}</span>
+                    @if (row.holding; as holding) {
+                      <span class="row-sub">
+                        {{ holding.key | t: holding.params }}
+                        @if (row.metal; as metal) {
+                          · {{ metal | t }}
+                        }
+                      </span>
+                    }
+                    <span class="row-sub">{{ row.source.key | t: row.source.params }}</span>
+                    @if (row.equity; as equity) {
+                      <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
+                    }
+                    @if (row.otherCurrency) {
+                      <span class="row-sub">
+                        {{ 'assets.notInTotal' | t: { currency: row.asset.currency } }}
+                      </span>
+                    }
+                  </div>
+                  <div class="row-actions">
+                    <span class="amount">
+                      @if (row.asset.value !== null) {
+                        {{ row.asset.value | money: row.asset.currency }}
+                      } @else {
+                        <span class="muted">{{ 'assets.noValueShort' | t }}</span>
                       }
                     </span>
-                  }
-                  <span class="row-sub">{{ row.source.key | t: row.source.params }}</span>
-                  @if (row.equity; as equity) {
-                    <span class="row-sub equity">{{ equity.key | t: equity.params }}</span>
-                  }
-                  @if (row.otherCurrency) {
-                    <span class="row-sub">
-                      {{ 'assets.notInTotal' | t: { currency: row.asset.currency } }}
-                    </span>
-                  }
-                </div>
-                <div class="row-actions">
-                  <span class="amount">
-                    @if (row.asset.value !== null) {
-                      {{ row.asset.value | money: row.asset.currency }}
-                    } @else {
-                      <span class="muted">{{ 'assets.noValueShort' | t }}</span>
+                    @if (canWrite()) {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-small"
+                        (click)="openEdit(row.asset)"
+                      >
+                        {{ 'common.edit' | t }}
+                        <span class="visually-hidden">{{ row.asset.name }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-small"
+                        (click)="askDelete(row.asset)"
+                      >
+                        {{ 'common.delete' | t }}
+                        <span class="visually-hidden">{{ row.asset.name }}</span>
+                      </button>
                     }
-                  </span>
-                  @if (canWrite()) {
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      (click)="openEdit(row.asset)"
-                    >
-                      {{ 'common.edit' | t }}
-                      <span class="visually-hidden">{{ row.asset.name }}</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-ghost btn-small"
-                      (click)="askDelete(row.asset)"
-                    >
-                      {{ 'common.delete' | t }}
-                      <span class="visually-hidden">{{ row.asset.name }}</span>
-                    </button>
-                  }
-                </div>
-              </li>
-            }
-          </ul>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
         </section>
       }
       <p class="card-note">{{ 'assets.notSpendable' | t }}</p>

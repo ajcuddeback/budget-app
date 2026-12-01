@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { CurrentUser } from '../../../core/auth.models';
 import { AuthService } from '../../../core/auth.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -97,11 +97,16 @@ describe('AdminPage', () => {
       settings?: InstanceSettings;
       accounts?: readonly AdminAccount[];
       loadFails?: boolean;
+      /** What a save made while the page loads is answered with. */
+      update?: Observable<InstanceSettings>;
     } = {},
   ): Promise<ComponentFixture<AdminPage>> {
     auth = fakeAuth(options.user ?? OWNER);
     for (const fn of Object.values(admin)) {
       fn.mockReset();
+    }
+    if (options.update) {
+      admin.updateSettings.mockReturnValue(options.update);
     }
     admin.instance.mockReturnValue(
       options.loadFails
@@ -518,6 +523,85 @@ describe('AdminPage', () => {
     expect(admin.accounts).toHaveBeenCalledTimes(1);
     expect(admin.updateSettings).not.toHaveBeenCalled();
     expect(text(fixture)).toContain('Signing in');
+  });
+
+  describe('time zone', () => {
+    const UTC: InstanceSettings = { ...FRESH, timeZone: 'UTC' };
+
+    function browserZone(name: string): void {
+      vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+        timeZone: name,
+      } as Intl.ResolvedDateTimeFormatOptions);
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    const UNCHOSEN: InstanceSettings = { ...FRESH, timeZone: null };
+
+    it('takes this device’s zone once, when none has ever been chosen, and says so', async () => {
+      browserZone('America/New_York');
+      const fixture = await render({
+        settings: UNCHOSEN,
+        update: of({ ...UNCHOSEN, timeZone: 'America/New_York', version: UNCHOSEN.version + 1 }),
+      });
+
+      expect(admin.updateSettings).toHaveBeenCalledTimes(1);
+      expect(admin.updateSettings).toHaveBeenCalledWith({
+        timeZone: 'America/New_York',
+        version: UNCHOSEN.version,
+      } satisfies UpdateSettingsRequest);
+      expect(text(fixture)).toContain("Set from this device's time zone.");
+    });
+
+    it.each(['UTC', 'Europe/Paris'])('leaves a zone that was chosen (%s) alone', async (zone) => {
+      browserZone('America/New_York');
+      await render({ settings: { ...FRESH, timeZone: zone } });
+
+      expect(admin.updateSettings).not.toHaveBeenCalled();
+    });
+
+    it('does not try again when the first save is refused', async () => {
+      browserZone('America/New_York');
+      const fixture = await render({
+        settings: UNCHOSEN,
+        update: throwError(() => apiError(400, 'validation-failed')),
+      });
+
+      expect(admin.updateSettings).toHaveBeenCalledTimes(1);
+      expect(text(fixture)).not.toContain("Set from this device's time zone.");
+    });
+
+    it('never saves anything for somebody who is not the administrator', async () => {
+      browserZone('America/New_York');
+      await render({ settings: UNCHOSEN, loadFails: true });
+
+      expect(admin.updateSettings).not.toHaveBeenCalled();
+    });
+
+    it('saves a zone typed into the picker, and refuses a name that is not a zone', async () => {
+      const fixture = await render({ settings: UTC });
+      admin.updateSettings.mockReturnValue(of({ ...UTC, timeZone: 'Asia/Tokyo', version: 8 }));
+
+      typeInto(root(fixture), '#admin-time-zone', 'Mars/Olympus_Mons');
+      fixture.detectChanges();
+      expect(buttonNamed(root(fixture), 'Set time zone').disabled).toBe(true);
+
+      typeInto(root(fixture), '#admin-time-zone', 'Asia/Tokyo');
+      fixture.detectChanges();
+      buttonNamed(root(fixture), 'Set time zone').click();
+      await settle(fixture);
+
+      expect(admin.updateSettings).toHaveBeenCalledWith({
+        timeZone: 'Asia/Tokyo',
+        version: UTC.version,
+      } satisfies UpdateSettingsRequest);
+    });
+
+    it('offers no picker to a server that does not have one', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).not.toContain('Set time zone');
+    });
   });
 
   describe('live metal prices', () => {

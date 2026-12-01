@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
@@ -6,7 +7,7 @@ import { AuthService } from '../../../core/auth.service';
 import { DateOnlyPipe, MoneyPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
-import { sameAmount, trimAmount } from '../../../core/money';
+import { addAmounts, sameAmount, trimAmount } from '../../../core/money';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { LastAccountService } from '../../../core/last-account.service';
 import { currentPeriod, isPeriod, shiftPeriod } from '../../../core/period';
@@ -112,6 +113,7 @@ type PendingAction =
 @Component({
   selector: 'app-bills-page',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     TranslatePipe,
     MoneyPipe,
@@ -443,6 +445,39 @@ export class BillsPage {
       ? this.activeBills()
       : this.activeBills().filter((bill) => bill.paidFromAccountId === filter);
   });
+
+  /** Every occurrence this month is paid or skipped: nothing more to do for the bill. */
+  private static settled(bill: Bill): boolean {
+    return (
+      bill.occurrences.length > 0 &&
+      bill.occurrences.every(
+        (occurrence) => occurrence.status === 'PAID' || occurrence.status === 'SKIPPED',
+      )
+    );
+  }
+
+  /** Bills with something to do, then those with nothing due; the server's order within each. */
+  protected readonly listedBills = computed(() => {
+    const open = this.shownBills().filter((bill) => !BillsPage.settled(bill));
+    return [
+      ...open.filter((bill) => bill.occurrences.length > 0),
+      ...open.filter((bill) => bill.occurrences.length === 0),
+    ];
+  });
+  protected readonly settledBills = computed(() => this.shownBills().filter(BillsPage.settled));
+  /** What the settled bills came to: the paid actuals, a skipped row counting nothing. */
+  protected readonly settledTotal = computed(
+    () =>
+      addAmounts(
+        this.settledBills().flatMap((bill) =>
+          bill.occurrences
+            .filter((occurrence) => occurrence.status === 'PAID')
+            .map((occurrence) => this.theFigure(occurrence)),
+        ),
+      ) ?? '0',
+  );
+  protected readonly settledOpen = signal(false);
+
   protected readonly filteredAccount = computed(
     () => this.byAccount().find((group) => group.accountId === this.accountFilter()) ?? null,
   );

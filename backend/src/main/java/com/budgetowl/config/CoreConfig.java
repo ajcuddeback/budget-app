@@ -3,6 +3,7 @@ package com.budgetowl.config;
 import com.budgetowl.common.web.MoneyJsonModule;
 import com.budgetowl.debt.service.DebtTermsSolver;
 import com.budgetowl.debt.service.PayoffLadder;
+import com.budgetowl.instance.service.InstanceTimeZone;
 import java.time.Clock;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -77,10 +78,14 @@ public class CoreConfig {
      * Injected rather than called statically, so a test can fix time instead of waiting for it —
      * and so nothing in production calls {@code Instant.now()} at a point a test cannot reach
      * (docs/guides/testing-style.md).
+     *
+     * <p>Its zone is the instance's time zone, which the administrator sets, so "today" and "this
+     * month" are the household's and not Greenwich's: at 8 p.m. in New York on the 30th it is still
+     * the 30th. Instants are stored as they are; only dates read from the clock change (ADR-0053).
      */
     @Bean
-    Clock clock() {
-        return Clock.systemUTC();
+    Clock clock(InstanceTimeZone timeZone) {
+        return timeZone.clock();
     }
 
     /**

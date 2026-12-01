@@ -8,3 +8,13 @@
 .equity {
   color: var(--color-text);
 }
+
+/* One heading per metal inside the Precious metals card, its total at the end. */
+.metal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-1);
+  font-size: 1.125rem;
+}

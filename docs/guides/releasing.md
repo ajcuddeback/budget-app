@@ -15,8 +15,9 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner does the rest
 
 1. Set `VERSION` and its copies to the new number. Raise the build number after the `+` in
    `pubspec.yaml` by one, so the new phone app installs over the old one.
-   The phone's About screen shows the version, so refresh its goldens:
-   `flutter test --update-goldens test/goldens/household_golden_test.dart --plain-name about`.
+   The phone's About screen and Home's "Updated to …" notice show the version, so refresh their
+   goldens: `flutter test --update-goldens test/goldens/household_golden_test.dart --plain-name about`
+   and the same with `--plain-name whats-new`.
 2. In `CHANGELOG.md`, rename **Unreleased** to `[<version>] - <date>`, sort its lines under
    *What's new*, *Fixed* and *Upgrading*, and add a new empty **Unreleased** above it.
 3. **Owner:** merge that, then tag the merge commit on `main`: `git tag -a v<version> -m v<version>`

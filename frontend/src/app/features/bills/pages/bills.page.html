@@ -478,312 +478,337 @@
           </div>
         }
 
-        <ul class="bills">
-          @for (bill of shownBills(); track bill.id) {
-            <li class="bill" [id]="'bill-' + bill.id">
-              <div class="bill-head">
-                <div class="bill-naming">
-                  <p class="row-title">{{ bill.name }}</p>
-                  <p class="row-sub">{{ said(bill.schedule) }}</p>
-                  @if (bill.startDate) {
-                    <p class="row-sub">
-                      {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
-                    </p>
-                  }
-                  @if (bill.payAtUrl) {
-                    <p class="row-sub">
-                      <app-pay-link [url]="bill.payAtUrl" [host]="bill.payAtHost" />
-                    </p>
-                  }
-                  @if (bill.paidFromAccountName) {
-                    <p class="row-sub">
-                      @if (bill.paidFromAccountArchived) {
+        <ng-template #billItem let-bill>
+          <li class="bill" [id]="'bill-' + bill.id">
+            <div class="bill-head">
+              <div class="bill-naming">
+                <p class="row-title">{{ bill.name }}</p>
+                <p class="row-sub">{{ said(bill.schedule) }}</p>
+                @if (bill.startDate) {
+                  <p class="row-sub">
+                    {{ 'bills.startsOnLine' | t: { date: (bill.startDate | dateOnly) } }}
+                  </p>
+                }
+                @if (bill.payAtUrl) {
+                  <p class="row-sub">
+                    <app-pay-link [url]="bill.payAtUrl" [host]="bill.payAtHost" />
+                  </p>
+                }
+                @if (bill.paidFromAccountName) {
+                  <p class="row-sub">
+                    @if (bill.paidFromAccountArchived) {
+                      {{ 'bills.paidFromArchivedLine' | t: { account: bill.paidFromAccountName } }}
+                    } @else {
+                      {{ 'moneyFlow.paidFrom' | t: { account: bill.paidFromAccountName } }}
+                    }
+                  </p>
+                }
+                @if (bill.categoryName) {
+                  <p class="row-sub">
+                    @if (bill.categoryParentName) {
+                      {{
+                        'transactions.categoryPath'
+                          | t: { parent: bill.categoryParentName, name: bill.categoryName }
+                      }}
+                    } @else {
+                      {{ bill.categoryName }}
+                    }
+                  </p>
+                }
+                @if (bill.amountVaries) {
+                  <p class="row-sub">
+                    {{ 'bills.variesBy' | t }}
+                    {{ bill.tolerance | money: bill.currency }}
+                  </p>
+                }
+                @for (mapping of bill.mappings ?? []; track mapping.ruleId) {
+                  <p class="row-sub mapping">
+                    <span class="tag tag-neutral">{{ 'checkIn.mapping.label' | t }}</span>
+                    <span dir="auto">{{ mapping.payeeName }}</span>
+                    <span>
+                      ·
+                      @if (mapping.accountLastFour) {
                         {{
-                          'bills.paidFromArchivedLine' | t: { account: bill.paidFromAccountName }
+                          'checkIn.account'
+                            | t: { name: mapping.accountName, lastFour: mapping.accountLastFour }
                         }}
                       } @else {
-                        {{ 'moneyFlow.paidFrom' | t: { account: bill.paidFromAccountName } }}
+                        {{ mapping.accountName }}
                       }
-                    </p>
-                  }
-                  @if (bill.categoryName) {
-                    <p class="row-sub">
-                      @if (bill.categoryParentName) {
+                      ·
+                      @if (bill.amountVaries && bill.tolerance) {
                         {{
-                          'transactions.categoryPath'
-                            | t: { parent: bill.categoryParentName, name: bill.categoryName }
+                          'checkIn.mapping.varies'
+                            | t: { amount: (bill.tolerance | money: bill.currency) }
                         }}
                       } @else {
-                        {{ bill.categoryName }}
+                        {{ 'checkIn.mapping.exact' | t }}
                       }
-                    </p>
-                  }
-                  @if (bill.amountVaries) {
-                    <p class="row-sub">
-                      {{ 'bills.variesBy' | t }}
-                      {{ bill.tolerance | money: bill.currency }}
-                    </p>
-                  }
-                  @for (mapping of bill.mappings ?? []; track mapping.ruleId) {
-                    <p class="row-sub mapping">
-                      <span class="tag tag-neutral">{{ 'checkIn.mapping.label' | t }}</span>
-                      <span dir="auto">{{ mapping.payeeName }}</span>
-                      <span>
-                        ·
-                        @if (mapping.accountLastFour) {
-                          {{
-                            'checkIn.account'
-                              | t: { name: mapping.accountName, lastFour: mapping.accountLastFour }
-                          }}
-                        } @else {
-                          {{ mapping.accountName }}
-                        }
-                        ·
-                        @if (bill.amountVaries && bill.tolerance) {
-                          {{
-                            'checkIn.mapping.varies'
-                              | t: { amount: (bill.tolerance | money: bill.currency) }
-                          }}
-                        } @else {
-                          {{ 'checkIn.mapping.exact' | t }}
-                        }
-                      </span>
-                      @if (canWrite()) {
-                        <button
-                          type="button"
-                          class="btn btn-ghost btn-small"
-                          [disabled]="busyId() !== null"
-                          (click)="unmap(bill, mapping.ruleId)"
-                        >
-                          {{ 'checkIn.mapping.unmap' | t }}
-                          <span class="visually-hidden" dir="auto">{{ mapping.payeeName }}</span>
-                        </button>
-                      }
-                    </p>
-                  }
-                </div>
-
-                <p class="figures">
-                  <span class="figure-main">{{ bill.expectedAmount | money: bill.currency }}</span>
-                  <span class="figure-note">{{ 'bills.expectedLabel' | t }}</span>
-                </p>
-
-                @if (canWrite()) {
-                  <span class="row-actions">
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [disabled]="busyId() === bill.id"
-                      (click)="openEditBill(bill)"
-                    >
-                      {{ 'common.edit' | t }}
-                    </button>
-                    @if (bill.schedule.kind === 'IRREGULAR') {
-                      <!-- Irregular bills project nothing, so recording against a date is what
-                           brings the occurrence into being (ADR-0032). -->
+                    </span>
+                    @if (canWrite()) {
                       <button
                         type="button"
-                        class="btn btn-primary btn-small"
-                        [disabled]="busyId() === bill.id"
-                        (click)="openPayment(bill, null)"
+                        class="btn btn-ghost btn-small"
+                        [disabled]="busyId() !== null"
+                        (click)="unmap(bill, mapping.ruleId)"
                       >
-                        {{ 'bills.recordPayment' | t }}
+                        {{ 'checkIn.mapping.unmap' | t }}
+                        <span class="visually-hidden" dir="auto">{{ mapping.payeeName }}</span>
                       </button>
                     }
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      [disabled]="busyId() === bill.id"
-                      (click)="askToRetireBill(bill)"
-                    >
-                      {{ 'bills.retire' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-danger btn-small"
-                      [disabled]="busyId() === bill.id"
-                      (click)="askToDeleteBill(bill)"
-                    >
-                      {{ 'common.delete' | t }}
-                    </button>
-                  </span>
+                  </p>
                 }
               </div>
 
-              @if (bill.occurrences.length === 0) {
-                <!-- Still listed, and said plainly: nothing is missing. -->
-                <p class="field-hint">{{ emptyOccurrencesKey(bill) | t }}</p>
-              } @else {
-                <ul class="occurrences">
-                  <!-- One row per date. A weekly bill falls four or five times a month and each
-                       payment is ticked off separately. -->
-                  @for (occurrence of bill.occurrences; track occurrence.dueDate) {
-                    <li
-                      class="occurrence"
-                      [class.is-overdue]="occurrence.overdue"
-                      [class.is-busy]="busyId() === rowId(occurrence)"
-                    >
-                      <span class="occurrence-date">{{ occurrence.dueDate | dateOnly }}</span>
+              <p class="figures">
+                <span class="figure-main">{{ bill.expectedAmount | money: bill.currency }}</span>
+                <span class="figure-note">{{ 'bills.expectedLabel' | t }}</span>
+              </p>
 
-                      <span class="occurrence-status">
-                        <span class="tag tag-neutral">{{ statusKey(occurrence.status) | t }}</span>
-                        @if (occurrence.overdue) {
-                          <span class="tag">{{ 'bills.overdue' | t }}</span>
-                        }
-                        @if (occurrence.surprising) {
-                          <span class="tag">{{ 'bills.surprising' | t }}</span>
-                        }
-                        @if (occurrence.beforeStart && bill.startDate) {
-                          <!-- A start date never removes a record; it says so instead. -->
-                          <span class="tag tag-neutral">{{
-                            'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) }
+              @if (canWrite()) {
+                <span class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === bill.id"
+                    (click)="openEditBill(bill)"
+                  >
+                    {{ 'common.edit' | t }}
+                  </button>
+                  @if (bill.schedule.kind === 'IRREGULAR') {
+                    <!-- Irregular bills project nothing, so recording against a date is what
+                       brings the occurrence into being (ADR-0032). -->
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-small"
+                      [disabled]="busyId() === bill.id"
+                      (click)="openPayment(bill, null)"
+                    >
+                      {{ 'bills.recordPayment' | t }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    [disabled]="busyId() === bill.id"
+                    (click)="askToRetireBill(bill)"
+                  >
+                    {{ 'bills.retire' | t }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-small"
+                    [disabled]="busyId() === bill.id"
+                    (click)="askToDeleteBill(bill)"
+                  >
+                    {{ 'common.delete' | t }}
+                  </button>
+                </span>
+              }
+            </div>
+
+            @if (bill.occurrences.length === 0) {
+              <!-- Still listed, and said plainly: nothing is missing. -->
+              <p class="field-hint">{{ emptyOccurrencesKey(bill) | t }}</p>
+            } @else {
+              <ul class="occurrences">
+                <!-- One row per date. A weekly bill falls four or five times a month and each
+                   payment is ticked off separately. -->
+                @for (occurrence of bill.occurrences; track occurrence.dueDate) {
+                  <li
+                    class="occurrence"
+                    [class.is-overdue]="occurrence.overdue"
+                    [class.is-busy]="busyId() === rowId(occurrence)"
+                  >
+                    <span class="occurrence-date">{{ occurrence.dueDate | dateOnly }}</span>
+
+                    <span class="occurrence-status">
+                      <span class="tag tag-neutral">{{ statusKey(occurrence.status) | t }}</span>
+                      @if (occurrence.overdue) {
+                        <span class="tag">{{ 'bills.overdue' | t }}</span>
+                      }
+                      @if (occurrence.surprising) {
+                        <span class="tag">{{ 'bills.surprising' | t }}</span>
+                      }
+                      @if (occurrence.beforeStart && bill.startDate) {
+                        <!-- A start date never removes a record; it says so instead. -->
+                        <span class="tag tag-neutral">{{
+                          'bills.beforeStart' | t: { date: (bill.startDate | dateOnly) }
+                        }}</span>
+                      }
+                      @if (occurrence.recorded) {
+                        <!-- A figure somebody asserted is never shown as one the app inferred. -->
+                        <span class="tag tag-neutral">{{
+                          sourceKey(occurrence.statusSource) | t
+                        }}</span>
+                      }
+                    </span>
+
+                    @if (showsBothFigures(occurrence)) {
+                      <!-- Both figures, because the difference is the useful number. -->
+                      <span class="occurrence-figures">
+                        <span class="pair">
+                          <span class="pair-label">{{ 'bills.expectedLabel' | t }}</span>
+                          <span class="pair-amount">{{
+                            occurrence.expectedAmount | money: bill.currency
                           }}</span>
-                        }
-                        @if (occurrence.recorded) {
-                          <!-- A figure somebody asserted is never shown as one the app inferred. -->
-                          <span class="tag tag-neutral">{{
-                            sourceKey(occurrence.statusSource) | t
+                        </span>
+                        <span class="pair">
+                          <span class="pair-label">{{ 'bills.paidLabel' | t }}</span>
+                          <span class="pair-amount">{{
+                            occurrence.actualAmount | money: bill.currency
                           }}</span>
+                        </span>
+                      </span>
+                    } @else {
+                      <!-- One figure, because there is one figure to report. Struck through on
+                         a skipped row: the amount is still worth seeing, and it is no longer
+                         part of what the month costs. -->
+                      <span class="occurrence-figures">
+                        <span
+                          class="pair-amount"
+                          [class.is-discounted]="occurrence.status === 'SKIPPED'"
+                          >{{ theFigure(occurrence) | money: bill.currency }}</span
+                        >
+                        @if (occurrence.status === 'SKIPPED') {
+                          <span class="pair-label">{{ 'bills.notCounted' | t }}</span>
                         }
                       </span>
+                    }
 
-                      @if (showsBothFigures(occurrence)) {
-                        <!-- Both figures, because the difference is the useful number. -->
-                        <span class="occurrence-figures">
-                          <span class="pair">
-                            <span class="pair-label">{{ 'bills.expectedLabel' | t }}</span>
-                            <span class="pair-amount">{{
-                              occurrence.expectedAmount | money: bill.currency
-                            }}</span>
-                          </span>
-                          <span class="pair">
-                            <span class="pair-label">{{ 'bills.paidLabel' | t }}</span>
-                            <span class="pair-amount">{{
-                              occurrence.actualAmount | money: bill.currency
-                            }}</span>
-                          </span>
-                        </span>
-                      } @else {
-                        <!-- One figure, because there is one figure to report. Struck through on
-                             a skipped row: the amount is still worth seeing, and it is no longer
-                             part of what the month costs. -->
-                        <span class="occurrence-figures">
-                          <span
-                            class="pair-amount"
-                            [class.is-discounted]="occurrence.status === 'SKIPPED'"
-                            >{{ theFigure(occurrence) | money: bill.currency }}</span
+                    @if (occurrence.paidDate) {
+                      <span class="pair">
+                        <span class="pair-label">{{ 'bills.paidOnLabel' | t }}</span>
+                        <span>{{ occurrence.paidDate | dateOnly }}</span>
+                      </span>
+                    }
+                    @if (occurrence.transactionId && occurrence.paidFromAccountName) {
+                      <!-- Opens the transaction that paid it, in its account. -->
+                      <a
+                        class="link"
+                        routerLink="/transactions"
+                        [queryParams]="{ transaction: occurrence.transactionId }"
+                        >{{
+                          'moneyFlow.paidFrom' | t: { account: occurrence.paidFromAccountName }
+                        }}</a
+                      >
+                    }
+
+                    @if (canWrite()) {
+                      <span class="row-actions occurrence-actions">
+                        @if (occurrence.status === 'DUE') {
+                          <!-- One tap: paid, for what was budgeted, today. The ONLY control
+                             kept in the open — a weekly bill has four or five rows a month,
+                             and five buttons on each of them buries the one that matters.
+                             DUE only, not "not PAID": a SKIPPED row said "Skipped" with a
+                             prominent "Mark paid" beside it, so the loudest thing on the row
+                             contradicted the tag on it. -->
+                          <button
+                            type="button"
+                            class="btn btn-primary btn-small"
+                            [disabled]="busyId() === rowId(occurrence)"
+                            (click)="markPaid(bill, occurrence)"
                           >
+                            {{ 'bills.markPaid' | t }}
+                          </button>
+                        }
+                      </span>
+                      <!-- Everything else is a CORRECTION: rarer than the tap above, and one
+                         disclosure away rather than competing with it. A <details> because it
+                         needs no script and is reachable and announced without any. -->
+                      <details class="occurrence-more">
+                        <summary>{{ 'bills.moreActions' | t }}</summary>
+                        <span class="row-actions">
                           @if (occurrence.status === 'SKIPPED') {
-                            <span class="pair-label">{{ 'bills.notCounted' | t }}</span>
-                          }
-                        </span>
-                      }
-
-                      @if (occurrence.paidDate) {
-                        <span class="pair">
-                          <span class="pair-label">{{ 'bills.paidOnLabel' | t }}</span>
-                          <span>{{ occurrence.paidDate | dateOnly }}</span>
-                        </span>
-                      }
-                      @if (occurrence.transactionId && occurrence.paidFromAccountName) {
-                        <!-- Opens the transaction that paid it, in its account. -->
-                        <a
-                          class="link"
-                          routerLink="/transactions"
-                          [queryParams]="{ transaction: occurrence.transactionId }"
-                          >{{
-                            'moneyFlow.paidFrom' | t: { account: occurrence.paidFromAccountName }
-                          }}</a
-                        >
-                      }
-
-                      @if (canWrite()) {
-                        <span class="row-actions occurrence-actions">
-                          @if (occurrence.status === 'DUE') {
-                            <!-- One tap: paid, for what was budgeted, today. The ONLY control
-                                 kept in the open — a weekly bill has four or five rows a month,
-                                 and five buttons on each of them buries the one that matters.
-                                 DUE only, not "not PAID": a SKIPPED row said "Skipped" with a
-                                 prominent "Mark paid" beside it, so the loudest thing on the row
-                                 contradicted the tag on it. -->
+                            <!-- Reachable, but not competing with the tag that says it does not
+                             apply this month. -->
                             <button
                               type="button"
-                              class="btn btn-primary btn-small"
+                              class="btn btn-secondary btn-small"
                               [disabled]="busyId() === rowId(occurrence)"
                               (click)="markPaid(bill, occurrence)"
                             >
                               {{ 'bills.markPaid' | t }}
                             </button>
                           }
-                        </span>
-                        <!-- Everything else is a CORRECTION: rarer than the tap above, and one
-                             disclosure away rather than competing with it. A <details> because it
-                             needs no script and is reachable and announced without any. -->
-                        <details class="occurrence-more">
-                          <summary>{{ 'bills.moreActions' | t }}</summary>
-                          <span class="row-actions">
-                            @if (occurrence.status === 'SKIPPED') {
-                              <!-- Reachable, but not competing with the tag that says it does not
-                                 apply this month. -->
-                              <button
-                                type="button"
-                                class="btn btn-secondary btn-small"
-                                [disabled]="busyId() === rowId(occurrence)"
-                                (click)="markPaid(bill, occurrence)"
-                              >
-                                {{ 'bills.markPaid' | t }}
-                              </button>
-                            }
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            [disabled]="busyId() === rowId(occurrence)"
+                            (click)="openPayment(bill, occurrence)"
+                          >
+                            {{ 'bills.otherAmount' | t }}
+                          </button>
+                          @if (occurrence.status !== 'SKIPPED') {
                             <button
                               type="button"
                               class="btn btn-secondary btn-small"
                               [disabled]="busyId() === rowId(occurrence)"
-                              (click)="openPayment(bill, occurrence)"
+                              (click)="skip(bill, occurrence)"
                             >
-                              {{ 'bills.otherAmount' | t }}
+                              {{ 'bills.skip' | t }}
                             </button>
-                            @if (occurrence.status !== 'SKIPPED') {
-                              <button
-                                type="button"
-                                class="btn btn-secondary btn-small"
-                                [disabled]="busyId() === rowId(occurrence)"
-                                (click)="skip(bill, occurrence)"
-                              >
-                                {{ 'bills.skip' | t }}
-                              </button>
-                            }
-                            @if (occurrence.status !== 'DUE') {
-                              <button
-                                type="button"
-                                class="btn btn-secondary btn-small"
-                                [disabled]="busyId() === rowId(occurrence)"
-                                (click)="markDue(bill, occurrence)"
-                              >
-                                {{ 'bills.markDue' | t }}
-                              </button>
-                            }
-                            @if (occurrence.recorded) {
-                              <!-- Only on a recorded one: there is nothing to forget about a
-                                 projection, and forgetting is not the same as marking it due. -->
-                              <button
-                                type="button"
-                                class="btn btn-danger btn-small"
-                                [disabled]="busyId() === rowId(occurrence)"
-                                (click)="askToForget(bill, occurrence)"
-                              >
-                                {{ 'bills.forget' | t }}
-                              </button>
-                            }
-                          </span>
-                        </details>
-                      }
-                    </li>
-                  }
-                </ul>
-              }
-            </li>
+                          }
+                          @if (occurrence.status !== 'DUE') {
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-small"
+                              [disabled]="busyId() === rowId(occurrence)"
+                              (click)="markDue(bill, occurrence)"
+                            >
+                              {{ 'bills.markDue' | t }}
+                            </button>
+                          }
+                          @if (occurrence.recorded) {
+                            <!-- Only on a recorded one: there is nothing to forget about a
+                             projection, and forgetting is not the same as marking it due. -->
+                            <button
+                              type="button"
+                              class="btn btn-danger btn-small"
+                              [disabled]="busyId() === rowId(occurrence)"
+                              (click)="askToForget(bill, occurrence)"
+                            >
+                              {{ 'bills.forget' | t }}
+                            </button>
+                          }
+                        </span>
+                      </details>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        </ng-template>
+
+        <ul class="bills">
+          @for (bill of listedBills(); track bill.id) {
+            <ng-container *ngTemplateOutlet="billItem; context: { $implicit: bill }" />
           }
         </ul>
+
+        @if (settledBills().length > 0) {
+          <!-- Everything this month is paid or skipped: one line, so the list is the work left. -->
+          <button
+            type="button"
+            class="paid-fold"
+            aria-controls="paid-bills"
+            [attr.aria-expanded]="settledOpen()"
+            (click)="settledOpen.set(!settledOpen())"
+          >
+            {{
+              'bills.paidFold'
+                | t: { count: settledBills().length, amount: (settledTotal() | money: currency()) }
+            }}
+          </button>
+          @if (settledOpen()) {
+            <ul class="bills" id="paid-bills">
+              @for (bill of settledBills(); track bill.id) {
+                <ng-container *ngTemplateOutlet="billItem; context: { $implicit: bill }" />
+              }
+            </ul>
+          }
+        }
       }
 
       @if (retiredBills().length > 0) {

@@ -148,7 +148,7 @@ public class BillService {
         Household household = membership.household();
 
         List<Bill> found = bills.findAllForHousehold(household.id(), includeInactive);
-        List<BillView> views = views(household, found, period);
+        List<BillView> views = byFirstDueDate(views(household, found, period));
 
         Currency currency = household.baseCurrency();
         Money total = Money.zero(currency);
@@ -739,6 +739,23 @@ public class BillService {
         }
         merged.sort(Comparator.comparing(ProjectedOccurrence::dueDate));
         return merged;
+    }
+
+    /**
+     * The month's bills in the order they fall due: by each bill's first occurrence in the month. A
+     * bill with none this month comes last. Ties keep the name order the query gave.
+     */
+    private static List<BillView> byFirstDueDate(List<BillView> views) {
+        List<BillView> sorted = new ArrayList<>(views);
+        sorted.sort(
+                Comparator.comparing(
+                        (BillView view) ->
+                                view.occurrences().stream()
+                                        .map(OccurrenceView::dueDate)
+                                        .min(Comparator.naturalOrder())
+                                        .orElse(null),
+                        Comparator.nullsLast(Comparator.naturalOrder())));
+        return sorted;
     }
 
     /**

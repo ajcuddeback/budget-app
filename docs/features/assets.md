@@ -173,8 +173,9 @@ Error codes: `asset-limit-reached` (409), `asset-debt-taken` (409), `metal-price
 
 ### Web
 
-- **`/assets`** in the main nav after Goals. A list grouped by kind; each row: name, value (or
-  *"No value yet"*), *"Updated November 2026"* for a manual value or *"Spot $2,341.10/oz, 3 hours
+- **`/assets`** in the main nav after Goals. A list grouped by kind; Precious metals
+  has one subheading per metal held, each with that metal's total in the household's currency.
+  Each row: name, value (or *"No value yet"*), *"Updated November 2026"* for a manual value or *"Spot $2,341.10/oz, 3 hours
   ago"*, the metal's quantity and purity, and for a secured asset *"Equity $142,000.00 · owes
   $268,000.00 on Mortgage"*. **Add an asset** and per-row **Edit** / **Delete** for writers. The add/edit dialog
   shows the metal fields for a metal and the debt picker for any kind.
@@ -187,8 +188,8 @@ Error codes: `asset-limit-reached` (409), `asset-debt-taken` (409), `metal-price
 
 ### Phone
 
-More → **Assets** (the list, add/edit/delete sheets) and **Net worth** (headline, parts, by kind,
-not in total, the trend as a table of months). Debt detail shows the equity line. Home gains the
+More → **Assets** (the list, grouped the same way, and the add/edit/delete sheets) and **Net
+worth** (headline, parts, by kind, not in total, the trend as a table of months). Debt detail shows the equity line. Home gains the
 same card under the same rule. Admin gains the switch.
 
 Both viewports, light and dark, design tokens only.

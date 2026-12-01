@@ -76,16 +76,19 @@ final class PlacedMarker {
   });
 
   final double x;
+
+  /// The marker's number in the list under the chart, or the numbers of the marks it shares a
+  /// label with.
   final String label;
 
-  /// When markers crowd, alternate ones are labelled on the plot; every one is in the list below.
+  /// Of marks sharing a label, the first carries it on the plot; every one is in the list below.
   final bool labelled;
   final int row;
 }
 
-/// Closer than this, as a share of the plot's width, and two markers' labels would overlap at a
-/// phone's width; alternate ones are then labelled on the plot. A display threshold only.
-const double crowdedMarkers = 0.14;
+/// Closer than this, as a share of the plot's width, and two marks share one label. A display
+/// threshold only.
+const double sharedMark = 0.04;
 
 /// How close two lines have to be before drawing both is a lie: 0.5% of the largest value, under
 /// a pixel at this height. A **display** threshold only — the figures are unchanged and both
@@ -201,30 +204,32 @@ ChartPlot? plotOf(
   );
 }
 
-/// Each marker on the month scale, in order. When any two land within [crowdedMarkers] of each
-/// other, only alternate ones carry a label on the plot, and labels alternate between two rows.
+/// Each marker on the month scale, in order. On the plot a marker is labelled with its number in
+/// the list under the chart, since names run into each other at a phone's width. Marks within
+/// [sharedMark] of each other share one label ("4, 5"), and labels alternate between two rows.
 List<PlacedMarker> _placed(List<ChartMarker> markers, YearMonth first, YearMonth last, int span) {
-  final placed = <(double, String)>[];
-  for (final m in markers) {
-    final month = YearMonth.tryParse(m.month);
+  final placed = <(double, int)>[];
+  for (var i = 0; i < markers.length; i++) {
+    final month = YearMonth.tryParse(markers[i].month);
     if (month == null || month < first || month > last) continue;
-    placed.add((first.monthsUntil(month) / span, m.label));
+    placed.add((first.monthsUntil(month) / span, i + 1));
   }
-  placed.sort((a, b) => a.$1.compareTo(b.$1));
-  var crowded = false;
-  for (var i = 1; i < placed.length; i++) {
-    if (placed[i].$1 - placed[i - 1].$1 < crowdedMarkers) crowded = true;
+  placed.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+  final result = <PlacedMarker>[];
+  var groups = 0;
+  for (var i = 0; i < placed.length;) {
+    var j = i + 1;
+    while (j < placed.length && placed[j].$1 - placed[i].$1 < sharedMark) {
+      j++;
+    }
+    final label = [for (var k = i; k < j; k++) placed[k].$2].join(', ');
+    final row = groups++ % 2;
+    for (var k = i; k < j; k++) {
+      result.add(PlacedMarker(x: placed[k].$1, label: label, labelled: k == i, row: row));
+    }
+    i = j;
   }
-  var labels = 0;
-  return [
-    for (var i = 0; i < placed.length; i++)
-      PlacedMarker(
-        x: placed[i].$1,
-        label: placed[i].$2,
-        labelled: !crowded || i.isEven,
-        row: !crowded || i.isEven ? labels++ % 2 : 0,
-      ),
-  ];
+  return result;
 }
 
 String? _largest(List<ChartSeries> series) {

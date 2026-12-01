@@ -4,8 +4,8 @@
     "file": "userguide/images/add-a-bill--bill-actions.png",
     "guide": "add-a-bill",
     "caption": "The Phone bill, with Edit, Retire and Delete beside its name and budgeted amount.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -13,8 +13,8 @@
     "file": "userguide/images/add-a-bill--bills-block.png",
     "guide": "add-a-bill",
     "caption": "The Your bills card, with its totals and the Add a bill button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -22,8 +22,8 @@
     "file": "userguide/images/add-a-bill--delete-confirm.png",
     "guide": "add-a-bill",
     "caption": "The Delete Council tax? window, saying your transactions are kept because a bill is a plan, not a payment.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -31,8 +31,8 @@
     "file": "userguide/images/add-a-bill--form.png",
     "guide": "add-a-bill",
     "caption": "The Add a bill window with a name and an amount filled in, and When it is due beneath them.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -40,8 +40,8 @@
     "file": "userguide/images/add-a-bill--fortnightly.png",
     "guide": "add-a-bill",
     "caption": "When it is due set to Every other week, with First payment 24 December 2026 and Day of the week set to Thursday from it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -49,8 +49,8 @@
     "file": "userguide/images/add-a-bill--irregular.png",
     "guide": "add-a-bill",
     "caption": "When it is due set to Irregular, with a note that it has no set date and you record each payment as it happens.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -58,8 +58,8 @@
     "file": "userguide/images/add-a-bill--link-debt.png",
     "guide": "add-a-bill",
     "caption": "Link a debt you already have, with Which debt listing the debts no bill pays yet.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -67,8 +67,8 @@
     "file": "userguide/images/add-a-bill--monthly.png",
     "guide": "add-a-bill",
     "caption": "When it is due set to Every month, with Day of the month set to 5 and a note about shorter months.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -76,8 +76,8 @@
     "file": "userguide/images/add-a-bill--paid-from.png",
     "guide": "add-a-bill",
     "caption": "Paid from, with Travel Card chosen.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -85,8 +85,8 @@
     "file": "userguide/images/add-a-bill--pay-url.png",
     "guide": "add-a-bill",
     "caption": "Where to pay, with an https web address typed in.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -94,8 +94,8 @@
     "file": "userguide/images/add-a-bill--pays-off-debt.png",
     "guide": "add-a-bill",
     "caption": "This bill pays off a debt ticked, with Create the debt now chosen: the name from the bill, a car loan of $9,800 at 5.9%.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -103,8 +103,8 @@
     "file": "userguide/images/add-a-bill--retire-confirm.png",
     "guide": "add-a-bill",
     "caption": "The Retire Phone? window, saying it stops being listed in new months and keeps what you have recorded.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -112,8 +112,8 @@
     "file": "userguide/images/add-a-bill--retired-list.png",
     "guide": "add-a-bill",
     "caption": "The Retired bills list at the foot of the Your bills card, with a Restore button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -121,8 +121,8 @@
     "file": "userguide/images/add-a-bill--starts-on.png",
     "guide": "add-a-bill",
     "caption": "Starts on, under When it is due, left empty for a bill you already pay.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -130,8 +130,8 @@
     "file": "userguide/images/add-a-bill--varies.png",
     "guide": "add-a-bill",
     "caption": "The amount varies ticked, with a Give or take box underneath it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -166,8 +166,8 @@
     "file": "userguide/images/add-a-debt--both-dates.png",
     "guide": "add-a-debt",
     "caption": "The Loan terms card for the mortgage: its date on its own payment beside its date in your plan, when roll-over reaches it, and the line comparing the minimum with the formula for its original terms.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -211,8 +211,8 @@
     "file": "userguide/images/add-a-debt--split-answered.png",
     "guide": "add-a-debt",
     "caption": "The What the bill pays card once answered: $1,500.00 of each $2,100.00 payment to the loan, $153.32 of it extra, and $600.00 escrow.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -220,8 +220,8 @@
     "file": "userguide/images/add-a-debt--split-question.png",
     "guide": "add-a-debt",
     "caption": "The What the bill pays card: the question about the $2,100.00 bill and the $1,346.68 minimum, with boxes for escrow, mortgage insurance and fees, and Save what the bill pays.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -328,8 +328,8 @@
     "file": "userguide/images/add-your-income--arrivals.png",
     "guide": "add-your-income",
     "caption": "The Weekend work income source with a row per paycheck: one received, one still planned with a Received button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -337,8 +337,8 @@
     "file": "userguide/images/add-your-income--form.png",
     "guide": "add-your-income",
     "caption": "The Add an income source window with a name, an amount each time, when it arrives and the account it lands in.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -346,8 +346,8 @@
     "file": "userguide/images/add-your-income--from-when.png",
     "guide": "add-your-income",
     "caption": "The Edit income source window after changing the amount, asking From when? with a date chosen.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -355,8 +355,8 @@
     "file": "userguide/images/add-your-income--hourly.png",
     "guide": "add-your-income",
     "caption": "The Add an income source window set to Hourly, with take-home per hour and the fewest and most hours a week.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -364,8 +364,8 @@
     "file": "userguide/images/add-your-income--income-block.png",
     "guide": "add-your-income",
     "caption": "The Income card: what is expected this month, each source, and the Add an income source button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -373,8 +373,8 @@
     "file": "userguide/images/add-your-income--received.png",
     "guide": "add-your-income",
     "caption": "The window that marks a paycheck received, with what really arrived typed over the plan.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -382,8 +382,8 @@
     "file": "userguide/images/add-your-income--received-row.png",
     "guide": "add-your-income",
     "caption": "The received paycheck showing the plan and what arrived, with an Undo button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -391,8 +391,8 @@
     "file": "userguide/images/add-your-income--retire.png",
     "guide": "add-your-income",
     "caption": "The Retire window, asking for the last day the income source counts.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -400,8 +400,8 @@
     "file": "userguide/images/add-your-income--retired.png",
     "guide": "add-your-income",
     "caption": "The Retired income sources list, with a Restore button beside the one that is retired.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1579,8 +1579,8 @@
     "file": "userguide/images/mark-a-bill-paid--banner.png",
     "guide": "mark-a-bill-paid",
     "caption": "A banner at the top of the page reading Marked paid.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1588,8 +1588,8 @@
     "file": "userguide/images/mark-a-bill-paid--by-account.png",
     "guide": "mark-a-bill-paid",
     "caption": "Show bills paid from set to Travel Card, with what its bills come to this month underneath.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1597,8 +1597,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-open.png",
     "guide": "mark-a-bill-paid",
     "caption": "Correct this opened, showing Paid a different amount, Skip, Mark as due and Forget.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1606,8 +1606,8 @@
     "file": "userguide/images/mark-a-bill-paid--correct-this.png",
     "guide": "mark-a-bill-paid",
     "caption": "The first Cleaner row, with Correct this beneath it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1615,8 +1615,8 @@
     "file": "userguide/images/mark-a-bill-paid--forget-confirm.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Forget what was recorded? window, explaining it is not the same as marking the bill due.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1624,8 +1624,8 @@
     "file": "userguide/images/mark-a-bill-paid--irregular.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Vet bill, with no dates of its own and a Record a payment button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1633,8 +1633,8 @@
     "file": "userguide/images/mark-a-bill-paid--irregular-form.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Record a payment for Vet window, asking for the date it was due, the amount paid and the date paid.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1642,8 +1642,8 @@
     "file": "userguide/images/mark-a-bill-paid--mark-paid.png",
     "guide": "mark-a-bill-paid",
     "caption": "The third week of the Cleaner bill, with its Mark paid button ringed.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1651,8 +1651,8 @@
     "file": "userguide/images/mark-a-bill-paid--marked.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill with the third week now tagged Paid and You recorded this, and no Mark paid button left on that row.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1660,8 +1660,8 @@
     "file": "userguide/images/mark-a-bill-paid--other-amount.png",
     "guide": "mark-a-bill-paid",
     "caption": "The What did you pay for Cleaner? window, with Amount paid and Date paid.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1669,8 +1669,8 @@
     "file": "userguide/images/mark-a-bill-paid--overdue.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Council tax bill, its row tagged Due and Overdue.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1678,8 +1678,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-from.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Paid from list in the same window, set to Everyday Checking.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1687,8 +1687,8 @@
     "file": "userguide/images/mark-a-bill-paid--paid-from-row.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1696,8 +1696,8 @@
     "file": "userguide/images/mark-a-bill-paid--pay-at.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Car payment bill with Pay at ally.com under its name.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1705,8 +1705,8 @@
     "file": "userguide/images/mark-a-bill-paid--skipped.png",
     "guide": "mark-a-bill-paid",
     "caption": "The last row of the Cleaner bill, now tagged Skipped and You recorded this.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1714,8 +1714,8 @@
     "file": "userguide/images/mark-a-bill-paid--surprising.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Phone bill row showing Budgeted and Paid side by side, tagged Not what was budgeted.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1723,8 +1723,8 @@
     "file": "userguide/images/mark-a-bill-paid--totals.png",
     "guide": "mark-a-bill-paid",
     "caption": "The three totals above the bills list: bills this month, still to pay and overdue.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -1732,8 +1732,8 @@
     "file": "userguide/images/mark-a-bill-paid--weekly.png",
     "guide": "mark-a-bill-paid",
     "caption": "The Cleaner bill: one row for each week of the month, each with its own date, status and Mark paid button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2245,8 +2245,8 @@
     "file": "userguide/images/see-whats-left-this-month--debt-payments.png",
     "guide": "see-whats-left-this-month",
     "caption": "Debt payments opened: the car loan paid by the Car payment bill, the student loan and Visa at their minimums.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2254,8 +2254,8 @@
     "file": "userguide/images/see-whats-left-this-month--envelopes.png",
     "guide": "see-whats-left-this-month",
     "caption": "The Envelopes card at the foot of the page: what is set aside this month, and an Open envelopes button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2272,8 +2272,8 @@
     "file": "userguide/images/see-whats-left-this-month--month.png",
     "guide": "see-whats-left-this-month",
     "caption": "The month picker at the top of the page, with Previous month and Next month either side of the month name.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2281,8 +2281,8 @@
     "file": "userguide/images/see-whats-left-this-month--owed.png",
     "guide": "see-whats-left-this-month",
     "caption": "The Owed card: owed in all, the minimums a month, how many debts, and the note saying which part of the minimums comes off what is left.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2290,8 +2290,8 @@
     "file": "userguide/images/see-whats-left-this-month--page.png",
     "guide": "see-whats-left-this-month",
     "caption": "The Budget page: the month picker, what is left this month, income, bills and envelopes.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2308,8 +2308,8 @@
     "file": "userguide/images/see-whats-left-this-month--short.png",
     "guide": "see-whats-left-this-month",
     "caption": "The same card showing a negative figure labelled short this month, with a note under it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2317,8 +2317,8 @@
     "file": "userguide/images/see-whats-left-this-month--viewer.png",
     "guide": "see-whats-left-this-month",
     "caption": "The page for someone whose role is Viewer: every figure and every bill, and nothing to click.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2326,8 +2326,8 @@
     "file": "userguide/images/see-whats-left-this-month--whats-left.png",
     "guide": "see-whats-left-this-month",
     "caption": "The What’s left this month card: one figure, with income expected, committed this month and its four parts, and still to pay beneath it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2425,8 +2425,8 @@
     "file": "userguide/images/see-who-can-sign-in--accounts.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Accounts block listing four people, one tagged Administrator, one tagged Disabled.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "ea364e4",
     "viewport": "1280x720"
   },
   {
@@ -2434,8 +2434,8 @@
     "file": "userguide/images/see-who-can-sign-in--admin-link.png",
     "guide": "see-who-can-sign-in",
     "caption": "The Admin link at the end of the navigation bar.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "ea364e4",
     "viewport": "1280x720"
   },
   {
@@ -2443,8 +2443,8 @@
     "file": "userguide/images/see-who-can-sign-in--admin-page.png",
     "guide": "see-who-can-sign-in",
     "caption": "The whole Administration screen: This instance with Live metal prices, Signing in, and Accounts.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "ea364e4",
     "viewport": "1280x720"
   },
   {
@@ -2452,8 +2452,8 @@
     "file": "userguide/images/see-who-can-sign-in--instance.png",
     "guide": "see-who-can-sign-in",
     "caption": "The This instance block: version, when the server was set up, who administers it, how many accounts exist, and the Live metal prices switch.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "ea364e4",
     "viewport": "1280x720"
   },
   {
@@ -2463,6 +2463,15 @@
     "caption": "The navigation bar as somebody who is not the administrator: no Admin link.",
     "capturedAt": "2026-11-30",
     "commit": "76af419",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "see-who-can-sign-in--time-zone",
+    "file": "userguide/images/see-who-can-sign-in--time-zone.png",
+    "guide": "see-who-can-sign-in",
+    "caption": "The Time zone part of Admin, showing America/New_York and a Set time zone button.",
+    "capturedAt": "2026-12-01",
+    "commit": "ea364e4",
     "viewport": "1280x720"
   },
   {
@@ -2596,8 +2605,8 @@
     "file": "userguide/images/track-what-you-own--add-button.png",
     "guide": "track-what-you-own",
     "caption": "The Add an asset button at the top of the Assets page.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2605,8 +2614,8 @@
     "file": "userguide/images/track-what-you-own--add-dialog.png",
     "guide": "track-what-you-own",
     "caption": "The Add an asset window filled in for a home: what it is, its name, a value of 410000 and the date that value is from, with a choice of the loan it secures.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2614,8 +2623,8 @@
     "file": "userguide/images/track-what-you-own--add-metal.png",
     "guide": "track-what-you-own",
     "caption": "The Add an asset window filled in for two troy ounces of 22 carat gold, valued at the live spot price, so it asks for no value of its own.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2623,8 +2632,8 @@
     "file": "userguide/images/track-what-you-own--assets-link.png",
     "guide": "track-what-you-own",
     "caption": "The Assets link in the navigation bar.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2632,8 +2641,8 @@
     "file": "userguide/images/track-what-you-own--debt-equity.png",
     "guide": "track-what-you-own",
     "caption": "The car loan’s page, with the line under its balance saying the Subaru Outback’s equity, its value and what the loan owes.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {
@@ -2641,8 +2650,8 @@
     "file": "userguide/images/track-what-you-own--list.png",
     "guide": "track-what-you-own",
     "caption": "The Assets page: the Subaru Outback under Vehicles with its equity against the car loan, gold sovereigns and silver bars under Precious metals at the spot price, and a guitar under Other assets.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-01",
+    "commit": "3a8c552",
     "viewport": "1280x720"
   },
   {

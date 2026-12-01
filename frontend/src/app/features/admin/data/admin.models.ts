@@ -49,6 +49,11 @@ export interface InstanceSettings {
   metalPricesEnabled?: boolean;
   /** The host the server would ask for spot prices, from its environment. */
   metalPricesSource?: string;
+  /**
+   * The IANA zone "today" is read in (ADR-0053). `null` until one is chosen, and then the server
+   * reads UTC. Absent from a server a release behind.
+   */
+  timeZone?: string | null;
   updatedAt: string;
   /** Required on every write: optimistic locking only works if the caller says what it read. */
   version: number;
@@ -104,5 +109,6 @@ export interface UpdateSettingsRequest {
   oidcClientSecret?: string;
   oidcProvisioningEnabled?: boolean;
   metalPricesEnabled?: boolean;
+  timeZone?: string;
   version: number;
 }

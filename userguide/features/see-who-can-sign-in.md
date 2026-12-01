@@ -28,10 +28,11 @@ Owl** and created the very first account on it. That person, and only that perso
 The first block is four facts about the server itself. **Instance** is the word Budget Owl uses
 for this installation of it — the one running on your hardware.
 
-![The This instance block: Version 0.1.0, Set up Jun 1 2026 8:55 AM, Administrator Alex Rivera alex@example.test, Accounts 4, and under them Live metal prices, switched off.](../images/see-who-can-sign-in--instance.png)
+![The This instance block: Version 0.1.0, Set up Jun 1 2026 8:55 AM, Administrator Alex Rivera alex@example.test, Accounts 4, and under them Time zone and Live metal prices, switched off.](../images/see-who-can-sign-in--instance.png)
 
-Under the four facts is **Live metal prices**. It's off until you turn it on, and it says exactly
-what your server would send and where. See
+Under the four facts are **Time zone**, described [below](#your-time-zone), and **Live metal
+prices**. Live metal prices are off until you turn them on, and the block says exactly what your
+server would send and where. See
 [Turn on live metal prices](turn-on-live-metal-prices.md).
 
 | What it says      | What it means                                                                                          |
@@ -40,6 +41,19 @@ what your server would send and where. See
 | **Set up**        | When the first account was created here. If it has never been recorded, it says **Not recorded**.      |
 | **Administrator** | Who looks after this server — the name and email address of the one account that can open this screen. |
 | **Accounts**      | How many people can sign in. This is a count of accounts, not of money.                                |
+
+## Your time zone
+
+**Time zone**, also in **This instance**, is the zone "today" and "this month" follow everywhere in
+Budget Owl, for everybody on this server. The first time you open **Admin**, Budget Owl fills it
+in from your device's time zone and says so under the box. If that isn't where your household is,
+or you move, type another name, such as **Europe/Paris**, pick it from the list and select **Save
+time zone**. It takes effect straight away.
+
+![The Time zone part of Admin, showing America/New_York and a Set time zone button.](../images/see-who-can-sign-in--time-zone.png)
+
+Until a zone is chosen, Budget Owl uses UTC, so after about 7 p.m. in New York it is already
+tomorrow.
 
 ## Who can sign in
 

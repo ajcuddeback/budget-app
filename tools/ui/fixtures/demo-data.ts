@@ -184,8 +184,7 @@ export const DEMO_HOUSEHOLD_DEVICES = [
       {
         id: 's-2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a',
         kind: 'SESSION',
-        label:
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0',
+        label: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0',
         createdAt: '2026-10-01T17:45:00Z',
         lastUsedAt: '2026-10-01T21:10:00Z',
         expiresAt: '2026-10-02T05:45:00Z',
@@ -381,6 +380,9 @@ export const DEMO_INSTANCE_SETTINGS = {
   // Live metal prices (ADR-0050): off by default, and the host is the shipped default.
   metalPricesEnabled: false as boolean,
   metalPricesSource: 'api.gold-api.com',
+  // Chosen, so a capture never moves the zone by itself: the console sets an unchosen one from
+  // the device it is opened on.
+  timeZone: 'America/New_York' as string | null,
   updatedAt: '2026-06-01T08:55:00Z',
   version: 3,
 } as const;
@@ -1768,7 +1770,9 @@ const DEBT_PAYMENT_ITEMS = DEMO_DEBTS.debts
     };
   })
   .sort(byName);
-const MOVED_BILLS = new Set<string>(DEBT_PAYMENT_ITEMS.flatMap((item) => (item.billId ? [item.billId] : [])));
+const MOVED_BILLS = new Set<string>(
+  DEBT_PAYMENT_ITEMS.flatMap((item) => (item.billId ? [item.billId] : [])),
+);
 const BILL_ITEMS = DEMO_BILLS_ACTIVE.filter(
   (bill) => BILL_IDS_THIS_MONTH.has(bill.id) && !MOVED_BILLS.has(bill.id),
 ).map((bill) => ({ id: bill.id, name: bill.name, amount: billMonth(bill).toFixed(4) }));
@@ -1804,7 +1808,12 @@ export const DEMO_BREAKDOWN = {
       reason: 'ARCHIVED',
     })),
   },
-  debtPayments: { amount: DEBT_PAYMENTS.toFixed(4), items: DEBT_PAYMENT_ITEMS, notCounted: [], planExtra: null },
+  debtPayments: {
+    amount: DEBT_PAYMENTS.toFixed(4),
+    items: DEBT_PAYMENT_ITEMS,
+    notCounted: [],
+    planExtra: null,
+  },
   goals: GOAL_SUMMARY.breakdown.goals,
 };
 const COMMITTED =
@@ -2268,20 +2277,22 @@ export const DEMO_PAIRING_LEDGER = {
 } as const;
 
 /** What `GET /api/release-notes` answers, newest first: plain text, as the server sends it. */
-export const DEMO_RELEASE_NOTES = { releases: [
-  {
-    version: '0.5.1',
-    date: '2026-11-30',
-    whatsNew: ["What's new in each version, on the web and the phone."],
-    fixed: ['A repair worth reading about, written in a sentence.'],
-  },
-  {
-    version: '0.5.0',
-    date: '2026-11-29',
-    whatsNew: [
-      'Debts have a type: credit card, car loan, mortgage and more. Pick it when you add a debt.',
-      'Debts grouped by type in the debt plan, soonest first.',
-    ],
-    fixed: [],
-  },
-] };
+export const DEMO_RELEASE_NOTES = {
+  releases: [
+    {
+      version: '0.5.1',
+      date: '2026-11-30',
+      whatsNew: ["What's new in each version, on the web and the phone."],
+      fixed: ['A repair worth reading about, written in a sentence.'],
+    },
+    {
+      version: '0.5.0',
+      date: '2026-11-29',
+      whatsNew: [
+        'Debts have a type: credit card, car loan, mortgage and more. Pick it when you add a debt.',
+        'Debts grouped by type in the debt plan, soonest first.',
+      ],
+      fixed: [],
+    },
+  ],
+};

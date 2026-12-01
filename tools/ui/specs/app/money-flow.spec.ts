@@ -84,6 +84,8 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('a bill paid from an account says so, and paying asks which', async ({ page, ui }) => {
       await page.goto('/bills');
+      // Fully paid bills sit behind the Paid line until it is opened.
+      await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
 
       const rent = page.locator('.occurrence').filter({ hasText: 'Paid' }).first();
       await expect(
@@ -154,6 +156,8 @@ for (const theme of ['light', 'dark'] as const) {
       await ui.noOverflow();
 
       await page.goto('/bills');
+      // Fully paid bills sit behind the Paid line until it is opened.
+      await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
       await expect(
         page.getByRole('link', { name: 'Paid from Everyday Checking' }).first(),
       ).toBeVisible();

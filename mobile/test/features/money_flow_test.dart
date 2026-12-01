@@ -214,6 +214,9 @@ void main() {
   group('bills: Paid from', () {
     Future<void> billsTab(WidgetTester tester) => tap(tester, 'Budget');
 
+    // Fully paid bills sit behind the Paid line until it is opened.
+    Future<void> openPaid(WidgetTester tester) => tapVisible(tester, find.textContaining('Paid ('));
+
     Future<void> correct(WidgetTester tester, String anchor) =>
         tapVisible(tester, below(tester, find.text(l.bills_moreActions), anchor));
 
@@ -221,6 +224,7 @@ void main() {
         'too', (tester) async {
       final (server, phone, _) = await open(tester, 'bills', 'paycheck-undone');
       await billsTab(tester);
+      await openPaid(tester);
       expect(find.text(l.bills_lede), findsOneWidget);
 
       await correct(tester, 'Phone');
@@ -270,6 +274,7 @@ void main() {
     ) async {
       final (server, _, _) = await open(tester, 'bills', 'paid-from');
       await billsTab(tester);
+      await openPaid(tester);
 
       await tap(tester, l.moneyFlow_paidFrom('Everyday Checking'));
 
@@ -288,6 +293,7 @@ void main() {
         'with it', (tester) async {
       final (server, _, _) = await open(tester, 'bills', 'paid-from');
       await billsTab(tester);
+      await openPaid(tester);
 
       await correct(tester, 'Phone');
       await tap(tester, l.bills_otherAmount);

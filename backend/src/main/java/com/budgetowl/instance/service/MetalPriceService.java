@@ -12,7 +12,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -184,7 +183,7 @@ public class MetalPriceService {
             log.warn("metal price refused metal={} reason={}", quote.metal(), refusal.get());
             return false;
         }
-        LocalDate day = LocalDate.ofInstant(quote.takenAt(), ZoneOffset.UTC);
+        LocalDate day = LocalDate.ofInstant(quote.takenAt(), clock.getZone());
         MetalPrice.Key key = new MetalPrice.Key(quote.metal(), day);
         Optional<MetalPrice> sameDay = prices.findByKey(key);
         if (sameDay.isPresent()) {

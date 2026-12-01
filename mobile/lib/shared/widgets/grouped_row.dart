@@ -75,7 +75,7 @@ class GroupedRow extends StatelessWidget {
       ],
     );
     final figure = trailing;
-    final Widget body = figure == null
+    final body = figure == null
         ? details
         : stacked
         ? Column(
@@ -85,13 +85,7 @@ class GroupedRow extends StatelessWidget {
               Align(alignment: AlignmentDirectional.centerEnd, child: figure),
             ],
           )
-        : Row(
-            children: [
-              Expanded(child: details),
-              const SizedBox(width: SpaceTokens.s2),
-              figure,
-            ],
-          );
+        : WordsBesideFigure(words: details, figure: figure);
 
     // The merged label covers the row's words only; a control of its own stays reachable.
     final said = Semantics(
@@ -160,6 +154,42 @@ class RowLine extends StatelessWidget {
     style: Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: emphasis ? context.colors.accentText : context.colors.muted),
   );
+}
+
+/// A row's words beside its figure. The figure takes what it needs, up to [figureShare] of the
+/// width, and wraps past that, so a long note under an amount never squeezes the words beside it
+/// into a column of broken words.
+class WordsBesideFigure extends StatelessWidget {
+  const WordsBesideFigure({
+    required this.words,
+    required this.figure,
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+    super.key,
+  });
+
+  /// The most of the row's width the figure may take.
+  static const double figureShare = 0.45;
+
+  final Widget words;
+  final Widget figure;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        crossAxisAlignment: crossAxisAlignment,
+        children: [
+          Expanded(child: words),
+          const SizedBox(width: SpaceTokens.s2),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: box.maxWidth * figureShare),
+            child: figure,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The heading of a list item (its name, lines and figure) as the way into the item's actions.
