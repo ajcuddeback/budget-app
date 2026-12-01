@@ -92,6 +92,12 @@ not.
    ruleset**. Name it `release tags`, set **Enforcement status** to **Active**, add the target
    `v*` (**Include by pattern**), tick **Restrict creations**, **Restrict updates** and **Restrict
    deletions**, add **Repository admin** to the bypass list, and select **Create**.
+5. `release.yml` makes the tag with the run's own token (ADR-0054), and **Restrict creations** applies
+   to it. On the first release, if the run fails at **Tag the pushed commit** with a ruleset error,
+   the ruleset is blocking it. If the bypass list offers no way to let that run through, untick
+   **Restrict creations** and keep the other two: a `v*` tag made anywhere else still builds nothing,
+   because `release-apk.yml` needs the tag to be `v` plus `VERSION`, on `main`, with a Release the
+   owner or `github-actions[bot]` published.
 
 ## 5. Create the four secrets and one variable
 
@@ -143,30 +149,27 @@ It asks for the password. Under **Certificate fingerprints**, copy the line star
    `rm budget-owl-release.jks`. From here on, the key exists only in the GitHub secrets and your
    backups.
 
-## 7. Publish a Release
+## 7. Release
 
 Agents prepare the release change (`VERSION`, the build number, `CHANGELOG.md`, the goldens) as in
-[Releasing](releasing.md); they never tag or publish. You do:
+[Releasing](releasing.md); they never tag or publish. You merge the release pull request, and that
+is all: a push of a changed `VERSION` to `main` starts **Release** (`.github/workflows/release.yml`),
+which tags the merge commit `v<version>`, publishes the Release with that version's `CHANGELOG.md`
+section as its notes (not a pre-release: Obtainium skips them) and starts **Release APK**
+(`.github/workflows/release-apk.yml`) on the tag, under **Actions**. The first does nothing unless
+you made the push, in this repository, with a plain `X.Y.Z`, agreeing copies, a dated CHANGELOG
+section and no existing tag.
 
-1. Merge the release pull request.
-2. Tag the merge commit on `main` and push the tag:
+To publish by hand instead (a failed **Release** run that already made the tag), go to **Releases ›
+Draft a new release**, choose the tag, set the title to `Budget Owl 0.5.0`, paste that version's
+section of `CHANGELOG.md` as the notes (`tools/release-notes.sh 0.5.0` prints it), leave **Set as a
+pre-release** unticked, and select **Publish release**; that starts **Release APK** too.
 
-   ```bash
-   git switch main && git pull
-   git tag -a v0.5.0 -m v0.5.0
-   git push origin v0.5.0
-   ```
-
-3. On GitHub, go to **Releases › Draft a new release**, choose the tag, set the title to
-   `Budget Owl 0.5.0`, paste that version's section of `CHANGELOG.md` as the notes, leave
-   **Set as a pre-release** unticked (Obtainium skips pre-releases), and select **Publish release**.
-   `gh release create v0.5.0 --title "Budget Owl 0.5.0" --notes-file <notes.md>` does the same.
-
-Publishing starts **Release APK** (`.github/workflows/release-apk.yml`) under **Actions**. It
-refuses to build unless the repository is `ajcuddeback/budget-app`, you published the Release (and
-you, if anyone, re-run it), the tag is exactly `v` plus `VERSION`, `mobile/pubspec.yaml` carries the
-same version, and the tag is on `main`. It then builds with the pinned Flutter, signs with the
-key, checks the signature, certificate and version, and attaches two files to the Release:
+**Release APK** refuses to build unless the repository is `ajcuddeback/budget-app`, the run is on a tag
+that is exactly `v` plus `VERSION` and on `main`, `mobile/pubspec.yaml` carries the same version,
+and the Release was published by you (or, for the run **Release** starts, by `github-actions[bot]`;
+that run must also be started by you or that bot). It then builds with the pinned Flutter, signs with
+the key, checks the signature, certificate and version, and attaches two files to the Release:
 
 - `budget-owl-0.5.0.apk`
 - `budget-owl-0.5.0.apk.sha256`

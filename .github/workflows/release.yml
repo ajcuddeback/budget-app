@@ -1,0 +1,109 @@
+name: Release
+
+# When the owner merges a change to VERSION into main, tags that commit v<VERSION>, publishes the
+# GitHub Release with that version's CHANGELOG section as its notes, and starts release-apk.yml on
+# the tag. ADR-0054, docs/guides/releasing.md.
+#
+# Security, in short (tools/workflow-check.sh enforces the first three):
+# - Only a push to main that changes VERSION starts it. Nothing in this file reads a secret other
+#   than the run's own GITHUB_TOKEN: no personal access token, no signing secret.
+# - The job refuses, quietly and successfully, anything but the owner's own push in this repository.
+# - It never runs code from the pushed commit beyond two scripts under tools/, which only read
+#   VERSION, the version copies and CHANGELOG.md.
+# - A Release made with GITHUB_TOKEN does not start `release: published` workflows, so the APK run
+#   is started with a workflow dispatch on the tag. That keeps the signing job on a `v*` tag, where
+#   the `android-release` environment allows it, and release-apk.yml re-checks everything itself.
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+
+# Nothing by default. The job states the whole of what it needs.
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    # `bash` here (rather than the default) means -eo pipefail.
+    shell: bash
+
+jobs:
+  release:
+    name: Tag, publish and build
+    # A condition GitHub evaluates, so no value of the push is ever pasted into a script.
+    if: github.repository == 'ajcuddeback/budget-app' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # contents: the tag and the Release. actions: the dispatch of release-apk.yml.
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Decide whether this push is a release
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          skip() {
+            echo "::warning::Not releasing: $1"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          # A plain MAJOR.MINOR.PATCH, and every copy of it agreeing (the check tools/verify.sh runs).
+          version=$(tools/version-check.sh 2>"$RUNNER_TEMP/version-problems") \
+            || skip "$(tr '\n' ' ' < "$RUNNER_TEMP/version-problems")"
+          # A `## [X.Y.Z] - YYYY-MM-DD` section with something in it; its body is the Release's notes.
+          tools/release-notes.sh "$version" > "$RUNNER_TEMP/release-notes.md" \
+            2>"$RUNNER_TEMP/notes-problems" \
+            || skip "$(tr '\n' ' ' < "$RUNNER_TEMP/notes-problems")"
+          # An existing tag is a clean no-op, so a re-run of this workflow is safe.
+          if out=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" 2>&1); then
+            skip "the tag v$version already exists."
+          elif ! grep -q 'HTTP 404' <<< "$out"; then
+            echo "::error::Could not look up the tag v$version: $out" >&2
+            exit 1
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Tag the pushed commit
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          # An annotated tag, made through the API so no credential is written into .git/config.
+          # Creating a ref that exists is refused, so two runs cannot both tag.
+          tag_object=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" \
+            -f tag="v$VERSION" -f message="v$VERSION" -f object="$GITHUB_SHA" -f type=commit \
+            --jq .sha)
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/v$VERSION" -f sha="$tag_object" --silent
+
+      - name: Publish the Release
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          # Published, not a draft and not a pre-release: Obtainium skips pre-releases.
+          gh release create "v$VERSION" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Budget Owl $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      - name: Build the APK from the tag
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          # The run's ref is the tag, which is what the android-release environment allows.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/release-apk.yml/dispatches" \
+            -f ref="v$VERSION"
+          echo "Tagged v$VERSION, published its Release and started Release APK on the tag."

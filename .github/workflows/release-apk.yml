@@ -2,10 +2,13 @@ name: Release APK
 
 # Builds the Android app for a GitHub Release the owner has published, signs it with the owner's
 # release key, and attaches `budget-owl-<version>.apk` and its SHA-256 to that Release, where
-# Obtainium finds it. Issue #38, ADR-0048, docs/guides/android-release-signing.md.
+# Obtainium finds it. ADR-0048, ADR-0054, docs/guides/android-release-signing.md.
 #
 # Security, in short (tools/workflow-check.sh enforces the first four):
-# - Only a published Release starts it: never a pull request, a push, a fork's event or a manual run.
+# - Only two things start it: the owner publishing a Release by hand, or a dispatch on a `v*` tag
+#   whose published Release the owner or github-actions[bot] made (release.yml does that, because a
+#   Release made with GITHUB_TOKEN starts no `release` workflow). Never a pull request, a push or a
+#   fork's event, and a dispatch on a branch is refused.
 # - The four signing secrets are referenced in ONE job (`build`), as step env vars, nowhere else.
 # - That job can only read the repository; only `attach`, which holds no secret, can write, and it
 #   writes nothing but the two release assets.
@@ -17,12 +20,13 @@ name: Release APK
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 # Nothing by default. Each job states the whole of what it needs.
 permissions: {}
 
 concurrency:
-  group: release-apk-${{ github.event.release.tag_name }}
+  group: release-apk-${{ github.event.release.tag_name || github.ref_name }}
   cancel-in-progress: false
 
 defaults:
@@ -53,6 +57,7 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Refuse anything but the owner's release in this repository
         env:
@@ -62,20 +67,39 @@ jobs:
           TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
           if [ "$REPOSITORY" != "ajcuddeback/budget-app" ]; then
             echo "::error::This workflow builds only for ajcuddeback/budget-app, not $REPOSITORY." >&2
             exit 1
           fi
-          if [ "$EVENT" != "release" ] || [ "$ACTION" != "published" ]; then
-            echo "::error::Only a published Release builds the APK (got $EVENT/$ACTION)." >&2
-            exit 1
-          fi
           # A re-run keeps the original actor and names the re-runner as the triggering actor.
-          if [ "$ACTOR" != "$OWNER" ] || [ "$TRIGGERING_ACTOR" != "$OWNER" ]; then
-            echo "::error::Only $OWNER publishes releases (published by $ACTOR, run by $TRIGGERING_ACTOR)." >&2
-            exit 1
-          fi
+          case "$EVENT/$ACTION" in
+            release/published)
+              if [ "$ACTOR" != "$OWNER" ] || [ "$TRIGGERING_ACTOR" != "$OWNER" ]; then
+                echo "::error::Only $OWNER publishes releases (published by $ACTOR, run by $TRIGGERING_ACTOR)." >&2
+                exit 1
+              fi
+              ;;
+            workflow_dispatch/)
+              # release.yml dispatches as github-actions[bot]. The ref must be a tag: the
+              # android-release environment allows tags only, and a branch is refused here too.
+              if [ "$REF_TYPE" != "tag" ]; then
+                echo "::error::A manual run must be on a v* tag, not a $REF_TYPE." >&2
+                exit 1
+              fi
+              for who in "$ACTOR" "$TRIGGERING_ACTOR"; do
+                if [ "$who" != "$OWNER" ] && [ "$who" != "github-actions[bot]" ]; then
+                  echo "::error::Only $OWNER or github-actions[bot] may start this run (got $who)." >&2
+                  exit 1
+                fi
+              done
+              ;;
+            *)
+              echo "::error::Only a published Release or a dispatch on a tag builds the APK (got $EVENT/$ACTION)." >&2
+              exit 1
+              ;;
+          esac
 
       # fetch-depth: 0 so the guard below can see main.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -86,7 +110,9 @@ jobs:
       - name: Refuse a tag that is not v<VERSION>
         id: version
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version=$(tr -d '[:space:]' < VERSION)
           if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -104,11 +130,30 @@ jobs:
             exit 1
           fi
           build_number="${BASH_REMATCH[2]}"
-          # Agents never tag; the owner tags the merge commit on main (docs/guides/releasing.md).
+          # Only the merge commit of a release on main is built (docs/guides/releasing.md).
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::$TAG points at a commit that is not on main." >&2
             exit 1
           fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            # Nothing is built for a bare tag: the owner's (or release.yml's) published,
+            # non-prerelease Release for exactly this tag must exist.
+            if ! release=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+                  --jq '[.tag_name, .author.login, .draft, .prerelease] | @tsv'); then
+              echo "::error::No published Release for $TAG." >&2
+              exit 1
+            fi
+            IFS=$'\t' read -r rel_tag rel_author rel_draft rel_pre <<< "$release"
+            if [ "$rel_tag" != "$TAG" ] || [ "$rel_draft" != "false" ] || [ "$rel_pre" != "false" ]; then
+              echo "::error::The Release for $TAG is not a published, non-prerelease Release." >&2
+              exit 1
+            fi
+            if [ "$rel_author" != "$GITHUB_REPOSITORY_OWNER" ] && [ "$rel_author" != "github-actions[bot]" ]; then
+              echo "::error::The Release for $TAG was made by $rel_author, not $GITHUB_REPOSITORY_OWNER or github-actions[bot]." >&2
+              exit 1
+            fi
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
           echo "Building Budget Owl $version (build $build_number) from $GITHUB_SHA"
@@ -261,7 +306,7 @@ jobs:
         working-directory: dist
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ needs.build.outputs.tag }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           apk="budget-owl-$VERSION.apk"
