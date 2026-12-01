@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
 import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { addAmounts } from '../../../core/money';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -13,7 +14,7 @@ import { NoHouseholdComponent } from '../../../shared/components/no-household.co
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
 import { AssetDialogComponent } from '../components/asset-dialog.component';
-import { ASSET_KINDS, Asset, AssetKind } from '../data/asset.models';
+import { ASSET_KINDS, Asset, AssetKind, METALS, Metal } from '../data/asset.models';
 import {
   AssetFormValue,
   Formatters,
@@ -39,10 +40,18 @@ interface AssetRow {
   readonly otherCurrency: boolean;
 }
 
+/** A run of rows under one heading; `metal` is null for a kind that is not split. */
+interface Section {
+  readonly metal: MessageKey | null;
+  /** The base-currency total of the section's values; null when none is to add. */
+  readonly total: string | null;
+  readonly rows: readonly AssetRow[];
+}
+
 interface KindGroup {
   readonly kind: AssetKind;
   readonly heading: MessageKey;
-  readonly rows: readonly AssetRow[];
+  readonly sections: readonly Section[];
 }
 
 /**
@@ -108,15 +117,23 @@ export class AssetsPage {
       .map((asset) => asset.debtId as string);
   });
 
+  /** Precious metals are split per metal, only the metals held; every other kind is one run. */
   protected readonly groups = computed<readonly KindGroup[]>(() => {
     const now = new Date();
+    const rowsOf = (kind: AssetKind) =>
+      this.assets()
+        .filter((asset) => asset.kind === kind)
+        .map((asset) => this.row(asset, now));
     return ASSET_KINDS.map((kind) => ({
       kind,
       heading: KIND_KEY[kind],
-      rows: this.assets()
-        .filter((asset) => asset.kind === kind)
-        .map((asset) => this.row(asset, now)),
-    })).filter((group) => group.rows.length > 0);
+      sections:
+        kind === 'PRECIOUS_METAL'
+          ? METALS.map((metal) => this.section(rowsOf(kind), metal)).filter(
+              (section) => section.rows.length > 0,
+            )
+          : [{ metal: null, total: null, rows: rowsOf(kind) }],
+    })).filter((group) => group.sections.some((section) => section.rows.length > 0));
   });
 
   protected readonly deleteText = computed(() => {
@@ -230,6 +247,18 @@ export class AssetsPage {
       this.deleting.set(null);
       this.deleteError.set(asApiError(thrown));
     }
+  }
+
+  private section(rows: readonly AssetRow[], metal: Metal): Section {
+    const held = rows.filter((row) => row.asset.metal === metal);
+    const values = held
+      .filter((row) => !row.otherCurrency && row.asset.value !== null)
+      .map((row) => row.asset.value as string);
+    return {
+      metal: METAL_KEY[metal],
+      total: values.length === 0 ? null : addAmounts(values),
+      rows: held,
+    };
   }
 
   private row(asset: Asset, now: Date): AssetRow {

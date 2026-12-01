@@ -149,6 +149,27 @@ describe('AssetsPage', () => {
     expect(text(fixture)).toContain('Equity $142,000.00 · owes $268,000.00 on Mortgage');
   });
 
+  it('lists metal holdings under one heading per metal held, each with its total', async () => {
+    const silver: Asset = {
+      ...COINS,
+      id: 'ast-0003',
+      name: 'Bars',
+      metal: 'SILVER',
+      value: '700.0000',
+    };
+    const moreGold: Asset = { ...COINS, id: 'ast-0004', name: 'Krugerrand', value: '100.0000' };
+    const fixture = await render({ assets: [silver, COINS, HOME, moreGold] });
+
+    const headings = Array.from(root(fixture).querySelectorAll('.metal-heading')).map((heading) =>
+      Array.from(heading.querySelectorAll('span')).map((part) => part.textContent?.trim()),
+    );
+    expect(headings).toEqual([
+      ['Gold', '$4,392.17'],
+      ['Silver', '$700.00'],
+    ]);
+    expect(text(fixture)).not.toContain('Platinum');
+  });
+
   it('says when a spot price was taken, and what the holding is', async () => {
     const fixture = await render({ assets: [COINS] });
 
