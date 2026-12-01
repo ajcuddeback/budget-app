@@ -1,12 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/harness.dart';
 import '../plans_harness.dart';
 
 /// Assets through the widget tree, against `assets.generated.json`.
 void main() {
-  testWidgets('a metal holding sits under its metal, with that metal\'s total', (tester) async {
+  testWidgets("a metal holding sits under its metal, with that metal's total", (tester) async {
     await Plans.open(
       tester,
       file: 'assets',
@@ -22,7 +21,7 @@ void main() {
     );
     expect(heading, findsOneWidget);
     expect(
-      find.descendant(of: heading, matching: find.text('\$5,511.58', skipOffstage: false)),
+      find.descendant(of: heading, matching: find.text(r'$5,511.58', skipOffstage: false)),
       findsOneWidget,
     );
     for (final metal in ['Silver', 'Platinum', 'Palladium']) {

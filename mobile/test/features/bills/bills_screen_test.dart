@@ -74,7 +74,7 @@ void main() {
     testWidgets('fold into one Paid line that opens and closes', (tester) async {
       await bills(tester);
       // Rent, Car payment and Phone are paid, for 1,450 + 342 + 52.30; Gym still has dates due.
-      const fold = 'Paid (3) · \$1,844.30';
+      const fold = r'Paid (3) · $1,844.30';
 
       expect(find.text(fold, skipOffstage: false), findsOneWidget);
       expect(find.text('Gym', skipOffstage: false), findsWidgets);
