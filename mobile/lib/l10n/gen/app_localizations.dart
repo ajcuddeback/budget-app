@@ -2324,6 +2324,12 @@ abstract class AppLocalizations {
   /// **'Date paid'**
   String get bills_paidDate;
 
+  /// Web en.json "bills.paidFold".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid ({count}) · {amount}'**
+  String bills_paidFold(String count, String amount);
+
   /// Web en.json "bills.paidFrom".
   ///
   /// In en, this message translates to:

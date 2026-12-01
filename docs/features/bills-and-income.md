@@ -450,6 +450,11 @@ picker (previous / next) that every block follows at once:
    `goalsSetAside` as **Goals**, with a one-line note on how a goal counts.
    The goals themselves are on `/goals`.
 
+A bill whose every occurrence this month is paid or skipped is not listed with the others: the
+bills block ends with one collapsed line, **Paid (N) · $X**, X being the paid actuals, and
+tapping it lists those bills under it (collapsed on every visit, never remembered). Unpaid bills
+stay above it in the server's order, then the bills with nothing due.
+
 A bill that is overdue says so. A bill paid for other than its expected amount shows both figures,
 labelled, and is tagged as not what was budgeted — and **one** figure when they agree, because the
 difference is the useful number and there is no difference to report. A skipped row keeps its

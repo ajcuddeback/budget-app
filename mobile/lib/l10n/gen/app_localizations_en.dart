@@ -1289,6 +1289,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_paidDate => 'Date paid';
 
   @override
+  String bills_paidFold(String count, String amount) {
+    return 'Paid ($count) · $amount';
+  }
+
+  @override
   String get bills_paidFrom => 'Paid from';
 
   @override

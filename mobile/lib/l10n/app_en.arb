@@ -1785,6 +1785,18 @@
   "@bills_paidDate": {
     "description": "Web en.json \"bills.paidDate\"."
   },
+  "bills_paidFold": "Paid ({count}) · {amount}",
+  "@bills_paidFold": {
+    "description": "Web en.json \"bills.paidFold\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "bills_paidFrom": "Paid from",
   "@bills_paidFrom": {
     "description": "Web en.json \"bills.paidFrom\"."

@@ -12,8 +12,22 @@ import '../plans_harness.dart';
 /// sent, and what is refused before anything is sent. Each write starts in the state the fixture
 /// chain recorded it from and must leave the server in the state that write produced.
 void main() {
-  Future<Plans> bills(WidgetTester tester, {String state = 'plans', String who = 'owner'}) =>
-      Plans.open(tester, file: 'bills', state: state, who: who, on: (p) => p.tap('Budget'));
+  /// The Budget page; [paid] opens the folded Paid line first, for a test about a settled bill.
+  Future<Plans> bills(
+    WidgetTester tester, {
+    String state = 'plans',
+    String who = 'owner',
+    bool paid = false,
+  }) => Plans.open(
+    tester,
+    file: 'bills',
+    state: state,
+    who: who,
+    on: (p) async {
+      await p.tap('Budget');
+      if (paid) await tapVisible(tester, find.textContaining('Paid ('));
+    },
+  );
 
   /// Chooses [item] from the open drop-down menu, which builds its items lazily.
   Future<void> pick(WidgetTester tester, String item) async {
@@ -27,7 +41,7 @@ void main() {
 
   group('reading', () {
     testWidgets('the month comes from three reads, none naming a household', (tester) async {
-      final p = await bills(tester);
+      final p = await bills(tester, paid: true);
 
       expect(
         p.server.served,
@@ -53,6 +67,24 @@ void main() {
       await tapVisible(tester, find.byTooltip('Previous month'));
       expect(p.server.served, contains('GET /api/periods/2026-07/summary'));
       expect(find.text('July 2026'), findsOneWidget);
+    });
+  });
+
+  group('bills with nothing left to do', () {
+    testWidgets('fold into one Paid line that opens and closes', (tester) async {
+      await bills(tester);
+      // Rent, Car payment and Phone are paid, for 1,450 + 342 + 52.30; Gym still has dates due.
+      const fold = 'Paid (3) · \$1,844.30';
+
+      expect(find.text(fold, skipOffstage: false), findsOneWidget);
+      expect(find.text('Gym', skipOffstage: false), findsWidgets);
+      expect(find.text('Car payment', skipOffstage: false), findsNothing);
+
+      await tapVisible(tester, find.text(fold));
+      expect(find.text('Car payment', skipOffstage: false), findsOneWidget);
+
+      await tapVisible(tester, find.text(fold));
+      expect(find.text('Car payment', skipOffstage: false), findsNothing);
     });
   });
 
@@ -110,7 +142,7 @@ void main() {
     });
 
     testWidgets('Skip, then Mark as due, each one tap behind Correct this', (tester) async {
-      final p = await bills(tester, state: 'paid-other');
+      final p = await bills(tester, state: 'paid-other', paid: true);
 
       await correct(tester, 'Internet');
       await p.tap('Skip');
@@ -124,7 +156,7 @@ void main() {
     });
 
     testWidgets('Forget asks first, then deletes the record', (tester) async {
-      final p = await bills(tester, state: 'marked-due');
+      final p = await bills(tester, state: 'marked-due', paid: true);
 
       await correct(tester, 'Phone');
       await p.tap('Forget');
@@ -180,7 +212,7 @@ void main() {
     testWidgets('an edit somebody beat is a 409, said plainly, and the month re-reads', (
       tester,
     ) async {
-      final p = await bills(tester);
+      final p = await bills(tester, paid: true);
       final reads = p.server.served.where((s) => s.startsWith('GET /api/bills?')).length;
 
       await p.tapTooltip('Actions for Phone');
@@ -224,7 +256,7 @@ void main() {
     });
 
     testWidgets("unmapping removes the charge rule, not the bill's history", (tester) async {
-      final p = await bills(tester, state: 'income-deleted');
+      final p = await bills(tester, state: 'income-deleted', paid: true);
 
       await tapVisible(tester, find.text('Unmap').first);
 
@@ -235,7 +267,7 @@ void main() {
 
   group('the heading', () {
     testWidgets("tapping a bill's or an income source's name opens its actions", (tester) async {
-      final p = await bills(tester);
+      final p = await bills(tester, paid: true);
 
       await tapVisible(tester, find.text('Phone').first);
       expect(find.text('Actions for Phone'), findsOneWidget);
@@ -249,7 +281,7 @@ void main() {
     });
 
     testWidgets("an occurrence's and a paycheck's buttons stay their own", (tester) async {
-      final p = await bills(tester);
+      final p = await bills(tester, paid: true);
 
       await correct(tester, 'Internet');
       expect(find.text('Actions for Internet'), findsNothing);
@@ -273,7 +305,7 @@ void main() {
 
     testWidgets('reads as one button that says it opens actions, the ⋮ after it', (tester) async {
       final semantics = tester.ensureSemantics();
-      await bills(tester);
+      await bills(tester, paid: true);
 
       await revealIn(tester, find.text('Phone').first);
       expect(
@@ -289,7 +321,7 @@ void main() {
 
     testWidgets('VoiceOver hears the hint after the label', (tester) async {
       final semantics = tester.ensureSemantics();
-      await bills(tester);
+      await bills(tester, paid: true);
 
       await revealIn(tester, find.text('Phone').first);
       expect(
@@ -301,7 +333,7 @@ void main() {
 
     testWidgets('a VIEWER’s heading is not a button', (tester) async {
       final semantics = tester.ensureSemantics();
-      await bills(tester, state: 'viewer', who: 'viewer');
+      await bills(tester, state: 'viewer', who: 'viewer', paid: true);
 
       await revealIn(tester, find.text('Phone').first);
       expect(tester.getSemantics(find.text('Phone').first), isNot(isSemantics(hasTapAction: true)));

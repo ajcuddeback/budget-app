@@ -45,6 +45,12 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario('bills-paid-fold', bothThemes, (tester, v) async {
+    final phone = await billsPhone(tester, v);
+    await revealIn(tester, find.textContaining('Paid ('));
+    return phone;
+  }),
+
   Scenario('bills-owed', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v);
     await scrollTo(tester, 'Owed');
@@ -81,6 +87,7 @@ final List<Scenario> scenarios = [
 
   Scenario('bills-correct-this', bothThemes, (tester, v) async {
     final phone = await billsPhone(tester, v);
+    await tapVisible(tester, find.textContaining('Paid ('));
     await scrollTo(tester, 'Phone');
     await tapVisible(tester, below(tester, find.text('Correct this'), 'Phone'));
     return phone;
@@ -96,6 +103,7 @@ final List<Scenario> scenarios = [
 
   Scenario('bills-paid-from', [light, dark, large], (tester, v) async {
     final phone = await billsPhone(tester, v, state: 'paid-from');
+    await tapVisible(tester, find.textContaining('Paid ('));
     await scrollTo(tester, 'Phone');
     return phone;
   }),

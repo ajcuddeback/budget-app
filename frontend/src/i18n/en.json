@@ -610,6 +610,7 @@
   "bills.forgetHeading": "Forget what was recorded?",
   "bills.forgetMessage": "This removes what was recorded for that date, so it reads as planned again. It is not the same as marking it due: that is you saying it is unpaid, and this is saying nothing at all.",
   "bills.forgetRecordedMessage": "This removes what was recorded for that date, so it reads as planned again, and deletes the transaction this payment recorded in {account}.",
+  "bills.paidFold": "Paid ({count}) · {amount}",
   "bills.retiredHeading": "Retired bills",
   "bills.retiredNote": "These are not listed in new months, and everything recorded against them is kept.",
   "bills.income.heading": "Income",

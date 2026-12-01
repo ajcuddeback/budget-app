@@ -187,6 +187,8 @@ test.describe('bills and income, as an owner', () => {
   test('shows both figures when a bill was paid for other than its plan', async ({ page, ui }) => {
     await page.goto('/bills');
 
+    // A fully paid bill is folded into the Paid line until it is opened.
+    await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
     const phone = billNamed(page, 'Phone');
     // $163.10 paid against a $120 plan that allows $22 of variation, so the app says so rather
     // than letting it pass as ordinary.

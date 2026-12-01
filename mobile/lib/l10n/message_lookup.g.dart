@@ -387,6 +387,7 @@ String? lookupMessage(
     'bills.owed.open' => l.bills_owed_open,
     'bills.owed.total' => l.bills_owed_total,
     'bills.paidDate' => l.bills_paidDate,
+    'bills.paidFold' => l.bills_paidFold(a('count'), a('amount')),
     'bills.paidFrom' => l.bills_paidFrom,
     'bills.paidFromArchived' => l.bills_paidFromArchived(a('account')),
     'bills.paidFromArchivedAsk' => l.bills_paidFromArchivedAsk(a('account')),

@@ -275,6 +275,8 @@ test('@doc retiring, restoring and deleting a bill', async ({ page, doc }) => {
   doc.guide('add-a-bill');
 
   await page.goto('/bills');
+  // Phone is fully paid this month, so it sits behind the Paid line.
+  await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
   const phone = bill(page, 'Phone');
   await doc.capture(
     'bill-actions',
@@ -384,7 +386,9 @@ test('@doc a bill paid from an account', async ({ page, doc }) => {
   doc.guide('mark-a-bill-paid');
 
   await page.goto('/bills');
-  const rent = bill(page, 'Rent').first();
+  // Fully paid bills are folded into the Paid line.
+  await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
+  const rent = page.locator('.bill').filter({ has: page.locator('.row-title', { hasText: /^Rent$/ }) });
   await doc.capture(
     'paid-from-row',
     'The Rent row tagged Paid, with Paid from Everyday Checking beside the date it was paid.',
@@ -429,6 +433,7 @@ test('@doc a bill that is overdue, and one paid for more than budgeted', async (
     focus: bill(page, 'Council tax'),
   });
 
+  await page.getByRole('button', { name: /^Paid \(\d+\)/ }).click();
   await doc.capture(
     'surprising',
     'The Phone bill row showing Budgeted and Paid side by side, tagged Not what was budgeted.',

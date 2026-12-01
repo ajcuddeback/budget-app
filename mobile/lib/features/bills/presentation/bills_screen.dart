@@ -31,6 +31,7 @@ import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/year_month.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl show Bidi, NumberFormat;
@@ -819,6 +820,22 @@ class _BillsCard extends StatelessWidget {
         : page.active.where((b) => b.paidFromAccountId == group.accountId).toList();
     final retired = page.retired;
     Money money(String wire) => Money.fromWire(wire, page.currency);
+    // Bills with something to do, then those with nothing due; the settled ones fold into one line.
+    final settled = active.where(_isSettled).toList();
+    final listed = [
+      ...active.where((b) => !_isSettled(b) && b.occurrences.isNotEmpty),
+      ...active.where((b) => b.occurrences.isEmpty),
+    ];
+    Widget block(Bill bill) => _BillBlock(
+      bill: bill,
+      canWrite: canWrite,
+      busy: busy,
+      locale: locale,
+      onActions: () => onBillActions(bill),
+      onMarkPaid: (o) => onMarkPaid(bill, o),
+      onCorrect: (o) => onCorrect(bill, o),
+      onUnmap: (m) => onUnmap(bill, m),
+    );
     return PlanCard(
       title: l.bills_heading,
       action: canWrite && active.isNotEmpty
@@ -878,16 +895,15 @@ class _BillsCard extends StatelessWidget {
               ),
             ],
           ],
-          for (final bill in active)
-            _BillBlock(
-              bill: bill,
-              canWrite: canWrite,
-              busy: busy,
-              locale: locale,
-              onActions: () => onBillActions(bill),
-              onMarkPaid: (o) => onMarkPaid(bill, o),
-              onCorrect: (o) => onCorrect(bill, o),
-              onUnmap: (m) => onUnmap(bill, m),
+          for (final bill in listed) block(bill),
+          if (settled.isNotEmpty)
+            _PaidFold(
+              key: const ValueKey('paid-fold'),
+              title: l.bills_paidFold(
+                '${settled.length}',
+                context.money(Money(_paidActuals(settled), page.currency)),
+              ),
+              children: [for (final bill in settled) block(bill)],
             ),
         ],
         if (retired.isNotEmpty) ...[
@@ -915,6 +931,72 @@ class _BillsCard extends StatelessWidget {
                   : const [],
             ),
         ],
+      ],
+    );
+  }
+}
+
+/// Every occurrence this month is paid or skipped: nothing more to do for the bill.
+bool _isSettled(Bill bill) =>
+    bill.occurrences.isNotEmpty &&
+    bill.occurrences.every(
+      (o) => o.status == OccurrenceStatus.paid || o.status == OccurrenceStatus.skipped,
+    );
+
+/// What the settled bills came to: the paid actuals, a skipped row counting nothing.
+Decimal _paidActuals(List<Bill> bills) => [
+  for (final bill in bills)
+    for (final o in bill.occurrences)
+      if (o.status == OccurrenceStatus.paid) parseWireAmount(o.actualAmount ?? o.expectedAmount),
+].fold(Decimal.zero, (sum, amount) => sum + amount);
+
+/// "Paid (3) · $40.50": the settled bills, folded away until asked for.
+class _PaidFold extends StatefulWidget {
+  const _PaidFold({required this.title, required this.children, super.key});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  State<_PaidFold> createState() => _PaidFoldState();
+}
+
+class _PaidFoldState extends State<_PaidFold> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          margin: const EdgeInsetsDirectional.only(top: SpaceTokens.s3),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.divider)),
+          ),
+          child: Semantics(
+            container: true,
+            button: true,
+            expanded: _open,
+            child: InkWell(
+              onTap: () => setState(() => _open = !_open),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Icon(_open ? Icons.expand_less : Icons.expand_more, color: c.muted),
+                    const SizedBox(width: SpaceTokens.s2),
+                    Expanded(
+                      child: Text(widget.title, style: Theme.of(context).textTheme.titleSmall),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (_open) ...widget.children,
       ],
     );
   }

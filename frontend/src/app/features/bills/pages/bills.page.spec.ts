@@ -231,6 +231,8 @@ describe('BillsPage', () => {
       bills?: readonly Bill[];
       income?: readonly IncomeSource[];
       summary?: PeriodSummary;
+      /** Open the folded Paid line, for tests about a bill whose rows are all settled. */
+      paidOpen?: boolean;
     } = {},
   ): Promise<ComponentFixture<BillsPageComponent>> {
     auth = fakeAuth({
@@ -276,6 +278,10 @@ describe('BillsPage', () => {
     await TestBed.inject(I18nService).use('en-GB');
     const fixture = TestBed.createComponent(BillsPageComponent);
     await settle(fixture);
+    if (options.paidOpen) {
+      buttonNamedOrNull(root(fixture), /^\s*Paid \(/)?.click();
+      await settle(fixture);
+    }
     return fixture;
   }
 
@@ -606,6 +612,7 @@ describe('BillsPage', () => {
 
   it('shows both figures for a payment that surprised', async () => {
     const fixture = await render({
+      paidOpen: true,
       bills: [
         {
           ...RENT,
@@ -634,6 +641,7 @@ describe('BillsPage', () => {
 
   it('shows one figure for a payment that did not surprise', async () => {
     const fixture = await render({
+      paidOpen: true,
       bills: [
         {
           ...RENT,
@@ -654,6 +662,7 @@ describe('BillsPage', () => {
     expect(buttonNamedOrNull(projectedRow, /Forget/)).toBeNull();
 
     const recorded = await render({
+      paidOpen: true,
       bills: [{ ...RENT, occurrences: [due({ status: 'SKIPPED', recorded: true, version: 0 })] }],
     });
     const recordedRow = occurrenceRows(recorded)[0];
@@ -664,6 +673,7 @@ describe('BillsPage', () => {
 
   it('does not offer to mark a skipped occurrence paid where the tag says it is skipped', async () => {
     const fixture = await render({
+      paidOpen: true,
       bills: [{ ...RENT, occurrences: [due({ status: 'SKIPPED', recorded: true, version: 0 })] }],
     });
     const row = occurrenceRows(fixture)[0];
@@ -679,6 +689,7 @@ describe('BillsPage', () => {
 
   it('shows a skipped amount as not counting rather than silently', async () => {
     const fixture = await render({
+      paidOpen: true,
       bills: [{ ...RENT, occurrences: [due({ status: 'SKIPPED', recorded: true, version: 0 })] }],
     });
     const row = occurrenceRows(fixture)[0];
@@ -687,6 +698,42 @@ describe('BillsPage', () => {
     // counting towards the month, and a line through it alone is invisible to a screen reader.
     expect(row.textContent).toContain('not counted this month');
     expect(row.querySelector('.pair-amount.is-discounted')).not.toBeNull();
+  });
+
+  it('folds bills with nothing left to do into one line, and opens and closes it', async () => {
+    const settled = (id: string, name: string, status: 'PAID' | 'SKIPPED', actual: string | null) =>
+      ({
+        ...RENT,
+        id,
+        name,
+        occurrences: [due({ billId: id, status, actualAmount: actual })],
+      }) satisfies Bill;
+    const fixture = await render({
+      bills: [
+        settled('p1', 'Water', 'PAID', '30.5000'),
+        VET,
+        settled('p2', 'Gym', 'SKIPPED', null),
+        RENT,
+        settled('p3', 'Phone', 'PAID', '10.0000'),
+      ],
+    });
+    const listed = () =>
+      Array.from(root(fixture).querySelectorAll('.bill .row-title')).map((t) => t.textContent);
+
+    // Unpaid first, then the bill with nothing due; the settled three are out of the list.
+    expect(listed()).toEqual(['Rent', 'Vet']);
+    const fold = buttonNamedOrNull(root(fixture), /^\s*Paid \(3\)/);
+    expect(fold?.textContent?.trim()).toBe('Paid (3) · £40.50');
+    expect(fold?.getAttribute('aria-expanded')).toBe('false');
+
+    fold?.click();
+    await settle(fixture);
+    expect(listed()).toEqual(['Rent', 'Vet', 'Water', 'Gym', 'Phone']);
+    expect(fold?.getAttribute('aria-expanded')).toBe('true');
+
+    fold?.click();
+    await settle(fixture);
+    expect(listed()).toEqual(['Rent', 'Vet']);
   });
 
   it('keeps the one-tap action in the open for an occurrence that is actually due', async () => {
@@ -714,6 +761,7 @@ describe('BillsPage', () => {
 
   it('says what forgetting is, and is not, before doing it', async () => {
     const fixture = await render({
+      paidOpen: true,
       bills: [{ ...RENT, occurrences: [due({ status: 'PAID', recorded: true, version: 0 })] }],
     });
     bills.forget.mockReturnValue(of(undefined));
