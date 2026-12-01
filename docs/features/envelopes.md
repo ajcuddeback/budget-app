@@ -164,7 +164,10 @@ every month?**.
 An entry carries `paidFromAccountId` and `paidFromAccountName` — the account its linked
 transaction is in — and `recordedTransaction`. "Paid with" (`paidFromAccountId` with an amount)
 writes the entry and a spending transaction in that account in one save, filed under the
-envelope's category; the pair then stays in step as `money-flow.md` "Linked pairs" says.
+envelope's category; the pair then stays in step as `money-flow.md` "Linked pairs" says. So does
+an entry put in the envelope from an existing transaction: when that transaction's date moves to
+another month the entry moves to that month's copy of the envelope, or the save is refused with
+`409 envelope-missing-in-month`. An entry's `envelopeId` can therefore change.
 
 An entry's path names its envelope as well as the entry: an entry of the right household but the
 wrong envelope is still the wrong entry for the request that asked for it, and the server answers

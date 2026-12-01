@@ -343,6 +343,29 @@ describe('TransactionsPage', () => {
     expect(text(fixture)).toContain('Tesco');
   });
 
+  it('says which envelope has no copy in the month a date was moved to, and keeps the old date', async () => {
+    const fixture = await render({ transactions: [SHOP] });
+    service.update.mockReturnValue(
+      throwError(() =>
+        apiError(409, 'envelope-missing-in-month', { envelope: 'Groceries', period: '2026-10' }),
+      ),
+    );
+
+    buttonNamed(root(fixture), /Edit/).click();
+    await settle(fixture);
+    const date = root(fixture).querySelector<HTMLInputElement>('#transaction-date')!;
+    date.value = '2026-10-28';
+    date.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    buttonNamed(root(fixture), /Save/).click();
+    await settle(fixture);
+
+    expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
+      'Groceries has no envelope in October 2026. Take this out of the envelope first, or add one to October 2026.',
+    );
+    expect(text(fixture)).toContain('Tesco');
+  });
+
   it('says nothing matches when a filter is set, and nothing is recorded when none is', async () => {
     const empty = await render({ transactions: [], ledgerOverrides: { totalElements: 0 } });
     expect(text(empty)).toContain('Nothing recorded yet');

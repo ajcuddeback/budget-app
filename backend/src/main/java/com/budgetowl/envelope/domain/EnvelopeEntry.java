@@ -53,10 +53,11 @@ public class EnvelopeEntry implements HouseholdOwned {
     private UUID householdId;
 
     /**
-     * Fixed at creation. Moving an entry between envelopes changes two remaining figures at once;
-     * the user deletes it and logs it where they meant.
+     * Changes only when the purchase the entry follows moves to another month, and then to that
+     * month's copy of the same envelope ({@link #moveTo}). A person never re-files an entry: moving
+     * it changes two remaining figures at once, so they delete it and log it where they meant.
      */
-    @Column(name = "envelope_id", nullable = false, updatable = false)
+    @Column(name = "envelope_id", nullable = false)
     private UUID envelopeId;
 
     @Column(name = "date", nullable = false)
@@ -226,6 +227,15 @@ public class EnvelopeEntry implements HouseholdOwned {
 
     public long version() {
         return version;
+    }
+
+    /** Files the entry under another envelope of the same household. */
+    public void moveTo(Envelope target) {
+        Objects.requireNonNull(target, "target");
+        if (!target.householdId().equals(householdId)) {
+            throw new IllegalArgumentException("an entry stays in its own household");
+        }
+        this.envelopeId = target.id();
     }
 
     public void on(LocalDate newDate) {

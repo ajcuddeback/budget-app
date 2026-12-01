@@ -145,6 +145,10 @@ the total at the bottom of the page says so instead of inventing a number.
 Select **Edit** on the transaction, change whatever's wrong, and select **Save**. Anything you
 don't touch stays as it was.
 
+If the transaction is in an envelope, its entry follows the new date and amount. A date in another
+month moves the entry to that month's envelope of the same name; if there isn't one, Budget Owl
+tells you which envelope and month and doesn't save the change.
+
 Select **Delete** to remove it entirely. Budget Owl asks first, and tells you the account balance
 will go back to what it was. You can't undo it, but you can record it again.
 

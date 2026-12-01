@@ -7814,6 +7814,12 @@ abstract class AppLocalizations {
   /// **'As many envelopes repeat every month as a household can hold. Stop one repeating first.'**
   String get error_envelope_limit_reached;
 
+  /// Web en.json "error.envelope-missing-in-month".
+  ///
+  /// In en, this message translates to:
+  /// **'{envelope} has no envelope in {month}. Take this out of the envelope first, or add one to {month}.'**
+  String error_envelope_missing_in_month(String envelope, String month);
+
   /// Web en.json "error.envelope-period-past".
   ///
   /// In en, this message translates to:

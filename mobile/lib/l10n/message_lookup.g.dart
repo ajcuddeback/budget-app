@@ -1301,6 +1301,7 @@ String? lookupMessage(
     'error.current-password-incorrect' => l.error_current_password_incorrect,
     'error.debt-balance-from-account' => l.error_debt_balance_from_account,
     'error.envelope-limit-reached' => l.error_envelope_limit_reached,
+    'error.envelope-missing-in-month' => l.error_envelope_missing_in_month(a('envelope'), a('month')),
     'error.envelope-period-past' => l.error_envelope_period_past,
     'error.forbidden' => l.error_forbidden,
     'error.generic' => l.error_generic,

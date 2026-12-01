@@ -4715,6 +4715,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'As many envelopes repeat every month as a household can hold. Stop one repeating first.';
 
   @override
+  String error_envelope_missing_in_month(String envelope, String month) {
+    return '$envelope has no envelope in $month. Take this out of the envelope first, or add one to $month.';
+  }
+
+  @override
   String get error_envelope_period_past =>
       'A repeat can only stop from this month on. Earlier months keep their envelope.';
 

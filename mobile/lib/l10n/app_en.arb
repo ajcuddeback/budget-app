@@ -7237,6 +7237,18 @@
   "@error_envelope_limit_reached": {
     "description": "Web en.json \"error.envelope-limit-reached\"."
   },
+  "error_envelope_missing_in_month": "{envelope} has no envelope in {month}. Take this out of the envelope first, or add one to {month}.",
+  "@error_envelope_missing_in_month": {
+    "description": "Web en.json \"error.envelope-missing-in-month\".",
+    "placeholders": {
+      "envelope": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "error_envelope_period_past": "A repeat can only stop from this month on. Earlier months keep their envelope.",
   "@error_envelope_period_past": {
     "description": "Web en.json \"error.envelope-period-past\"."

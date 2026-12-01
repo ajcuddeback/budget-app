@@ -113,6 +113,11 @@ A row carries what it fulfils: `envelope` (`envelopeId`, `entryId`, `name`, `per
 (`billId`, `name`, `dueDate`), each null when there is none. `envelopeId` on `POST` files money
 leaving in that envelope in the same save; either both are written or neither (`money-flow.md`).
 
+A `PATCH` of `date` or `amount` on a transaction that is in an envelope carries its entry with it,
+across months too, or is refused with `409 envelope-missing-in-month` (`money-flow.md`, "Linked
+pairs"). The web and the phone say which envelope and month from the error's `envelope` and
+`period`.
+
 `payeeName`, `categoryId` and `note` are three-way on `PATCH`: absent leaves the value, `null`
 clears it, a value sets it. Without that, a client patching an amount would silently clear all
 three.

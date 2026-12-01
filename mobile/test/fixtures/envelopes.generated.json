@@ -13556,6 +13556,29 @@
     }
   }, {
     "state" : "put-in",
+    "method" : "PATCH",
+    "path" : "/api/transactions/txn-2026-08-18-everyday-checking-23-8000",
+    "auth" : "owner",
+    "request" : {
+      "date" : "2026-06-18",
+      "version" : 0
+    },
+    "status" : 409,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/envelope-missing-in-month",
+      "title" : "This envelope has no copy in that month",
+      "status" : 409,
+      "detail" : "This envelope has no copy in that month.",
+      "instance" : "/api/transactions/{id}",
+      "code" : "envelope-missing-in-month",
+      "correlationId" : "fixture-correlation",
+      "params" : {
+        "envelope" : "Eating Out",
+        "period" : "2026-06"
+      }
+    }
+  }, {
+    "state" : "put-in",
     "method" : "POST",
     "path" : "/api/transactions",
     "auth" : "owner",

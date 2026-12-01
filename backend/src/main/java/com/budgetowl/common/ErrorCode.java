@@ -109,6 +109,14 @@ public enum ErrorCode {
     ENVELOPE_ARCHIVED("envelope-archived", 409, "This envelope is archived"),
 
     /**
+     * A transaction in an envelope cannot move to a month in which the envelope has no copy. The
+     * entry would stay behind in the old month, counting spending the transaction no longer dates
+     * there. Params: {@code envelope} (its name) and {@code period} ({@code 2026-11}).
+     */
+    ENVELOPE_MISSING_IN_MONTH(
+            "envelope-missing-in-month", 409, "This envelope has no copy in that month"),
+
+    /**
      * At most 100 envelopes repeat every month at once (ADR-0051): each one can be copied into
      * every month a read reaches, so the count bounds what one read writes.
      */

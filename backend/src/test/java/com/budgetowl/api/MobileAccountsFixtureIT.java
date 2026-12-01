@@ -584,6 +584,13 @@ class MobileAccountsFixtureIT extends ApiTestBase {
                 "{\"transactionId\":\"%s\"}".formatted(kitchen));
         record.in("put-in");
         readEnvelopes(record, you, open);
+        // A month with no Eating Out envelope: the date change is refused and nothing moves.
+        record.send(
+                you,
+                "PATCH",
+                "/api/transactions/" + kitchen,
+                "{\"date\":\"2026-06-18\",\"version\":%d}"
+                        .formatted(version(owner, "/api/transactions/" + kitchen)));
 
         record.sendThen(
                 "recorded-in-envelope",

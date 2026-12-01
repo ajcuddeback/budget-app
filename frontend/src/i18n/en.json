@@ -31,6 +31,7 @@
   "error.validation-failed.withdrawal": "Money taken out of a goal isn't recorded from an account.",
   "error.envelope-limit-reached": "As many envelopes repeat every month as a household can hold. Stop one repeating first.",
   "error.envelope-period-past": "A repeat can only stop from this month on. Earlier months keep their envelope.",
+  "error.envelope-missing-in-month": "{envelope} has no envelope in {month}. Take this out of the envelope first, or add one to {month}.",
   "error.malformed-request": "That request could not be understood. Reload the page and try again.",
   "error.password-unacceptable.too-short": "That password is too short. Use at least {minimumLength} characters.",
   "error.password-unacceptable.too-long": "That password is too long. Use at most {maximumBytes} bytes.",
