@@ -267,7 +267,15 @@ public class TransactionService {
             case Change.SetTo<String> written -> transaction.annotate(written.value());
         }
         if (changes.status() != null) {
-            transaction.markAs(status(changes.status()));
+            TransactionStatus requested = status(changes.status());
+            // A closed statement period is reconciliation's to reopen, and a caller can never set
+            // RECONCILED itself, so neither end of that move is available here.
+            if (transaction.status() == TransactionStatus.RECONCILED
+                    || requested == TransactionStatus.RECONCILED) {
+                throw new ConflictException(
+                        ErrorCode.CONFLICT, "a reconciled transaction's status cannot be changed");
+            }
+            transaction.markAs(requested);
         }
         keepRecordingEntryInStep(householdId, transaction, account);
 

@@ -68,6 +68,13 @@ final class TransactionsWriter {
     return true;
   }
 
+  /// "Mark cleared": only the status, with the version as read, so an edit elsewhere is a `409`.
+  Future<void> markCleared(Transaction row) => _write(
+    'PATCH',
+    '/api/transactions/${Uri.encodeComponent(row.id)}',
+    {'version': row.version, 'status': TransactionStatus.cleared.wire},
+  );
+
   /// One transaction, for opening it from the plan item it paid ("Paid from …").
   Future<Transaction> get(String id) async {
     try {

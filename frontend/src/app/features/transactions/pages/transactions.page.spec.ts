@@ -287,6 +287,47 @@ describe('TransactionsPage', () => {
     expect(root(fixture).querySelectorAll('.row-actions').length).toBe(0);
   });
 
+  describe('Mark cleared', () => {
+    const PENDING: Transaction = { ...SHOP, id: 't3', status: 'PENDING', version: 5 };
+    const markCleared = (fixture: ComponentFixture<TransactionsPage>): HTMLButtonElement =>
+      buttonNamed(root(fixture), /Mark cleared/);
+
+    it('is offered on a pending row only, and sends just the status and version', async () => {
+      const fixture = await render({ transactions: [SHOP, PENDING] });
+      service.update.mockReturnValue(of({ ...PENDING, status: 'CLEARED', version: 6 }));
+
+      expect(
+        Array.from(root(fixture).querySelectorAll('button')).filter((b) =>
+          /Mark cleared/.test(b.textContent ?? ''),
+        ).length,
+      ).toBe(1);
+
+      markCleared(fixture).click();
+      await settle(fixture);
+
+      expect(service.update).toHaveBeenCalledWith('t3', { version: 5, status: 'CLEARED' });
+      expect(text(fixture)).toContain('Marked as cleared.');
+    });
+
+    it('is not offered to a viewer', async () => {
+      const fixture = await render({ role: 'VIEWER', transactions: [PENDING] });
+
+      expect(text(fixture)).not.toContain('Mark cleared');
+    });
+
+    it('says why and reloads the ledger when the version was stale', async () => {
+      const fixture = await render({ transactions: [PENDING] });
+      service.update.mockReturnValue(throwError(() => apiError(409, 'stale-version')));
+      const loads = service.list.mock.calls.length;
+
+      markCleared(fixture).click();
+      await settle(fixture);
+
+      expect(service.list.mock.calls.length).toBeGreaterThan(loads);
+      expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
+    });
+  });
+
   it('keeps the list and explains itself when a delete is refused', async () => {
     const fixture = await render();
     service.remove.mockReturnValue(throwError(() => apiError(409, 'conflict')));

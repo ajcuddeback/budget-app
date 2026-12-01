@@ -7394,6 +7394,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Transactions are what actually happened in your accounts. Put one in an envelope to count it against your plan.';
 
   @override
+  String get transactions_markCleared => 'Mark cleared';
+
+  @override
+  String get transactions_markClearedDone => 'Marked as cleared.';
+
+  @override
+  String transactions_markClearedFor(String payee) {
+    return 'Mark $payee cleared';
+  }
+
+  @override
   String get transactions_mixedCurrencies => 'No total — this page mixes currencies.';
 
   @override

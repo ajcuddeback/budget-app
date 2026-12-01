@@ -111,6 +111,23 @@ Spending you've already recorded can still go in an envelope.
    The envelope's **left** figure goes down. The account doesn't change — the money had already
    left it.
 
+## Mark a pending transaction cleared
+
+When something you recorded as **Pending** has gone through, you can tell Budget Owl in one step.
+
+1. Find the transaction marked **Pending** and select **Mark cleared**.
+
+   ![A pending Greenfield Market purchase, with its Mark cleared button circled.](../images/record-a-transaction--mark-cleared.png)
+
+   **Mark cleared** appears only on pending transactions, and only if you can make changes in your
+   household. On the phone it's on the row, under the amount.
+
+   The **Pending** label goes away and you see "Marked as cleared." The account's balance doesn't
+   change: a pending transaction already counts towards it.
+
+If someone else changed the same transaction a moment earlier, you'll be told, and the list
+shows what it looks like now. Select **Mark cleared** again if it's still pending.
+
 ## What you'll notice
 
 **Your balances come from what you record.** You tell Budget Owl the balance an account started

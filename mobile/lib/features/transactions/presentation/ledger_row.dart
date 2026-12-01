@@ -35,6 +35,7 @@ class LedgerRow extends StatelessWidget {
     required this.transaction,
     required this.showAccount,
     this.onTap,
+    this.onMarkCleared,
     this.first = false,
     this.last = false,
     super.key,
@@ -43,6 +44,9 @@ class LedgerRow extends StatelessWidget {
   final Transaction transaction;
   final bool showAccount;
   final VoidCallback? onTap;
+
+  /// "Mark cleared", offered on a pending row to someone who may write. Null: not offered.
+  final VoidCallback? onMarkCleared;
   final bool first;
   final bool last;
 
@@ -105,71 +109,96 @@ class LedgerRow extends StatelessWidget {
       child: Material(
         color: c.card,
         borderRadius: shape,
-        child: InkWell(
-          borderRadius: shape,
-          onTap: onTap,
-          child: Semantics(
-            button: onTap != null,
-            label:
-                '${rowTitle(context, t)}, $amount, $secondary, ${context.date(t.date)}'
-                '${badges.isEmpty ? '' : ', ${badges.join(', ')}'}'
-                '${fulfils.isEmpty ? '' : ', ${fulfils.join(', ')}'}',
-            excludeSemantics: true,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: SpaceTokens.s4,
-                  vertical: SpaceTokens.s3,
-                ),
-                child: _layout(
-                  // Large text: the amount moves under the payee rather than squeezing the
-                  // payee's name into a column one word wide (rows grow, never clip).
-                  stacked: MediaQuery.textScalerOf(context).scale(1) > 1.5,
-                  avatar: avatar,
-                  details: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(rowTitle(context, t), style: text.titleMedium),
-                      Text(
-                        secondary,
-                        style: text.bodySmall?.copyWith(
-                          color: t.needsCategory ? palette.needsCategory : c.muted,
-                          fontWeight: t.needsCategory ? FontWeight.w600 : null,
-                        ),
-                      ),
-                      if (t.note != null)
-                        Text(t.note!, style: text.bodySmall?.copyWith(color: c.muted)),
-                      if (fulfils.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
-                          child: Wrap(
-                            spacing: SpaceTokens.s2,
-                            runSpacing: SpaceTokens.s1,
-                            children: [for (final chip in fulfils) Tag(chip)],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              borderRadius: shape,
+              onTap: onTap,
+              child: Semantics(
+                button: onTap != null,
+                label:
+                    '${rowTitle(context, t)}, $amount, $secondary, ${context.date(t.date)}'
+                    '${badges.isEmpty ? '' : ', ${badges.join(', ')}'}'
+                    '${fulfils.isEmpty ? '' : ', ${fulfils.join(', ')}'}',
+                excludeSemantics: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: SpaceTokens.s4,
+                      vertical: SpaceTokens.s3,
+                    ),
+                    child: _layout(
+                      // Large text: the amount moves under the payee rather than squeezing the
+                      // payee's name into a column one word wide (rows grow, never clip).
+                      stacked: MediaQuery.textScalerOf(context).scale(1) > 1.5,
+                      avatar: avatar,
+                      details: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(rowTitle(context, t), style: text.titleMedium),
+                          Text(
+                            secondary,
+                            style: text.bodySmall?.copyWith(
+                              color: t.needsCategory ? palette.needsCategory : c.muted,
+                              fontWeight: t.needsCategory ? FontWeight.w600 : null,
+                            ),
                           ),
-                        ),
-                    ],
-                  ),
-                  figure: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        amount,
-                        textDirection: context.amountDirection,
-                        style: text.titleMedium?.copyWith(
-                          color: incoming ? palette.incoming : c.text,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                          if (t.note != null)
+                            Text(t.note!, style: text.bodySmall?.copyWith(color: c.muted)),
+                          if (fulfils.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+                              child: Wrap(
+                                spacing: SpaceTokens.s2,
+                                runSpacing: SpaceTokens.s1,
+                                children: [for (final chip in fulfils) Tag(chip)],
+                              ),
+                            ),
+                        ],
                       ),
-                      for (final badge in badges)
-                        Text(badge, style: text.labelSmall?.copyWith(color: c.accentText)),
-                    ],
+                      figure: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            amount,
+                            textDirection: context.amountDirection,
+                            style: text.titleMedium?.copyWith(
+                              color: incoming ? palette.incoming : c.text,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          for (final badge in badges)
+                            Text(badge, style: text.labelSmall?.copyWith(color: c.accentText)),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            // Outside the row's tap and semantics, which hide everything beneath them, and on a
+            // line of its own so it never narrows the payee or the amount.
+            if (onMarkCleared != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: SpaceTokens.s2),
+                  child: Semantics(
+                    button: true,
+                    label: l.transactions_markClearedFor(rowTitle(context, t)),
+                    excludeSemantics: true,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+                      onPressed: onMarkCleared,
+                      icon: const Icon(Icons.check, size: 18),
+                      label: Text(l.transactions_markCleared),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

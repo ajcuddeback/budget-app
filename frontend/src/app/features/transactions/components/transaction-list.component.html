@@ -170,6 +170,21 @@
                 {{ 'transactions.putInEnvelope' | t }}
               </button>
             }
+            @if (transaction.status === 'PENDING') {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [attr.aria-label]="
+                  'transactions.markClearedFor'
+                    | t: { payee: transaction.payeeName ?? transaction.accountName }
+                "
+                [disabled]="busyId() === transaction.id"
+                (click)="markClearedRequested.emit(transaction)"
+              >
+                <span aria-hidden="true">✓</span>
+                {{ 'transactions.markCleared' | t }}
+              </button>
+            }
             @if (!transaction.categoryId && !transaction.transfer) {
               <button
                 type="button"

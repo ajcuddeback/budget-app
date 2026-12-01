@@ -11152,6 +11152,23 @@
   "@transactions_lede": {
     "description": "Web en.json \"transactions.lede\"."
   },
+  "transactions_markCleared": "Mark cleared",
+  "@transactions_markCleared": {
+    "description": "Web en.json \"transactions.markCleared\"."
+  },
+  "transactions_markClearedDone": "Marked as cleared.",
+  "@transactions_markClearedDone": {
+    "description": "Web en.json \"transactions.markClearedDone\"."
+  },
+  "transactions_markClearedFor": "Mark {payee} cleared",
+  "@transactions_markClearedFor": {
+    "description": "Web en.json \"transactions.markClearedFor\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_mixedCurrencies": "No total — this page mixes currencies.",
   "@transactions_mixedCurrencies": {
     "description": "Web en.json \"transactions.mixedCurrencies\"."

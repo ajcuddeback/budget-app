@@ -1918,6 +1918,19 @@ class DemoFixtureIT extends ApiTestBase {
                 {"version":0,"note":"weekly shop"}
                 """);
 
+        // ---- the shop settles: one tap on Mark cleared sends only the status.
+        record.in("categorised");
+        record.sendThen(
+                "cleared",
+                owner,
+                "PATCH",
+                "/api/transactions/" + demo.row("pending-groceries"),
+                """
+                {"version":1,"status":"CLEARED"}
+                """);
+        record.in("cleared");
+        readTheLedger(record, owner, demo);
+
         // ---- move money, correct it, delete it.
         record.in("categorised");
         ApiResponse moved =

@@ -12295,6 +12295,24 @@ abstract class AppLocalizations {
   /// **'Transactions are what actually happened in your accounts. Put one in an envelope to count it against your plan.'**
   String get transactions_lede;
 
+  /// Web en.json "transactions.markCleared".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark cleared'**
+  String get transactions_markCleared;
+
+  /// Web en.json "transactions.markClearedDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as cleared.'**
+  String get transactions_markClearedDone;
+
+  /// Web en.json "transactions.markClearedFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {payee} cleared'**
+  String transactions_markClearedFor(String payee);
+
   /// Web en.json "transactions.mixedCurrencies".
   ///
   /// In en, this message translates to:

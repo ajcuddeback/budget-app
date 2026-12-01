@@ -46,6 +46,8 @@ export class TransactionListComponent {
   readonly editRequested = output<Transaction>();
   readonly deleteRequested = output<Transaction>();
   readonly categoriseRequested = output<Transaction>();
+  /** "Mark cleared", on a pending row. The page sends only the status. */
+  readonly markClearedRequested = output<Transaction>();
   /** Both carry the leg; the page resolves the pair it belongs to. */
   readonly transferEditRequested = output<Transaction>();
   readonly transferDeleteRequested = output<Transaction>();

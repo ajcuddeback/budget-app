@@ -80,6 +80,19 @@ test('@doc what a transaction pays for, and putting one in an envelope', async (
   );
 });
 
+test('@doc marking a pending transaction cleared', async ({ page, doc }) => {
+  doc.guide('record-a-transaction');
+
+  await page.goto('/transactions');
+  const pending = page.locator('.ledger-row').filter({ hasText: 'Pending' });
+  await expect(pending).toHaveCount(1);
+  await doc.capture(
+    'mark-cleared',
+    'A pending Greenfield Market purchase, with its Mark cleared button circled.',
+    { focus: pending, highlight: pending.getByRole('button', { name: /Mark .* cleared/ }) },
+  );
+});
+
 test('@doc the work queue for transactions that need a category', async ({ page, doc }) => {
   doc.guide('give-a-transaction-a-category');
 

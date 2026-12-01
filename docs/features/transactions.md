@@ -59,6 +59,11 @@ derived from it, envelopes draw down against it, bills match to it, and reportin
 10. **Everything a person types starts `CLEARED`.** They watched it happen and are the authority on
    whether it did. `PENDING` is for something expected to settle; `RECONCILED` is set by
    reconciliation, which has no slice yet, never by a user toggling it.
+11. **A pending row is cleared in one step.** **Mark cleared** is a `PATCH` of `status: CLEARED`
+   with the `version` read, so it needs write access (`VIEWER` gets `403`) and a stale version is
+   `409 stale-version`. It is offered only on `PENDING` rows. A `RECONCILED` row's status cannot be
+   changed through `PATCH` (`409`), and `RECONCILED` cannot be set (`400`). A pending row already
+   counts towards the balance, so clearing moves no figure.
 
 ## Data model
 

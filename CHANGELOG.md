@@ -13,6 +13,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ### What's new
 
+- A pending transaction has a **Mark cleared** button on the web and the phone. Nothing to do on upgrade; the server accepts it with the existing update call.
 - Time zone is a dropdown, and it's on the phone too.
 - Accounts are grouped by type — current accounts, savings, credit cards, cash, investments — on the web and the phone, with a total on a group that holds several accounts.
 
