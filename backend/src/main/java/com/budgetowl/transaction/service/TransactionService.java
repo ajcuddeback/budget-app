@@ -21,6 +21,7 @@ import com.budgetowl.common.web.PageResponse;
 import com.budgetowl.envelope.domain.EnvelopeEntry;
 import com.budgetowl.envelope.persistence.EnvelopeEntryRepository;
 import com.budgetowl.envelope.persistence.FiledEntry;
+import com.budgetowl.envelope.service.EntryPlacement;
 import com.budgetowl.goal.persistence.FundingContribution;
 import com.budgetowl.goal.persistence.GoalContributionRepository;
 import com.budgetowl.household.domain.Household;
@@ -48,6 +49,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -81,10 +83,12 @@ import org.springframework.transaction.annotation.Transactional;
  *       an error, and that is the single biggest difference between a budget somebody keeps using
  *       and one they abandon.
  *   <li><b>The account cannot be edited.</b> See {@link TransactionChanges}.
- *   <li><b>A transaction an envelope entry recorded is one purchase with it</b> ("Paid with",
- *       docs/features/money-flow.md). Its date, amount and payee are kept the same on both, and
- *       deleting either deletes both. A transaction a bill payment recorded is deleted when the
- *       payment is undone; deleting it here leaves the payment standing, no longer linked.
+ *   <li><b>A transaction in an envelope keeps its entry in step</b> (docs/features/money-flow.md,
+ *       "Linked pairs"): a new date, amount or payee reaches the entry, and a date in another month
+ *       moves it to that month's copy of the envelope. One an entry recorded ("Paid with") is one
+ *       purchase with it, and deleting either deletes both. A transaction a bill payment recorded
+ *       is deleted when the payment is undone; deleting it here leaves the payment standing, no
+ *       longer linked.
  * </ul>
  *
  * <p><b>Nothing here logs an amount, a payee or a note.</b> Audit lines carry ids only. An amount
@@ -102,6 +106,7 @@ public class TransactionService {
     private final PayeeService payeeService;
     private final MembershipService memberships;
     private final EnvelopeEntryRepository envelopeEntries;
+    private final EntryPlacement placement;
     private final BillOccurrenceRepository billOccurrences;
     private final CardItemPaymentRepository cardItems;
     private final GoalContributionRepository goalContributions;
@@ -114,6 +119,7 @@ public class TransactionService {
             PayeeService payeeService,
             MembershipService memberships,
             EnvelopeEntryRepository envelopeEntries,
+            EntryPlacement placement,
             BillOccurrenceRepository billOccurrences,
             CardItemPaymentRepository cardItems,
             GoalContributionRepository goalContributions) {
@@ -124,6 +130,7 @@ public class TransactionService {
         this.payeeService = payeeService;
         this.memberships = memberships;
         this.envelopeEntries = envelopeEntries;
+        this.placement = placement;
         this.billOccurrences = billOccurrences;
         this.cardItems = cardItems;
         this.goalContributions = goalContributions;
@@ -232,6 +239,10 @@ public class TransactionService {
         Account account = requireAccount(transaction.accountId(), householdId);
         holdIfCard(householdId, account);
 
+        LocalDate previousDate = transaction.date();
+        BigDecimal previousAmount = transaction.amount();
+        UUID previousPayee = transaction.payeeId().orElse(null);
+
         if (changes.date() != null) {
             transaction.on(changes.date());
         }
@@ -267,9 +278,18 @@ public class TransactionService {
             case Change.SetTo<String> written -> transaction.annotate(written.value());
         }
         if (changes.status() != null) {
-            transaction.markAs(status(changes.status()));
+            TransactionStatus requested = status(changes.status());
+            // A closed statement period is reconciliation's to reopen, and a caller can never set
+            // RECONCILED itself, so neither end of that move is available here.
+            if (transaction.status() == TransactionStatus.RECONCILED
+                    || requested == TransactionStatus.RECONCILED) {
+                throw new ConflictException(
+                        ErrorCode.CONFLICT, "a reconciled transaction's status cannot be changed");
+            }
+            transaction.markAs(requested);
         }
-        keepRecordingEntryInStep(householdId, transaction, account);
+        keepEntryInStep(
+                householdId, transaction, account, previousDate, previousAmount, previousPayee);
 
         Transaction saved = transactions.saveAndFlush(transaction);
         log.info(
@@ -504,30 +524,51 @@ public class TransactionService {
     // ------------------------------------------------------------------------------- internals
 
     /**
-     * An entry that recorded this transaction follows its date, amount and payee: the two are one
-     * purchase, and an envelope that disagreed with its account would be wrong in one of them.
+     * The envelope entry a transaction is in follows what changed on it, whether the transaction
+     * recorded the entry ("Paid with") or was put in the envelope: the two are one purchase, and an
+     * envelope that disagreed with its account would be wrong in one of them.
+     *
+     * <ul>
+     *   <li>The date follows. Into another month, the entry moves to that month's copy of its
+     *       envelope ({@link EntryPlacement#followDate}), or the save is refused.
+     *   <li>The amount follows, in any month.
+     *   <li>The payee follows when it changed.
+     * </ul>
      *
      * @throws InvalidRequestException for an amount that is no longer money leaving the account —
      *     an envelope entry is spending, and quietly flipping it would empty the envelope
+     * @throws ConflictException {@code envelope-missing-in-month}
      */
-    private void keepRecordingEntryInStep(
-            UUID householdId, Transaction transaction, Account account) {
+    private void keepEntryInStep(
+            UUID householdId,
+            Transaction transaction,
+            Account account,
+            LocalDate previousDate,
+            BigDecimal previousAmount,
+            UUID previousPayee) {
         envelopeEntries
                 .findByTransaction(householdId, transaction.id())
-                .filter(EnvelopeEntry::recordedTransaction)
                 .ifPresent(
                         entry -> {
-                            if (transaction.amount().signum() > 0) {
+                            boolean amountChanged =
+                                    transaction.amount().compareTo(previousAmount) != 0;
+                            if (amountChanged && transaction.amount().signum() > 0) {
                                 throw new InvalidRequestException(
                                         ErrorCode.VALIDATION_FAILED,
                                         "this transaction is spending from an envelope",
                                         Map.of("field", "amount"));
                             }
-                            entry.on(transaction.date());
-                            entry.correctAmount(
-                                    Money.of(transaction.amount().negate(), account.currency()),
-                                    account.currency());
-                            entry.payTo(transaction.payeeId().orElse(null));
+                            if (!transaction.date().equals(previousDate)) {
+                                placement.followDate(entry, previousDate, transaction.date());
+                            }
+                            if (amountChanged) {
+                                entry.correctAmount(
+                                        Money.of(transaction.amount().negate(), account.currency()),
+                                        account.currency());
+                            }
+                            if (!transaction.payeeId().equals(Optional.ofNullable(previousPayee))) {
+                                entry.payTo(transaction.payeeId().orElse(null));
+                            }
                             envelopeEntries.saveAndFlush(entry);
                         });
     }

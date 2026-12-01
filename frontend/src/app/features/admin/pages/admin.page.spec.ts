@@ -81,6 +81,15 @@ const PARTNER: AdminAccount = {
   createdAt: '2026-05-20T18:30:00Z',
 };
 
+/** What `GET /api/admin/time-zones` answers, in part. */
+const ZONES = [
+  'America/Argentina/Buenos_Aires',
+  'America/New_York',
+  'Asia/Tokyo',
+  'Europe/Paris',
+  'UTC',
+];
+
 describe('AdminPage', () => {
   let auth: FakeAuth;
   const admin = {
@@ -88,6 +97,7 @@ describe('AdminPage', () => {
     settings: vi.fn(),
     updateSettings: vi.fn(),
     accounts: vi.fn(),
+    timeZones: vi.fn(),
   };
 
   async function render(
@@ -114,6 +124,7 @@ describe('AdminPage', () => {
         : of(options.instance ?? INSTANCE),
     );
     admin.settings.mockReturnValue(of(options.settings ?? FRESH));
+    admin.timeZones.mockReturnValue(of({ content: ZONES }));
     admin.accounts.mockReturnValue(
       of({
         content: [...(options.accounts ?? [ADMIN_ACCOUNT, PARTNER])],
@@ -578,16 +589,37 @@ describe('AdminPage', () => {
       expect(admin.updateSettings).not.toHaveBeenCalled();
     });
 
-    it('saves a zone typed into the picker, and refuses a name that is not a zone', async () => {
+    function choose(fixture: ComponentFixture<AdminPage>, name: string): void {
+      const select = root(fixture).querySelector<HTMLSelectElement>('#admin-time-zone')!;
+      select.value = name;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      fixture.detectChanges();
+    }
+
+    it('lists the server’s zones in a dropdown grouped by region, the held one selected', async () => {
+      const fixture = await render({ settings: { ...FRESH, timeZone: 'Europe/Paris' } });
+      const select = root(fixture).querySelector<HTMLSelectElement>('#admin-time-zone')!;
+
+      expect(select.value).toBe('Europe/Paris');
+      expect(
+        [...select.querySelectorAll('optgroup')].map((group) => group.getAttribute('label')),
+      ).toEqual(['America', 'Asia', 'Europe']);
+      expect(
+        [...select.querySelectorAll('optgroup[label="America"] option')].map((o) => o.textContent),
+      ).toEqual([
+        expect.stringContaining('America/Argentina/Buenos_Aires'),
+        expect.stringContaining('America/New_York'),
+      ]);
+      expect(select.querySelector('option[value="UTC"]')).not.toBeNull();
+      expect(buttonNamed(root(fixture), 'Set time zone').disabled).toBe(true);
+    });
+
+    it('saves the zone picked, and only once it differs from the held one', async () => {
       const fixture = await render({ settings: UTC });
       admin.updateSettings.mockReturnValue(of({ ...UTC, timeZone: 'Asia/Tokyo', version: 8 }));
 
-      typeInto(root(fixture), '#admin-time-zone', 'Mars/Olympus_Mons');
-      fixture.detectChanges();
-      expect(buttonNamed(root(fixture), 'Set time zone').disabled).toBe(true);
-
-      typeInto(root(fixture), '#admin-time-zone', 'Asia/Tokyo');
-      fixture.detectChanges();
+      choose(fixture, 'Asia/Tokyo');
+      expect(buttonNamed(root(fixture), 'Set time zone').disabled).toBe(false);
       buttonNamed(root(fixture), 'Set time zone').click();
       await settle(fixture);
 
@@ -595,6 +627,27 @@ describe('AdminPage', () => {
         timeZone: 'Asia/Tokyo',
         version: UTC.version,
       } satisfies UpdateSettingsRequest);
+      expect(text(fixture)).toContain('Time zone saved: Asia/Tokyo.');
+    });
+
+    it('says why a save was refused, and keeps the held zone', async () => {
+      const fixture = await render({ settings: UTC });
+      admin.updateSettings.mockReturnValue(throwError(() => apiError(400, 'validation-failed')));
+
+      choose(fixture, 'Asia/Tokyo');
+      buttonNamed(root(fixture), 'Set time zone').click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
+      expect(text(fixture)).not.toContain('Time zone saved');
+    });
+
+    it('still shows a held zone the server no longer lists', async () => {
+      const fixture = await render({ settings: { ...FRESH, timeZone: 'Asia/Calcutta' } });
+
+      expect(root(fixture).querySelector<HTMLSelectElement>('#admin-time-zone')!.value).toBe(
+        'Asia/Calcutta',
+      );
     });
 
     it('offers no picker to a server that does not have one', async () => {

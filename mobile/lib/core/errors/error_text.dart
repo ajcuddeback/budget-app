@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/l10n/message_lookup.g.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:intl/intl.dart';
 
 /// The sentence a person is shown for [error], in their language.
@@ -31,6 +32,8 @@ String errorText(AppLocalizations l, AppError error, String locale) {
     'minimumLength': number('minimumLength'),
     'maximumBytes': number('maximumBytes'),
     'maximumMonths': number('maximumMonths'),
+    'envelope': error.params['envelope'] is String ? error.params['envelope']! as String : '',
+    'month': monthText(error.params['period'] as String?, locale),
     'minutes': durationText(l, error.retryAfterSeconds ?? 0, locale),
   };
   final reason = error.reason;

@@ -6,6 +6,7 @@ import com.budgetowl.admin.web.AdminRequests.UpdateSettingsRequest;
 import com.budgetowl.admin.web.AdminResponses.AccountsResponse;
 import com.budgetowl.admin.web.AdminResponses.InstanceResponse;
 import com.budgetowl.admin.web.AdminResponses.SettingsResponse;
+import com.budgetowl.admin.web.AdminResponses.TimeZonesResponse;
 import com.budgetowl.auth.service.TransportAuthentication;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -65,6 +66,11 @@ public class AdminController {
                                 body.metalPricesEnabled(),
                                 body.timeZone(),
                                 body.version())));
+    }
+
+    @GetMapping("/time-zones")
+    TimeZonesResponse timeZones(TransportAuthentication caller) {
+        return new TimeZonesResponse(admin.timeZoneNames(caller.userId()));
     }
 
     @GetMapping("/users")

@@ -224,6 +224,11 @@ describe('AdminService', () => {
     const accounts = http.expectOne('/api/admin/users');
     expect(accounts.request.method).toBe('GET');
     accounts.flush({ content: [], total: 0 });
+
+    service.timeZones().subscribe();
+    const zones = http.expectOne('/api/admin/time-zones');
+    expect(zones.request.method).toBe('GET');
+    zones.flush({ content: [] });
   });
 
   it('sends a changed secret in the body of a PATCH, never in the URL', () => {

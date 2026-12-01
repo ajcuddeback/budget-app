@@ -61,6 +61,19 @@ that already existed (put in an envelope, a check-in's charge).
 - **Envelope entry + the transaction "Paid with" recorded** are one purchase. Changing the date,
   amount or payee on either changes both; deleting either deletes both. A transaction made into
   money arriving is refused while it is in an envelope.
+- **An entry put in an envelope from an existing transaction** follows that transaction's edits
+  too: its amount, its payee when the payee changed, and its date. Deleting either leaves the
+  other, as below.
+- **A date in another month moves the entry** to that month's copy of the same envelope: the same
+  repeat if it has one (its missing copies are written first, as listing the month does), else the
+  unarchived envelope of the same name and category. With none, the save is refused (`409
+  envelope-missing-in-month`, params `envelope` and `period`) and nothing is written.
+- **Only what the transaction set follows it.** An entry's date follows only if it equalled the
+  transaction's old date; an entry put in an envelope with a date of its own keeps it. The entry
+  moves months only if its envelope was the old date's month; one filed in a neighbouring month on
+  purpose (ADR-0031) keeps its envelope and its date. Editing the date on the envelope side of a
+  "Paid with" entry obeys the same rule; one merely put in an envelope may carry its own date, and
+  editing it there leaves the transaction alone.
 - **Bill payment + the transaction "Paid from" recorded.** Re-stating the payment keeps the
   transaction in step (an older phone that sends no account keeps the link); naming another
   account moves it. **Mark as due**, **Skip** and **Forget** delete it. Deleting the transaction

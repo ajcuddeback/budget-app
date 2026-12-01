@@ -80,6 +80,12 @@ You need an envelope. If you haven't set one up, start with
    Changing the amount, date or who it was with on an entry logged with **Paid with** changes its
    transaction too, and the other way round.
 
+   The same goes for a transaction you put in an envelope: change its date or amount on the
+   transactions page and the entry follows. If you move its date into another month, the entry goes
+   to that month's copy of the same envelope. If that month has no such envelope, Budget Owl says
+   so and changes nothing — take the entry out of the envelope first, or add the envelope to that
+   month.
+
 ## When you go over
 
 10. An envelope you've overspent shows a **negative** figure and the word **over**.

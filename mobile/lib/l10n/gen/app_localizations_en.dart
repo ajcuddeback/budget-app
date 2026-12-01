@@ -135,6 +135,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your role in this household is read-only, so someone else will need to add them.';
 
   @override
+  String get accounts_group_CASH => 'Cash';
+
+  @override
+  String get accounts_group_CHECKING => 'Current accounts';
+
+  @override
+  String get accounts_group_CREDIT_CARD => 'Credit cards';
+
+  @override
+  String get accounts_group_INVESTMENT => 'Investments';
+
+  @override
+  String get accounts_group_SAVINGS => 'Savings';
+
+  @override
+  String get accounts_group_unknown => 'Other';
+
+  @override
+  String get accounts_groupTotal => 'Total';
+
+  @override
   String get accounts_heading => 'Your accounts';
 
   @override
@@ -473,6 +494,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_status_unknown => 'Unknown status';
 
   @override
+  String get admin_timeZone_choose => 'Choose a time zone';
+
+  @override
   String get admin_timeZone_fromDevice =>
       'Set from this device\'s time zone. Change it here if it is not right.';
 
@@ -481,6 +505,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_timeZone_label => 'Time zone';
+
+  @override
+  String get admin_timeZone_noMatch => 'No time zone matches.';
 
   @override
   String get admin_timeZone_note =>
@@ -493,6 +520,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String admin_timeZone_saved(String zone) {
     return 'Time zone saved: $zone.';
   }
+
+  @override
+  String get admin_timeZone_search => 'Search time zones';
 
   @override
   String get admin_title => 'Administration';
@@ -4685,6 +4715,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'As many envelopes repeat every month as a household can hold. Stop one repeating first.';
 
   @override
+  String error_envelope_missing_in_month(String envelope, String month) {
+    return '$envelope has no envelope in $month. Take this out of the envelope first, or add one to $month.';
+  }
+
+  @override
   String get error_envelope_period_past =>
       'A repeat can only stop from this month on. Earlier months keep their envelope.';
 
@@ -7362,6 +7397,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactions_lede =>
       'Transactions are what actually happened in your accounts. Put one in an envelope to count it against your plan.';
+
+  @override
+  String get transactions_markCleared => 'Mark cleared';
+
+  @override
+  String get transactions_markClearedDone => 'Marked as cleared.';
+
+  @override
+  String transactions_markClearedFor(String payee) {
+    return 'Mark $payee cleared';
+  }
 
   @override
   String get transactions_mixedCurrencies => 'No total — this page mixes currencies.';

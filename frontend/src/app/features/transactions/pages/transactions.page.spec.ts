@@ -287,6 +287,47 @@ describe('TransactionsPage', () => {
     expect(root(fixture).querySelectorAll('.row-actions').length).toBe(0);
   });
 
+  describe('Mark cleared', () => {
+    const PENDING: Transaction = { ...SHOP, id: 't3', status: 'PENDING', version: 5 };
+    const markCleared = (fixture: ComponentFixture<TransactionsPage>): HTMLButtonElement =>
+      buttonNamed(root(fixture), /Mark cleared/);
+
+    it('is offered on a pending row only, and sends just the status and version', async () => {
+      const fixture = await render({ transactions: [SHOP, PENDING] });
+      service.update.mockReturnValue(of({ ...PENDING, status: 'CLEARED', version: 6 }));
+
+      expect(
+        Array.from(root(fixture).querySelectorAll('button')).filter((b) =>
+          /Mark cleared/.test(b.textContent ?? ''),
+        ).length,
+      ).toBe(1);
+
+      markCleared(fixture).click();
+      await settle(fixture);
+
+      expect(service.update).toHaveBeenCalledWith('t3', { version: 5, status: 'CLEARED' });
+      expect(text(fixture)).toContain('Marked as cleared.');
+    });
+
+    it('is not offered to a viewer', async () => {
+      const fixture = await render({ role: 'VIEWER', transactions: [PENDING] });
+
+      expect(text(fixture)).not.toContain('Mark cleared');
+    });
+
+    it('says why and reloads the ledger when the version was stale', async () => {
+      const fixture = await render({ transactions: [PENDING] });
+      service.update.mockReturnValue(throwError(() => apiError(409, 'stale-version')));
+      const loads = service.list.mock.calls.length;
+
+      markCleared(fixture).click();
+      await settle(fixture);
+
+      expect(service.list.mock.calls.length).toBeGreaterThan(loads);
+      expect(root(fixture).querySelector('[role="alert"]')).not.toBeNull();
+    });
+  });
+
   it('keeps the list and explains itself when a delete is refused', async () => {
     const fixture = await render();
     service.remove.mockReturnValue(throwError(() => apiError(409, 'conflict')));
@@ -299,6 +340,29 @@ describe('TransactionsPage', () => {
     await settle(fixture);
 
     // A refused write must not empty a screen full of money.
+    expect(text(fixture)).toContain('Tesco');
+  });
+
+  it('says which envelope has no copy in the month a date was moved to, and keeps the old date', async () => {
+    const fixture = await render({ transactions: [SHOP] });
+    service.update.mockReturnValue(
+      throwError(() =>
+        apiError(409, 'envelope-missing-in-month', { envelope: 'Groceries', period: '2026-10' }),
+      ),
+    );
+
+    buttonNamed(root(fixture), /Edit/).click();
+    await settle(fixture);
+    const date = root(fixture).querySelector<HTMLInputElement>('#transaction-date')!;
+    date.value = '2026-10-28';
+    date.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    buttonNamed(root(fixture), /Save/).click();
+    await settle(fixture);
+
+    expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
+      'Groceries has no envelope in October 2026. Take this out of the envelope first, or add one to October 2026.',
+    );
     expect(text(fixture)).toContain('Tesco');
   });
 

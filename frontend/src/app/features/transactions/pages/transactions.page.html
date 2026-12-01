@@ -171,6 +171,7 @@
             [envelopeCurrency]="baseCurrency()"
             (editRequested)="openEdit($event)"
             (categoriseRequested)="openEdit($event)"
+            (markClearedRequested)="markCleared($event)"
             (deleteRequested)="askToDelete($event)"
             (transferEditRequested)="openTransferEdit($event)"
             (transferDeleteRequested)="askToDeleteTransfer($event)"

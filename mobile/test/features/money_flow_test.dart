@@ -179,6 +179,31 @@ void main() {
       expect(find.text(l.transactions_fulfilsEnvelope('Eating Out')), findsOneWidget);
     });
 
+    testWidgets('a purchase in an envelope cannot move to a month the envelope has no copy in, '
+        'and the sheet says so', (tester) async {
+      final (server, _, _) = await open(tester, 'envelopes', 'put-in');
+
+      await tap(tester, 'Corner Kitchen');
+      await tap(tester, 'Edit');
+      await tapVisible(tester, find.byIcon(Icons.calendar_today_outlined));
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, '06/18/2026');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.widgetWithText(FilledButton, l.common_save));
+
+      expect(writes(server), ['PATCH /api/transactions/txn-2026-08-18-everyday-checking-23-8000']);
+      expect(
+        find.text(
+          'Eating Out has no envelope in June 2026. Take this out of the envelope first, or add '
+          'one to June 2026.',
+        ),
+        findsOneWidget,
+      );
+      expect(server.state, 'put-in', reason: 'nothing was written');
+    });
+
     testWidgets('a row already in an envelope is not offered Put in envelope', (tester) async {
       await open(tester, 'envelopes', 'paid-with');
 

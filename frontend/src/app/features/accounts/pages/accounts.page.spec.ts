@@ -139,12 +139,58 @@ describe('AccountsPage', () => {
     const fixture = await render();
 
     expect(rows(fixture)).toHaveLength(2);
-    expect(rows(fixture)[0].textContent).toContain('Chase •4412');
-    expect(rows(fixture)[0].textContent).toContain('Credit card');
-    expect(rows(fixture)[0].textContent).toContain('-£425.50');
+    expect(rows(fixture)[1].textContent).toContain('Chase •4412');
+    expect(rows(fixture)[1].textContent).toContain('Credit card');
+    expect(rows(fixture)[1].textContent).toContain('-£425.50');
     // No digits, no bullet — and nothing from the server was pre-joined (ADR-0023).
-    expect(rows(fixture)[1].textContent).toContain('Savings');
-    expect(rows(fixture)[1].textContent).not.toContain('•');
+    expect(rows(fixture)[0].textContent).toContain('Savings');
+    expect(rows(fixture)[0].textContent).not.toContain('•');
+  });
+
+  it('groups under a heading per type held, in reading order, totalling where it adds something', async () => {
+    const amex: Account = {
+      ...CHASE,
+      id: 'b1',
+      name: 'Amex',
+      lastFour: null,
+      balance: '-100.0000',
+    };
+    const current: Account = { ...SAVINGS, id: 'b2', name: 'Current', type: 'CHECKING' };
+    const fixture = await render({ accounts: [amex, CHASE, SAVINGS, current] });
+
+    const headings = Array.from(root(fixture).querySelectorAll('.type-title')).map((h) =>
+      h.textContent?.trim(),
+    );
+    expect(headings).toEqual(['Current accounts', 'Savings', 'Credit cards']);
+    // Within a group, by name.
+    expect(rows(fixture).map((r) => r.querySelector('.row-title')?.textContent?.trim())).toEqual([
+      'Current',
+      'Savings',
+      'Amex',
+      'Chase •4412',
+    ]);
+    // Only the two cards are worth a total; one account would repeat its own row. They are owed,
+    // so the total reads negative like the rows do. One currency: no currency subtotal.
+    const totals = root(fixture).querySelectorAll('.type-total');
+    expect(totals).toHaveLength(1);
+    expect(totals[0].textContent).toContain('-£525.50');
+    expect(root(fixture).querySelectorAll('.group-subtotal')).toHaveLength(0);
+  });
+
+  it('shows no type total when the currency holds a single type', async () => {
+    const second: Account = { ...SAVINGS, id: 'b3', name: 'Rainy day' };
+    const fixture = await render({ accounts: [SAVINGS, second] });
+
+    expect(root(fixture).querySelectorAll('.type-title')).toHaveLength(1);
+    expect(root(fixture).querySelectorAll('.type-total')).toHaveLength(0);
+  });
+
+  it('keeps the type groups inside each currency when there are two', async () => {
+    const fixture = await render({ accounts: [CHASE, SAVINGS, BERLIN] });
+
+    const groups = Array.from(root(fixture).querySelectorAll('.currency-group'));
+    expect(groups).toHaveLength(2);
+    expect(groups[1].querySelectorAll('.type-title')).toHaveLength(2);
   });
 
   it('shows the balance the server computed, not the opening balance it was given', async () => {
@@ -421,7 +467,7 @@ describe('AccountsPage', () => {
     const fixture = await render({ accounts: [CHASE, SAVINGS] });
     service.archive.mockReturnValue(of({ ...CHASE, archived: true, version: 4 }));
 
-    buttonNamed(rows(fixture)[0], 'Archive').click();
+    buttonNamed(rows(fixture)[1], 'Archive').click();
     await settle(fixture);
     expect(dialog(fixture).textContent).toContain('Archive Chase?');
     expect(dialog(fixture).textContent).toContain('keeps its history, hides it from lists');

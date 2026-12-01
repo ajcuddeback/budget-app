@@ -28,6 +28,7 @@
               </h3>
               <app-time-zone-picker
                 [zone]="current.timeZone"
+                [zones]="zoneNames()"
                 [busy]="zoneSaving()"
                 [error]="zoneError()"
                 [saved]="zoneSaved()"

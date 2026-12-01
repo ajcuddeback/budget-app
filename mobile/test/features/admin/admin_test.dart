@@ -1,9 +1,12 @@
 import 'package:budget_owl/core/config/app_version.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
+import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/features/admin/data/admin_repository.dart';
+import 'package:budget_owl/features/admin/domain/admin.dart';
 import 'package:budget_owl/features/admin/presentation/admin_screen.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,7 +139,10 @@ void main() {
 
       expect(writes(server), ['PATCH /api/admin/settings']);
       expect(server.state, 'registration-open');
-      expect(recorded('household'), {'registrationOpen': true, 'version': 0});
+      expect(recorded('household', then: 'registration-open'), {
+        'registrationOpen': true,
+        'version': 0,
+      });
       expect(find.text('Saved.'), findsOneWidget);
     });
 
@@ -344,6 +350,119 @@ void main() {
       expect(writes(server), isEmpty);
     });
   });
+
+  group('the time zone', () {
+    Override deviceZone(String? name) => deviceTimeZoneProvider.overrideWithValue(() async => name);
+
+    testWidgets('is a row under This instance, saying none is chosen yet', (tester) async {
+      final (server, _) = await openConsole(tester);
+
+      expect(find.text('Time zone'), findsWidgets);
+      expect(find.text('Choose a time zone'), findsOneWidget);
+      expect(find.textContaining('Today and this month follow this zone'), findsOneWidget);
+      expect(writes(server), isEmpty);
+      // The list is read when the picker opens, not before.
+      expect(server.served.where((s) => s.contains('time-zones')), isEmpty);
+    });
+
+    testWidgets('opens a searchable list from the server, by region, and saves the one picked', (
+      tester,
+    ) async {
+      final (server, _) = await openFromMore(tester, 'Admin', overrides: [deviceZone(null)]);
+
+      await tapVisible(tester, find.text('Time zone').last);
+      expect(server.served, contains('GET /api/admin/time-zones'));
+      expect(find.text('Search time zones'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextField, 'Search time zones'), 'tokyo');
+      await tester.pumpAndSettle();
+      expect(find.text('Asia'), findsOneWidget);
+      expect(find.text('Tokyo'), findsOneWidget);
+      expect(find.text('Paris'), findsNothing);
+      await tester.tap(find.text('Tokyo'));
+      await settle(tester);
+
+      expect(writes(server), ['PATCH /api/admin/settings']);
+      expect(server.state, 'zone-picked');
+      expect(recorded('household', then: 'zone-picked'), {'timeZone': 'Asia/Tokyo', 'version': 0});
+      expect(find.text('Time zone saved: Asia/Tokyo.'), findsOneWidget);
+      expect(find.text('Asia/Tokyo'), findsOneWidget);
+    });
+
+    testWidgets('a search that matches nothing says so', (tester) async {
+      await openFromMore(tester, 'Admin', overrides: [deviceZone(null)]);
+
+      await tapVisible(tester, find.text('Time zone').last);
+      await tester.enterText(find.widgetWithText(TextField, 'Search time zones'), 'zzzz');
+      await tester.pumpAndSettle();
+
+      expect(find.text('No time zone matches.'), findsOneWidget);
+    });
+
+    testWidgets('takes this device’s zone once, when none was ever chosen, and says so', (
+      tester,
+    ) async {
+      final (server, _) = await openFromMore(
+        tester,
+        'Admin',
+        overrides: [deviceZone('America/New_York')],
+      );
+
+      expect(writes(server), ['PATCH /api/admin/settings']);
+      expect(server.state, 'zone-from-device');
+      expect(recorded('household', then: 'zone-from-device'), {
+        'timeZone': 'America/New_York',
+        'version': 0,
+      });
+      expect(find.textContaining("Set from this device's time zone."), findsOneWidget);
+      expect(find.text('America/New_York'), findsOneWidget);
+    });
+
+    testWidgets('leaves a zone that was chosen alone', (tester) async {
+      final (server, _) = await openFromMore(
+        tester,
+        'Admin',
+        state: 'zone-picked',
+        overrides: [deviceZone('America/New_York')],
+      );
+
+      expect(find.text('Asia/Tokyo'), findsOneWidget);
+      expect(writes(server), isEmpty);
+    });
+
+    testWidgets('says why a save was refused, and does not try again', (tester) async {
+      final (server, _) = await openFromMore(
+        tester,
+        'Admin',
+        overrides: [deviceZone('Mars/Olympus_Mons')],
+      );
+
+      expect(writes(server), ['PATCH /api/admin/settings']);
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.textContaining("Set from this device's time zone."), findsNothing);
+      expect(find.text('Choose a time zone'), findsOneWidget);
+    });
+
+    testWidgets('is hidden from a server that does not send one', (tester) async {
+      final (server, _) = await openFromMore(
+        tester,
+        'Admin',
+        overrides: [
+          deviceZone('America/New_York'),
+          settingsProvider.overrideWith(_OlderServer.new),
+        ],
+      );
+
+      expect(find.text('Time zone'), findsNothing);
+      expect(find.text('Choose a time zone'), findsNothing);
+      expect(writes(server), isEmpty);
+    });
+  });
+}
+
+/// What `GET /api/admin/settings` is from a server a release behind: no `timeZone` at all.
+final class _OlderServer extends SettingsResource {
+  @override
+  InstanceSettings decode(JsonMap json) => super.decode({...json}..remove('timeZone'));
 }
 
 /// Text that is **drawn** containing [value]: a `Text` or `RichText`. An obscured field's

@@ -387,6 +387,19 @@ export const DEMO_INSTANCE_SETTINGS = {
   version: 3,
 } as const;
 
+/** `GET /api/admin/time-zones`, in part: the regions the picker groups by. */
+export const DEMO_TIME_ZONES = [
+  'America/Chicago',
+  'America/Los_Angeles',
+  'America/New_York',
+  'Asia/Kolkata',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+  'Europe/London',
+  'Europe/Paris',
+  'UTC',
+] as const;
+
 /**
  * The same instance with a provider configured and an `OWNER`'s sign-in through it on record.
  *

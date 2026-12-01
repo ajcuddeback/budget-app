@@ -1,5 +1,5 @@
 import { addAmounts } from '../../../core/money';
-import { Account } from './account.models';
+import { ACCOUNT_TYPES, Account } from './account.models';
 
 /**
  * One currency's accounts and their subtotal.
@@ -11,6 +11,14 @@ export interface CurrencyGroup {
   currency: string;
   accounts: readonly Account[];
   subtotal: string | null;
+  types: readonly TypeGroup[];
+}
+
+/** One type's accounts within a currency, and their total in that currency (`null` as above). */
+export interface TypeGroup {
+  type: string;
+  accounts: readonly Account[];
+  total: string | null;
 }
 
 /**
@@ -42,6 +50,33 @@ export function orderedByName(accounts: readonly Account[]): readonly Account[] 
   });
 }
 
+/**
+ * Within one currency, the accounts by type in the order people read them (`ACCOUNT_TYPES`), only
+ * the types held. A type this client does not know sorts last. Accounts keep their order.
+ */
+function groupByType(accounts: readonly Account[]): readonly TypeGroup[] {
+  const rank = (type: string): number => {
+    const at = (ACCOUNT_TYPES as readonly string[]).indexOf(type);
+    return at < 0 ? ACCOUNT_TYPES.length : at;
+  };
+  const byType = new Map<string, Account[]>();
+  for (const account of accounts) {
+    const group = byType.get(account.type);
+    if (group) {
+      group.push(account);
+    } else {
+      byType.set(account.type, [account]);
+    }
+  }
+  return [...byType.entries()]
+    .sort(([left], [right]) => rank(left) - rank(right))
+    .map(([type, members]) => ({
+      type,
+      accounts: members,
+      total: addAmounts(members.map((account) => account.balance)),
+    }));
+}
+
 export function groupByCurrency(accounts: readonly Account[]): readonly CurrencyGroup[] {
   const byCurrency = new Map<string, Account[]>();
   for (const account of accounts) {
@@ -58,5 +93,6 @@ export function groupByCurrency(accounts: readonly Account[]): readonly Currency
       currency,
       accounts: members,
       subtotal: addAmounts(members.map((account) => account.balance)),
+      types: groupByType(members),
     }));
 }

@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.budgetowl.instance.service.InstanceTimeZone;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -89,6 +93,47 @@ class InstanceTimeZoneIT extends ApiTestBase {
         assertThat(household.owner().get("/api/admin/settings").body())
                 .contains("\"timeZone\":null");
         assertThat(timeZone.clock().getZone()).isEqualTo(ZoneId.of("UTC"));
+    }
+
+    private static List<String> namesIn(ApiResponse response) {
+        Matcher quoted = Pattern.compile("\"([^\"]+)\"").matcher(response.body());
+        List<String> names = new ArrayList<>();
+        while (quoted.find()) {
+            names.add(quoted.group(1));
+        }
+        names.remove("content");
+        return names;
+    }
+
+    @Test
+    void the_administrator_is_offered_the_zones_the_server_accepts() {
+        Household household = seedHousehold();
+
+        ApiResponse listed = household.owner().get("/api/admin/time-zones");
+
+        assertThat(listed.status()).isEqualTo(200);
+        List<String> names = namesIn(listed);
+        assertThat(names)
+                .contains("UTC", "America/New_York", "Europe/Paris", "Asia/Tokyo")
+                .doesNotContain("US/Eastern", "Etc/GMT+5", "Z")
+                .isSorted();
+        long version = household.owner().get("/api/admin/settings").numberField("version");
+        for (String name :
+                List.of(names.getFirst(), names.get(names.size() / 2), names.getLast())) {
+            ApiResponse saved = patch(household.owner(), zoneBody("\"" + name + "\"", version));
+            assertThat(saved.status()).as(name).isEqualTo(200);
+            version = saved.numberField("version");
+        }
+        assertThat(patch(household.owner(), zoneBody("\"Etc/GMT+5\"", version)).status())
+                .isEqualTo(400);
+    }
+
+    @Test
+    void anyone_else_is_refused_the_list() {
+        Household household = seedHousehold();
+
+        assertThat(household.member().get("/api/admin/time-zones").status()).isEqualTo(403);
+        assertThat(anonymous().get("/api/admin/time-zones").status()).isEqualTo(401);
     }
 
     @Test

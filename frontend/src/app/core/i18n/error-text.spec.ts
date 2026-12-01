@@ -44,6 +44,17 @@ describe('errorMessage', () => {
     );
   });
 
+  it('names the envelope and the month a transaction could not move to', () => {
+    const error = apiError(409, 'envelope-missing-in-month', {
+      envelope: 'Groceries',
+      period: '2026-11',
+    });
+
+    expect(errorMessage(i18n, error)).toBe(
+      'Groceries has no envelope in November 2026. Take this out of the envelope first, or add one to November 2026.',
+    );
+  });
+
   it('never shows an unknown code, however it arrives', () => {
     const message = errorMessage(i18n, apiError(418, 'code-from-the-future'));
 

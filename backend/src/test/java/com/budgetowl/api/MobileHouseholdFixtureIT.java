@@ -61,6 +61,7 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
     private static final String ADMIN_INSTANCE = "/api/admin/instance";
     private static final String ADMIN_SETTINGS = "/api/admin/settings";
     private static final String ADMIN_USERS = "/api/admin/users";
+    private static final String ADMIN_TIME_ZONES = "/api/admin/time-zones";
 
     private static final String ISSUER = "https://id.example.org";
     private static final String CLIENT_ID = "budget-owl-example";
@@ -104,6 +105,26 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
             readTheHousehold(record, who);
         }
         readTheConsole(record, owner);
+        // The time zone, from "none chosen yet": the list the picker reads, then three writes the
+        // phone makes from this one state — its device's zone, a zone picked by hand, and a name
+        // the server refuses. The database is put back after each so the next starts as this did.
+        record.send(owner, "GET", ADMIN_TIME_ZONES, null);
+        record.sendThen(
+                "zone-from-device", owner, "PATCH", ADMIN_SETTINGS, zone("America/New_York"));
+        record.in("zone-from-device");
+        afterASave(record, owner);
+        readTheShell(record, owner);
+        readTheConsole(record, owner);
+        forgetTheZone();
+        record.in("household");
+        record.sendThen("zone-picked", owner, "PATCH", ADMIN_SETTINGS, zone("Asia/Tokyo"));
+        record.in("zone-picked");
+        afterASave(record, owner);
+        readTheShell(record, owner);
+        readTheConsole(record, owner);
+        forgetTheZone();
+        record.in("household");
+        record.send(owner, "PATCH", ADMIN_SETTINGS, zone("Mars/Olympus_Mons"));
         // Forced writes: a VIEWER and a MEMBER are offered none of these, and the API refuses
         // every one regardless. The phone must show the translated 403.
         record.send(viewer, "PATCH", MEMBER + grace, "{\"role\":\"VIEWER\"}");
@@ -345,6 +366,15 @@ class MobileHouseholdFixtureIT extends ApiTestBase {
     private void afterASave(MobileRecorder record, Caller who) {
         record.send(who, "GET", ADMIN_SETTINGS, null);
         record.send(who, "GET", ADMIN_INSTANCE, null);
+    }
+
+    private static String zone(String name) {
+        return "{\"timeZone\":\"%s\",\"version\":0}".formatted(name);
+    }
+
+    /** The API cannot un-choose a zone, so the story puts the row back as it seeded it. */
+    private void forgetTheZone() {
+        jdbc.update("UPDATE instance_settings SET time_zone = NULL, version = 0 WHERE id = 1");
     }
 
     private void proveTheProvider(boolean proven) {

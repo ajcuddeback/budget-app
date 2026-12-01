@@ -2,6 +2,7 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
+import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
@@ -13,6 +14,7 @@ import 'package:budget_owl/shared/widgets/grouped_row.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/write_failure.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,10 +23,10 @@ import 'package:material_ui/material_ui.dart';
 /// and every screen re-reading after a write rather than this one patching a figure.
 ///
 /// The feature's rules, as the web keeps them:
-/// - **Nothing is totalled across currencies**, and on the phone **nothing is totalled at all**:
-///   the web's per-currency subtotal is the one sum its client computes, and this app never adds
-///   two amounts (mobile-app.md, Language and money). With two currencies the rows are grouped
-///   under each code; each balance is the server's.
+/// - **Nothing is totalled across currencies.** With two currencies the rows are grouped under each
+///   code, and within a currency under a heading per type. A type's total is display arithmetic on
+///   the server's balances, shown only for a type that holds more than one account of several
+///   (otherwise it would repeat a row or the whole currency); there is no per-currency subtotal.
 /// - **Archived accounts are a separate section**, behind a toggle, muted.
 /// - **Delete is offered only where the server said the account is empty**, never inferred from
 ///   the amounts. The server refuses anything else with `409 account-not-empty`.
@@ -270,14 +272,17 @@ class _AccountsBody extends StatelessWidget {
           for (final group in groups) ...[
             // Headings only from the second currency on: one group needs no name.
             if (groups.length > 1) _CurrencyHeading(group.key),
-            for (var i = 0; i < group.value.length; i++)
-              _AccountRow(
-                account: group.value[i],
-                first: i == 0,
-                last: i == group.value.length - 1,
-                onTap: onRow,
-                canWrite: canWrite,
-              ),
+            for (final type in groupByType(group.value)) ...[
+              _TypeHeading(type.type, total: type.total),
+              for (var i = 0; i < type.accounts.length; i++)
+                _AccountRow(
+                  account: type.accounts[i],
+                  first: i == 0,
+                  last: i == type.accounts.length - 1,
+                  onTap: onRow,
+                  canWrite: canWrite,
+                ),
+            ],
           ],
         if (notShown > 0)
           Lede(notShown == 1 ? l.accounts_notShownOne : l.accounts_notShown('$notShown')),
@@ -321,6 +326,85 @@ List<MapEntry<String, List<Account>>> groupByCurrency(List<Account> accounts) {
     byCurrency.putIfAbsent(account.currency, () => []).add(account);
   }
   return byCurrency.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+}
+
+/// One currency's accounts by type, in reading order (`accountTypes`), only the types held; a type
+/// this app does not know comes last. Accounts keep their order.
+///
+/// `total` is the type's sum in that currency, and only where it adds something: a type with one
+/// account would repeat its row, and a currency with one type would repeat the whole currency.
+List<({String type, List<Account> accounts, Money? total})> groupByType(List<Account> accounts) {
+  final byType = <String, List<Account>>{};
+  for (final account in accounts) {
+    byType.putIfAbsent(account.type, () => []).add(account);
+  }
+  int rank(String type) {
+    final at = accountTypes.indexOf(type);
+    return at < 0 ? accountTypes.length : at;
+  }
+
+  final types = byType.keys.toList()..sort((a, b) => rank(a).compareTo(rank(b)));
+  return [
+    for (final type in types)
+      (
+        type: type,
+        accounts: byType[type]!,
+        total: byType[type]!.length > 1 && types.length > 1
+            ? Money(
+                byType[type]!.fold(Decimal.zero, (sum, a) => sum + a.balance.amount),
+                byType[type]!.first.currency,
+              )
+            : null,
+      ),
+  ];
+}
+
+class _TypeHeading extends StatelessWidget {
+  const _TypeHeading(this.type, {required this.total});
+
+  final String type;
+  final Money? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context).textTheme;
+    final label = context.message(accountGroupKey(type));
+    final amount = total == null ? null : context.money(total!);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SpaceTokens.s4,
+        SpaceTokens.s4,
+        SpaceTokens.s4,
+        SpaceTokens.s2,
+      ),
+      child: Semantics(
+        header: true,
+        label: amount == null ? label : '$label, ${l.accounts_groupTotal} $amount',
+        excludeSemantics: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
+                label.toUpperCase(),
+                style: theme.labelSmall?.copyWith(color: context.colors.muted),
+              ),
+            ),
+            if (amount != null)
+              Text(
+                amount,
+                textDirection: context.amountDirection,
+                style: theme.labelLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _CurrencyHeading extends StatelessWidget {

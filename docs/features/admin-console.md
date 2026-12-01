@@ -123,8 +123,9 @@ If this slice needs a column it does not have, that is a migration and an append
 | `GET`   | `/api/admin/settings` | Registration, password login, OIDC — **secret never shown** |
 | `PATCH` | `/api/admin/settings` | Partial update. Requires `version`                          |
 | `GET`   | `/api/admin/users`    | Accounts that can sign in. No financial data                |
+| `GET`   | `/api/admin/time-zones` | The zone names `timeZone` accepts, sorted: `{content}`    |
 
-All four require the instance administrator. All four are in `AuthorizationIT`'s enumerated list
+All five require the instance administrator. All five are in `AuthorizationIT`'s enumerated list
 and in the `VIEWER`/`OWNER` refusal matrix, because an authorization rule that is only in prose is
 not a rule.
 
@@ -145,11 +146,14 @@ Three blocks:
    server would call (`assets.md`, ADR-0050). The switch is stored in
    `instance_settings.metal_prices_enabled` (V40). Beside it, **Time zone**: the zone "today" and
    "this month" are read in (ADR-0053), `timeZone` in the settings `GET` and `PATCH`, stored in
-   `instance_settings.time_zone` (V45). A searchable list of IANA names, always editable. `null`
-   means none chosen yet and reads as UTC; while it is `null` the console saves the browser's zone
-   once on load and says so under the picker. The server accepts only names the tz database
-   lists (`400` otherwise), applies the new zone to the clock without a restart, and the
-   field is optional on the `PATCH`.
+   `instance_settings.time_zone` (V45). On the web a dropdown grouped by region with each zone's
+   UTC offset and a Save button; on the phone a row that opens a searchable list grouped by
+   region. Both read the same names from `GET /api/admin/time-zones` and show nothing when the
+   settings carry no `timeZone` (an older server). `null` means none chosen yet and reads as UTC;
+   while it is `null` each client saves its own device's zone once, when it opens the console
+   and the server's copy is fresh, and says so. The server accepts only the listed names (`400`
+   otherwise), applies the new zone to the clock without a restart, and the field is optional
+   on the `PATCH`.
 2. **Signing in** — registration open or closed; password login; OIDC configuration. The lockout
    rule is stated here, beside the switch it governs.
 3. **Accounts** — who can sign in, their status and when they joined. Read-only in this slice.

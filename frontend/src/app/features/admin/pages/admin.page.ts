@@ -111,6 +111,7 @@ export class AdminPage {
   protected readonly metalError = signal<ApiError | null>(null);
   protected readonly metalSavedOn = signal<boolean | null>(null);
 
+  protected readonly zoneNames = signal<readonly string[]>([]);
   protected readonly zoneSaving = signal(false);
   protected readonly zoneError = signal<ApiError | null>(null);
   protected readonly zoneSaved = signal(false);
@@ -141,7 +142,20 @@ export class AdminPage {
     } finally {
       this.loading.set(false);
     }
+    await this.loadZoneNames();
     await this.adoptDeviceZone();
+  }
+
+  /** From the server, so web and phone offer the same names. A failed read leaves the held one. */
+  private async loadZoneNames(): Promise<void> {
+    if (this.settings()?.timeZone === undefined) {
+      return;
+    }
+    try {
+      this.zoneNames.set((await firstValueFrom(this.service.timeZones())).content);
+    } catch {
+      this.zoneNames.set([]);
+    }
   }
 
   /**

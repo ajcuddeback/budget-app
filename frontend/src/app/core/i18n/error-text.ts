@@ -25,6 +25,8 @@ export function errorMessage(i18n: I18nService, error: ApiError): string {
   return i18n.t(key, {
     minimumLength: numberParam(error, 'minimumLength'),
     maximumBytes: numberParam(error, 'maximumBytes'),
+    envelope: stringParam(error, 'envelope'),
+    month: i18n.formatMonth(stringParam(error, 'period')),
     minutes: i18n.duration(error.retryAfterSeconds ?? numberParam(error, 'retryAfterSeconds')),
   });
 }
@@ -32,6 +34,11 @@ export function errorMessage(i18n: I18nService, error: ApiError): string {
 function numberParam(error: ApiError, name: string): number {
   const value = error.params[name];
   return typeof value === 'number' ? value : 0;
+}
+
+function stringParam(error: ApiError, name: string): string {
+  const value = error.params[name];
+  return typeof value === 'string' ? value : '';
 }
 
 @Pipe({ name: 'errorText', pure: false })

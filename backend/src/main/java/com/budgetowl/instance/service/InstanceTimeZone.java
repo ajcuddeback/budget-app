@@ -7,7 +7,9 @@ import com.budgetowl.instance.persistence.InstanceSettingsRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.stereotype.Component;
 
@@ -48,7 +50,10 @@ public class InstanceTimeZone implements SmartInitializingSingleton {
 
     @Override
     public void afterSingletonsInstantiated() {
-        settings.findCurrent().map(InstanceSettings::timeZone).ifPresent(this::use);
+        // A saved name was accepted when it was saved; it is read back as it is, never re-judged.
+        settings.findCurrent()
+                .map(InstanceSettings::timeZone)
+                .ifPresent(name -> this.zone = ZoneId.of(name));
     }
 
     public Clock clock() {
@@ -61,14 +66,36 @@ public class InstanceTimeZone implements SmartInitializingSingleton {
     }
 
     /**
-     * Only a region from the tz database, exactly as spelled. {@code ZoneId.of} alone would also
+     * The zones an administrator can choose, sorted: {@code UTC} and the tz database's regions
+     * ({@code Area/City}), without the {@code Etc/} and {@code SystemV/} pseudo-zones and the
+     * country-prefixed aliases ({@code US/Eastern}) of zones listed under their city. {@link
+     * #parse} accepts exactly these, so a client that lists them can never offer one that is
+     * refused.
+     */
+    public static List<String> names() {
+        return ZoneId.getAvailableZoneIds().stream()
+                .filter(InstanceTimeZone::chooseable)
+                .sorted()
+                .toList();
+    }
+
+    private static final Set<String> NOT_REGIONS =
+            Set.of("Etc", "SystemV", "US", "Canada", "Brazil", "Chile", "Mexico");
+
+    private static boolean chooseable(String name) {
+        int slash = name.indexOf('/');
+        return name.equals("UTC") || (slash > 0 && !NOT_REGIONS.contains(name.substring(0, slash)));
+    }
+
+    /**
+     * Only a region from {@link #names()}, exactly as spelled. {@code ZoneId.of} alone would also
      * take {@code +05:00}, {@code UTC+5} and {@code Z}, which are not a place and do not follow
      * daylight saving.
      *
      * @throws InvalidRequestException {@code validation-failed} for anything else
      */
     public static ZoneId parse(String name, String field) {
-        if (name == null || !ZoneId.getAvailableZoneIds().contains(name)) {
+        if (name == null || !chooseable(name) || !ZoneId.getAvailableZoneIds().contains(name)) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
                     "not a time zone name such as America/New_York",

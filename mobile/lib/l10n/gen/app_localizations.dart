@@ -308,6 +308,48 @@ abstract class AppLocalizations {
   /// **'Your role in this household is read-only, so someone else will need to add them.'**
   String get accounts_emptyReadOnly;
 
+  /// Web en.json "accounts.group.CASH".
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get accounts_group_CASH;
+
+  /// Web en.json "accounts.group.CHECKING".
+  ///
+  /// In en, this message translates to:
+  /// **'Current accounts'**
+  String get accounts_group_CHECKING;
+
+  /// Web en.json "accounts.group.CREDIT_CARD".
+  ///
+  /// In en, this message translates to:
+  /// **'Credit cards'**
+  String get accounts_group_CREDIT_CARD;
+
+  /// Web en.json "accounts.group.INVESTMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'Investments'**
+  String get accounts_group_INVESTMENT;
+
+  /// Web en.json "accounts.group.SAVINGS".
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get accounts_group_SAVINGS;
+
+  /// Web en.json "accounts.group.unknown".
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get accounts_group_unknown;
+
+  /// Web en.json "accounts.groupTotal".
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get accounts_groupTotal;
+
   /// Web en.json "accounts.heading".
   ///
   /// In en, this message translates to:
@@ -914,6 +956,12 @@ abstract class AppLocalizations {
   /// **'Unknown status'**
   String get admin_status_unknown;
 
+  /// Web en.json "admin.timeZone.choose".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time zone'**
+  String get admin_timeZone_choose;
+
   /// Web en.json "admin.timeZone.fromDevice".
   ///
   /// In en, this message translates to:
@@ -932,6 +980,12 @@ abstract class AppLocalizations {
   /// **'Time zone'**
   String get admin_timeZone_label;
 
+  /// Mobile only (l10n/mobile.en.json "admin.timeZone.noMatch").
+  ///
+  /// In en, this message translates to:
+  /// **'No time zone matches.'**
+  String get admin_timeZone_noMatch;
+
   /// Web en.json "admin.timeZone.note".
   ///
   /// In en, this message translates to:
@@ -949,6 +1003,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time zone saved: {zone}.'**
   String admin_timeZone_saved(String zone);
+
+  /// Mobile only (l10n/mobile.en.json "admin.timeZone.search").
+  ///
+  /// In en, this message translates to:
+  /// **'Search time zones'**
+  String get admin_timeZone_search;
 
   /// Web en.json "admin.title".
   ///
@@ -7754,6 +7814,12 @@ abstract class AppLocalizations {
   /// **'As many envelopes repeat every month as a household can hold. Stop one repeating first.'**
   String get error_envelope_limit_reached;
 
+  /// Web en.json "error.envelope-missing-in-month".
+  ///
+  /// In en, this message translates to:
+  /// **'{envelope} has no envelope in {month}. Take this out of the envelope first, or add one to {month}.'**
+  String error_envelope_missing_in_month(String envelope, String month);
+
   /// Web en.json "error.envelope-period-past".
   ///
   /// In en, this message translates to:
@@ -12234,6 +12300,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions are what actually happened in your accounts. Put one in an envelope to count it against your plan.'**
   String get transactions_lede;
+
+  /// Web en.json "transactions.markCleared".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark cleared'**
+  String get transactions_markCleared;
+
+  /// Web en.json "transactions.markClearedDone".
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as cleared.'**
+  String get transactions_markClearedDone;
+
+  /// Web en.json "transactions.markClearedFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {payee} cleared'**
+  String transactions_markClearedFor(String payee);
 
   /// Web en.json "transactions.mixedCurrencies".
   ///

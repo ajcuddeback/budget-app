@@ -113,6 +113,9 @@ than digging through git history.
   Do not leave decisions only in a chat transcript; the next session cannot read it.
 - **Update the feature doc in the same change** that alters the behavior it describes.
   Stale docs are worse than no docs — they get trusted.
+- **Web and phone never drift.** A user-visible feature or setting ships on both clients in the same
+  change — admin screens included. "The phone can't do X" is a problem to solve (a server endpoint,
+  a plugin), not a reason to skip it; if it truly can't be done, ask the owner before shipping one.
 - **Prefer the specialists.** `spring-api`, `angular-ui`, `persistence`, `security-auditor`,
   `test-author`, `docs-curator`, `ui-validator`, `user-docs`, `flutter-ui`. Use `security-auditor` on anything touching auth, money
   movement, or user data boundaries — including your own work.

@@ -229,6 +229,7 @@ void main() {
       expect(find.text('Greenfield Market'), findsWidgets);
       expect(find.text('Record a transaction'), findsNothing);
       expect(find.text('Move money'), findsNothing);
+      expect(find.text('Mark cleared'), findsNothing);
       await tester.tap(find.text('Metro Power').first);
       await settle(tester);
       expect(find.text('Edit'), findsNothing);
@@ -286,6 +287,24 @@ void main() {
 
       expect(server.state, 'categorised');
       expect(find.text('Transaction saved.'), findsOneWidget);
+    });
+
+    testWidgets('Mark cleared is on the pending row only and sends just the status', (
+      tester,
+    ) async {
+      final (server, _) = await signedIn(tester, state: 'categorised');
+
+      expect(find.text('Mark cleared'), findsOneWidget);
+      expect(
+        tester.getSize(find.widgetWithText(TextButton, 'Mark cleared')).height,
+        greaterThanOrEqualTo(44),
+      );
+      await tapVisible(tester, find.text('Mark cleared'));
+
+      expect(server.served, contains('PATCH /api/transactions/row-2026-08-20-acc-0001-out-92.15'));
+      expect(server.state, 'cleared');
+      expect(find.text('Marked as cleared.'), findsOneWidget);
+      expect(find.text('Mark cleared'), findsNothing);
     });
 
     testWidgets('a change made elsewhere first is a 409, said plainly, and the ledger re-reads', (

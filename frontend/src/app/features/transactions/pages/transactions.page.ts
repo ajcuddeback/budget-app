@@ -467,6 +467,22 @@ export class TransactionsPage {
     this.pendingDelete.set(transaction);
   }
 
+  /**
+   * Sends only the status. The server accepts it from a writer and refuses a stale version, in
+   * which case the ledger is reloaded so the row shows what is true now.
+   */
+  protected async markCleared(transaction: Transaction): Promise<void> {
+    await this.run(
+      transaction,
+      () =>
+        this.service.update(transaction.id, { version: transaction.version, status: 'CLEARED' }),
+      'transactions.markClearedDone',
+    );
+    if (this.actionError() !== null) {
+      await this.reloadLedger();
+    }
+  }
+
   // ------------------------------------------------------------------- envelopes (money flow)
 
   /** The record form's date moved to another month: list that month's envelopes. */

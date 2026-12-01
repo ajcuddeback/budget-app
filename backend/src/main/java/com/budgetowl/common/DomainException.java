@@ -1,5 +1,7 @@
 package com.budgetowl.common;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -28,7 +30,9 @@ public abstract class DomainException extends RuntimeException {
             ErrorCode errorCode, String developerDetail, Map<String, Object> params) {
         super(developerDetail);
         this.errorCode = Objects.requireNonNull(errorCode, "errorCode");
-        this.params = Map.copyOf(Objects.requireNonNull(params, "params"));
+        this.params =
+                Collections.unmodifiableMap(
+                        new LinkedHashMap<>(Objects.requireNonNull(params, "params")));
     }
 
     public ErrorCode errorCode() {

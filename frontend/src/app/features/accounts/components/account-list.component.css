@@ -56,3 +56,26 @@
     text-align: start;
   }
 }
+
+/* A type's heading and total, one line like the currency's but quieter: it is a level down. */
+.type-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin-block: var(--space-4) var(--space-1);
+}
+
+.type-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.type-total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}

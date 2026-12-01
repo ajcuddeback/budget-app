@@ -92,6 +92,12 @@ public class AdminService {
         return view(require());
     }
 
+    /** The zone names {@code timeZone} accepts, for the console and the phone to choose from. */
+    public List<String> timeZoneNames(UUID actorId) {
+        administrators.requireAdministrator(actorId);
+        return InstanceTimeZone.names();
+    }
+
     /** Accounts that can sign in. <b>No financial data</b>, by construction and on purpose. */
     @Transactional(readOnly = true)
     public List<UserSummary> accounts(UUID actorId) {

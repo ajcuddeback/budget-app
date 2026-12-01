@@ -111,6 +111,8 @@ public final class AdminResponses {
     }
 
     /** The accounts, with the count a client would otherwise compute and get wrong. */
+    public record TimeZonesResponse(List<String> content) {}
+
     public record AccountsResponse(List<AccountResponse> content, int total) {
 
         static AccountsResponse of(List<UserSummary> summaries) {

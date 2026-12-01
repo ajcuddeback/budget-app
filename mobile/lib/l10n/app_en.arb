@@ -162,6 +162,34 @@
   "@accounts_emptyReadOnly": {
     "description": "Web en.json \"accounts.emptyReadOnly\"."
   },
+  "accounts_group_CASH": "Cash",
+  "@accounts_group_CASH": {
+    "description": "Web en.json \"accounts.group.CASH\"."
+  },
+  "accounts_group_CHECKING": "Current accounts",
+  "@accounts_group_CHECKING": {
+    "description": "Web en.json \"accounts.group.CHECKING\"."
+  },
+  "accounts_group_CREDIT_CARD": "Credit cards",
+  "@accounts_group_CREDIT_CARD": {
+    "description": "Web en.json \"accounts.group.CREDIT_CARD\"."
+  },
+  "accounts_group_INVESTMENT": "Investments",
+  "@accounts_group_INVESTMENT": {
+    "description": "Web en.json \"accounts.group.INVESTMENT\"."
+  },
+  "accounts_group_SAVINGS": "Savings",
+  "@accounts_group_SAVINGS": {
+    "description": "Web en.json \"accounts.group.SAVINGS\"."
+  },
+  "accounts_group_unknown": "Other",
+  "@accounts_group_unknown": {
+    "description": "Web en.json \"accounts.group.unknown\"."
+  },
+  "accounts_groupTotal": "Total",
+  "@accounts_groupTotal": {
+    "description": "Web en.json \"accounts.groupTotal\"."
+  },
   "accounts_heading": "Your accounts",
   "@accounts_heading": {
     "description": "Web en.json \"accounts.heading\"."
@@ -599,6 +627,10 @@
   "@admin_status_unknown": {
     "description": "Web en.json \"admin.status.unknown\"."
   },
+  "admin_timeZone_choose": "Choose a time zone",
+  "@admin_timeZone_choose": {
+    "description": "Web en.json \"admin.timeZone.choose\"."
+  },
   "admin_timeZone_fromDevice": "Set from this device's time zone. Change it here if it is not right.",
   "@admin_timeZone_fromDevice": {
     "description": "Web en.json \"admin.timeZone.fromDevice\"."
@@ -610,6 +642,10 @@
   "admin_timeZone_label": "Time zone",
   "@admin_timeZone_label": {
     "description": "Web en.json \"admin.timeZone.label\"."
+  },
+  "admin_timeZone_noMatch": "No time zone matches.",
+  "@admin_timeZone_noMatch": {
+    "description": "Mobile only (l10n/mobile.en.json \"admin.timeZone.noMatch\")."
   },
   "admin_timeZone_note": "Today and this month follow this zone, for everyone on this server.",
   "@admin_timeZone_note": {
@@ -627,6 +663,10 @@
         "type": "String"
       }
     }
+  },
+  "admin_timeZone_search": "Search time zones",
+  "@admin_timeZone_search": {
+    "description": "Mobile only (l10n/mobile.en.json \"admin.timeZone.search\")."
   },
   "admin_title": "Administration",
   "@admin_title": {
@@ -7197,6 +7237,18 @@
   "@error_envelope_limit_reached": {
     "description": "Web en.json \"error.envelope-limit-reached\"."
   },
+  "error_envelope_missing_in_month": "{envelope} has no envelope in {month}. Take this out of the envelope first, or add one to {month}.",
+  "@error_envelope_missing_in_month": {
+    "description": "Web en.json \"error.envelope-missing-in-month\".",
+    "placeholders": {
+      "envelope": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "error_envelope_period_past": "A repeat can only stop from this month on. Earlier months keep their envelope.",
   "@error_envelope_period_past": {
     "description": "Web en.json \"error.envelope-period-past\"."
@@ -11111,6 +11163,23 @@
   "transactions_lede": "Transactions are what actually happened in your accounts. Put one in an envelope to count it against your plan.",
   "@transactions_lede": {
     "description": "Web en.json \"transactions.lede\"."
+  },
+  "transactions_markCleared": "Mark cleared",
+  "@transactions_markCleared": {
+    "description": "Web en.json \"transactions.markCleared\"."
+  },
+  "transactions_markClearedDone": "Marked as cleared.",
+  "@transactions_markClearedDone": {
+    "description": "Web en.json \"transactions.markClearedDone\"."
+  },
+  "transactions_markClearedFor": "Mark {payee} cleared",
+  "@transactions_markClearedFor": {
+    "description": "Web en.json \"transactions.markClearedFor\".",
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
   },
   "transactions_mixedCurrencies": "No total — this page mixes currencies.",
   "@transactions_mixedCurrencies": {

@@ -1852,6 +1852,1328 @@
     }
   }, {
     "state" : "household",
+    "method" : "GET",
+    "path" : "/api/admin/time-zones",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ "Africa/Abidjan", "Africa/Accra", "Africa/Addis_Ababa", "Africa/Algiers", "Africa/Asmara", "Africa/Asmera", "Africa/Bamako", "Africa/Bangui", "Africa/Banjul", "Africa/Bissau", "Africa/Blantyre", "Africa/Brazzaville", "Africa/Bujumbura", "Africa/Cairo", "Africa/Casablanca", "Africa/Ceuta", "Africa/Conakry", "Africa/Dakar", "Africa/Dar_es_Salaam", "Africa/Djibouti", "Africa/Douala", "Africa/El_Aaiun", "Africa/Freetown", "Africa/Gaborone", "Africa/Harare", "Africa/Johannesburg", "Africa/Juba", "Africa/Kampala", "Africa/Khartoum", "Africa/Kigali", "Africa/Kinshasa", "Africa/Lagos", "Africa/Libreville", "Africa/Lome", "Africa/Luanda", "Africa/Lubumbashi", "Africa/Lusaka", "Africa/Malabo", "Africa/Maputo", "Africa/Maseru", "Africa/Mbabane", "Africa/Mogadishu", "Africa/Monrovia", "Africa/Nairobi", "Africa/Ndjamena", "Africa/Niamey", "Africa/Nouakchott", "Africa/Ouagadougou", "Africa/Porto-Novo", "Africa/Sao_Tome", "Africa/Timbuktu", "Africa/Tripoli", "Africa/Tunis", "Africa/Windhoek", "America/Adak", "America/Anchorage", "America/Anguilla", "America/Antigua", "America/Araguaina", "America/Argentina/Buenos_Aires", "America/Argentina/Catamarca", "America/Argentina/ComodRivadavia", "America/Argentina/Cordoba", "America/Argentina/Jujuy", "America/Argentina/La_Rioja", "America/Argentina/Mendoza", "America/Argentina/Rio_Gallegos", "America/Argentina/Salta", "America/Argentina/San_Juan", "America/Argentina/San_Luis", "America/Argentina/Tucuman", "America/Argentina/Ushuaia", "America/Aruba", "America/Asuncion", "America/Atikokan", "America/Atka", "America/Bahia", "America/Bahia_Banderas", "America/Barbados", "America/Belem", "America/Belize", "America/Blanc-Sablon", "America/Boa_Vista", "America/Bogota", "America/Boise", "America/Buenos_Aires", "America/Cambridge_Bay", "America/Campo_Grande", "America/Cancun", "America/Caracas", "America/Catamarca", "America/Cayenne", "America/Cayman", "America/Chicago", "America/Chihuahua", "America/Ciudad_Juarez", "America/Coral_Harbour", "America/Cordoba", "America/Costa_Rica", "America/Coyhaique", "America/Creston", "America/Cuiaba", "America/Curacao", "America/Danmarkshavn", "America/Dawson", "America/Dawson_Creek", "America/Denver", "America/Detroit", "America/Dominica", "America/Edmonton", "America/Eirunepe", "America/El_Salvador", "America/Ensenada", "America/Fort_Nelson", "America/Fort_Wayne", "America/Fortaleza", "America/Glace_Bay", "America/Godthab", "America/Goose_Bay", "America/Grand_Turk", "America/Grenada", "America/Guadeloupe", "America/Guatemala", "America/Guayaquil", "America/Guyana", "America/Halifax", "America/Havana", "America/Hermosillo", "America/Indiana/Indianapolis", "America/Indiana/Knox", "America/Indiana/Marengo", "America/Indiana/Petersburg", "America/Indiana/Tell_City", "America/Indiana/Vevay", "America/Indiana/Vincennes", "America/Indiana/Winamac", "America/Indianapolis", "America/Inuvik", "America/Iqaluit", "America/Jamaica", "America/Jujuy", "America/Juneau", "America/Kentucky/Louisville", "America/Kentucky/Monticello", "America/Knox_IN", "America/Kralendijk", "America/La_Paz", "America/Lima", "America/Los_Angeles", "America/Louisville", "America/Lower_Princes", "America/Maceio", "America/Managua", "America/Manaus", "America/Marigot", "America/Martinique", "America/Matamoros", "America/Mazatlan", "America/Mendoza", "America/Menominee", "America/Merida", "America/Metlakatla", "America/Mexico_City", "America/Miquelon", "America/Moncton", "America/Monterrey", "America/Montevideo", "America/Montreal", "America/Montserrat", "America/Nassau", "America/New_York", "America/Nipigon", "America/Nome", "America/Noronha", "America/North_Dakota/Beulah", "America/North_Dakota/Center", "America/North_Dakota/New_Salem", "America/Nuuk", "America/Ojinaga", "America/Panama", "America/Pangnirtung", "America/Paramaribo", "America/Phoenix", "America/Port-au-Prince", "America/Port_of_Spain", "America/Porto_Acre", "America/Porto_Velho", "America/Puerto_Rico", "America/Punta_Arenas", "America/Rainy_River", "America/Rankin_Inlet", "America/Recife", "America/Regina", "America/Resolute", "America/Rio_Branco", "America/Rosario", "America/Santa_Isabel", "America/Santarem", "America/Santiago", "America/Santo_Domingo", "America/Sao_Paulo", "America/Scoresbysund", "America/Shiprock", "America/Sitka", "America/St_Barthelemy", "America/St_Johns", "America/St_Kitts", "America/St_Lucia", "America/St_Thomas", "America/St_Vincent", "America/Swift_Current", "America/Tegucigalpa", "America/Thule", "America/Thunder_Bay", "America/Tijuana", "America/Toronto", "America/Tortola", "America/Vancouver", "America/Virgin", "America/Whitehorse", "America/Winnipeg", "America/Yakutat", "America/Yellowknife", "Antarctica/Casey", "Antarctica/Davis", "Antarctica/DumontDUrville", "Antarctica/Macquarie", "Antarctica/Mawson", "Antarctica/McMurdo", "Antarctica/Palmer", "Antarctica/Rothera", "Antarctica/South_Pole", "Antarctica/Syowa", "Antarctica/Troll", "Antarctica/Vostok", "Arctic/Longyearbyen", "Asia/Aden", "Asia/Almaty", "Asia/Amman", "Asia/Anadyr", "Asia/Aqtau", "Asia/Aqtobe", "Asia/Ashgabat", "Asia/Ashkhabad", "Asia/Atyrau", "Asia/Baghdad", "Asia/Bahrain", "Asia/Baku", "Asia/Bangkok", "Asia/Barnaul", "Asia/Beirut", "Asia/Bishkek", "Asia/Brunei", "Asia/Calcutta", "Asia/Chita", "Asia/Choibalsan", "Asia/Chongqing", "Asia/Chungking", "Asia/Colombo", "Asia/Dacca", "Asia/Damascus", "Asia/Dhaka", "Asia/Dili", "Asia/Dubai", "Asia/Dushanbe", "Asia/Famagusta", "Asia/Gaza", "Asia/Harbin", "Asia/Hebron", "Asia/Ho_Chi_Minh", "Asia/Hong_Kong", "Asia/Hovd", "Asia/Irkutsk", "Asia/Istanbul", "Asia/Jakarta", "Asia/Jayapura", "Asia/Jerusalem", "Asia/Kabul", "Asia/Kamchatka", "Asia/Karachi", "Asia/Kashgar", "Asia/Kathmandu", "Asia/Katmandu", "Asia/Khandyga", "Asia/Kolkata", "Asia/Krasnoyarsk", "Asia/Kuala_Lumpur", "Asia/Kuching", "Asia/Kuwait", "Asia/Macao", "Asia/Macau", "Asia/Magadan", "Asia/Makassar", "Asia/Manila", "Asia/Muscat", "Asia/Nicosia", "Asia/Novokuznetsk", "Asia/Novosibirsk", "Asia/Omsk", "Asia/Oral", "Asia/Phnom_Penh", "Asia/Pontianak", "Asia/Pyongyang", "Asia/Qatar", "Asia/Qostanay", "Asia/Qyzylorda", "Asia/Rangoon", "Asia/Riyadh", "Asia/Saigon", "Asia/Sakhalin", "Asia/Samarkand", "Asia/Seoul", "Asia/Shanghai", "Asia/Singapore", "Asia/Srednekolymsk", "Asia/Taipei", "Asia/Tashkent", "Asia/Tbilisi", "Asia/Tehran", "Asia/Tel_Aviv", "Asia/Thimbu", "Asia/Thimphu", "Asia/Tokyo", "Asia/Tomsk", "Asia/Ujung_Pandang", "Asia/Ulaanbaatar", "Asia/Ulan_Bator", "Asia/Urumqi", "Asia/Ust-Nera", "Asia/Vientiane", "Asia/Vladivostok", "Asia/Yakutsk", "Asia/Yangon", "Asia/Yekaterinburg", "Asia/Yerevan", "Atlantic/Azores", "Atlantic/Bermuda", "Atlantic/Canary", "Atlantic/Cape_Verde", "Atlantic/Faeroe", "Atlantic/Faroe", "Atlantic/Jan_Mayen", "Atlantic/Madeira", "Atlantic/Reykjavik", "Atlantic/South_Georgia", "Atlantic/St_Helena", "Atlantic/Stanley", "Australia/ACT", "Australia/Adelaide", "Australia/Brisbane", "Australia/Broken_Hill", "Australia/Canberra", "Australia/Currie", "Australia/Darwin", "Australia/Eucla", "Australia/Hobart", "Australia/LHI", "Australia/Lindeman", "Australia/Lord_Howe", "Australia/Melbourne", "Australia/NSW", "Australia/North", "Australia/Perth", "Australia/Queensland", "Australia/South", "Australia/Sydney", "Australia/Tasmania", "Australia/Victoria", "Australia/West", "Australia/Yancowinna", "Europe/Amsterdam", "Europe/Andorra", "Europe/Astrakhan", "Europe/Athens", "Europe/Belfast", "Europe/Belgrade", "Europe/Berlin", "Europe/Bratislava", "Europe/Brussels", "Europe/Bucharest", "Europe/Budapest", "Europe/Busingen", "Europe/Chisinau", "Europe/Copenhagen", "Europe/Dublin", "Europe/Gibraltar", "Europe/Guernsey", "Europe/Helsinki", "Europe/Isle_of_Man", "Europe/Istanbul", "Europe/Jersey", "Europe/Kaliningrad", "Europe/Kiev", "Europe/Kirov", "Europe/Kyiv", "Europe/Lisbon", "Europe/Ljubljana", "Europe/London", "Europe/Luxembourg", "Europe/Madrid", "Europe/Malta", "Europe/Mariehamn", "Europe/Minsk", "Europe/Monaco", "Europe/Moscow", "Europe/Nicosia", "Europe/Oslo", "Europe/Paris", "Europe/Podgorica", "Europe/Prague", "Europe/Riga", "Europe/Rome", "Europe/Samara", "Europe/San_Marino", "Europe/Sarajevo", "Europe/Saratov", "Europe/Simferopol", "Europe/Skopje", "Europe/Sofia", "Europe/Stockholm", "Europe/Tallinn", "Europe/Tirane", "Europe/Tiraspol", "Europe/Ulyanovsk", "Europe/Uzhgorod", "Europe/Vaduz", "Europe/Vatican", "Europe/Vienna", "Europe/Vilnius", "Europe/Volgograd", "Europe/Warsaw", "Europe/Zagreb", "Europe/Zaporozhye", "Europe/Zurich", "Indian/Antananarivo", "Indian/Chagos", "Indian/Christmas", "Indian/Cocos", "Indian/Comoro", "Indian/Kerguelen", "Indian/Mahe", "Indian/Maldives", "Indian/Mauritius", "Indian/Mayotte", "Indian/Reunion", "Pacific/Apia", "Pacific/Auckland", "Pacific/Bougainville", "Pacific/Chatham", "Pacific/Chuuk", "Pacific/Easter", "Pacific/Efate", "Pacific/Enderbury", "Pacific/Fakaofo", "Pacific/Fiji", "Pacific/Funafuti", "Pacific/Galapagos", "Pacific/Gambier", "Pacific/Guadalcanal", "Pacific/Guam", "Pacific/Honolulu", "Pacific/Johnston", "Pacific/Kanton", "Pacific/Kiritimati", "Pacific/Kosrae", "Pacific/Kwajalein", "Pacific/Majuro", "Pacific/Marquesas", "Pacific/Midway", "Pacific/Nauru", "Pacific/Niue", "Pacific/Norfolk", "Pacific/Noumea", "Pacific/Pago_Pago", "Pacific/Palau", "Pacific/Pitcairn", "Pacific/Pohnpei", "Pacific/Ponape", "Pacific/Port_Moresby", "Pacific/Rarotonga", "Pacific/Saipan", "Pacific/Samoa", "Pacific/Tahiti", "Pacific/Tarawa", "Pacific/Tongatapu", "Pacific/Truk", "Pacific/Wake", "Pacific/Wallis", "Pacific/Yap", "UTC" ]
+    }
+  }, {
+    "state" : "household",
+    "method" : "PATCH",
+    "path" : "/api/admin/settings",
+    "auth" : "owner",
+    "request" : {
+      "timeZone" : "America/New_York",
+      "version" : 0
+    },
+    "status" : 200,
+    "body" : {
+      "registrationOpen" : false,
+      "passwordLoginEnabled" : true,
+      "passwordLoginLocked" : true,
+      "oidcEnabled" : false,
+      "oidcIssuerUri" : null,
+      "oidcClientId" : null,
+      "oidcClientSecretSet" : false,
+      "oidcProvisioningEnabled" : false,
+      "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
+      "timeZone" : "America/New_York",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 1
+    },
+    "then" : "zone-from-device"
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/admin/settings",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "registrationOpen" : false,
+      "passwordLoginEnabled" : true,
+      "passwordLoginLocked" : true,
+      "oidcEnabled" : false,
+      "oidcIssuerUri" : null,
+      "oidcClientId" : null,
+      "oidcClientSecretSet" : false,
+      "oidcProvisioningEnabled" : false,
+      "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
+      "timeZone" : "America/New_York",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 1
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/admin/instance",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "version" : "0.2.0+1a2b3c4",
+      "setupCompletedAt" : "2026-08-20T12:00:00Z",
+      "administratorId" : "usr-ada",
+      "administratorEmail" : "ada@example.com",
+      "administratorName" : "Ada",
+      "accountCount" : 3
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/auth/me",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "id" : "usr-ada",
+      "email" : "ada@example.com",
+      "displayName" : "Ada",
+      "instanceAdmin" : true,
+      "household" : {
+        "householdId" : "hh-0001",
+        "name" : "Rivera Household",
+        "baseCurrency" : "USD",
+        "role" : "OWNER",
+        "membershipId" : "mem-ada",
+        "displayCurrency" : null,
+        "locale" : null
+      }
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/accounts?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/categories?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "gen-0001",
+        "name" : "Bills",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0002",
+        "name" : "Car",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0003",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0004",
+        "name" : "Eating Out",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0005",
+        "name" : "Entertainment",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0006",
+        "name" : "Fuel",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0003",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0007",
+        "name" : "Groceries",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0008",
+        "name" : "Health",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0009",
+        "name" : "Home",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0010",
+        "name" : "Insurance",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0011",
+        "name" : "Medical",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0008",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0012",
+        "name" : "Other",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0013",
+        "name" : "Pharmacy",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0008",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0014",
+        "name" : "Phone and internet",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0015",
+        "name" : "Rent or mortgage",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0016",
+        "name" : "Shopping",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0017",
+        "name" : "Subscriptions",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0018",
+        "name" : "Transit",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0003",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0003",
+        "name" : "Transport",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0019",
+        "name" : "Utilities",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0020",
+        "name" : "Income",
+        "kind" : "INCOME",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0021",
+        "name" : "Other income",
+        "kind" : "INCOME",
+        "parentId" : "gen-0020",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0022",
+        "name" : "Salary",
+        "kind" : "INCOME",
+        "parentId" : "gen-0020",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 22,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ],
+          "planExtra" : null
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/admin/instance",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "version" : "0.2.0+1a2b3c4",
+      "setupCompletedAt" : "2026-08-20T12:00:00Z",
+      "administratorId" : "usr-ada",
+      "administratorEmail" : "ada@example.com",
+      "administratorName" : "Ada",
+      "accountCount" : 3
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/admin/settings",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "registrationOpen" : false,
+      "passwordLoginEnabled" : true,
+      "passwordLoginLocked" : true,
+      "oidcEnabled" : false,
+      "oidcIssuerUri" : null,
+      "oidcClientId" : null,
+      "oidcClientSecretSet" : false,
+      "oidcProvisioningEnabled" : false,
+      "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
+      "timeZone" : "America/New_York",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 1
+    }
+  }, {
+    "state" : "zone-from-device",
+    "method" : "GET",
+    "path" : "/api/admin/users",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "usr-ada",
+        "email" : "ada@example.com",
+        "displayName" : "Ada",
+        "status" : "ACTIVE",
+        "instanceAdmin" : true,
+        "createdAt" : "2026-08-20T12:00:00Z"
+      }, {
+        "id" : "usr-grace",
+        "email" : "grace@example.com",
+        "displayName" : "Grace",
+        "status" : "ACTIVE",
+        "instanceAdmin" : false,
+        "createdAt" : "2026-08-20T12:00:00Z"
+      }, {
+        "id" : "usr-alan",
+        "email" : "alan@example.com",
+        "displayName" : "Alan",
+        "status" : "ACTIVE",
+        "instanceAdmin" : false,
+        "createdAt" : "2026-08-20T12:00:00Z"
+      } ],
+      "total" : 3
+    }
+  }, {
+    "state" : "household",
+    "method" : "PATCH",
+    "path" : "/api/admin/settings",
+    "auth" : "owner",
+    "request" : {
+      "timeZone" : "Asia/Tokyo",
+      "version" : 0
+    },
+    "status" : 200,
+    "body" : {
+      "registrationOpen" : false,
+      "passwordLoginEnabled" : true,
+      "passwordLoginLocked" : true,
+      "oidcEnabled" : false,
+      "oidcIssuerUri" : null,
+      "oidcClientId" : null,
+      "oidcClientSecretSet" : false,
+      "oidcProvisioningEnabled" : false,
+      "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
+      "timeZone" : "Asia/Tokyo",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 1
+    },
+    "then" : "zone-picked"
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/admin/settings",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "registrationOpen" : false,
+      "passwordLoginEnabled" : true,
+      "passwordLoginLocked" : true,
+      "oidcEnabled" : false,
+      "oidcIssuerUri" : null,
+      "oidcClientId" : null,
+      "oidcClientSecretSet" : false,
+      "oidcProvisioningEnabled" : false,
+      "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
+      "timeZone" : "Asia/Tokyo",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 1
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/admin/instance",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "version" : "0.2.0+1a2b3c4",
+      "setupCompletedAt" : "2026-08-20T12:00:00Z",
+      "administratorId" : "usr-ada",
+      "administratorEmail" : "ada@example.com",
+      "administratorName" : "Ada",
+      "accountCount" : 3
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/auth/me",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "id" : "usr-ada",
+      "email" : "ada@example.com",
+      "displayName" : "Ada",
+      "instanceAdmin" : true,
+      "household" : {
+        "householdId" : "hh-0001",
+        "name" : "Rivera Household",
+        "baseCurrency" : "USD",
+        "role" : "OWNER",
+        "membershipId" : "mem-ada",
+        "displayCurrency" : null,
+        "locale" : null
+      }
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/accounts?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/categories?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "gen-0001",
+        "name" : "Bills",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0002",
+        "name" : "Car",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0003",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0004",
+        "name" : "Eating Out",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0005",
+        "name" : "Entertainment",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0006",
+        "name" : "Fuel",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0003",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0007",
+        "name" : "Groceries",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0008",
+        "name" : "Health",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0009",
+        "name" : "Home",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0010",
+        "name" : "Insurance",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0011",
+        "name" : "Medical",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0008",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0012",
+        "name" : "Other",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0013",
+        "name" : "Pharmacy",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0008",
+        "parentName" : "Health",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0014",
+        "name" : "Phone and internet",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0015",
+        "name" : "Rent or mortgage",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0016",
+        "name" : "Shopping",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0017",
+        "name" : "Subscriptions",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0018",
+        "name" : "Transit",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0003",
+        "parentName" : "Transport",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0003",
+        "name" : "Transport",
+        "kind" : "EXPENSE",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0019",
+        "name" : "Utilities",
+        "kind" : "EXPENSE",
+        "parentId" : "gen-0001",
+        "parentName" : "Bills",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0020",
+        "name" : "Income",
+        "kind" : "INCOME",
+        "parentId" : null,
+        "parentName" : null,
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0021",
+        "name" : "Other income",
+        "kind" : "INCOME",
+        "parentId" : "gen-0020",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      }, {
+        "id" : "gen-0022",
+        "name" : "Salary",
+        "kind" : "INCOME",
+        "parentId" : "gen-0020",
+        "parentName" : "Income",
+        "archived" : false,
+        "createdAt" : "2026-08-20T12:00:00Z",
+        "updatedAt" : "2026-08-20T12:00:00Z",
+        "version" : 0
+      } ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 22,
+      "totalPages" : 1
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/transactions?page=0&size=50",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "pageTotal" : null,
+      "pageTotalCurrency" : null,
+      "page" : 0,
+      "size" : 50,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/check-ins/current",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "week" : "2026-W34",
+      "weekStart" : "2026-08-17",
+      "weekEnd" : "2026-08-23",
+      "windowStart" : "2026-07-27",
+      "status" : "NOT_STARTED",
+      "version" : null,
+      "basis" : "0000000000000000000000000000000000000000000000000000000000000001",
+      "startedBy" : null,
+      "completedAt" : null,
+      "completedBy" : null,
+      "currency" : "USD",
+      "otherCurrencyRows" : 0,
+      "byRule" : {
+        "categorized" : 0,
+        "charges" : 0
+      },
+      "steps" : [ {
+        "step" : "NEXT_WEEK",
+        "answered" : true,
+        "questions" : 0,
+        "answeredCount" : 0,
+        "items" : [ ],
+        "income" : null,
+        "more" : null,
+        "weekSpending" : null,
+        "bills" : null,
+        "stillToPay" : null,
+        "billChoices" : null,
+        "figures" : {
+          "weekTarget" : null,
+          "weekSpending" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "surplus" : null,
+          "free" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "base" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "basePerDay" : {
+            "amount" : "0.0000",
+            "currency" : "USD"
+          },
+          "rolledOver" : null,
+          "rolledPerDay" : null,
+          "surplusAllocatable" : false,
+          "soFar" : true
+        },
+        "choices" : null,
+        "dueNextWeek" : [ ],
+        "streak" : {
+          "weeks" : 0,
+          "debtFreeFrom" : null,
+          "debtFreeTo" : null
+        }
+      } ],
+      "snapshot" : null,
+      "outcome" : [ ]
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/periods/2026-08/summary",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "period" : "2026-08",
+      "income" : "0.0000",
+      "bills" : "0.0000",
+      "billsOutstanding" : "0.0000",
+      "billsOverdue" : "0.0000",
+      "envelopesAllocated" : "0.0000",
+      "owed" : "0.0000",
+      "debtCount" : 0,
+      "debtMinimums" : "0.0000",
+      "debtMinimumsNotInBills" : "0.0000",
+      "goalsSetAside" : "0.0000",
+      "goalsCounted" : 0,
+      "debtPlanExtra" : null,
+      "debtPlanExtraExceedsLeft" : false,
+      "left" : "0.0000",
+      "currency" : "USD",
+      "committed" : "0.0000",
+      "billsExcludingDebts" : "0.0000",
+      "debtPayments" : "0.0000",
+      "breakdown" : {
+        "bills" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "envelopes" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        },
+        "debtPayments" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ],
+          "planExtra" : null
+        },
+        "goals" : {
+          "amount" : "0.0000",
+          "items" : [ ],
+          "notCounted" : [ ]
+        }
+      }
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-08&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/bills?period=2026-09&includeInactive=true",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "total" : "0.0000",
+      "outstanding" : "0.0000",
+      "overdue" : "0.0000",
+      "currency" : "USD",
+      "byAccount" : [ ]
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/envelopes?period=2026-08&includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "totalAllocated" : "0.0000",
+      "totalSpent" : "0.0000",
+      "totalRemaining" : "0.0000",
+      "currency" : "USD",
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0,
+      "couldRepeat" : [ ]
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/goals?includeArchived=true&page=0&size=200",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ ],
+      "page" : 0,
+      "size" : 200,
+      "totalElements" : 0,
+      "totalPages" : 0
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/debt-plan",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "strategy" : "AVALANCHE",
+      "currency" : "USD",
+      "monthlyAmount" : "0.0000",
+      "extraAmount" : "0.0000",
+      "minimums" : "0.0000",
+      "freedAmount" : "0.0000",
+      "freedFrom" : [ ],
+      "debtCount" : 0,
+      "mixedCurrency" : false,
+      "currencies" : [ ],
+      "version" : 0,
+      "groups" : [ ]
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/net-worth",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "currency" : "USD",
+      "netWorth" : "0.0000",
+      "assets" : "0.0000",
+      "accounts" : "0.0000",
+      "debts" : "0.0000",
+      "assetsByKind" : [ ],
+      "notInTotal" : [ ],
+      "trend" : [ ],
+      "assetCount" : 0
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/admin/instance",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "version" : "0.2.0+1a2b3c4",
+      "setupCompletedAt" : "2026-08-20T12:00:00Z",
+      "administratorId" : "usr-ada",
+      "administratorEmail" : "ada@example.com",
+      "administratorName" : "Ada",
+      "accountCount" : 3
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/admin/settings",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "registrationOpen" : false,
+      "passwordLoginEnabled" : true,
+      "passwordLoginLocked" : true,
+      "oidcEnabled" : false,
+      "oidcIssuerUri" : null,
+      "oidcClientId" : null,
+      "oidcClientSecretSet" : false,
+      "oidcProvisioningEnabled" : false,
+      "oidcOwnerLoginAt" : null,
+      "metalPricesEnabled" : false,
+      "metalPricesSource" : "api.gold-api.com",
+      "timeZone" : "Asia/Tokyo",
+      "updatedAt" : "2026-08-20T12:00:00Z",
+      "version" : 1
+    }
+  }, {
+    "state" : "zone-picked",
+    "method" : "GET",
+    "path" : "/api/admin/users",
+    "auth" : "owner",
+    "request" : null,
+    "status" : 200,
+    "body" : {
+      "content" : [ {
+        "id" : "usr-ada",
+        "email" : "ada@example.com",
+        "displayName" : "Ada",
+        "status" : "ACTIVE",
+        "instanceAdmin" : true,
+        "createdAt" : "2026-08-20T12:00:00Z"
+      }, {
+        "id" : "usr-grace",
+        "email" : "grace@example.com",
+        "displayName" : "Grace",
+        "status" : "ACTIVE",
+        "instanceAdmin" : false,
+        "createdAt" : "2026-08-20T12:00:00Z"
+      }, {
+        "id" : "usr-alan",
+        "email" : "alan@example.com",
+        "displayName" : "Alan",
+        "status" : "ACTIVE",
+        "instanceAdmin" : false,
+        "createdAt" : "2026-08-20T12:00:00Z"
+      } ],
+      "total" : 3
+    }
+  }, {
+    "state" : "household",
+    "method" : "PATCH",
+    "path" : "/api/admin/settings",
+    "auth" : "owner",
+    "request" : {
+      "timeZone" : "Mars/Olympus_Mons",
+      "version" : 0
+    },
+    "status" : 400,
+    "body" : {
+      "type" : "https://budgetowl.app/errors/validation-failed",
+      "title" : "Validation failed",
+      "status" : 400,
+      "detail" : "Validation failed.",
+      "instance" : "/api/admin/settings",
+      "code" : "validation-failed",
+      "correlationId" : "fixture-correlation",
+      "params" : {
+        "field" : "timeZone"
+      }
+    }
+  }, {
+    "state" : "household",
     "method" : "PATCH",
     "path" : "/api/households/current/members/mem-grace",
     "auth" : "viewer",

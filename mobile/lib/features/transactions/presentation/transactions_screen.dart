@@ -360,6 +360,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               onRow: canWrite
                   ? (row) => _rowActions(row, accounts, categories, page.content)
                   : null,
+              onMarkCleared: canWrite
+                  ? (row) => _run(
+                      () => ref.read(transactionsWriterProvider).markCleared(row),
+                      context.l10n.transactions_markClearedDone,
+                    )
+                  : null,
               onPage: (index) => _filter(_query.copyWith(page: index)),
             ),
           ),
@@ -441,6 +447,7 @@ class _LedgerBody extends StatelessWidget {
     required this.canWrite,
     required this.noAccounts,
     required this.onRow,
+    required this.onMarkCleared,
     required this.onPage,
   });
 
@@ -450,6 +457,7 @@ class _LedgerBody extends StatelessWidget {
   final bool canWrite;
   final bool noAccounts;
   final void Function(Transaction row)? onRow;
+  final void Function(Transaction row)? onMarkCleared;
   final void Function(int page) onPage;
 
   @override
@@ -486,6 +494,10 @@ class _LedgerBody extends StatelessWidget {
               first: i == 0,
               last: i == day.value.length - 1,
               onTap: onRow == null ? null : () => onRow!(day.value[i]),
+              onMarkCleared:
+                  onMarkCleared == null || day.value[i].status != TransactionStatus.pending
+                  ? null
+                  : () => onMarkCleared!(day.value[i]),
             ),
         ],
         if (rows.isNotEmpty)

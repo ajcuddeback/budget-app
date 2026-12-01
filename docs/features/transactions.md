@@ -59,6 +59,11 @@ derived from it, envelopes draw down against it, bills match to it, and reportin
 10. **Everything a person types starts `CLEARED`.** They watched it happen and are the authority on
    whether it did. `PENDING` is for something expected to settle; `RECONCILED` is set by
    reconciliation, which has no slice yet, never by a user toggling it.
+11. **A pending row is cleared in one step.** **Mark cleared** is a `PATCH` of `status: CLEARED`
+   with the `version` read, so it needs write access (`VIEWER` gets `403`) and a stale version is
+   `409 stale-version`. It is offered only on `PENDING` rows. A `RECONCILED` row's status cannot be
+   changed through `PATCH` (`409`), and `RECONCILED` cannot be set (`400`). A pending row already
+   counts towards the balance, so clearing moves no figure.
 
 ## Data model
 
@@ -107,6 +112,11 @@ display-only (ADR-0022) and a cross-currency total is a number nobody could chec
 A row carries what it fulfils: `envelope` (`envelopeId`, `entryId`, `name`, `period`) and `bill`
 (`billId`, `name`, `dueDate`), each null when there is none. `envelopeId` on `POST` files money
 leaving in that envelope in the same save; either both are written or neither (`money-flow.md`).
+
+A `PATCH` of `date` or `amount` on a transaction that is in an envelope carries its entry with it,
+across months too, or is refused with `409 envelope-missing-in-month` (`money-flow.md`, "Linked
+pairs"). The web and the phone say which envelope and month from the error's `envelope` and
+`period`.
 
 `payeeName`, `categoryId` and `note` are three-way on `PATCH`: absent leaves the value, `null`
 clears it, a value sets it. Without that, a client patching an amount would silently clear all

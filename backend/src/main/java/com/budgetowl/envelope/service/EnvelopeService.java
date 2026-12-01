@@ -108,6 +108,7 @@ public class EnvelopeService {
     private final TransactionService transactionService;
     private final MembershipService memberships;
     private final BillOccurrenceRepository billOccurrences;
+    private final EntryPlacement placement;
     private final Clock clock;
 
     public EnvelopeService(
@@ -122,6 +123,7 @@ public class EnvelopeService {
             TransactionService transactionService,
             MembershipService memberships,
             BillOccurrenceRepository billOccurrences,
+            EntryPlacement placement,
             Clock clock) {
         this.envelopes = envelopes;
         this.series = series;
@@ -134,6 +136,7 @@ public class EnvelopeService {
         this.transactionService = transactionService;
         this.memberships = memberships;
         this.billOccurrences = billOccurrences;
+        this.placement = placement;
         this.clock = clock;
     }
 
@@ -544,27 +547,11 @@ public class EnvelopeService {
     }
 
     /**
-     * Copies the household's repeats into every month after each one's {@code filled_through} up to
-     * {@code period}, then records how far each got. Nothing beyond {@link #FILL_LEAD_MONTHS} ahead
-     * is written, so no read of a far month writes anything.
+     * Copies the household's repeats into {@code period} and the months before it ({@link
+     * EntryPlacement#fill}).
      */
     private void fillInto(UUID householdId, YearMonth period) {
-        if (period.isAfter(YearMonth.now(clock).plusMonths(FILL_LEAD_MONTHS))) {
-            return;
-        }
-        LocalDate through = period.atDay(1);
-        List<UUID> due = series.lockToFill(householdId, through);
-        if (due.isEmpty()) {
-            return;
-        }
-        int copied = series.fill(householdId, due, through);
-        series.filledTo(householdId, due, through);
-        log.info(
-                "envelope repeats filled householdId={} repeats={} copies={} through={}",
-                householdId,
-                due.size(),
-                copied,
-                period);
+        placement.fill(householdId, period);
     }
 
     /** What {@link #fillInto} would copy into {@code period} and has not, read without writing. */
@@ -710,7 +697,11 @@ public class EnvelopeService {
         requireCurrentVersion(entry.version(), changes.version(), "entry");
 
         if (changes.date() != null) {
-            entry.on(changes.date());
+            if (entry.recordedTransaction()) {
+                placement.followDate(entry, entry.date(), changes.date());
+            } else {
+                entry.on(changes.date());
+            }
         }
         if (changes.amount() != null) {
             entry.correctAmount(

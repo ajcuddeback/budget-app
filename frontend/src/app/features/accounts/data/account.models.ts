@@ -30,6 +30,11 @@ export function accountTypeKey(type: string): MessageKey {
   return isAccountType(type) ? ACCOUNT_TYPE_KEY[type] : 'accounts.type.unknown';
 }
 
+/** The plural heading a type's accounts sit under in the list. */
+export function accountGroupKey(type: string): MessageKey {
+  return isAccountType(type) ? (`accounts.group.${type}` as const) : 'accounts.group.unknown';
+}
+
 /**
  * One account, exactly as `AccountResponse` sends it.
  *

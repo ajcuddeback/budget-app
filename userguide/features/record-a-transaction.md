@@ -111,6 +111,23 @@ Spending you've already recorded can still go in an envelope.
    The envelope's **left** figure goes down. The account doesn't change — the money had already
    left it.
 
+## Mark a pending transaction cleared
+
+When something you recorded as **Pending** has gone through, you can tell Budget Owl in one step.
+
+1. Find the transaction marked **Pending** and select **Mark cleared**.
+
+   ![A pending Greenfield Market purchase, with its Mark cleared button circled.](../images/record-a-transaction--mark-cleared.png)
+
+   **Mark cleared** appears only on pending transactions, and only if you can make changes in your
+   household. On the phone it's on the row, under the amount.
+
+   The **Pending** label goes away and you see "Marked as cleared." The account's balance doesn't
+   change: a pending transaction already counts towards it.
+
+If someone else changed the same transaction a moment earlier, you'll be told, and the list
+shows what it looks like now. Select **Mark cleared** again if it's still pending.
+
 ## What you'll notice
 
 **Your balances come from what you record.** You tell Budget Owl the balance an account started
@@ -127,6 +144,10 @@ the total at the bottom of the page says so instead of inventing a number.
 
 Select **Edit** on the transaction, change whatever's wrong, and select **Save**. Anything you
 don't touch stays as it was.
+
+If the transaction is in an envelope, its entry follows the new date and amount. A date in another
+month moves the entry to that month's envelope of the same name; if there isn't one, Budget Owl
+tells you which envelope and month and doesn't save the change.
 
 Select **Delete** to remove it entirely. Budget Owl asks first, and tells you the account balance
 will go back to what it was. You can't undo it, but you can record it again.

@@ -56,7 +56,7 @@ test('@doc the Admin screen: see who can sign in to your server', async ({ page,
 
   await doc.capture(
     'time-zone',
-    'The Time zone part of Admin, showing America/New_York and a Set time zone button.',
+    'The Time zone part of Admin, a list showing America/New_York (UTC−05:00) and a Set time zone button.',
     { focus: page.locator('section[aria-labelledby="admin-time-zone-heading"]') },
   );
 

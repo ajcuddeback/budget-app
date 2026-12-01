@@ -692,6 +692,123 @@ class TransactionIT extends ApiTestBase {
         assertThat(second.body()).contains("stale-version");
     }
 
+    private UUID pendingTransaction(Household household, UUID account) {
+        ApiResponse created =
+                household
+                        .owner()
+                        .post(
+                                "/api/transactions",
+                                """
+                                {"accountId":"%s","date":"2026-11-20","amount":"-6.0000",
+                                 "status":"PENDING"}
+                                """
+                                        .formatted(account));
+        assertThat(created.status()).isEqualTo(201);
+        return UUID.fromString(created.stringField("id"));
+    }
+
+    private ApiResponse clear(ApiClient client, UUID transaction, long version) {
+        return client.patch(
+                "/api/transactions/" + transaction,
+                """
+                {"status":"CLEARED","version":%d}
+                """
+                        .formatted(version));
+    }
+
+    private long versionOf(Household household, UUID transaction) {
+        return household.owner().get("/api/transactions/" + transaction).numberField("version");
+    }
+
+    @Test
+    void a_member_clears_a_pending_transaction_and_the_balance_does_not_move() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID transaction = pendingTransaction(household, account);
+
+        ApiResponse cleared =
+                clear(household.member(), transaction, versionOf(household, transaction));
+
+        assertThat(cleared.status()).isEqualTo(200);
+        assertThat(cleared.stringField("status")).isEqualTo("CLEARED");
+        assertThat(household.owner().get("/api/accounts/" + account).stringField("balance"))
+                .as("a pending transaction already counts towards the balance")
+                .isEqualTo("94.0000");
+    }
+
+    @Test
+    void a_viewer_cannot_clear_a_pending_transaction() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID transaction = pendingTransaction(household, account);
+
+        ApiResponse refused =
+                clear(household.viewer(), transaction, versionOf(household, transaction));
+
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(household.owner().get("/api/transactions/" + transaction).stringField("status"))
+                .isEqualTo("PENDING");
+    }
+
+    @Test
+    void clearing_with_a_stale_version_is_refused_and_leaves_the_row_pending() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID transaction = pendingTransaction(household, account);
+        long stale = versionOf(household, transaction);
+        household
+                .owner()
+                .patch(
+                        "/api/transactions/" + transaction,
+                        """
+                        {"note":"cheque 114","version":%d}
+                        """
+                                .formatted(stale));
+
+        ApiResponse refused = clear(household.member(), transaction, stale);
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.body()).contains("stale-version");
+        assertThat(household.owner().get("/api/transactions/" + transaction).stringField("status"))
+                .isEqualTo("PENDING");
+    }
+
+    @Test
+    void a_pending_transaction_cannot_be_moved_to_reconciled_by_a_patch() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID transaction = pendingTransaction(household, account);
+
+        ApiResponse refused =
+                household
+                        .owner()
+                        .patch(
+                                "/api/transactions/" + transaction,
+                                """
+                                {"status":"RECONCILED","version":%d}
+                                """
+                                        .formatted(versionOf(household, transaction)));
+
+        assertThat(refused.status()).isEqualTo(400);
+        assertThat(household.owner().get("/api/transactions/" + transaction).stringField("status"))
+                .isEqualTo("PENDING");
+    }
+
+    @Test
+    void a_reconciled_transaction_keeps_its_status_through_a_patch() {
+        Household household = seedHousehold();
+        UUID account = createAccount(household.owner(), "Current", null);
+        UUID transaction = pendingTransaction(household, account);
+        jdbc.update("UPDATE transactions SET status = 'RECONCILED' WHERE id = ?", transaction);
+
+        ApiResponse refused =
+                clear(household.owner(), transaction, versionOf(household, transaction));
+
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(household.owner().get("/api/transactions/" + transaction).stringField("status"))
+                .isEqualTo("RECONCILED");
+    }
+
     @Test
     void a_transaction_defaults_to_cleared_because_the_person_typing_it_watched_it_happen() {
         Household household = seedHousehold();

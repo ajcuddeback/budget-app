@@ -31,6 +31,15 @@ import UIKit
         }
         result(AppDelegate.pickerInboxPaths())
       }
+    // The device's IANA time zone name (lib/features/admin/data/admin_repository.dart).
+    FlutterMethodChannel(name: "app.budgetowl/time", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "zone" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        result(TimeZone.current.identifier)
+      }
   }
 
   // MARK: The clipboard (lib/core/platform/sensitive_clipboard.dart)

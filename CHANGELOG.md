@@ -11,6 +11,24 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-01
+
+### What's new
+
+- A pending transaction has a **Mark cleared** button on the web and the phone. Nothing to do on upgrade; the server accepts it with the existing update call.
+- Time zone is a dropdown, and it's on the phone too.
+- Accounts are grouped by type — current accounts, savings, credit cards, cash, investments — on the web and the phone, with a total on a group that holds several accounts.
+
+### Fixed
+
+- Changing the date of a transaction that is in an envelope now moves its envelope entry too. Into another month, it moves to that month's copy of the same envelope; if that month has none, the save is refused and says so. An entry you dated yourself keeps its date, and one you filed in a neighbouring month on purpose stays there. Changing the amount follows as well. Nothing is rewritten on upgrade: entries a past date change left behind stay as they are, and the upgrade only counts them in the server log.
+
+### Upgrading
+
+- Upgrade the server before the phone. A phone on 0.5.3 needs the new time zone list, and against an older server it hides the Time zone row.
+- An envelope entry left in the wrong month by an earlier date change stays where it is. Take it out of the envelope and file it again in the right month.
+- The time zone picker no longer offers old alias names such as `US/Eastern`. A zone already saved keeps working.
+
 ## [0.5.2] - 2026-12-01
 
 ### What's new

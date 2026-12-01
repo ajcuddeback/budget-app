@@ -37,6 +37,11 @@ export class AdminService {
     return this.http.patch<InstanceSettings>(`${BASE}/settings`, request);
   }
 
+  /** The zone names `timeZone` accepts. */
+  timeZones(): Observable<{ content: string[] }> {
+    return this.http.get<{ content: string[] }>(`${BASE}/time-zones`);
+  }
+
   accounts(): Observable<AdminAccountList> {
     return this.http.get<AdminAccountList>(`${BASE}/users`);
   }
