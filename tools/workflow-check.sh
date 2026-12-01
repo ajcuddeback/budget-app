@@ -26,7 +26,8 @@
 #   8. release.yml (tags and publishes on the owner's merge of a VERSION change) runs on a push
 #      and nothing else, starts from `permissions: {}`, reads no secret but GITHUB_TOKEN (no
 #      personal access token), holds no permission but contents and actions write, never names
-#      the android-release environment as its own, has exactly one job, runs only for the owner's
+#      the android-release environment except in the one API read of its reviewer rule, runs no
+#      repository script in a step that holds GH_TOKEN, has exactly one job, runs only for the owner's
 #      own push to main that changes VERSION, and refuses to tag unless android-release requires
 #      a reviewer (the gate on the signing key, ADR-0054).
 #
@@ -181,7 +182,22 @@ check() { # check <dir>; prints one line per problem, exits 1 if any
     while IFS= read -r line; do
       say "$TAG_WORKFLOW: grants $line; only contents and actions write are allowed"
     done < <(grep -oE '^[[:space:]]+[a-z-]+:[[:space:]]*write' <<< "$live" | tr -d ' ' | grep -vxE 'contents:write|actions:write')
-    grep -qE 'environment:[[:space:]]*android-release' <<< "$live" && say "$TAG_WORKFLOW: names the android-release environment"
+    # shellcheck disable=SC2016,SC1003 # literal workflow text, backslash included
+    local pinned='          if ! reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/android-release" \'
+    # The environment is named once, in the API read that checks its reviewer rule; a job that
+    # named it (in any YAML form) would be a second signing job.
+    while IFS= read -r line; do
+      say "$TAG_WORKFLOW: names the android-release environment: ${line#"${line%%[![:space:]]*}"}"
+    done < <(grep -F 'android-release' <<< "$live" | grep -vxF -- "$pinned")
+    # The step that runs the repository's own scripts holds no token.
+    while IFS= read -r line; do
+      say "$TAG_WORKFLOW: $line"
+    done < <(awk '
+      function endstep() { if (tok && scr) print "a step that runs a tools/ script has GH_TOKEN (step at line " at ")"; tok = 0; scr = 0 }
+      /^      - / { endstep(); at = NR }
+      /GH_TOKEN/ { tok = 1 }
+      /tools\/[a-z-]+[.]sh/ { scr = 1 }
+      END { endstep() }' <<< "$live")
     # One job, running only for the owner's own push in this repository, to main, on VERSION.
     [ "$(awk '/^[^[:space:]#]/ { top = $1 } top == "jobs:" && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { n++ } END { print n + 0 }' <<< "$live")" -eq 1 ] \
       || say "$TAG_WORKFLOW: must have exactly one job"
@@ -246,6 +262,8 @@ selfcheck() {
     "tagger with workflow-level permissions|$TAG_WORKFLOW|must be {}|{ sub(/^permissions: [{][}]/, \"permissions: write-all\"); print }"
     "tagger with a personal access token|$TAG_WORKFLOW|only secrets.GITHUB_TOKEN|{ sub(/secrets[.]GITHUB_TOKEN/, \"secrets.RELEASE_PAT\"); print }"
     "tagger with another write|$TAG_WORKFLOW|only contents and actions write|{ print } /^      actions: write/ { print \"      packages: write\" }"
+    "tagger beside the signing environment (mapping form)|$TAG_WORKFLOW|names the android-release environment|{ print } /^    timeout-minutes/ { print \"    environment:\"; print \"      name: android-release\" }"
+    "tagger runs a script with a token|$TAG_WORKFLOW|has GH_TOKEN|{ print } /id: plan/ { print \"        env:\"; print \"          GH_TOKEN: x\" }"
     "tagger beside the signing environment|$TAG_WORKFLOW|android-release environment|{ print } /^    timeout-minutes/ { print \"    environment: android-release\" }"
     "tagger for anyone|$TAG_WORKFLOW|only for the owner|{ sub(/ && github.actor == github.repository_owner/, \"\"); print }"
     "tagger for a re-runner|$TAG_WORKFLOW|only for the owner|{ sub(/ && github.triggering_actor == github.repository_owner/, \"\"); print }"

@@ -26,6 +26,10 @@ design: a Release made with `GITHUB_TOKEN` does not start `release: published` w
    by anyone with write access, or by any workflow, carries its own workflow file, which can read the
    secrets unless a person has to approve the run. The workflow-file checks below are defence
    in depth, not the gate. Without the reviewer, automatic tagging must not be enabled.
+   "Allow administrators to bypass protection rules" stays off. Before approving, the owner checks
+   the run is `release-apk.yml`, dispatched by `github-actions[bot]` (or a `release` event for a
+   by-hand publish), on the merge commit, with the **Release** run green: a tag squatted before the
+   merge makes `release.yml` fail loudly instead of skipping, and an unexpected run is rejected.
 2. **`.github/workflows/release.yml` runs on a push to `main` that changes `VERSION`.** Its job
    runs only for the owner (`github.actor` and `github.triggering_actor`) in
    `ajcuddeback/budget-app`. Otherwise it does nothing, successfully. It also does nothing, with a
@@ -33,12 +37,15 @@ design: a Release made with `GITHUB_TOKEN` does not start `release: published` w
    the API; if the read fails, it refuses), `VERSION` is a plain `X.Y.Z`, every copy agrees
    (`tools/version-check.sh`, the check `tools/verify.sh` runs), `CHANGELOG.md` has a non-empty
    `## [X.Y.Z] - YYYY-MM-DD` section (`tools/release-notes.sh`), and the tag `vX.Y.Z` does not
-   exist, so a re-run is safe.
+   exist. A tag that exists on this same commit is a re-run, so a clean no-op; one on a different
+   commit fails the job with an error, because a run on it would not be ours.
 3. **It tags the pushed commit and publishes the Release with `GITHUB_TOKEN` alone.** An annotated
    tag `vX.Y.Z` on `github.sha`, then a published, non-prerelease Release whose notes are exactly
    that CHANGELOG section. The job holds `contents: write` and `actions: write`, nothing else, and
-   reads no secret but `GITHUB_TOKEN`. The tag ruleset may let Actions create `v*` tags (a bypass, or
-   no "Restrict creations"); updates and deletions stay restricted. That is safe only because of 1.
+   reads no secret but `GITHUB_TOKEN`, and the step that runs the repository's scripts holds no token.
+   The tag ruleset keeps "Restrict creations" with the GitHub Actions app as a bypass actor (the
+   exact label may vary); unticking it is the fallback. Updates and deletions stay restricted. Letting
+   Actions make `v*` tags is safe only because of 1.
 4. **It starts the APK build with a `workflow_dispatch` on the tag.** `release-apk.yml` accepts a
    dispatch only when the run's ref is a tag, equal to `v` plus `VERSION`, on `main`, with a
    published non-prerelease Release made by the owner or `github-actions[bot]`, started by the

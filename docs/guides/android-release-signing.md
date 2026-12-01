@@ -94,17 +94,28 @@ not.
    deletions**, add **Repository admin** to the bypass list, and select **Create**.
 5. **Required reviewer (mandatory).** Back in the `android-release` environment, tick **Required
    reviewers**, add yourself, leave **Prevent self-review** off (so you can approve your own run), and
-   select **Save protection rules**. The environment only checks the ref's name, and anyone with
-   write access, or any workflow on any branch, can create a `v*` tag whose own workflow file then
-   reads the secrets. The reviewer is the gate: **no run reads the key until you approve it.**
-   Every release then waits for your approval under **Actions**: approve it only for a release you
-   just merged, and reject anything you did not expect.
-6. `release.yml` makes the tag with the run's own token (ADR-0054), and **Restrict creations**
-   applies to it. Let it through by adding a bypass if GitHub offers one for GitHub Actions, or
-   untick **Restrict creations**; keep **Restrict updates** and **Restrict deletions**. Without step 5
-   this is unsafe, and `release.yml` refuses to tag unless the environment has a required reviewer
-   (it reads the rule through the API; if that read is denied it refuses too, and you tag and publish
-   by hand as in [Releasing](releasing.md)). Do not enable automatic tagging without step 5.
+   select **Save protection rules**. Leave **Allow administrators to bypass configured protection
+   rules** off too: you are the only administrator, so turning it on would only let you skip your own
+   approval, but off means a mistake or a hijacked admin session cannot. The environment only checks
+   the ref's name, and anyone with write access, or any workflow on any branch, can create a `v*` tag
+   whose own workflow file then reads the secrets. The reviewer is the gate: **no run reads the key
+   until you approve it.**
+6. **Before you approve any run**, check all of these on the run's page, and reject it if any is not
+   true (someone could have made a `v*` tag, with a workflow of their own, before you merged):
+   - the workflow file is `.github/workflows/release-apk.yml`;
+   - the event is `workflow_dispatch` started by `github-actions[bot]` from the **Release** run of the
+     merge you just made, or `release` for a Release you published by hand;
+   - the commit is the merge commit you just made;
+   - the **Release** run for that merge is green. If it failed saying the tag already exists on a
+     different commit, delete that tag and approve nothing for it.
+7. `release.yml` makes the tag with the run's own token (ADR-0054), and **Restrict creations**
+   applies to it. Keep **Restrict creations** ticked and add the GitHub Actions app to the ruleset's
+   bypass list (the exact name in the list may vary), so only you and the release run can make a `v*`
+   tag; keep **Restrict updates** and **Restrict deletions**. If GitHub offers no such bypass, untick
+   **Restrict creations** as a fallback: that is safe only because of items 5 and 6. Without item 5
+   `release.yml` refuses to tag (it reads the rule through the API; if that read is denied it refuses
+   too, and you tag and publish by hand as in [Releasing](releasing.md)). Do not enable automatic
+   tagging without it.
 
 ## 5. Create the four secrets and one variable
 
@@ -176,7 +187,7 @@ pre-release** unticked, and select **Publish release**; that starts **Release AP
 that is exactly `v` plus `VERSION` and on `main`, `mobile/pubspec.yaml` carries the same version,
 and the Release was published by you (or, for the run **Release** starts, by `github-actions[bot]`;
 that run must also be started by you or that bot). These checks are defence in depth: the gate is
-your approval of the run, as in step 4. It then builds with the pinned Flutter, signs with
+your approval of the run, after the checklist in step 4. It then builds with the pinned Flutter, signs with
 the key, checks the signature, certificate and version, and attaches two files to the Release:
 
 - `budget-owl-0.5.0.apk`

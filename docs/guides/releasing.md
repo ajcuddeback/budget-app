@@ -31,7 +31,11 @@ Release.** They prepare steps 1 and 2 as a pull request; the owner merges it, an
    ([Android release signing](android-release-signing.md), step 4).
 4. **Owner:** approve the APK build. It waits in Actions for the `android-release` environment's
    required reviewer: approve it only for a release you just merged, and reject anything you did not
-   expect. `.github/workflows/release-apk.yml` then builds the Android app, signs it with the owner's release key
+   expect. Before approving, check that the workflow file is `release-apk.yml`; the event is
+   `workflow_dispatch` started by `github-actions[bot]` (or `release` for a Release you published by
+   hand); the commit is your merge commit; and the **Release** run for the merge is green. Anything
+   else, reject: someone may have made the `v<version>` tag first, in which case **Release** fails
+   saying the tag is on a different commit, and you delete that tag. `.github/workflows/release-apk.yml` then builds the Android app, signs it with the owner's release key
    and attaches `budget-owl-<version>.apk` and its `.sha256` to the Release, where Obtainium finds
    it. It refuses a tag that is not exactly `v` plus `VERSION`, a tag not on `main`, and a Release
    that neither the owner nor `github-actions[bot]` published. Check that both files are attached
