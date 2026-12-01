@@ -85,6 +85,16 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // The device's IANA time zone name, for the admin screen's one-time default
+        // (lib/features/admin/data/admin_repository.dart). Reads nothing else.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TIME_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == TIME_ZONE) {
+                    result.success(java.util.TimeZone.getDefault().id)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -191,5 +201,7 @@ class MainActivity : FlutterActivity() {
         const val DEFERRED = "deferred"
         const val TIMESTAMP = "timestamp"
         const val DIGEST = "digest"
+        const val TIME_CHANNEL = "app.budgetowl/time"
+        const val TIME_ZONE = "zone"
     }
 }

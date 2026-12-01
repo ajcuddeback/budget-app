@@ -47,8 +47,11 @@ names it accepts at `GET /api/admin/time-zones` (administrator only), so both cl
 one list: UTC and `Area/City` names, without `Etc/`, `SystemV/` and country-prefixed aliases such
 as `US/Eastern`, and `timeZone` accepts exactly that list. A name saved earlier is still read
 back as it is. The web picker is a dropdown grouped by region rather than a free-text box. The
-phone asks the platform for its IANA name through the `flutter_timezone` package (no permission,
-nothing sent anywhere), and, like the web, only when no zone has ever been chosen.
+phone asks the platform for its IANA name through our own `app.budgetowl/time` channel (no
+permission, nothing sent anywhere), and, like the web, only when no zone has ever been chosen. The
+`flutter_timezone` package was tried and dropped: its build script put about 160 old Gradle
+components (AGP 7.3, Kotlin 1.7) on the build that holds the signing key, for one line of native
+code.
 
 ## Alternatives considered
 

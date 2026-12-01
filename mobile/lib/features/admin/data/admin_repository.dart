@@ -4,8 +4,8 @@ import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/admin/domain/admin.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 
 /// The four administrator-only routes (`AdminController`), each refused by the server with
 /// `403 not-instance-admin` for anybody but the one administrator — a household `OWNER` exactly
@@ -57,11 +57,13 @@ final timeZonesProvider = NotifierProvider.autoDispose<TimeZonesResource, Snapsh
 );
 
 /// The IANA name of this device's time zone, or null where the device cannot say. It asks the
-/// platform for a name and sends nothing anywhere: no permission, no location.
+/// platform for a name and sends nothing anywhere: no permission, no location. Our own channel
+/// (MainActivity.kt, AppDelegate.swift) rather than a plugin: a plugin brought ~160 build-time
+/// components onto the build that holds the signing key, for one line of native code.
 final deviceTimeZoneProvider = Provider<Future<String?> Function()>(
   (ref) => () async {
     try {
-      return (await FlutterTimezone.getLocalTimezone()).identifier;
+      return await const MethodChannel('app.budgetowl/time').invokeMethod<String>('zone');
     } on Object {
       return null;
     }
