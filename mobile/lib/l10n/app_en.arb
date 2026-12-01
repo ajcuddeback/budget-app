@@ -599,6 +599,10 @@
   "@admin_status_unknown": {
     "description": "Web en.json \"admin.status.unknown\"."
   },
+  "admin_timeZone_choose": "Choose a time zone",
+  "@admin_timeZone_choose": {
+    "description": "Web en.json \"admin.timeZone.choose\"."
+  },
   "admin_timeZone_fromDevice": "Set from this device's time zone. Change it here if it is not right.",
   "@admin_timeZone_fromDevice": {
     "description": "Web en.json \"admin.timeZone.fromDevice\"."
@@ -610,6 +614,10 @@
   "admin_timeZone_label": "Time zone",
   "@admin_timeZone_label": {
     "description": "Web en.json \"admin.timeZone.label\"."
+  },
+  "admin_timeZone_noMatch": "No time zone matches.",
+  "@admin_timeZone_noMatch": {
+    "description": "Mobile only (l10n/mobile.en.json \"admin.timeZone.noMatch\")."
   },
   "admin_timeZone_note": "Today and this month follow this zone, for everyone on this server.",
   "@admin_timeZone_note": {
@@ -627,6 +635,10 @@
         "type": "String"
       }
     }
+  },
+  "admin_timeZone_search": "Search time zones",
+  "@admin_timeZone_search": {
+    "description": "Mobile only (l10n/mobile.en.json \"admin.timeZone.search\")."
   },
   "admin_title": "Administration",
   "@admin_title": {

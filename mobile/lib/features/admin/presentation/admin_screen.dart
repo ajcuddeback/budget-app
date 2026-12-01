@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:budget_owl/core/cache/cached_resource.dart' show Snapshot;
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
@@ -8,6 +9,7 @@ import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/admin/data/admin_repository.dart';
 import 'package:budget_owl/features/admin/domain/admin.dart';
 import 'package:budget_owl/features/admin/domain/settings_patch.dart';
+import 'package:budget_owl/features/admin/presentation/time_zone_sheet.dart';
 import 'package:budget_owl/features/household/presentation/section_card.dart';
 import 'package:budget_owl/l10n/gen/app_localizations.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show CardNote, PlanCard, Sentence;
@@ -62,6 +64,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   bool _metalSaving = false;
   AppError? _metalError;
   bool? _metalSavedOn;
+  bool _zoneSaving = false;
+  AppError? _zoneError;
+  String? _zoneSaved;
+  bool _zoneFromDevice = false;
+
+  /// The device's zone is offered once per visit, however the save goes.
+  bool _deviceZoneTried = false;
   String? _notice;
   AppError? _error;
 
@@ -71,6 +80,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     final first = ref.read(settingsProvider).data;
     if (first != null) _fill(first);
     ref.listenManual(settingsProvider, (_, next) {
+      unawaited(_adoptDeviceZone(next));
       final latest = next.data;
       // A newer copy (the cached one, then the server's) fills a form nobody has touched. A form
       // somebody is editing keeps what they typed; its save carries the version it was filled
@@ -78,6 +88,26 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       if (latest == null || _conflict != null || (_opened != null && _dirty)) return;
       setState(() => _fill(latest));
     });
+    unawaited(_adoptDeviceZone(ref.read(settingsProvider)));
+  }
+
+  /// Once, and only while no zone has ever been chosen (`null`; an explicit UTC is a choice) and
+  /// the copy is the server's own, not a cached one: this device says where the household is. Only
+  /// the administrator reaches this screen. A refused save is not retried; the row is there.
+  Future<void> _adoptDeviceZone(Snapshot<InstanceSettings> snapshot) async {
+    final latest = snapshot.data;
+    if (_deviceZoneTried ||
+        latest == null ||
+        snapshot.loading ||
+        snapshot.error != null ||
+        !latest.hasTimeZone ||
+        latest.timeZone != null) {
+      return;
+    }
+    _deviceZoneTried = true;
+    final device = await ref.read(deviceTimeZoneProvider)();
+    if (!mounted || device == null || device.isEmpty) return;
+    await _setTimeZone(latest, device, fromDevice: true);
   }
 
   @override
@@ -248,7 +278,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (stale != null) Gutter(child: stale),
-                _InstanceFacts(info: info),
+                _InstanceFacts(
+                  info: info,
+                  below: [if (_opened?.hasTimeZone ?? false) _timeZone(context, _opened!)],
+                ),
               ],
             ),
           ),
@@ -274,6 +307,72 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         ],
       ),
     );
+  }
+
+  /// The instance's time zone (ADR-0053), under "This instance" as on the web. Its own save, and
+  /// the list is read only when the picker opens.
+  Widget _timeZone(BuildContext context, InstanceSettings opened) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final error = _zoneError;
+    final saved = _zoneSaved;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(header: true, child: Text(l.admin_timeZone_heading, style: text.titleSmall)),
+        const SizedBox(height: SpaceTokens.s1),
+        Hint(l.admin_timeZone_note),
+        ListTile(
+          contentPadding: EdgeInsetsDirectional.zero,
+          title: Text(l.admin_timeZone_label),
+          subtitle: Text(opened.timeZone ?? l.admin_timeZone_choose),
+          trailing: const Icon(Icons.chevron_right),
+          enabled: !_zoneSaving && canWriteNow(ref),
+          onTap: () => unawaited(_pickTimeZone(opened)),
+        ),
+        if (_zoneFromDevice) Hint(l.admin_timeZone_fromDevice),
+        if (error != null)
+          NoticeBanner(icon: Icons.error_outline, text: writeErrorText(context, ref, error)),
+        if (saved != null) NoticeBanner(success: true, text: l.admin_timeZone_saved(saved)),
+        const OfflineNote(),
+      ],
+    );
+  }
+
+  Future<void> _pickTimeZone(InstanceSettings opened) async {
+    final picked = await showTimeZoneSheet(context, current: opened.timeZone);
+    if (!mounted || picked == null || picked == opened.timeZone) return;
+    await _setTimeZone(_opened ?? opened, picked);
+  }
+
+  Future<void> _setTimeZone(InstanceSettings opened, String name, {bool fromDevice = false}) async {
+    if (_zoneSaving) return;
+    setState(() {
+      _zoneSaving = true;
+      _zoneError = null;
+      _zoneSaved = null;
+      _zoneFromDevice = false;
+    });
+    try {
+      final saved = await ref.read(adminWriterProvider).saveSettings({
+        'timeZone': name,
+        'version': opened.version,
+      });
+      if (!mounted) return;
+      setState(() {
+        _opened = saved;
+        _zoneSaved = fromDevice ? null : saved.timeZone ?? name;
+        _zoneFromDevice = fromDevice;
+      });
+    } on AppError catch (error) {
+      if (!mounted) return;
+      setState(() => _zoneError = error);
+      await ref.read(settingsProvider.notifier).refresh();
+      final latest = ref.read(settingsProvider).data;
+      if (mounted && latest != null) setState(() => _opened = latest);
+    } finally {
+      if (mounted) setState(() => _zoneSaving = false);
+    }
   }
 
   /// Live metal prices (ADR-0050): what is sent and where, said whether the switch is on or off,
@@ -546,9 +645,12 @@ String _dateTime(BuildContext context, DateTime at) =>
 /// Version, when setup finished, who the administrator is, how many accounts exist. A count of
 /// people — nothing on this screen is a figure of anybody's money (ADR-0026).
 class _InstanceFacts extends StatelessWidget {
-  const _InstanceFacts({required this.info});
+  const _InstanceFacts({required this.info, this.below = const []});
 
   final InstanceInfo info;
+
+  /// What else is about this instance and has its own save: the time zone.
+  final List<Widget> below;
 
   @override
   Widget build(BuildContext context) {
@@ -580,6 +682,7 @@ class _InstanceFacts extends StatelessWidget {
           l.admin_accountCountLabel,
           NumberFormat.decimalPattern(context.localeName).format(info.accountCount),
         ),
+        ...below,
       ],
     );
   }

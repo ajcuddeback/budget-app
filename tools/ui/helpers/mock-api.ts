@@ -49,6 +49,7 @@ import {
   DEMO_PAIRING_ROWS,
   DEMO_USER,
   DEMO_ADMIN_ACCOUNTS,
+  DEMO_TIME_ZONES,
   DEMO_INSTANCE,
   DEMO_INSTANCE_SETTINGS,
   DEMO_REPORTS,
@@ -588,6 +589,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           content: DEMO_ADMIN_ACCOUNTS,
           total: DEMO_ADMIN_ACCOUNTS.length,
         });
+      }
+      if (at === 'GET /api/admin/time-zones') {
+        return json(route, 200, { content: DEMO_TIME_ZONES });
       }
       if (at === 'GET /api/admin/settings') {
         return json(route, 200, settingsResponse());

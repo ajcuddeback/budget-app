@@ -914,6 +914,12 @@ abstract class AppLocalizations {
   /// **'Unknown status'**
   String get admin_status_unknown;
 
+  /// Web en.json "admin.timeZone.choose".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time zone'**
+  String get admin_timeZone_choose;
+
   /// Web en.json "admin.timeZone.fromDevice".
   ///
   /// In en, this message translates to:
@@ -932,6 +938,12 @@ abstract class AppLocalizations {
   /// **'Time zone'**
   String get admin_timeZone_label;
 
+  /// Mobile only (l10n/mobile.en.json "admin.timeZone.noMatch").
+  ///
+  /// In en, this message translates to:
+  /// **'No time zone matches.'**
+  String get admin_timeZone_noMatch;
+
   /// Web en.json "admin.timeZone.note".
   ///
   /// In en, this message translates to:
@@ -949,6 +961,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time zone saved: {zone}.'**
   String admin_timeZone_saved(String zone);
+
+  /// Mobile only (l10n/mobile.en.json "admin.timeZone.search").
+  ///
+  /// In en, this message translates to:
+  /// **'Search time zones'**
+  String get admin_timeZone_search;
 
   /// Web en.json "admin.title".
   ///

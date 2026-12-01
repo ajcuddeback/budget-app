@@ -2,6 +2,7 @@ import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/errors/error_text.dart';
 import 'package:budget_owl/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,10 +15,11 @@ Future<(FixtureServer, TestPhone)> openFromMore(
   String entry, {
   String state = 'household',
   String who = 'owner',
+  List<Override> overrides = const [],
 }) async {
   final server = FixtureServer.load('household', state: state);
   final phone = TestPhone(server: server)..signedIn(who);
-  await pumpApp(tester, phone);
+  await pumpApp(tester, phone, overrides: overrides);
   await tapVisible(tester, find.text('More').last);
   await tapVisible(tester, find.text(entry).last);
   return (server, phone);

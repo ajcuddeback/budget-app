@@ -473,6 +473,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_status_unknown => 'Unknown status';
 
   @override
+  String get admin_timeZone_choose => 'Choose a time zone';
+
+  @override
   String get admin_timeZone_fromDevice =>
       'Set from this device\'s time zone. Change it here if it is not right.';
 
@@ -481,6 +484,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admin_timeZone_label => 'Time zone';
+
+  @override
+  String get admin_timeZone_noMatch => 'No time zone matches.';
 
   @override
   String get admin_timeZone_note =>
@@ -493,6 +499,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String admin_timeZone_saved(String zone) {
     return 'Time zone saved: $zone.';
   }
+
+  @override
+  String get admin_timeZone_search => 'Search time zones';
 
   @override
   String get admin_title => 'Administration';

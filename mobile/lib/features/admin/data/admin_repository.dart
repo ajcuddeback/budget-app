@@ -5,6 +5,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/admin/domain/admin.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 
 /// The four administrator-only routes (`AdminController`), each refused by the server with
 /// `403 not-instance-admin` for anybody but the one administrator — a household `OWNER` exactly
@@ -22,7 +23,7 @@ final class InstanceResource extends CachedResource<InstanceInfo> {
   InstanceInfo decode(JsonMap json) => InstanceInfo.fromJson(json);
 }
 
-final class SettingsResource extends CachedResource<InstanceSettings> {
+class SettingsResource extends CachedResource<InstanceSettings> {
   @override
   String get path => '/api/admin/settings';
 
@@ -40,6 +41,32 @@ final class AdminAccountsResource extends CachedResource<List<AdminAccount>> {
     for (final account in json.objects('content')) AdminAccount.fromJson(account),
   ];
 }
+
+/// `GET /api/admin/time-zones`: `{content}`, the names `timeZone` accepts — the web's list too.
+/// Read only when the picker opens.
+final class TimeZonesResource extends CachedResource<List<String>> {
+  @override
+  String get path => '/api/admin/time-zones';
+
+  @override
+  List<String> decode(JsonMap json) => json.strings('content');
+}
+
+final timeZonesProvider = NotifierProvider.autoDispose<TimeZonesResource, Snapshot<List<String>>>(
+  TimeZonesResource.new,
+);
+
+/// The IANA name of this device's time zone, or null where the device cannot say. It asks the
+/// platform for a name and sends nothing anywhere: no permission, no location.
+final deviceTimeZoneProvider = Provider<Future<String?> Function()>(
+  (ref) => () async {
+    try {
+      return (await FlutterTimezone.getLocalTimezone()).identifier;
+    } on Object {
+      return null;
+    }
+  },
+);
 
 final instanceProvider = NotifierProvider.autoDispose<InstanceResource, Snapshot<InstanceInfo>>(
   InstanceResource.new,

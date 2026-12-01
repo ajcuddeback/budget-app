@@ -187,6 +187,18 @@ final List<Scenario> scenarios = [
     return phone;
   }),
 
+  Scenario(
+    'admin-time-zone',
+    bothThemes,
+    (tester, v) => openFromMore(tester, v, 'Admin', state: 'zone-picked'),
+  ),
+
+  Scenario('admin-time-zone-picker', bothThemes, (tester, v) async {
+    final phone = await openFromMore(tester, v, 'Admin');
+    await tapText(tester, 'Time zone');
+    return phone;
+  }),
+
   Scenario('admin-accounts', bothThemes, (tester, v) async {
     final phone = await openFromMore(tester, v, 'Admin');
     await scrollTo(tester, 'Alan');

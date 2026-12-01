@@ -2002,6 +2002,7 @@
   "admin.timeZone.note": "Today and this month follow this zone, for everyone on this server.",
   "admin.timeZone.label": "Time zone",
   "admin.timeZone.fromDevice": "Set from this device's time zone. Change it here if it is not right.",
+  "admin.timeZone.choose": "Choose a time zone",
   "admin.timeZone.save": "Set time zone",
   "admin.timeZone.saved": "Time zone saved: {zone}."
 }

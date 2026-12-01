@@ -53,9 +53,13 @@ final class InstanceSettings {
     this.oidcOwnerLoginAt,
     this.metalPricesEnabled,
     this.metalPricesSource,
+    this.hasTimeZone = false,
+    this.timeZone,
   });
 
   factory InstanceSettings.fromJson(JsonMap json) => InstanceSettings(
+    hasTimeZone: json.containsKey('timeZone'),
+    timeZone: json.stringOrNull('timeZone'),
     metalPricesEnabled: json['metalPricesEnabled'] == null
         ? null
         : json.boolean('metalPricesEnabled'),
@@ -94,6 +98,13 @@ final class InstanceSettings {
 
   /// The host the server would ask, from its environment.
   final String? metalPricesSource;
+
+  /// Whether the server sends a time zone at all. A server a release behind does not, and gets no
+  /// row; a server that does and has none chosen sends `null`, which reads as UTC.
+  final bool hasTimeZone;
+
+  /// The instance's IANA zone (ADR-0053), or null while none has been chosen.
+  final String? timeZone;
 
   /// Sent back on every write: optimistic locking only works if the caller says what it read.
   final int version;

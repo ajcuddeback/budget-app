@@ -11,6 +11,10 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+### What's new
+
+- Time zone is a dropdown, and it's on the phone too.
+
 ## [0.5.2] - 2026-12-01
 
 ### What's new

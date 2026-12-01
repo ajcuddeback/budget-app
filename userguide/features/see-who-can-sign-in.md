@@ -46,11 +46,14 @@ server would send and where. See
 
 **Time zone**, also in **This instance**, is the zone "today" and "this month" follow everywhere in
 Budget Owl, for everybody on this server. The first time you open **Admin**, Budget Owl fills it
-in from your device's time zone and says so under the box. If that isn't where your household is,
-or you move, type another name, such as **Europe/Paris**, pick it from the list and select **Save
-time zone**. It takes effect straight away.
+in from your device's time zone and says so under the list. If that isn't where your household is,
+or you move, open the **Time zone** list, pick another one, such as **Europe/Paris** (zones are
+grouped by region), and select **Set time zone**. It takes effect straight away.
 
-![The Time zone part of Admin, showing America/New_York and a Set time zone button.](../images/see-who-can-sign-in--time-zone.png)
+![The Time zone part of Admin, a list showing America/New_York (UTC−05:00) and a Set time zone button.](../images/see-who-can-sign-in--time-zone.png)
+
+On the phone, **More**, then **Admin**, has the same **Time zone** row under **This instance**.
+Tap it, type to search the list, and tap the zone you want; it is saved at once.
 
 Until a zone is chosen, Budget Owl uses UTC, so after about 7 p.m. in New York it is already
 tomorrow.
