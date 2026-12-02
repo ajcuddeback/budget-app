@@ -6,6 +6,7 @@ import com.budgetowl.asset.domain.AssetValue;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.domain.PayoffPlanSnapshot;
 import com.budgetowl.debt.persistence.DebtAnchorRepository;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.instance.domain.Metal;
@@ -195,6 +196,12 @@ public class NetWorthHistoryWatch
             case Asset asset -> changed(asset.householdId(), LocalDate.now(clock));
             case AssetValue value -> changed(value.householdId(), value.valueAsOf());
             case MetalPrice price -> priceStored(price);
+            // The first snapshot is the day the debt plan's history starts (#73); it moves no
+            // balance, but the start is stored beside the points and is rebuilt from here.
+            case PayoffPlanSnapshot snapshot ->
+                    changed(
+                            snapshot.householdId(),
+                            LocalDate.ofInstant(snapshot.takenAt(), clock.getZone()));
             default -> {
                 // Not a figure a net worth is made of.
             }

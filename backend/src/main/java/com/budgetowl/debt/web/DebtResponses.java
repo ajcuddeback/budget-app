@@ -3,6 +3,7 @@ package com.budgetowl.debt.web;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.PayUrls;
 import com.budgetowl.debt.service.DebtDetailView;
+import com.budgetowl.debt.service.DebtPastBalanceService;
 import com.budgetowl.debt.service.DebtPaymentView;
 import com.budgetowl.debt.service.DebtView;
 import com.budgetowl.debt.service.DebtsView;
@@ -444,6 +445,49 @@ public final class DebtResponses {
         @Override
         public String toString() {
             return "PaymentPreviewResponse[currency=" + currency + "]";
+        }
+    }
+
+    /**
+     * One balance kept for a debt (#73): the one it was created with, a confirmed statement, or an
+     * old statement. {@code removable} is true for an old statement only.
+     */
+    public record KeptBalanceResponse(
+            UUID id, LocalDate date, BigDecimal balance, String source, boolean removable) {
+
+        static KeptBalanceResponse of(DebtPastBalanceService.KeptBalance kept) {
+            return new KeptBalanceResponse(
+                    kept.id(), kept.date(), kept.balance(), kept.source(), kept.removable());
+        }
+
+        /** Redacted — the balance is what somebody owed. */
+        @Override
+        public String toString() {
+            return "KeptBalanceResponse[id=" + id + ", date=" + date + "]";
+        }
+    }
+
+    /** One page of a debt's kept balances, newest date first. */
+    public record KeptBalancePageResponse(
+            List<KeptBalanceResponse> content,
+            int page,
+            int size,
+            long totalElements,
+            int totalPages) {
+
+        static KeptBalancePageResponse of(DebtPastBalanceService.Page page) {
+            return new KeptBalancePageResponse(
+                    page.content().stream().map(KeptBalanceResponse::of).toList(),
+                    page.page(),
+                    page.size(),
+                    page.totalElements(),
+                    page.totalPages());
+        }
+
+        /** Redacted — see {@link KeptBalanceResponse}. */
+        @Override
+        public String toString() {
+            return "KeptBalancePageResponse[content=" + content.size() + "]";
         }
     }
 

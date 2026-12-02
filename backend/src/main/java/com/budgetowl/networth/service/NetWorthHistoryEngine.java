@@ -7,6 +7,7 @@ import com.budgetowl.asset.domain.AssetValue;
 import com.budgetowl.asset.persistence.AssetRepository;
 import com.budgetowl.asset.persistence.AssetValueRepository;
 import com.budgetowl.asset.service.AssetValuer;
+import com.budgetowl.common.Money;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.service.DebtBalanceService;
 import com.budgetowl.debt.service.DebtTimeline;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Function;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,6 +92,18 @@ public class NetWorthHistoryEngine {
      */
     @Transactional(readOnly = true)
     public NetWorthSweep.Inputs load(UUID householdId) {
+        return loadBoth(householdId).netWorth();
+    }
+
+    /**
+     * What one rebuild reads: net worth's series and the debt plan's, <b>from one load</b>. The two
+     * share each debt's reader, which remembers the day it last answered, so a rebuild that asks
+     * both on every day walks every debt's payments once (#73).
+     *
+     * @param householdId resolved by the caller, as for {@link #load}
+     */
+    @Transactional(readOnly = true)
+    public Loaded loadBoth(UUID householdId) {
         Currency base =
                 households
                         .findById(householdId)
@@ -106,12 +120,17 @@ public class NetWorthHistoryEngine {
             accountSeries.add(byAccount.get(account.id()));
         }
 
-        return new NetWorthSweep.Inputs(
-                base,
-                accountSeries,
-                debtSeries(householdId, base, zone, accountsById, byAccount),
-                assetSeries(householdId, base, zone));
+        List<DebtSeries> debtSeries = new ArrayList<>();
+        List<DebtPlanSweep.PlanDebt> planDebts = new ArrayList<>();
+        debtSeries(householdId, base, zone, accountsById, byAccount, debtSeries, planDebts);
+        return new Loaded(
+                new NetWorthSweep.Inputs(
+                        base, accountSeries, debtSeries, assetSeries(householdId, base, zone)),
+                new DebtPlanSweep.Inputs(planDebts));
     }
+
+    /** Both sets of series, built over the same debts. */
+    public record Loaded(NetWorthSweep.Inputs netWorth, DebtPlanSweep.Inputs plan) {}
 
     private Map<UUID, AccountSeries> accountSeries(
             UUID householdId, List<Account> all, ZoneId zone, Currency base) {
@@ -145,14 +164,15 @@ public class NetWorthHistoryEngine {
         return series;
     }
 
-    private List<DebtSeries> debtSeries(
+    private void debtSeries(
             UUID householdId,
             Currency base,
             ZoneId zone,
             Map<UUID, Account> accountsById,
-            Map<UUID, AccountSeries> accountSeries) {
+            Map<UUID, AccountSeries> accountSeries,
+            List<DebtSeries> series,
+            List<DebtPlanSweep.PlanDebt> planDebts) {
         DebtTimeline timeline = debtBalances.timeline(householdId);
-        List<DebtSeries> series = new ArrayList<>();
         for (Debt debt : timeline.debts()) {
             Account linked = debt.accountId().map(accountsById::get).orElse(null);
             boolean readsFromCard =
@@ -163,6 +183,14 @@ public class NetWorthHistoryEngine {
                             ? accountSeries.get(linked.id()).firstKnown()
                             : timeline.firstKnownDay(debt);
             boolean carriedByAnOpenAccount = linked != null && !linked.isArchived();
+            LocalDate settledOn =
+                    debt.paidOffAt()
+                            .map(instant -> LocalDate.ofInstant(instant, zone))
+                            .orElse(null);
+            Function<LocalDate, Money> reader =
+                    readsFromCard
+                            ? null
+                            : sameDayOnce(day -> debtBalances.balanceOn(timeline, debt, day));
             series.add(
                     new DebtSeries(
                             debt.id(),
@@ -172,18 +200,46 @@ public class NetWorthHistoryEngine {
                             debt.accountId().orElse(null),
                             readsFromCard ? linked.id() : null,
                             firstKnown,
-                            debt.paidOffAt()
-                                    .map(instant -> LocalDate.ofInstant(instant, zone))
-                                    .orElse(null),
+                            settledOn,
                             !debt.isPaidOff()
                                     && !debt.isArchived()
                                     && debt.currency().equals(base)
                                     && !carriedByAnOpenAccount,
-                            readsFromCard
-                                    ? null
-                                    : day -> debtBalances.balanceOn(timeline, debt, day)));
+                            reader));
+            if (!debt.isArchived()) {
+                planDebts.add(
+                        new DebtPlanSweep.PlanDebt(
+                                debt.id(),
+                                debt.name(),
+                                debt.currency(),
+                                readsFromCard ? accountSeries.get(linked.id()) : null,
+                                firstKnown,
+                                settledOn,
+                                !debt.isPaidOff(),
+                                reader));
+            }
         }
-        return series;
+    }
+
+    /**
+     * Remembers the last day answered. Net worth and the plan's history both read every debt on
+     * every day; the debt's own cursor is meant to move forward one day at a time, and asking it
+     * twice for the same day should cost a comparison, not a second derivation.
+     */
+    private static Function<LocalDate, Money> sameDayOnce(Function<LocalDate, Money> read) {
+        return new Function<>() {
+            private LocalDate day;
+            private Money answer;
+
+            @Override
+            public Money apply(LocalDate asked) {
+                if (!asked.equals(day)) {
+                    answer = read.apply(asked);
+                    day = asked;
+                }
+                return answer;
+            }
+        };
     }
 
     private List<AssetSeries> assetSeries(UUID householdId, Currency base, ZoneId zone) {

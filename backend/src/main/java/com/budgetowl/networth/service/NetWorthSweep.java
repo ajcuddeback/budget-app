@@ -237,6 +237,19 @@ public final class NetWorthSweep {
         return List.copyOf(days);
     }
 
+    /**
+     * A reader of single days that builds its look-ups once. For a caller that walks the days
+     * itself, oldest first, because it reads something else beside net worth on each of them and
+     * must not walk the same series twice (the debt plan's history, #73).
+     */
+    public static Function<LocalDate, Day> reader(Inputs inputs) {
+        Map<UUID, AccountSeries> accountsById = new HashMap<>();
+        for (AccountSeries account : inputs.accounts()) {
+            accountsById.put(account.id(), account);
+        }
+        return day -> new Day(day, countOn(inputs, accountsById, day));
+    }
+
     /** One day, whether or not it is before the start: for tests and for reading a single day. */
     public static Day on(Inputs inputs, LocalDate day) {
         Map<UUID, AccountSeries> accountsById = new HashMap<>();

@@ -207,6 +207,14 @@ public enum ErrorCode {
     DEBT_LIMIT_REACHED("debt-limit-reached", 409, "This household has too many debts"),
 
     /**
+     * A debt is capped at {@code DebtPastBalanceService.MAXIMUM_PER_DEBT} old statements. Every one
+     * is read on each rebuild of the household's history, so an unbounded number would turn a loop
+     * of cheap {@code POST}s into an expensive rebuild.
+     */
+    PAST_BALANCE_LIMIT_REACHED(
+            "past-balance-limit-reached", 409, "This debt has too many old statements"),
+
+    /**
      * A debt whose balance has reached zero takes no new payments and no new terms. Confirming a
      * balance is the way back — a correction reopens it, which is why that one route is allowed.
      */

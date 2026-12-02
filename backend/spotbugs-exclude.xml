@@ -45,7 +45,7 @@
     ImportPayees, named by class for the same reason.
   -->
   <Match>
-    <Class name="~com\.budgetowl\.networth\.persistence\.NetWorth(Dirty|Point)Repository"/>
+    <Class name="~com\.budgetowl\.networth\.persistence\.(NetWorth(Dirty|Point)|DebtPlanPoint)Repository"/>
     <Bug pattern="EI_EXPOSE_REP2"/>
   </Match>
   <Match>

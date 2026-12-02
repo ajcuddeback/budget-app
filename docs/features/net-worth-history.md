@@ -153,10 +153,15 @@ household from the session, never from the request.
 - **Debt anchors are kept.** `debts` holds one anchor, and confirming a statement overwrites it.
   `debt_anchors` (V47) is append-only: a row for every anchor a debt has had, written wherever the
   anchor is set (`DebtAnchorLog` watches the flush of `Debt`, so `Debt.anchorAt` and any later writer
-  are covered). A past day D reads **the anchor written most recently** among those dated on or
-  before D, then the payments after it and estimation as today. That is what the debts table holds
-  (the last one written), so a statement confirmed for an earlier date than a guess replaces the
-  guess from its own date and yesterday's cached figure agrees with `/api/debts`; a debt's first known day is its earliest kept anchor. `debts` stays the
+  are covered). A past day D reads **the anchor in force**: first every anchor superseded by a
+  later-written confirmation dated on or before it is dropped, then the latest dated on or before D
+  is taken, then the payments after it and estimation as today (#73 changed this from "the anchor
+  written most recently", which an old statement would have broken). The debts table holds the last
+  confirmation written, so a statement confirmed for an earlier date than a guess replaces the guess
+  from its own date and yesterday's cached figure agrees with `/api/debts`. An **old statement**
+  (`PAST_STATEMENT`, see `debt-plan.md`) supersedes nothing: it fills the days before a debt's first
+  anchor and between anchors and never overrides a later confirmation. A debt's first known day is
+  its earliest anchor in force. `debts` stays the
   source of truth for today, and `/api/debts` and `/api/net-worth` are unchanged. Confirming a
   statement therefore adds an anchor and never moves the start or an earlier day (tested).
 - **Items that set the start** are only those a point counts: not archived, not settled, in the base
@@ -170,9 +175,9 @@ No archive date is stored, so an account or debt archived later counts on every 
 started, and today's live point (which leaves it out, as `/api/net-worth` does) is where it drops.
 A debt settled by its payments is not affected: it counts until the day it was settled.
 
-**A mistyped earlier anchor cannot be discarded.** Anchors are append-only, so a wrong one stays in
-force on the days before a later-written one replaces it, and the only way to remove it is to delete
-the debt. Filed as a follow-up.
+**A mistyped earlier anchor cannot be discarded.** Confirmed anchors are append-only, so a wrong one
+stays in force on the days before a later-written one replaces it, and the only way to remove it is to
+delete the debt. An old statement (#73) can be removed; a confirmation cannot. Filed as a follow-up.
 
 **The API gives no staleness signal.** A change reaches the line when the job next runs (minutes), or
 at the daily rebuild; until then a past day can be out of date and the response does not say so.

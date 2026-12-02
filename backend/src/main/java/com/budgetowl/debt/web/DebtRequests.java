@@ -576,6 +576,22 @@ public final class DebtRequests {
     }
 
     /**
+     * An old statement: what the debt owed on an earlier date (#73). It follows the balance
+     * confirmation's rules for the amount, and the service refuses a date that is not before the
+     * debt's current balance date.
+     */
+    public record PastBalanceRequest(
+            @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String balance,
+            @NotNull LocalDate date) {
+
+        /** Redacted — the balance is what somebody owed. */
+        @Override
+        public String toString() {
+            return "PastBalanceRequest[date=" + date + "]";
+        }
+    }
+
+    /**
      * The plan's two figures, and the household's own order.
      *
      * @param monthlyAmount a total, minimums included, from a client that predates {@code

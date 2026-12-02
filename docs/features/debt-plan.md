@@ -548,6 +548,62 @@ nothing. On the debt's **Payments** tab: **Add an old statement**, and the list 
 each removable if it is a past statement (a confirmation is not removable here). Removing marks the
 history dirty. Web and phone.
 
+#### As built (backend, #73)
+
+- **Storage.** V48 adds `debt_plan_points (household_id, day, currency, balance)` (a cache, ADR-0055)
+  and `debt_plan_starts` (the start, and what set it: `PLAN`, or `DEBT` with the debt's id; the
+  name is read when asked for). Both are household-scoped with `ON DELETE CASCADE`. V48 marks every
+  household for a full rebuild, so the first run of the net worth job is the backfill. `debt_anchors.source`
+  needed no change (its check bounds the length only).
+- **One pass.** `NetWorthHistoryRebuilder` writes both caches in the same oldest-first walk of the
+  days. Net worth and the plan read each debt through one reader that remembers the day it last
+  answered (`NetWorthHistoryEngine.sameDayOnce`), so a debt's payments are walked once. Each cache is
+  replaced from its own start. No second job.
+- **A day's figure** (`DebtPlanSweep`) is the plan's own rule: per currency, the sum over unarchived
+  debts known by that day of what each owed, counting 0 once paid off and 0 when at or below zero
+  (the plan does not rank a debt with nothing owed). A card-ledger debt is the card's balance. A day
+  with no debt known in a currency has no row for it. `DebtPlanHistoryIT` pins every sampled day
+  against `PayoffPlanService.plan` run with the clock at that day (rows dated after it removed, rolled
+  back).
+- **The start.** The later of the first snapshot's day (in the instance zone) and the latest first
+  known day among the household's unarchived, unpaid debts (any currency; a debt at or below zero
+  today still counts, because it was owed before). A tie names the plan. No snapshot, or a held
+  debt with no known day: no start, no points. A new snapshot marks the history from its day, so
+  saving the plan the first time starts the line at the next run of the job.
+- **`GET /api/debt-plan/history?range=1y|all`** (default `all`; `3m` or anything else is `400
+  validation-failed`, field `range`). It reports the **household's base currency** only, which is the
+  plan's own currency; the other currencies are cached and not yet served. `startsWith` is `{ part:
+  PLAN | DEBT, name }` (name null for the plan). With no start: `startsOn` null and empty lists, with
+  no point for today. `points`: `1y` is every day from a year ago; `all` adds each month's last day
+  before that, and the start day, then today live. `milestones` and `paidByMonth` start where the
+  line is drawn from.
+- **Milestones.** `PAID_OFF` is the day of each unarchived base-currency debt's `paid_off_at` (instance
+  zone). `PLAN_CHANGED` comes from the base-currency snapshots after the first (which is the plan's
+  start). **A snapshot stores `strategy` and `monthly_amount` (minimums, freed minimums and extra) but
+  neither the extra nor the custom order**, so no extra is reported. A change is reported when the
+  strategy or the monthly total differs from the snapshot before it, and when the strategy is `CUSTOM`
+  with neither moved (a snapshot is only written when something changed, so that can only be the
+  order). A change to the order of a plan that is not custom shows nothing on the timeline and is
+  skipped. The marker carries `strategy`, `monthlyAmount`, `previousStrategy`, `previousMonthlyAmount`; the
+  clients word the change from those. The *"Extra $500 → $700"* wording in this doc needs the extra
+  recorded in the snapshot (a future change; it cannot be backfilled).
+- **Paid each month.** Per completed month from the month the line is drawn from (the month in
+  progress is left out, months with no payment read 0): the sum of `debt_payments.amount` for
+  unarchived debts in the plan currency, never a `STATEMENT_CORRECTION`. Whole calendar months.
+- **Old statements.** `POST /api/debts/{id}/past-balances` (`201`, `{ id, date, balance, source,
+  removable }`), `DELETE /api/debts/{id}/past-balances/{anchorId}` (`204`) and `GET
+  /api/debts/{id}/balances` (paginated, newest date first, every kept balance with `removable`).
+  Members write, a `VIEWER` reads (`403 read-only-role`); a debt that is not the household's is
+  `404`. The date must be before the debt's current balance date, not before 1900 and not in the
+  future; the balance is a non-negative decimal string. **The statement is stored as typed**: unlike a
+  confirmation it is not adjusted for payments dated on its own day, so that day reads the figure less
+  that day's principal. A card-ledger debt is refused (`409 debt-balance-from-account`); a debt takes at
+  most 240 (`409 past-balance-limit-reached`). Only a `PAST_STATEMENT` row is removable; any other kept
+  balance is `409 conflict`, one that is not the debt's is `404`. Both writes take the debt's row lock
+  (as a confirmation does) and mark the history from the statement's date, in the same transaction.
+- **The as-of rule** is `DebtTimeline.notSuperseded` + `anchorOn`. The net worth history reads the
+  same one.
+
 ### Payoff markers on *Balance to zero*
 
 The plan's chart draws a vertical marker at each rung's payoff month, listed under the chart as *"Visa · Jan 2028"*

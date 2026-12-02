@@ -36,7 +36,61 @@ public final class DebtTimeline {
         this.debts = List.copyOf(debts);
         this.payments = payments;
         this.bills = bills;
-        this.anchors = anchors;
+        Map<UUID, List<DebtAnchorRepository.Anchor>> inForce = new HashMap<>();
+        anchors.forEach((debtId, kept) -> inForce.put(debtId, notSuperseded(kept)));
+        this.anchors = inForce;
+    }
+
+    /**
+     * The anchors that can be the one in force on some day: every anchor except those superseded by
+     * a <b>later-written confirmation dated on or before it</b> (#73). A confirmation is any anchor
+     * that is not an old statement; <b>an old statement supersedes nothing</b>, so adding one for
+     * an earlier date can fill days before the debt's first anchor and between anchors, but can
+     * never override a later confirmation. Oldest date first, then oldest written.
+     *
+     * @param kept ordered by date, then by when it was written
+     */
+    static List<DebtAnchorRepository.Anchor> notSuperseded(List<DebtAnchorRepository.Anchor> kept) {
+        // Newest written first, so the earliest date among the confirmations written after an
+        // anchor is known when it is reached. Anchors written at the same instant do not
+        // supersede one another: a group is compared with what came strictly after it.
+        List<DebtAnchorRepository.Anchor> byWritten = new java.util.ArrayList<>(kept);
+        byWritten.sort(
+                java.util.Comparator.comparing(DebtAnchorRepository.Anchor::writtenAt).reversed());
+        java.util.Set<DebtAnchorRepository.Anchor> superseded =
+                java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        java.time.LocalDate earliestLaterConfirmation = null;
+        int index = 0;
+        while (index < byWritten.size()) {
+            int end = index;
+            java.time.Instant at = byWritten.get(index).writtenAt();
+            while (end < byWritten.size() && byWritten.get(end).writtenAt().equals(at)) {
+                end++;
+            }
+            for (int i = index; i < end; i++) {
+                DebtAnchorRepository.Anchor anchor = byWritten.get(i);
+                if (earliestLaterConfirmation != null
+                        && !earliestLaterConfirmation.isAfter(anchor.anchorDate())) {
+                    superseded.add(anchor);
+                }
+            }
+            for (int i = index; i < end; i++) {
+                DebtAnchorRepository.Anchor anchor = byWritten.get(i);
+                if (!anchor.isPastStatement()
+                        && (earliestLaterConfirmation == null
+                                || anchor.anchorDate().isBefore(earliestLaterConfirmation))) {
+                    earliestLaterConfirmation = anchor.anchorDate();
+                }
+            }
+            index = end;
+        }
+        List<DebtAnchorRepository.Anchor> inForce = new java.util.ArrayList<>(kept.size());
+        for (DebtAnchorRepository.Anchor anchor : kept) {
+            if (!superseded.contains(anchor)) {
+                inForce.add(anchor);
+            }
+        }
+        return List.copyOf(inForce);
     }
 
     /** Every debt of the household, archived and settled ones included. */
@@ -54,11 +108,12 @@ public final class DebtTimeline {
     }
 
     /**
-     * The anchor in force on {@code day}: <b>the one written most recently</b> among those dated on
-     * or before it. A later-written anchor replaces every older one dated on or after its own date,
-     * which is what the debts table does (it holds the last one written), so a statement confirmed
-     * for an earlier date than a guess wins from its own date on. Null when none is dated that
-     * early.
+     * The anchor in force on {@code day}: among the anchors not superseded (see {@link
+     * #notSuperseded}), <b>the latest dated on or before it</b>, the latest written if two share a
+     * date. A statement confirmed for an earlier date than a guess replaces the guess from its own
+     * date, which is what the debts table does (it holds the last one written), so yesterday's
+     * cached figure agrees with {@code /api/debts}; an old statement fills the days before. Null
+     * when none is dated that early.
      */
     DebtAnchorRepository.Anchor anchorOn(UUID debtId, java.time.LocalDate day) {
         DebtAnchorRepository.Anchor found = null;
@@ -66,9 +121,7 @@ public final class DebtTimeline {
             if (anchor.anchorDate().isAfter(day)) {
                 break;
             }
-            if (found == null || !anchor.writtenAt().isBefore(found.writtenAt())) {
-                found = anchor;
-            }
+            found = anchor;
         }
         return found;
     }
@@ -99,10 +152,11 @@ public final class DebtTimeline {
     }
 
     /**
-     * The day a debt is first known: its earliest kept anchor, or its current one when none is
+     * The day a debt is first known: its earliest anchor in force, or its current one when none is
      * kept. From that day {@link #anchorOn} always has an answer, and before it never does, so the
-     * start rule and the anchor choice cannot disagree; an anchor a later-written one replaced
-     * entirely (a guess dated after the statement that corrected it) is not the earliest.
+     * start rule and the anchor choice cannot disagree; an anchor a later-written confirmation
+     * replaced entirely (a guess dated after the statement that corrected it) is not the earliest,
+     * and an old statement is.
      */
     public java.time.LocalDate firstKnownDay(Debt debt) {
         List<DebtAnchorRepository.Anchor> kept = anchors.getOrDefault(debt.id(), List.of());
