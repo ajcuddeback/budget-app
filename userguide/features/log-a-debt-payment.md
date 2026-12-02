@@ -83,7 +83,8 @@ well, [record it as a transaction](record-a-transaction.md).
    ![A banner reading Payment recorded: $0.00 interest · $445.00 principal. Balance now $5,735.00.](../images/log-a-debt-payment--recorded.png)
 
    The banner gives you the same split you saw in step 4, and the balance now. The payment appears
-   at the top of **Payment history**, and the balance on the page has already changed to match.
+   at the top of **Payment history**, on the **Payments** tab, and the balance on the page has
+   already changed to match.
 
 ## What you'll see
 
@@ -102,7 +103,7 @@ it in the banner and in **Payment history**.
 
 ![The Payment history table: date, paid, interest, principal, balance after, and how each row got here — six You logged it rows and one Statement correction.](../images/log-a-debt-payment--history.png)
 
-Every row says **how it got here**, so a figure a person entered is never mixed up with one Budget
+Open the **Payments** tab to see it. Every row says **how it got here**, so a figure a person entered is never mixed up with one Budget
 Owl worked out:
 
 - **You logged it** — somebody in your household recorded this.
@@ -119,16 +120,20 @@ your lender will charge to the penny."_
 
 ## Recording a payment you made a while ago
 
-**Add a past payment**, at the top of **Payment history**, opens the same window. Set **Date paid**
+Open the **Payments** tab. **Add a past payment**, at the top of **Payment history**, opens the same window. Set **Date paid**
 to the day it went, and Budget Owl works the split out against the balance as it stood then.
 
 ## What the rest of the page tells you
 
-![The whole page for one debt: the name and lender, the rung switcher, Log a payment and Edit terms, then Loan terms, Balance now, Balance over time, Interest: before and after, Schedule and Payment history.](../images/log-a-debt-payment--page.png)
+![The page for one debt: the name and lender, a line reading $6,180.00 owed · Gone by January 2028, the links between debts, Log a payment and Edit terms, then four tabs — Overview, Payments, Schedule and Terms — with Overview open.](../images/log-a-debt-payment--page.png)
 
-Six cards, top to bottom, and the buttons at the top work on whichever debt you're looking at. The
-row of links above them — **1 Visa**, **2 Car loan**, **3 Student loan** — steps between your debts
-in the order your plan is paying them.
+The top of the page stays put whichever tab you're on: the debt's name, how much is owed and when
+it's gone, and the buttons, which work on the debt you're looking at. The row of links —
+**1 Visa**, **2 Car loan**, **3 Student loan** — steps between your debts in the order your plan is
+paying them, and keeps the tab you're on. Under it, four tabs: **Overview**, **Payments**,
+**Schedule** and **Terms**. **Overview** opens first.
+
+Open the **Terms** tab for **Loan terms**.
 
 ![The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come.](../images/log-a-debt-payment--terms.png)
 
@@ -149,6 +154,8 @@ The card says it in its own words at the top: _"Give me any three of the rate, t
 horizon and I will work out the fourth."_ **The balance is never one of them** — it's the one number
 you can read off a statement, so it only changes when you say so.
 
+On **Overview**, **Balance now** comes first.
+
 ![The Balance now card: $6,180.00 owed now, and $4,470.00 paid off, 42% of $10,650.00.](../images/log-a-debt-payment--balance.png)
 
 **Balance now** leads with what you owe and, underneath, how far you've come. That second line only
@@ -160,6 +167,8 @@ appears if you told Budget Owl what the debt started at.
 what the difference buys: _"Paying $260.00 extra is buying you 37 months: gone by January 2028
 instead of February 2031."_ The dashed line is kinder than reality, and the card says so — a real
 card minimum falls as the balance falls, which stretches it out further still.
+
+Open the **Schedule** tab for **Interest: before and after** and the schedule.
 
 ![The Interest: before and after card for the Visa: $3,750.71 of interest at its own minimum, gone by February 2031; $1,069.36 in your plan, gone by January 2028; and the chart of interest paid so far.](../images/log-a-debt-payment--saved.png)
 

@@ -99,7 +99,7 @@ and the debt's own page asks:
 
 ![The What the bill pays card: Your $2,100.00 bill is $753.32 more than the $1,346.68 minimum. What is the rest?, with boxes for Escrow, Mortgage insurance and Fees, each payment, and Save what the bill pays.](../images/add-a-debt--split-question.png)
 
-1. Open the debt from **Your debts**.
+1. Open the debt from **Your debts**, then open the **Terms** tab.
 2. Under **What the bill pays**, enter what each payment carries in **Escrow, each payment**,
    **Mortgage insurance, each payment** and **Fees, each payment**. Leave a box empty for none.
 3. Select **Save what the bill pays**.
@@ -113,13 +113,17 @@ reads, with a line below it that adds up your extra each month, here
 A bill paid every two weeks pays 26 times a year, so two months a year have three payments, and
 the plan counts them in the months they fall.
 
-The **Loan terms** card then gives both dates, on the debt's own payment and in your plan:
+The **Overview** tab then gives both dates, on the debt's own payment and in your plan, under
+**Balance now**:
 
-![The Loan terms card for the mortgage, with Gone by February 2047 on its own payment · January 2046 in your plan (roll-over from June 2032), and the line saying the formula gives $1,439.14 for $250,000.00 over 360 months at 5.625%, while your minimum is $1,346.68.](../images/add-a-debt--both-dates.png)
+![The line reading Gone by February 2047 on its own payment · January 2046 in your plan (roll-over from June 2032).](../images/add-a-debt--both-dates.png)
 
-If you entered **Original term, in months** in **Edit terms**, the card also checks your minimum
-against the usual loan formula and says when they differ. Your minimum is always what the plan
-uses.
+If you entered **Original term, in months** in **Edit terms**, the **Loan terms** card on the
+**Terms** tab also checks your minimum against the usual loan formula and says when they differ:
+
+![The Loan terms card for the mortgage, ending with the line saying the formula gives $1,439.14 for $250,000.00 over 360 months at 5.625%, while your minimum is $1,346.68.](../images/add-a-debt--formula.png)
+
+Your minimum is always what the plan uses.
 
 ## Changing a debt's terms later
 

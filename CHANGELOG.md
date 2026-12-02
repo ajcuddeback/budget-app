@@ -11,6 +11,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- A debt's page is now tabs: **Overview**, **Payments**, **Schedule** and **Terms**, under a header that always shows what you owe and when it's gone. The same on the web and the phone; the tab you pick is kept as you step between debts. Nothing to do on upgrade. (#59)
 - Releases are cut by CI: when the owner merges a version bump, the tag, the GitHub Release with its notes and the signed phone app appear, after you approve the build in Actions. Nothing to do on upgrade.
 
 ## [0.5.3] - 2026-12-01

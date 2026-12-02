@@ -75,7 +75,7 @@ test('@doc the Assets page and adding an asset', async ({ page, doc }) => {
   );
   await page.keyboard.press('Escape');
 
-  await page.goto('/debt-plan/deb-0002');
+  await page.goto('/debt-plan/deb-0002?tab=overview');
   const equity = page.getByText(/Subaru Outback equity \$5,850\.00/);
   await expect(equity).toBeVisible();
   await doc.capture(

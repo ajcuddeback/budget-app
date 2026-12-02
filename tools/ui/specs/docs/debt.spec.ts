@@ -261,21 +261,25 @@ test("@doc changing a debt's terms", async ({ page, doc }) => {
 test('@doc one debt in detail', async ({ page, doc }) => {
   doc.guide('log-a-debt-payment');
 
-  await page.goto('/debt-plan/deb-0001');
+  await page.goto('/debt-plan/deb-0001?tab=overview');
   await expect(page.getByRole('heading', { name: 'Visa', level: 1 })).toBeVisible();
 
   await doc.capture(
     'page',
-    'The page for one debt: its name, the loan terms, the balance now, the balance over time and the payment history.',
+    'The page for one debt: the header with its name, the amount owed and when it is gone, and the buttons, with the Overview, Payments, Schedule and Terms tabs under it and Overview open.',
     { fullPage: true },
   );
 
+  await page.goto('/debt-plan/deb-0001?tab=terms');
+  await expect(region(page, 'terms-heading')).toBeVisible();
   await doc.capture(
     'terms',
     'The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Solved and From your plan tags.',
     { focus: region(page, 'terms-heading') },
   );
 
+  await page.goto('/debt-plan/deb-0001?tab=overview');
+  await expect(region(page, 'balance-heading')).toBeVisible();
   await doc.capture(
     'balance',
     'The Balance now card: the figure, when it was confirmed, and how much has been paid off so far.',
@@ -288,6 +292,8 @@ test('@doc one debt in detail', async ({ page, doc }) => {
     { focus: region(page, 'over-time-heading') },
   );
 
+  await page.goto('/debt-plan/deb-0001?tab=schedule');
+  await expect(region(page, 'saved-heading')).toBeVisible();
   await doc.capture(
     'saved',
     'The Interest: before and after card for one debt: the interest at its own minimum, the interest in your plan, the subtraction, and the chart of interest paid so far.',
@@ -301,6 +307,8 @@ test('@doc one debt in detail', async ({ page, doc }) => {
     { focus: region(page, 'schedule-heading') },
   );
 
+  await page.goto('/debt-plan/deb-0001?tab=payments');
+  await expect(region(page, 'history-heading')).toBeVisible();
   await doc.capture(
     'history',
     'The Payment history table: date, paid, interest, principal, balance after and how each row got here, with the compounding rule underneath.',
@@ -319,7 +327,7 @@ test('@doc a bill that pays more than the minimum', async ({ page, doc }) => {
       body: JSON.stringify({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
     }),
   );
-  await page.goto('/debt-plan/deb-9003');
+  await page.goto('/debt-plan/deb-9003?tab=terms');
   await expect(page.getByText('What is the rest?')).toBeVisible();
 
   await doc.capture(
@@ -344,9 +352,19 @@ test('@doc a bill that pays more than the minimum', async ({ page, doc }) => {
     'The What the bill pays card once answered: $1,500.00 of each $2,100.00 payment to the loan, $153.32 of it extra, and $600.00 escrow.',
     { focus: region(page, 'split-heading') },
   );
+  await page.goto('/debt-plan/deb-9003?tab=overview');
+  await expect(page.locator('.both-dates')).toBeVisible();
   await doc.capture(
     'both-dates',
-    'The Loan terms card for the mortgage: its date on its own payment beside its date in your plan, when roll-over reaches it, and the line comparing the minimum with the formula for its original terms.',
+    'The line on the Overview tab for the mortgage: its date on its own payment beside its date in your plan, and when roll-over reaches it.',
+    { focus: page.locator('.both-dates') },
+  );
+
+  await page.goto('/debt-plan/deb-9003?tab=terms');
+  await expect(region(page, 'terms-heading')).toBeVisible();
+  await doc.capture(
+    'formula',
+    'The Loan terms card for the mortgage on the Terms tab, ending with the line comparing the minimum with the formula for its original terms.',
     { focus: region(page, 'terms-heading') },
   );
 });
@@ -584,7 +602,7 @@ test('@doc a debt balance that is an estimate', async ({ page, doc }) => {
   // Straight to the debt, not through the plan page: there is no generated payoff plan for this
   // household, so a plan rendered from the other household's rungs would be a screenshot of two
   // halves that never appear together.
-  await page.goto('/debt-plan/deb-9001');
+  await page.goto('/debt-plan/deb-9001?tab=overview');
   await expect(page.getByRole('heading', { name: 'Store card', level: 1 })).toBeVisible();
   await doc.capture(
     'balance',
@@ -594,12 +612,15 @@ test('@doc a debt balance that is an estimate', async ({ page, doc }) => {
 
   // The sentence that says what the estimate assumed lives under the terms grid, not under the
   // headline figure it describes.
+  await page.goto('/debt-plan/deb-9001?tab=terms');
+  await expect(region(page, 'terms-heading')).toBeVisible();
   await doc.capture(
     'estimate-line',
     'The foot of the Loan terms card, saying the balance is an estimate rolled forward from the figure last confirmed, with the minimum assumed paid and the interest added.',
     { focus: region(page, 'terms-heading') },
   );
 
+  await page.goto('/debt-plan/deb-9001?tab=overview');
   await doc.capture(
     'confirm-button',
     'The buttons under the debt name, with Confirm the balance beside Log a payment and Edit terms.',
@@ -627,7 +648,7 @@ test('@doc a debt balance estimated for over a year', async ({ page, doc }) => {
   doc.guide('confirm-what-you-owe');
   await useBalanceStates(page);
 
-  await page.goto('/debt-plan/deb-9002');
+  await page.goto('/debt-plan/deb-9002?tab=overview');
   await expect(page.getByRole('heading', { name: 'Old overdraft', level: 1 })).toBeVisible();
 
   await doc.capture(

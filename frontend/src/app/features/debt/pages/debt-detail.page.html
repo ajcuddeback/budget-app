@@ -144,10 +144,10 @@
                 </button>
               </div>
             }
+            @if (bothDates(); as said) {
+              <p class="both-dates">{{ said.key | t: said.params }}</p>
+            }
           </section>
-          @if (bothDates(); as said) {
-            <p class="both-dates">{{ said.key | t: said.params }}</p>
-          }
           <!-- 3. Balance over time. The second line is the COMPARISON, and says so. -->
           <section class="card" aria-labelledby="over-time-heading">
             <h2 class="card-title" id="over-time-heading">{{ 'debt.detail.overTime' | t }}</h2>

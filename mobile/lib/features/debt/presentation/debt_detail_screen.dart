@@ -323,10 +323,12 @@ class _DetailBody extends ConsumerWidget {
                     ),
                   ),
                 ],
+                if (bothDatesOf(debt, f) case final said?) ...[
+                  const SizedBox(height: SpaceTokens.s2),
+                  Sentence(context.said(said), style: text.titleSmall),
+                ],
               ],
             ),
-            if (bothDatesOf(debt, f) case final said?)
-              Gutter(child: Sentence(context.said(said), style: text.titleSmall)),
             _OverTimeCard(detail: detail, f: f),
           ],
           DebtTab.payments => [

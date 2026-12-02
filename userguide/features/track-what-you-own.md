@@ -104,7 +104,7 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 ## What you'll see
 
 Linked to a loan, the asset shows your **equity**: its value less what the loan still owes. The
-loan's own page in **Debt plan** says the same under its balance.
+loan's own page in **Debt plan** says the same under its balance, on the **Overview** tab.
 
 ![The car loan's page, with the line under its balance saying the Subaru Outback's equity, its value and what the loan owes.](../images/track-what-you-own--debt-equity.png)
 

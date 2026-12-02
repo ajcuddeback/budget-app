@@ -139,8 +139,8 @@
     "file": "userguide/images/add-a-debt--add-button.png",
     "guide": "add-a-debt",
     "caption": "The Your debts card with the Add a debt button beside its heading.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -148,8 +148,8 @@
     "file": "userguide/images/add-a-debt--balance.png",
     "guide": "add-a-debt",
     "caption": "Balance now filled in with 1240.00 and the date that balance was true set, with the hint that it comes off the statement.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -157,17 +157,17 @@
     "file": "userguide/images/add-a-debt--bill-link.png",
     "guide": "add-a-debt",
     "caption": "The bill that pays its minimum, set to Car payment, with the note that saying which bill means the minimum is counted once.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
     "name": "add-a-debt--both-dates",
     "file": "userguide/images/add-a-debt--both-dates.png",
     "guide": "add-a-debt",
-    "caption": "The Loan terms card for the mortgage: its date on its own payment beside its date in your plan, when roll-over reaches it, and the line comparing the minimum with the formula for its original terms.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "caption": "The line on the Overview tab for the mortgage: its date on its own payment beside its date in your plan, and when roll-over reaches it.",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -175,8 +175,8 @@
     "file": "userguide/images/add-a-debt--edit-terms.png",
     "guide": "add-a-debt",
     "caption": "The Edit terms window for a debt that already exists, with the Work the rate out for me tick box and its note above the annual rate.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -184,8 +184,8 @@
     "file": "userguide/images/add-a-debt--empty.png",
     "guide": "add-a-debt",
     "caption": "The Debt plan page with no debts: Nothing owed here yet, what a debt is, the note about a minimum that is already a bill, and an Add a debt button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -193,8 +193,17 @@
     "file": "userguide/images/add-a-debt--form-top.png",
     "guide": "add-a-debt",
     "caption": "The Add a debt window: What you call it, Type, Who you owe it to, Balance now and the date that balance was true.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "add-a-debt--formula",
+    "file": "userguide/images/add-a-debt--formula.png",
+    "guide": "add-a-debt",
+    "caption": "The Loan terms card for the mortgage on the Terms tab, ending with the line comparing the minimum with the formula for its original terms.",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -202,8 +211,8 @@
     "file": "userguide/images/add-a-debt--rate-and-minimum.png",
     "guide": "add-a-debt",
     "caption": "Annual rate set to 29.9 and Minimum payment set to 45, each with its hint underneath.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -211,8 +220,8 @@
     "file": "userguide/images/add-a-debt--split-answered.png",
     "guide": "add-a-debt",
     "caption": "The What the bill pays card once answered: $1,500.00 of each $2,100.00 payment to the loan, $153.32 of it extra, and $600.00 escrow.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -220,8 +229,8 @@
     "file": "userguide/images/add-a-debt--split-question.png",
     "guide": "add-a-debt",
     "caption": "The What the bill pays card: the question about the $2,100.00 bill and the $1,346.68 minimum, with boxes for escrow, mortgage insurance and fees, and Save what the bill pays.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -634,8 +643,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-fields.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on fields: Issuer URL, Client ID, Client secret saying \"No secret set.\", and the account-creation box.",
-    "capturedAt": "2026-12-01",
-    "commit": "7d64999",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -643,8 +652,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-filled.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on fields filled in, with the client secret hidden as dots.",
-    "capturedAt": "2026-12-01",
-    "commit": "7d64999",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -652,8 +661,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-off.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The Single sign-on box on the Signing in block, unticked, with no provider fields showing.",
-    "capturedAt": "2026-12-01",
-    "commit": "7d64999",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -679,8 +688,8 @@
     "file": "userguide/images/choose-how-people-sign-in--sso-saved.png",
     "guide": "choose-how-people-sign-in",
     "caption": "The saved Single sign-on settings: the client secret box empty again, with \"A secret is set.\" beneath it.",
-    "capturedAt": "2026-12-01",
-    "commit": "7d64999",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -697,8 +706,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card: one line per order of attack with your extra, a dotted No extra line beside them, a marked month for each debt it clears, the assumption underneath, the headline saying what is left to clear and the debt-free month, and how much sooner and cheaper the extra makes it than with no extra.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -706,8 +715,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--commitment.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The strip at the top of the page: what is committed to debt each month and how much of it is strategic, with Change the extra beside it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -715,8 +724,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card: two cards side by side, each with its reasoning, its debt-free month, when the first debt goes and the interest along the way, then the sentence that compares them.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -724,8 +733,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--debts.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table: rung, debt, balance, rate, progress, when it clears and what it is paying, with Open and Edit terms on each row.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -733,8 +742,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--extra-amount.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "Extra towards debt each month opened for editing, with the extra in a box, the hint saying it goes on top of your minimums, and Save and Cancel beside it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -742,8 +751,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--footer.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The line at the foot of the page saying the minimums are each counted once in Bills and income.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -751,8 +760,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--freed.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The strip at the top of the page once the Visa is paid off: the same monthly commitment, and under it the extra plus the minimum freed from the Visa.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -760,8 +769,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--groups.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The By type card: each kind of debt with its debt-free month, what is owed on it, and the interest it saves.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -769,8 +778,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-button.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Order of attack card with Your own order circled.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -778,8 +787,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card under Your own order before anything is moved: one line keyed to all three orders.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -787,8 +796,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-chosen.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The top of the page after choosing Your own order: the saved message and the Order of attack card with Your own order in use.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -796,8 +805,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card with a line above the two cards saying what your own order costs.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -805,8 +814,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table after moving Car loan up: Car loan on rung 1 with the extra, Visa on rung 2, and new dates.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -814,8 +823,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved-chart.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Balance to zero card after the move: your own order drawn as its own line beside avalanche and snowball.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -823,8 +832,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moved-compare.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Avalanche or snowball card after the move: the line above the cards with the new debt-free month and interest, and the two cards unchanged.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -832,8 +841,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--own-order-moves.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table with Move up and Move down on each row, Move up on Car loan circled.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -841,8 +850,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--page.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page: the monthly commitment, the order of attack, the balance-to-zero chart, the two orders compared, and the table of debts.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -850,8 +859,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--saved.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Interest: before and after card: the interest with each debt at its own minimum, the interest in your plan, the subtraction, and two charts comparing them.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -859,8 +868,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--strategy.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Order of attack card with Avalanche, Snowball and Your own order as three buttons, Avalanche in use.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -868,8 +877,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--viewer.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Debt plan page for someone whose role is Viewer: every figure and every date, and nothing to click.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -877,8 +886,8 @@
     "file": "userguide/images/choose-how-to-clear-your-debts--viewer-own-order.png",
     "guide": "choose-how-to-clear-your-debts",
     "caption": "The Your debts table as a viewer when the household uses its own order: the order in a sentence, and no Move up or Move down.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -886,8 +895,8 @@
     "file": "userguide/images/confirm-what-you-owe--balance.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for an estimated balance: the figure, the words estimated — not confirmed, and a Confirm the balance button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -895,8 +904,8 @@
     "file": "userguide/images/confirm-what-you-owe--confirm-button.png",
     "guide": "confirm-what-you-owe",
     "caption": "The buttons under the debt name, with Confirm the balance beside Log a payment and Edit terms.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -904,8 +913,8 @@
     "file": "userguide/images/confirm-what-you-owe--correct-it.png",
     "guide": "confirm-what-you-owe",
     "caption": "The same window after Correct it: What the statement says filled in, the date it was true, and the note that a disagreement is recorded as a correction.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -913,8 +922,8 @@
     "file": "userguide/images/confirm-what-you-owe--estimate-line.png",
     "guide": "confirm-what-you-owe",
     "caption": "The foot of the Loan terms card, saying the balance is an estimate rolled forward from the figure last confirmed, with the minimum assumed paid and the interest added.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -922,8 +931,8 @@
     "file": "userguide/images/confirm-what-you-owe--no-line.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Balance over time card with no chart, saying there is no line to draw because the payment is less than the interest the balance builds up.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -931,8 +940,8 @@
     "file": "userguide/images/confirm-what-you-owe--sheet.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Is this still right? window: the estimate, what it assumed, what was last confirmed, and the buttons Confirm, Correct it and Cancel.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -940,8 +949,8 @@
     "file": "userguide/images/confirm-what-you-owe--stale-balance.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Balance now card for a balance estimated for over a year: the last confirmed figure, the words last confirmed over a year ago, and the sentence asking for a statement.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -949,8 +958,8 @@
     "file": "userguide/images/confirm-what-you-owe--stale-sheet.png",
     "guide": "confirm-what-you-owe",
     "caption": "The Time for a statement window: the last figure confirmed, how many months it has been, and the buttons underneath.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1336,8 +1345,8 @@
     "file": "userguide/images/log-a-debt-payment--balance.png",
     "guide": "log-a-debt-payment",
     "caption": "The Balance now card: the figure, when it was confirmed, and how much has been paid off so far.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1345,8 +1354,8 @@
     "file": "userguide/images/log-a-debt-payment--history.png",
     "guide": "log-a-debt-payment",
     "caption": "The Payment history table: date, paid, interest, principal, balance after and how each row got here, with the compounding rule underneath.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1354,8 +1363,8 @@
     "file": "userguide/images/log-a-debt-payment--log-button.png",
     "guide": "log-a-debt-payment",
     "caption": "The two buttons under the debt name: Log a payment and Edit terms.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1363,8 +1372,8 @@
     "file": "userguide/images/log-a-debt-payment--note.png",
     "guide": "log-a-debt-payment",
     "caption": "The Note box at the foot of the window, above Record it and Cancel.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1372,17 +1381,17 @@
     "file": "userguide/images/log-a-debt-payment--over-time.png",
     "guide": "log-a-debt-payment",
     "caption": "The Balance over time card: what you are paying against the at-the-minimum comparison line, with the sentence saying what the extra is buying.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
     "name": "log-a-debt-payment--page",
     "file": "userguide/images/log-a-debt-payment--page.png",
     "guide": "log-a-debt-payment",
-    "caption": "The page for one debt: its name, the loan terms, the balance now, the balance over time and the payment history.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "caption": "The page for one debt: the header with its name, the amount owed and when it is gone, and the buttons, with the Overview, Payments, Schedule and Terms tabs under it and Overview open.",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1390,8 +1399,8 @@
     "file": "userguide/images/log-a-debt-payment--paid-from.png",
     "guide": "log-a-debt-payment",
     "caption": "The Paid from box, with the note that nothing is recorded against that account and no transaction is created.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1399,8 +1408,8 @@
     "file": "userguide/images/log-a-debt-payment--preview.png",
     "guide": "log-a-debt-payment",
     "caption": "The line under Amount paid giving the interest, the principal and the balance after for the amount in the box.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1408,8 +1417,8 @@
     "file": "userguide/images/log-a-debt-payment--preview-extra.png",
     "guide": "log-a-debt-payment",
     "caption": "Amount paid after tapping the fifty-more button, with the split underneath already worked out again for that amount.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1417,8 +1426,8 @@
     "file": "userguide/images/log-a-debt-payment--preview-unavailable.png",
     "guide": "log-a-debt-payment",
     "caption": "The Log a payment window with the note that the split could not be worked out just now, and Record it still there.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1426,8 +1435,8 @@
     "file": "userguide/images/log-a-debt-payment--recorded.png",
     "guide": "log-a-debt-payment",
     "caption": "The banner after recording a payment, naming how much went on interest, how much came off the balance, and the balance now.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1435,8 +1444,8 @@
     "file": "userguide/images/log-a-debt-payment--saved.png",
     "guide": "log-a-debt-payment",
     "caption": "The Interest: before and after card for one debt: the interest at its own minimum, the interest in your plan, the subtraction, and the chart of interest paid so far.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1444,8 +1453,8 @@
     "file": "userguide/images/log-a-debt-payment--schedule.png",
     "guide": "log-a-debt-payment",
     "caption": "The Schedule card with its first year open: each month’s payment, interest, principal and what is owed after, and the later years folded under their totals.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1453,8 +1462,8 @@
     "file": "userguide/images/log-a-debt-payment--sheet.png",
     "guide": "log-a-debt-payment",
     "caption": "The Log a payment to Visa window: Amount paid filled in with what the plan puts against it, the split that amount would record, Date paid, Paid from and Note.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1462,8 +1471,8 @@
     "file": "userguide/images/log-a-debt-payment--terms.png",
     "guide": "log-a-debt-payment",
     "caption": "The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come, with Solved and From your plan tags.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1543,8 +1552,8 @@
     "file": "userguide/images/manage-members--members-only-owner.png",
     "guide": "manage-members",
     "caption": "The note shown to the only owner, explaining why there is no Leave button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1741,8 +1750,8 @@
     "file": "userguide/images/move-money-between-accounts--amount.png",
     "guide": "move-money-between-accounts",
     "caption": "Amount that left holding 250.00, with the hint underneath saying it is in USD, the currency of the account it leaves, and that there is no minus sign.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1786,8 +1795,8 @@
     "file": "userguide/images/move-money-between-accounts--into.png",
     "guide": "move-money-between-accounts",
     "caption": "Into set to Emergency Fund (USD), with the Into list circled, below Out of set to Everyday Checking (USD).",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1795,8 +1804,8 @@
     "file": "userguide/images/move-money-between-accounts--move-money-button.png",
     "guide": "move-money-between-accounts",
     "caption": "The Transactions screen with the Move money button, beside Record a transaction, circled.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1804,8 +1813,8 @@
     "file": "userguide/images/move-money-between-accounts--moved.png",
     "guide": "move-money-between-accounts",
     "caption": "The Transactions screen with a Money moved. banner above the list.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1822,8 +1831,8 @@
     "file": "userguide/images/move-money-between-accounts--note.png",
     "guide": "move-money-between-accounts",
     "caption": "The lower half of the window, reached by scrolling inside it: Date, then Note with a hint saying it is optional and both halves of the transfer get it, and Counts toward a goal set to No goal beneath it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1840,8 +1849,8 @@
     "file": "userguide/images/move-money-between-accounts--out-of.png",
     "guide": "move-money-between-accounts",
     "caption": "Out of set to Everyday Checking (USD), with the Out of list circled. Every account in the list is followed by its currency.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -1858,8 +1867,8 @@
     "file": "userguide/images/move-money-between-accounts--sheet.png",
     "guide": "move-money-between-accounts",
     "caption": "The Move money between your accounts window as it opens: a note saying a transfer has no category and nobody to pay, then Out of, Into, Amount that left, Date and Note.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2308,8 +2317,8 @@
     "file": "userguide/images/see-whats-left-this-month--plan-extra.png",
     "guide": "see-whats-left-this-month",
     "caption": "Debt payments opened: the car loan, the student loan and Visa, and Debt plan extra $20.00 as its own row.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2614,8 +2623,8 @@
     "file": "userguide/images/track-what-you-own--add-button.png",
     "guide": "track-what-you-own",
     "caption": "The Add an asset button at the top of the Assets page.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2623,8 +2632,8 @@
     "file": "userguide/images/track-what-you-own--add-dialog.png",
     "guide": "track-what-you-own",
     "caption": "The Add an asset window filled in for a home: what it is, its name, a value of 410000 and the date that value is from, with a choice of the loan it secures.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2632,8 +2641,8 @@
     "file": "userguide/images/track-what-you-own--add-metal.png",
     "guide": "track-what-you-own",
     "caption": "The Add an asset window filled in for two troy ounces of 22 carat gold, valued at the live spot price, so it asks for no value of its own.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2641,8 +2650,8 @@
     "file": "userguide/images/track-what-you-own--assets-link.png",
     "guide": "track-what-you-own",
     "caption": "The Assets link in the navigation bar.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2650,8 +2659,8 @@
     "file": "userguide/images/track-what-you-own--debt-equity.png",
     "guide": "track-what-you-own",
     "caption": "The car loan’s page, with the line under its balance saying the Subaru Outback’s equity, its value and what the loan owes.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2659,8 +2668,8 @@
     "file": "userguide/images/track-what-you-own--list.png",
     "guide": "track-what-you-own",
     "caption": "The Assets page: the Subaru Outback under Vehicles with its equity against the car loan, gold sovereigns and silver bars under Precious metals at the spot price, and a guitar under Other assets.",
-    "capturedAt": "2026-12-01",
-    "commit": "3a8c552",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2668,8 +2677,8 @@
     "file": "userguide/images/track-what-you-own--phone.png",
     "guide": "track-what-you-own",
     "caption": "The Assets screen in the app: the Subaru Outback under Vehicles with its equity against the car loan, and gold sovereigns under Precious metals at the spot price.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/assets__light.png"
   },
@@ -2696,8 +2705,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--authority-missing.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The certificate authority this server was trusted through is no longer installed on this phone, and connections will fail until it is.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pin-missing__light.png"
   },
@@ -2706,8 +2715,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--certificate-untrusted.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect screen saying this phone doesn't trust the server's certificate, so Budget Owl sends nothing to it.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-certificate-untrusted__light.png"
   },
@@ -2716,8 +2725,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--choices.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, offering Sign in with my account, I have an invitation link and Use a different server.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices__light.png"
   },
@@ -2726,8 +2735,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--connect.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Connect to your server screen, with an empty Server address box and a Connect button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect__light.png"
   },
@@ -2736,8 +2745,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--devices.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Devices screen, with the row Phone · Android marked This phone and a Sign out here button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices__light.png"
   },
@@ -2746,8 +2755,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--envelope-labels.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions, with Envelope: Groceries under two rows and Corner Kitchen still needing a category.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-chips__light.png"
   },
@@ -2756,8 +2765,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--home.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Home: Add envelope to this month, the weekly check-in, What's left this month, and the bills coming up, two of them overdue.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/home__light.png"
   },
@@ -2766,8 +2775,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--household-devices.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Household devices, as an owner sees them: Alan, a Viewer, with a phone and a browser, each with a Sign out button.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/devices-household__light.png"
   },
@@ -2776,8 +2785,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--http-refused.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "An http:// address refused, saying Budget Owl connects only over HTTPS and naming the page Give your server an HTTPS address.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-cleartext-refused__light.png"
   },
@@ -2786,8 +2795,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--join.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Join a household: who can see your finances, then Your name, Choose a password and Accept and join.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/join-disclosure__light.png"
   },
@@ -2796,8 +2805,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--more.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The More tab: Check-in, Debt plan, Goals, Assets, Net worth, Envelopes, Categories, Insights, Import, Household, Devices, Preferences, Admin and About, then Server.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more__light.png"
   },
@@ -2806,8 +2815,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--more-server.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The bottom of the More tab: the server, the certificate authority it is trusted through, Change server, and Sign out.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/more-pinned__light.png"
   },
@@ -2816,8 +2825,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--offline-stale.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Transactions with the note Last updated 2 hours ago — you're offline, above the list.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions-offline-stale__light.png"
   },
@@ -2826,8 +2835,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--offline-write.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Your preferences with Save greyed out and the note You're offline — this needs a connection.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/preferences-offline__light.png"
   },
@@ -2836,8 +2845,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--sign-in.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Sign in screen for owl.example.test, with Email address, Password and Name for this phone, set to Phone · Android.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/sign-in__light.png"
   },
@@ -2846,8 +2855,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--transactions.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "The Transactions tab, with the Record a transaction button and the five tabs along the bottom.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/transactions__light.png"
   },
@@ -2856,8 +2865,8 @@
     "file": "userguide/images/use-budget-owl-on-your-phone--trusted-through.png",
     "guide": "use-budget-owl-on-your-phone",
     "caption": "Connected to owl.example.test, trusted through a certificate authority installed on this phone: Rivera Household CA, C1:C1:C1:C1.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "390x844",
     "source": "mobile/test/goldens/png/connect-choices-pinned__light.png"
   },
@@ -2884,8 +2893,8 @@
     "file": "userguide/images/your-devices--devices-household.png",
     "guide": "your-devices",
     "caption": "The Household devices list: Sam Rivera with a browser and a phone, and Jordan Rivera with a phone.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {
@@ -2893,8 +2902,8 @@
     "file": "userguide/images/your-devices--devices-household-revoked.png",
     "guide": "your-devices",
     "caption": "Household devices after signing out Sam's iPhone: a green message, and Sam's browser left.",
-    "capturedAt": "2026-11-30",
-    "commit": "76af419",
+    "capturedAt": "2026-12-02",
+    "commit": "b352a8d",
     "viewport": "1280x720"
   },
   {

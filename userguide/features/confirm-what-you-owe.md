@@ -19,7 +19,7 @@ The label under the figure is the whole story. **owed now** means you confirmed 
 not confirmed** means Budget Owl rolled your last figure forward, and **last confirmed over a year
 ago** means it stopped doing that.
 
-The sentence explaining the estimate sits at the foot of **Loan terms**:
+The sentence explaining the estimate sits at the foot of **Loan terms**, on the **Terms** tab:
 
 ![The Loan terms card, with Balance now $1,196.64, and ending with: An estimate: 3 months rolled forward from the $1,240.00 you confirmed on May 20, 2026, assuming the minimum was paid and the interest in between was added.](../images/confirm-what-you-owe--estimate-line.png)
 
@@ -37,7 +37,8 @@ It's an assumption, which is exactly why it asks.
 
    ![The buttons under the debt's name — Log a payment, Edit terms and Confirm the balance — with Confirm the balance circled.](../images/confirm-what-you-owe--confirm-button.png)
 
-   There's one on the **Balance now** card too. Either opens the same window.
+   There's one on the **Balance now** card too, on the **Overview** tab. Either opens the same
+   window. The one at the top is there whichever tab you're on.
 
 4. Read what the estimate assumed.
 
@@ -66,7 +67,7 @@ It's an assumption, which is exactly why it asks.
 9. Select **Save the balance**.
 
    Your figure becomes the balance, and the difference between it and Budget Owl's arithmetic is
-   written into **Payment history** as a **Statement correction**.
+   written into **Payment history** as a **Statement correction**. Open the **Payments** tab to see it.
 
 **Nothing already recorded is quietly changed.** A correction is a row of its own, so next month you
 can still see what was assumed, what was true, and the gap between them. Budget Owl never edits
@@ -97,6 +98,8 @@ Under the main buttons:
   you straight to [logging it](log-a-debt-payment.md). The balance follows from the payments.
 
 ## When a debt has no forecast
+
+On the **Overview** tab:
 
 ![The Balance over time card with no chart, saying there is no line to draw because the payment is less than the interest this balance builds up, so it grows.](../images/confirm-what-you-owe--no-line.png)
 
