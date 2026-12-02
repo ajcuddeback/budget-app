@@ -43,9 +43,12 @@ import 'package:material_ui/material_ui.dart';
 /// solved; the at-minimum line named as the comparison; every payment row saying how it got here,
 /// in the server's order; and a `VIEWER` with every figure and no control.
 class DebtDetailScreen extends ConsumerStatefulWidget {
-  const DebtDetailScreen({required this.id, super.key});
+  const DebtDetailScreen({required this.id, this.tab, super.key});
 
   final String id;
+
+  /// The `tab` query parameter as written: possibly absent, possibly nonsense.
+  final String? tab;
 
   @override
   ConsumerState<DebtDetailScreen> createState() => _DebtDetailScreenState();
@@ -155,6 +158,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
           stale: stale,
           canWrite: canWrite,
           notice: _notice,
+          tab: widget.tab,
           errorText: error == null
               ? null
               : writeErrorText(context, ref.watch(reachabilityProvider), error),
@@ -170,7 +174,7 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
 BillsQuery _activeBills(WidgetRef ref) =>
     BillsQuery(currentPeriod(ref.read(clockProvider)()), includeInactive: false);
 
-class _DetailBody extends StatelessWidget {
+class _DetailBody extends ConsumerWidget {
   const _DetailBody({
     required this.detail,
     required this.payments,
@@ -179,6 +183,7 @@ class _DetailBody extends StatelessWidget {
     required this.stale,
     required this.canWrite,
     required this.notice,
+    required this.tab,
     required this.errorText,
     required this.onLog,
     required this.onEdit,
@@ -192,19 +197,25 @@ class _DetailBody extends StatelessWidget {
   final Widget? stale;
   final bool canWrite;
   final String? notice;
+  final String? tab;
   final String? errorText;
   final VoidCallback onLog;
   final VoidCallback onEdit;
   final VoidCallback onConfirm;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final f = formatsOf(context);
     final debt = detail.debt;
     final text = Theme.of(context).textTheme;
     final c = context.colors;
     final failure = errorText;
+    final tabs = debtTabsOf(detail);
+    // The URL first, then the tab last chosen this session, else Overview; hidden or unknown too.
+    final wanted = DebtTab.named(tab) ?? ref.watch(debtTabProvider);
+    final selected = wanted != null && tabs.contains(wanted) ? wanted : DebtTab.overview;
+    String to(String id) => '/more/debt-plan/${Uri.encodeComponent(id)}?tab=${selected.name}';
 
     // The household's debts in rung order, for the stepper. A debt outside the ladder has no
     // position to step through.
@@ -233,14 +244,12 @@ class _DetailBody extends StatelessWidget {
                 children: [
                   if (previous != null)
                     OutlinedButton(
-                      onPressed: () =>
-                          context.go('/more/debt-plan/${Uri.encodeComponent(previous.id)}'),
+                      onPressed: () => context.go(to(previous.id)),
                       child: Text(l.debt_detail_previous(previous.name)),
                     ),
                   if (next != null)
                     OutlinedButton(
-                      onPressed: () =>
-                          context.go('/more/debt-plan/${Uri.encodeComponent(next.id)}'),
+                      onPressed: () => context.go(to(next.id)),
                       child: Text(l.debt_detail_next(next.name)),
                     ),
                 ],
@@ -269,50 +278,190 @@ class _DetailBody extends StatelessWidget {
           Gutter(
             child: NoticeBanner(icon: Icons.error_outline, text: failure),
           ),
-        _TermsCard(debt: debt, f: f),
-        if (debt.billPayment != null) _SplitCard(debt: debt, canWrite: canWrite, f: f),
-        // 2. Balance now.
-        PlanCard(
-          title: l.debt_detail_balanceHeading,
-          children: [
-            AmountText(debt.money(debt.balance), style: text.headlineMedium),
-            Text(
-              context.message(balanceLabelKey(debt)),
-              style: text.bodyMedium?.copyWith(
-                color: debt.estimated ? c.accentText : c.muted,
-                fontStyle: debt.estimated ? FontStyle.italic : null,
-              ),
-            ),
-            const SizedBox(height: SpaceTokens.s2),
-            switch (progressOf(debt, f)) {
-              final Said progress => Sentence(context.said(progress)),
-              null => CardNote(l.debt_noProgress),
-            },
-            SecuredEquityLine(debtId: debt.id),
-            if (debt.estimated && canWrite) ...[
-              const SizedBox(height: SpaceTokens.s3),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton(
-                  onPressed: onConfirm,
-                  child: Text(l.debt_detail_confirmBalance),
+        Gutter(
+          child: Text(
+            context.said(summaryOf(debt, f)),
+            style: text.titleMedium,
+            textDirection: context.amountDirection,
+          ),
+        ),
+        _DebtTabBar(
+          tabs: tabs,
+          selected: selected,
+          onSelect: (tab) {
+            ref.read(debtTabProvider.notifier).tab = tab;
+            context.go('/more/debt-plan/${Uri.encodeComponent(debt.id)}?tab=${tab.name}');
+          },
+        ),
+        // The panel sits in the page's own scroll, so a long one scrolls with the header.
+        ...switch (selected) {
+          DebtTab.overview => [
+            PlanCard(
+              title: l.debt_detail_balanceHeading,
+              children: [
+                AmountText(debt.money(debt.balance), style: text.headlineMedium),
+                Text(
+                  context.message(balanceLabelKey(debt)),
+                  style: text.bodyMedium?.copyWith(
+                    color: debt.estimated ? c.accentText : c.muted,
+                    fontStyle: debt.estimated ? FontStyle.italic : null,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: SpaceTokens.s2),
+                switch (progressOf(debt, f)) {
+                  final Said progress => Sentence(context.said(progress)),
+                  null => CardNote(l.debt_noProgress),
+                },
+                SecuredEquityLine(debtId: debt.id),
+                if (debt.estimated && canWrite) ...[
+                  const SizedBox(height: SpaceTokens.s3),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton(
+                      onPressed: onConfirm,
+                      child: Text(l.debt_detail_confirmBalance),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (bothDatesOf(debt, f) case final said?)
+              Gutter(child: Sentence(context.said(said), style: text.titleSmall)),
+            _OverTimeCard(detail: detail, f: f),
+          ],
+          DebtTab.payments => [
+            _HistoryCard(
+              debt: debt,
+              payments: payments,
+              accounts: accounts,
+              canWrite: canWrite,
+              f: f,
+              onLog: onLog,
+            ),
+          ],
+          DebtTab.schedule => [
+            if (detail.interestSaved != null) _SavedCard(detail: detail, f: f),
+            if (detail.knowsSchedule) _ScheduleCard(debt: debt, f: f),
+          ],
+          DebtTab.terms => [
+            _TermsCard(debt: debt, f: f),
+            if (debt.billPayment != null) _SplitCard(debt: debt, canWrite: canWrite, f: f),
+          ],
+        },
+      ],
+    );
+  }
+}
+
+/// The sections of one debt (#59). The name is what `?tab=` carries.
+enum DebtTab {
+  overview,
+  payments,
+  schedule,
+  terms;
+
+  static DebtTab? named(String? name) {
+    for (final tab in values) {
+      if (tab.name == name) return tab;
+    }
+    return null;
+  }
+
+  String label(BuildContext context) => context.message('debt.detail.tabs.$name');
+}
+
+/// The tabs this debt has. Schedule is there only when there is something to put in it: a server a
+/// release behind sends neither the saving nor the schedule, and an empty tab would be a puzzle.
+List<DebtTab> debtTabsOf(DebtDetail detail) {
+  final hasSchedule = detail.interestSaved != null || detail.knowsSchedule;
+  return [
+    for (final tab in DebtTab.values)
+      if (tab != DebtTab.schedule || hasSchedule) tab,
+  ];
+}
+
+/// The tab last chosen, kept in memory for the app's lifetime and never written anywhere.
+final class DebtTabNotifier extends Notifier<DebtTab?> {
+  @override
+  DebtTab? build() => null;
+
+  DebtTab? get tab => state;
+
+  set tab(DebtTab? tab) => state = tab;
+}
+
+final debtTabProvider = NotifierProvider<DebtTabNotifier, DebtTab?>(DebtTabNotifier.new);
+
+/// A Material tab bar with no `TabBarView`: the panels live in the page's own scroll. Scrollable,
+/// so a long label or a large text scale never squeezes one off screen; the indicator underlines
+/// the selected tab, so it is not marked by colour alone.
+class _DebtTabBar extends StatefulWidget {
+  const _DebtTabBar({required this.tabs, required this.selected, required this.onSelect});
+
+  final List<DebtTab> tabs;
+  final DebtTab selected;
+  final ValueChanged<DebtTab> onSelect;
+
+  @override
+  State<_DebtTabBar> createState() => _DebtTabBarState();
+}
+
+class _DebtTabBarState extends State<_DebtTabBar> with SingleTickerProviderStateMixin {
+  late TabController _controller = _make();
+
+  TabController _make() => TabController(
+    length: widget.tabs.length,
+    vsync: this,
+    initialIndex: widget.tabs.indexOf(widget.selected).clamp(0, widget.tabs.length - 1),
+  );
+
+  @override
+  void didUpdateWidget(_DebtTabBar old) {
+    super.didUpdateWidget(old);
+    if (old.tabs.length != widget.tabs.length) {
+      _controller.dispose();
+      _controller = _make();
+    } else {
+      final at = widget.tabs.indexOf(widget.selected);
+      if (at != -1 && at != _controller.index) _controller.index = at;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      container: true,
+      label: context.l10n.debt_detail_tabs_label,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: c.divider)),
+        ),
+        child: TabBar(
+          controller: _controller,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          labelColor: c.text,
+          unselectedLabelColor: c.muted,
+          indicatorColor: c.accentText,
+          indicatorWeight: 3,
+          dividerColor: c.divider,
+          labelStyle: Theme.of(context).textTheme.titleSmall,
+          unselectedLabelStyle: Theme.of(context).textTheme.titleSmall,
+          onTap: (index) => widget.onSelect(widget.tabs[index]),
+          tabs: [
+            for (final tab in widget.tabs)
+              // The tab's own semantics carry its label, selected state and place (2 of 4).
+              Tab(text: tab.label(context)),
           ],
         ),
-        _OverTimeCard(detail: detail, f: f),
-        if (detail.interestSaved != null) _SavedCard(detail: detail, f: f),
-        if (detail.knowsSchedule) _ScheduleCard(debt: debt, f: f),
-        _HistoryCard(
-          debt: debt,
-          payments: payments,
-          accounts: accounts,
-          canWrite: canWrite,
-          f: f,
-          onLog: onLog,
-        ),
-      ],
+      ),
     );
   }
 }
@@ -390,10 +539,6 @@ class _TermsCard extends StatelessWidget {
             );
           },
         ),
-        if (bothDatesOf(debt, f) case final said?) ...[
-          const SizedBox(height: SpaceTokens.s2),
-          Sentence(context.said(said), style: text.titleSmall),
-        ],
         CardNote(context.said(balanceLineOf(debt, f))),
         CardNote(l.debt_terms_balanceNeverSolved),
         if (originationOf(debt, f) case final said?) CardNote(context.said(said)),

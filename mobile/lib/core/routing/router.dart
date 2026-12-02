@@ -70,7 +70,7 @@ final Map<String, List<RouteBase>> _detailRoutes = {
       // Keyed by the id: stepping to a sibling debt is a new page, never the last one's state.
       builder: (_, state) {
         final id = state.pathParameters['id']!;
-        return DebtDetailScreen(key: ValueKey(id), id: id);
+        return DebtDetailScreen(key: ValueKey(id), id: id, tab: state.uri.queryParameters['tab']);
       },
     ),
   ],

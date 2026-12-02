@@ -4936,9 +4936,62 @@
       }
     }
   },
+  "debt_detail_summary": "{amount} owed · Gone by {month}",
+  "@debt_detail_summary": {
+    "description": "Web en.json \"debt.detail.summary\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_detail_summaryNever": "{amount} owed · {reason}",
+  "@debt_detail_summaryNever": {
+    "description": "Web en.json \"debt.detail.summaryNever\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_detail_summaryOwed": "{amount} owed",
+  "@debt_detail_summaryOwed": {
+    "description": "Web en.json \"debt.detail.summaryOwed\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "debt_detail_switcher": "Your debts",
   "@debt_detail_switcher": {
     "description": "Web en.json \"debt.detail.switcher\"."
+  },
+  "debt_detail_tabs_label": "Sections of this debt",
+  "@debt_detail_tabs_label": {
+    "description": "Web en.json \"debt.detail.tabs.label\"."
+  },
+  "debt_detail_tabs_overview": "Overview",
+  "@debt_detail_tabs_overview": {
+    "description": "Web en.json \"debt.detail.tabs.overview\"."
+  },
+  "debt_detail_tabs_payments": "Payments",
+  "@debt_detail_tabs_payments": {
+    "description": "Web en.json \"debt.detail.tabs.payments\"."
+  },
+  "debt_detail_tabs_schedule": "Schedule",
+  "@debt_detail_tabs_schedule": {
+    "description": "Web en.json \"debt.detail.tabs.schedule\"."
+  },
+  "debt_detail_tabs_terms": "Terms",
+  "@debt_detail_tabs_terms": {
+    "description": "Web en.json \"debt.detail.tabs.terms\"."
   },
   "debt_editTerms": "Edit terms",
   "@debt_editTerms": {

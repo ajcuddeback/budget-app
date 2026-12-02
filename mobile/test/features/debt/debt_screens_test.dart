@@ -1,6 +1,9 @@
+import 'package:budget_owl/core/routing/router.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
+import 'package:budget_owl/features/debt/presentation/debt_detail_screen.dart'
+    show DebtTab, debtTabsOf;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -213,6 +216,7 @@ void main() {
     testWidgets('a bill above the minimum is asked about, then answered', (tester) async {
       final p = await plan(tester, state: 'mortgage');
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+      await p.tap('Terms');
 
       expect(
         find.text(
@@ -240,6 +244,7 @@ void main() {
     ) async {
       final p = await plan(tester, state: 'mortgage-answered');
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+      await p.tap('Terms');
       expect(
         find.text(
           r'Extra each month: $153.32 from the bill + $0.00 on your own.',
@@ -288,6 +293,8 @@ void main() {
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
 
       expect(p.server.served.where((s) => s.endsWith('/schedule')), isEmpty);
+      await p.tap('Schedule');
+      expect(p.server.served.where((s) => s.endsWith('/schedule')), isEmpty);
       await p.tap('Show the schedule');
 
       expect(p.server.served, contains('GET /api/debts/deb-0009/schedule'));
@@ -302,6 +309,122 @@ void main() {
 
       expect(p.writes, ['POST /api/debts/deb-0005/balance']);
       expect(p.server.state, 'stale-confirmed');
+    });
+  });
+
+  group('the debt page in tabs (#59)', () {
+    String where(Plans p) =>
+        p.container.read(routerProvider).routeInformationProvider.value.uri.toString();
+    final tabs = find.byType(Tab);
+
+    testWidgets('a header that always shows, and Overview until another is chosen', (tester) async {
+      final p = await detail(tester);
+
+      expect(find.textContaining(' owed · '), findsOneWidget);
+      expect(find.text('Overview'), findsOneWidget);
+      expect(find.text('Payments'), findsOneWidget);
+      expect(find.text('Terms'), findsOneWidget);
+      expect(find.text('Balance now'), findsOneWidget);
+      expect(find.text('Balance over time', skipOffstage: false), findsWidgets);
+      expect(find.text('Loan terms'), findsNothing);
+      expect(find.text('Payment history'), findsNothing);
+      expect(where(p), isNot(contains('tab=')));
+    });
+
+    testWidgets('choosing a tab puts it in the location and swaps the panel, header kept', (
+      tester,
+    ) async {
+      final p = await detail(tester);
+
+      await p.tap('Payments');
+      expect(where(p), endsWith('?tab=payments'));
+      expect(find.text('Payment history'), findsOneWidget);
+      expect(find.text('Balance now'), findsNothing);
+      expect(find.textContaining(' owed · '), findsOneWidget);
+
+      await p.tap('Terms');
+      expect(where(p), endsWith('?tab=terms'));
+      expect(find.text('Loan terms'), findsOneWidget);
+      expect(find.text('Payment history'), findsNothing);
+    });
+
+    testWidgets('a tab is exposed to a screen reader as a selected tab', (tester) async {
+      final p = await detail(tester);
+      await p.tap('Payments');
+
+      expect(
+        tester.getSemantics(find.widgetWithText(Tab, 'Payments')),
+        isSemantics(label: 'Payments\nTab 2 of 4', isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.widgetWithText(Tab, 'Terms')),
+        isSemantics(label: 'Terms\nTab 4 of 4', isSelected: false),
+      );
+      expect(tabs, findsNWidgets(4));
+    });
+
+    testWidgets('?tab= chooses it; an unknown or hidden one is Overview', (tester) async {
+      final p = await detail(tester);
+      final router = p.container.read(routerProvider)..go('/more/debt-plan/deb-0001?tab=terms');
+      await settle(tester);
+      expect(find.text('Loan terms'), findsOneWidget);
+
+      router.go('/more/debt-plan/deb-0001?tab=nonsense');
+      await settle(tester);
+      expect(find.text('Balance now'), findsOneWidget);
+
+      router.go('/more/debt-plan/deb-0001?tab=schedule');
+      await settle(tester);
+      expect(find.text('Show the schedule'), findsOneWidget);
+    });
+
+    testWidgets('with no ?tab=, the tab last chosen this session', (tester) async {
+      final p = await detail(tester);
+      await p.tap('Payments');
+
+      p.container.read(routerProvider).go('/more/debt-plan/deb-0001');
+      await settle(tester);
+
+      expect(find.text('Payment history'), findsOneWidget);
+    });
+
+    test('a server a release behind sends no schedule or saving, so no Schedule tab', () {
+      final recorded = Recorded('debt');
+      final json = Map<String, Object?>.of(recorded.answer('plans', '/api/debts/deb-0001'))
+        ..remove('interestSaved')
+        ..remove('beforeAfter');
+
+      expect(debtTabsOf(DebtDetail.fromJson(json)), [
+        DebtTab.overview,
+        DebtTab.payments,
+        DebtTab.terms,
+      ]);
+      expect(debtTabsOf(DebtDetail.fromJson(recorded.answer('plans', '/api/debts/deb-0001'))), [
+        DebtTab.overview,
+        DebtTab.payments,
+        DebtTab.schedule,
+        DebtTab.terms,
+      ]);
+    });
+
+    testWidgets('a debt with a schedule has the tab, and the schedule is not read until opened', (
+      tester,
+    ) async {
+      final p = await plan(tester, state: 'mortgage-answered');
+      await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+
+      expect(find.text('Schedule'), findsOneWidget);
+      expect(tabs, findsNWidgets(4));
+      await p.tap('Schedule');
+      expect(find.text('Show the schedule'), findsOneWidget);
+    });
+
+    testWidgets('the previous and next buttons keep the tab', (tester) async {
+      final p = await detail(tester);
+      await p.tap('Terms');
+
+      await tapVisible(tester, find.textContaining('Next: '));
+      expect(where(p), endsWith('?tab=terms'));
     });
   });
 

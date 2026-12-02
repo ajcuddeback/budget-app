@@ -140,6 +140,20 @@ Said historyCountOf(List<DebtPayment> payments, Formats f) => Said('debt.history
   'corrections': f.count(payments.where((p) => p.provenance == 'STATEMENT_CORRECTION').length),
 });
 
+/// The header's summary: *"$6,180.00 owed · Gone by May 2052"*, or what stands in for the month
+/// when the debt never clears, or just the balance owed. The debt's own date, not the plan's.
+Said summaryOf(Debt debt, Formats f) {
+  final amount = f.money(debt.balance, debt.currency);
+  final own = debt.payoffMonth;
+  if (own != null) return Said('debt.detail.summary', {'amount': amount, 'month': f.month(own)});
+  return debt.projectionReason == 'never-clears'
+      ? Said('debt.detail.summaryNever', {
+          'amount': amount,
+          'reason': f.message(const Said('debt.term.neverClears')),
+        })
+      : Said('debt.detail.summaryOwed', {'amount': amount});
+}
+
 /// *"Gone by May 2052 on its own payment · April 2035 in your plan (roll-over from Dec 2030)"*.
 /// Null when the debt is not in the plan or both dates are the same month.
 Said? bothDatesOf(Debt debt, Formats f) {

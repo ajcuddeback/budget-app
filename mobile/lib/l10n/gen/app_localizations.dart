@@ -5444,11 +5444,59 @@ abstract class AppLocalizations {
   /// **'Previous: {name}'**
   String debt_detail_previous(String name);
 
+  /// Web en.json "debt.detail.summary".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} owed · Gone by {month}'**
+  String debt_detail_summary(String amount, String month);
+
+  /// Web en.json "debt.detail.summaryNever".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} owed · {reason}'**
+  String debt_detail_summaryNever(String amount, String reason);
+
+  /// Web en.json "debt.detail.summaryOwed".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} owed'**
+  String debt_detail_summaryOwed(String amount);
+
   /// Web en.json "debt.detail.switcher".
   ///
   /// In en, this message translates to:
   /// **'Your debts'**
   String get debt_detail_switcher;
+
+  /// Web en.json "debt.detail.tabs.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Sections of this debt'**
+  String get debt_detail_tabs_label;
+
+  /// Web en.json "debt.detail.tabs.overview".
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get debt_detail_tabs_overview;
+
+  /// Web en.json "debt.detail.tabs.payments".
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get debt_detail_tabs_payments;
+
+  /// Web en.json "debt.detail.tabs.schedule".
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get debt_detail_tabs_schedule;
+
+  /// Web en.json "debt.detail.tabs.terms".
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get debt_detail_tabs_terms;
 
   /// Web en.json "debt.editTerms".
   ///

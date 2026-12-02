@@ -3239,7 +3239,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_detail_summary(String amount, String month) {
+    return '$amount owed · Gone by $month';
+  }
+
+  @override
+  String debt_detail_summaryNever(String amount, String reason) {
+    return '$amount owed · $reason';
+  }
+
+  @override
+  String debt_detail_summaryOwed(String amount) {
+    return '$amount owed';
+  }
+
+  @override
   String get debt_detail_switcher => 'Your debts';
+
+  @override
+  String get debt_detail_tabs_label => 'Sections of this debt';
+
+  @override
+  String get debt_detail_tabs_overview => 'Overview';
+
+  @override
+  String get debt_detail_tabs_payments => 'Payments';
+
+  @override
+  String get debt_detail_tabs_schedule => 'Schedule';
+
+  @override
+  String get debt_detail_tabs_terms => 'Terms';
 
   @override
   String get debt_editTerms => 'Edit terms';
