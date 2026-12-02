@@ -117,6 +117,15 @@ export function trimAmount(amount: string): string {
   return trimmed === '' || trimmed === '-' ? amount : trimmed;
 }
 
+/**
+ * An amount as a plain number, **for positioning a point on a chart and nothing else** — the
+ * same dimensionless use as {@link amountFraction}, of which it is a special case. Never shown,
+ * never summed, never sent. `null` for anything that is not an amount.
+ */
+export function plotValue(value: string): number | null {
+  return amountFraction(value, '1');
+}
+
 /** `'-400.0000'` → `-4000000n`. `null` for anything that is not an amount. */
 function toMinorUnits(amount: string): bigint | null {
   if (!isAmount(amount)) {

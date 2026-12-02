@@ -9,6 +9,7 @@ import { currentDate, shiftDate, shiftPeriod } from '../../../core/period';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { AssetsService } from '../../assets/data/assets.service';
+import { NetWorthHistoryService } from '../../assets/data/net-worth-history.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { PeriodSummaryService } from '../../bills/data/summary.service';
 import { CheckInPromptComponent } from '../../check-in/components/check-in-prompt.component';
@@ -63,6 +64,7 @@ export class HomePage {
   private readonly goalsService = inject(GoalsService);
   private readonly debtPlanService = inject(DebtPlanService);
   private readonly assetsService = inject(AssetsService);
+  private readonly historyService = inject(NetWorthHistoryService);
 
   private readonly now = new Date();
   protected readonly today = currentDate(this.now);
@@ -144,6 +146,16 @@ export class HomePage {
   protected readonly netWorthShown = computed(
     () => this.netWorth.hasValue() && this.netWorth.value().assetCount > 0,
   );
+
+  /**
+   * The last year, for the card's sparkline. Asked only when the card shows, and any failure —
+   * a server a release behind (404) included — leaves the sparkline out without a word: the card's
+   * figures do not depend on it.
+   */
+  protected readonly history = rxResource({
+    params: () => (this.netWorthShown() ? true : undefined),
+    stream: () => this.historyService.history('1y'),
+  });
 
   /** A household with no debts has nothing for this card to say, so it is not shown. */
   protected readonly debtShown = computed(

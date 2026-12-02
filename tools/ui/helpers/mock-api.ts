@@ -57,6 +57,7 @@ import {
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
+import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
@@ -301,6 +302,11 @@ export type MockOptions = {
   session?: MockSession;
   /** A fresh instance with no users: `/api/setup/status` says setup is not complete. */
   freshInstance?: boolean;
+  /**
+   * `GET /api/net-worth/history`: `demo` (default) climbs from a positive start; `below-zero`
+   * starts in debt and crosses zero; `unsupported` answers 404, as a server a release behind does.
+   */
+  netWorthHistory?: 'demo' | 'below-zero' | 'unsupported';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -1793,6 +1799,20 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         route,
         200,
         secured ?? { content: [], page: 0, size: 1, totalElements: 0, totalPages: 0 },
+      );
+    }
+    if (at === 'GET /api/net-worth/history') {
+      if (options.netWorthHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      return json(
+        route,
+        200,
+        demoNetWorthHistory(
+          url.searchParams.get('range'),
+          new Date(),
+          options.netWorthHistory === 'below-zero',
+        ),
       );
     }
     if (at === 'GET /api/net-worth') {
