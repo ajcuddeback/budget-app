@@ -98,7 +98,7 @@ To link an asset to its loan, the loan needs to be in your debt plan first. See
 3. Select **Save**.
 
    The asset shows the new value and month. The old value is kept, which is how
-   [See your net worth](see-your-net-worth.md) shows what your assets were worth in earlier
+   [See your net worth](see-your-net-worth.md) shows your net worth in earlier
    months.
 
 ## What you'll see

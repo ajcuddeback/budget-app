@@ -1,7 +1,7 @@
 # Feature: Net worth history
 
 - **Issue:** #69 (0.6.0). Shares its engine and chart with #73 (debt plan actual progress).
-- **Status:** Building (backend, web and phone done; user guide and UI check pending)
+- **Status:** Shipped (0.6.0): API, web, phone and user guide
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-02
 - **Depends on:** assets and net worth (`assets.md`), accounts, transactions, debt plan

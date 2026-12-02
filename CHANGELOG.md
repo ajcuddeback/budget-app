@@ -11,6 +11,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 
 ## [Unreleased]
 
+- **Net worth over time.** The Net worth page shows a line of your net worth by day (3 months, 1 year or All), and Home's net worth card a small one-year line. Past days are rebuilt from your data, so importing old statements or backdating a transaction corrects the line within minutes. On first start after upgrading, history fills in by itself back to the day every account, debt and asset you hold had a known value; the page says which item sets that day. Upgrade the server before the phone: an older server simply hides the chart. Transactions dated before 1900 or after 9999 are now refused; existing ones are untouched. (#69)
 - A debt's page is now tabs: **Overview**, **Payments**, **Schedule** and **Terms**, under a header that always shows what you owe and when it's gone. The same on the web and the phone; the tab you pick is kept as you step between debts. Nothing to do on upgrade. (#59)
 - Releases are cut by CI: when the owner merges a version bump, the tag, the GitHub Release with its notes and the signed phone app appear, after you approve the build in Actions. Nothing to do on upgrade.
 
