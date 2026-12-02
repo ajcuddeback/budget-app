@@ -3001,6 +3001,71 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_balances_PAST_STATEMENT => 'Old statement';
+
+  @override
+  String get debt_balances_add => 'Add an old statement';
+
+  @override
+  String debt_balances_added(String date) {
+    return 'Old statement added. Your history now reaches back to $date.';
+  }
+
+  @override
+  String get debt_balances_balance => 'Balance';
+
+  @override
+  String debt_balances_caption(String name) {
+    return 'Every balance kept for $name, newest first.';
+  }
+
+  @override
+  String get debt_balances_date => 'Date';
+
+  @override
+  String get debt_balances_empty => 'No balances are kept for this debt yet.';
+
+  @override
+  String get debt_balances_heading => 'Kept balances';
+
+  @override
+  String get debt_balances_kind => 'Kind';
+
+  @override
+  String get debt_balances_lede =>
+      'The balances this debt\'s history is built from. An old statement extends the history back without changing today\'s balance or the plan.';
+
+  @override
+  String get debt_balances_loadFailed => 'The kept balances could not be loaded.';
+
+  @override
+  String debt_balances_more(String count) {
+    return 'Showing the newest $count. The rest are a page away.';
+  }
+
+  @override
+  String get debt_balances_other => 'Confirmed balance';
+
+  @override
+  String get debt_balances_remove => 'Remove';
+
+  @override
+  String debt_balances_removeBody(String amount, String date) {
+    return 'The balance of $amount on $date will be taken out of this debt\'s history. Today\'s balance and the plan do not change.';
+  }
+
+  @override
+  String debt_balances_removeLabel(String date) {
+    return 'Remove the old statement from $date';
+  }
+
+  @override
+  String get debt_balances_removeTitle => 'Remove this old statement?';
+
+  @override
+  String get debt_balances_removed => 'Old statement removed.';
+
+  @override
   String debt_bothDates(String own, String plan) {
     return 'Gone by $own on its own payment · $plan in your plan';
   }
@@ -3589,6 +3654,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_history_actual => 'Actual';
+
+  @override
+  String debt_history_actualSaid(String from, String fromDate, String to, String toDate) {
+    return 'Actual: $from on $fromDate, $to on $toDate.';
+  }
+
+  @override
   String get debt_history_add => 'Add a past payment';
 
   @override
@@ -3602,6 +3675,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debt_history_caption(String name) {
     return 'Every payment recorded against $name, with how each row got here.';
+  }
+
+  @override
+  String debt_history_changedOn(String change, String date) {
+    return '$change · $date';
   }
 
   @override
@@ -3630,7 +3708,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_history_interest => 'Interest';
 
   @override
+  String get debt_history_markers => 'Today, milestones and payoffs';
+
+  @override
+  String debt_history_monthly(String from, String to) {
+    return 'Monthly total $from → $to';
+  }
+
+  @override
+  String get debt_history_noHistory =>
+      'Your progress line appears once the plan has some history. Until then the chart shows where each order is heading.';
+
+  @override
+  String get debt_history_orderChanged => 'Your own order changed';
+
+  @override
   String get debt_history_paid => 'Paid';
+
+  @override
+  String get debt_history_paidAmount => 'Paid';
+
+  @override
+  String get debt_history_paidCaption =>
+      'What was paid towards the plan\'s debts in each month that has passed, most recent first.';
 
   @override
   String debt_history_paidFrom(String account) {
@@ -3638,7 +3738,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debt_history_paidHeading => 'Paid each month';
+
+  @override
+  String get debt_history_paidMonth => 'Month';
+
+  @override
+  String debt_history_paidOffOn(String name, String date) {
+    return '$name paid off · $date';
+  }
+
+  @override
+  String debt_history_paidShowAll(String count) {
+    return 'Show all $count months';
+  }
+
+  @override
+  String get debt_history_paidShowLess => 'Show the last 12 months';
+
+  @override
+  String get debt_history_planChanged => 'Plan changed';
+
+  @override
   String get debt_history_principal => 'Principal';
+
+  @override
+  String get debt_history_range_all => 'All';
+
+  @override
+  String get debt_history_range_label => 'Time range';
+
+  @override
+  String get debt_history_range_oneYear => '1 year';
 
   @override
   String debt_history_showAll(String count) {
@@ -3649,6 +3780,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_history_split(String interest, String principal) {
     return '$interest interest · $principal principal';
   }
+
+  @override
+  String debt_history_startsDebt(String date, String name) {
+    return 'Actual progress starts $date, when $name\'s balance was first recorded.';
+  }
+
+  @override
+  String debt_history_startsPlan(String date) {
+    return 'Actual progress starts $date, when you first saved this plan.';
+  }
+
+  @override
+  String get debt_history_switched_AVALANCHE => 'Switched to avalanche';
+
+  @override
+  String get debt_history_switched_CUSTOM => 'Switched to your own order';
+
+  @override
+  String get debt_history_switched_SNOWBALL => 'Switched to snowball';
+
+  @override
+  String get debt_history_today => 'Today';
 
   @override
   String debt_inCurrency(String currency) {
@@ -3697,6 +3850,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_noProgress => 'No starting balance recorded';
+
+  @override
+  String get debt_oldStatement_balance => 'Balance on that date';
+
+  @override
+  String get debt_oldStatement_balanceHint =>
+      'What was owed, as a number such as 1200.50. Not negative.';
+
+  @override
+  String get debt_oldStatement_date => 'Statement date';
+
+  @override
+  String debt_oldStatement_dateHint(String date) {
+    return 'Before $date, when the current balance was recorded.';
+  }
+
+  @override
+  String get debt_oldStatement_error_dateFuture => 'The date can\'t be in the future.';
+
+  @override
+  String get debt_oldStatement_error_dateRequired => 'Choose the statement\'s date.';
+
+  @override
+  String get debt_oldStatement_error_dateTooEarly => 'The date can\'t be before 1900.';
+
+  @override
+  String get debt_oldStatement_error_dateTooLate =>
+      'The date must be before the current balance\'s date.';
+
+  @override
+  String debt_oldStatement_lede(String name) {
+    return 'What $name owed on an earlier date, from a statement you have. It extends the history; it never changes today\'s balance.';
+  }
+
+  @override
+  String get debt_oldStatement_save => 'Add statement';
+
+  @override
+  String debt_oldStatement_title(String name) {
+    return 'Add an old statement for $name';
+  }
 
   @override
   String get debt_open => 'Open';
@@ -4951,6 +5145,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String error_password_unacceptable_too_short(String minimumLength) {
     return 'That password is too short. Use at least $minimumLength characters.';
   }
+
+  @override
+  String get error_past_balance_limit_reached =>
+      'This debt already has the most old statements it can keep. Remove one to add another.';
 
   @override
   String get error_payee_rule_limit_reached =>

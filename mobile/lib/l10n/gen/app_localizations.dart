@@ -5090,6 +5090,114 @@ abstract class AppLocalizations {
   /// **'Balance as at {date}'**
   String debt_balanceSource_unknown(String date);
 
+  /// Web en.json "debt.balances.PAST_STATEMENT".
+  ///
+  /// In en, this message translates to:
+  /// **'Old statement'**
+  String get debt_balances_PAST_STATEMENT;
+
+  /// Web en.json "debt.balances.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an old statement'**
+  String get debt_balances_add;
+
+  /// Web en.json "debt.balances.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Old statement added. Your history now reaches back to {date}.'**
+  String debt_balances_added(String date);
+
+  /// Web en.json "debt.balances.balance".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get debt_balances_balance;
+
+  /// Web en.json "debt.balances.caption".
+  ///
+  /// In en, this message translates to:
+  /// **'Every balance kept for {name}, newest first.'**
+  String debt_balances_caption(String name);
+
+  /// Web en.json "debt.balances.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get debt_balances_date;
+
+  /// Web en.json "debt.balances.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'No balances are kept for this debt yet.'**
+  String get debt_balances_empty;
+
+  /// Web en.json "debt.balances.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Kept balances'**
+  String get debt_balances_heading;
+
+  /// Web en.json "debt.balances.kind".
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get debt_balances_kind;
+
+  /// Web en.json "debt.balances.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'The balances this debt\'s history is built from. An old statement extends the history back without changing today\'s balance or the plan.'**
+  String get debt_balances_lede;
+
+  /// Web en.json "debt.balances.loadFailed".
+  ///
+  /// In en, this message translates to:
+  /// **'The kept balances could not be loaded.'**
+  String get debt_balances_loadFailed;
+
+  /// Web en.json "debt.balances.more".
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the newest {count}. The rest are a page away.'**
+  String debt_balances_more(String count);
+
+  /// Web en.json "debt.balances.other".
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed balance'**
+  String get debt_balances_other;
+
+  /// Web en.json "debt.balances.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get debt_balances_remove;
+
+  /// Web en.json "debt.balances.removeBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The balance of {amount} on {date} will be taken out of this debt\'s history. Today\'s balance and the plan do not change.'**
+  String debt_balances_removeBody(String amount, String date);
+
+  /// Web en.json "debt.balances.removeLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the old statement from {date}'**
+  String debt_balances_removeLabel(String date);
+
+  /// Web en.json "debt.balances.removeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this old statement?'**
+  String get debt_balances_removeTitle;
+
+  /// Web en.json "debt.balances.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Old statement removed.'**
+  String get debt_balances_removed;
+
   /// Web en.json "debt.bothDates".
   ///
   /// In en, this message translates to:
@@ -6008,6 +6116,18 @@ abstract class AppLocalizations {
   /// **'{owed} to clear · no debt-free date yet, because {reason}'**
   String debt_headline_noDate(String owed, String reason);
 
+  /// Web en.json "debt.history.actual".
+  ///
+  /// In en, this message translates to:
+  /// **'Actual'**
+  String get debt_history_actual;
+
+  /// Web en.json "debt.history.actualSaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Actual: {from} on {fromDate}, {to} on {toDate}.'**
+  String debt_history_actualSaid(String from, String fromDate, String to, String toDate);
+
   /// Web en.json "debt.history.add".
   ///
   /// In en, this message translates to:
@@ -6031,6 +6151,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every payment recorded against {name}, with how each row got here.'**
   String debt_history_caption(String name);
+
+  /// Web en.json "debt.history.changedOn".
+  ///
+  /// In en, this message translates to:
+  /// **'{change} · {date}'**
+  String debt_history_changedOn(String change, String date);
 
   /// Web en.json "debt.history.compounding".
   ///
@@ -6074,11 +6200,47 @@ abstract class AppLocalizations {
   /// **'Interest'**
   String get debt_history_interest;
 
+  /// Web en.json "debt.history.markers".
+  ///
+  /// In en, this message translates to:
+  /// **'Today, milestones and payoffs'**
+  String get debt_history_markers;
+
+  /// Web en.json "debt.history.monthly".
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly total {from} → {to}'**
+  String debt_history_monthly(String from, String to);
+
+  /// Web en.json "debt.history.noHistory".
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress line appears once the plan has some history. Until then the chart shows where each order is heading.'**
+  String get debt_history_noHistory;
+
+  /// Web en.json "debt.history.orderChanged".
+  ///
+  /// In en, this message translates to:
+  /// **'Your own order changed'**
+  String get debt_history_orderChanged;
+
   /// Web en.json "debt.history.paid".
   ///
   /// In en, this message translates to:
   /// **'Paid'**
   String get debt_history_paid;
+
+  /// Web en.json "debt.history.paidAmount".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get debt_history_paidAmount;
+
+  /// Web en.json "debt.history.paidCaption".
+  ///
+  /// In en, this message translates to:
+  /// **'What was paid towards the plan\'s debts in each month that has passed, most recent first.'**
+  String get debt_history_paidCaption;
 
   /// Web en.json "debt.history.paidFrom".
   ///
@@ -6086,11 +6248,65 @@ abstract class AppLocalizations {
   /// **'Paid from {account}'**
   String debt_history_paidFrom(String account);
 
+  /// Web en.json "debt.history.paidHeading".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid each month'**
+  String get debt_history_paidHeading;
+
+  /// Web en.json "debt.history.paidMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get debt_history_paidMonth;
+
+  /// Web en.json "debt.history.paidOffOn".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paid off · {date}'**
+  String debt_history_paidOffOn(String name, String date);
+
+  /// Web en.json "debt.history.paidShowAll".
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} months'**
+  String debt_history_paidShowAll(String count);
+
+  /// Web en.json "debt.history.paidShowLess".
+  ///
+  /// In en, this message translates to:
+  /// **'Show the last 12 months'**
+  String get debt_history_paidShowLess;
+
+  /// Web en.json "debt.history.planChanged".
+  ///
+  /// In en, this message translates to:
+  /// **'Plan changed'**
+  String get debt_history_planChanged;
+
   /// Web en.json "debt.history.principal".
   ///
   /// In en, this message translates to:
   /// **'Principal'**
   String get debt_history_principal;
+
+  /// Web en.json "debt.history.range.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get debt_history_range_all;
+
+  /// Web en.json "debt.history.range.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get debt_history_range_label;
+
+  /// Web en.json "debt.history.range.oneYear".
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get debt_history_range_oneYear;
 
   /// Web en.json "debt.history.showAll".
   ///
@@ -6103,6 +6319,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{interest} interest · {principal} principal'**
   String debt_history_split(String interest, String principal);
+
+  /// Web en.json "debt.history.startsDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Actual progress starts {date}, when {name}\'s balance was first recorded.'**
+  String debt_history_startsDebt(String date, String name);
+
+  /// Web en.json "debt.history.startsPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Actual progress starts {date}, when you first saved this plan.'**
+  String debt_history_startsPlan(String date);
+
+  /// Web en.json "debt.history.switched.AVALANCHE".
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to avalanche'**
+  String get debt_history_switched_AVALANCHE;
+
+  /// Web en.json "debt.history.switched.CUSTOM".
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to your own order'**
+  String get debt_history_switched_CUSTOM;
+
+  /// Web en.json "debt.history.switched.SNOWBALL".
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to snowball'**
+  String get debt_history_switched_SNOWBALL;
+
+  /// Web en.json "debt.history.today".
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get debt_history_today;
 
   /// Web en.json "debt.inCurrency".
   ///
@@ -6175,6 +6427,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No starting balance recorded'**
   String get debt_noProgress;
+
+  /// Web en.json "debt.oldStatement.balance".
+  ///
+  /// In en, this message translates to:
+  /// **'Balance on that date'**
+  String get debt_oldStatement_balance;
+
+  /// Web en.json "debt.oldStatement.balanceHint".
+  ///
+  /// In en, this message translates to:
+  /// **'What was owed, as a number such as 1200.50. Not negative.'**
+  String get debt_oldStatement_balanceHint;
+
+  /// Web en.json "debt.oldStatement.date".
+  ///
+  /// In en, this message translates to:
+  /// **'Statement date'**
+  String get debt_oldStatement_date;
+
+  /// Web en.json "debt.oldStatement.dateHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Before {date}, when the current balance was recorded.'**
+  String debt_oldStatement_dateHint(String date);
+
+  /// Web en.json "debt.oldStatement.error.dateFuture".
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be in the future.'**
+  String get debt_oldStatement_error_dateFuture;
+
+  /// Web en.json "debt.oldStatement.error.dateRequired".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the statement\'s date.'**
+  String get debt_oldStatement_error_dateRequired;
+
+  /// Web en.json "debt.oldStatement.error.dateTooEarly".
+  ///
+  /// In en, this message translates to:
+  /// **'The date can\'t be before 1900.'**
+  String get debt_oldStatement_error_dateTooEarly;
+
+  /// Web en.json "debt.oldStatement.error.dateTooLate".
+  ///
+  /// In en, this message translates to:
+  /// **'The date must be before the current balance\'s date.'**
+  String get debt_oldStatement_error_dateTooLate;
+
+  /// Web en.json "debt.oldStatement.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'What {name} owed on an earlier date, from a statement you have. It extends the history; it never changes today\'s balance.'**
+  String debt_oldStatement_lede(String name);
+
+  /// Web en.json "debt.oldStatement.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Add statement'**
+  String get debt_oldStatement_save;
+
+  /// Web en.json "debt.oldStatement.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Add an old statement for {name}'**
+  String debt_oldStatement_title(String name);
 
   /// Web en.json "debt.open".
   ///
@@ -8185,6 +8503,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That password is too short. Use at least {minimumLength} characters.'**
   String error_password_unacceptable_too_short(String minimumLength);
+
+  /// Web en.json "error.past-balance-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt already has the most old statements it can keep. Remove one to add another.'**
+  String get error_past_balance_limit_reached;
 
   /// Web en.json "error.payee-rule-limit-reached".
   ///

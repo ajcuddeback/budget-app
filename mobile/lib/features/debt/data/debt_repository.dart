@@ -5,6 +5,7 @@ import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/history.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -113,6 +114,48 @@ final class DebtScheduleResource extends CachedResource<DebtSchedule> {
 final debtScheduleProvider = NotifierProvider.autoDispose
     .family<DebtScheduleResource, Snapshot<DebtSchedule>, String>(DebtScheduleResource.new);
 
+/// `GET /api/debt-plan/history?range=1y|all` — *Balance to zero* as it actually went: the Actual
+/// line, its milestones and what was paid each month (#73). Failure-tolerant by design: a server a
+/// release behind answers 404, and a read that fails leaves the chart as it was — the screen never
+/// fails for want of it.
+final class PlanHistoryResource extends CachedResource<PlanHistory> {
+  PlanHistoryResource(this.range);
+
+  final PlanHistoryRange range;
+
+  @override
+  String get path => '/api/debt-plan/history';
+
+  @override
+  Map<String, String> get query => {'range': range.wire};
+
+  @override
+  PlanHistory decode(JsonMap json) => PlanHistory.fromJson(json);
+}
+
+final planHistoryProvider = NotifierProvider.autoDispose
+    .family<PlanHistoryResource, Snapshot<PlanHistory>, PlanHistoryRange>(PlanHistoryResource.new);
+
+/// `GET /api/debts/{id}/balances?page=0&size=50` — every balance kept for a debt, newest date
+/// first. A server a release behind answers 404 and the card is simply absent.
+final class KeptBalancesResource extends CachedResource<KeptBalancePage> {
+  KeptBalancesResource(this.id);
+
+  final String id;
+
+  @override
+  String get path => '/api/debts/${Uri.encodeComponent(id)}/balances';
+
+  @override
+  Map<String, String> get query => const {'page': '0', 'size': '50'};
+
+  @override
+  KeptBalancePage decode(JsonMap json) => KeptBalancePage.fromJson(json);
+}
+
+final keptBalancesProvider = NotifierProvider.autoDispose
+    .family<KeptBalancesResource, Snapshot<KeptBalancePage>, String>(KeptBalancesResource.new);
+
 /// Every write the debt screens make, each sent only when the last request reached the server.
 /// **Nothing is queued**; after a success every screen re-reads. Each body is the web's.
 final class DebtWriter {
@@ -194,6 +237,22 @@ final class DebtWriter {
   /// figure disagrees with the arithmetic.
   Future<void> confirmBalance(Debt debt, Map<String, Object?> body) =>
       _send('POST', '${_debt(debt.id)}/balance', body, bump: true);
+
+  /// Adds an old statement: what the debt owed on an earlier date. **It never changes today's
+  /// balance or the plan** — only how far back the history reaches. The balance is sent as the
+  /// string typed (ADR-0006). The server refuses a date that is not before the current balance's, a
+  /// card-ledger debt (`409 debt-balance-from-account`) and a debt past its limit (`409
+  /// past-balance-limit-reached`).
+  Future<void> addPastBalance(Debt debt, PastBalanceForm form) =>
+      _send('POST', '${_debt(debt.id)}/past-balances', pastBalanceBody(form), bump: true);
+
+  /// Removes an old statement. Only one the server marked `removable`; anything else is `409`.
+  Future<void> removePastBalance(Debt debt, String anchorId) => _send(
+    'DELETE',
+    '${_debt(debt.id)}/past-balances/${Uri.encodeComponent(anchorId)}',
+    null,
+    bump: true,
+  );
 
   /// The plan: a strategy, the whole custom order, or the monthly amount — with its version, so
   /// two members editing it collide rather than one silently winning.

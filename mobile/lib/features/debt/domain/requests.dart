@@ -326,3 +326,53 @@ String? clearedMonth(List<SeriesPoint> points) {
   }
   return null;
 }
+
+/// What the *Add an old statement* sheet holds: what the debt owed on an earlier date.
+final class PastBalanceForm {
+  const PastBalanceForm({required this.date, required this.balance});
+
+  final CalendarDate date;
+
+  /// The figure as typed. It stays a string from the keystroke to the server (ADR-0006).
+  final String balance;
+}
+
+/// `POST /api/debts/{id}/past-balances`: the web's body, with the balance a trimmed string.
+Map<String, Object?> pastBalanceBody(PastBalanceForm form) => {
+  'date': form.date.iso,
+  'balance': form.balance.trim(),
+};
+
+/// The server's floor for any debt date (`DebtDates.requirePlausible`).
+final CalendarDate earliestStatement = CalendarDate(1900, 1, 1);
+
+/// `2026-09-01` → `2026-08-31`. A calendar question, not money.
+CalendarDate dayBefore(CalendarDate date) {
+  final before = DateTime.utc(date.year, date.month, date.day - 1);
+  return CalendarDate(before.year, before.month, before.day);
+}
+
+/// The newest date an old statement may carry: the day before the current balance's, and never
+/// later than today.
+CalendarDate latestStatement(CalendarDate currentBalanceOn, CalendarDate today) {
+  final before = dayBefore(currentBalanceOn);
+  return before.compareTo(today) < 0 ? before : today;
+}
+
+/// Why a statement date cannot be sent.
+enum StatementDateProblem { required, tooEarly, future, tooLate }
+
+/// The statement's date rules, mirroring the server's so the person finds out before submitting:
+/// not before 1900, not in the future, and before the debt's current balance date. The server still
+/// decides. Checked in that order, as the web's `statementDate` does.
+StatementDateProblem? statementDateProblem(
+  CalendarDate? date, {
+  required CalendarDate currentBalanceOn,
+  required CalendarDate today,
+}) {
+  if (date == null) return StatementDateProblem.required;
+  if (date.compareTo(earliestStatement) < 0) return StatementDateProblem.tooEarly;
+  if (date.compareTo(today) > 0) return StatementDateProblem.future;
+  if (date.compareTo(dayBefore(currentBalanceOn)) > 0) return StatementDateProblem.tooLate;
+  return null;
+}

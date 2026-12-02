@@ -24,8 +24,11 @@ final class Plans {
     required Future<void> Function(Plans p) on,
     String state = 'plans',
     String who = 'owner',
+    // Hand-written routes (a history shape) are set before the app asks for them.
+    void Function(FixtureServer server)? prepare,
   }) async {
     final server = FixtureServer.load(file, state: state);
+    prepare?.call(server);
     final phone = TestPhone(server: server)..signedIn(who);
     await pumpApp(tester, phone);
     final p = Plans._(server, phone, tester);

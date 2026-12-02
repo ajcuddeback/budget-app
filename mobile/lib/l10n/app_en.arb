@@ -4483,6 +4483,106 @@
       }
     }
   },
+  "debt_balances_PAST_STATEMENT": "Old statement",
+  "@debt_balances_PAST_STATEMENT": {
+    "description": "Web en.json \"debt.balances.PAST_STATEMENT\"."
+  },
+  "debt_balances_add": "Add an old statement",
+  "@debt_balances_add": {
+    "description": "Web en.json \"debt.balances.add\"."
+  },
+  "debt_balances_added": "Old statement added. Your history now reaches back to {date}.",
+  "@debt_balances_added": {
+    "description": "Web en.json \"debt.balances.added\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_balances_balance": "Balance",
+  "@debt_balances_balance": {
+    "description": "Web en.json \"debt.balances.balance\"."
+  },
+  "debt_balances_caption": "Every balance kept for {name}, newest first.",
+  "@debt_balances_caption": {
+    "description": "Web en.json \"debt.balances.caption\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_balances_date": "Date",
+  "@debt_balances_date": {
+    "description": "Web en.json \"debt.balances.date\"."
+  },
+  "debt_balances_empty": "No balances are kept for this debt yet.",
+  "@debt_balances_empty": {
+    "description": "Web en.json \"debt.balances.empty\"."
+  },
+  "debt_balances_heading": "Kept balances",
+  "@debt_balances_heading": {
+    "description": "Web en.json \"debt.balances.heading\"."
+  },
+  "debt_balances_kind": "Kind",
+  "@debt_balances_kind": {
+    "description": "Web en.json \"debt.balances.kind\"."
+  },
+  "debt_balances_lede": "The balances this debt's history is built from. An old statement extends the history back without changing today's balance or the plan.",
+  "@debt_balances_lede": {
+    "description": "Web en.json \"debt.balances.lede\"."
+  },
+  "debt_balances_loadFailed": "The kept balances could not be loaded.",
+  "@debt_balances_loadFailed": {
+    "description": "Web en.json \"debt.balances.loadFailed\"."
+  },
+  "debt_balances_more": "Showing the newest {count}. The rest are a page away.",
+  "@debt_balances_more": {
+    "description": "Web en.json \"debt.balances.more\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_balances_other": "Confirmed balance",
+  "@debt_balances_other": {
+    "description": "Web en.json \"debt.balances.other\"."
+  },
+  "debt_balances_remove": "Remove",
+  "@debt_balances_remove": {
+    "description": "Web en.json \"debt.balances.remove\"."
+  },
+  "debt_balances_removeBody": "The balance of {amount} on {date} will be taken out of this debt's history. Today's balance and the plan do not change.",
+  "@debt_balances_removeBody": {
+    "description": "Web en.json \"debt.balances.removeBody\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_balances_removeLabel": "Remove the old statement from {date}",
+  "@debt_balances_removeLabel": {
+    "description": "Web en.json \"debt.balances.removeLabel\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_balances_removeTitle": "Remove this old statement?",
+  "@debt_balances_removeTitle": {
+    "description": "Web en.json \"debt.balances.removeTitle\"."
+  },
+  "debt_balances_removed": "Old statement removed.",
+  "@debt_balances_removed": {
+    "description": "Web en.json \"debt.balances.removed\"."
+  },
   "debt_bothDates": "Gone by {own} on its own payment · {plan} in your plan",
   "@debt_bothDates": {
     "description": "Web en.json \"debt.bothDates\".",
@@ -5479,6 +5579,28 @@
       }
     }
   },
+  "debt_history_actual": "Actual",
+  "@debt_history_actual": {
+    "description": "Web en.json \"debt.history.actual\"."
+  },
+  "debt_history_actualSaid": "Actual: {from} on {fromDate}, {to} on {toDate}.",
+  "@debt_history_actualSaid": {
+    "description": "Web en.json \"debt.history.actualSaid\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "fromDate": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toDate": {
+        "type": "String"
+      }
+    }
+  },
   "debt_history_add": "Add a past payment",
   "@debt_history_add": {
     "description": "Web en.json \"debt.history.add\"."
@@ -5501,6 +5623,18 @@
     "description": "Web en.json \"debt.history.caption\".",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_history_changedOn": "{change} · {date}",
+  "@debt_history_changedOn": {
+    "description": "Web en.json \"debt.history.changedOn\".",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "date": {
         "type": "String"
       }
     }
@@ -5541,9 +5675,41 @@
   "@debt_history_interest": {
     "description": "Web en.json \"debt.history.interest\"."
   },
+  "debt_history_markers": "Today, milestones and payoffs",
+  "@debt_history_markers": {
+    "description": "Web en.json \"debt.history.markers\"."
+  },
+  "debt_history_monthly": "Monthly total {from} → {to}",
+  "@debt_history_monthly": {
+    "description": "Web en.json \"debt.history.monthly\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_history_noHistory": "Your progress line appears once the plan has some history. Until then the chart shows where each order is heading.",
+  "@debt_history_noHistory": {
+    "description": "Web en.json \"debt.history.noHistory\"."
+  },
+  "debt_history_orderChanged": "Your own order changed",
+  "@debt_history_orderChanged": {
+    "description": "Web en.json \"debt.history.orderChanged\"."
+  },
   "debt_history_paid": "Paid",
   "@debt_history_paid": {
     "description": "Web en.json \"debt.history.paid\"."
+  },
+  "debt_history_paidAmount": "Paid",
+  "@debt_history_paidAmount": {
+    "description": "Web en.json \"debt.history.paidAmount\"."
+  },
+  "debt_history_paidCaption": "What was paid towards the plan's debts in each month that has passed, most recent first.",
+  "@debt_history_paidCaption": {
+    "description": "Web en.json \"debt.history.paidCaption\"."
   },
   "debt_history_paidFrom": "Paid from {account}",
   "@debt_history_paidFrom": {
@@ -5554,9 +5720,58 @@
       }
     }
   },
+  "debt_history_paidHeading": "Paid each month",
+  "@debt_history_paidHeading": {
+    "description": "Web en.json \"debt.history.paidHeading\"."
+  },
+  "debt_history_paidMonth": "Month",
+  "@debt_history_paidMonth": {
+    "description": "Web en.json \"debt.history.paidMonth\"."
+  },
+  "debt_history_paidOffOn": "{name} paid off · {date}",
+  "@debt_history_paidOffOn": {
+    "description": "Web en.json \"debt.history.paidOffOn\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_history_paidShowAll": "Show all {count} months",
+  "@debt_history_paidShowAll": {
+    "description": "Web en.json \"debt.history.paidShowAll\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_history_paidShowLess": "Show the last 12 months",
+  "@debt_history_paidShowLess": {
+    "description": "Web en.json \"debt.history.paidShowLess\"."
+  },
+  "debt_history_planChanged": "Plan changed",
+  "@debt_history_planChanged": {
+    "description": "Web en.json \"debt.history.planChanged\"."
+  },
   "debt_history_principal": "Principal",
   "@debt_history_principal": {
     "description": "Web en.json \"debt.history.principal\"."
+  },
+  "debt_history_range_all": "All",
+  "@debt_history_range_all": {
+    "description": "Web en.json \"debt.history.range.all\"."
+  },
+  "debt_history_range_label": "Time range",
+  "@debt_history_range_label": {
+    "description": "Web en.json \"debt.history.range.label\"."
+  },
+  "debt_history_range_oneYear": "1 year",
+  "@debt_history_range_oneYear": {
+    "description": "Web en.json \"debt.history.range.oneYear\"."
   },
   "debt_history_showAll": "Showing the most recent {count}. The rest are a page away.",
   "@debt_history_showAll": {
@@ -5578,6 +5793,43 @@
         "type": "String"
       }
     }
+  },
+  "debt_history_startsDebt": "Actual progress starts {date}, when {name}'s balance was first recorded.",
+  "@debt_history_startsDebt": {
+    "description": "Web en.json \"debt.history.startsDebt\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_history_startsPlan": "Actual progress starts {date}, when you first saved this plan.",
+  "@debt_history_startsPlan": {
+    "description": "Web en.json \"debt.history.startsPlan\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_history_switched_AVALANCHE": "Switched to avalanche",
+  "@debt_history_switched_AVALANCHE": {
+    "description": "Web en.json \"debt.history.switched.AVALANCHE\"."
+  },
+  "debt_history_switched_CUSTOM": "Switched to your own order",
+  "@debt_history_switched_CUSTOM": {
+    "description": "Web en.json \"debt.history.switched.CUSTOM\"."
+  },
+  "debt_history_switched_SNOWBALL": "Switched to snowball",
+  "@debt_history_switched_SNOWBALL": {
+    "description": "Web en.json \"debt.history.switched.SNOWBALL\"."
+  },
+  "debt_history_today": "Today",
+  "@debt_history_today": {
+    "description": "Web en.json \"debt.history.today\"."
   },
   "debt_inCurrency": "In {currency}.",
   "@debt_inCurrency": {
@@ -5660,6 +5912,65 @@
   "debt_noProgress": "No starting balance recorded",
   "@debt_noProgress": {
     "description": "Web en.json \"debt.noProgress\"."
+  },
+  "debt_oldStatement_balance": "Balance on that date",
+  "@debt_oldStatement_balance": {
+    "description": "Web en.json \"debt.oldStatement.balance\"."
+  },
+  "debt_oldStatement_balanceHint": "What was owed, as a number such as 1200.50. Not negative.",
+  "@debt_oldStatement_balanceHint": {
+    "description": "Web en.json \"debt.oldStatement.balanceHint\"."
+  },
+  "debt_oldStatement_date": "Statement date",
+  "@debt_oldStatement_date": {
+    "description": "Web en.json \"debt.oldStatement.date\"."
+  },
+  "debt_oldStatement_dateHint": "Before {date}, when the current balance was recorded.",
+  "@debt_oldStatement_dateHint": {
+    "description": "Web en.json \"debt.oldStatement.dateHint\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_oldStatement_error_dateFuture": "The date can't be in the future.",
+  "@debt_oldStatement_error_dateFuture": {
+    "description": "Web en.json \"debt.oldStatement.error.dateFuture\"."
+  },
+  "debt_oldStatement_error_dateRequired": "Choose the statement's date.",
+  "@debt_oldStatement_error_dateRequired": {
+    "description": "Web en.json \"debt.oldStatement.error.dateRequired\"."
+  },
+  "debt_oldStatement_error_dateTooEarly": "The date can't be before 1900.",
+  "@debt_oldStatement_error_dateTooEarly": {
+    "description": "Web en.json \"debt.oldStatement.error.dateTooEarly\"."
+  },
+  "debt_oldStatement_error_dateTooLate": "The date must be before the current balance's date.",
+  "@debt_oldStatement_error_dateTooLate": {
+    "description": "Web en.json \"debt.oldStatement.error.dateTooLate\"."
+  },
+  "debt_oldStatement_lede": "What {name} owed on an earlier date, from a statement you have. It extends the history; it never changes today's balance.",
+  "@debt_oldStatement_lede": {
+    "description": "Web en.json \"debt.oldStatement.lede\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_oldStatement_save": "Add statement",
+  "@debt_oldStatement_save": {
+    "description": "Web en.json \"debt.oldStatement.save\"."
+  },
+  "debt_oldStatement_title": "Add an old statement for {name}",
+  "@debt_oldStatement_title": {
+    "description": "Web en.json \"debt.oldStatement.title\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "debt_open": "Open",
   "@debt_open": {
@@ -7523,6 +7834,10 @@
         "type": "String"
       }
     }
+  },
+  "error_past_balance_limit_reached": "This debt already has the most old statements it can keep. Remove one to add another.",
+  "@error_past_balance_limit_reached": {
+    "description": "Web en.json \"error.past-balance-limit-reached\"."
   },
   "error_payee_rule_limit_reached": "This household has as many payee rules as it can hold. Remove one on the categories page first.",
   "@error_payee_rule_limit_reached": {

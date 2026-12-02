@@ -196,6 +196,94 @@ void main() {
     });
   });
 
+  group('a short label and a line kept apart (#73)', () {
+    final year = [
+      for (var i = 0; i < 12; i++)
+        day('2027-${(i + 1).toString().padLeft(2, '0')}-01', '${(11 - i) * 100}.0000'),
+    ];
+
+    test("writes a marker's short label on the plot, and numbers the rest", () {
+      final plot = plotOf(
+        [line(year)],
+        null,
+        markers: const [
+          ChartMarker('2027-02', 'Visa paid off · Feb 6, 2027', day: '2027-02-06'),
+          ChartMarker('2027-08', 'Today', day: '2027-08-01', short: 'Today'),
+        ],
+      )!;
+
+      expect([for (final m in plot.markers) m.label], ['1', 'Today']);
+    });
+
+    test('shares one label between a short mark and a numbered one that sit together', () {
+      final plot = plotOf(
+        [line(year)],
+        null,
+        markers: const [
+          ChartMarker('2027-04', 'Visa paid off', day: '2027-04-01'),
+          ChartMarker('2027-04', 'Today', day: '2027-04-02', short: 'Today'),
+        ],
+      )!;
+
+      expect(
+        [for (final m in plot.markers) (m.label, m.labelled)],
+        [('1, Today', true), ('1, Today', false)],
+      );
+    });
+
+    test('keeps a line that is apart out of the coincidence check, and draws it on its own', () {
+      final same = ['300.0000', '200.0000', '100.0000', '0.0000'];
+      ChartSeries order(String id, {bool apart = false}) => ChartSeries(
+        id: id,
+        name: id,
+        said: id,
+        compared: false,
+        apart: apart,
+        accent2: apart,
+        points: [for (var i = 0; i < same.length; i++) day('2027-0${i + 1}-01', same[i])],
+      );
+      final actual = ChartSeries(
+        id: 'actual',
+        name: 'Actual',
+        said: 'Actual',
+        compared: false,
+        apart: true,
+        accent2: true,
+        points: [
+          day('2026-11-01', '500.0000'),
+          day('2026-12-01', '400.0000'),
+          day('2027-01-01', '300.0000'),
+        ],
+      );
+
+      final plot = plotOf([actual, order('avalanche'), order('snowball')], null)!;
+
+      // The two orders agree and fold into one stroke; the line that happened is neither folded in
+      // nor lost, and keeps its own tone.
+      expect(plot.coincident, isTrue);
+      expect([for (final l in plot.lines) l.id], ['actual', 'avalanche']);
+      expect(plot.lines.first.apart, isTrue);
+      expect(plot.lines.first.accent2, isTrue);
+      expect(plot.lines.last.apart, isFalse);
+    });
+
+    test('a line apart that happens to equal the only order is not a coincidence', () {
+      ChartSeries one(String id, {required bool apart}) => ChartSeries(
+        id: id,
+        name: id,
+        said: id,
+        compared: false,
+        apart: apart,
+        points: [day('2027-01-01', '300.0000'), day('2027-02-01', '200.0000')],
+      );
+
+      final plot = plotOf([one('actual', apart: true), one('plan', apart: false)], null)!;
+
+      expect(plot.coincident, isFalse, reason: 'one order cannot coincide with itself');
+      expect(plot.lines, hasLength(2));
+    });
+  });
+
   group('the defaults', () {
     final monthly = [
       const ChartPoint('2027-01', '1200.0000'),

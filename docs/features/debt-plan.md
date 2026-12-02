@@ -604,6 +604,39 @@ history dirty. Web and phone.
 - **The as-of rule** is `DebtTimeline.notSuperseded` + `anchorOn`. The net worth history reads the
   same one.
 
+#### As built (phone, #73)
+
+Rule for rule the web's (`debt-history.models.ts`); the phone's own code is `features/debt/domain/history.dart`
+(the shapes) and `history_view.dart` (the composition, with the unit tests in `debt_history_test.dart`).
+
+- **Reads are failure-tolerant.** `GET /api/debt-plan/history` and `GET /api/debts/{id}/balances` are their own
+  cached reads, never part of the page's. A `404` (a server a release behind), a read that fails with nothing
+  cached, or a body the phone cannot read leaves *Balance to zero* exactly as it was: no Actual line, no range
+  switch, no *Paid each month*, no *Today* marker, and no error. A cached copy is still shown stale. While a
+  range loads the last answer stays drawn, so the chart does not jump. The history is drawn only for the
+  currency it reports (the plan's), as on the web.
+- **The chart.** The Actual line is solid, day-placed, in the second accent (`accent-2`, the role the web
+  uses), kept *apart*: never folded into projections that coincide, and keyed on its own. Once it is drawn,
+  every projection is day-placed from today (`projectionPoints`: months already over are dropped, only the
+  latest past month is kept, and only when no point opens this month, and nothing is placed before today).
+  *Today*, then each milestone, then the payoff markers are listed under the chart as *"Today, milestones and
+  payoffs"*; *Today* is written on the plot, the others are numbered. With no line yet (fewer than two points)
+  the chart is as it was, with the *Today* marker only and one hint.
+- **1 year | All** defaults to *All*, is offered once there is a line to range over, and asks the server again.
+  *Paid each month* is most recent first, capped at twelve with *Show all N months*.
+- **Kept balances** is on the debt's **Payments** tab, absent when the balances `404`. *Add an old statement*
+  is hidden for a `VIEWER` and for a debt read from a card's ledger, and so is *Remove*, which only an old
+  statement the server marked `removable` has, after a confirm. The sheet mirrors the server's date rules
+  (not before 1900, not in the future, before the current balance's date) and the balance rule (digits and a
+  dot, four decimals, zero allowed), and sends the balance as the string typed. What the server refuses is said
+  in words (`past-balance-limit-reached`, `debt-balance-from-account`, a `validation-failed` field).
+- **The chart widget grew** a series `apart` and `accent2`, a marker's `short` label, and a marker band whose
+  rows grow with the text size (two rows of labels overlapped at 2x type).
+- **A phone build with this relies on the server having `/api/debt-plan/history` and the balances routes**,
+  and shows nothing of them from a server that does not: upgrade the server first.
+- **Tests.** The history routes are hand-written shape fixtures (`test/support/debt_history_shape.dart`)
+  because the backend's fixture generator has not been taught them, as for net worth history.
+
 ### Payoff markers on *Balance to zero*
 
 The plan's chart draws a vertical marker at each rung's payoff month, listed under the chart as *"Visa · Jan 2028"*

@@ -14,6 +14,8 @@ import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/history.dart';
+import 'package:budget_owl/features/debt/domain/history_view.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
@@ -27,6 +29,7 @@ import 'package:budget_owl/shared/widgets/months_line_chart.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +61,15 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
 
   /// What was just moved and where it landed, for the live region.
   String _announcement = '';
+
+  /// The Actual line's range, and whether every passed month is listed (#73).
+  PlanHistoryRange _range = PlanHistoryRange.all;
+  bool _paidAll = false;
+
+  /// The history last read, kept while another range loads so the chart does not jump back to its
+  /// old shape for a moment. Dropped for good on a 404 or a failed read: the chart is then exactly
+  /// what it was before the history existed.
+  PlanHistory? _history;
 
   @override
   void dispose() {
@@ -156,6 +168,16 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     if (said != null && mounted) setState(() => _notice = said);
   }
 
+  /// What the history read has to show. **Failure-tolerant**: a server a release behind (404) and a
+  /// read that fails both leave the chart as it was, with no range switch and no error.
+  PlanHistory? _historyOf(Snapshot<PlanHistory> snapshot) {
+    if (snapshot.error?.status == 404) return _history = null;
+    final data = snapshot.data;
+    if (data != null) return _history = data;
+    // Still on its way: keep what was shown. An error with nothing to show is the old chart.
+    return snapshot.error == null ? _history : (_history = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -176,12 +198,15 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     // Its own read, failure-tolerant: a sentence must never hold the plan up.
     final alternative = whatIf == null ? null : ref.watch(whatIfProvider(whatIf)).data;
     final error = _actionError;
+    final history = _historyOf(ref.watch(planHistoryProvider(_range)));
+    final now = ref.watch(clockProvider)();
 
     return Screen(
       title: l.debt_title,
       onRefresh: () => Future.wait([
         ref.read(debtPlanProvider.notifier).refresh(),
         ref.read(debtsProvider.notifier).refresh(),
+        ref.read(planHistoryProvider(_range).notifier).refresh(),
       ]),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,6 +234,12 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
               plan: data.plan,
               debts: data.debts,
               alternative: alternative,
+              history: history,
+              now: now,
+              range: _range,
+              paidAll: _paidAll,
+              onRange: (range) => setState(() => _range = range),
+              onPaidAll: (all) => setState(() => _paidAll = all),
               stale: stale,
               canWrite: canWrite,
               saving: _saving,
@@ -244,6 +275,12 @@ class _PlanBody extends StatelessWidget {
     required this.plan,
     required this.debts,
     required this.alternative,
+    required this.history,
+    required this.now,
+    required this.range,
+    required this.paidAll,
+    required this.onRange,
+    required this.onPaidAll,
     required this.stale,
     required this.canWrite,
     required this.saving,
@@ -262,6 +299,12 @@ class _PlanBody extends StatelessWidget {
   final Plan plan;
   final DebtList debts;
   final Plan? alternative;
+  final PlanHistory? history;
+  final DateTime now;
+  final PlanHistoryRange range;
+  final bool paidAll;
+  final void Function(PlanHistoryRange range) onRange;
+  final void Function(bool all) onPaidAll;
   final Widget? stale;
   final bool canWrite;
   final bool saving;
@@ -410,7 +453,18 @@ class _PlanBody extends StatelessWidget {
             ],
           ),
         for (final g in plan.currencies) ...[
-          _ChartCard(plan: plan, group: g, f: f),
+          _ChartCard(
+            plan: plan,
+            group: g,
+            f: f,
+            // The plan's own currency only: the server reports the base currency's history.
+            history: history != null && history!.currency == g.currency ? history : null,
+            now: now,
+            range: range,
+            paidAll: paidAll,
+            onRange: onRange,
+            onPaidAll: onPaidAll,
+          ),
           if (savedOf(g.interestSaved, g.currency, f) case final lines when lines.isNotEmpty)
             PlanCard(
               title: l.debt_saved_heading,
@@ -592,16 +646,41 @@ class _StrategyButton extends StatelessWidget {
 /// 4. Balance to zero: one line per strategy, the same order at its minimums when there is an
 /// extra, the assumption, the headline, and what the extra buys.
 class _ChartCard extends StatelessWidget {
-  const _ChartCard({required this.plan, required this.group, required this.f});
+  const _ChartCard({
+    required this.plan,
+    required this.group,
+    required this.f,
+    required this.history,
+    required this.now,
+    required this.range,
+    required this.paidAll,
+    required this.onRange,
+    required this.onPaidAll,
+  });
 
   final Plan plan;
   final CurrencyGroup group;
   final Formats f;
 
+  /// The plan's own history for this currency, or null: a release behind, a failure, or another
+  /// currency. Null is the chart exactly as it was.
+  final PlanHistory? history;
+  final DateTime now;
+  final PlanHistoryRange range;
+  final bool paidAll;
+  final void Function(PlanHistoryRange range) onRange;
+  final void Function(bool all) onPaidAll;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final lines = _linesOf(context);
+    final live = history;
+    final today = todayOf(live, now);
+    final actual = actualSeries(live, f);
+    // Once the Actual line is drawn before it, the projections start at today; without one they
+    // are placed by month, as they always were.
+    final projections = _linesOf(context, actual == null ? null : today);
+    final lines = [?actual, ...projections];
     final stride = group.selected.seriesMonthStride > group.avalanche.seriesMonthStride
         ? group.selected.seriesMonthStride
         : group.avalanche.seriesMonthStride;
@@ -612,19 +691,43 @@ class _ChartCard extends StatelessWidget {
             f.money(group.minimums, group.currency),
             f.money(group.surplus, group.currency),
           );
-    final drawn = lines.any((line) => line.points.length >= 2);
-    // Minimums only is not an order, so it never folds in with the orders that coincide.
+    final drawn = projections.any((line) => line.points.length >= 2);
+    // Minimums only is not an order, so it never folds in with the orders that coincide; and what
+    // actually happened is not an order at all.
     final orders = [
-      for (final line in lines)
+      for (final line in projections)
         if (!line.baseline) line,
     ];
     final saves = extraSavesOf(group, f);
     // A mark per debt replaces the single debt-free mark: the last debt's month is that month.
     final payoffs = payoffMarkersOf(plan, group, f);
+    final past = live == null ? null : historyViewOf(live, paidAll: paidAll, f: f);
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: context.colors.muted);
     return PlanCard(
       title: l.debt_chartHeading,
       children: [
         if (plan.mixedCurrency) CardNote(l.debt_inCurrency(group.currency)),
+        // 1 year | All, once there is a line to range over.
+        if (past != null && past.ranges) ...[
+          Semantics(
+            label: l.debt_history_range_label,
+            container: true,
+            child: SegmentedButton<PlanHistoryRange>(
+              segments: [
+                ButtonSegment(
+                  value: PlanHistoryRange.oneYear,
+                  label: Text(l.debt_history_range_oneYear),
+                ),
+                ButtonSegment(value: PlanHistoryRange.all, label: Text(l.debt_history_range_all)),
+              ],
+              selected: {range},
+              showSelectedIcon: false,
+              onSelectionChanged: (chosen) => onRange(chosen.first),
+            ),
+          ),
+          const SizedBox(height: SpaceTokens.s3),
+        ],
         MonthsLineChart(
           label: l.debt_chartHeading,
           series: lines,
@@ -641,21 +744,101 @@ class _ChartCard extends StatelessWidget {
           coincidentLabel: orders.length > 1
               ? l.debt_chart_coincide(orders.map((s) => s.name).join(' · '))
               : '',
-          markers: [for (final (month, said) in payoffs) ChartMarker(month, context.said(said))],
-          markersLabel: l.debt_chart_payoffMarkers,
+          markers: [
+            if (live != null) ...[
+              if (actual != null) ...milestoneMarkers(live.milestones, live.currency, f),
+              todayMarker(today, f),
+            ],
+            for (final (month, said) in payoffs) ChartMarker(month, context.said(said)),
+          ],
+          markersLabel: live == null ? l.debt_chart_payoffMarkers : l.debt_history_markers,
         ),
         const SizedBox(height: SpaceTokens.s2),
         Sentence(context.said(headlineOf(group, f)), style: Theme.of(context).textTheme.titleSmall),
         if (snowballSameOf(plan, group)) CardNote(l.debt_chart_snowballSame),
         if (saves != null) CardNote(context.said(saves)),
         if (returnedOf(group, f) case final said?) CardNote(context.said(said)),
+        if (past != null) ...[
+          if (past.note case final said?) CardNote(context.said(said)),
+          // What was paid in each month that has passed, most recent first.
+          if (past.paidTotal > 0) ..._paidTable(context, past, live!.currency, muted),
+        ],
       ],
     );
   }
 
+  /// *Paid each month*: two columns, so it is the same table on a phone and a tablet. Capped at
+  /// twelve months with a show-all.
+  List<Widget> _paidTable(
+    BuildContext context,
+    HistoryView past,
+    String currency,
+    TextStyle? muted,
+  ) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final locale = context.localeName;
+    return [
+      const SizedBox(height: SpaceTokens.s4),
+      Semantics(header: true, child: Text(l.debt_history_paidHeading, style: text.titleSmall)),
+      const SizedBox(height: SpaceTokens.s1),
+      Semantics(
+        container: true,
+        label: l.debt_history_paidCaption,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s1),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(l.debt_history_paidMonth, style: muted)),
+                    Text(l.debt_history_paidAmount, style: muted),
+                  ],
+                ),
+              ),
+            ),
+            for (final row in past.paid)
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.divider)),
+                ),
+                child: FigureLine(
+                  label: monthText(row.month, locale),
+                  figure: AmountText(Money.fromWire(row.paid, currency)),
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (past.paidCapped) ...[
+        const SizedBox(height: SpaceTokens.s3),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Semantics(
+            expanded: paidAll,
+            child: OutlinedButton(
+              onPressed: () => onPaidAll(!paidAll),
+              child: Text(
+                paidAll
+                    ? l.debt_history_paidShowLess
+                    : l.debt_history_paidShowAll(f.count(past.paidTotal)),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ];
+  }
+
   /// Both named strategies always — and the household's own order as a third line when it has one,
   /// because a `CUSTOM` plan charting only the two it did not pick would be somebody else's plan.
-  List<ChartSeries> _linesOf(BuildContext context) {
+  ///
+  /// [today] places every projection on days from today (see [projectionPoints]); null leaves them
+  /// by month.
+  List<ChartSeries> _linesOf(BuildContext context, String? today) {
     ChartSeries line(
       StrategyProjection p,
       String strategy, {
@@ -675,7 +858,9 @@ class _ChartCard extends StatelessWidget {
         name: name,
         compared: compared,
         baseline: baseline,
-        points: [for (final point in p.series) ChartPoint(point.month, point.balance)],
+        points: today == null
+            ? [for (final point in p.series) ChartPoint(point.month, point.balance)]
+            : projectionPoints(p.series, today),
         said: first == null || last == null
             ? context.l10n.debt_chart_saidNothing(
                 name,

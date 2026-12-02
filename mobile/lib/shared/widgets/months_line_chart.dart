@@ -46,6 +46,8 @@ final class ChartSeries {
     required this.points,
     required this.compared,
     this.baseline = false,
+    this.apart = false,
+    this.accent2 = false,
   });
 
   final String id;
@@ -60,15 +62,29 @@ final class ChartSeries {
   /// drawn finer and more finely dashed than a comparison, keyed on its own, and never folded into
   /// the lines that coincide.
   final bool baseline;
+
+  /// A line that is not one of the answers being compared — what actually happened, against the
+  /// projections that follow it. Drawn and keyed on its own, and **never folded into projections
+  /// that coincide**: one stroke standing for "Actual and Avalanche" would claim the past agrees
+  /// with the future.
+  final bool apart;
+
+  /// Drawn in the second accent, so the line that happened is told apart from the projection that
+  /// continues it by more than its place (the web's `tone: 'accent-2'`).
+  final bool accent2;
 }
 
 /// An optional vertical mark — a payoff month — and its label.
 @immutable
 final class ChartMarker {
-  const ChartMarker(this.month, this.label, {this.day});
+  const ChartMarker(this.month, this.label, {this.day, this.short});
 
   final String month;
   final String label;
+
+  /// What is written on the plot in place of the mark's number — "Today". Already translated, and
+  /// short; the full [label] is still listed under the chart.
+  final String? short;
 
   /// `YYYY-MM-DD`, for a mark that falls on a day ("Today"). Used when the chart is placed by day;
   /// without it a mark on a day-placed chart sits on the first of its month.
@@ -114,12 +130,16 @@ final class PlottedLine {
     required this.points,
     required this.compared,
     this.baseline = false,
+    this.apart = false,
+    this.accent2 = false,
   });
 
   final String id;
   final List<Offset> points;
   final bool compared;
   final bool baseline;
+  final bool apart;
+  final bool accent2;
 }
 
 /// How the vertical axis is drawn.
@@ -204,9 +224,11 @@ ChartPlot? plotOf(
   if (largest == null) return null;
   final extents = fit ? _fitExtents(series) : null;
   if (fit && extents == null) return null;
+  // The lines that answer the question, which are the ones that can coincide. A baseline is what
+  // they are measured against, and a line kept apart is what happened, not an answer.
   final answers = [
     for (final line in series)
-      if (!line.baseline) line,
+      if (!line.baseline && !line.apart) line,
   ];
   final coincident =
       !fit &&
@@ -235,7 +257,13 @@ ChartPlot? plotOf(
   final span = last - first;
 
   final lines = <PlottedLine>[];
-  final drawn = coincident ? [answers.first, ...series.where((line) => line.baseline)] : series;
+  final drawn = coincident
+      ? [
+          ...series.where((line) => line.apart),
+          answers.first,
+          ...series.where((line) => line.baseline),
+        ]
+      : series;
   for (final line in drawn) {
     if (line.points.length < 2) continue;
     final points = <Offset>[];
@@ -249,7 +277,14 @@ ChartPlot? plotOf(
     }
     if (points.length >= 2) {
       lines.add(
-        PlottedLine(id: line.id, points: points, compared: line.compared, baseline: line.baseline),
+        PlottedLine(
+          id: line.id,
+          points: points,
+          compared: line.compared,
+          baseline: line.baseline,
+          apart: line.apart,
+          accent2: line.accent2,
+        ),
       );
     }
   }
@@ -401,11 +436,11 @@ int? _markOrdinal(ChartMarker mark, bool byDay) =>
 /// the list under the chart, since names run into each other at a phone's width. Marks within
 /// [sharedMark] of each other share one label ("4, 5"), and labels alternate between two rows.
 List<PlacedMarker> _placed(List<ChartMarker> markers, bool byDay, int first, int last, int span) {
-  final placed = <(double, int)>[];
+  final placed = <(double, int, String)>[];
   for (var i = 0; i < markers.length; i++) {
     final ordinal = _markOrdinal(markers[i], byDay);
     if (ordinal == null || ordinal < first || ordinal > last) continue;
-    placed.add(((ordinal - first) / span, i + 1));
+    placed.add(((ordinal - first) / span, i + 1, markers[i].short ?? '${i + 1}'));
   }
   placed.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
   final result = <PlacedMarker>[];
@@ -415,7 +450,7 @@ List<PlacedMarker> _placed(List<ChartMarker> markers, bool byDay, int first, int
     while (j < placed.length && placed[j].$1 - placed[i].$1 < sharedMark) {
       j++;
     }
-    final label = [for (var k = i; k < j; k++) placed[k].$2].join(', ');
+    final label = [for (var k = i; k < j; k++) placed[k].$3].join(', ');
     final row = groups++ % 2;
     for (var k = i; k < j; k++) {
       result.add(PlacedMarker(x: placed[k].$1, label: label, labelled: k == i, row: row));
@@ -483,7 +518,8 @@ class MonthsLineChart extends StatelessWidget {
   final List<ChartMarker> markers;
   final String markersLabel;
 
-  /// Two rows of marker labels above the plot, so no label covers a line.
+  /// Two rows of marker labels above the plot, so no label covers a line. At least this tall; at a
+  /// large text size each row grows to hold its label ([_bandFor]).
   static const double markerBand = SpaceTokens.s4 * 2;
   final String assumption;
   final String unavailable;
@@ -551,6 +587,7 @@ class MonthsLineChart extends StatelessWidget {
         ),
       );
     }
+    final band = plot.markers.isEmpty ? 0.0 : _bandFor(labelStyle, scaler);
     final coincident = plot.coincident && coincidentLabel.isNotEmpty;
     final description = [
       label,
@@ -568,7 +605,7 @@ class MonthsLineChart extends StatelessWidget {
           image: true,
           excludeSemantics: true,
           child: SizedBox(
-            height: height + (plot.markers.isEmpty ? 0 : markerBand),
+            height: height + band,
             child: CustomPaint(
               size: Size.infinite,
               painter: _ChartPainter(
@@ -578,7 +615,7 @@ class MonthsLineChart extends StatelessWidget {
                 compared: c.muted,
                 baseline: c.divider,
                 mark: c.accent2,
-                band: plot.markers.isEmpty ? 0 : markerBand,
+                band: band,
                 labelStyle: labelStyle,
                 textScaler: scaler,
                 yLabels: yLabels,
@@ -621,15 +658,22 @@ class MonthsLineChart extends StatelessWidget {
             runSpacing: SpaceTokens.s2,
             children: [
               if (coincident) ...[
+                for (final s in series.where((s) => s.apart))
+                  _Key(name: s.name, compared: false, accent2: s.accent2),
                 _Key(
-                  name: series.where((s) => !s.baseline).map((s) => s.name).join(' · '),
+                  name: series.where((s) => !s.baseline && !s.apart).map((s) => s.name).join(' · '),
                   compared: false,
                 ),
                 for (final s in series.where((s) => s.baseline))
                   _Key(name: s.name, compared: true, baseline: true),
               ] else
                 for (final s in series)
-                  _Key(name: s.name, compared: s.compared, baseline: s.baseline),
+                  _Key(
+                    name: s.name,
+                    compared: s.compared,
+                    baseline: s.baseline,
+                    accent2: s.accent2,
+                  ),
             ],
           ),
         ),
@@ -665,6 +709,13 @@ class MonthsLineChart extends StatelessWidget {
   }
 }
 
+/// The height of the marker band: two rows, each tall enough for a label at the reader's text size,
+/// so a large type setting does not stack one row's words over the other's.
+double _bandFor(TextStyle style, TextScaler scaler) {
+  final row = scaler.scale((style.fontSize ?? 12) * (style.height ?? 1.3));
+  return math.max(MonthsLineChart.markerBand, row * 2);
+}
+
 /// The value labels of a fitted scale, laid out: one line each, never wider than 40% of the chart.
 /// They are amounts, so they read in the language's direction ([amountRtl]) wherever the layout
 /// puts them.
@@ -698,11 +749,17 @@ double _gutter(List<(double, TextPainter)> painters, double width) {
 
 /// A legend key: a short stroke the same weight and dash as its line.
 class _Key extends StatelessWidget {
-  const _Key({required this.name, required this.compared, this.baseline = false});
+  const _Key({
+    required this.name,
+    required this.compared,
+    this.baseline = false,
+    this.accent2 = false,
+  });
 
   final String name;
   final bool compared;
   final bool baseline;
+  final bool accent2;
 
   @override
   Widget build(BuildContext context) {
@@ -713,7 +770,7 @@ class _Key extends StatelessWidget {
         CustomPaint(
           size: const Size(SpaceTokens.s6, SpaceTokens.s2),
           painter: _KeyPainter(
-            color: compared || baseline ? c.muted : c.accentText,
+            color: compared || baseline ? c.muted : (accent2 ? c.accent2 : c.accentText),
             dash: baseline ? (1.5, 3) : (compared ? (5, 4) : null),
           ),
         ),
@@ -874,12 +931,13 @@ class _ChartPainter extends CustomPainter {
     final ordered = [
       ...plot.lines.where((l) => l.baseline),
       ...plot.lines.where((l) => l.compared && !l.baseline),
-      ...plot.lines.where((l) => !l.compared && !l.baseline),
+      ...plot.lines.where((l) => l.apart),
+      ...plot.lines.where((l) => !l.compared && !l.baseline && !l.apart),
     ];
     for (final drawn in ordered) {
       final muted = drawn.compared || drawn.baseline;
       final paint = Paint()
-        ..color = muted ? compared : line
+        ..color = muted ? compared : (drawn.accent2 ? mark : line)
         ..strokeWidth = drawn.baseline ? 1.5 : (drawn.compared ? 2 : 2.5)
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
@@ -898,6 +956,7 @@ class _ChartPainter extends CustomPainter {
       old.plot != plot ||
       old.rtl != rtl ||
       old.line != line ||
+      old.mark != mark ||
       old.compared != compared ||
       old.labelStyle != labelStyle ||
       old.band != band ||

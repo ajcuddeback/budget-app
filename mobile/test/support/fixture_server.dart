@@ -98,6 +98,24 @@ final class FixtureServer implements HttpClientAdapter {
   /// The `range` of every history request answered, in order.
   final List<String> historyRanges = [];
 
+  /// `GET /api/debt-plan/history`, `GET /api/debts/{id}/balances` and the two old-statement writes,
+  /// **written by hand** for the same reason as [history] (#73): the backend's fixture generator
+  /// has not been taught them. Unset, each answers 404 as a release-behind server does, and is not
+  /// counted as a miss. Every one answered is in [served] (`METHOD /path?query`), and a write's
+  /// body in [handBodies].
+  HistoryAnswer Function(String range)? planHistory;
+  HistoryAnswer Function(String debtId)? keptBalances;
+  HistoryAnswer Function(String method, String debtId, String? anchorId, Object? body)?
+  pastBalanceWrite;
+
+  /// Rewrites a recorded answer before it is served — a debt flipped to read its card's ledger, say,
+  /// where the recording has none. Returns null to leave the body as recorded. A test of a state
+  /// the demo does not reach, never a substitute for a recording of one that it does.
+  Object? Function(String path, Object? body)? transform;
+
+  /// The JSON body of every hand-written write answered, in order.
+  final List<Object?> handBodies = [];
+
   /// Goes offline as soon as an exchange whose `METHOD /path` starts with this has been served —
   /// for a screen that must meet a failure on its own first read.
   String? offlineAfter;
@@ -154,6 +172,8 @@ final class FixtureServer implements HttpClientAdapter {
     if (options.method == 'GET' && uri.path == '/api/net-worth/history') {
       return _history(uri, auth);
     }
+    final hand = _handWritten(options.method, uri, body, auth);
+    if (hand != null) return hand;
     final match = _find(options, uri, body, auth);
     if (match == null) {
       misses.add(described);
@@ -165,7 +185,7 @@ final class FixtureServer implements HttpClientAdapter {
     if (match.then != null) state = match.then!;
     // A recorded string is a text representation (a report's CSV), served as the bytes the API
     // sent; anything else is a JSON document. No API route answers a bare JSON string.
-    final answer = match.body;
+    final answer = transform?.call(uri.path, match.body) ?? match.body;
     return ResponseBody.fromString(
       answer == null
           ? ''
@@ -203,6 +223,49 @@ final class FixtureServer implements HttpClientAdapter {
       if (matches(e, exactState: false)) return e;
     }
     return null;
+  }
+
+  /// The hand-written debt history routes, or null when [uri] is not one of them.
+  ResponseBody? _handWritten(String method, Uri uri, Object? body, String? auth) {
+    final segments = uri.pathSegments;
+    HistoryAnswer? Function() serve = () => null;
+    if (method == 'GET' && uri.path == '/api/debt-plan/history') {
+      final shape = planHistory;
+      serve = () => shape?.call(uri.queryParameters['range'] ?? 'all');
+    } else if (segments.length == 4 && (segments[0] == 'api' && segments[1] == 'debts')) {
+      final id = segments[2];
+      if (method == 'GET' && segments[3] == 'balances') {
+        final shape = keptBalances;
+        serve = () => shape?.call(id);
+      } else if (method == 'POST' && segments[3] == 'past-balances') {
+        final shape = pastBalanceWrite;
+        serve = () => shape?.call(method, id, null, body);
+      } else {
+        return null;
+      }
+    } else if (segments.length == 5 &&
+        method == 'DELETE' &&
+        (segments[0] == 'api' && segments[1] == 'debts') &&
+        segments[3] == 'past-balances') {
+      final shape = pastBalanceWrite;
+      serve = () => shape?.call(method, segments[2], segments[4], body);
+    } else {
+      return null;
+    }
+    final answer = (auth == null ? null : serve()) ?? (status: 404, body: {'code': 'not-found'});
+    if (auth != null && answer.status != 404) {
+      served.add('$method ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}');
+      if (method != 'GET') handBodies.add(body);
+    }
+    return ResponseBody.fromString(
+      answer.body == null ? '' : jsonEncode(answer.body),
+      answer.status,
+      headers: {
+        Headers.contentTypeHeader: [
+          if (answer.status >= 400) 'application/problem+json' else 'application/json',
+        ],
+      },
+    );
   }
 
   ResponseBody _history(Uri uri, String? auth) {

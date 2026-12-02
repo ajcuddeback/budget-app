@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
+import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
@@ -16,12 +17,14 @@ import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/detail_view.dart';
+import 'package:budget_owl/features/debt/domain/history.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
 import 'package:budget_owl/features/debt/presentation/confirm_estimate_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/features/debt/presentation/debt_plan_screen.dart' show beforeAfterCharts;
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
+import 'package:budget_owl/features/debt/presentation/old_statement_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
 import 'package:budget_owl/shared/said.dart';
@@ -60,6 +63,9 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   String? _notice;
   AppError? _actionError;
 
+  /// A refused remove, said beside the list: the confirm dialog has no room for a sentence.
+  AppError? _keptError;
+
   bool _offline() {
     if (canWriteNowFrom(ref)) return false;
     setState(() {
@@ -85,6 +91,40 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   Future<void> _log(Debt debt) async {
     if (_offline()) return;
     _said(await openSheet(context, LogPaymentSheet(debt: debt, accounts: _accounts)));
+  }
+
+  Future<void> _addStatement(Debt debt) async {
+    if (_offline()) return;
+    setState(() => _keptError = null);
+    _said(await openSheet(context, OldStatementSheet(debt: debt)));
+  }
+
+  /// Asks first, then removes the old statement by its own id. A refusal is said beside the list.
+  Future<void> _removeStatement(Debt debt, KeptBalance kept) async {
+    if (_offline()) return;
+    final l = context.l10n;
+    final sure = await confirmAction(
+      context,
+      heading: l.debt_balances_removeTitle,
+      message: l.debt_balances_removeBody(
+        context.money(debt.money(kept.balance)),
+        context.date(CalendarDate.parse(kept.date)),
+      ),
+      action: l.debt_balances_remove,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
+    setState(() {
+      _keptError = null;
+      _notice = null;
+    });
+    try {
+      await ref.read(debtWriterProvider).removePastBalance(debt, kept.id);
+      _said(l.debt_balances_removed);
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _keptError = error);
+    }
   }
 
   Future<void> _confirm(Debt debt) async {
@@ -165,6 +205,11 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
           onLog: () => _log(data.detail.debt),
           onEdit: () => _edit(data.detail.debt),
           onConfirm: () => _confirm(data.detail.debt),
+          onAddStatement: () => _addStatement(data.detail.debt),
+          onRemoveStatement: (kept) => _removeStatement(data.detail.debt, kept),
+          keptErrorText: _keptError == null
+              ? null
+              : writeErrorText(context, ref.watch(reachabilityProvider), _keptError!),
         ),
       ),
     );
@@ -188,6 +233,9 @@ class _DetailBody extends ConsumerWidget {
     required this.onLog,
     required this.onEdit,
     required this.onConfirm,
+    required this.onAddStatement,
+    required this.onRemoveStatement,
+    required this.keptErrorText,
   });
 
   final DebtDetail detail;
@@ -202,6 +250,9 @@ class _DetailBody extends ConsumerWidget {
   final VoidCallback onLog;
   final VoidCallback onEdit;
   final VoidCallback onConfirm;
+  final VoidCallback onAddStatement;
+  final void Function(KeptBalance kept) onRemoveStatement;
+  final String? keptErrorText;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -340,6 +391,18 @@ class _DetailBody extends ConsumerWidget {
               f: f,
               onLog: onLog,
             ),
+            // Its own read, and never a reason to fail the page: a server a release behind has
+            // none, and then the card is simply absent.
+            if (_keptOf(ref.watch(keptBalancesProvider(debt.id))) case final KeptBalancePage kept)
+              _KeptBalancesCard(
+                debt: debt,
+                kept: kept,
+                canWrite: canWrite,
+                errorText: keptErrorText,
+                f: f,
+                onAdd: onAddStatement,
+                onRemove: onRemoveStatement,
+              ),
           ],
           DebtTab.schedule => [
             if (detail.knowsSchedule) _ScheduleCard(debt: debt, f: f),
@@ -354,6 +417,11 @@ class _DetailBody extends ConsumerWidget {
     );
   }
 }
+
+/// The kept balances to show, or null: a release behind (404), or a read that failed with nothing
+/// cached. A stale copy is still shown — the debt page above it is labelled when its own is.
+KeptBalancePage? _keptOf(Snapshot<KeptBalancePage> snapshot) =>
+    snapshot.error?.status == 404 ? null : snapshot.data;
 
 /// The sections of one debt (#59). The name is what `?tab=` carries.
 enum DebtTab {
@@ -860,6 +928,118 @@ class _OverTimeCard extends StatelessWidget {
         ],
         // Kinder than reality — said only where that line was drawn.
         if (drawn > 1) CardNote(l.debt_chart_atMinimumNote),
+      ],
+    );
+  }
+}
+
+/// *Kept balances* (#73): what the history is built from — the balance the debt started with, each
+/// confirmation and its old statements — and the way to push it back with an old statement. Hidden
+/// writes for a `VIEWER` and for a debt read from a card's ledger; the server enforces both.
+class _KeptBalancesCard extends StatelessWidget {
+  const _KeptBalancesCard({
+    required this.debt,
+    required this.kept,
+    required this.canWrite,
+    required this.errorText,
+    required this.f,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final Debt debt;
+  final KeptBalancePage kept;
+  final bool canWrite;
+  final String? errorText;
+  final Formats f;
+  final VoidCallback onAdd;
+  final void Function(KeptBalance kept) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final failure = errorText;
+    return PlanCard(
+      title: l.debt_balances_heading,
+      // An old statement is added to a debt with an anchor of its own: a card's ledger has none.
+      action: canWrite && !debt.balanceFromAccount
+          ? OutlinedButton(onPressed: onAdd, child: Text(l.debt_balances_add))
+          : null,
+      children: [
+        CardNote(l.debt_balances_lede),
+        if (failure != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: failure),
+          ),
+        if (kept.content.isEmpty)
+          CardNote(l.debt_balances_empty)
+        else ...[
+          Semantics(
+            container: true,
+            label: l.debt_balances_caption(debt.name),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final balance in kept.content)
+                  Container(
+                    padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: c.divider)),
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: SpaceTokens.s2,
+                      runSpacing: SpaceTokens.s1,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              context.date(CalendarDate.parse(balance.date)),
+                              style: text.titleSmall,
+                            ),
+                            Text(
+                              balance.isOldStatement
+                                  ? l.debt_balances_PAST_STATEMENT
+                                  : l.debt_balances_other,
+                              style: muted,
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AmountText(debt.money(balance.balance)),
+                            if (balance.removable && canWrite) ...[
+                              const SizedBox(width: SpaceTokens.s2),
+                              Semantics(
+                                label: l.debt_balances_removeLabel(
+                                  context.date(CalendarDate.parse(balance.date)),
+                                ),
+                                button: true,
+                                excludeSemantics: true,
+                                child: OutlinedButton(
+                                  onPressed: () => onRemove(balance),
+                                  child: Text(l.debt_balances_remove),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (kept.hasMore) CardNote(l.debt_balances_more(f.count(kept.content.length))),
+        ],
       ],
     );
   }
