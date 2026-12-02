@@ -333,6 +333,93 @@ an optional start date, and the account it lands in. It carries a `sourceOfTruth
 - **A received paycheck stays inside the source's dates.** An end date before one, or a start date
   after one, is a `409 income-receipt-outside-dates` naming its `payDate`: undo it first.
 
+### Bill and debt terms change from a date (#61, 0.6.0)
+
+ADR-0056. Income already kept its history (ADR-0044); this section applies the same model to bills
+and debts. Past months keep what was true then.
+
+**What is dated**
+
+- **Bill, by day:** `expectedAmount`, `amountVaries`, `tolerance`.
+- **Debt, by month:** `apr`, `minimumPayment`, `payment`, `monthsLeft` / `payoffMonth`,
+  `originalTermMonths`, `escrowPerPayment`, `insurancePerPayment`, `feesPerPayment`,
+  `extraPerMonth`.
+- **Not dated:** name, schedule, start date, account, category, servicer, type, bill link and
+  anchor. A schedule change still re-projects unrecorded occurrences (ADR-0032), as before.
+
+**Which row a figure uses**
+
+- An occurrence uses the bill row in force on its **due date**. A paid occurrence keeps its stored
+  `expectedAmount`, as before.
+- Debt month *m* uses the debt row in force in *m* in every place a month is computed:
+  - Bills & income's past and present summaries (`debtMinimumsNotInBills`, `debtPayments`,
+    `committed`, `planExtra`);
+  - the linked-bill split (ADR-0047);
+  - the interest the rebuilt histories estimate (ADR-0055: net worth and #73's Actual line);
+  - **projections, month by month**: a change scheduled for January 2027 starts in January's
+    projected month. "Today's terms" on the debt list, the detail and the ladder headline are the
+    current month's row.
+- A refinance is a terms change from a month: new APR, minimum and term.
+
+**Changing terms**
+
+- The form asks **From when?** only when a dated field changed.
+  - A bill offers a date, defaulting to today, so the next occurrence and everything after it.
+  - A debt offers a month, defaulting to this month.
+  - Earlier dates and months are allowed.
+- A change from *d* replaces every row starting on or after *d*. The first row (no date, has
+  always applied) is replaced only by a change with no date, which only upgrades write.
+- **Without `effectiveFrom` / `effectiveMonth`**, an older phone's edit applies from today (bill)
+  or the current month (debt). Months before it are never touched.
+- Rows for a debt solved for APR (`apr` null) keep the degrees-of-freedom rule per row.
+- Any row except the first can be **removed**. The figures fall back to the row before it.
+- A change or removal marks the rebuilt histories dirty from its first day.
+
+**Seeing the history**
+
+- **Debt:** the Terms tab (#59) gains **Changes over time**, newest first. Each row reads like
+  *"From January 2027 · escrow $600.00 → $650.00"*: only the fields that changed, then **Remove**.
+- **Bill:** the edit dialog gains **Amount history** in the same shape.
+- A **VIEWER** sees the history but never the form or **Remove**.
+
+**API (grows only)**
+
+- `PATCH /api/bills/{id}` takes an optional `effectiveFrom` (`YYYY-MM-DD`, 1900 to 9999).
+- `PATCH /api/debts/{id}` takes an optional `effectiveMonth` (`YYYY-MM`).
+- `GET /api/bills/{id}/terms` and `GET /api/debts/{id}/terms` list the rows, oldest first, each
+  with `id`, its date or month (null for the first) and every dated field.
+- `DELETE /api/bills/{id}/terms/{termsId}` and `DELETE /api/debts/{id}/terms/{termsId}` remove a
+  row. Removing the first row is `409`.
+- All of these are household-scoped and refuse a VIEWER's write. An id from another bill, debt or
+  household is `404`.
+- Existing response fields report the row in force **today**. Each bill and debt response gains
+  `nextTermsChange` (null, or the date or month of the next scheduled row), so a list can say
+  *"Changes from January 2027"*.
+
+**Storage and upgrade**
+
+- `V49` adds `bill_terms` and `debt_terms`. Every foreign key is composite on
+  `(id, household_id)`, and deletes cascade from the bill or debt.
+- It backfills one undated row per existing bill and debt from today's columns, so every figure an
+  existing install shows is unchanged.
+- The `bills` and `debts` columns stay. They are written on every change as a mirror of the row in
+  force that day, for a release that reads them. This release reads terms only through the terms
+  services, and an architecture test enforces that.
+- It also marks a full history rebuild, which is harmless and proves nothing moved.
+
+**Tests the change must ship with**
+
+- Escrow from next January on the owner-shaped mortgage. Every earlier month's Bills & income
+  summary, plan ladder, net worth and debt plan history stays **identical to the cent**. January
+  onward changes by exactly the escrow difference.
+- A bill amount change from a date. Unpaid occurrences before it keep the old amount, those on
+  or after it take the new one, and paid occurrences never move.
+- An APR change from a month changes estimated interest from that month only.
+- Replacement and removal rules. An older client's PATCH (no date) applies from today or this
+  month.
+- Isolation (another household's terms id is `404`), VIEWER, CSRF, and an upgrade IT on demo data:
+  V48 data, then V49, then every summary identical.
+
 ## Data model
 
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).

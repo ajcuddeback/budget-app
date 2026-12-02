@@ -637,6 +637,13 @@ Rule for rule the web's (`debt-history.models.ts`); the phone's own code is `fea
 - **Tests.** The history routes are hand-written shape fixtures (`test/support/debt_history_shape.dart`)
   because the backend's fixture generator has not been taught them, as for net worth history.
 
+### Terms change from a month (#61, 0.6.0)
+
+A debt's terms (APR, minimum, payment and term, escrow, insurance, fees, own extra) are dated by
+month (ADR-0056). Month *m* uses the row in force in *m*, in past summaries, the rebuilt histories
+and projections alike. The rules, the API and the tests are in `bills-and-income.md`,
+"Bill and debt terms change from a date".
+
 ### Payoff markers on *Balance to zero*
 
 The plan's chart draws a vertical marker at each rung's payoff month, listed under the chart as *"Visa · Jan 2028"*
