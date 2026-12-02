@@ -12,6 +12,7 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 ## [Unreleased]
 
 - Releases are cut by CI: when the owner merges a version bump, the tag, the GitHub Release with its notes and the signed phone app appear, after you approve the build in Actions. Nothing to do on upgrade.
+- The phone app is now signed with the owner's release key; its certificate fingerprint is in the Android release signing guide. The first signed APK won't install over an earlier one: uninstall and reinstall once, then sign in again (your data is on the server).
 
 ## [0.5.3] - 2026-12-01
 
