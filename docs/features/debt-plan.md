@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-11-29 (a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
+- **Last updated:** 2026-12-02 (the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -1071,6 +1071,37 @@ minimum, optionally the account it is held at, optionally the bill that pays its
 are `type="text"` with `inputmode="decimal"`, never `type="number"` (ADR-0006).
 
 ### `/debt-plan/{id}` — the detail
+
+#### Tabs (#59, 0.6.0)
+
+The owner found seven stacked cards too much at once. The detail page is now a **header that always
+shows** and **four tabs**, the same on web and phone. Layout only: no API or data change.
+
+- **Header (always shown):** the name, the type line, Where to pay, the rung switcher / stepper,
+  a summary line *"$6,180.00 owed · Gone by May 2052"* (the balance, then the debt's own *Gone by*;
+  a debt that never clears says so instead of a month), the actions (**Log a payment**, **Edit
+  terms**, **Confirm balance**), and notices.
+- **Overview** (default): *Balance now* (progress, equity, confirm) with the both-dates sentence
+  (*"Gone by … on its own payment · … in your plan"*) moved here from the terms card, then
+  *Balance over time*.
+- **Payments:** the payment history and its add/older controls.
+- **Schedule:** *Interest saved* and the schedule. Hidden when the debt has neither (no rate), so
+  there is never an empty tab.
+- **Terms:** the loan terms card (minus the both-dates sentence) and the bill split.
+
+**Linking and remembering.** The selected tab is in the URL as `?tab=overview|payments|schedule|terms`
+on web (replace-navigation, so tabs don't pile up in history) and as the same query parameter on the
+phone route. Opening a debt without `tab` uses the tab last chosen this session (web: in memory for
+the app's lifetime; phone: in memory), else Overview. An unknown or hidden tab falls back to Overview.
+Moving to the next/previous debt keeps the tab.
+
+**Accessibility.** Web follows the WAI-ARIA tabs pattern: `role="tablist"` with a label, `role="tab"`
+buttons with `aria-selected` and `aria-controls`, roving `tabindex`, Left/Right/Home/End move and
+activate, and one `role="tabpanel"` labelled by its tab. Phone uses a Material `TabBar` under the
+header with the panels in the same scroll, not a fixed-height `TabBarView`, so long panels still
+scroll as one page. Colours, spacing, radii and type come from tokens; the selected tab is marked by
+more than colour (an underline of `--border-strong` weight or the token the design system gives).
+
 
 The canvas shows a slug (`/debt-plan/visa-8823`); the route takes the debt's **id**, like every
 other detail route in the app. A slug would need a second unique key per household and would leak
