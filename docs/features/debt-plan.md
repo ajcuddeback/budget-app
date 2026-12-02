@@ -5,7 +5,7 @@
   the **Owed** card, the demo fixtures and the user guide have all shipped. See
   [What slice 10 has built](#what-slice-10-has-built) and [Known gaps](#known-gaps)
 - **Owner:** Repository owner
-- **Last updated:** 2026-12-02 (the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
+- **Last updated:** 2026-12-02 (actual progress, Today line and old statements, #73; the detail page's sections are tabs, #59; a bill pays its debt on its cadence; groups by type; interest saved; roll-over in words; no saving without a rate; the baseline starts at the next payment month)
 - **Depends on:** accounts (3), transactions (5), bills & income (7)
 - **Related:** ADR-0006 (money), ADR-0017 (households), ADR-0022 (currency), ADR-0025 (a plan
   record is not a transaction), ADR-0031 (one transaction, one entry), ADR-0032 (projected, not
@@ -490,6 +490,63 @@ minor unit. When the minimum differs from it by more than one minor unit, the pa
 formula gives $1,342.05 for $250,000.00 over 360 months at 5%; your minimum is $1,346.68."* It never
 replaces the minimum, which stays what the household entered. A debt has one rate, so the check
 uses it; an adjustable rate is out of scope.
+
+### Actual progress and the Today line (#73, 0.6.0)
+
+The owner asked for *Balance to zero* to carry its own history: from the month the plan started, what
+actually happened, then a **Today** line, then the projections. Answers on #73 and in the 0.6.0
+session:
+
+- **The Actual line is the real total debt balance**, the same figure the plan's headline shows
+  today: interest and new card spending included. Paying $500 on a card and spending $300 on it moves
+  the line $200.
+- **Never reset.** Changing the strategy, the extra or the order keeps everything already done. Each
+  such change is a small marker on the timeline (*"Switched to snowball"*, *"Extra $500 → $700"*),
+  from `payoff_plan_snapshots`, ignoring snapshots where none of the three changed.
+- **No original-plan line and no ahead/behind sentence.** Months that have passed show what happened;
+  the rest shows the projection from today.
+- **Old statements** (owner, 0.6.0 session): a debt can be given an old statement balance so its
+  history reaches further back, without changing today's balance or the plan.
+
+**Where the line starts.** At the later of the plan's start (the day of the household's first
+`payoff_plan_snapshots` row, in the instance time zone) and the debts' history start (the latest first
+known day among the plan's debts held today, the rule in `net-worth-history.md`). With no snapshot
+there is no plan, and no Actual line. The response names what set the start, as net worth does.
+
+**Which debts.** Every unarchived debt the plan counts, in the plan's currency (one line per currency
+the plan shows, as the projection is drawn today). A debt paid off counts until it is paid, then 0;
+its payoff day is a milestone marker (*"Visa paid off"*). A debt read from a card's ledger is the
+card's balance, as on the plan. Archived debts are left out on every day (no archive date is
+stored; the known gap in `net-worth-history.md`).
+
+**How it is computed.** The net worth history engine (ADR-0055) already rebuilds each debt's balance
+as of any day. Its rebuild also writes `debt_plan_points (household_id, day, currency, balance)`, so
+the plan's history is rebuilt by the same dirty marks and the same nightly safety net. Today's point
+is live: the plan's own total.
+
+**Paid each month.** Under the chart, a compact table of passed months: total paid toward the plan's
+debts that month, from `debt_payments`. The split into minimum and extra waits for #68, whose planned
+extra part is the honest source of "extra"; until then the table shows the total.
+
+**The API** grows: `GET /api/debt-plan/history?range=1y|all` (default `all`): `currency`, `startsOn`,
+`startsWith`, `points[]` of `{ day, balance }` (daily for the last year, month ends before it, plus
+today), `milestones[]` of `{ day, kind: PAID_OFF | PLAN_CHANGED, debtName?, strategy?, extra? }`, and
+`paidByMonth[]` of `{ month, paid }`. Any member; household from the session.
+
+**The chart.** The Actual line is solid and day-placed; the projection lines start at today and are
+day-placed on each month's first day; a labelled vertical **Today** marker; milestones are small
+markers listed under the chart like the payoff markers. Before history exists (fewer than 2 points)
+the chart is as it was, with the Today marker only. Web and phone, both viewports, dark mode.
+
+**Old statements.** `POST /api/debts/{id}/past-balances` `{ date, balance }` (members; household from
+the session; the debt must be the household's). The date must be before the debt's current anchor
+date and not before 1900; the balance follows the anchor's rules. It appends to `debt_anchors` with
+source `PAST_STATEMENT`. **It never changes the debt's current anchor, `/api/debts`, or the plan.**
+The as-of rule becomes: drop every anchor superseded by a later-written confirmation dated on or
+before it; of the rest, take the latest dated on or before the day. A past statement supersedes
+nothing. On the debt's **Payments** tab: **Add an old statement**, and the list of kept balances,
+each removable if it is a past statement (a confirmation is not removable here). Removing marks the
+history dirty. Web and phone.
 
 ### Payoff markers on *Balance to zero*
 
