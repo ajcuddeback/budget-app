@@ -25,13 +25,19 @@ public final class DebtTimeline {
     private final Map<UUID, Bill> bills;
     private final Map<UUID, List<DebtAnchorRepository.Anchor>> anchors;
     private final Map<DebtBalanceService.RateKey, DebtBalanceService.Rate> rates = new HashMap<>();
+    private final DebtTermsTimeline debtTerms;
+    private final com.budgetowl.bill.service.BillTermsTimeline billTerms;
 
     DebtTimeline(
             Currency base,
             List<Debt> debts,
             Map<UUID, List<PaymentFact>> payments,
             Map<UUID, Bill> bills,
-            Map<UUID, List<DebtAnchorRepository.Anchor>> anchors) {
+            Map<UUID, List<DebtAnchorRepository.Anchor>> anchors,
+            DebtTermsTimeline debtTerms,
+            com.budgetowl.bill.service.BillTermsTimeline billTerms) {
+        this.debtTerms = debtTerms;
+        this.billTerms = billTerms;
         this.base = base;
         this.debts = List.copyOf(debts);
         this.payments = payments;
@@ -161,6 +167,16 @@ public final class DebtTimeline {
     public java.time.LocalDate firstKnownDay(Debt debt) {
         List<DebtAnchorRepository.Anchor> kept = anchors.getOrDefault(debt.id(), List.of());
         return kept.isEmpty() ? debt.anchorDate() : kept.getFirst().anchorDate();
+    }
+
+    /** Every debt's terms by month, loaded with the timeline (ADR-0056). */
+    public DebtTermsTimeline debtTerms() {
+        return debtTerms;
+    }
+
+    /** Every bill's terms by date, loaded with the timeline (ADR-0056). */
+    public com.budgetowl.bill.service.BillTermsTimeline billTerms() {
+        return billTerms;
     }
 
     Bill billOf(UUID billId) {

@@ -112,7 +112,7 @@ public final class PayoffLadder {
         if (monthlyAmount.compareTo(minimums) < 0) {
             throw new IllegalArgumentException("a plan always pays its minimums");
         }
-        if (clearsNothingEver(order, monthlyAmount)) {
+        if (clearsNothingEver(order, monthlyAmount, firstMonth)) {
             // Every rung is paid nothing, or less than a minor unit that every balance's interest
             // outgrows: no balance ever falls, nothing ever clears, and all 600 months would be
             // iterated and RETAINED for every rung. Fifty debts at the cap, four projections per
@@ -139,7 +139,18 @@ public final class PayoffLadder {
      * underwater card at its real minimum — still renders its ladder (debt-plan.md, When the
      * numbers do not work).
      */
-    private boolean clearsNothingEver(List<LadderDebt> order, Money monthlyAmount) {
+    private boolean clearsNothingEver(
+            List<LadderDebt> order, Money monthlyAmount, YearMonth firstMonth) {
+        for (LadderDebt debt : order) {
+            if (debt.monthly().changesWithin(firstMonth, MAX_MONTHS)
+                    || debt.own().laterBillChange() != null) {
+                // A later month's terms inside the months this projects may pay more or charge
+                // less than this one's: the bound below is about this month's, so it decides
+                // nothing. A row beyond them changes nothing the projection computes, so it does
+                // not switch the guard off, and a plan cannot be made unbounded by scheduling one.
+                return false;
+            }
+        }
         Currency currency = monthlyAmount.currency();
         Money most = monthlyAmount;
         for (LadderDebt debt : order) {
@@ -276,7 +287,7 @@ public final class PayoffLadder {
                 Money monthsInterest =
                         monthNumber == 1 && order.get(rung).firstMonth().interestBooked()
                                 ? Money.zero(currency)
-                                : solver.interestFor(balance, order.get(rung).apr());
+                                : solver.interestFor(balance, order.get(rung).aprIn(month));
                 interest.add(monthsInterest);
                 due.add(balance.plus(monthsInterest));
             }
@@ -288,7 +299,7 @@ public final class PayoffLadder {
             List<Money> floors = new ArrayList<>(count);
             Money budget = monthlyAmount;
             for (LadderDebt debt : order) {
-                Money own = debt.own().paymentIn(month);
+                Money own = debt.ownIn(month).paymentIn(month);
                 floors.add(own);
                 budget = budget.plus(own.minus(debt.minimumPayment()));
             }
@@ -533,7 +544,7 @@ public final class PayoffLadder {
             // It cleared before any of it reached it.
             return null;
         }
-        Money ownPayment = debt.own().paymentIn(row.month());
+        Money ownPayment = debt.ownIn(row.month()).paymentIn(row.month());
         Money rolledIn = row.amount().minus(ownPayment);
         return new PayoffProjection.RollOver(
                 from,

@@ -1345,6 +1345,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -1401,6 +1402,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -1451,6 +1453,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -1501,6 +1504,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -1551,6 +1555,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -1616,6 +1621,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -1672,6 +1678,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -1722,6 +1729,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -1772,6 +1780,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -1822,6 +1831,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -5102,6 +5112,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -5158,6 +5169,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -5208,6 +5220,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -5258,6 +5271,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -5308,6 +5322,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -5373,6 +5388,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -5429,6 +5445,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -5479,6 +5496,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -5529,6 +5547,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -5579,6 +5598,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -9313,6 +9333,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -9369,6 +9390,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -9419,6 +9441,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -9469,6 +9492,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -9519,6 +9543,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -9584,6 +9609,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -9640,6 +9666,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -9690,6 +9717,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -9740,6 +9768,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -9790,6 +9819,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -13082,6 +13112,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -13138,6 +13169,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -13188,6 +13220,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -13238,6 +13271,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -13288,6 +13322,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -13353,6 +13388,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -13409,6 +13445,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -13459,6 +13496,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -13509,6 +13547,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -13559,6 +13598,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -17277,6 +17317,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -17333,6 +17374,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -17383,6 +17425,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -17433,6 +17476,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -17483,6 +17527,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -17548,6 +17593,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -17604,6 +17650,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -17654,6 +17701,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -17704,6 +17752,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -17754,6 +17803,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -21513,6 +21563,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -21569,6 +21620,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -21619,6 +21671,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -21669,6 +21722,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -21719,6 +21773,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -21784,6 +21839,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -21840,6 +21896,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -21890,6 +21947,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -21940,6 +21998,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -21990,6 +22049,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -25334,6 +25394,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -25390,6 +25451,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -25440,6 +25502,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -25490,6 +25553,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -25540,6 +25604,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -25605,6 +25670,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -25661,6 +25727,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -25711,6 +25778,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -25761,6 +25829,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -25811,6 +25880,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -29629,6 +29699,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -29685,6 +29756,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -29735,6 +29807,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -29785,6 +29858,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -29835,6 +29909,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -29900,6 +29975,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -29956,6 +30032,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -30006,6 +30083,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -30056,6 +30134,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -30106,6 +30185,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -33940,6 +34020,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -33996,6 +34077,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -34046,6 +34128,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -34096,6 +34179,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -34146,6 +34230,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -34211,6 +34296,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -34267,6 +34353,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -34317,6 +34404,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -34367,6 +34455,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -34417,6 +34506,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -38454,6 +38544,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -38510,6 +38601,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -38560,6 +38652,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -38610,6 +38703,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -38660,6 +38754,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -38725,6 +38820,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -38781,6 +38877,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -38831,6 +38928,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -38881,6 +38979,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -38931,6 +39030,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -43106,6 +43206,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -43162,6 +43263,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -43212,6 +43314,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -43262,6 +43365,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -43312,6 +43416,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -43377,6 +43482,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -43433,6 +43539,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -43483,6 +43590,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -43533,6 +43641,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -43583,6 +43692,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -47814,6 +47924,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -47870,6 +47981,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -47920,6 +48032,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -47970,6 +48083,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -48020,6 +48134,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -48085,6 +48200,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -48141,6 +48257,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -48191,6 +48308,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -48241,6 +48359,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -48291,6 +48410,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -51966,6 +52086,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -52022,6 +52143,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -52072,6 +52194,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -52122,6 +52245,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -52172,6 +52296,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -52237,6 +52362,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -52293,6 +52419,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -52343,6 +52470,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -52393,6 +52521,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -52443,6 +52572,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -56754,6 +56884,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -56810,6 +56941,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -56860,6 +56992,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -56910,6 +57043,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -56960,6 +57094,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -57025,6 +57160,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -57081,6 +57217,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -57131,6 +57268,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -57181,6 +57319,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -57231,6 +57370,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -60907,6 +61047,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -60963,6 +61104,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -61013,6 +61155,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -61063,6 +61206,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -61113,6 +61257,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -61178,6 +61323,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -61234,6 +61380,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -61284,6 +61431,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -61334,6 +61482,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -61384,6 +61533,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -64867,6 +65017,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -64923,6 +65074,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -64973,6 +65125,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -65023,6 +65176,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -65073,6 +65227,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -65138,6 +65293,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -65194,6 +65350,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -65244,6 +65401,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -65294,6 +65452,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -65344,6 +65503,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -69485,6 +69645,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -69541,6 +69702,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -69591,6 +69753,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -69641,6 +69804,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -69691,6 +69855,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -69756,6 +69921,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -69812,6 +69978,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -69862,6 +70029,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -69912,6 +70080,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -69962,6 +70131,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -74273,6 +74443,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -74329,6 +74500,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -74379,6 +74551,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -74429,6 +74602,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -74479,6 +74653,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -74544,6 +74719,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -74600,6 +74776,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -74650,6 +74827,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -74700,6 +74878,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -74750,6 +74929,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2290.9900",
@@ -78130,6 +78310,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -78186,6 +78367,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -78236,6 +78418,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -78292,6 +78475,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -78342,6 +78526,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2374.9900",
@@ -78407,6 +78592,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -78463,6 +78649,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -78513,6 +78700,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -78569,6 +78757,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -78619,6 +78808,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2248.9900",
@@ -81365,6 +81555,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -81421,6 +81612,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -81471,6 +81663,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -81527,6 +81720,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -81577,6 +81771,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2374.9900",
@@ -81642,6 +81837,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-gym",
@@ -81698,6 +81894,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-car-payment",
@@ -81748,6 +81945,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-internet",
@@ -81804,6 +82002,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bill-visa",
@@ -81854,6 +82053,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2248.9900",

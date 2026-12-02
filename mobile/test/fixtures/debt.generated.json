@@ -1626,6 +1626,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -1744,6 +1745,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -1794,6 +1796,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -1844,6 +1847,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -1894,6 +1898,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -1950,6 +1955,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -1983,6 +1989,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -2016,6 +2023,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -2049,6 +2057,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -2114,6 +2123,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -2164,6 +2174,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -2265,6 +2276,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -2315,6 +2327,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -2365,6 +2378,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -2421,6 +2435,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -2454,6 +2469,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -2487,6 +2503,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -2520,6 +2537,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -5675,7 +5693,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -5735,7 +5754,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -5788,7 +5808,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -5853,6 +5874,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -5971,6 +5993,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -6021,6 +6044,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -6071,6 +6095,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -6121,6 +6146,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -6177,6 +6203,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -6210,6 +6237,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -6243,6 +6271,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -7838,7 +7867,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -8750,7 +8780,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -9457,7 +9488,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -11551,6 +11583,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -11669,6 +11702,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -11719,6 +11753,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -11769,6 +11804,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -11819,6 +11855,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -11875,6 +11912,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -11908,6 +11946,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -11941,6 +11980,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -11974,6 +12014,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -12039,6 +12080,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -12089,6 +12131,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -12190,6 +12233,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -12240,6 +12284,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -12290,6 +12335,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -12346,6 +12392,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -12379,6 +12426,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -12412,6 +12460,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -12445,6 +12494,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -15600,7 +15650,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -15660,7 +15711,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -15713,7 +15765,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -15778,6 +15831,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -15896,6 +15950,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -15946,6 +16001,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -15996,6 +16052,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -16046,6 +16103,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -16102,6 +16160,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -16135,6 +16194,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -16168,6 +16228,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -17763,7 +17824,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -18675,7 +18737,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -19382,7 +19445,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -21284,6 +21348,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -21402,6 +21467,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -21452,6 +21518,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -21502,6 +21569,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -21552,6 +21620,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -21608,6 +21677,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -21641,6 +21711,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -21674,6 +21745,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -21707,6 +21779,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -21772,6 +21845,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -21822,6 +21896,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -21923,6 +21998,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -21973,6 +22049,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -22023,6 +22100,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -22079,6 +22157,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -22112,6 +22191,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -22145,6 +22225,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -22178,6 +22259,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -25303,7 +25385,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -25363,7 +25446,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -25416,7 +25500,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -25481,6 +25566,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -25599,6 +25685,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -25649,6 +25736,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -25699,6 +25787,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -25749,6 +25838,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -25805,6 +25895,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -25838,6 +25929,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -25871,6 +25963,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -27454,7 +27547,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -28300,7 +28394,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -29001,7 +29096,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -29920,7 +30016,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -31538,6 +31635,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -31656,6 +31754,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -31706,6 +31805,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -31756,6 +31856,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -31806,6 +31907,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -31862,6 +31964,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -31895,6 +31998,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -31928,6 +32032,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -31961,6 +32066,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -32026,6 +32132,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -32076,6 +32183,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -32177,6 +32285,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -32227,6 +32336,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -32277,6 +32387,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -32333,6 +32444,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -32366,6 +32478,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -32399,6 +32512,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -32432,6 +32546,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -35557,7 +35672,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -35617,7 +35733,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -35670,7 +35787,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -35735,6 +35853,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -35853,6 +35972,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -35903,6 +36023,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -35953,6 +36074,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -36003,6 +36125,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -36059,6 +36182,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -36092,6 +36216,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -36125,6 +36250,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -37708,7 +37834,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-11",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -38554,7 +38681,8 @@
           "amount" : "787.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "445.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -39255,7 +39383,8 @@
           "amount" : "905.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "787.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -40180,7 +40309,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -41684,6 +41814,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -41802,6 +41933,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -41852,6 +41984,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -41902,6 +42035,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -41952,6 +42086,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -42008,6 +42143,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -42041,6 +42177,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -42074,6 +42211,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -42107,6 +42245,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -42172,6 +42311,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -42222,6 +42362,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -42323,6 +42464,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -42373,6 +42515,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -42423,6 +42566,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -42479,6 +42623,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -42512,6 +42657,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -42545,6 +42691,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -42578,6 +42725,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -45789,7 +45937,8 @@
           "amount" : "832.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -45842,7 +45991,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -45902,7 +46052,8 @@
           "amount" : "950.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -45962,7 +46113,8 @@
           "amount" : "490.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -46027,6 +46179,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -46145,6 +46298,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -46195,6 +46349,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -46245,6 +46400,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -46295,6 +46451,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -46351,6 +46508,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -46384,6 +46542,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -46417,6 +46576,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -48050,7 +48210,8 @@
           "amount" : "490.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -49004,7 +49165,8 @@
           "amount" : "832.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -49711,7 +49873,8 @@
           "amount" : "950.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -50634,7 +50797,8 @@
           "amount" : "490.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -51588,7 +51752,8 @@
           "amount" : "832.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -52295,7 +52460,8 @@
           "amount" : "950.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -53211,7 +53377,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -53800,7 +53967,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -55295,6 +55463,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -55413,6 +55582,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -55463,6 +55633,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -55513,6 +55684,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -55563,6 +55735,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -55619,6 +55792,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -55652,6 +55826,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -55685,6 +55860,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -55718,6 +55894,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -55783,6 +55960,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -55833,6 +56011,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -55934,6 +56113,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -55984,6 +56164,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -56034,6 +56215,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -56090,6 +56272,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -56123,6 +56306,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -56156,6 +56340,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -56189,6 +56374,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -59400,7 +59586,8 @@
           "amount" : "832.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -59453,7 +59640,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -59513,7 +59701,8 @@
           "amount" : "950.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -59573,7 +59762,8 @@
           "amount" : "490.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -59638,6 +59828,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -59756,6 +59947,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -59806,6 +59998,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -59856,6 +60049,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -59906,6 +60100,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -59962,6 +60157,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -59995,6 +60191,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -60028,6 +60225,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -61661,7 +61859,8 @@
           "amount" : "490.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "305.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -62615,7 +62814,8 @@
           "amount" : "832.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "490.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -63322,7 +63522,8 @@
           "amount" : "950.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "832.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -64238,7 +64439,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -64839,7 +65041,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -65884,6 +66087,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -66002,6 +66206,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -66052,6 +66257,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -66102,6 +66308,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -66152,6 +66359,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -66208,6 +66416,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -66241,6 +66450,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -66274,6 +66484,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -66307,6 +66518,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -66372,6 +66584,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -66422,6 +66635,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -66523,6 +66737,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -66573,6 +66788,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -66623,6 +66839,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -66679,6 +66896,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -66712,6 +66930,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -66745,6 +66964,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -66778,6 +66998,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -69049,7 +69270,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -69102,7 +69324,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -69162,7 +69385,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -69222,7 +69446,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -69282,7 +69507,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -69347,6 +69573,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -69465,6 +69692,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -69515,6 +69743,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -69565,6 +69794,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -69615,6 +69845,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -69671,6 +69902,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -69704,6 +69936,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -69737,6 +69970,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -70924,7 +71158,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -71884,7 +72119,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -72591,7 +72827,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -73514,7 +73751,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -74242,7 +74480,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -75202,7 +75441,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -75909,7 +76149,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -76832,7 +77073,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -77553,7 +77795,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -77677,7 +77920,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -78722,6 +78966,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -78840,6 +79085,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -78890,6 +79136,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -78940,6 +79187,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -78990,6 +79238,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -79046,6 +79295,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -79079,6 +79329,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -79112,6 +79363,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -79145,6 +79397,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -79210,6 +79463,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -79260,6 +79514,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -79361,6 +79616,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -79411,6 +79667,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -79461,6 +79718,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -79517,6 +79775,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -79550,6 +79809,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -79583,6 +79843,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -79616,6 +79877,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -81887,7 +82149,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -81940,7 +82203,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -82000,7 +82264,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -82060,7 +82325,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -82120,7 +82386,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -82185,6 +82452,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -82303,6 +82571,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -82353,6 +82622,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -82403,6 +82673,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -82453,6 +82724,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -82509,6 +82781,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -82542,6 +82815,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -82575,6 +82849,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -83762,7 +84037,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -84722,7 +84998,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -85429,7 +85706,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -86352,7 +86630,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -87073,7 +87352,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -89181,6 +89461,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -89299,6 +89580,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -89349,6 +89631,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -89399,6 +89682,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -89449,6 +89733,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -89505,6 +89790,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -89538,6 +89824,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -89571,6 +89858,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -89604,6 +89892,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -89669,6 +89958,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -89719,6 +90009,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -89820,6 +90111,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -89870,6 +90162,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -89920,6 +90213,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -89976,6 +90270,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -90009,6 +90304,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -90042,6 +90338,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -90075,6 +90372,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -92394,7 +92692,8 @@
           "amount" : "731.1600",
           "ownPayment" : "342.0000",
           "rolledIn" : "389.1600"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -92447,7 +92746,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -92507,7 +92807,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -92567,7 +92868,8 @@
           "amount" : "633.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -92627,7 +92929,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "SNOWBALL",
       "currency" : "USD",
@@ -92692,6 +92995,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -92810,6 +93114,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -92860,6 +93165,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -92910,6 +93216,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -92960,6 +93267,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -93016,6 +93324,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -93049,6 +93358,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -93082,6 +93392,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -94287,7 +94598,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -95247,7 +95559,8 @@
           "amount" : "731.1600",
           "ownPayment" : "342.0000",
           "rolledIn" : "389.1600"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -96002,7 +96315,8 @@
           "amount" : "633.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -96925,7 +97239,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -97646,7 +97961,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -99730,6 +100046,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -99848,6 +100165,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -99898,6 +100216,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -99948,6 +100267,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -99998,6 +100318,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -100054,6 +100375,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -100087,6 +100409,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -100120,6 +100443,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -100153,6 +100477,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -100218,6 +100543,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -100268,6 +100594,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -100369,6 +100696,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -100419,6 +100747,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -100469,6 +100798,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -100525,6 +100855,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -100558,6 +100889,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -100591,6 +100923,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -100624,6 +100957,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -102895,7 +103229,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -102948,7 +103283,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -103008,7 +103344,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -103068,7 +103405,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -103128,7 +103466,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "AVALANCHE",
       "currency" : "USD",
@@ -103193,6 +103532,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -103311,6 +103651,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -103361,6 +103702,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -103411,6 +103753,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -103461,6 +103804,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -103517,6 +103861,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -103550,6 +103895,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -103583,6 +103929,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -104770,7 +105117,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -105730,7 +106078,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -106437,7 +106786,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -107360,7 +107710,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -108081,7 +108432,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -110166,6 +110518,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -110284,6 +110637,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -110334,6 +110688,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -110384,6 +110739,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -110434,6 +110790,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -110490,6 +110847,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -110523,6 +110881,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -110556,6 +110915,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -110589,6 +110949,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -110654,6 +111015,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -110704,6 +111066,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -110805,6 +111168,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -110855,6 +111219,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -110905,6 +111270,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -110961,6 +111327,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -110994,6 +111361,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -111027,6 +111395,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -111060,6 +111429,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -113331,7 +113701,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -113384,7 +113755,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -113444,7 +113816,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -113504,7 +113877,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -113564,7 +113938,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -113629,6 +114004,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -113747,6 +114123,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -113797,6 +114174,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -113847,6 +114225,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -113897,6 +114276,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -113953,6 +114333,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -113986,6 +114367,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -114019,6 +114401,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -115206,7 +115589,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -116166,7 +116550,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -116873,7 +117258,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -117796,7 +118182,8 @@
           "amount" : "330.0000",
           "ownPayment" : "45.0000",
           "rolledIn" : "285.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -118517,7 +118904,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-12",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -120605,6 +120993,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -120723,6 +121112,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -120773,6 +121163,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -120823,6 +121214,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -120873,6 +121265,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -120929,6 +121322,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -120962,6 +121356,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -120995,6 +121390,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -121028,6 +121424,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -121093,6 +121490,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -121143,6 +121541,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -121244,6 +121643,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -121294,6 +121694,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -121344,6 +121745,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -121400,6 +121802,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -121433,6 +121836,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -121466,6 +121870,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -121499,6 +121904,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -123776,7 +124182,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -123836,7 +124243,8 @@
           "amount" : "330.0000",
           "ownPayment" : "25.0000",
           "rolledIn" : "305.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -123889,7 +124297,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -123949,7 +124358,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -124009,7 +124419,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -124074,6 +124485,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -124192,6 +124604,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -124242,6 +124655,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -124292,6 +124706,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -124342,6 +124757,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -124398,6 +124814,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -124431,6 +124848,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -124464,6 +124882,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -125651,7 +126070,8 @@
           "amount" : "515.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "330.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -126617,7 +127037,8 @@
           "amount" : "857.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "515.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -127324,7 +127745,8 @@
           "amount" : "975.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "857.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -128240,7 +128662,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -128839,7 +129262,8 @@
           "amount" : "330.0000",
           "ownPayment" : "25.0000",
           "rolledIn" : "305.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -130611,6 +131035,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -130729,6 +131154,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -130779,6 +131205,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -130829,6 +131256,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -130879,6 +131307,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -130935,6 +131364,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -130968,6 +131398,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -131001,6 +131432,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -131034,6 +131466,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -131099,6 +131532,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -131149,6 +131583,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -131250,6 +131685,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -131300,6 +131736,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -131350,6 +131787,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -131406,6 +131844,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -131439,6 +131878,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -131472,6 +131912,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -131505,6 +131946,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -133182,7 +133624,8 @@
           "amount" : "1952.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "1610.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -133242,7 +133685,8 @@
           "amount" : "47.2900",
           "ownPayment" : "25.0000",
           "rolledIn" : "22.2900"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -133295,7 +133739,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-09",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -133355,7 +133800,8 @@
           "amount" : "2070.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "1952.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -133415,7 +133861,8 @@
           "amount" : "1610.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "1425.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -133480,6 +133927,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -133598,6 +134046,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -133648,6 +134097,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -133698,6 +134148,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -133748,6 +134199,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -133804,6 +134256,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -133837,6 +134290,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -133870,6 +134324,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -134790,7 +135245,8 @@
           "amount" : "1610.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "1425.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -135672,7 +136128,8 @@
           "amount" : "1952.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "1610.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -136295,7 +136752,8 @@
           "amount" : "2070.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "1952.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -137103,7 +137561,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2026-09",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -137666,7 +138125,8 @@
           "amount" : "47.2900",
           "ownPayment" : "25.0000",
           "rolledIn" : "22.2900"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -140861,6 +141321,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -140979,6 +141440,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -141029,6 +141491,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -141079,6 +141542,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -141129,6 +141593,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -141185,6 +141650,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -141218,6 +141684,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -141251,6 +141718,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -141284,6 +141752,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -141349,6 +141818,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -141399,6 +141869,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -141500,6 +141971,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -141550,6 +142022,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -141600,6 +142073,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -141656,6 +142130,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -141689,6 +142164,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -141722,6 +142198,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -141755,6 +142232,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -144279,7 +144757,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -144339,7 +144818,8 @@
           "amount" : "412.0000",
           "ownPayment" : "25.0000",
           "rolledIn" : "387.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -144392,7 +144872,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2029-07",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -144452,7 +144933,8 @@
           "amount" : "715.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -144512,7 +144994,8 @@
           "amount" : "597.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "412.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -144577,6 +145060,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -144695,6 +145179,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -144745,6 +145230,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -144795,6 +145281,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -144845,6 +145332,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -144901,6 +145389,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -144934,6 +145423,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -144967,6 +145457,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -146402,7 +146893,8 @@
           "amount" : "597.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "412.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -147487,7 +147979,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -148254,7 +148747,8 @@
           "amount" : "715.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -149272,7 +149766,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2029-07",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -150168,7 +150663,8 @@
           "amount" : "412.0000",
           "ownPayment" : "25.0000",
           "rolledIn" : "387.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -151957,6 +152453,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -152075,6 +152572,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -152125,6 +152623,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -152175,6 +152674,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -152225,6 +152725,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -152281,6 +152782,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -152314,6 +152816,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -152347,6 +152850,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -152380,6 +152884,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -152445,6 +152950,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -152495,6 +153001,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -152596,6 +153103,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -152646,6 +153154,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -152696,6 +153205,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -152752,6 +153262,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -152785,6 +153296,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -152818,6 +153330,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -152851,6 +153364,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -155491,7 +156005,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -155544,7 +156059,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -155597,7 +156113,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : null,
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -155657,7 +156174,8 @@
           "amount" : "715.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -155717,7 +156235,8 @@
           "amount" : "255.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "70.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -155782,6 +156301,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -155900,6 +156420,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -155950,6 +156471,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -156000,6 +156522,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -156050,6 +156573,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -156106,6 +156630,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -156139,6 +156664,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -156172,6 +156698,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -157503,7 +158030,8 @@
           "amount" : "255.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "70.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -158558,7 +159086,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2029-06",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -159325,7 +159854,8 @@
           "amount" : "715.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "597.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -160313,7 +160843,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : null,
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -160440,7 +160971,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2028-01",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -162617,6 +163149,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -162735,6 +163268,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -162785,6 +163319,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -162835,6 +163370,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -162885,6 +163421,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -162941,6 +163478,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -162974,6 +163512,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -163007,6 +163546,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -163040,6 +163580,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -163105,6 +163646,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -163155,6 +163697,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -163256,6 +163799,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -163306,6 +163850,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -163356,6 +163901,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -163412,6 +163958,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -163445,6 +163992,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -163478,6 +164026,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -163511,6 +164060,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -165902,7 +166452,8 @@
           "amount" : "697.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -165955,7 +166506,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -166008,7 +166560,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : null,
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -166068,7 +166621,8 @@
           "amount" : "815.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -166128,7 +166682,8 @@
           "amount" : "355.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -166193,6 +166748,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -166311,6 +166867,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -166361,6 +166918,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -166411,6 +166969,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -166461,6 +167020,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -166517,6 +167077,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -166550,6 +167111,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -166583,6 +167145,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -167812,7 +168375,8 @@
           "amount" : "355.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -168808,7 +169372,8 @@
           "amount" : "697.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -169539,7 +170104,8 @@
           "amount" : "815.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -170485,7 +171051,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : null,
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ ],
       "atMinimum" : [ ],
@@ -170612,7 +171179,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -172884,6 +173452,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0001",
@@ -172934,6 +173503,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -173052,6 +173622,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -173102,6 +173673,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -173152,6 +173724,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -173202,6 +173775,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -173258,6 +173832,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -173291,6 +173866,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -173324,6 +173900,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -173357,6 +173934,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "4172.3000",
@@ -173422,6 +174000,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0001",
@@ -173472,6 +174051,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -173522,6 +174102,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -173623,6 +174204,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -173673,6 +174255,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -173723,6 +174306,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -173779,6 +174363,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -173812,6 +174397,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -173845,6 +174431,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -173878,6 +174465,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "4165.0000",
@@ -176995,7 +177583,8 @@
           "amount" : "697.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0009",
         "name" : "Mortgage",
@@ -177075,7 +177664,8 @@
           "amount" : "2161.6800",
           "ownPayment" : "1346.6800",
           "rolledIn" : "815.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -177128,7 +177718,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -177181,7 +177772,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : null,
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -177241,7 +177833,8 @@
           "amount" : "815.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -177301,7 +177894,8 @@
           "amount" : "355.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -177366,6 +177960,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0001",
@@ -177416,6 +178011,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -177534,6 +178130,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -177584,6 +178181,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -177634,6 +178232,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -177684,6 +178283,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -177740,6 +178340,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -177773,6 +178374,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -177806,6 +178408,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "4172.3000",
@@ -179418,7 +180021,8 @@
           "amount" : "2161.6800",
           "ownPayment" : "1346.6800",
           "rolledIn" : "815.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -180521,7 +181125,8 @@
           "amount" : "2315.0000",
           "ownPayment" : "1500.0000",
           "rolledIn" : "815.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",
@@ -182550,6 +183155,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0001",
@@ -182600,6 +183206,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -182718,6 +183325,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -182768,6 +183376,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -182818,6 +183427,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -182868,6 +183478,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -182924,6 +183535,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -182957,6 +183569,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -182990,6 +183603,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -183023,6 +183637,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "4172.3000",
@@ -183088,6 +183703,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0001",
@@ -183138,6 +183754,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -183188,6 +183805,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -183289,6 +183907,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -183339,6 +183958,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -183389,6 +184009,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -183445,6 +184066,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -183478,6 +184100,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -183511,6 +184134,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -183544,6 +184168,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "4165.0000",
@@ -186541,7 +187166,8 @@
           "amount" : "697.0000",
           "ownPayment" : "342.0000",
           "rolledIn" : "355.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0009",
         "name" : "Mortgage",
@@ -186621,7 +187247,8 @@
           "amount" : "2315.0000",
           "ownPayment" : "1500.0000",
           "rolledIn" : "815.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0005",
         "name" : "Old overdraft",
@@ -186674,7 +187301,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-02",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0004",
         "name" : "Store card",
@@ -186727,7 +187355,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : null,
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0003",
         "name" : "Student loan",
@@ -186787,7 +187416,8 @@
           "amount" : "815.0000",
           "ownPayment" : "118.0000",
           "rolledIn" : "697.0000"
-        }
+        },
+        "nextTermsChange" : null
       }, {
         "id" : "deb-0001",
         "name" : "Visa",
@@ -186847,7 +187477,8 @@
           "amount" : "355.0000",
           "ownPayment" : "185.0000",
           "rolledIn" : "170.0000"
-        }
+        },
+        "nextTermsChange" : null
       } ],
       "strategy" : "CUSTOM",
       "currency" : "USD",
@@ -186912,6 +187543,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0001",
@@ -186962,6 +187594,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -187080,6 +187713,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -187130,6 +187764,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -187180,6 +187815,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -187230,6 +187866,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -187286,6 +187923,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -187319,6 +187957,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0008",
@@ -187352,6 +187991,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "4172.3000",
@@ -188904,7 +189544,8 @@
           "amount" : "2315.0000",
           "ownPayment" : "1500.0000",
           "rolledIn" : "815.0000"
-        }
+        },
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-09",

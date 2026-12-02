@@ -21,6 +21,9 @@ import java.util.UUID;
  * @param monthsLeft and {@code payoffMonth}: the two faces of one unknown. Entering either clears
  *     the other; releasing either releases the horizon. Entering both at once is a {@code 400}
  * @param type sets the kind as well; {@code kind} alone keeps a type that fits it
+ * @param effectiveMonth the first month a change to the dated terms applies to (ADR-0056): the
+ *     rate, minimum, payment, horizon, per-payment parts, extra and original term. Null is the
+ *     current month, which is what an older client's edit means
  * @param version the debt's version, required
  */
 public record DebtChanges(
@@ -39,6 +42,7 @@ public record DebtChanges(
         Change<Integer> customOrder,
         Change<String> payUrl,
         OptionalTerms optional,
+        YearMonth effectiveMonth,
         long version) {
 
     public DebtChanges {

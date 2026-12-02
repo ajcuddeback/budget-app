@@ -18,6 +18,8 @@ import java.util.UUID;
  *     archiving an account it closes nothing off, it only stops future projection
  * @param startDate three-way: absent leaves it, null clears it
  * @param paidFromAccountId three-way, the same
+ * @param effectiveFrom the first due date a change to the amount applies to (ADR-0056); null is
+ *     today, which is what an older client's edit means
  */
 public record BillChanges(
         String name,
@@ -30,4 +32,5 @@ public record BillChanges(
         Change<LocalDate> startDate,
         Change<UUID> paidFromAccountId,
         Change<String> payUrl,
+        LocalDate effectiveFrom,
         long version) {}

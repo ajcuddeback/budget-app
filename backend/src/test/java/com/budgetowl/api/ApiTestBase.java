@@ -112,6 +112,35 @@ public abstract class ApiTestBase extends PostgresTestBase {
                 """);
     }
 
+    /**
+     * Gives every debt and bill that has no terms yet its undated first row, from its columns: what
+     * {@code V49} does for an install that predates it (ADR-0056). For a test that inserts a row
+     * around the application, which writes the first row itself.
+     */
+    protected void backfillTerms() {
+        jdbc.update(
+                """
+                INSERT INTO debt_terms (id, household_id, debt_id, effective_month, apr,
+                                        minimum_payment, payment, months_left, payoff_month,
+                                        original_term_months, escrow_per_payment,
+                                        insurance_per_payment, fees_per_payment, extra_per_month)
+                SELECT gen_random_uuid(), household_id, id, NULL, apr, minimum_payment, payment,
+                       months_left, payoff_month, original_term_months, escrow_per_payment,
+                       insurance_per_payment, fees_per_payment, extra_per_month
+                  FROM debts d
+                 WHERE NOT EXISTS (SELECT 1 FROM debt_terms t WHERE t.debt_id = d.id)
+                """);
+        jdbc.update(
+                """
+                INSERT INTO bill_terms (id, household_id, bill_id, effective_from, expected_amount,
+                                        amount_varies, tolerance)
+                SELECT gen_random_uuid(), household_id, id, NULL, expected_amount, amount_varies,
+                       tolerance
+                  FROM bills b
+                 WHERE NOT EXISTS (SELECT 1 FROM bill_terms t WHERE t.bill_id = b.id)
+                """);
+    }
+
     protected String baseUrl() {
         return "http://localhost:" + port;
     }

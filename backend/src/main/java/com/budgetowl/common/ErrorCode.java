@@ -181,6 +181,14 @@ public enum ErrorCode {
     INCOME_PAY_KIND_REQUIRED("income-pay-kind-required", 409, "Update the app to change this pay"),
 
     /**
+     * The first row of a bill's or debt's terms has no date and has always applied (ADR-0056).
+     * Removing it would leave dates and months with no terms at all, so it is refused; a change
+     * from a date is how its figures are superseded.
+     */
+    TERMS_FIRST_ROW_REQUIRED(
+            "terms-first-row-required", 409, "The first terms have always applied and stay"),
+
+    /**
      * A transfer is a pair and is changed as one (ADR-0033). Editing or deleting a single leg would
      * leave money that left one account and arrived nowhere, or — worse, because nothing downstream
      * would notice — a same-currency pair whose two halves no longer agree.

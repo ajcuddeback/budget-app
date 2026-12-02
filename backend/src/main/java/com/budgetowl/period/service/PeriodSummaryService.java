@@ -113,7 +113,7 @@ public class PeriodSummaryService {
         MonthTerm envelopesTerm = envelopes.termFor(actorId, period);
         Money allocated = envelopesTerm.amount();
         Set<UUID> carried = billsThisTermCarries(due);
-        DebtFigures owed = debts.figuresFor(actorId, carried);
+        DebtFigures owed = debts.figuresFor(actorId, period, carried);
         SetAside goalsTerm = goals.setAsideFor(actorId, period);
 
         // The fourth term is the minimums NOT already carried by a bill row. Subtracting

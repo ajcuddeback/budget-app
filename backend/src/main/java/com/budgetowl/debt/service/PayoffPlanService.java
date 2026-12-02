@@ -290,9 +290,9 @@ public class PayoffPlanService {
      * @return empty with no plan row
      */
     @Transactional(readOnly = true)
-    public Optional<Money> extraFor(Household household, List<DebtFacts> facts) {
+    public Optional<Money> extraFor(Household household, List<DebtFacts> facts, YearMonth month) {
         Currency base = household.baseCurrency();
-        Money own = ownExtras(facts, base);
+        Money own = ownExtras(facts, base, month);
         // With no ranked debt left that takes roll-over, the plan spends neither its extra nor
         // what was freed: that money is back in What's left.
         boolean anyRanked = false;
@@ -308,7 +308,7 @@ public class PayoffPlanService {
                                 .map(
                                         plan ->
                                                 plan.extraAmount(base)
-                                                        .plus(freedIn(plan, facts, base)))
+                                                        .plus(freedIn(plan, facts, base, month)))
                         : Optional.empty();
         // A debt's own regular extra is paid outside any bill whether or not there is a plan row
         // (ADR-0047), so it is reported beside `left` as the plan's extra is.
@@ -1020,14 +1020,16 @@ public class PayoffPlanService {
                             debt.debt().name(),
                             debt.balance(),
                             debt.apr(),
-                            debt.debt().minimumPayment(),
+                            debt.terms().minimumPayment(),
                             debt.debt().customOrder().orElse(null),
                             // The plan's month 1 is this month. A payment already recorded in it
                             // carried its interest, so the plan does not charge it twice
                             // (ADR-0043).
                             debt.firstMonthAt(first),
                             debt.own(),
-                            !debt.debt().noRollOver()));
+                            !debt.debt().noRollOver(),
+                            // Each month of the plan reads the row in force in it (ADR-0056).
+                            debt.monthly()));
         }
         return List.copyOf(ladderDebts);
     }
@@ -1040,11 +1042,22 @@ public class PayoffPlanService {
      * definition, for the plan and the debt's page alike.
      */
     Projection baseline(DebtFacts facts) {
+        MonthlyTerms monthly = facts.monthly();
+        if (monthly.changesAfter(facts.currentMonth())) {
+            // Each month at its own rate and minimum (ADR-0056).
+            return balances.solver()
+                    .project(
+                            facts.balance(),
+                            monthly::aprIn,
+                            monthly::minimumIn,
+                            facts.firstPaymentMonth(),
+                            facts.firstMonth());
+        }
         return balances.solver()
                 .project(
                         facts.balance(),
                         facts.apr(),
-                        facts.debt().minimumPayment(),
+                        facts.terms().minimumPayment(),
                         facts.firstPaymentMonth(),
                         facts.firstMonth());
     }
@@ -1088,7 +1101,7 @@ public class PayoffPlanService {
     private static Money totalMinimums(List<DebtFacts> facts) {
         Money minimums = Money.zero(facts.get(0).debt().currency());
         for (DebtFacts debt : facts) {
-            minimums = minimums.plus(debt.debt().minimumPayment());
+            minimums = minimums.plus(debt.terms().minimumPayment());
         }
         return minimums;
     }
@@ -1148,18 +1161,31 @@ public class PayoffPlanService {
      * it.
      */
     private static Money freedIn(PayoffPlan plan, List<DebtFacts> facts, Currency currency) {
+        return freedIn(plan, facts, currency, null);
+    }
+
+    /**
+     * The same, in {@code month}: each freed debt frees the minimum and extra of its row in force
+     * then (ADR-0056). Null is each debt's own current month.
+     */
+    private static Money freedIn(
+            PayoffPlan plan, List<DebtFacts> facts, Currency currency, YearMonth month) {
         for (DebtFacts debt : facts) {
             if (debt.isInThePlan() && debt.debt().currency().equals(currency)) {
-                return minimumsOf(freedBy(plan, facts, currency), currency);
+                return minimumsOf(freedBy(plan, facts, currency), currency, month);
             }
         }
         return Money.zero(currency);
     }
 
     private static Money minimumsOf(List<DebtFacts> facts, Currency currency) {
+        return minimumsOf(facts, currency, null);
+    }
+
+    private static Money minimumsOf(List<DebtFacts> facts, Currency currency, YearMonth month) {
         Money minimums = Money.zero(currency);
         for (DebtFacts debt : facts) {
-            minimums = minimums.plus(freedBy(debt));
+            minimums = minimums.plus(freedBy(debt, month == null ? debt.currentMonth() : month));
         }
         return minimums;
     }
@@ -1169,17 +1195,24 @@ public class PayoffPlanService {
      * ADR-0047). What its bill paid above the minimum is not freed: the bill stops.
      */
     private static Money freedBy(DebtFacts debt) {
-        return debt.debt()
-                .minimumPayment()
-                .plus(debt.debt().extraPerMonth().orElse(Money.zero(debt.debt().currency())));
+        return freedBy(debt, debt.currentMonth());
     }
 
-    /** The own regular extras of the base-currency debts the plan ranks. */
-    private static Money ownExtras(List<DebtFacts> facts, Currency base) {
+    /** The same, from the row in force in {@code month} (ADR-0056). */
+    private static Money freedBy(DebtFacts debt, YearMonth month) {
+        OwnPayments own = debt.monthly().ownIn(month);
+        return debt.monthly().minimumIn(month).plus(own.extraPerMonth());
+    }
+
+    /**
+     * The own regular extras of the base-currency debts the plan ranks, from each one's row in
+     * force in {@code month}.
+     */
+    private static Money ownExtras(List<DebtFacts> facts, Currency base, YearMonth month) {
         Money extras = Money.zero(base);
         for (DebtFacts debt : facts) {
             if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
-                extras = extras.plus(debt.own().extraPerMonth());
+                extras = extras.plus(debt.monthly().ownIn(month).extraPerMonth());
             }
         }
         return extras;
@@ -1190,7 +1223,7 @@ public class PayoffPlanService {
         Money minimums = Money.zero(base);
         for (DebtFacts debt : facts) {
             if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
-                minimums = minimums.plus(debt.debt().minimumPayment());
+                minimums = minimums.plus(debt.terms().minimumPayment());
             }
         }
         return minimums;

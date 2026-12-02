@@ -20,6 +20,7 @@ import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
@@ -320,6 +321,16 @@ public class Bill implements HouseholdOwned {
         }
         this.amountVaries = varies;
         this.tolerance = newTolerance;
+    }
+
+    /**
+     * Marks the bill changed, so its version moves although only its terms rows were written (a
+     * change scheduled from a future date leaves the mirrored columns as they are). Strictly later
+     * than before by the microsecond PostgreSQL stores, so the row is dirty even under a coarse
+     * clock; {@code @UpdateTimestamp} then writes the real time.
+     */
+    public void touch() {
+        this.updatedAt = updatedAt == null ? Instant.EPOCH : updatedAt.plus(1, ChronoUnit.MICROS);
     }
 
     /** Retires the bill: it stops projecting occurrences and leaves the ones already recorded. */

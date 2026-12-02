@@ -2000,6 +2000,9 @@ class DebtIT extends ApiTestBase {
                         "POST",
                         "/api/debts/{id}/balance",
                         "{\"balance\":\"90.0000\",\"balanceDate\":\"" + today + "\"}"),
+                // The history of a debt's terms (ADR-0056).
+                new Endpoint("GET", "/api/debts/{id}/terms", null),
+                new Endpoint("DELETE", "/api/debts/{id}/terms/" + UUID.randomUUID(), null),
                 new Endpoint("GET", "/api/debt-plan", null),
                 new Endpoint("PUT", "/api/debt-plan", "{\"strategy\":\"SNOWBALL\",\"version\":0}"),
                 new Endpoint("GET", "/api/debt-plan/projection", null),

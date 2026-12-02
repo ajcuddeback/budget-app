@@ -29,6 +29,8 @@ import java.util.UUID;
  *     why — {@code never-clears} is a fact about the terms rather than a fault in them
  * @param totalInterestLeft a sum over the projection. Always derived, never stored
  * @param rung null for a debt that is not in the ladder: archived, settled, or at zero
+ * @param nextTermsChange the month of the next change of terms already scheduled, or null: so a
+ *     list can say "changes from January 2027" (ADR-0056)
  * @param progressPercent how much of {@code originalBalance} has gone. <b>Absent when there is no
  *     original balance</b> rather than rendered as 0%
  */
@@ -83,6 +85,7 @@ public record DebtView(
         boolean noRollOver,
         YearMonth planPayoffMonth,
         PayoffProjection.RollOver rollOver,
+        YearMonth nextTermsChange,
         long version) {
 
     /**

@@ -171,16 +171,22 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
         Money amount =
                 AmountText.parse(requested.amount(), currency, AmountText.Sign.POSITIVE, "amount");
+        LocalDate paidDate = requireNotInTheFuture(requested.paidDate(), "paidDate");
         if (expected != null && requested.billOccurrenceId() != null) {
-            OwnPayments.BillSplit split = balances.factsFor(debt).own().split();
+            // What the bill carries is the debt's terms in the month the payment is dated in
+            // (ADR-0056), and the bill's amount on the day.
+            OwnPayments own = balances.factsFor(debt).monthly().ownIn(YearMonth.from(paidDate));
+            OwnPayments.BillSplit split = own.split();
             if (split != null) {
+                if (own.billAmountOn() != null) {
+                    split = split.withBillAmount(own.billAmountOn().apply(paidDate));
+                }
                 amount = split.towardTheLoanOf(amount);
                 if (!amount.isPositive()) {
                     return null;
                 }
             }
         }
-        LocalDate paidDate = requireNotInTheFuture(requested.paidDate(), "paidDate");
 
         DebtPayment payment = draft(debt, paidDate, amount, PaymentProvenance.USER_LOGGED).row();
         payment.annotate(requested.note());
@@ -485,7 +491,8 @@ public class DebtPaymentService {
                         debt.id(),
                         paidDate,
                         balanceBefore,
-                        facts.apr(),
+                        // The rate of the month the payment is dated in (ADR-0056).
+                        facts.monthly().aprIn(YearMonth.from(paidDate)),
                         rowsIn(debt.householdId(), debt.id(), YearMonth.from(paidDate)),
                         null,
                         balances.solver());

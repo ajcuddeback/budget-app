@@ -244,9 +244,10 @@ class DebtLimitsIT extends ApiTestBase {
         // interest outgrows it, so nothing can clear and the ladder answers without iterating.
         seedDebts(householdId, DebtService.MAXIMUM_PER_HOUSEHOLD - 1);
         jdbc.update("UPDATE debts SET minimum_payment = 0");
+        jdbc.update("UPDATE debt_terms SET minimum_payment = 0");
         jdbc.update(
-                "UPDATE debts SET extra_per_month = 0.0001 WHERE id = (SELECT id FROM debts"
-                        + " ORDER BY name LIMIT 1)");
+                "UPDATE debt_terms SET extra_per_month = 0.0001 WHERE debt_id = (SELECT id FROM"
+                        + " debts ORDER BY name LIMIT 1)");
 
         Instant started = Instant.now();
         ApiResponse plan = household.owner().get("/api/debt-plan");
@@ -259,7 +260,9 @@ class DebtLimitsIT extends ApiTestBase {
         // At 0% the extra does reduce a balance, by a hundredth of a penny a month, so there is no
         // early exit: the ladder iterates its 600 months, and the read is still bounded.
         createDebt(household.owner(), "Interest-free", "100.00", "0.000", "0.00", null);
-        jdbc.update("UPDATE debts SET extra_per_month = 0.0001 WHERE name = 'Interest-free'");
+        jdbc.update(
+                "UPDATE debt_terms SET extra_per_month = 0.0001 WHERE debt_id = (SELECT id FROM"
+                        + " debts WHERE name = 'Interest-free')");
 
         started = Instant.now();
         ApiResponse slow = household.owner().get("/api/debt-plan");
@@ -466,6 +469,7 @@ class DebtLimitsIT extends ApiTestBase {
                     householdId,
                     "Debt " + index);
         }
+        backfillTerms();
     }
 
     /** Seeds a payment history. The split reconciles, as {@code ck_debt_payments} requires. */

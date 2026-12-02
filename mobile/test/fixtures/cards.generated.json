@@ -656,6 +656,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -727,6 +728,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -912,6 +914,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -1567,6 +1570,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -1638,6 +1642,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -1823,6 +1828,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -2570,6 +2576,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -2641,6 +2648,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -2827,6 +2835,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -3615,6 +3624,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -3686,6 +3696,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -3880,6 +3891,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -3957,7 +3969,8 @@
         "originationCheck" : null,
         "noRollOver" : false,
         "planPayoffMonth" : "2027-04",
-        "rollOver" : null
+        "rollOver" : null,
+        "nextTermsChange" : null
       },
       "pace" : [ {
         "month" : "2026-08",
@@ -4898,6 +4911,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -4969,6 +4983,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -5511,6 +5526,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -6222,6 +6238,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -6293,6 +6310,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",
@@ -6882,6 +6900,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "15.9900",

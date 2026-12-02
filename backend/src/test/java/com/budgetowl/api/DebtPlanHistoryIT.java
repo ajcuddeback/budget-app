@@ -871,6 +871,7 @@ class DebtPlanHistoryIT extends ApiTestBase {
                         + " 4321.00, DATE '2026-04-01', 'CONFIRMED')",
                 debt,
                 household);
+        backfillTerms();
         jdbc.update(
                 "INSERT INTO debt_anchors (household_id, debt_id, anchor_date, balance, source)"
                         + " VALUES (?, ?, DATE '2026-04-01', 4321.00, 'CONFIRMED')",

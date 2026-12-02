@@ -1538,6 +1538,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -1656,6 +1657,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -1706,6 +1708,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -1756,6 +1759,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -1806,6 +1810,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -1862,6 +1867,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -1895,6 +1901,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -1928,6 +1935,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -1961,6 +1969,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -2026,6 +2035,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -2076,6 +2086,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -2177,6 +2188,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -2227,6 +2239,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -2277,6 +2290,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -2333,6 +2347,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -2366,6 +2381,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -2399,6 +2415,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -2432,6 +2449,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -6786,6 +6804,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -6904,6 +6923,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -6954,6 +6974,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -7004,6 +7025,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -7054,6 +7076,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -7110,6 +7133,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -7143,6 +7167,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -7176,6 +7201,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -7209,6 +7235,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -7274,6 +7301,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -7324,6 +7352,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -7425,6 +7454,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -7475,6 +7505,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -7525,6 +7556,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -7581,6 +7613,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -7614,6 +7647,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -7647,6 +7681,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -7680,6 +7715,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -11701,6 +11737,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -11819,6 +11856,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -11869,6 +11907,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -11919,6 +11958,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -11969,6 +12009,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -12025,6 +12066,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -12058,6 +12100,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -12091,6 +12134,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -12124,6 +12168,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -12189,6 +12234,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -12239,6 +12285,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -12340,6 +12387,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -12390,6 +12438,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -12440,6 +12489,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -12496,6 +12546,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -12529,6 +12580,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -12562,6 +12614,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -12595,6 +12648,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -16614,6 +16668,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -16732,6 +16787,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -16782,6 +16838,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -16832,6 +16889,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -16882,6 +16940,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -16938,6 +16997,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -16971,6 +17031,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -17004,6 +17065,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -17037,6 +17099,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -17102,6 +17165,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -17152,6 +17216,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -17253,6 +17318,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -17303,6 +17369,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -17353,6 +17420,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -17409,6 +17477,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -17442,6 +17511,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -17475,6 +17545,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -17508,6 +17579,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -21619,6 +21691,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -21737,6 +21810,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -21787,6 +21861,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -21837,6 +21912,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -21887,6 +21963,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -21943,6 +22020,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -21976,6 +22054,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -22009,6 +22088,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -22042,6 +22122,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -22107,6 +22188,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -22157,6 +22239,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -22258,6 +22341,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -22308,6 +22392,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -22358,6 +22443,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -22414,6 +22500,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -22447,6 +22534,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -22480,6 +22568,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -22513,6 +22602,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -26640,6 +26730,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -26758,6 +26849,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -26808,6 +26900,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -26858,6 +26951,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -26908,6 +27002,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -26964,6 +27059,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -26997,6 +27093,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -27030,6 +27127,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -27063,6 +27161,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -27128,6 +27227,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -27178,6 +27278,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -27279,6 +27380,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -27329,6 +27431,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -27379,6 +27482,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -27435,6 +27539,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -27468,6 +27573,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -27501,6 +27607,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -27534,6 +27641,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -31750,6 +31858,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -31868,6 +31977,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -31918,6 +32028,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -31968,6 +32079,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -32018,6 +32130,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -32074,6 +32187,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -32107,6 +32221,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -32140,6 +32255,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -32173,6 +32289,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -32238,6 +32355,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -32288,6 +32406,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -32389,6 +32508,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -32439,6 +32559,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -32489,6 +32610,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -32545,6 +32667,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -32578,6 +32701,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -32611,6 +32735,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -32644,6 +32769,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -36862,6 +36988,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -36980,6 +37107,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -37030,6 +37158,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -37080,6 +37209,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -37130,6 +37260,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -37186,6 +37317,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -37219,6 +37351,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -37252,6 +37385,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -37285,6 +37419,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -37350,6 +37485,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -37400,6 +37536,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -37501,6 +37638,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -37551,6 +37689,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -37601,6 +37740,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -37657,6 +37797,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -37690,6 +37831,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -37723,6 +37865,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -37756,6 +37899,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -41860,6 +42004,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -41978,6 +42123,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -42028,6 +42174,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -42078,6 +42225,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -42128,6 +42276,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -42184,6 +42333,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -42217,6 +42367,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -42250,6 +42401,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -42283,6 +42435,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -42348,6 +42501,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -42398,6 +42552,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -42499,6 +42654,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -42549,6 +42705,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -42599,6 +42756,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -42655,6 +42813,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -42688,6 +42847,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -42721,6 +42881,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -42754,6 +42915,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -46872,6 +47034,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -46990,6 +47153,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -47040,6 +47204,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -47090,6 +47255,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -47140,6 +47306,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -47196,6 +47363,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -47229,6 +47397,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -47262,6 +47431,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -47295,6 +47465,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -47360,6 +47531,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -47410,6 +47582,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -47511,6 +47684,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -47561,6 +47735,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -47611,6 +47786,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -47667,6 +47843,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -47700,6 +47877,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -47733,6 +47911,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -47766,6 +47945,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -51884,6 +52064,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -52002,6 +52183,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -52052,6 +52234,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -52102,6 +52285,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -52152,6 +52336,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -52208,6 +52393,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -52241,6 +52427,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -52274,6 +52461,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -52307,6 +52495,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -52372,6 +52561,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -52422,6 +52612,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -52523,6 +52714,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -52573,6 +52765,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -52623,6 +52816,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -52679,6 +52873,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -52712,6 +52907,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -52745,6 +52941,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -52778,6 +52975,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",
@@ -56862,6 +57060,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -56980,6 +57179,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -57030,6 +57230,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -57080,6 +57281,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -57130,6 +57332,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -57186,6 +57389,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -57219,6 +57423,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -57252,6 +57457,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -57285,6 +57491,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2072.3000",
@@ -57350,6 +57557,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0006",
@@ -57400,6 +57608,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0005",
@@ -57501,6 +57710,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0002",
@@ -57551,6 +57761,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0003",
@@ -57601,6 +57812,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0004",
@@ -57657,6 +57869,7 @@
         } ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0007",
@@ -57690,6 +57903,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       }, {
         "id" : "bil-0009",
@@ -57723,6 +57937,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 1
       }, {
         "id" : "bil-0008",
@@ -57756,6 +57971,7 @@
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
         "updatedAt" : "2026-08-20T12:00:00Z",
+        "nextTermsChange" : null,
         "version" : 0
       } ],
       "total" : "2065.0000",

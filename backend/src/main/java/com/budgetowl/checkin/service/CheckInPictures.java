@@ -1,7 +1,9 @@
 package com.budgetowl.checkin.service;
 
 import com.budgetowl.bill.domain.Bill;
+import com.budgetowl.bill.domain.BillTerms;
 import com.budgetowl.bill.domain.OccurrenceStatus;
+import com.budgetowl.bill.service.BillTermsTimeline;
 import com.budgetowl.bill.service.BillView;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.bill.service.OccurrenceView;
@@ -181,6 +183,7 @@ public class CheckInPictures {
         private final Map<UUID, CategoryRow> categories = new HashMap<>();
         private final Map<YearMonth, BillsForPeriod> billsByMonth = new HashMap<>();
         private final Map<UUID, BillView> billById = new HashMap<>();
+        private BillTermsTimeline billTerms;
         private final Map<Target, OccurrenceView> occurrences = new HashMap<>();
         private final Map<UUID, DebtView> debtByBill = new HashMap<>();
         private final Map<Target, String> claimed = new HashMap<>();
@@ -388,6 +391,9 @@ public class CheckInPictures {
                     }
                 }
             }
+            // After the bills, and for the bills read: one created between the two queries has no
+            // terms in a timeline loaded first, and would fail every lookup for it.
+            billTerms = sources.billTerms(householdId, billById.keySet());
         }
 
         private Map<UUID, UUID> debtIds() {
@@ -507,8 +513,11 @@ public class CheckInPictures {
         }
 
         private void chargeWithRule(LedgerRow row, BigDecimal magnitude, BillView bill) {
-            BigDecimal expected = bill.expectedAmount().amount();
-            BigDecimal tolerance = bill.amountVaries() ? bill.tolerance() : null;
+            // What the bill was expected to cost the day the charge hit (ADR-0056).
+            BillTerms terms = billTerms.inForce(bill.id(), row.date());
+            BigDecimal expected = terms.expectedAmount();
+            BigDecimal tolerance = terms.amountVaries() ? terms.tolerance().orElse(null) : null;
+            Money expectedMoney = Money.of(expected, bill.expectedAmount().currency());
             if (ChargeDetection.isUnusual(magnitude, expected)) {
                 String key = ItemKeys.unusual(row.id());
                 OptionalInt multiple =
@@ -534,9 +543,9 @@ public class CheckInPictures {
                                 bill.id(),
                                 bill.name(),
                                 target == null ? null : target.dueDate(),
-                                bill.expectedAmount(),
+                                expectedMoney,
                                 row.version(),
-                                bill.expectedAmount(),
+                                expectedMoney,
                                 offersPrepaid ? multiple.getAsInt() : null,
                                 skips,
                                 null,
@@ -558,7 +567,14 @@ public class CheckInPictures {
                 return;
             }
             consumed.put(target, key);
-            boolean matches = ChargeDetection.withinTolerance(magnitude, expected, tolerance);
+            // The occurrence it settles is judged against the terms on its own due date.
+            BillTerms due = billTerms.inForce(bill.id(), target.dueDate());
+            Money expectedDue = Money.of(due.expectedAmount(), bill.expectedAmount().currency());
+            boolean matches =
+                    ChargeDetection.withinTolerance(
+                            magnitude,
+                            due.expectedAmount(),
+                            due.amountVaries() ? due.tolerance().orElse(null) : null);
             Item item =
                     new Item(
                             key,
@@ -568,7 +584,7 @@ public class CheckInPictures {
                             bill.id(),
                             bill.name(),
                             target.dueDate(),
-                            bill.expectedAmount(),
+                            expectedDue,
                             occurrenceVersion(target),
                             null,
                             null,
@@ -633,11 +649,12 @@ public class CheckInPictures {
             BillView suggestion = null;
             int matching = 0;
             for (BillView bill : activeBills()) {
+                BillTerms terms = billTerms.inForce(bill.id(), row.date());
                 if (!mappedBills.contains(bill.id())
                         && ChargeDetection.withinTolerance(
                                 magnitude,
-                                bill.expectedAmount().amount(),
-                                bill.amountVaries() ? bill.tolerance() : null)) {
+                                terms.expectedAmount(),
+                                terms.amountVaries() ? terms.tolerance().orElse(null) : null)) {
                     matching++;
                     suggestion = bill;
                 }
@@ -659,7 +676,13 @@ public class CheckInPictures {
                             suggested == null ? null : suggested.billId(),
                             suggested == null ? null : suggestion.name(),
                             suggested == null ? null : suggested.dueDate(),
-                            suggested == null ? null : suggestion.expectedAmount(),
+                            suggested == null
+                                    ? null
+                                    : Money.of(
+                                            billTerms
+                                                    .inForce(suggestion.id(), suggested.dueDate())
+                                                    .expectedAmount(),
+                                            suggestion.expectedAmount().currency()),
                             null,
                             null,
                             null,

@@ -1,6 +1,8 @@
 package com.budgetowl.checkin.service;
 
 import com.budgetowl.bill.service.BillService;
+import com.budgetowl.bill.service.BillTermsHistoryService;
+import com.budgetowl.bill.service.BillTermsTimeline;
 import com.budgetowl.bill.service.BillsForPeriod;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.service.DebtPaymentService;
@@ -46,6 +48,7 @@ public class CheckInSources {
     private final DebtPaymentService payments;
     private final PayoffPlanService plans;
     private final HouseholdService households;
+    private final BillTermsHistoryService billTerms;
 
     public CheckInSources(
             BillService bills,
@@ -55,7 +58,8 @@ public class CheckInSources {
             DebtService debts,
             DebtPaymentService payments,
             PayoffPlanService plans,
-            HouseholdService households) {
+            HouseholdService households,
+            BillTermsHistoryService billTerms) {
         this.bills = bills;
         this.income = income;
         this.summaries = summaries;
@@ -64,6 +68,17 @@ public class CheckInSources {
         this.payments = payments;
         this.plans = plans;
         this.households = households;
+        this.billTerms = billTerms;
+    }
+
+    /**
+     * Every bill's amount terms by date (ADR-0056), so a charge is judged against what its bill was
+     * expected to cost on the day it was due, not what it is expected to cost today. {@code
+     * householdId} is the caller's verified membership's, which the check-in already holds.
+     */
+    @Transactional(readOnly = true)
+    public BillTermsTimeline billTerms(UUID householdId, java.util.Collection<UUID> billIds) {
+        return billTerms.timeline(householdId, billIds);
     }
 
     /**

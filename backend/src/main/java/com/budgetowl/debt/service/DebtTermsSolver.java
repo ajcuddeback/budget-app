@@ -195,14 +195,29 @@ public final class DebtTermsSolver {
             Function<YearMonth, Money> paymentFor,
             YearMonth firstPaymentMonth,
             FirstMonth first) {
+        Objects.requireNonNull(apr, "apr");
+        return project(balance, month -> apr, paymentFor, firstPaymentMonth, first);
+    }
+
+    /**
+     * The same recurrence with a rate that varies by calendar month as well: a debt whose terms
+     * change from a month (ADR-0056). Interest in a month is charged at that month's rate, on the
+     * opening balance.
+     *
+     * @param aprFor the rate in a calendar month, never negative
+     */
+    public Projection project(
+            Money balance,
+            Function<YearMonth, BigDecimal> aprFor,
+            Function<YearMonth, Money> paymentFor,
+            YearMonth firstPaymentMonth,
+            FirstMonth first) {
+        Objects.requireNonNull(aprFor, "aprFor");
         Objects.requireNonNull(paymentFor, "paymentFor");
         Objects.requireNonNull(firstPaymentMonth, "firstPaymentMonth");
         Objects.requireNonNull(first, "first");
         if (!balance.isPositive()) {
             throw new IllegalArgumentException("A projection needs a positive balance");
-        }
-        if (apr.signum() < 0) {
-            throw new IllegalArgumentException("A projection needs a non-negative APR");
         }
         List<ProjectionMonth> months = new ArrayList<>();
         Money owed = balance;
@@ -210,6 +225,10 @@ public final class DebtTermsSolver {
         Money totalInterest = Money.zero(balance.currency());
         for (int monthNumber = 1; monthNumber <= MAX_MONTHS; monthNumber++) {
             YearMonth month = firstPaymentMonth.plusMonths(monthNumber - 1L);
+            BigDecimal apr = aprFor.apply(month);
+            if (apr.signum() < 0) {
+                throw new IllegalArgumentException("A projection needs a non-negative APR");
+            }
             Money interest = interestIn(monthNumber, owed, apr, first);
             ProjectionMonth row =
                     ProjectionMonth.of(

@@ -161,6 +161,7 @@ public class BillController {
                                 body.startDateChange(),
                                 body.paidFromAccountIdChange(),
                                 body.payUrlChange(),
+                                body.effectiveFrom(),
                                 body.version()),
                         debtFor(body.paysOffDebt())));
     }

@@ -96,10 +96,11 @@ public class NetWorthHistoryWatch
             Set.of("paidDate", "amount", "interest", "principal", "provenance");
 
     /**
-     * What a debt's balance does not depend on. Everything else — the anchor, the rate, the
-     * minimum, the payment and horizon a rate is solved from, the linked bill and account, whether
-     * it is settled or archived — is listed by being absent, so a new column is watched until
-     * somebody decides it is not.
+     * What a debt's balance does not depend on. Everything else — the anchor, the linked bill and
+     * account, whether it is settled or archived — is listed by being absent, so a new column is
+     * watched until somebody decides it is not. The rate, minimum, payment, horizon and per-payment
+     * parts are here as columns, but only as the mirror of a dated row (ADR-0056): the terms
+     * service marks the history from the month a row starts in.
      */
     private static final Set<String> DEBT_DOES_NOT_MOVE_A_BALANCE =
             Set.of(
@@ -113,6 +114,18 @@ public class NetWorthHistoryWatch
                     "noRollOver",
                     "billSplitConfirmed",
                     "originalTermMonths",
+                    // The dated terms (ADR-0056) are rows of their own, and the terms service
+                    // publishes the mark for them from the month they start in. These columns
+                    // are only their mirror, so writing the mirror moves nothing a second time.
+                    "apr",
+                    "minimumPayment",
+                    "payment",
+                    "monthsLeft",
+                    "payoffMonth",
+                    "escrowPerPayment",
+                    "insurancePerPayment",
+                    "feesPerPayment",
+                    "extraPerMonth",
                     "updatedAt",
                     "version");
 
@@ -124,9 +137,13 @@ public class NetWorthHistoryWatch
 
     private static final Set<String> VALUE_MOVES_A_BALANCE = Set.of("value", "valueAsOf");
 
+    /**
+     * What a bill's change moves in a linked debt's estimate. Its amount is not here: the amount is
+     * dated (ADR-0056), and the terms service publishes the mark for a change from the date it
+     * starts on.
+     */
     private static final Set<String> BILL_MOVES_AN_ESTIMATE =
             Set.of(
-                    "expectedAmount",
                     "schedule",
                     "dayOfMonth",
                     "scheduleMonth",

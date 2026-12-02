@@ -4,6 +4,7 @@ import com.budgetowl.account.domain.Account;
 import com.budgetowl.account.persistence.AccountRepository;
 import com.budgetowl.bill.domain.Bill;
 import com.budgetowl.bill.domain.BillOccurrence;
+import com.budgetowl.bill.domain.BillTerms;
 import com.budgetowl.bill.domain.OccurrenceStatus;
 import com.budgetowl.bill.domain.StatusSource;
 import com.budgetowl.bill.persistence.BillOccurrenceRepository;
@@ -114,6 +115,7 @@ public class BillService {
     private final MembershipService memberships;
     private final TransactionService transactions;
     private final PayeeService payees;
+    private final BillTermsHistoryService termHistory;
     private final Clock clock;
 
     public BillService(
@@ -125,6 +127,7 @@ public class BillService {
             MembershipService memberships,
             TransactionService transactions,
             PayeeService payees,
+            BillTermsHistoryService termHistory,
             Clock clock) {
         this.bills = bills;
         this.occurrences = occurrences;
@@ -134,6 +137,7 @@ public class BillService {
         this.memberships = memberships;
         this.transactions = transactions;
         this.payees = payees;
+        this.termHistory = termHistory;
         this.clock = clock;
     }
 
@@ -264,6 +268,8 @@ public class BillService {
         bill.payAt(requested.payUrl());
 
         Bill saved = saveDistinctly(bill);
+        // The first terms, undated: the bill's columns are their mirror from here on (ADR-0056).
+        termHistory.writeFirst(saved, currency);
         log.info(
                 "bill created householdId={} billId={} byUserId={} schedule={}",
                 household.id(),
@@ -290,9 +296,6 @@ public class BillService {
 
         if (changes.name() != null) {
             bill.rename(changes.name());
-        }
-        if (changes.expectedAmount() != null) {
-            bill.expect(amount(changes.expectedAmount(), currency), currency);
         }
         boolean rescheduled =
                 changes.recurrence() != null && !changes.recurrence().equals(bill.recurrence());
@@ -332,17 +335,41 @@ public class BillService {
             case Change.SetTo<UUID> filed ->
                     bill.fileUnder(requireCategory(filed.value(), household.id()).id());
         }
-        if (changes.amountVaries() != null) {
-            bill.variesBy(
-                    changes.amountVaries(),
-                    tolerance(changes.amountVaries(), changes.tolerance(), currency));
-        } else if (changes.tolerance() != null) {
+        boolean amountMentioned =
+                changes.expectedAmount() != null
+                        || changes.amountVaries() != null
+                        || changes.tolerance() != null;
+        if (changes.amountVaries() == null && changes.tolerance() != null) {
             // A tolerance without saying whether the amount varies is ambiguous: it would set a
             // number that means nothing on a fixed bill. Refused rather than guessed at.
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
                     "send amountVaries alongside a tolerance",
                     Map.of("field", "tolerance"));
+        }
+        if (amountMentioned) {
+            // The amount terms change from a date (ADR-0056): by default today, so an older
+            // client's edit never re-prices an occurrence before it.
+            LocalDate from =
+                    changes.effectiveFrom() == null
+                            ? today()
+                            : CalendarRange.within(changes.effectiveFrom(), "effectiveFrom");
+            termHistory.change(
+                    bill,
+                    currency,
+                    from,
+                    changes.expectedAmount() == null
+                            ? null
+                            : amount(changes.expectedAmount(), currency),
+                    changes.amountVaries(),
+                    changes.amountVaries() == null
+                            ? null
+                            : tolerance(changes.amountVaries(), changes.tolerance(), currency));
+        } else if (changes.effectiveFrom() != null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "send the amount that takes effect",
+                    Map.of("field", "effectiveFrom"));
         }
         if (changes.active() != null) {
             if (changes.active()) {
@@ -451,7 +478,8 @@ public class BillService {
                 bill,
                 new ProjectedOccurrence(saved.dueDate(), saved),
                 currency,
-                paidFrom(household.id(), List.of(saved)));
+                paidFrom(household.id(), List.of(saved)),
+                termHistory.timeline(household.id(), List.of(billId)));
     }
 
     /**
@@ -665,7 +693,12 @@ public class BillService {
                             bill,
                             YearMonth.from(dueDate),
                             dueDate,
-                            Money.of(bill.expectedAmount(), currency));
+                            Money.of(
+                                    termHistory
+                                            .timeline(household.id(), List.of(billId))
+                                            .inForce(billId, dueDate)
+                                            .expectedAmount(),
+                                    currency));
         }
         return occurrence;
     }
@@ -782,6 +815,9 @@ public class BillService {
         }
         Map<UUID, TransactionAccount> paidFrom = paidFrom(household.id(), rows);
 
+        // Every bill's terms in one query: each occurrence reads the row in force on its due date.
+        BillTermsTimeline terms = termHistory.timeline(household.id());
+        LocalDate today = today();
         Map<UUID, Category> categoriesById = categoriesFor(household.id(), found);
         Map<UUID, Account> payingAccounts = payingAccounts(household.id(), found);
         Map<UUID, BillView.LinkedDebt> linkedDebts = new HashMap<>();
@@ -809,7 +845,7 @@ public class BillService {
 
             List<OccurrenceView> occurrenceViews = new ArrayList<>(merged.size());
             for (ProjectedOccurrence occurrence : merged) {
-                occurrenceViews.add(occurrenceView(bill, occurrence, currency, paidFrom));
+                occurrenceViews.add(occurrenceView(bill, occurrence, currency, paidFrom, terms));
             }
 
             Category category = bill.categoryId().map(categoriesById::get).orElse(null);
@@ -828,10 +864,10 @@ public class BillService {
                             category == null ? null : category.id(),
                             category == null ? null : category.name(),
                             parentName,
-                            Money.of(bill.expectedAmount(), currency),
+                            Money.of(terms.inForce(bill.id(), today).expectedAmount(), currency),
                             bill.recurrence(),
-                            bill.amountVaries(),
-                            bill.tolerance().orElse(null),
+                            terms.inForce(bill.id(), today).amountVaries(),
+                            terms.inForce(bill.id(), today).tolerance().orElse(null),
                             bill.isActive(),
                             bill.startDate().orElse(null),
                             bill.paidFromAccountId()
@@ -856,6 +892,7 @@ public class BillService {
                             List.copyOf(occurrenceViews),
                             bill.createdAt(),
                             bill.updatedAt(),
+                            terms.nextChange(bill.id(), today).orElse(null),
                             bill.version()));
         }
         return views;
@@ -871,10 +908,15 @@ public class BillService {
             Bill bill,
             ProjectedOccurrence occurrence,
             Currency currency,
-            Map<UUID, TransactionAccount> paidFrom) {
+            Map<UUID, TransactionAccount> paidFrom,
+            BillTermsTimeline terms) {
         BillOccurrence row = occurrence.recorded();
         if (row == null) {
-            Money expected = Money.of(bill.expectedAmount(), currency);
+            // The row in force on the day it falls due, not today's (ADR-0056).
+            Money expected =
+                    Money.of(
+                            terms.inForce(bill.id(), occurrence.dueDate()).expectedAmount(),
+                            currency);
             return new OccurrenceView(
                     bill.id(),
                     occurrence.dueDate(),
@@ -910,7 +952,7 @@ public class BillService {
                 row.statusSource(),
                 true,
                 row.isOverdue(today()),
-                surprising(bill, expected, actual),
+                surprising(terms.inForce(bill.id(), row.dueDate()), expected, actual),
                 beforeStart(bill, row.dueDate()),
                 row.version());
     }
@@ -922,12 +964,12 @@ public class BillService {
      * bill that varies says how much variation is normal, so that a £134 payment on a £120 phone
      * bill is not flagged and a £300 one is.
      */
-    private static boolean surprising(Bill bill, Money expected, Money actual) {
+    private static boolean surprising(BillTerms terms, Money expected, Money actual) {
         if (actual == null) {
             return false;
         }
         BigDecimal difference = actual.minus(expected).abs().amount();
-        BigDecimal allowed = bill.tolerance().orElse(BigDecimal.ZERO);
+        BigDecimal allowed = terms.tolerance().orElse(BigDecimal.ZERO);
         return difference.compareTo(allowed) > 0;
     }
 

@@ -245,6 +245,21 @@ public final class DebtRequests {
             this.originalTermMonthsMentioned = true;
         }
 
+        /**
+         * The first month a change to the dated terms applies to (ADR-0056). Absent is the current
+         * month, so an app that predates it never changes an earlier month. Earlier months are
+         * allowed; the years are bounded in the service.
+         */
+        private YearMonth effectiveMonth;
+
+        public void setEffectiveMonth(YearMonth effectiveMonth) {
+            this.effectiveMonth = effectiveMonth;
+        }
+
+        public YearMonth effectiveMonth() {
+            return effectiveMonth;
+        }
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
 

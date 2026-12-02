@@ -420,6 +420,53 @@ and debts. Past months keep what was true then.
 - Isolation (another household's terms id is `404`), VIEWER, CSRF, and an upgrade IT on demo data:
   V48 data, then V49, then every summary identical.
 
+**As built (backend)**
+
+The server half of #61 is in; the web and phone halves land later in the same ticket. A client
+that ignores everything below keeps working, because every addition is optional or a new field.
+
+- **One place answers the question.** `BillTermsHistoryService` answers "the terms of bill B on day
+  D" and `DebtTermsHistoryService` "the terms of debt X in month M", from a timeline loaded once per
+  request or rebuild (`BillTermsTimeline`, `DebtTermsTimeline`). Nothing else reads the dated
+  getters of `Bill` and `Debt`: `TermsArchitectureTest` fails the build if anything does. The
+  entities are `BillTerms` (`bill_terms.effective_from`) and `DebtTermsRow`
+  (`debt_terms.effective_month`, always the first of the month).
+- **Readers moved onto them:** the bill list and occurrence projection (each occurrence reads the
+  row on its due date; a recorded one keeps what it stored), the bill's `surprising` flag, Bills &
+  income (`debtMinimums`, `debtMinimumsNotInBills`, `debtPlanExtra` and the debt payments line,
+  each from the row in force in the *period asked about*), the linked-bill split and its bill
+  amount (per date inside a month), recorded bill payments split by the month they are dated in,
+  the interest a payment is split with, the balance estimate (each assumed month at its own rate
+  and minimum), a single debt's projection, the minimum baseline, the payoff ladder (each month's
+  interest and own payment from that month's row; the plan's total, its ranking and "today's
+  terms" stay the current month's), the plan's freed minimums, the net worth and debt plan
+  histories (they read the same estimate, one day at a time), and the weekly check-in's charge
+  matching (the terms on the charge's date and on the occurrence's due date).
+- **API as specified, plus:** `GET /api/bills/{id}/terms` and `GET /api/debts/{id}/terms` answer a
+  plain JSON array, oldest first. A bill row is `id`, `effectiveFrom`, `expectedAmount`,
+  `currency`, `amountVaries`, `tolerance`; a debt row is `id`, `effectiveMonth`, `apr`,
+  `minimumPayment`, `payment`, `monthsLeft`, `payoffMonth`, `originalTermMonths`,
+  `escrowPerPayment`, `insurancePerPayment`, `feesPerPayment`, `extraPerMonth`, `currency`.
+  `nextTermsChange` is `"2027-01-01"` on a bill and `"2027-01"` on a debt, or null.
+- **Replacement and refusals.** A change whose figures equal the row in force on its date writes
+  nothing, so an older client that resends today's figures with every edit adds no row and drops no
+  scheduled change. `effectiveFrom` or `effectiveMonth` with no dated field beside it is
+  `400 validation-failed`. Removing the first row is `409 terms-first-row-required`. A bill may
+  have 1,000 rows and a debt 600, then `409 conflict`.
+- **Marks.** A change or removal publishes a history change from its first day (the month's first
+  day for a debt). The history watch no longer marks for a write of the mirrored columns, so a
+  change scheduled for next January does not rebuild last year.
+- **A scheduled row's solved rate.** A row with no rate is solved against today's balance, with its
+  entered horizon counted from the debt's next payment month, as today's row is. Solvability
+  (`terms-unsolvable`) is checked only for a change that applies now, because a later month's
+  balance is not known.
+- **The plan's early exit** ("nothing is ever paid, so never clears") is skipped while any debt has
+  a later change or a dated bill amount, because it reasons about one month's terms.
+- **Demo data.** The demo phone bill's amount edit now says `effectiveFrom` (2026-07-01) in the
+  fixture seeding. An edit with no date starts today, so without it July's and August's phone bill
+  would stay at their old amount in the committed fixtures. Every response fixture gained
+  `nextTermsChange: null`.
+
 ## Data model
 
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).
@@ -435,6 +482,11 @@ and debts. Past months keep what was true then.
 - `income_terms`: per source, `effectiveFrom` (null for the first, which has always applied) and
   `FIXED` `amount` or `HOURLY` `hourlyRate`, `minHours`, `maxHours`.
 - `income_receipts`: `(incomeSourceId, payDate)` unique, `receivedAmount`, `transactionId`.
+- `bill_terms` and `debt_terms` (`V49`, #61): per bill, `effectiveFrom` (null for the first) and
+  `expectedAmount`, `amountVaries`, `tolerance`; per debt, `effectiveMonth` (the first of a month,
+  null for the first) and `apr`, `minimumPayment`, `payment`, `monthsLeft`, `payoffMonth`,
+  `originalTermMonths`, the three per-payment parts and `extraPerMonth`. The `bills` and `debts`
+  columns mirror the row in force on the day of the last write.
 
 Scoping is declarative throughout, as in slices 5 and 6: every foreign key is composite on
 `(id, household_id)`.
@@ -450,6 +502,9 @@ settle two bills, for the reason ADR-0031 gives about envelope entries.
 | `POST` · `PATCH` · `DELETE`         | `/api/bills[/{id}]`                  |                                               |
 | `PUT`                               | `/api/bills/{id}/occurrences/{date}` | Record a status; `PAID` takes `paidFromAccountId` |
 | `DELETE`                            | `/api/bills/{id}/occurrences/{date}` | Back to projected — forget what was recorded  |
+| `PATCH`                             | `/api/bills/{id}`                    | A changed amount takes `effectiveFrom` (#61)  |
+| `GET`                               | `/api/bills/{id}/terms`              | The amount history, oldest first (#61)        |
+| `DELETE`                            | `/api/bills/{id}/terms/{termsId}`    | Remove a row; the first stays (#61)           |
 | `GET` · `POST` · `PATCH` · `DELETE` | `/api/income[/{id}]`                 | `PATCH` with terms takes `effectiveFrom`      |
 | `PUT`                               | `/api/income/{id}/paychecks/{date}`  | Mark received. Idempotent; creates the row    |
 | `DELETE`                            | `/api/income/{id}/paychecks/{date}`  | Undo — back to the plan figure                |

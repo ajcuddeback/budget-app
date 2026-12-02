@@ -2,6 +2,7 @@ package com.budgetowl.debt.service;
 
 import com.budgetowl.account.domain.Account;
 import com.budgetowl.common.AmountText;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.Change;
 import com.budgetowl.common.ConflictException;
 import com.budgetowl.common.ErrorCode;
@@ -14,6 +15,7 @@ import com.budgetowl.debt.domain.BalanceSource;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtKind;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.domain.DebtTermsRow;
 import com.budgetowl.debt.domain.DebtType;
 import com.budgetowl.debt.domain.PaymentProvenance;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
@@ -31,6 +33,7 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -108,6 +111,7 @@ public class DebtService {
     private final PayoffPlanService plans;
     private final DebtLinks links;
     private final DebtLocks locks;
+    private final DebtTermsHistoryService termHistory;
 
     public DebtService(
             MembershipService memberships,
@@ -116,7 +120,8 @@ public class DebtService {
             DebtBalanceService balances,
             PayoffPlanService plans,
             DebtLinks links,
-            DebtLocks locks) {
+            DebtLocks locks,
+            DebtTermsHistoryService termHistory) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -124,6 +129,7 @@ public class DebtService {
         this.plans = plans;
         this.links = links;
         this.locks = locks;
+        this.termHistory = termHistory;
     }
 
     // ----------------------------------------------------------------------------------- debts
@@ -143,7 +149,14 @@ public class DebtService {
         // Three figures, not four: the split of the minimums depends on which bills a given
         // month's bills term carries, and this request names no month. See DebtsView.
         // No plan extra either: the list reports none, so it is not computed for it.
-        DebtFigures figures = figures(facts, household.baseCurrency(), Set.of(), null, List.of());
+        DebtFigures figures =
+                figures(
+                        facts,
+                        household.baseCurrency(),
+                        YearMonth.from(balances.today()),
+                        Set.of(),
+                        null,
+                        List.of());
         return new DebtsView(
                 List.copyOf(views),
                 plans.selectedStrategyFor(household.id()),
@@ -179,7 +192,7 @@ public class DebtService {
      *     VIEWER} may read this, as it may read everything
      */
     @Transactional(readOnly = true)
-    public DebtFigures figuresFor(UUID actorId, Set<UUID> billsAlreadyCounted) {
+    public DebtFigures figuresFor(UUID actorId, YearMonth month, Set<UUID> billsAlreadyCounted) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
         List<DebtFacts> facts = balances.factsFor(household.id(), false);
@@ -194,8 +207,9 @@ public class DebtService {
         return figures(
                 facts,
                 household.baseCurrency(),
+                month,
                 billsAlreadyCounted,
-                plans.extraFor(household, facts).orElse(null),
+                plans.extraFor(household, facts, month).orElse(null),
                 archived);
     }
 
@@ -239,6 +253,12 @@ public class DebtService {
         }
         LocalDate balanceDate = requireNotInTheFuture(requested.balanceDate(), "balanceDate");
 
+        Money minimumPayment =
+                AmountText.parse(
+                        requested.minimumPayment(),
+                        currency,
+                        AmountText.Sign.NOT_NEGATIVE,
+                        "minimumPayment");
         Debt debt =
                 Debt.of(
                         household,
@@ -246,11 +266,10 @@ public class DebtService {
                         kindNamed(requested.kind()),
                         balance,
                         balanceDate,
-                        AmountText.parse(
-                                requested.minimumPayment(),
-                                currency,
-                                AmountText.Sign.NOT_NEGATIVE,
-                                "minimumPayment"));
+                        minimumPayment);
+        // The terms are drafted beside the debt, validated as a row, and written as its first,
+        // undated one (ADR-0056); the debt's own columns are their mirror.
+        DebtTermsRow first = DebtTermsRow.startingWith(household.id(), minimumPayment.amount());
         if (requested.type() != null) {
             debt.retype(typeOf(requested.type(), debt.kind()));
         }
@@ -264,14 +283,18 @@ public class DebtService {
                             "originalBalance"));
         }
         if (requested.apr() != null) {
-            debt.enterApr(rate(requested.apr()));
+            first.enterApr(rate(requested.apr()));
         }
         if (requested.payment() != null) {
-            debt.enterPayment(
+            first.enterPayment(
                     AmountText.parse(
-                            requested.payment(), currency, AmountText.Sign.POSITIVE, "payment"));
+                                    requested.payment(),
+                                    currency,
+                                    AmountText.Sign.POSITIVE,
+                                    "payment")
+                            .amount());
         }
-        enterHorizon(debt, requested.monthsLeft(), requested.payoffMonth());
+        enterHorizon(first, requested.monthsLeft(), requested.payoffMonth());
         if (account != null) {
             debt.heldAt(account.id());
         }
@@ -279,13 +302,15 @@ public class DebtService {
             debt.minimumPaidBy(links.requireBill(requested.billId(), household.id()));
         }
         debt.payAt(requested.payUrl());
-        applyOptional(debt, requested.optional(), currency);
+        applyOptional(debt, first, requested.optional(), currency);
 
-        requireWithinDegreesOfFreedom(debt);
-        requireDeterminedAtCreation(debt);
+        requireWithinDegreesOfFreedom(first);
+        requireDeterminedAtCreation(first);
 
+        termHistory.mirror(debt, first);
         Debt saved = save(debt);
-        requireSolvableTerms(saved);
+        termHistory.writeFirst(saved, first);
+        requireSolvableTerms(saved, first);
         log.info(
                 "debt created householdId={} debtId={} byUserId={} kind={}",
                 household.id(),
@@ -352,26 +377,21 @@ public class DebtService {
                 card.name().length() > Debt.NAME_MAX_LENGTH
                         ? card.name().substring(0, Debt.NAME_MAX_LENGTH).strip()
                         : card.name();
-        Debt debt =
-                Debt.of(
-                        household,
-                        name,
-                        DebtKind.CREDIT_CARD,
-                        owed,
-                        balances.today(),
-                        AmountText.parse(
-                                minimumPayment,
-                                currency,
-                                AmountText.Sign.NOT_NEGATIVE,
-                                "minimumPayment"));
-        debt.enterApr(apr);
+        Money minimum =
+                AmountText.parse(
+                        minimumPayment, currency, AmountText.Sign.NOT_NEGATIVE, "minimumPayment");
+        Debt debt = Debt.of(household, name, DebtKind.CREDIT_CARD, owed, balances.today(), minimum);
+        DebtTermsRow first = DebtTermsRow.startingWith(household.id(), minimum.amount());
+        first.enterApr(apr);
         debt.heldAt(card.id());
         debt.takeBalanceFromAccount();
 
-        requireWithinDegreesOfFreedom(debt);
-        requireDeterminedAtCreation(debt);
+        requireWithinDegreesOfFreedom(first);
+        requireDeterminedAtCreation(first);
+        termHistory.mirror(debt, first);
         Debt saved = save(debt);
-        requireSolvableTerms(saved);
+        termHistory.writeFirst(saved, first);
+        requireSolvableTerms(saved, first);
         log.info(
                 "card added to the debt plan householdId={} debtId={} accountId={} byUserId={}",
                 household.id(),
@@ -401,6 +421,25 @@ public class DebtService {
         requireCurrentVersion(debt.version(), changes.version());
         requireNotSettled(debt);
 
+        // The dated terms are changed on a copy of the row in force in the month the change starts
+        // in (ADR-0056); an older client names no month, so its edit starts this one and never
+        // touches an earlier month.
+        YearMonth currentMonth = YearMonth.from(balances.today());
+        YearMonth from =
+                changes.effectiveMonth() == null
+                        ? currentMonth
+                        : CalendarRange.within(changes.effectiveMonth(), "effectiveMonth");
+        if (changes.effectiveMonth() != null && !mentionsDatedTerms(changes)) {
+            // Refused rather than ignored, as a bill's effectiveFrom is: the household would
+            // believe it had scheduled a change.
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "send the terms that take effect",
+                    Map.of("field", "effectiveMonth"));
+        }
+        DebtTermsRow base = termHistory.inForce(debt, from);
+        DebtTermsRow draft = DebtTermsRow.copyFrom(base, from);
+
         if (changes.name() != null) {
             debt.rename(changes.name());
         }
@@ -418,12 +457,13 @@ public class DebtService {
             case Change.SetTo<String> named -> debt.servicedBy(named.value());
         }
         if (changes.minimumPayment() != null) {
-            debt.setMinimumPayment(
+            draft.setMinimumPayment(
                     AmountText.parse(
-                            changes.minimumPayment(),
-                            currency,
-                            AmountText.Sign.NOT_NEGATIVE,
-                            "minimumPayment"));
+                                    changes.minimumPayment(),
+                                    currency,
+                                    AmountText.Sign.NOT_NEGATIVE,
+                                    "minimumPayment")
+                            .amount());
         }
         switch (changes.originalBalance()) {
             case Change.Unchanged<String> ignored -> {
@@ -439,7 +479,7 @@ public class DebtService {
                                     "originalBalance"));
         }
 
-        boolean termsTouched = applyTerms(debt, changes, currency);
+        boolean termsTouched = applyTerms(draft, changes, currency);
 
         if (debt.isBalanceFromAccount()
                 && (!(changes.accountId() instanceof Change.Unchanged<UUID>)
@@ -489,15 +529,22 @@ public class DebtService {
             case Change.Cleared<String> ignored -> debt.payAt(null);
             case Change.SetTo<String> url -> debt.payAt(url.value());
         }
-        applyOptional(debt, changes.optional(), currency);
+        applyOptional(debt, draft, changes.optional(), currency);
 
-        requireWithinDegreesOfFreedom(debt);
+        requireWithinDegreesOfFreedom(draft);
+        boolean termsWritten = termHistory.replaceFrom(debt, from, base, draft);
+        if (termsWritten) {
+            // The version must move although only terms rows may have changed, or a writer
+            // holding the old one would be let through.
+            debt.touch();
+        }
         Debt saved = save(debt);
-        if (termsTouched) {
-            // Only when the terms moved. A debt whose balance has fallen past its entered horizon
-            // can be legitimately unsolvable, and refusing to rename it would make the row
-            // unmaintainable.
-            requireSolvableTerms(saved);
+        if (termsTouched && !from.isAfter(currentMonth)) {
+            // Only when the terms moved, and only when they apply now: a change scheduled for a
+            // later month is checked against the balance of a month that has not come. A debt
+            // whose balance has fallen past its entered horizon can be legitimately unsolvable,
+            // and refusing to rename it would make the row unmaintainable.
+            requireSolvableTerms(saved, draft);
         }
         log.info(
                 "debt updated householdId={} debtId={} byUserId={}",
@@ -728,7 +775,7 @@ public class DebtService {
                 pace.points(),
                 atMinimum.points(),
                 Math.max(pace.stride(), atMinimum.stride()),
-                terms.payment() != null && terms.payment().equals(facts.debt().minimumPayment()),
+                terms.payment() != null && terms.payment().equals(facts.terms().minimumPayment()),
                 saved,
                 beforeAfter);
     }
@@ -775,14 +822,23 @@ public class DebtService {
         if (!facts.balance().isPositive()) {
             return BalanceSeries.Series.empty();
         }
+        MonthlyTerms monthly = facts.monthly();
         Projection projection =
-                balances.solver()
-                        .project(
-                                facts.balance(),
-                                facts.apr(),
-                                facts.debt().minimumPayment(),
-                                facts.firstPaymentMonth(),
-                                facts.firstMonth());
+                monthly.changesAfter(facts.currentMonth())
+                        ? balances.solver()
+                                .project(
+                                        facts.balance(),
+                                        monthly::aprIn,
+                                        monthly::minimumIn,
+                                        facts.firstPaymentMonth(),
+                                        facts.firstMonth())
+                        : balances.solver()
+                                .project(
+                                        facts.balance(),
+                                        facts.apr(),
+                                        facts.terms().minimumPayment(),
+                                        facts.firstPaymentMonth(),
+                                        facts.firstMonth());
         if (projection instanceof Projection.Cleared cleared) {
             return BalanceSeries.of(
                     facts.firstPaymentMonth(),
@@ -816,7 +872,7 @@ public class DebtService {
                 facts.aprDerivable() ? facts.apr() : null,
                 facts.aprSource(),
                 facts.aprDerivable(),
-                debt.minimumPayment(),
+                facts.terms().minimumPayment(),
                 debt.originalBalance().orElse(null),
                 paidOff,
                 progressPercent(debt.originalBalance().orElse(null), facts.balance()),
@@ -848,17 +904,18 @@ public class DebtService {
                 debt.isArchived(),
                 debt.paidOffAt().orElse(null),
                 facts.paymentCount(),
-                debt.escrowPerPayment().orElse(null),
-                debt.insurancePerPayment().orElse(null),
-                debt.feesPerPayment().orElse(null),
-                debt.extraPerMonth().orElse(null),
+                facts.terms().escrowPerPayment().orElse(null),
+                facts.terms().insurancePerPayment().orElse(null),
+                facts.terms().feesPerPayment().orElse(null),
+                facts.terms().extraPerMonth().orElse(null),
                 debt.billSplitConfirmed(),
                 facts.own().split(),
-                debt.originalTermMonths().orElse(null),
+                facts.terms().originalTermMonths().orElse(null),
                 OriginationCheck.of(facts),
                 debt.noRollOver(),
                 allocation == null ? null : allocation.payoffMonth(),
                 allocation == null ? null : allocation.rollOver(),
+                facts.monthly().nextChangeAfter(facts.currentMonth()).orElse(null),
                 debt.version());
     }
 
@@ -878,10 +935,14 @@ public class DebtService {
      * </ol>
      */
     private Terms terms(DebtFacts facts, PlanAllocation allocation) {
-        Debt debt = facts.debt();
+        DebtTermsInForce held = facts.terms();
         Money balance = facts.balance();
-        Money entered = debt.payment().orElse(null);
-        Horizon horizon = DebtBalanceService.horizonOf(debt, facts.firstPaymentMonth());
+        Money entered = held.payment().orElse(null);
+        Horizon horizon = DebtBalanceService.horizonOf(held, facts.firstPaymentMonth());
+        // A change of terms scheduled for a later month is read month by month (ADR-0056); with
+        // none, the recurrence below is the one it always was.
+        MonthlyTerms monthly = facts.monthly();
+        boolean dated = monthly.changesAfter(facts.currentMonth());
 
         if (!balance.isPositive()) {
             // Nothing to project: a settled or overpaid debt has no horizon, and its payment is
@@ -889,9 +950,9 @@ public class DebtService {
             return new Terms(
                     entered,
                     entered == null ? TermSource.FROM_PLAN : TermSource.ENTERED,
-                    debt.monthsLeft().orElse(null),
-                    debt.payoffMonth().orElse(null),
-                    debt.hasEnteredHorizon() ? TermSource.ENTERED : TermSource.SOLVED,
+                    held.monthsLeft().orElse(null),
+                    held.payoffMonth().orElse(null),
+                    held.hasEnteredHorizon() ? TermSource.ENTERED : TermSource.SOLVED,
                     null,
                     null,
                     List.of());
@@ -899,14 +960,22 @@ public class DebtService {
 
         if (entered != null && horizon != null) {
             Projection projection =
-                    balances.solver()
-                            .project(
-                                    balance,
-                                    facts.apr(),
-                                    entered,
-                                    facts.firstPaymentMonth(),
-                                    facts.firstMonth());
-            return horizonEntered(debt, entered, TermSource.ENTERED, projection);
+                    dated
+                            ? balances.solver()
+                                    .project(
+                                            balance,
+                                            monthly::aprIn,
+                                            month -> monthly.paymentIn(month).orElse(entered),
+                                            facts.firstPaymentMonth(),
+                                            facts.firstMonth())
+                            : balances.solver()
+                                    .project(
+                                            balance,
+                                            facts.apr(),
+                                            entered,
+                                            facts.firstPaymentMonth(),
+                                            facts.firstMonth());
+            return horizonEntered(held, entered, TermSource.ENTERED, projection);
         }
         if (horizon != null) {
             TermsSolution solution =
@@ -921,7 +990,7 @@ public class DebtService {
             return switch (solution) {
                 case TermsSolution.Solved solved ->
                         horizonEntered(
-                                debt,
+                                held,
                                 solved.terms().payment(),
                                 TermSource.SOLVED,
                                 solved.projection());
@@ -929,8 +998,8 @@ public class DebtService {
                         new Terms(
                                 null,
                                 TermSource.SOLVED,
-                                debt.monthsLeft().orElse(null),
-                                debt.payoffMonth().orElse(null),
+                                held.monthsLeft().orElse(null),
+                                held.payoffMonth().orElse(null),
                                 TermSource.ENTERED,
                                 null,
                                 ErrorCode.TERMS_UNSOLVABLE.code(),
@@ -941,37 +1010,65 @@ public class DebtService {
         Money paying = entered;
         TermSource payingSource = TermSource.ENTERED;
         Function<YearMonth, Money> byMonth = null;
+        Money planShare = allocation == null ? Money.zero(held.currency()) : allocation.planExtra();
         if (paying == null) {
             // From the plan, and the minimum where the plan has no order to give — the debt is
             // not in the ladder, or the ladder pays nothing at all.
-            paying = allocation == null ? debt.minimumPayment() : allocation.monthlyAmount();
+            paying = allocation == null ? held.minimumPayment() : allocation.monthlyAmount();
             payingSource = TermSource.FROM_PLAN;
             OwnPayments own = facts.own();
             if (!own.isMinimumOnly()) {
                 // Paid on its bill's dates, or with its own extra (ADR-0047): its own payment in
                 // each month, plus the plan's share, which is the same every month.
-                Money planShare =
-                        allocation == null ? Money.zero(debt.currency()) : allocation.planExtra();
-                byMonth = month -> own.paymentIn(month).plus(planShare);
+                byMonth = month -> monthly.ownIn(month).paymentIn(month).plus(planShare);
                 paying = byMonth.apply(facts.firstPaymentMonth());
             }
         }
+        if (dated) {
+            // Each month pays what that month's terms say: an entered payment, the debt's own
+            // payment with the plan's share, or the allocation moved by what the minimum moved.
+            Money standing = paying;
+            Money minimumNow = held.minimumPayment();
+            Money zero = Money.zero(held.currency());
+            byMonth =
+                    month -> {
+                        Optional<Money> enteredThen = monthly.paymentIn(month);
+                        if (enteredThen.isPresent()) {
+                            return enteredThen.get();
+                        }
+                        OwnPayments own = monthly.ownIn(month);
+                        if (own.isMinimumOnly() && facts.own().isMinimumOnly()) {
+                            Money moved = standing.plus(own.minimum().minus(minimumNow));
+                            return moved.isNegative() ? zero : moved;
+                        }
+                        return own.paymentIn(month).plus(planShare);
+                    };
+            paying = byMonth.apply(facts.firstPaymentMonth());
+        }
         Projection projection =
-                byMonth == null
+                dated
                         ? balances.solver()
                                 .project(
                                         balance,
-                                        facts.apr(),
-                                        paying,
-                                        facts.firstPaymentMonth(),
-                                        facts.firstMonth())
-                        : balances.solver()
-                                .project(
-                                        balance,
-                                        facts.apr(),
+                                        monthly::aprIn,
                                         byMonth,
                                         facts.firstPaymentMonth(),
-                                        facts.firstMonth());
+                                        facts.firstMonth())
+                        : byMonth == null
+                                ? balances.solver()
+                                        .project(
+                                                balance,
+                                                facts.apr(),
+                                                paying,
+                                                facts.firstPaymentMonth(),
+                                                facts.firstMonth())
+                                : balances.solver()
+                                        .project(
+                                                balance,
+                                                facts.apr(),
+                                                byMonth,
+                                                facts.firstPaymentMonth(),
+                                                facts.firstMonth());
         if (projection instanceof Projection.Cleared cleared) {
             return new Terms(
                     paying,
@@ -996,9 +1093,9 @@ public class DebtService {
 
     /** The two cases where the household entered the horizon, so both faces are reported. */
     private static Terms horizonEntered(
-            Debt debt, Money paying, TermSource payingSource, Projection projection) {
-        Integer monthsLeft = debt.monthsLeft().orElse(null);
-        YearMonth payoffMonth = debt.payoffMonth().orElse(null);
+            DebtTermsInForce held, Money paying, TermSource payingSource, Projection projection) {
+        Integer monthsLeft = held.monthsLeft().orElse(null);
+        YearMonth payoffMonth = held.payoffMonth().orElse(null);
         if (projection instanceof Projection.Cleared cleared) {
             return new Terms(
                     paying,
@@ -1042,6 +1139,7 @@ public class DebtService {
     private static DebtFigures figures(
             List<DebtFacts> facts,
             Currency base,
+            YearMonth month,
             Set<UUID> billsAlreadyCounted,
             Money planExtra,
             List<MonthTerm.NotCounted> archived) {
@@ -1066,7 +1164,10 @@ public class DebtService {
                 continue;
             }
             owed = owed.plus(debt.balance());
-            minimums = minimums.plus(debt.debt().minimumPayment());
+            // The minimum the row in force in this month says (ADR-0056): a past month keeps the
+            // minimum it had, and next January's change does not touch this one.
+            Money minimum = debt.monthly().minimumIn(month);
+            minimums = minimums.plus(minimum);
             // "In bills" means THIS MONTH'S BILLS TERM ACTUALLY CARRIED IT — not that the debt
             // names a bill. Retired, yearly-and-not-due, and skipped all leave the link in place
             // while contributing nothing to the total, and treating the debt as covered would
@@ -1074,14 +1175,9 @@ public class DebtService {
             UUID carriedBy =
                     debt.debt().billId().filter(billsAlreadyCounted::contains).orElse(null);
             if (carriedBy == null) {
-                notInBills = notInBills.plus(debt.debt().minimumPayment());
+                notInBills = notInBills.plus(minimum);
             }
-            shares.add(
-                    new DebtFigures.Share(
-                            debt.id(),
-                            debt.debt().name(),
-                            debt.debt().minimumPayment(),
-                            carriedBy));
+            shares.add(new DebtFigures.Share(debt.id(), debt.debt().name(), minimum, carriedBy));
         }
         shares.sort(
                 Comparator.comparing(
@@ -1096,30 +1192,31 @@ public class DebtService {
      * The optional figures (ADR-0047). After the bill link, because linking another bill asks for
      * its split again: giving a part, or saying the split is confirmed, answers it.
      */
-    private static void applyOptional(Debt debt, OptionalTerms optional, Currency currency) {
+    private static void applyOptional(
+            Debt debt, DebtTermsRow terms, OptionalTerms optional, Currency currency) {
         boolean answered =
                 applyAmount(
                                 optional.escrowPerPayment(),
                                 "escrowPerPayment",
                                 currency,
-                                debt::setEscrowPerPayment)
+                                terms::setEscrowPerPayment)
                         | applyAmount(
                                 optional.insurancePerPayment(),
                                 "insurancePerPayment",
                                 currency,
-                                debt::setInsurancePerPayment)
+                                terms::setInsurancePerPayment)
                         | applyAmount(
                                 optional.feesPerPayment(),
                                 "feesPerPayment",
                                 currency,
-                                debt::setFeesPerPayment);
-        applyAmount(optional.extraPerMonth(), "extraPerMonth", currency, debt::setExtraPerMonth);
+                                terms::setFeesPerPayment);
+        applyAmount(optional.extraPerMonth(), "extraPerMonth", currency, terms::setExtraPerMonth);
         switch (optional.originalTermMonths()) {
             case Change.Unchanged<Integer> ignored -> {
                 // Not mentioned.
             }
-            case Change.Cleared<Integer> ignored -> debt.setOriginalTermMonths(null);
-            case Change.SetTo<Integer> term -> debt.setOriginalTermMonths(term.value());
+            case Change.Cleared<Integer> ignored -> terms.setOriginalTermMonths(null);
+            case Change.SetTo<Integer> term -> terms.setOriginalTermMonths(term.value());
         }
         if (optional.noRollOver() != null) {
             debt.takeNoRollOver(optional.noRollOver());
@@ -1136,7 +1233,7 @@ public class DebtService {
             Change<String> change,
             String field,
             Currency currency,
-            java.util.function.Consumer<Money> set) {
+            java.util.function.Consumer<BigDecimal> set) {
         switch (change) {
             case Change.Unchanged<String> ignored -> {
                 return false;
@@ -1145,7 +1242,11 @@ public class DebtService {
             case Change.SetTo<String> value ->
                     set.accept(
                             AmountText.parse(
-                                    value.value(), currency, AmountText.Sign.NOT_NEGATIVE, field));
+                                            value.value(),
+                                            currency,
+                                            AmountText.Sign.NOT_NEGATIVE,
+                                            field)
+                                    .amount());
         }
         return true;
     }
@@ -1174,7 +1275,7 @@ public class DebtService {
      *
      * @return whether any of them moved, which is what decides if the result has to solve
      */
-    private boolean applyTerms(Debt debt, DebtChanges changes, Currency currency) {
+    private boolean applyTerms(DebtTermsRow debt, DebtChanges changes, Currency currency) {
         boolean touched = false;
         switch (changes.apr()) {
             case Change.Unchanged<String> ignored -> {
@@ -1200,7 +1301,8 @@ public class DebtService {
             case Change.SetTo<String> made -> {
                 debt.enterPayment(
                         AmountText.parse(
-                                made.value(), currency, AmountText.Sign.POSITIVE, "payment"));
+                                        made.value(), currency, AmountText.Sign.POSITIVE, "payment")
+                                .amount());
                 touched = true;
             }
         }
@@ -1228,7 +1330,7 @@ public class DebtService {
         return touched;
     }
 
-    private static void enterHorizon(Debt debt, Integer monthsLeft, YearMonth payoffMonth) {
+    private static void enterHorizon(DebtTermsRow debt, Integer monthsLeft, YearMonth payoffMonth) {
         if (monthsLeft != null && payoffMonth != null) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -1249,7 +1351,7 @@ public class DebtService {
      * computed one. {@code ck_debts_degrees_of_freedom} says the same thing where no caller can
      * bypass it, and {@link #save} turns its violation into this same answer.
      */
-    private static void requireWithinDegreesOfFreedom(Debt debt) {
+    private static void requireWithinDegreesOfFreedom(DebtTermsRow debt) {
         if (debt.isOverDetermined()) {
             throw new InvalidRequestException(
                     ErrorCode.TERMS_OVER_DETERMINED,
@@ -1271,7 +1373,7 @@ public class DebtService {
      * to the minimum — which is what makes onboarding's three fields (balance, APR, minimum) a
      * complete debt.
      */
-    private static void requireDeterminedAtCreation(Debt debt) {
+    private static void requireDeterminedAtCreation(DebtTermsRow debt) {
         if (debt.apr().isEmpty() && !(debt.payment().isPresent() && debt.hasEnteredHorizon())) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -1287,8 +1389,10 @@ public class DebtService {
      * payment that clears at every rate. Distinct from {@code never-clears}, which is a term set
      * that is <b>accepted and stored</b> with its projection reported absent.
      */
-    private void requireSolvableTerms(Debt debt) {
-        DebtFacts facts = balances.factsFor(debt);
+    private void requireSolvableTerms(Debt saved, DebtTermsRow row) {
+        DebtFacts facts = balances.factsFor(saved);
+        // The terms just written, as money: the row in force now is this one wherever this runs.
+        DebtTermsInForce debt = new DebtTermsInForce(saved.currency(), row);
         YearMonth firstPaymentMonth = facts.firstPaymentMonth();
         if (debt.payoffMonth().isPresent()
                 && !Horizon.isSolvableSpan(debt.payoffMonth().orElseThrow(), firstPaymentMonth)) {
@@ -1434,13 +1538,28 @@ public class DebtService {
         }
     }
 
+    /** Whether the change names any field a month dates (ADR-0056). */
+    private static boolean mentionsDatedTerms(DebtChanges changes) {
+        OptionalTerms optional = changes.optional();
+        return changes.minimumPayment() != null
+                || !(changes.apr() instanceof Change.Unchanged<String>)
+                || !(changes.payment() instanceof Change.Unchanged<String>)
+                || !(changes.monthsLeft() instanceof Change.Unchanged<Integer>)
+                || !(changes.payoffMonth() instanceof Change.Unchanged<YearMonth>)
+                || !(optional.escrowPerPayment() instanceof Change.Unchanged<String>)
+                || !(optional.insurancePerPayment() instanceof Change.Unchanged<String>)
+                || !(optional.feesPerPayment() instanceof Change.Unchanged<String>)
+                || !(optional.extraPerMonth() instanceof Change.Unchanged<String>)
+                || !(optional.originalTermMonths() instanceof Change.Unchanged<Integer>);
+    }
+
     /**
      * A settled debt takes no new terms.
      *
      * <p>Confirming a balance is the way back: it is the one write that reopens one, because a
      * correction is a household saying the balance came back rather than editing a plan.
      */
-    private static void requireNotSettled(Debt debt) {
+    static void requireNotSettled(Debt debt) {
         if (debt.isPaidOff()) {
             throw new ConflictException(
                     ErrorCode.DEBT_PAID_OFF,

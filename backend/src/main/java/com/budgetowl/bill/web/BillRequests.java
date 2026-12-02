@@ -117,8 +117,23 @@ public final class BillRequests {
 
         private boolean startDateMentioned;
 
+        /**
+         * The first due date a change to the amount applies to (ADR-0056). Absent is today, so an
+         * app that predates it never re-prices an occurrence before this one. Refused with no
+         * amount change beside it, rather than silently ignored.
+         */
+        private LocalDate effectiveFrom;
+
         /** Required: optimistic locking only works if the caller says which version it read. */
         @NotNull private Long version;
+
+        public void setEffectiveFrom(LocalDate effectiveFrom) {
+            this.effectiveFrom = effectiveFrom;
+        }
+
+        public LocalDate effectiveFrom() {
+            return effectiveFrom;
+        }
 
         public void setStartDate(LocalDate startDate) {
             this.startDate = startDate;

@@ -47,6 +47,8 @@ public final class DebtResponses {
      * @param monthsLeft and {@code payoffMonth} null together with {@code projectionReason} set —
      *     {@code never-clears} is a fact about the terms, not a fault in them
      * @param rung null for a debt that is not in the ladder: archived, settled, or at zero
+     * @param nextTermsChange the month ({@code "2027-01"}) of the next change of terms already
+     *     scheduled, or null (ADR-0056). The terms above are the current month's
      */
     public record DebtResponse(
             UUID id,
@@ -100,7 +102,8 @@ public final class DebtResponses {
             OriginationCheckResponse originationCheck,
             boolean noRollOver,
             String planPayoffMonth,
-            RollOverResponse rollOver) {
+            RollOverResponse rollOver,
+            String nextTermsChange) {
 
         static DebtResponse of(DebtView debt) {
             return new DebtResponse(
@@ -155,13 +158,61 @@ public final class DebtResponses {
                     OriginationCheckResponse.of(debt.originationCheck()),
                     debt.noRollOver(),
                     month(debt.planPayoffMonth()),
-                    RollOverResponse.of(debt.rollOver()));
+                    RollOverResponse.of(debt.rollOver()),
+                    month(debt.nextTermsChange()));
         }
 
         /** Redacted: a generated one is the name, the servicer, the balance and the rate. */
         @Override
         public String toString() {
             return "DebtResponse[id=" + id + "]";
+        }
+    }
+
+    /**
+     * One row of a debt's history of terms (ADR-0056): every dated field as it stands from {@code
+     * effectiveMonth}. Months are {@code "2027-01"} strings; amounts and the rate are strings on
+     * the wire like everywhere in this API.
+     *
+     * @param effectiveMonth null for the first row, which has always applied
+     * @param apr null when the rate is solved
+     */
+    public record DebtTermsRowResponse(
+            UUID id,
+            String effectiveMonth,
+            BigDecimal apr,
+            BigDecimal minimumPayment,
+            BigDecimal payment,
+            Integer monthsLeft,
+            String payoffMonth,
+            Integer originalTermMonths,
+            BigDecimal escrowPerPayment,
+            BigDecimal insurancePerPayment,
+            BigDecimal feesPerPayment,
+            BigDecimal extraPerMonth,
+            String currency) {
+
+        static DebtTermsRowResponse of(com.budgetowl.debt.service.DebtTermsRowView row) {
+            return new DebtTermsRowResponse(
+                    row.id(),
+                    month(row.effectiveMonth()),
+                    row.apr(),
+                    plainAmount(row.minimumPayment()),
+                    plainAmount(row.payment()),
+                    row.monthsLeft(),
+                    month(row.payoffMonth()),
+                    row.originalTermMonths(),
+                    plainAmount(row.escrowPerPayment()),
+                    plainAmount(row.insurancePerPayment()),
+                    plainAmount(row.feesPerPayment()),
+                    plainAmount(row.extraPerMonth()),
+                    row.minimumPayment().currency().getCurrencyCode());
+        }
+
+        /** Redacted: a rate and a payment are somebody's debt. */
+        @Override
+        public String toString() {
+            return "DebtTermsRowResponse[id=" + id + "]";
         }
     }
 
