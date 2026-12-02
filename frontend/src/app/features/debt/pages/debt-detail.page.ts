@@ -7,9 +7,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiError, asApiError } from '../../../core/api-error';
@@ -67,6 +66,7 @@ import {
   heldFlat,
   savedReasonKey,
 } from '../data/debt.models';
+import { DEBT_TABS, DebtTab, DebtTabService, isDebtTab } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
 
 /** A translated sentence waiting for its parameters — the template does no logic. */
@@ -159,11 +159,20 @@ export class DebtDetailPage {
   private readonly billsService = inject(BillsService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
+  private readonly router = inject(Router);
+  private readonly remembered = inject(DebtTabService);
+  private readonly route = inject(ActivatedRoute);
 
   /** The route takes the debt's **id**, not a slug: a slug would leak the name into logs. */
   private readonly id = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
+    this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
     { initialValue: '' },
+  );
+
+  /** The `tab` query parameter as written in the URL — possibly absent, possibly nonsense. */
+  private readonly tabParam = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('tab'))),
+    { initialValue: null },
   );
 
   protected readonly loading = signal(true);
@@ -224,6 +233,80 @@ export class DebtDetailPage {
   protected readonly splitEscrow = signal('');
   protected readonly splitInsurance = signal('');
   protected readonly splitFees = signal('');
+
+  /** *"£6,180.00 owed · Gone by May 2052"* — the header's summary, in the debt's own terms. */
+  protected readonly summary = computed<Said | null>(() => {
+    const debt = this.debt();
+    if (!debt) {
+      return null;
+    }
+    const amount = this.i18n.formatMoney(debt.balance, debt.currency);
+    if (debt.payoffMonth) {
+      return said('debt.detail.summary', {
+        amount,
+        month: this.i18n.formatMonth(debt.payoffMonth),
+      });
+    }
+    return debt.projectionReason === 'never-clears'
+      ? said('debt.detail.summaryNever', { amount, reason: this.i18n.t('debt.term.neverClears') })
+      : said('debt.detail.summaryOwed', { amount });
+  });
+
+  /** The Schedule tab exists only when there is something to put in it. */
+  private readonly hasSchedule = computed(
+    () => this.saved().length > 0 || this.scheduleNote() !== null,
+  );
+
+  protected readonly tabs = computed<readonly { id: DebtTab; label: MessageKey }[]>(() =>
+    DEBT_TABS.filter((tab) => tab !== 'schedule' || this.hasSchedule()).map((id) => ({
+      id,
+      label: `debt.detail.tabs.${id}` as MessageKey,
+    })),
+  );
+
+  /** URL first, then the tab last chosen this session, else Overview; hidden or unknown too. */
+  protected readonly tab = computed<DebtTab>(() => {
+    const param = this.tabParam();
+    const wanted = isDebtTab(param) ? param : this.remembered.last();
+    return wanted !== null && this.tabs().some((one) => one.id === wanted) ? wanted : 'overview';
+  });
+
+  protected async selectTab(tab: DebtTab): Promise<void> {
+    this.remembered.last.set(tab);
+    await this.router.navigate([], {
+      queryParams: { tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    // The shell moves focus to <main> after every navigation (so a screen reader lands on the new
+    // page). A tab change is not a new page: put focus back where the person is working.
+    document.getElementById(`debt-tab-${tab}`)?.focus({ preventScroll: true });
+  }
+
+  /** WAI-ARIA tabs: arrows wrap, Home/End jump, and moving focus activates. */
+  protected onTabKey(event: KeyboardEvent): void {
+    const ids = this.tabs().map((one) => one.id);
+    const at = ids.indexOf(this.tab());
+    let to: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        to = (at + 1) % ids.length;
+        break;
+      case 'ArrowLeft':
+        to = (at - 1 + ids.length) % ids.length;
+        break;
+      case 'Home':
+        to = 0;
+        break;
+      case 'End':
+        to = ids.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    void this.selectTab(ids[to]);
+  }
 
   /** *"Gone by May 2052 on its own payment · April 2035 in your plan (roll-over from Dec 2030)"*. */
   protected readonly bothDates = computed<Said | null>(() => {

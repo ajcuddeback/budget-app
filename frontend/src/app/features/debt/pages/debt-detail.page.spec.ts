@@ -1,7 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  ParamMap,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { HouseholdRole } from '../../../core/auth.models';
@@ -21,6 +27,7 @@ import { Asset } from '../../assets/data/asset.models';
 import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { Debt, DebtDetail, DebtPayment, Schedule, SeriesPoint } from '../data/debt.models';
+import { DebtTabService } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
 import { DebtDetailPage } from './debt-detail.page';
 
@@ -149,6 +156,8 @@ const ACCOUNT = {
 
 describe('DebtDetailPage', () => {
   let auth: FakeAuth;
+  let tabs: BehaviorSubject<ParamMap>;
+  let navigate: ReturnType<typeof vi.spyOn>;
   const debtsService = {
     list: vi.fn(),
     get: vi.fn(),
@@ -178,6 +187,7 @@ describe('DebtDetailPage', () => {
       schedule?: Schedule | null;
       siblings?: readonly Debt[];
       route?: { paramMap: BehaviorSubject<Map<string, string>> };
+      tab?: string;
     } = {},
   ): Promise<ComponentFixture<DebtDetailPage>> {
     auth = fakeAuth({
@@ -222,6 +232,10 @@ describe('DebtDetailPage', () => {
       of({ content: secured, page: 0, size: 1, totalElements: secured.length, totalPages: 1 }),
     );
 
+    // The URL's query string, as the page reads it. Selecting a tab navigates; the fake router
+    // below writes the result back here the way the real one would.
+    tabs = new BehaviorSubject(convertToParamMap(options.tab ? { tab: options.tab } : {}));
+
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -235,12 +249,19 @@ describe('DebtDetailPage', () => {
         { provide: AssetsService, useValue: assetsService },
         {
           provide: ActivatedRoute,
-          useValue: (options.route ?? {
-            paramMap: of(new Map([['id', 'deb-0001']])),
-          }) as unknown as ActivatedRoute,
+          useValue: {
+            ...(options.route ?? { paramMap: of(new Map([['id', 'deb-0001']])) }),
+            queryParamMap: tabs,
+          } as unknown as ActivatedRoute,
         },
       ],
     });
+    navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigate')
+      .mockImplementation((_commands, extras) => {
+        tabs.next(convertToParamMap({ tab: String(extras?.queryParams?.['tab']) }));
+        return Promise.resolve(true);
+      });
     await TestBed.inject(I18nService).use('en-GB');
     const fixture = TestBed.createComponent(DebtDetailPage);
     await settle(fixture);
@@ -249,6 +270,18 @@ describe('DebtDetailPage', () => {
 
   const text = (fixture: ComponentFixture<DebtDetailPage>): string =>
     (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+  /** Selects a tab the way a person does: by clicking it. */
+  async function openTab(fixture: ComponentFixture<DebtDetailPage>, name: string): Promise<void> {
+    const tab = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]'),
+    ).find((one) => one.textContent?.trim() === name);
+    if (!tab) {
+      throw new Error(`no tab named ${name}`);
+    }
+    tab.click();
+    await settle(fixture);
+  }
 
   const cellFor = (fixture: ComponentFixture<DebtDetailPage>, label: string): HTMLElement => {
     const found = Array.from(
@@ -303,7 +336,8 @@ describe('DebtDetailPage', () => {
   it('tags what it worked out, names what the plan assigned, and leaves your own word unmarked', () => {
     // Three labels, not two. This is the whole point of the panel: a figure the app worked out
     // must never be mistaken for one the household asserted.
-    return render().then((fixture) => {
+    return render().then(async (fixture) => {
+      await openTab(fixture, 'Terms');
       expect(cellFor(fixture, 'Annual rate').querySelector('.tag')).toBeNull();
       expect(cellFor(fixture, 'Balance now').querySelector('.tag')).toBeNull();
       expect(cellFor(fixture, 'Minimum payment').querySelector('.tag')).toBeNull();
@@ -324,6 +358,7 @@ describe('DebtDetailPage', () => {
 
   it('counts the panel from the panel, so the count cannot drift from the cells', async () => {
     const fixture = await render();
+    await openTab(fixture, 'Terms');
 
     // Entered: original balance, balance, rate, minimum. Solved: months left, payoff, interest.
     // The eighth cell comes from the plan and is neither — which is what makes the count add up.
@@ -332,6 +367,7 @@ describe('DebtDetailPage', () => {
 
   it('never marks the balance as solved, whatever else is', async () => {
     const fixture = await render();
+    await openTab(fixture, 'Terms');
 
     expect(cellFor(fixture, 'Balance now').querySelector('.tag')).toBeNull();
     expect(text(fixture)).toContain('The balance is never worked out from the other figures');
@@ -340,6 +376,7 @@ describe('DebtDetailPage', () => {
   it('says a rate is not available rather than printing 0%, and tags it with nothing', async () => {
     const noRate: Debt = { ...VISA, apr: null, aprDerivable: false, aprSource: 'SOLVED' };
     const fixture = await render({ detail: detailOf(noRate) });
+    await openTab(fixture, 'Terms');
 
     const cell = cellFor(fixture, 'Annual rate');
     expect(cell.textContent).toContain('Rate not available');
@@ -366,6 +403,7 @@ describe('DebtDetailPage', () => {
       }),
     });
 
+    await openTab(fixture, 'Schedule');
     expect(text(fixture)).toContain('Add the interest rate to see interest saved.');
     expect(text(fixture)).not.toContain('You save');
   });
@@ -380,9 +418,10 @@ describe('DebtDetailPage', () => {
       }),
     });
 
-    expect(cellFor(fixture, 'What it started at').textContent).toContain('Not recorded');
     expect(text(fixture)).toContain('No starting balance recorded');
     expect(text(fixture)).not.toContain('0% of');
+    await openTab(fixture, 'Terms');
+    expect(cellFor(fixture, 'What it started at').textContent).toContain('Not recorded');
   });
 
   it('labels the second line as the comparison, not as the plan', async () => {
@@ -419,6 +458,7 @@ describe('DebtDetailPage', () => {
 
   it('says how every payment got here, and tells a correction from a payment', async () => {
     const fixture = await render();
+    await openTab(fixture, 'Payments');
 
     const shown = text(fixture);
     expect(shown).toContain('You logged it');
@@ -442,6 +482,7 @@ describe('DebtDetailPage', () => {
       amount: '440.0000',
     };
     const fixture = await render({ payments: [CORRECTION, LOGGED, older] });
+    await openTab(fixture, 'Payments');
 
     const paid = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.history-table tbody tr'),
@@ -453,6 +494,7 @@ describe('DebtDetailPage', () => {
 
   it('explains an empty history rather than showing an empty table', async () => {
     const fixture = await render({ payments: [] });
+    await openTab(fixture, 'Payments');
 
     expect(text(fixture)).toContain('Nothing recorded against this one yet');
     expect((fixture.nativeElement as HTMLElement).querySelector('.history-table')).toBeNull();
@@ -463,13 +505,17 @@ describe('DebtDetailPage', () => {
     const root = fixture.nativeElement as HTMLElement;
 
     expect(text(fixture)).toContain('£6,180.00');
+    await openTab(fixture, 'Terms');
     expect(text(fixture)).toContain('22.9%');
+    await openTab(fixture, 'Payments');
     expect(text(fixture)).toContain('You logged it');
 
-    // Absent, not disabled-looking.
-    expect(Array.from(root.querySelectorAll('button')).map((b) => b.textContent?.trim())).toEqual(
-      [],
-    );
+    // Absent, not disabled-looking. The tabs are navigation, not controls that change anything.
+    expect(
+      Array.from(root.querySelectorAll('button:not([role="tab"])')).map((b) =>
+        b.textContent?.trim(),
+      ),
+    ).toEqual([]);
   });
 
   it('logs a payment with what was paid, the date and the account it left', async () => {
@@ -755,6 +801,7 @@ describe('DebtDetailPage', () => {
     buttonNamed(root, 'Confirm the balance').click();
     await settle(fixture);
 
+    await openTab(fixture, 'Terms');
     // It says the interest in between was added, which the designs' own figure forgot.
     expect(text(fixture)).toContain('3 months of £185.00 payments');
     expect(text(fixture)).toContain('interest in between was added');
@@ -834,9 +881,10 @@ describe('DebtDetailPage', () => {
       anchorDate: '2025-06-20',
     };
     const fixture = await render({ detail: detailOf(stale) });
+    expect(text(fixture)).toContain('last confirmed over a year ago');
+    await openTab(fixture, 'Terms');
 
     const shown = text(fixture);
-    expect(shown).toContain('last confirmed over a year ago');
     expect(shown).toContain('rather than a year of guesses');
     expect(shown).not.toMatch(/Confirmed 20 Jun 2025\./);
   });
@@ -874,6 +922,7 @@ describe('DebtDetailPage', () => {
       minimumPayment: '45.0000',
     };
     const fixture = await render({ detail: detailOf(estimated) });
+    await openTab(fixture, 'Terms');
 
     const shown = text(fixture);
     expect(shown).toContain('£1,196.64');
@@ -900,6 +949,7 @@ describe('DebtDetailPage', () => {
     expect(root.querySelector('.chart-legend')).toBeNull();
     expect(text(fixture)).toContain('There is no line to draw');
     expect(text(fixture)).toContain('the payment is less than the interest');
+    await openTab(fixture, 'Terms');
     // The terms panel says the same thing in its own cells rather than leaving them blank — and
     // the interest cell answers "how much", not "when".
     expect(cellFor(fixture, 'Gone by').textContent).toContain('Never, at this payment');
@@ -962,6 +1012,7 @@ describe('DebtDetailPage', () => {
     const fixture = await render({ detail: detailOf({ ...VISA, billPayment: BILL }) });
     const root = fixture.nativeElement as HTMLElement;
     debtsService.update.mockReturnValue(of(detailOf(VISA)));
+    await openTab(fixture, 'Terms');
 
     expect(text(fixture)).toContain(
       'Your £2,100.00 bill is £753.32 more than the £1,346.68 minimum. What is the rest?',
@@ -991,6 +1042,7 @@ describe('DebtDetailPage', () => {
         },
       }),
     });
+    await openTab(fixture, 'Terms');
 
     expect(text(fixture)).toContain('£2,100.00 payment: £1,500.00 to the loan (£153.32 extra).');
     expect(text(fixture)).toContain('The rest of each payment: £600.00 escrow.');
@@ -1015,6 +1067,7 @@ describe('DebtDetailPage', () => {
     });
     const root = fixture.nativeElement as HTMLElement;
 
+    await openTab(fixture, 'Terms');
     expect(text(fixture)).toContain('Extra each month: £160.41 from the bill + £0.00 on your own.');
     buttonNamed(root, 'Edit terms').click();
     await settle(fixture);
@@ -1099,6 +1152,7 @@ describe('DebtDetailPage', () => {
       },
     });
     const root = fixture.nativeElement as HTMLElement;
+    await openTab(fixture, 'Schedule');
 
     const year = root.querySelector('details.schedule-year');
     expect(year?.querySelector('summary')?.textContent).toContain(
@@ -1106,5 +1160,211 @@ describe('DebtDetailPage', () => {
     );
     expect(year?.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(text(fixture)).toContain('£14.10 of interest in all, gone by February 2027.');
+  });
+
+  // ------------------------------------------------------------------------------- tabs (#59)
+
+  const tabButtons = (fixture: ComponentFixture<DebtDetailPage>): HTMLButtonElement[] =>
+    Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    );
+
+  const selectedTab = (fixture: ComponentFixture<DebtDetailPage>): string | undefined =>
+    tabButtons(fixture)
+      .find((tab) => tab.getAttribute('aria-selected') === 'true')
+      ?.textContent?.trim();
+
+  const press = async (
+    fixture: ComponentFixture<DebtDetailPage>,
+    from: string,
+    key: string,
+  ): Promise<void> => {
+    const tab = tabButtons(fixture).find((one) => one.textContent?.trim() === from)!;
+    tab.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    await settle(fixture);
+  };
+
+  const SCHEDULE: Schedule = {
+    source: 'OWN',
+    currency: 'GBP',
+    payoffMonth: '2027-02',
+    totalInterest: '14.1000',
+    totalPaid: '1014.1000',
+    reason: null,
+    years: [],
+  };
+
+  it('opens on Overview, with the balance and the chart and nothing from the other tabs', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(selectedTab(fixture)).toBe('Overview');
+    expect(root.querySelector('#balance-heading')).not.toBeNull();
+    expect(root.querySelector('#over-time-heading')).not.toBeNull();
+    expect(root.querySelector('#history-heading')).toBeNull();
+    expect(root.querySelector('#terms-heading')).toBeNull();
+  });
+
+  it('opens the tab named in the URL', async () => {
+    const fixture = await render({ tab: 'payments' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(selectedTab(fixture)).toBe('Payments');
+    expect(root.querySelector('#history-heading')).not.toBeNull();
+    expect(root.querySelector('#balance-heading')).toBeNull();
+  });
+
+  it('falls back to Overview for a tab it does not know', async () => {
+    const fixture = await render({ tab: 'nonsense' });
+
+    expect(selectedTab(fixture)).toBe('Overview');
+  });
+
+  it('hides the Schedule tab when there is no schedule and nothing saved, and falls back from it', async () => {
+    const fixture = await render({ tab: 'schedule' });
+
+    expect(tabButtons(fixture).map((tab) => tab.textContent?.trim())).toEqual([
+      'Overview',
+      'Payments',
+      'Terms',
+    ]);
+    expect(selectedTab(fixture)).toBe('Overview');
+  });
+
+  it('shows the Schedule tab once there is a schedule', async () => {
+    const fixture = await render({ tab: 'schedule', schedule: SCHEDULE });
+
+    expect(tabButtons(fixture).map((tab) => tab.textContent?.trim())).toContain('Schedule');
+    expect(selectedTab(fixture)).toBe('Schedule');
+  });
+
+  it('writes the chosen tab into the URL by replacing the entry, keeping the rest of the query', async () => {
+    const fixture = await render();
+
+    await openTab(fixture, 'Terms');
+
+    expect(navigate).toHaveBeenCalledWith([], {
+      queryParams: { tab: 'terms' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    expect(selectedTab(fixture)).toBe('Terms');
+  });
+
+  it('moves and activates with the arrow keys, wrapping at both ends, and with Home and End', async () => {
+    const fixture = await render({ schedule: SCHEDULE });
+
+    await press(fixture, 'Overview', 'ArrowRight');
+    expect(selectedTab(fixture)).toBe('Payments');
+    await press(fixture, 'Payments', 'End');
+    expect(selectedTab(fixture)).toBe('Terms');
+    await press(fixture, 'Terms', 'ArrowRight');
+    expect(selectedTab(fixture)).toBe('Overview');
+    await press(fixture, 'Overview', 'ArrowLeft');
+    expect(selectedTab(fixture)).toBe('Terms');
+    await press(fixture, 'Terms', 'Home');
+    expect(selectedTab(fixture)).toBe('Overview');
+  });
+
+  it('moves focus with the arrow keys, not only the selection', async () => {
+    const fixture = await render();
+    document.body.appendChild(fixture.nativeElement as HTMLElement);
+
+    await press(fixture, 'Overview', 'ArrowRight');
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Payments');
+    (fixture.nativeElement as HTMLElement).remove();
+  });
+
+  it('wires the tabs to one labelled panel, with a roving tabindex', async () => {
+    const fixture = await render({ tab: 'terms' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    const list = root.querySelector('[role="tablist"]')!;
+    expect(list.getAttribute('aria-label')).toBe('Sections of this debt');
+    const panels = root.querySelectorAll('[role="tabpanel"]');
+    expect(panels).toHaveLength(1);
+    const panel = panels[0];
+    expect(panel.getAttribute('tabindex')).toBe('0');
+    for (const tab of tabButtons(fixture)) {
+      expect(tab.id).toBeTruthy();
+      expect(tab.getAttribute('aria-controls')).toBe(panel.id);
+      const selected = tab.getAttribute('aria-selected') === 'true';
+      expect(tab.getAttribute('tabindex')).toBe(selected ? '0' : '-1');
+    }
+    expect(panel.getAttribute('aria-labelledby')).toBe(
+      tabButtons(fixture).find((tab) => tab.textContent?.trim() === 'Terms')!.id,
+    );
+  });
+
+  it('uses the tab last chosen when the URL names none, and the URL when it does', async () => {
+    const first = await render();
+    await openTab(first, 'Payments');
+
+    // Another debt, same session: the service outlives the page, the URL has no tab.
+    const remembered = TestBed.inject(DebtTabService);
+    expect(remembered.last()).toBe('payments');
+    const second = TestBed.createComponent(DebtDetailPage);
+    await settle(second);
+    expect(selectedTab(second)).toBe('Payments');
+
+    // An explicit tab in the URL beats the remembered one.
+    tabs.next(convertToParamMap({ tab: 'terms' }));
+    await settle(second);
+    expect(selectedTab(second)).toBe('Terms');
+  });
+
+  it('keeps the tab when stepping to another debt', async () => {
+    const fixture = await render();
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.switcher a'),
+    );
+
+    // `preserve` carries the query string across, so the link itself names no tab to lose.
+    expect(links).toHaveLength(2);
+    expect(links.every((link) => !link.getAttribute('href')?.includes('tab='))).toBe(true);
+  });
+
+  it('puts the balance and the debt’s own payoff month in the header, whatever the tab', async () => {
+    const fixture = await render({ tab: 'terms' });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.summary')?.textContent?.trim(),
+    ).toBe('£6,180.00 owed · Gone by December 2027');
+  });
+
+  it('says a debt that never clears never clears, rather than naming a month', async () => {
+    const underwater: Debt = {
+      ...VISA,
+      payoffMonth: null,
+      monthsLeft: null,
+      totalInterestLeft: null,
+      projectionReason: 'never-clears',
+    };
+    const fixture = await render({
+      detail: detailOf(underwater, { pace: [], atMinimum: [], atMinimumIsTheSameLine: true }),
+    });
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.summary')?.textContent?.trim(),
+    ).toBe('£6,180.00 owed · Never, at this payment');
+  });
+
+  it('still opens the log sheet from any tab', async () => {
+    const fixture = await render({ tab: 'terms' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    buttonNamed(root, 'Log a payment').click();
+    await settle(fixture);
+
+    expect(root.querySelector('dialog')).not.toBeNull();
+  });
+
+  it('shows a VIEWER the tabs and still no control', async () => {
+    const fixture = await render({ role: 'VIEWER', tab: 'payments' });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(selectedTab(fixture)).toBe('Payments');
+    expect(root.querySelectorAll('button:not([role="tab"])')).toHaveLength(0);
   });
 });

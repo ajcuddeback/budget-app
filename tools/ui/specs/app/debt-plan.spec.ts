@@ -173,7 +173,7 @@ test.describe('one debt, as an owner', () => {
     page,
     ui,
   }) => {
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=terms');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Visa' })).toBeVisible();
 
@@ -214,12 +214,31 @@ test.describe('one debt, as an owner', () => {
     ui.noErrors();
   });
 
+  test('puts the sections in tabs, under a header that stays', async ({ page, ui }) => {
+    await page.goto('/debt-plan/deb-0001');
+
+    const tabs = page.getByRole('tablist', { name: 'Sections of this debt' });
+    await expect(tabs.getByRole('tab', { selected: true })).toHaveText('Overview');
+    await expect(page.getByText(/owed · /).first()).toBeVisible();
+
+    await tabs.getByRole('tab', { name: 'Overview' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.getByRole('tab', { name: 'Payments', selected: true })).toBeFocused();
+    await expect(page).toHaveURL(/tab=payments/);
+    await expect(page.getByRole('heading', { name: 'Payment history' })).toBeVisible();
+
+    await ui.shot('debt-detail-payments');
+    expect(await ui.a11y('one debt, payments tab')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
   test('asks what a bill above the minimum carries before counting any of it', async ({
     page,
     ui,
   }) => {
     await serveBalanceStates(page);
-    await page.goto('/debt-plan/deb-9003');
+    await page.goto('/debt-plan/deb-9003?tab=terms');
 
     await expect(page.getByText('What is the rest?')).toBeVisible();
     await expect(page.getByLabel('Escrow, each payment')).toBeVisible();
@@ -239,7 +258,7 @@ test.describe('one debt, as an owner', () => {
         body: JSON.stringify(DEMO_DEBT_SPLIT_ANSWERED),
       }),
     );
-    await page.goto('/debt-plan/deb-9003');
+    await page.goto('/debt-plan/deb-9003?tab=terms');
 
     await expect(page.getByText('to the loan')).toBeVisible();
     await expect(page.getByText('What is the rest?')).toHaveCount(0);
@@ -252,7 +271,7 @@ test.describe('one debt, as an owner', () => {
   });
 
   test('shows interest saved and the schedule, one year at a time', async ({ page, ui }) => {
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=schedule');
 
     await expect(page.getByRole('heading', { name: 'Interest: before and after' })).toBeVisible();
     const firstYear = page.locator('details.schedule-year').first();
@@ -286,7 +305,7 @@ test.describe('one debt, as an owner', () => {
     page,
     ui,
   }) => {
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=payments');
 
     const history = page.getByRole('region', { name: 'Payment history' });
     await expect(history).toContainText('You logged it');
@@ -299,7 +318,7 @@ test.describe('one debt, as an owner', () => {
     // pinned in `debt-detail.page.spec.ts`, where both structures can be inspected at once; here
     // what matters is that the two halves of the screen agree.
     await expect(history).toContainText('$6,180.00');
-    await expect(page.getByRole('region', { name: 'Balance now' })).toContainText('$6,180.00');
+    await expect(page.getByText('$6,180.00 owed')).toBeVisible();
 
     await ui.shot('debt-detail-history');
     await ui.noOverflow();
@@ -307,7 +326,7 @@ test.describe('one debt, as an owner', () => {
   });
 
   test('explains an empty history rather than showing an empty table', async ({ page, ui }) => {
-    await page.goto('/debt-plan/deb-0002');
+    await page.goto('/debt-plan/deb-0002?tab=payments');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Car loan' })).toBeVisible();
     await expect(page.getByText('Nothing recorded against this one yet')).toBeVisible();
@@ -403,7 +422,7 @@ test.describe('one debt, as an owner', () => {
 test.describe('one debt, as a viewer', () => {
   test('shows every figure and not one control', async ({ page, ui }) => {
     await mockApi(page, { session: 'viewer' });
-    await page.goto('/debt-plan/deb-0001');
+    await page.goto('/debt-plan/deb-0001?tab=payments');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Visa' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Payment history' })).toContainText(
@@ -522,6 +541,7 @@ test.describe('a balance nobody has confirmed lately', () => {
     await expect(balance).toContainText('$1,196.64');
     await expect(balance).toContainText('estimated — not confirmed');
 
+    await page.getByRole('tab', { name: 'Terms' }).click();
     const terms = page.getByRole('region', { name: 'Loan terms' });
     await expect(terms).toContainText('assuming the minimum was paid and the interest in between');
     await expect(terms).toContainText('$1,240.00');
@@ -582,14 +602,17 @@ test.describe('a balance nobody has confirmed lately', () => {
     await expect(balance).toContainText('$860.00');
     await expect(balance).toContainText('last confirmed over a year ago');
 
-    const terms = page.getByRole('region', { name: 'Loan terms' });
-    await expect(terms).toContainText('rather than a year of guesses');
-    await expect(terms).toContainText('A statement figure would put it right');
-
     // A payment that never covers the interest has no projection, so there is no line — and the
     // card says why rather than drawing an axis around an empty box.
     await expect(page.getByRole('img', { name: 'Balance over time' })).toHaveCount(0);
     await expect(page.getByText(/no line to draw/)).toBeVisible();
+    // The header says the same in one line, whatever tab is open.
+    await expect(page.getByText('$860.00 owed · Never, at this payment')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Terms' }).click();
+    const terms = page.getByRole('region', { name: 'Loan terms' });
+    await expect(terms).toContainText('rather than a year of guesses');
+    await expect(terms).toContainText('A statement figure would put it right');
     await expect(terms).toContainText('Never, at this payment');
 
     await ui.shot('debt-detail-stale');
