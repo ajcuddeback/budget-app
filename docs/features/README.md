@@ -47,6 +47,7 @@ A feature doc is the answer to "what is this supposed to do, and what did we alr
 | Money flow: how plans and accounts connect | Agreed — steps 1 and 2 shipped; step 3 next | [money-flow.md](money-flow.md) |
 | Home (dashboard): the month at a glance, web and phone | Agreed 2026-11-29 — first version, not built (#40) | [dashboard.md](dashboard.md) |
 | Assets and net worth, with opt-in live metal prices | Shipped — API, web, phone and user guide (#36) | [assets.md](assets.md) |
+| Net worth history: a daily line rebuilt from the data | Building (#69, 0.6.0) | [net-worth-history.md](net-worth-history.md) |
 | What's new (release notes from `CHANGELOG.md`), web and phone | Shipped — API, web, phone and user guide | [whats-new.md](whats-new.md) |
 | Owl chat (AI insights) | Planned | _not written_ |
 

@@ -79,3 +79,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0052](0052-the-debt-plans-extra-is-committed-and-comes-off-whats-left.md) | The debt plan's extra is committed money and comes off What's left | Accepted      | 2026-11-30 |
 | [0053](0053-today-is-read-in-the-instances-time-zone.md) | Today is read in the instance's time zone | Accepted      | 2026-12-01 |
 | [0054](0054-releases-are-tagged-by-ci-when-the-owner-merges-a-version-bump.md) | Releases are tagged by CI when the owner merges a version bump | Accepted      | 2026-12-01 |
+| [0055](0055-net-worth-history-is-rebuilt-from-the-data-and-stored-only-as-a-cache.md) | Net worth history is rebuilt from the data and stored only as a cache | Accepted      | 2026-12-02 |
