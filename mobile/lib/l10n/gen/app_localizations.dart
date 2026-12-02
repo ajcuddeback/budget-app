@@ -9314,6 +9314,12 @@ abstract class AppLocalizations {
   /// **'Assets {assets} · accounts {accounts} · debts {debts}'**
   String home_netWorth_parts(String assets, String accounts, String debts);
 
+  /// Web en.json "home.netWorth.sparkline".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth over the past year: {from} in {fromMonth} to {to} in {toMonth}'**
+  String home_netWorth_sparkline(String from, String fromMonth, String to, String toMonth);
+
   /// Mobile only (l10n/mobile.en.json "home.openCard").
   ///
   /// In en, this message translates to:
@@ -11418,6 +11424,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Net worth today'**
   String get netWorth_headlineLabel;
+
+  /// Web en.json "netWorth.history.body".
+  ///
+  /// In en, this message translates to:
+  /// **'Each day\'s closing figure, rebuilt from your accounts, debts and assets as they stand now.'**
+  String get netWorth_history_body;
+
+  /// Web en.json "netWorth.history.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'Your net worth history starts today. Check back tomorrow.'**
+  String get netWorth_history_empty;
+
+  /// Web en.json "netWorth.history.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth over time'**
+  String get netWorth_history_heading;
+
+  /// Web en.json "netWorth.history.line".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get netWorth_history_line;
+
+  /// Web en.json "netWorth.history.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get netWorth_history_month;
+
+  /// Web en.json "netWorth.history.range.all".
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get netWorth_history_range_all;
+
+  /// Web en.json "netWorth.history.range.label".
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get netWorth_history_range_label;
+
+  /// Web en.json "netWorth.history.range.oneYear".
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get netWorth_history_range_oneYear;
+
+  /// Web en.json "netWorth.history.range.threeMonths".
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get netWorth_history_range_threeMonths;
+
+  /// Web en.json "netWorth.history.said".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth: {from} in {fromMonth} to {to} in {toMonth}'**
+  String netWorth_history_said(String from, String fromMonth, String to, String toMonth);
+
+  /// Web en.json "netWorth.history.startsBalance".
+  ///
+  /// In en, this message translates to:
+  /// **'History starts {month}, when {name}\'s balance was first recorded.'**
+  String netWorth_history_startsBalance(String month, String name);
+
+  /// Web en.json "netWorth.history.startsValue".
+  ///
+  /// In en, this message translates to:
+  /// **'History starts {month}, when {name}\'s value was first recorded.'**
+  String netWorth_history_startsValue(String month, String name);
+
+  /// Web en.json "netWorth.history.value".
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get netWorth_history_value;
 
   /// Web en.json "netWorth.lede".
   ///

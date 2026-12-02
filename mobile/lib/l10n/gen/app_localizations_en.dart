@@ -5673,6 +5673,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String home_netWorth_sparkline(String from, String fromMonth, String to, String toMonth) {
+    return 'Net worth over the past year: $from in $fromMonth to $to in $toMonth';
+  }
+
+  @override
   String home_openCard(String name) {
     return 'Open $name';
   }
@@ -6905,6 +6910,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get netWorth_headlineLabel => 'Net worth today';
+
+  @override
+  String get netWorth_history_body =>
+      'Each day\'s closing figure, rebuilt from your accounts, debts and assets as they stand now.';
+
+  @override
+  String get netWorth_history_empty => 'Your net worth history starts today. Check back tomorrow.';
+
+  @override
+  String get netWorth_history_heading => 'Net worth over time';
+
+  @override
+  String get netWorth_history_line => 'Net worth';
+
+  @override
+  String get netWorth_history_month => 'Month';
+
+  @override
+  String get netWorth_history_range_all => 'All';
+
+  @override
+  String get netWorth_history_range_label => 'Time range';
+
+  @override
+  String get netWorth_history_range_oneYear => '1 year';
+
+  @override
+  String get netWorth_history_range_threeMonths => '3 months';
+
+  @override
+  String netWorth_history_said(String from, String fromMonth, String to, String toMonth) {
+    return 'Net worth: $from in $fromMonth to $to in $toMonth';
+  }
+
+  @override
+  String netWorth_history_startsBalance(String month, String name) {
+    return 'History starts $month, when $name\'s balance was first recorded.';
+  }
+
+  @override
+  String netWorth_history_startsValue(String month, String name) {
+    return 'History starts $month, when $name\'s value was first recorded.';
+  }
+
+  @override
+  String get netWorth_history_value => 'Net worth';
 
   @override
   String get netWorth_lede => 'What you own minus what you owe, with each thing counted once.';

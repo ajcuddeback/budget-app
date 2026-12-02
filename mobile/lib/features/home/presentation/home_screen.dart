@@ -15,6 +15,8 @@ import 'package:budget_owl/features/accounts/presentation/accounts_screen.dart'
     show accountTitle, groupByCurrency;
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
+import 'package:budget_owl/features/assets/domain/net_worth_history.dart';
+import 'package:budget_owl/features/assets/presentation/net_worth_history_card.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
@@ -76,6 +78,8 @@ class HomeScreen extends ConsumerWidget {
 
     Future<void> refresh() => Future.wait([
       ref.read(netWorthProvider.notifier).refresh(),
+      if ((worth.data?.assetCount ?? 0) > 0)
+        ref.read(netWorthHistoryProvider(HistoryRange.oneYear).notifier).refresh(),
       ref.read(checkInProvider(null).notifier).refresh(),
       ref.read(periodSummaryProvider(period).notifier).refresh(),
       ref.read(billsProvider(BillsQuery(period)).notifier).refresh(),
@@ -608,23 +612,28 @@ class _GoalRow extends StatelessWidget {
 
 /// 8. Net worth, restated from `GET /api/net-worth`. Shown only once the household has an asset,
 /// and never while unknown: a household that records no assets sees Home as it was.
-class _NetWorthCard extends StatelessWidget {
+class _NetWorthCard extends ConsumerWidget {
   const _NetWorthCard({required this.snapshot});
 
   final Snapshot<NetWorth> snapshot;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final w = snapshot.data;
     if (w == null || w.assetCount == 0) return const SizedBox.shrink();
     final l = context.l10n;
     String m(String wire) => context.money(Money.fromWire(wire, w.currency));
+    // Asked only while the card shows. Any failure — a server a release behind (404) included —
+    // leaves the sparkline out without a word: the card's figures do not depend on it.
+    final history = ref.watch(netWorthHistoryProvider(HistoryRange.oneYear));
+    final line = history.error == null ? history.data : null;
     return _HomeCard(
       title: l.home_netWorth_heading,
       onOpen: () => context.go('/more/net-worth'),
       children: [
         Sentence(m(w.netWorth), style: Theme.of(context).textTheme.titleMedium),
         CardNote(l.home_netWorth_parts(m(w.assets), m(w.accounts), m(w.debts))),
+        if (line != null && !line.isEmpty) NetWorthSparkline(history: line),
       ],
     );
   }

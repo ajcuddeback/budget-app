@@ -1,7 +1,7 @@
 # Feature: Net worth history
 
 - **Issue:** #69 (0.6.0). Shares its engine and chart with #73 (debt plan actual progress).
-- **Status:** Building (backend done; web and phone pending)
+- **Status:** Building (backend, web and phone done; user guide and UI check pending)
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-02
 - **Depends on:** assets and net worth (`assets.md`), accounts, transactions, debt plan
@@ -189,6 +189,32 @@ at the daily rebuild; until then a past day can be out of date and the response 
 - With fewer than two points, the chart is replaced by *"Your net worth history starts today. Check
   back tomorrow."*
 - Colours, sizes and spacing from tokens. Dark mode is a requirement.
+
+### On the phone (as built)
+
+- **Net worth screen** (`net_worth_history_card.dart`): the card replaces the old assets-only list.
+  A `SegmentedButton` (*3 months · 1 year · All*, one year first), the start sentence under the
+  web's rule (`startsAfterRange`: not for *All*, only when `startsOn` is later than the range
+  reaches and the server named `startsWith`), the chart, then a month-end list (each month's last
+  point). The strings are the web's keys.
+- **Reads.** `NetWorthHistoryResource` (`GET /api/net-worth/history?range=`) is a cached read like
+  every other, one per range, so it shows the cached copy first and carries the stale label. A 404
+  hides the card with no error (a server a release behind); any other failure is the usual inline
+  error with *Try again*. One year is also what Home reads, so the two share it.
+- **Chart** (`MonthsLineChart`, no new dependency): opt-in `scale: ChartScale.fit` fits the vertical
+  scale to the values (padded a tenth, rounded to 1, 2 or 5 times a power of ten), labels the
+  highest and lowest value and, when the range crosses zero, draws a dashed zero line and labels it
+  (unless a value label already sits within a tenth of the plot height, as on the web). A fitted
+  scale has no floor line. When every point carries a `day` the chart is placed by day, and a
+  `ChartMarker` may carry a `day` (#73's "Today"). Defaults are unchanged: from zero, by month.
+  Amounts become a number only to place a point (`plotValue`), never to show or add.
+- **Home** shows a compact sparkline (fitted scale, zero line, no labels, 3rem tall) only with two
+  or more points; its semantic label is the sentence of its two ends. Any failure, a 404 included,
+  drops it silently. It is read only while the card shows.
+- **Tests.** The history's answers in the phone's tests are **hand-written shapes**
+  (`test/support/net_worth_history_shape.dart`, served by `FixtureServer.history`; unset it is a
+  404), not read back from the backend, because `DemoFixtureIT` has not been taught the endpoint.
+  Teach it, regenerate `assets.generated.json`, and replace the shape.
 
 ## Security considerations
 

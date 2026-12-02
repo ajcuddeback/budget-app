@@ -136,6 +136,11 @@ double? amountFraction(String value, String largest) {
   return ratio.toInt() / precision;
 }
 
+/// An amount as a plain number, **for positioning a point on a chart and nothing else** — the same
+/// dimensionless use as [amountFraction], of which it is a special case (the web's `plotValue`).
+/// Never shown, never summed, never sent. Null for anything that is not an amount.
+double? plotValue(String value) => amountFraction(value, '1');
+
 /// `plan + step`, at the server's scale, for a query that **stores nothing** — the what-if.
 ///
 /// The web's `addAmounts([monthlyAmount, '50'])`: an exact decimal addition whose result is a query

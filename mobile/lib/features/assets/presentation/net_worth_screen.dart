@@ -2,22 +2,21 @@ import 'dart:async';
 
 import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/money/money.dart';
-import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/assets/data/assets_repository.dart';
 import 'package:budget_owl/features/assets/domain/asset.dart';
 import 'package:budget_owl/features/assets/presentation/asset_text.dart';
+import 'package:budget_owl/features/assets/presentation/net_worth_history_card.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
-import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Net worth (assets.md): the figure, its three parts, the assets by kind, what another currency
-/// leaves out, and what the assets were worth at each month end — as rows, the figures the web's
-/// chart draws. Every figure is the server's; nothing here adds anything up.
+/// leaves out, and net worth over time (`GET /api/net-worth/history`). The response's assets-only
+/// `trend` is no longer drawn. Every figure is the server's; nothing here adds anything up.
 class NetWorthScreen extends ConsumerWidget {
   const NetWorthScreen({super.key});
 
@@ -27,7 +26,11 @@ class NetWorthScreen extends ConsumerWidget {
     final worth = ref.watch(netWorthProvider);
     return Screen(
       title: l.netWorth_title,
-      onRefresh: () => ref.read(netWorthProvider.notifier).refresh(),
+      onRefresh: () {
+        // Whichever range the history card is showing asks again.
+        ref.invalidate(netWorthHistoryProvider);
+        return ref.read(netWorthProvider.notifier).refresh();
+      },
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -88,25 +91,7 @@ class NetWorthScreen extends ConsumerWidget {
                           ),
                       ],
                     ),
-                  PlanCard(
-                    title: l.netWorth_trend_heading,
-                    children: [
-                      CardNote(l.netWorth_trend_body),
-                      if (w.trend.length < 2)
-                        CardNote(l.netWorth_trend_notYet)
-                      else
-                        for (final p in w.trend)
-                          Container(
-                            decoration: BoxDecoration(
-                              border: Border(bottom: BorderSide(color: context.colors.divider)),
-                            ),
-                            child: FigureLine(
-                              label: monthText(p.month, context.localeName),
-                              figure: AmountText(m(p.assets)),
-                            ),
-                          ),
-                    ],
-                  ),
+                  const NetWorthHistoryCard(),
                 ],
               );
             },

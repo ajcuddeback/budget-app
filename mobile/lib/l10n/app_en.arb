@@ -8661,6 +8661,24 @@
       }
     }
   },
+  "home_netWorth_sparkline": "Net worth over the past year: {from} in {fromMonth} to {to} in {toMonth}",
+  "@home_netWorth_sparkline": {
+    "description": "Web en.json \"home.netWorth.sparkline\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "fromMonth": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toMonth": {
+        "type": "String"
+      }
+    }
+  },
   "home_openCard": "Open {name}",
   "@home_openCard": {
     "description": "Mobile only (l10n/mobile.en.json \"home.openCard\").",
@@ -10490,6 +10508,88 @@
   "netWorth_headlineLabel": "Net worth today",
   "@netWorth_headlineLabel": {
     "description": "Web en.json \"netWorth.headlineLabel\"."
+  },
+  "netWorth_history_body": "Each day's closing figure, rebuilt from your accounts, debts and assets as they stand now.",
+  "@netWorth_history_body": {
+    "description": "Web en.json \"netWorth.history.body\"."
+  },
+  "netWorth_history_empty": "Your net worth history starts today. Check back tomorrow.",
+  "@netWorth_history_empty": {
+    "description": "Web en.json \"netWorth.history.empty\"."
+  },
+  "netWorth_history_heading": "Net worth over time",
+  "@netWorth_history_heading": {
+    "description": "Web en.json \"netWorth.history.heading\"."
+  },
+  "netWorth_history_line": "Net worth",
+  "@netWorth_history_line": {
+    "description": "Web en.json \"netWorth.history.line\"."
+  },
+  "netWorth_history_month": "Month",
+  "@netWorth_history_month": {
+    "description": "Web en.json \"netWorth.history.month\"."
+  },
+  "netWorth_history_range_all": "All",
+  "@netWorth_history_range_all": {
+    "description": "Web en.json \"netWorth.history.range.all\"."
+  },
+  "netWorth_history_range_label": "Time range",
+  "@netWorth_history_range_label": {
+    "description": "Web en.json \"netWorth.history.range.label\"."
+  },
+  "netWorth_history_range_oneYear": "1 year",
+  "@netWorth_history_range_oneYear": {
+    "description": "Web en.json \"netWorth.history.range.oneYear\"."
+  },
+  "netWorth_history_range_threeMonths": "3 months",
+  "@netWorth_history_range_threeMonths": {
+    "description": "Web en.json \"netWorth.history.range.threeMonths\"."
+  },
+  "netWorth_history_said": "Net worth: {from} in {fromMonth} to {to} in {toMonth}",
+  "@netWorth_history_said": {
+    "description": "Web en.json \"netWorth.history.said\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "fromMonth": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "toMonth": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_history_startsBalance": "History starts {month}, when {name}'s balance was first recorded.",
+  "@netWorth_history_startsBalance": {
+    "description": "Web en.json \"netWorth.history.startsBalance\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_history_startsValue": "History starts {month}, when {name}'s value was first recorded.",
+  "@netWorth_history_startsValue": {
+    "description": "Web en.json \"netWorth.history.startsValue\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth_history_value": "Net worth",
+  "@netWorth_history_value": {
+    "description": "Web en.json \"netWorth.history.value\"."
   },
   "netWorth_lede": "What you own minus what you owe, with each thing counted once.",
   "@netWorth_lede": {

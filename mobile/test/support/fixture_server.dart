@@ -87,6 +87,17 @@ final class FixtureServer implements HttpClientAdapter {
   /// While set, every request fails as a server that does not answer does.
   bool noAnswer = false;
 
+  /// `GET /api/net-worth/history`, **written by hand**: DemoFixtureIT has not been taught this
+  /// endpoint yet (the web's UI harness keeps a shape fixture for the same reason), so unlike every
+  /// other answer here it is not read back from the backend. See `net_worth_history_shape.dart`.
+  ///
+  /// Unset, the server answers 404 as a release-behind server does, and the request is not counted
+  /// as a miss. A test of the history sets it, and every range asked is in [historyRanges].
+  HistoryAnswer Function(String range)? history;
+
+  /// The `range` of every history request answered, in order.
+  final List<String> historyRanges = [];
+
   /// Goes offline as soon as an exchange whose `METHOD /path` starts with this has been served —
   /// for a screen that must meet a failure on its own first read.
   String? offlineAfter;
@@ -140,6 +151,9 @@ final class FixtureServer implements HttpClientAdapter {
       misses.add('$described — sent to ${uri.origin}, not the test server');
       return _miss();
     }
+    if (options.method == 'GET' && uri.path == '/api/net-worth/history') {
+      return _history(uri, auth);
+    }
     final match = _find(options, uri, body, auth);
     if (match == null) {
       misses.add(described);
@@ -191,6 +205,28 @@ final class FixtureServer implements HttpClientAdapter {
     return null;
   }
 
+  ResponseBody _history(Uri uri, String? auth) {
+    final shape = history;
+    final range = uri.queryParameters['range'] ?? '1y';
+    final HistoryAnswer answer;
+    if (shape == null || auth == null) {
+      answer = (status: 404, body: {'code': 'not-found'});
+    } else {
+      answer = shape(range);
+      served.add('GET ${uri.path}?${uri.query}');
+      historyRanges.add(range);
+    }
+    return ResponseBody.fromString(
+      answer.body == null ? '' : jsonEncode(answer.body),
+      answer.status,
+      headers: {
+        Headers.contentTypeHeader: [
+          if (answer.status >= 400) 'application/problem+json' else 'application/json',
+        ],
+      },
+    );
+  }
+
   ResponseBody _miss() => ResponseBody.fromString(
     '{"code":"fixture-miss"}',
     501,
@@ -202,6 +238,9 @@ final class FixtureServer implements HttpClientAdapter {
   @override
   void close({bool force = false}) => closed = true;
 }
+
+/// What a hand-written route answers: a status and a JSON body.
+typedef HistoryAnswer = ({int status, Object? body});
 
 /// The origin every widget test's server is at. Not a real host, and never contacted.
 const String testServerOrigin = 'https://owl.example.test';
