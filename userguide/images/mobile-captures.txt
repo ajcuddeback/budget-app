@@ -25,3 +25,6 @@ use-budget-owl-on-your-phone household-devices devices-household Household devic
 track-what-you-own phone assets The Assets screen in the app: the Subaru Outback under Vehicles with its equity against the car loan, and gold sovereigns under Precious metals at the spot price.
 see-your-net-worth phone net-worth-history Net worth over time in the app: the 3 months, 1 year and All switch, a line that crosses a dashed $0.00 line, and the month-end figures underneath.
 see-your-net-worth phone-home home-net-worth The Net worth card on the app's Home tab, with a small line of the past year and a dashed $0.00 line.
+choose-how-to-clear-your-debts phone-actual debt-plan-history-chart The Balance to zero card on the phone: the Actual line, the Today line, the 1 year and All buttons and the numbered list of changes.
+add-an-old-statement phone-kept debt-detail-kept The Kept balances card on a debt's Payments tab on the phone.
+add-an-old-statement phone-sheet debt-old-statement The Add an old statement sheet on the phone.

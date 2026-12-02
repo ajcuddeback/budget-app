@@ -683,3 +683,104 @@ test('@doc the debt plan as a viewer', async ({ page, doc }) => {
     { fullPage: true },
   );
 });
+
+test('@doc the chart with what actually happened', async ({ page, doc }) => {
+  doc.guide('choose-how-to-clear-your-debts');
+
+  await page.goto('/debt-plan');
+  const chart = card(page, 'Balance to zero');
+  await expect(chart.getByRole('group', { name: 'Time range' })).toBeVisible();
+  await expect(chart.getByRole('table')).toBeVisible();
+
+  await doc.capture(
+    'actual-chart',
+    'The Balance to zero card with a solid Actual line, a labelled Today line the projections carry on from, numbered markers, the 1 year and All buttons, and the Paid each month table under the chart.',
+    { focus: chart },
+  );
+
+  await doc.capture(
+    'actual-range',
+    'The 1 year and All buttons above the chart, with All in use.',
+    {
+      focus: chart,
+      highlight: chart.getByRole('group', { name: 'Time range' }),
+      step: 1,
+    },
+  );
+});
+
+test('@doc the chart before there is any history', async ({ page, doc }) => {
+  doc.guide('choose-how-to-clear-your-debts');
+  await mockApi(page, { session: 'owner', debtPlanHistory: 'empty' });
+
+  await page.goto('/debt-plan');
+  const chart = card(page, 'Balance to zero');
+  await expect(chart).toContainText('Your progress line appears');
+  await doc.capture(
+    'no-history',
+    'The Balance to zero card with no Actual line, and the note that the progress line appears once the plan has some history.',
+    { focus: chart },
+  );
+});
+
+test('@doc keeping old statements', async ({ page, doc }) => {
+  doc.guide('add-an-old-statement');
+
+  await page.goto('/debt-plan/deb-0001?tab=payments');
+  const kept = page.getByRole('region', { name: 'Kept balances' });
+  await expect(kept).toBeVisible();
+  await kept.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'kept',
+    'The Kept balances card on a debt’s Payments tab: the balances the history is built from, each with its date, its kind and a Remove button on the old statements, and Add an old statement beside the heading.',
+    { focus: kept, highlight: kept.getByRole('button', { name: 'Add an old statement' }), step: 1 },
+  );
+
+  await kept.getByRole('button', { name: 'Add an old statement' }).click();
+  const dialog = page.getByRole('dialog', { name: /Add an old statement/ });
+  await expect(dialog).toBeVisible();
+  await doc.capture(
+    'sheet',
+    'The Add an old statement window: Statement date and Balance on that date, each with its hint, and Add statement and Cancel.',
+    { step: 2 },
+  );
+
+  await dialog.getByLabel('Statement date').fill('2026-05-31');
+  await dialog.getByLabel('Balance on that date').fill('6900.25');
+  await doc.capture(
+    'filled',
+    'The window with the statement date set to 31 May 2026 and the balance 6900.25.',
+    { highlight: dialog.getByRole('button', { name: 'Add statement' }), step: 4 },
+  );
+
+  await dialog.getByRole('button', { name: 'Add statement' }).click();
+  await expect(page.getByText('Old statement added.')).toBeVisible();
+  await doc.capture(
+    'added',
+    'The Kept balances card after adding: the new old statement is in the list.',
+    { focus: kept },
+  );
+
+  await kept.getByRole('button', { name: /Remove the old statement from/ }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Remove this old statement?' })).toBeVisible();
+  await doc.capture(
+    'remove',
+    'The Remove this old statement? window, saying today’s balance and the plan do not change, with Remove and Cancel.',
+    {},
+  );
+});
+
+test('@doc kept balances as a viewer', async ({ page, doc }) => {
+  doc.guide('add-an-old-statement');
+  await mockApi(page, { session: 'viewer' });
+
+  await page.goto('/debt-plan/deb-0001?tab=payments');
+  const kept = page.getByRole('region', { name: 'Kept balances' });
+  await expect(kept).toBeVisible();
+  await kept.scrollIntoViewIfNeeded();
+  await doc.capture(
+    'viewer',
+    'The Kept balances card as a viewer: the list of balances, and no Add an old statement or Remove.',
+    { focus: kept },
+  );
+});

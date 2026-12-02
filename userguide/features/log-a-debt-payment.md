@@ -123,6 +123,9 @@ your lender will charge to the penny."_
 Open the **Payments** tab. **Add a past payment**, at the top of **Payment history**, opens the same window. Set **Date paid**
 to the day it went, and Budget Owl works the split out against the balance as it stood then.
 
+Below **Payment history** is **Kept balances**, the balances your history is built from. See
+[Add an old statement](add-an-old-statement.md).
+
 ## What the rest of the page tells you
 
 ![The page for one debt: the name and lender, a line reading $6,180.00 owed · Gone by January 2028, the links between debts, Log a payment and Edit terms, then four tabs — Overview, Payments, Schedule and Terms — with Overview open.](../images/log-a-debt-payment--page.png)
@@ -225,6 +228,7 @@ Your role is **Viewer**. You can read every payment, and an owner or member reco
 ## Related
 
 - [Confirm what you owe](confirm-what-you-owe.md)
+- [Add an old statement](add-an-old-statement.md) — push your history further back
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
 - [Add a debt](add-a-debt.md)
 - [Record a transaction](record-a-transaction.md) — the money that actually moved

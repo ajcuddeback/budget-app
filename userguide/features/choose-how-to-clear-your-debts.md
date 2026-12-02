@@ -181,6 +181,47 @@ The headline under the chart is the plan in words: **$26,480.00 to clear · debt
 this plan**. When the other order would finish in the same month, it says so: _"Snowball gives the
 same date."_
 
+### What has actually happened
+
+![The Balance to zero card with a solid green Actual line, a Today line the projections carry on from, numbered markers, the 1 year and All buttons, and the Paid each month table under the chart.](../images/choose-how-to-clear-your-debts--actual-chart.png)
+
+Once your plan has some history, the chart starts further back. Three things are new:
+
+- **Actual** is a solid line: what you really owed in total, from the day the plan began. It comes
+  from the balances you have confirmed and the payments you have logged, not from a forecast.
+- **Today** is a labelled upright line. The projections, in the other colour, carry on from where
+  the **Actual** line meets it.
+- **Numbered markers** sit on the chart for what happened and what is coming. Each number is
+  explained in the list under the chart, with its date. Here the list reads **1. Switched to
+  snowball · Monthly total $645.00 → $745.00 · Apr 15, 2026**, **2. Store card paid off · Jun 20,
+  2026**, **3. Today**, and then **4**, **5** and **6** for the months the Visa, the car loan and
+  the student loan are due to clear. Markers that fall close together share a number on the
+  chart, such as **1, 2**; the list always names each one.
+
+Underneath, a line says where the **Actual** line starts and why: _"Actual progress starts Jan 31,
+2026, when Visa's balance was first recorded."_ The line can't start earlier than Budget Owl has a
+balance to build it from. To push it back, see [Add an old statement](add-an-old-statement.md).
+
+Select **1 year** to see only the last year, or **All** for everything since the line began.
+
+![The chart card with the list of markers under the chart circled.](../images/choose-how-to-clear-your-debts--actual-range.png)
+
+Under the chart, **Paid each month** lists what went towards your debts in each month that has
+passed, most recent first. The month you are in isn't listed until it is over. When there are more
+than twelve months, the table shows the latest twelve and a button, **Show all** with the number of
+months, opens the rest. **Show the last 12 months** folds it back.
+
+**If there is no history yet,** the chart is as it was before, with a note under it: _"Your progress
+line appears once the plan has some history. Until then the chart shows where each order is
+heading."_ Nothing is wrong; the line appears as you confirm balances and log payments.
+
+![The Balance to zero card with no Actual line and the note that the progress line appears once the plan has some history.](../images/choose-how-to-clear-your-debts--no-history.png)
+
+On the phone, **Balance to zero** shows the same **Actual** line, **Today**, markers and **1 year**
+and **All** buttons.
+
+![The phone's Balance to zero card: 1 year and All buttons, the Actual line meeting Today, the projections beyond it, and the numbered list of changes.](../images/choose-how-to-clear-your-debts--phone-actual.png)
+
 ## Debts by type
 
 ![The By type card: Credit card, debt-free January 2028, $6,180.00 on 1 debt; Car loan, debt-free August 2028, $10,650.00 on 1 debt; Student loan, debt-free April 2029, $9,650.00 on 1 debt; each with the interest it saves.](../images/choose-how-to-clear-your-debts--groups.png)
@@ -292,5 +333,6 @@ They only appear while **Your own order** is chosen, and only for an **Owner** o
 
 - [Add a debt](add-a-debt.md)
 - [Log a payment against a debt](log-a-debt-payment.md)
+- [Add an old statement](add-an-old-statement.md)
 - [Confirm what you owe](confirm-what-you-owe.md)
 - [See what's left this month](see-whats-left-this-month.md)
