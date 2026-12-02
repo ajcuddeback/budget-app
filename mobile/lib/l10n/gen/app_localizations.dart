@@ -6914,12 +6914,6 @@ abstract class AppLocalizations {
   /// **'What you are paying'**
   String get debt_term_payment;
 
-  /// Web en.json "debt.term.payoffMonth".
-  ///
-  /// In en, this message translates to:
-  /// **'Gone by'**
-  String get debt_term_payoffMonth;
-
   /// Web en.json "debt.term.totalInterest".
   ///
   /// In en, this message translates to:

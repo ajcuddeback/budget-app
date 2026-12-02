@@ -109,7 +109,8 @@ Three fields in the designs' *Loan terms* panel look like solver inputs and are 
 plan*. That is what makes the artboard's own count — *"4 entered · 3 solved"* over eight cells —
 add up: entered are original balance, APR, current balance and minimum; solved are months left,
 payoff date and total interest left; and *"Payment I'm making $445.00 / mo"* is the eighth, which
-comes from the plan and is neither.
+comes from the plan and is neither. (Since #59's follow-up the payoff date is not a Terms cell, so
+the panel shows seven and reads *"4 entered · 2 solved"*.)
 
 **Why the balance is never solved.** It is the one number a household can read off a statement, and
 it is the number `balanceSource` exists to qualify. An app that *derives* what you owe from a rate
@@ -1085,9 +1086,13 @@ shows** and **four tabs**, the same on web and phone. Layout only: no API or dat
   (*"Gone by … on its own payment · … in your plan"*) moved here from the terms card, then
   *Balance over time*.
 - **Payments:** the payment history and its add/older controls.
-- **Schedule:** *Interest saved* and the schedule. Hidden when the debt has neither (no rate), so
+- **Schedule:** the schedule, then *Interest saved* (the owner asked for this order in #59
+  follow-up; the tab keeps its name). Hidden when the debt has neither (no rate), so
   there is never an empty tab.
-- **Terms:** the loan terms card (minus the both-dates sentence) and the bill split.
+- **Terms:** the loan terms card and the bill split. The card is **seven cells**: it no longer
+  repeats *Gone by* (the header and Overview carry it), and *Months left* keeps the horizon and its
+  `Solved` tag. The count is still derived from the cells, so it now reads *"4 entered · 2 solved"*;
+  an entered horizon is still counted, through *Months left*.
 
 **Linking and remembering.** The selected tab is in the URL as `?tab=overview|payments|schedule|terms`
 on web (replace-navigation, so tabs don't pile up in history) and as the same query parameter on the

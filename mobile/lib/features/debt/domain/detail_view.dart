@@ -18,7 +18,8 @@ final class TermCell {
   final String? missingKey;
 }
 
-/// The eight cells, in the web's order. The count above them is derived from these.
+/// The seven cells, in the web's order (the payoff month is in the header and Overview). The count
+/// above them is derived from these.
 List<TermCell> termsOf(Debt debt, Formats f) {
   String money(String? wire) => wire == null ? '' : f.money(wire, debt.currency);
   String noHorizon() =>
@@ -56,12 +57,6 @@ List<TermCell> termsOf(Debt debt, Formats f) {
       source: debt.monthsLeft == null ? null : debt.horizonSource,
       missingKey: debt.monthsLeft == null ? noHorizon() : null,
     ),
-    TermCell(
-      labelKey: 'debt.term.payoffMonth',
-      value: debt.payoffMonth == null ? '' : f.month(debt.payoffMonth),
-      source: debt.payoffMonth == null ? null : debt.horizonSource,
-      missingKey: debt.payoffMonth == null ? noHorizon() : null,
-    ),
     // Always derived: a sum over the projection. Its own words when there is none — "never, at
     // this payment" answers when, and this cell asks how much.
     TermCell(
@@ -77,7 +72,7 @@ List<TermCell> termsOf(Debt debt, Formats f) {
   ];
 }
 
-/// "4 entered · 3 solved.", counted from the cells rather than asserted.
+/// "4 entered · 2 solved.", counted from the cells rather than asserted.
 Said termCountOf(List<TermCell> cells, Formats f) => Said('debt.terms.count', {
   'entered': f.count(cells.where((c) => c.source == TermSource.entered).length),
   'solved': f.count(cells.where((c) => c.source == TermSource.solved).length),

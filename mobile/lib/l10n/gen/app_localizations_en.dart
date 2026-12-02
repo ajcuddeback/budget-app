@@ -4179,9 +4179,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_term_payment => 'What you are paying';
 
   @override
-  String get debt_term_payoffMonth => 'Gone by';
-
-  @override
   String get debt_term_totalInterest => 'Interest still to come';
 
   @override

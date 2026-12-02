@@ -281,22 +281,6 @@
           </section>
         }
         @case ('schedule') {
-          <!-- Interest saved against this debt at its own minimum. -->
-          @if (saved().length > 0) {
-            <section class="card" aria-labelledby="saved-heading">
-              <h2 class="card-title" id="saved-heading">{{ 'debt.saved.heading' | t }}</h2>
-              @for (said of saved(); track $index) {
-                <p class="card-note">{{ said.key | t: said.params }}</p>
-              }
-              @if (savedChart().length > 0) {
-                <app-line-chart
-                  [series]="savedChart()"
-                  [label]="'debt.saved.interestChart' | t"
-                  chartId="debt-saved-chart"
-                />
-              }
-            </section>
-          }
           <!-- The schedule, one year at a time. -->
           @if (scheduleNote(); as note) {
             <section class="card" aria-labelledby="schedule-heading">
@@ -343,6 +327,22 @@
                     </table>
                   </div>
                 </details>
+              }
+            </section>
+          }
+          <!-- Interest saved against this debt at its own minimum. -->
+          @if (saved().length > 0) {
+            <section class="card" aria-labelledby="saved-heading">
+              <h2 class="card-title" id="saved-heading">{{ 'debt.saved.heading' | t }}</h2>
+              @for (said of saved(); track $index) {
+                <p class="card-note">{{ said.key | t: said.params }}</p>
+              }
+              @if (savedChart().length > 0) {
+                <app-line-chart
+                  [series]="savedChart()"
+                  [label]="'debt.saved.interestChart' | t"
+                  chartId="debt-saved-chart"
+                />
               }
             </section>
           }

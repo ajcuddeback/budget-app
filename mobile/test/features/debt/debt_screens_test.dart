@@ -288,6 +288,18 @@ void main() {
       expect(find.text('Your own extra each month'), findsNothing);
     });
 
+    testWidgets('the Schedule tab shows the schedule card, then Interest: before and after', (
+      tester,
+    ) async {
+      final p = await plan(tester, state: 'mortgage-answered');
+      await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));
+      await p.tap('Schedule');
+
+      final schedule = tester.getTopLeft(find.text('Show the schedule')).dy;
+      final saved = tester.getTopLeft(find.text('Interest: before and after')).dy;
+      expect(schedule, lessThan(saved));
+    });
+
     testWidgets('the schedule is read only when it is opened', (tester) async {
       final p = await plan(tester, state: 'mortgage-answered');
       await tapVisible(tester, find.bySemanticsLabel('Open Mortgage'));

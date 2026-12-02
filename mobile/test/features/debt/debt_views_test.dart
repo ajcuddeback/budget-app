@@ -25,6 +25,31 @@ void main() {
   DebtDetail detail(String state, String id) =>
       DebtDetail.fromJson(recorded.answer(state, '/api/debts/$id'));
 
+  group('the loan terms', () {
+    test('do not repeat Gone by, and the count still adds up from the cells', () {
+      final debt = detail('plans', 'deb-0001').debt;
+      final cells = termsOf(debt, f);
+
+      expect(cells.map((c) => c.labelKey), [
+        'debt.term.originalBalance',
+        'debt.term.balance',
+        'debt.term.apr',
+        'debt.term.minimum',
+        'debt.term.payment',
+        'debt.term.monthsLeft',
+        'debt.term.totalInterest',
+      ]);
+      // The horizon is still counted, through Months left.
+      final monthsLeft = cells.firstWhere((c) => c.labelKey == 'debt.term.monthsLeft');
+      expect(monthsLeft.source, debt.horizonSource);
+      final said = termCountOf(cells, f);
+      expect(
+        int.parse(said.params['entered']!) + int.parse(said.params['solved']!),
+        cells.where((c) => c.source == TermSource.entered || c.source == TermSource.solved).length,
+      );
+    });
+  });
+
   group('the plan', () {
     test('each payoff marker sits in the month its rung clears, named for it', () {
       final p = plan('plans');

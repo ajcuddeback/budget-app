@@ -135,14 +135,14 @@ paying them, and keeps the tab you're on. Under it, four tabs: **Overview**, **P
 
 Open the **Terms** tab for **Loan terms**.
 
-![The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left, when it is gone and the interest still to come.](../images/log-a-debt-payment--terms.png)
+![The Loan terms card: what it started at, the balance now, the annual rate, the minimum payment, what you are paying, months left and the interest still to come.](../images/log-a-debt-payment--terms.png)
 
-**Loan terms** is the whole debt in eight figures, and it labels each one so you always know who
+**Loan terms** is the whole debt in seven figures, and it labels each one so you always know who
 said it:
 
 - **No tag** — you entered it. The balance, the rate and the minimum are yours.
-- **Solved** — Budget Owl worked it out. **Months left**, **Gone by** and **Interest still to come**
-  are arithmetic, not promises.
+- **Solved** — Budget Owl worked it out. **Months left** and **Interest still to come** are
+  arithmetic, not promises. The month it's gone is in the line at the top of the page.
 - **From your plan** — **What you are paying** is what the ladder on the
   [debt plan](choose-how-to-clear-your-debts.md) allocates to this debt.
 
@@ -168,19 +168,19 @@ what the difference buys: _"Paying $260.00 extra is buying you 37 months: gone b
 instead of February 2031."_ The dashed line is kinder than reality, and the card says so — a real
 card minimum falls as the balance falls, which stretches it out further still.
 
-Open the **Schedule** tab for **Interest: before and after** and the schedule.
-
-![The Interest: before and after card for the Visa: $3,750.71 of interest at its own minimum, gone by February 2031; $1,069.36 in your plan, gone by January 2028; and the chart of interest paid so far.](../images/log-a-debt-payment--saved.png)
-
-**Interest: before and after** puts the same comparison in interest, with the subtraction written
-out: _"You save $3,750.71 − $1,069.36 = $2,681.35, and finish 37 months sooner."_ It's an estimate on
-the same rule as everything else here.
+Open the **Schedule** tab for the schedule and **Interest: before and after**.
 
 ![The Schedule card with 2026 open: August with nothing left to pay, then September to December at $445.00 each, with the interest, principal and what is owed after each one; 2027 and 2028 folded under their totals.](../images/log-a-debt-payment--schedule.png)
 
 **Schedule** is every month of the plan for this debt, one year at a time. Each year's line gives
 what is paid, how much of it is interest, and what is owed at the end; select it to see the months.
 The last month ends at $0.00, in the month the plan says the debt clears.
+
+![The Interest: before and after card for the Visa: $3,750.71 of interest at its own minimum, gone by February 2031; $1,069.36 in your plan, gone by January 2028; and the chart of interest paid so far.](../images/log-a-debt-payment--saved.png)
+
+**Interest: before and after** puts the same comparison in interest, with the subtraction written
+out: _"You save $3,750.71 − $1,069.36 = $2,681.35, and finish 37 months sooner."_ It's an estimate on
+the same rule as everything else here.
 
 ## Things that can go wrong
 

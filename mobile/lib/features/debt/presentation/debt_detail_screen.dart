@@ -342,8 +342,8 @@ class _DetailBody extends ConsumerWidget {
             ),
           ],
           DebtTab.schedule => [
-            if (detail.interestSaved != null) _SavedCard(detail: detail, f: f),
             if (detail.knowsSchedule) _ScheduleCard(debt: debt, f: f),
+            if (detail.interestSaved != null) _SavedCard(detail: detail, f: f),
           ],
           DebtTab.terms => [
             _TermsCard(debt: debt, f: f),

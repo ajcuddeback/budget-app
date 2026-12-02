@@ -647,9 +647,9 @@ export class DebtDetailPage {
   /**
    * The solver panel.
    *
-   * Eight cells, and the count above them is derived from these rather than written down: the
-   * designs' own *"4 entered · 3 solved"* only adds up under the reading where the eighth cell
-   * comes from the plan, so a hard-coded count would eventually describe a different panel.
+   * Seven cells (the payoff month lives in the header and Overview, not here), and the count above
+   * them is derived from these rather than written down, so a hard-coded count would eventually
+   * describe a different panel. An entered horizon is still counted, through `monthsLeft`.
    */
   protected readonly terms = computed<readonly TermCell[]>(() => {
     const debt = this.debt();
@@ -706,13 +706,6 @@ export class DebtDetailPage {
         value: debt.monthsLeft === null ? '' : String(debt.monthsLeft),
         source: debt.monthsLeft === null ? null : debt.horizonSource,
         missing: debt.monthsLeft === null ? this.noHorizonKey(debt) : null,
-      },
-      {
-        id: 'payoffMonth',
-        label: 'debt.term.payoffMonth',
-        value: debt.payoffMonth === null ? '' : this.i18n.formatMonth(debt.payoffMonth),
-        source: debt.payoffMonth === null ? null : debt.horizonSource,
-        missing: debt.payoffMonth === null ? this.noHorizonKey(debt) : null,
       },
       {
         id: 'totalInterestLeft',

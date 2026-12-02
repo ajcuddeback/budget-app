@@ -1151,7 +1151,6 @@ String? lookupMessage(
     'debt.term.noValue' => l.debt_term_noValue,
     'debt.term.originalBalance' => l.debt_term_originalBalance,
     'debt.term.payment' => l.debt_term_payment,
-    'debt.term.payoffMonth' => l.debt_term_payoffMonth,
     'debt.term.totalInterest' => l.debt_term_totalInterest,
     'debt.terms.balanceNeverSolved' => l.debt_terms_balanceNeverSolved,
     'debt.terms.count' => l.debt_terms_count(a('entered'), a('solved')),

@@ -293,6 +293,53 @@ describe('DebtDetailPage', () => {
     return found;
   };
 
+  const termLabels = (fixture: ComponentFixture<DebtDetailPage>): string[] =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.term dt')).map(
+      (dt) => dt.textContent?.trim() ?? '',
+    );
+
+  it('shows the schedule card first and Interest: before and after second', async () => {
+    const fixture = await render({
+      schedule: SCHEDULE,
+      detail: detailOf(VISA, {
+        interestSaved: {
+          baselineInterest: '3000.0000',
+          planInterest: '1000.0000',
+          saved: '2000.0000',
+          baselinePayoffMonth: '2031-02',
+          planPayoffMonth: '2028-01',
+          monthsSooner: 37,
+          reason: null,
+          excludedNoRate: 0,
+        },
+        beforeAfter: null,
+      }),
+    });
+    await openTab(fixture, 'Schedule');
+
+    const headings = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('section.card .card-title'),
+    ).map((h) => h.textContent?.trim());
+    const schedule = headings.indexOf('Schedule');
+    const saved = headings.indexOf('Interest: before and after');
+    expect(schedule).toBeGreaterThanOrEqual(0);
+    expect(saved).toBeGreaterThan(schedule);
+  });
+
+  it('does not repeat Gone by in the loan terms', async () => {
+    const fixture = await render();
+    await openTab(fixture, 'Terms');
+    expect(termLabels(fixture)).toEqual([
+      'What it started at',
+      'Balance now',
+      'Annual rate',
+      'Minimum payment',
+      'What you are paying',
+      'Months left',
+      'Interest still to come',
+    ]);
+  });
+
   it('states the equity in the asset this debt secures, from the server’s figures', async () => {
     const fixture = await render({
       secured: {
@@ -345,7 +392,8 @@ describe('DebtDetailPage', () => {
       expect(cellFor(fixture, 'Months left').querySelector('.tag')?.textContent).toContain(
         'Solved',
       );
-      expect(cellFor(fixture, 'Gone by').querySelector('.tag')?.textContent).toContain('Solved');
+      // Gone by is not a Terms cell any more: the header and Overview carry it.
+      expect(termLabels(fixture)).not.toContain('Gone by');
       expect(
         cellFor(fixture, 'Interest still to come').querySelector('.tag')?.textContent,
       ).toContain('Solved');
@@ -360,9 +408,9 @@ describe('DebtDetailPage', () => {
     const fixture = await render();
     await openTab(fixture, 'Terms');
 
-    // Entered: original balance, balance, rate, minimum. Solved: months left, payoff, interest.
-    // The eighth cell comes from the plan and is neither — which is what makes the count add up.
-    expect(text(fixture)).toContain('4 entered · 3 solved');
+    // Entered: original balance, balance, rate, minimum. Solved: months left, interest. The
+    // payment comes from the plan and is neither. The horizon is still counted through months left.
+    expect(text(fixture)).toContain('4 entered · 2 solved');
   });
 
   it('never marks the balance as solved, whatever else is', async () => {
@@ -952,7 +1000,7 @@ describe('DebtDetailPage', () => {
     await openTab(fixture, 'Terms');
     // The terms panel says the same thing in its own cells rather than leaving them blank — and
     // the interest cell answers "how much", not "when".
-    expect(cellFor(fixture, 'Gone by').textContent).toContain('Never, at this payment');
+    expect(termLabels(fixture)).not.toContain('Gone by');
     expect(cellFor(fixture, 'Months left').textContent).toContain('Never, at this payment');
     expect(cellFor(fixture, 'Interest still to come').textContent).toContain('never clears');
     expect(cellFor(fixture, 'Interest still to come').textContent).not.toContain('Never, at this');

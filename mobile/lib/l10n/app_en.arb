@@ -6486,10 +6486,6 @@
   "@debt_term_payment": {
     "description": "Web en.json \"debt.term.payment\"."
   },
-  "debt_term_payoffMonth": "Gone by",
-  "@debt_term_payoffMonth": {
-    "description": "Web en.json \"debt.term.payoffMonth\"."
-  },
   "debt_term_totalInterest": "Interest still to come",
   "@debt_term_totalInterest": {
     "description": "Web en.json \"debt.term.totalInterest\"."
