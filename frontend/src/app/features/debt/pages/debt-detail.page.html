@@ -279,6 +279,63 @@
             <!-- The compounding rule in plain words, where somebody reading the splits will meet it. -->
             <p class="card-note">{{ 'debt.history.compounding' | t }}</p>
           </section>
+          <!-- Kept balances (#73): what the history is built from, and the way to push it back
+               with an old statement. Absent from a server a release behind. -->
+          @if (hasKept()) {
+            <section class="card" aria-labelledby="kept-heading">
+              <div class="cluster section-head">
+                <h2 class="card-title" id="kept-heading">{{ 'debt.balances.heading' | t }}</h2>
+                @if (canAddStatement()) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    (click)="openStatement()"
+                  >
+                    {{ 'debt.balances.add' | t }}
+                  </button>
+                }
+              </div>
+              <p class="card-note">{{ 'debt.balances.lede' | t }}</p>
+              <app-error-alert [error]="keptError()" />
+              @if (keptBalances().length === 0) {
+                <p class="card-note">{{ 'debt.balances.empty' | t }}</p>
+              } @else {
+                <ul
+                  class="rows"
+                  [attr.aria-label]="'debt.balances.caption' | t: { name: one.name }"
+                >
+                  @for (balance of keptBalances(); track balance.id) {
+                    <li class="row">
+                      <span class="row-main">
+                        <span class="row-title">{{ balance.date | dateOnly }}</span>
+                        <span class="row-sub">{{ kindKey(balance) | t }}</span>
+                      </span>
+                      <span class="figures kept-figures">
+                        <span class="figure-main">{{ balance.balance | money: one.currency }}</span>
+                        @if (balance.removable && canWrite()) {
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small"
+                            [attr.aria-label]="
+                              'debt.balances.removeLabel' | t: { date: (balance.date | dateOnly) }
+                            "
+                            (click)="askRemoveStatement(balance)"
+                          >
+                            {{ 'debt.balances.remove' | t }}
+                          </button>
+                        }
+                      </span>
+                    </li>
+                  }
+                </ul>
+                @if (moreKept()) {
+                  <p class="card-note">
+                    {{ 'debt.balances.more' | t: { count: keptBalances().length } }}
+                  </p>
+                }
+              }
+            </section>
+          }
         }
         @case ('schedule') {
           <!-- The schedule, one year at a time. -->
@@ -484,6 +541,29 @@
     (previewAsked)="askPreview($event)"
     (submitted)="submitPayment($event)"
     (closed)="closeDialogs()"
+  />
+}
+
+@if (addingStatement() && debt(); as one) {
+  <app-old-statement
+    [debt]="one"
+    [today]="today()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitStatement($event)"
+    (closed)="closeDialogs()"
+  />
+}
+
+@if (removingStatement() && removeBody(); as said) {
+  <app-confirm-dialog
+    [heading]="'debt.balances.removeTitle' | t"
+    [message]="said.key | t: said.params"
+    [confirmLabel]="'debt.balances.remove' | t"
+    tone="destructive"
+    [busy]="dialogBusy()"
+    (confirmed)="removeStatement()"
+    (cancelled)="closeDialogs()"
   />
 }
 

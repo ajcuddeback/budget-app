@@ -174,10 +174,32 @@
             <p class="card-note">{{ 'debt.inCurrency' | t: { currency: group.currency } }}</p>
           }
 
+          <!-- 1 year | All, once there is a line to range over (#73). -->
+          @if (group.history?.ranges) {
+            <div
+              class="cluster ranges"
+              role="group"
+              [attr.aria-label]="'debt.history.range.label' | t"
+            >
+              @for (option of ranges; track option) {
+                <button
+                  type="button"
+                  class="btn btn-small"
+                  [class.btn-primary]="option === range()"
+                  [class.btn-secondary]="option !== range()"
+                  [attr.aria-pressed]="option === range()"
+                  (click)="chooseRange(option)"
+                >
+                  {{ rangeName(option) | t }}
+                </button>
+              }
+            </div>
+          }
+
           <app-line-chart
             [series]="group.series"
             [markers]="group.markers"
-            [markersLabel]="'debt.chart.payoffMarkers' | t"
+            [markersLabel]="group.markersLabel | t"
             [assumption]="group.assumption"
             [coincidentLabel]="group.coincidentLabel"
             [unavailable]="group.unavailable"
@@ -193,6 +215,51 @@
           }
           @if (group.returned; as said) {
             <p class="card-note">{{ said.key | t: said.params }}</p>
+          }
+          @if (group.history; as past) {
+            @if (past.note; as said) {
+              <p class="card-note">{{ said.key | t: said.params }}</p>
+            }
+            <!-- What was paid in each month that has passed, most recent first. -->
+            @if (past.paidTotal > 0) {
+              <h3 class="paid-title" [id]="'debt-paid-' + group.currency + '-heading'">
+                {{ 'debt.history.paidHeading' | t }}
+              </h3>
+              <table class="paid-table">
+                <caption class="visually-hidden">
+                  {{
+                    'debt.history.paidCaption' | t
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'debt.history.paidMonth' | t }}</th>
+                    <th scope="col" class="numeric">{{ 'debt.history.paidAmount' | t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of past.paid; track row.month) {
+                    <tr>
+                      <th scope="row">{{ row.month | period }}</th>
+                      <td class="numeric">{{ row.paid | money: group.currency }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              @if (past.paidCapped) {
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-small paid-toggle"
+                  [attr.aria-expanded]="paidExpanded()"
+                  (click)="showAllPaid(!paidExpanded())"
+                >
+                  {{
+                    (paidExpanded() ? 'debt.history.paidShowLess' : 'debt.history.paidShowAll')
+                      | t: { count: past.paidTotal }
+                  }}
+                </button>
+              }
+            }
           }
         </section>
 

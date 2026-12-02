@@ -17,6 +17,7 @@ import {
   FakeAuth,
   OWNER,
   OWNER_MEMBERSHIP,
+  apiError,
   buttonNamed,
   fakeAuth,
   settle,
@@ -27,6 +28,7 @@ import { Asset } from '../../assets/data/asset.models';
 import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { Debt, DebtDetail, DebtPayment, Schedule, SeriesPoint } from '../data/debt.models';
+import { KeptBalance } from '../data/debt-history.models';
 import { DebtTabService } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
 import { DebtDetailPage } from './debt-detail.page';
@@ -173,6 +175,9 @@ describe('DebtDetailPage', () => {
     logPayment: vi.fn(),
     correctPayment: vi.fn(),
     removePayment: vi.fn(),
+    keptBalances: vi.fn(),
+    addPastBalance: vi.fn(),
+    removePastBalance: vi.fn(),
   };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
@@ -188,6 +193,8 @@ describe('DebtDetailPage', () => {
       siblings?: readonly Debt[];
       route?: { paramMap: BehaviorSubject<Map<string, string>> };
       tab?: string;
+      /** The kept balances; absent is a server a release behind, which answers 404. */
+      kept?: readonly KeptBalance[];
     } = {},
   ): Promise<ComponentFixture<DebtDetailPage>> {
     auth = fakeAuth({
@@ -200,6 +207,17 @@ describe('DebtDetailPage', () => {
 
     const payments = options.payments ?? [LOGGED, CORRECTION];
     debtsService.previewPayment.mockReturnValue(of(PREVIEW));
+    debtsService.keptBalances.mockReturnValue(
+      options.kept
+        ? of({
+            content: [...options.kept],
+            page: 0,
+            size: 50,
+            totalElements: options.kept.length,
+            totalPages: 1,
+          })
+        : throwError(() => ({ status: 404 })),
+    );
     debtsService.schedule.mockReturnValue(of(options.schedule ?? null));
     debtsService.get.mockReturnValue(of(options.detail ?? detailOf(VISA)));
     debtsService.payments.mockReturnValue(
@@ -1414,5 +1432,211 @@ describe('DebtDetailPage', () => {
 
     expect(selectedTab(fixture)).toBe('Payments');
     expect(root.querySelectorAll('button:not([role="tab"])')).toHaveLength(0);
+  });
+
+  describe('kept balances and old statements', () => {
+    const KEPT: readonly KeptBalance[] = [
+      {
+        id: 'a3',
+        date: '2026-08-20',
+        balance: '6180.0000',
+        source: 'CONFIRMATION',
+        removable: false,
+      },
+      {
+        id: 'a2',
+        date: '2026-07-31',
+        balance: '6410.0000',
+        source: 'PAST_STATEMENT',
+        removable: true,
+      },
+    ];
+
+    const fillStatement = (root: HTMLElement, date: string, balance: string) => {
+      type(root, '#old-statement-date', date);
+      type(root, '#old-statement-balance', balance);
+    };
+
+    it('lists the kept balances newest first, and Remove only on an old statement', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+
+      const rows = Array.from(root.querySelectorAll('[aria-label^="Every balance kept"] li'));
+      expect(rows).toHaveLength(2);
+      expect(rows[0].textContent).toContain('£6,180.00');
+      expect(rows[0].textContent).toContain('Confirmed balance');
+      expect(rows[0].querySelector('button')).toBeNull();
+      expect(rows[1].textContent).toContain('Old statement');
+      expect(rows[1].querySelector('button')?.getAttribute('aria-label')).toContain(
+        'Remove the old statement from',
+      );
+    });
+
+    it('is absent from a server a release behind, with no error', async () => {
+      const fixture = await render({ tab: 'payments' });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).not.toContain('Kept balances');
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('gives a VIEWER the list and neither Add nor Remove', async () => {
+      const fixture = await render({ role: 'VIEWER', tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Old statement');
+      expect(root.querySelectorAll('button:not([role="tab"])')).toHaveLength(0);
+    });
+
+    it('offers no old statement for a debt that reads its balance from a card', async () => {
+      const fromCard = { ...VISA, balanceFromAccount: true, accountId: 'acct-1' };
+      const fixture = await render({ tab: 'payments', kept: KEPT, detail: detailOf(fromCard) });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Kept balances');
+      expect(() => buttonNamed(root, 'Add an old statement')).toThrow();
+    });
+
+    it('adds a statement with the balance as typed, then reads the debt again', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.addPastBalance.mockReturnValue(of(KEPT[1]));
+
+      buttonNamed(root, 'Add an old statement').click();
+      await settle(fixture);
+      fillStatement(root, '2020-01-15', '1200.50');
+      await settle(fixture);
+      buttonNamed(root, 'Add statement').click();
+      await settle(fixture);
+
+      expect(debtsService.addPastBalance).toHaveBeenCalledWith('deb-0001', {
+        date: '2020-01-15',
+        balance: '1200.50',
+      });
+      expect(debtsService.keptBalances).toHaveBeenCalledTimes(2);
+      expect(root.querySelector('dialog')).toBeNull();
+      expect(root.textContent).toContain('Old statement added.');
+    });
+
+    describe('the form mirrors the server’s rules, and sends nothing it would refuse', () => {
+      it.each([
+        ['a date on or after the current balance’s', '2026-08-20', '10', 'must be before'],
+        ['a date before 1900', '1899-12-31', '10', 'before 1900'],
+        ['a date in the future', '2999-01-01', '10', 'future'],
+      ])('refuses %s', async (_name, date, balance, said) => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, date, balance);
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        expect(debtsService.addPastBalance).not.toHaveBeenCalled();
+        expect(root.querySelector('#old-statement-date-error')?.textContent).toContain(said);
+      });
+
+      it.each(['-5', '12.34567', 'abc', ''])('refuses the balance %j', async (balance) => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, '2020-01-15', balance);
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        expect(debtsService.addPastBalance).not.toHaveBeenCalled();
+        expect(root.querySelector('#old-statement-balance-error')?.textContent?.trim()).not.toBe(
+          '',
+        );
+      });
+
+      it('accepts zero, which is not negative', async () => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        debtsService.addPastBalance.mockReturnValue(of(KEPT[1]));
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, '2020-01-15', '0');
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        expect(debtsService.addPastBalance).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('says what the server refused in the household’s words', () => {
+      it.each([
+        [
+          apiError(409, 'past-balance-limit-reached'),
+          'already has the most old statements it can keep',
+        ],
+        [apiError(409, 'debt-balance-from-account'), 'balance comes from its transactions'],
+        [apiError(400, 'validation-failed', {}, ['date']), 'Some of what you entered is not valid'],
+      ])('%#', async (failure, said) => {
+        const fixture = await render({ tab: 'payments', kept: KEPT });
+        const root = fixture.nativeElement as HTMLElement;
+        debtsService.addPastBalance.mockReturnValue(throwError(() => failure));
+        buttonNamed(root, 'Add an old statement').click();
+        await settle(fixture);
+
+        fillStatement(root, '2020-01-15', '10');
+        buttonNamed(root, 'Add statement').click();
+        await settle(fixture);
+
+        // The sheet stays open, with the sentence in it, and never a raw code.
+        const alert = root.querySelector('dialog [role="alert"]');
+        expect(alert?.textContent).toContain(said);
+        expect(alert?.textContent).not.toContain('past-balance-limit-reached');
+      });
+    });
+
+    it('asks before removing, and removes nothing when told no', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+
+      buttonNamed(root, 'Remove').click();
+      await settle(fixture);
+      expect(root.querySelector('dialog')?.textContent).toContain('Remove this old statement?');
+      expect(root.querySelector('dialog')?.textContent).toContain('£6,410.00');
+
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Cancel').click();
+      await settle(fixture);
+
+      expect(debtsService.removePastBalance).not.toHaveBeenCalled();
+      expect(root.querySelector('dialog')).toBeNull();
+    });
+
+    it('removes the confirmed statement by its id, then reads the debt again', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removePastBalance.mockReturnValue(of(undefined));
+
+      buttonNamed(root, 'Remove').click();
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      expect(debtsService.removePastBalance).toHaveBeenCalledWith('deb-0001', 'a2');
+      expect(debtsService.keptBalances).toHaveBeenCalledTimes(2);
+      expect(root.textContent).toContain('Old statement removed.');
+    });
+
+    it('says a refused remove beside the list, in words', async () => {
+      const fixture = await render({ tab: 'payments', kept: KEPT });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removePastBalance.mockReturnValue(throwError(() => apiError(409, 'conflict')));
+
+      buttonNamed(root, 'Remove').click();
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      expect(root.querySelector('dialog')).toBeNull();
+      expect(root.querySelector('[role="alert"]')).not.toBeNull();
+    });
   });
 });

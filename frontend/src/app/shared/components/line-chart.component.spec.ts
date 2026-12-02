@@ -407,6 +407,66 @@ describe('LineChartComponent', () => {
     expect(root.querySelector('polyline')?.getAttribute('class')).not.toContain('tone-');
   });
 
+  it('writes a marker’s short label on the plot, and its full label in the list', () => {
+    host.markers = [
+      { month: '2027-02', label: 'Visa paid off · Feb 6, 2027' },
+      { month: '2027-04', day: '2027-04-01', label: 'Today', short: 'Today' },
+    ];
+    const year = Array.from({ length: 12 }, (_, index) => `${(11 - index) * 100}.0000`);
+    const root = render([{ ...avalanche, points: points(year) }]);
+
+    const labels = Array.from(root.querySelectorAll<HTMLElement>('.chart-marker-label'));
+    expect(labels.map((label) => label.textContent?.trim())).toEqual(['1', 'Today']);
+    expect(
+      Array.from(root.querySelectorAll('.chart-markers li')).map((item) => item.textContent),
+    ).toEqual(['Visa paid off · Feb 6, 2027', 'Today']);
+  });
+
+  it('shares one label between a short mark and a numbered one that sit together', () => {
+    host.markers = [
+      { month: '2027-04', label: 'Visa paid off', day: '2027-04-01' },
+      { month: '2027-04', label: 'Today', day: '2027-04-02', short: 'Today' },
+    ];
+    const root = render([
+      {
+        ...avalanche,
+        points: points(['400.0000', '300.0000', '200.0000', '100.0000', '0.0000'], 1).map(
+          (point, index) => ({ ...point, day: `2027-0${index + 1}-01` }),
+        ),
+      },
+    ]);
+
+    const labels = Array.from(root.querySelectorAll('.chart-marker-label'));
+    expect(labels.map((label) => label.textContent?.trim())).toEqual(['1, Today']);
+  });
+
+  it('keeps a line that is apart out of the coincidence check, and keys it on its own', () => {
+    const same = ['300.0000', '200.0000', '100.0000', '0.0000'];
+    const actual: ChartSeries = {
+      id: 'actual',
+      name: 'Actual',
+      said: 'Actual: 400 to 300.',
+      role: 'selected',
+      apart: true,
+      tone: 'accent-2',
+      points: points(['500.0000', '400.0000', '300.0000'], 1),
+    };
+    host.coincidentLabel = 'Both orders are drawn as one line.';
+    const root = render([
+      actual,
+      { ...avalanche, id: 'a', points: points(same, 3) },
+      { ...avalanche, id: 's', name: 'Snowball', role: 'compared', points: points(same, 3) },
+    ]);
+
+    // The two orders agree and fold into one key; the Actual line is neither folded in nor lost.
+    expect(root.querySelectorAll('polyline').length).toBe(2);
+    const keys = Array.from(root.querySelectorAll('.chart-legend li')).map((item) =>
+      item.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(keys).toContain('Actual');
+    expect(keys.some((key) => key?.includes('Avalanche') && key.includes('Snowball'))).toBe(true);
+  });
+
   describe('a fitted scale and day placement', () => {
     const daily = (amounts: readonly string[], days: readonly string[]): ChartSeries => ({
       id: 'nw',

@@ -54,6 +54,13 @@ export interface ChartSeries {
    * component knowing why.
    */
   readonly tone?: 'accent' | 'accent-2';
+  /**
+   * A line that is not one of the answers being compared — what actually happened, against the
+   * projections that follow it. It is drawn and keyed on its own, and never folded into projections
+   * that coincide: one stroke standing for "Actual and Avalanche" would claim the past agrees with
+   * the future.
+   */
+  readonly apart?: boolean;
 }
 
 /** An optional vertical mark — a payoff month, a statement date. */
@@ -67,6 +74,11 @@ export interface ChartMarker {
    * without it, a mark on a day-placed chart sits on the first of its month.
    */
   readonly day?: string;
+  /**
+   * What is written on the plot in place of the mark's number — *"Today"*. Already translated, and
+   * short. The full {@link label} is still listed under the chart.
+   */
+  readonly short?: string;
 }
 
 interface PlottedLine {
@@ -307,6 +319,17 @@ const COINCIDENT_TOLERANCE = 0.005;
       @if (plot() && !compact()) {
         <ul class="chart-legend">
           @if (coincident() && coincidentLabel()) {
+            @for (line of apartLines(); track line.id) {
+              <li>
+                <span
+                  class="chart-swatch"
+                  [class.tone-accent]="line.tone === 'accent'"
+                  [class.tone-accent-2]="line.tone === 'accent-2'"
+                  aria-hidden="true"
+                ></span>
+                <span>{{ line.name }}</span>
+              </li>
+            }
             <!-- One key for one stroke, naming every series it stands for. Keys over a single
                visible line is the bug this avoids; dropping a name would be the same bug
                inverted. -->
@@ -638,7 +661,12 @@ export class LineChartComponent {
 
   /** The lines that answer the question, which are the ones that can coincide. */
   private readonly answers = computed(() =>
-    this.series().filter((line) => line.role !== 'baseline'),
+    this.series().filter((line) => line.role !== 'baseline' && line.apart !== true),
+  );
+
+  /** The lines that stand outside the comparison. Always drawn and keyed on their own. */
+  protected readonly apartLines = computed(() =>
+    this.series().filter((line) => line.apart === true),
   );
 
   /** What the answers are measured against. Always drawn and keyed on its own. */
@@ -685,7 +713,9 @@ export class LineChartComponent {
     }
 
     const plotted: PlottedLine[] = [];
-    for (const line of coincident ? [answers[0], ...this.baselines()] : lines) {
+    for (const line of coincident
+      ? [...this.apartLines(), answers[0], ...this.baselines()]
+      : lines) {
       const points = this.polyline(line.points, span, (amount) =>
         extents === null ? this.zeroScaled(amount, largest) : this.fitted(amount, extents),
       );
@@ -724,13 +754,17 @@ export class LineChartComponent {
    * {@link SHARED_MARK} of each other share one label ("4, 5"); labels alternate between two rows.
    */
   private placedMarkers(span: Axis): PlacedMarker[] {
-    const placed: { x: number; number: number }[] = [];
+    const placed: { x: number; number: number; text: string }[] = [];
     this.markers().forEach((mark, index) => {
       const ordinal = markOrdinal(mark, span.day);
       if (ordinal === null || ordinal < span.from || ordinal > span.from + span.months) {
         return;
       }
-      placed.push({ x: round(((ordinal - span.from) / span.months) * 100), number: index + 1 });
+      placed.push({
+        x: round(((ordinal - span.from) / span.months) * 100),
+        number: index + 1,
+        text: mark.short ?? String(index + 1),
+      });
     });
     placed.sort((left, right) => left.x - right.x || left.number - right.number);
     const result: PlacedMarker[] = [];
@@ -741,7 +775,7 @@ export class LineChartComponent {
         j++;
       }
       const shared = placed.slice(i, j);
-      const label = shared.map((mark) => mark.number).join(', ');
+      const label = shared.map((mark) => mark.text).join(', ');
       const row = groups++ % 2;
       shared.forEach((mark, k) => result.push({ x: mark.x, label, labelled: k === 0, row }));
       i = j;

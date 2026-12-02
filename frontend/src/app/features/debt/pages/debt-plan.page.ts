@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiError, asApiError } from '../../../core/api-error';
 import { AuthService } from '../../../core/auth.service';
-import { MoneyPipe } from '../../../core/i18n/format.pipes';
+import { MoneyPipe, PeriodPipe } from '../../../core/i18n/format.pipes';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
@@ -19,6 +19,7 @@ import { ErrorAlertComponent } from '../../../shared/components/error-alert.comp
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import {
   ChartMarker,
+  ChartPoint,
   ChartSeries,
   LineChartComponent,
 } from '../../../shared/components/line-chart.component';
@@ -56,6 +57,19 @@ import {
   savedReasonKey,
   strategyKey,
 } from '../data/debt.models';
+import {
+  HistoryWords,
+  PAID_MONTHS_SHOWN,
+  PLAN_HISTORY_RANGES,
+  PlanHistory,
+  PlanHistoryRange,
+  actualSeries,
+  hasActualLine,
+  milestoneMarkers,
+  paidMostRecentFirst,
+  projectionPoints,
+  todayMarker,
+} from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
 import { DebtsService } from '../data/debts.service';
 
@@ -126,6 +140,18 @@ interface StrategyCardView {
   readonly totalInterest: string | null;
 }
 
+/** What *Balance to zero* says about the past: its note, its range switch and what was paid. */
+interface HistoryView {
+  /** A sentence under the chart: where the line starts, or why there is none yet. */
+  readonly note: Said | null;
+  /** The range switch is offered once there is a line to range over. */
+  readonly ranges: boolean;
+  /** Passed months, most recent first, capped unless the household asked for all of them. */
+  readonly paid: readonly { readonly month: string; readonly paid: string }[];
+  readonly paidTotal: number;
+  readonly paidCapped: boolean;
+}
+
 /** Everything one currency's section draws. */
 interface GroupView {
   readonly currency: string;
@@ -147,6 +173,10 @@ interface GroupView {
   readonly ownDates: boolean;
   /** A vertical mark at each rung's payoff month, labelled with its name (or its group's). */
   readonly markers: readonly ChartMarker[];
+  /** What names the list under the chart: payoffs alone, or Today and milestones with them. */
+  readonly markersLabel: MessageKey;
+  /** The plan's own history, for the plan's currency when the server has it; else `null`. */
+  readonly history: HistoryView | null;
   /** Avalanche and snowball clear on the same month. */
   readonly snowballSame: boolean;
   /** From when the plan no longer needs part of its money. */
@@ -196,6 +226,7 @@ const WHAT_IF_STEP = '50';
     ReactiveFormsModule,
     TranslatePipe,
     MoneyPipe,
+    PeriodPipe,
     ErrorAlertComponent,
     FieldErrorComponent,
     NoHouseholdComponent,
@@ -222,6 +253,17 @@ export class DebtPlanPage {
   private readonly plan = signal<Plan | null>(null);
   protected readonly debts = signal<DebtList | null>(null);
   private readonly whatIf = signal<Plan | null>(null);
+
+  /**
+   * The plan's actual history (#73). `null` before it arrives and for good when the server cannot
+   * answer — a release behind (404) or any failure — and then the chart is exactly what it was.
+   */
+  private readonly history = signal<PlanHistory | null>(null);
+  protected readonly ranges = PLAN_HISTORY_RANGES;
+  protected readonly range = signal<PlanHistoryRange>('all');
+  private readonly paidAll = signal(false);
+  /** Which history request is the current one: a slow answer to an old range must not win. */
+  private historyRequest = 0;
   protected readonly accounts = signal<readonly Account[]>([]);
   protected readonly bills = signal<readonly Bill[]>([]);
 
@@ -512,8 +554,45 @@ export class DebtPlanPage {
     this.debts.set(debts);
     this.accounts.set(accounts.content);
     this.bills.set(bills.content);
-    await this.readWhatIf(plan);
+    await Promise.all([this.readWhatIf(plan), this.readHistory()]);
   }
+
+  /**
+   * The plan's history, as its own request.
+   *
+   * Separate and failure-tolerant, like the what-if: a server a release behind answers 404, and a
+   * failure of any kind leaves the chart as it was. Never a reason to fail the page.
+   */
+  private async readHistory(): Promise<void> {
+    const request = ++this.historyRequest;
+    try {
+      const answer = await firstValueFrom(this.plans.history(this.range()));
+      if (request === this.historyRequest) {
+        this.history.set(answer);
+      }
+    } catch {
+      if (request === this.historyRequest) {
+        this.history.set(null);
+      }
+    }
+  }
+
+  protected rangeName(range: PlanHistoryRange): MessageKey {
+    return range === '1y' ? 'debt.history.range.oneYear' : 'debt.history.range.all';
+  }
+
+  protected chooseRange(range: PlanHistoryRange): void {
+    if (range !== this.range()) {
+      this.range.set(range);
+      void this.readHistory();
+    }
+  }
+
+  protected showAllPaid(all: boolean): void {
+    this.paidAll.set(all);
+  }
+
+  protected readonly paidExpanded = this.paidAll.asReadonly();
 
   /**
    * The what-if, as its own request.
@@ -798,7 +877,16 @@ export class DebtPlanPage {
         }),
         rollOver: this.rollOverOf(rungs.get(debt.id) ?? null, group.currency),
       }));
-    const series = this.seriesOf(plan, group);
+    const live = this.historyFor(group.currency);
+    const today = this.todayOf(live);
+    const drawn = hasActualLine(live);
+    // The projections start at today once the Actual line is drawn before it; without one they are
+    // placed by month, as they always were.
+    const projections = this.seriesOf(plan, group, drawn ? today : null);
+    const words = this.wordsFor(group.currency);
+    const actual = drawn ? actualSeries(live, words) : null;
+    const series = actual ? [actual, ...projections] : projections;
+    const payoffs = this.payoffMarkersOf(plan, group);
     // Said under the headline, so it compares snowball with the plan in force, not with avalanche.
     const planMonth = group.selected.debtFreeMonth;
     return {
@@ -808,7 +896,7 @@ export class DebtPlanPage {
       assumption: this.assumptionOf(group),
       series,
       // A ladder with no projection has no series. Saying why beats an axis around an empty box.
-      unavailable: series.some((line) => line.points.length >= 2)
+      unavailable: projections.some((line) => line.points.length >= 2)
         ? ''
         : this.i18n.t('debt.chart.noLine', {
             reason: this.i18n.t(projectionReasonKey(group.selected.reason ?? '')),
@@ -816,7 +904,7 @@ export class DebtPlanPage {
       // Supplied whenever there is more than one order; the chart uses it only if they turn out
       // to coincide. Under CUSTOM there are three, and choosing your own order from the avalanche
       // order makes all three the same line. Minimums only is not an order and never folds in.
-      coincidentLabel: this.coincidentOf(series),
+      coincidentLabel: this.coincidentOf(projections),
       marker: this.markerOf(group.selected),
       cards: this.cardsOf(plan, group),
       selected: this.selectedSaid(plan, group),
@@ -824,7 +912,15 @@ export class DebtPlanPage {
       extraSaves: this.extraSavesOf(group),
       rows,
       ownDates: rows.some((row) => row.clearsOnOwn),
-      markers: this.payoffMarkersOf(plan, group),
+      markers: live
+        ? [
+            ...(drawn ? milestoneMarkers(live.milestones, words) : []),
+            todayMarker(today, words),
+            ...payoffs,
+          ]
+        : payoffs,
+      markersLabel: live ? 'debt.history.markers' : 'debt.chart.payoffMarkers',
+      history: live ? this.historyViewOf(live) : null,
       snowballSame:
         plan.strategy !== 'SNOWBALL' &&
         planMonth !== null &&
@@ -839,6 +935,56 @@ export class DebtPlanPage {
           }
         : null,
       saved: this.savedOf(group.interestSaved ?? null, group.beforeAfter ?? null, group.currency),
+    };
+  }
+
+  /** The history, only for the currency it is about and only once the server has answered. */
+  private historyFor(currency: string): PlanHistory | null {
+    const history = this.history();
+    return history !== null && history.currency === currency ? history : null;
+  }
+
+  /**
+   * Today as `YYYY-MM-DD`: the server's own (the last point of the history, which is live), else
+   * the viewer's calendar. A date is a calendar question, not money.
+   */
+  private todayOf(history: PlanHistory | null): string {
+    const last = history?.points[history.points.length - 1];
+    if (last) {
+      return last.day;
+    }
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+
+  private wordsFor(currency: string): HistoryWords {
+    return {
+      t: (key, params) => this.i18n.t(key, params),
+      money: (amount) => this.money(amount, currency),
+      date: (day) => this.i18n.formatDate(day),
+    };
+  }
+
+  private historyViewOf(history: PlanHistory): HistoryView {
+    const all = paidMostRecentFirst(history.paidByMonth);
+    const capped = all.length > PAID_MONTHS_SHOWN;
+    let note: Said | null = null;
+    if (history.startsOn === null) {
+      note = { key: 'debt.history.noHistory' };
+    } else if (history.startsWith) {
+      const date = this.i18n.formatDate(history.startsOn);
+      note =
+        history.startsWith.part === 'DEBT' && history.startsWith.name
+          ? { key: 'debt.history.startsDebt', params: { date, name: history.startsWith.name } }
+          : { key: 'debt.history.startsPlan', params: { date } };
+    }
+    return {
+      note,
+      ranges: history.startsOn !== null,
+      paid: this.paidAll() ? all : all.slice(0, PAID_MONTHS_SHOWN),
+      paidTotal: all.length,
+      paidCapped: capped,
     };
   }
 
@@ -1063,22 +1209,22 @@ export class DebtPlanPage {
    * when it has one, because a `CUSTOM` plan whose chart showed only the two it did not pick would
    * be a chart of somebody else's plan.
    */
-  private seriesOf(plan: Plan, group: CurrencyGroup): readonly ChartSeries[] {
+  private seriesOf(plan: Plan, group: CurrencyGroup, today: string | null): readonly ChartSeries[] {
     const lines: ChartSeries[] = [];
     if (plan.strategy === 'CUSTOM') {
-      lines.push(this.lineOf(group, group.selected, 'selected', 'CUSTOM'));
-      lines.push(this.lineOf(group, group.avalanche, 'compared', 'AVALANCHE'));
-      lines.push(this.lineOf(group, group.snowball, 'compared', 'SNOWBALL'));
+      lines.push(this.lineOf(group, group.selected, 'selected', 'CUSTOM', today));
+      lines.push(this.lineOf(group, group.avalanche, 'compared', 'AVALANCHE', today));
+      lines.push(this.lineOf(group, group.snowball, 'compared', 'SNOWBALL', today));
     } else {
       const chosen = plan.strategy === 'SNOWBALL' ? group.snowball : group.avalanche;
       const other = plan.strategy === 'SNOWBALL' ? group.avalanche : group.snowball;
-      lines.push(this.lineOf(group, chosen, 'selected', chosen.strategy));
-      lines.push(this.lineOf(group, other, 'compared', other.strategy));
+      lines.push(this.lineOf(group, chosen, 'selected', chosen.strategy, today));
+      lines.push(this.lineOf(group, other, 'compared', other.strategy, today));
     }
     // The same order with no extra, which is what the extra is measured against. The server
     // projects it; nothing here works out what minimums alone would do.
     if (group.minimumsOnly) {
-      lines.push(this.lineOf(group, group.minimumsOnly, 'baseline', plan.strategy));
+      lines.push(this.lineOf(group, group.minimumsOnly, 'baseline', plan.strategy, today));
     }
     return lines;
   }
@@ -1088,6 +1234,7 @@ export class DebtPlanPage {
     projection: StrategyProjection,
     role: ChartSeries['role'],
     strategy: PayoffStrategy,
+    today: string | null,
   ): ChartSeries {
     const strategyName = this.i18n.t(strategyKey(strategy));
     const name =
@@ -1096,11 +1243,15 @@ export class DebtPlanPage {
         : role === 'selected' && group.minimumsOnly
           ? this.i18n.t('debt.chart.withExtra', { name: strategyName })
           : strategyName;
-    const points = projection.series.map((point) => ({
-      month: point.month,
-      label: this.i18n.formatMonth(point.month),
-      amount: point.balance,
-    }));
+    const label = (month: string) => this.i18n.formatMonth(month);
+    const points: ChartPoint[] =
+      today === null
+        ? projection.series.map((point) => ({
+            month: point.month,
+            label: label(point.month),
+            amount: point.balance,
+          }))
+        : projectionPoints(projection.series, today, label);
     const first = points[0];
     const last = points[points.length - 1];
     const said =

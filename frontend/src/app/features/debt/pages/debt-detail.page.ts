@@ -19,6 +19,7 @@ import { MessageKey, MessageParams } from '../../../core/i18n/messages';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { compareAmounts, trimAmount } from '../../../core/money';
 import { currentPeriod } from '../../../core/period';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import {
   ChartMarker,
@@ -37,6 +38,7 @@ import { BillsService } from '../../bills/data/bills.service';
 import { ConfirmEstimateComponent } from '../components/confirm-estimate.component';
 import { DebtDialogComponent } from '../components/debt-dialog.component';
 import { LogPaymentComponent } from '../components/log-payment.component';
+import { OldStatementComponent } from '../components/old-statement.component';
 import {
   BalanceFormValue,
   DebtFormValue,
@@ -66,6 +68,7 @@ import {
   heldFlat,
   savedReasonKey,
 } from '../data/debt.models';
+import { KeptBalance, KeptBalancePage, PastBalanceRequest } from '../data/debt-history.models';
 import { DEBT_TABS, DebtTab, DebtTabService, isDebtTab } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
 
@@ -146,6 +149,8 @@ interface PaymentRow {
     DebtDialogComponent,
     LogPaymentComponent,
     ConfirmEstimateComponent,
+    OldStatementComponent,
+    ConfirmDialogComponent,
     PayLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -203,6 +208,13 @@ export class DebtDetailPage {
   protected readonly editing = signal(false);
   protected readonly logging = signal(false);
   protected readonly confirming = signal(false);
+  /** The *Add an old statement* sheet, and the old statement waiting to be confirmed removed. */
+  protected readonly addingStatement = signal(false);
+  protected readonly removingStatement = signal<KeptBalance | null>(null);
+  /** The kept balances, or `null` from a server that predates them or a refused read. */
+  private readonly kept = signal<KeptBalancePage | null>(null);
+  /** A refused remove, shown beside the list: the confirm sheet has no room for a sentence. */
+  protected readonly keptError = signal<ApiError | null>(null);
   protected readonly preview = signal<PaymentPreview | null>(null);
   protected readonly previewUnavailable = signal(false);
 
@@ -225,6 +237,41 @@ export class DebtDetailPage {
   });
 
   protected readonly debt = computed(() => this.detail()?.debt ?? null);
+
+  /** Kept balances, newest first, as the server sent them. Empty before they arrive. */
+  protected readonly keptBalances = computed<readonly KeptBalance[]>(
+    () => this.kept()?.content ?? [],
+  );
+
+  /** The section exists once the server has answered; a release behind has none to show. */
+  protected readonly hasKept = computed(() => this.kept() !== null);
+
+  protected readonly moreKept = computed(() => {
+    const page = this.kept();
+    return page !== null && page.totalElements > page.content.length;
+  });
+
+  /** An old statement is added to a debt with an anchor of its own: a card's ledger has none. */
+  protected readonly canAddStatement = computed(() => this.canWrite() && !this.fromCard());
+
+  /** What the remove sheet says it will take out. */
+  protected readonly removeBody = computed<Said | null>(() => {
+    const target = this.removingStatement();
+    const debt = this.debt();
+    return target === null || debt === null
+      ? null
+      : said('debt.balances.removeBody', {
+          amount: this.i18n.formatMoney(target.balance, debt.currency),
+          date: this.i18n.formatDate(target.date),
+        });
+  });
+
+  /** The kind's own words: an old statement, or any other kept balance. */
+  protected kindKey(balance: KeptBalance): MessageKey {
+    return balance.source === 'PAST_STATEMENT'
+      ? 'debt.balances.PAST_STATEMENT'
+      : 'debt.balances.other';
+  }
 
   /** The schedule, or null from a server that predates it or a refused read. */
   protected readonly schedule = signal<Schedule | null>(null);
@@ -1005,6 +1052,12 @@ export class DebtDetailPage {
         .then((page) => page.content[0] ?? null)
         .catch((): Asset | null => null),
     );
+    // Its own request, and never a reason to fail the page: a server a release behind has none.
+    this.kept.set(
+      await firstValueFrom(this.debtsService.keptBalances(id)).catch(
+        (): KeptBalancePage | null => null,
+      ),
+    );
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);
     this.siblings.set(debts.debts);
@@ -1030,6 +1083,50 @@ export class DebtDetailPage {
   protected openLog(): void {
     this.resetDialogs();
     this.logging.set(true);
+  }
+
+  protected openStatement(): void {
+    this.resetDialogs();
+    this.addingStatement.set(true);
+  }
+
+  protected askRemoveStatement(balance: KeptBalance): void {
+    this.resetDialogs();
+    this.keptError.set(null);
+    this.removingStatement.set(balance);
+  }
+
+  protected async submitStatement(request: PastBalanceRequest): Promise<void> {
+    const debt = this.debt();
+    if (!debt) {
+      return;
+    }
+    await this.run(() => firstValueFrom(this.debtsService.addPastBalance(debt.id, request)), {
+      key: 'debt.balances.added',
+      params: { date: this.i18n.formatDate(request.date) },
+    });
+  }
+
+  /** Removes the old statement the household confirmed. A refusal is said beside the list. */
+  protected async removeStatement(): Promise<void> {
+    const debt = this.debt();
+    const target = this.removingStatement();
+    if (!debt || !target || this.dialogBusy()) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.keptError.set(null);
+    try {
+      await firstValueFrom(this.debtsService.removePastBalance(debt.id, target.id));
+      this.resetDialogs();
+      this.notice.set({ key: 'debt.balances.removed' });
+      await this.reload();
+    } catch (thrown) {
+      this.removingStatement.set(null);
+      this.keptError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
   }
 
   protected openConfirm(): void {
@@ -1173,6 +1270,8 @@ export class DebtDetailPage {
     this.editing.set(false);
     this.logging.set(false);
     this.confirming.set(false);
+    this.addingStatement.set(false);
+    this.removingStatement.set(null);
     this.dialogBusy.set(false);
     this.dialogError.set(null);
     // A preview belongs to the sheet that asked for it. Leaving it behind would show the next

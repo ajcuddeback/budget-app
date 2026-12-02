@@ -58,6 +58,11 @@ import {
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
+import {
+  demoKeptBalances,
+  demoPlanHistory,
+  emptyPlanHistory,
+} from '../fixtures/debt-plan-history.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
@@ -307,6 +312,12 @@ export type MockOptions = {
    * starts in debt and crosses zero; `unsupported` answers 404, as a server a release behind does.
    */
   netWorthHistory?: 'demo' | 'below-zero' | 'unsupported';
+  /**
+   * `GET /api/debt-plan/history` and a debt's kept balances (#73): `demo` (default) has a line, a
+   * plan change and a paid-off debt; `empty` has no history yet; `unsupported` answers 404, as a
+   * server a release behind does (the chart is then what it always was).
+   */
+  debtPlanHistory?: 'demo' | 'empty' | 'unsupported';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -413,6 +424,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // A member's own display preferences are the one write the mock remembers, so that saving a
   // language and reading the profile back shows the language applying. Per page, never shared.
   let ownPreferences: { displayCurrency: unknown; locale: unknown } | null = null;
+
+  // The Visa's kept balances, as this run's adds and removes leave them. Per page, never shared.
+  const keptBalances: Record<string, unknown>[] = demoKeptBalances();
 
   // The household's own debt order, once a PUT has chosen one — the ids rung 1 first, joined. The
   // plan and the debt list are then served for THAT order, from the six the generator produced,
@@ -1581,6 +1595,54 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, { ...found, ...ownPreferences });
       }
       return json(route, 200, { ...found, role: field('role') });
+    }
+    // ---- the plan's history and a debt's kept balances (#73) --------------------------------
+    // Registered ahead of the catch-all DELETE below, so a remove changes what the list reads back.
+    if (at === 'GET /api/debt-plan/history') {
+      if (options.debtPlanHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      return json(
+        route,
+        200,
+        options.debtPlanHistory === 'empty'
+          ? emptyPlanHistory()
+          : demoPlanHistory(url.searchParams.get('range')),
+      );
+    }
+    const keptList = /^\/api\/debts\/([^/]+)\/balances$/.exec(url.pathname);
+    if (method === 'GET' && keptList) {
+      if (options.debtPlanHistory === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const content = keptList[1] === 'deb-0001' ? keptBalances : [];
+      return json(route, 200, {
+        content,
+        page: 0,
+        size: 50,
+        totalElements: content.length,
+        totalPages: content.length === 0 ? 0 : 1,
+      });
+    }
+    if (method === 'POST' && /^\/api\/debts\/[^/]+\/past-balances$/.test(url.pathname)) {
+      const added = {
+        id: `anc-new-${keptBalances.length}`,
+        date: String(field('date') ?? ''),
+        balance: String(field('balance') ?? '0'),
+        source: 'PAST_STATEMENT',
+        removable: true,
+      };
+      keptBalances.push(added);
+      keptBalances.sort((a, b) => String(b['date']).localeCompare(String(a['date'])));
+      return json(route, 201, added);
+    }
+    const pastBalance = /^\/api\/debts\/[^/]+\/past-balances\/([^/]+)$/.exec(url.pathname);
+    if (method === 'DELETE' && pastBalance) {
+      const index = keptBalances.findIndex((kept) => kept['id'] === pastBalance[1]);
+      if (index >= 0) {
+        keptBalances.splice(index, 1);
+      }
+      return route.fulfill({ status: 204 });
     }
     if (method === 'DELETE') {
       return route.fulfill({ status: 204 });

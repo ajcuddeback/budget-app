@@ -19,6 +19,7 @@ import {
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { CurrencyGroup, Debt, DebtList, Plan, Rung, StrategyProjection } from '../data/debt.models';
+import { PlanHistory } from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
 import { DebtsService } from '../data/debts.service';
 import { DebtPlanPage } from './debt-plan.page';
@@ -221,7 +222,7 @@ describe('DebtPlanPage', () => {
     correctPayment: vi.fn(),
     removePayment: vi.fn(),
   };
-  const plans = { get: vi.fn(), update: vi.fn(), projection: vi.fn() };
+  const plans = { get: vi.fn(), update: vi.fn(), projection: vi.fn(), history: vi.fn() };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
   /** This month's summary, for the one sentence comparing the plan's extra with what is left. */
@@ -235,6 +236,10 @@ describe('DebtPlanPage', () => {
       projection?: Plan;
       /** The hypothetical is a separate request, and it is allowed to fail on its own. */
       projectionFails?: boolean;
+      /** The plan's history; absent is a server a release behind, which answers 404. */
+      history?: PlanHistory;
+      /** The history request fails some other way. */
+      historyFails?: boolean;
     } = {},
   ): Promise<ComponentFixture<DebtPlanPage>> {
     auth = fakeAuth({
@@ -252,6 +257,11 @@ describe('DebtPlanPage', () => {
 
     const debts = options.debts ?? [CARD, CAR, STUDENT];
     plans.get.mockReturnValue(of(options.plan ?? planOf()));
+    plans.history.mockReturnValue(
+      options.history
+        ? of(options.history)
+        : throwError(() => ({ status: options.historyFails ? 500 : 404 })),
+    );
     if (options.projectionFails) {
       plans.projection.mockReturnValue(throwError(() => ({ status: 500 })));
     } else {
@@ -1330,5 +1340,203 @@ describe('DebtPlanPage', () => {
       'Add the interest rate to see interest saved.',
     );
     expect(groups.find((group) => group?.includes('Personal loan'))).not.toContain('£0.00');
+  });
+
+  describe('actual progress and the Today line', () => {
+    const HISTORY: PlanHistory = {
+      currency: 'GBP',
+      startsOn: '2026-06-30',
+      startsWith: { part: 'DEBT', name: 'Visa' },
+      points: [
+        { day: '2026-06-30', balance: '28000.0000' },
+        { day: '2026-10-31', balance: '27000.0000' },
+        { day: '2026-11-15', balance: '26480.0000' },
+      ],
+      milestones: [
+        {
+          day: '2026-08-01',
+          kind: 'PLAN_CHANGED',
+          debtName: null,
+          strategy: 'SNOWBALL',
+          monthlyAmount: '905.0000',
+          previousStrategy: 'AVALANCHE',
+          previousMonthlyAmount: '805.0000',
+        },
+        {
+          day: '2026-09-10',
+          kind: 'PAID_OFF',
+          debtName: 'Store card',
+          strategy: null,
+          monthlyAmount: null,
+          previousStrategy: null,
+          previousMonthlyAmount: null,
+        },
+      ],
+      paidByMonth: [
+        { month: '2026-09', paid: '900.0000' },
+        { month: '2026-10', paid: '905.0000' },
+      ],
+    };
+
+    const roots = async (options: Parameters<typeof render>[0] = {}) => {
+      const fixture = await render({ history: HISTORY, ...options });
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    /** Where every drawn line goes: if these match, the chart is the same chart. */
+    const lines = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('.chart-plot polyline')).map((line) =>
+        line.getAttribute('points'),
+      );
+
+    const legend = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('.chart-legend li')).map((item) =>
+        item.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+
+    it('draws a solid Actual line before the projections, keyed on its own', async () => {
+      const root = await roots();
+
+      expect(root.querySelector('.chart-plot')?.getAttribute('aria-describedby')).toBeTruthy();
+      expect(legend(root)[0]).toBe('Actual');
+      expect(legend(root)[1]).toContain('Avalanche');
+      // Actual, and the two orders folded into one stroke because they agree in this plan.
+      expect(root.querySelectorAll('.chart-plot polyline')).toHaveLength(2);
+      const said =
+        root.querySelector(
+          `#${root.querySelector('.chart-plot')?.getAttribute('aria-describedby')}`,
+        )?.textContent ?? '';
+      expect(said).toContain('Actual: £28,000.00 on');
+      expect(said).toContain('£26,480.00 on');
+    });
+
+    it('starts the projections at the server’s today, not the first of this month', async () => {
+      const root = await roots();
+
+      // Today is the last point of the history; the projections begin there, so the Actual line
+      // meets them rather than leaving a gap or overlapping them.
+      const actual = root.querySelectorAll('.chart-plot polyline')[0].getAttribute('points') ?? '';
+      const projection =
+        root.querySelectorAll('.chart-plot polyline')[1].getAttribute('points') ?? '';
+      const lastActual = actual.trim().split(' ').pop()?.split(',')[0];
+      const firstProjection = projection.trim().split(' ')[0].split(',')[0];
+      expect(firstProjection).toBe(lastActual);
+    });
+
+    it('marks Today, and lists the milestones worded from the server’s fields', async () => {
+      const root = await roots();
+
+      const labels = Array.from(root.querySelectorAll('.chart-marker-label')).map((label) =>
+        label.textContent?.trim(),
+      );
+      expect(labels).toContain('Today');
+      const listed = Array.from(root.querySelectorAll('.chart-markers li')).map((item) =>
+        item.textContent?.trim(),
+      );
+      expect(listed.some((item) => item?.startsWith('Switched to snowball · Monthly total'))).toBe(
+        true,
+      );
+      expect(listed.some((item) => item?.startsWith('Store card paid off'))).toBe(true);
+      expect(listed).toContain('Today');
+      expect(root.querySelector('.chart-markers')?.getAttribute('aria-label')).toBe(
+        'Today, milestones and payoffs',
+      );
+    });
+
+    it('says where the line starts, and has a range switch that asks the server again', async () => {
+      const fixture = await render({ history: HISTORY });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Actual progress starts');
+      expect(root.textContent).toContain("when Visa's balance was first recorded");
+      expect(buttonNamed(root, 'All').getAttribute('aria-pressed')).toBe('true');
+      expect(plans.history).toHaveBeenLastCalledWith('all');
+
+      buttonNamed(root, '1 year').click();
+      await settle(fixture);
+
+      expect(plans.history).toHaveBeenLastCalledWith('1y');
+      expect(buttonNamed(root, '1 year').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('lists what was paid each month, most recent first', async () => {
+      const root = await roots();
+
+      const rows = Array.from(root.querySelectorAll('.paid-table tbody tr')).map((row) =>
+        Array.from(row.children).map((cell) => cell.textContent?.trim()),
+      );
+      expect(rows).toEqual([
+        ['October 2026', '£905.00'],
+        ['September 2026', '£900.00'],
+      ]);
+      expect(root.querySelector('.paid-toggle')).toBeNull();
+    });
+
+    it('shows twelve months and a show-all when more have passed', async () => {
+      const months = Array.from({ length: 15 }, (_, index) => ({
+        month: `${2025 + Math.floor((index + 6) / 12)}-${String(((index + 6) % 12) + 1).padStart(2, '0')}`,
+        paid: '900.0000',
+      }));
+      const fixture = await render({ history: { ...HISTORY, paidByMonth: months } });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelectorAll('.paid-table tbody tr')).toHaveLength(12);
+      const more = buttonNamed(root, 'Show all 15 months');
+      expect(more.getAttribute('aria-expanded')).toBe('false');
+      more.click();
+      await settle(fixture);
+
+      expect(root.querySelectorAll('.paid-table tbody tr')).toHaveLength(15);
+      expect(buttonNamed(root, 'Show the last 12 months').getAttribute('aria-expanded')).toBe(
+        'true',
+      );
+    });
+
+    it('with no history yet shows the projections and one hint, never an error', async () => {
+      const root = await roots({
+        history: {
+          currency: 'GBP',
+          startsOn: null,
+          startsWith: null,
+          points: [],
+          milestones: [],
+          paidByMonth: [],
+        },
+      });
+
+      expect(root.textContent).toContain(
+        'Your progress line appears once the plan has some history',
+      );
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+      expect(legend(root)).not.toContain('Actual');
+      expect(lines(root)).toEqual(lines(await roots({ history: undefined })));
+      expect(root.querySelector('.ranges')).toBeNull();
+      expect(root.querySelector('.paid-table')).toBeNull();
+    });
+
+    it.each([
+      ['a server a release behind', false],
+      ['a history that fails', true],
+    ])('keeps the old chart exactly as it was for %s', async (_name, fails) => {
+      const root = await roots({ history: undefined, historyFails: fails });
+
+      expect(legend(root)).not.toContain('Actual');
+      expect(root.querySelector('.ranges')).toBeNull();
+      expect(root.querySelector('.paid-table')).toBeNull();
+      const labels = Array.from(root.querySelectorAll('.chart-marker-label')).map((label) =>
+        label.textContent?.trim(),
+      );
+      expect(labels).not.toContain('Today');
+      expect(root.querySelector('[role="alert"]')).toBeNull();
+      expect(root.querySelector('.chart-markers')?.getAttribute('aria-label') ?? '').not.toContain(
+        'Today',
+      );
+    });
+
+    it('draws nothing of the history for a plan in another currency', async () => {
+      const root = await roots({ history: { ...HISTORY, currency: 'EUR' } });
+
+      expect(legend(root)).not.toContain('Actual');
+    });
   });
 });

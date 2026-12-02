@@ -15,6 +15,7 @@ import {
   Schedule,
   UpdateDebtRequest,
 } from './debt.models';
+import { KeptBalance, KeptBalancePage, PastBalanceRequest } from './debt-history.models';
 
 const BASE = '/api/debts';
 
@@ -131,6 +132,33 @@ export class DebtsService {
   removePayment(id: string, paymentId: string): Observable<void> {
     return this.http.delete<void>(
       `${BASE}/${encodeURIComponent(id)}/payments/${encodeURIComponent(paymentId)}`,
+    );
+  }
+
+  /**
+   * The balances kept for a debt, newest date first: the one it started with, each confirmation
+   * and its old statements. Any member may read.
+   */
+  keptBalances(id: string, page = 0, size = 50): Observable<KeptBalancePage> {
+    return this.http.get<KeptBalancePage>(`${BASE}/${encodeURIComponent(id)}/balances`, {
+      params: { page, size },
+    });
+  }
+
+  /**
+   * Adds an old statement: what the debt owed on an earlier date. **It never changes today's
+   * balance or the plan** — only how far back the history reaches. The server refuses a date that
+   * is not before the current balance's, a card-ledger debt (`409 debt-balance-from-account`) and a
+   * debt past its limit (`409 past-balance-limit-reached`).
+   */
+  addPastBalance(id: string, request: PastBalanceRequest): Observable<KeptBalance> {
+    return this.http.post<KeptBalance>(`${BASE}/${encodeURIComponent(id)}/past-balances`, request);
+  }
+
+  /** Removes an old statement. Only one the server marked `removable`; anything else is `409`. */
+  removePastBalance(id: string, anchorId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${BASE}/${encodeURIComponent(id)}/past-balances/${encodeURIComponent(anchorId)}`,
     );
   }
 }
