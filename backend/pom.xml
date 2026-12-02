@@ -226,6 +226,7 @@
           <systemPropertyVariables>
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
+            <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
       </plugin>
@@ -239,6 +240,7 @@
           <systemPropertyVariables>
             <budgetowl.metal-prices.scheduler-enabled>false</budgetowl.metal-prices.scheduler-enabled>
             <budgetowl.metal-prices.base-url>https://metal-prices.invalid</budgetowl.metal-prices.base-url>
+            <budgetowl.net-worth-history.scheduler-enabled>false</budgetowl.net-worth-history.scheduler-enabled>
           </systemPropertyVariables>
         </configuration>
         <executions>

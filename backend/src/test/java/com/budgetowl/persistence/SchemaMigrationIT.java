@@ -68,7 +68,8 @@ class SchemaMigrationIT extends PersistenceTestBase {
                         "V43__envelope_series.sql",
                         "V44__goal_contributions_record_transfers.sql",
                         "V45__instance_time_zone.sql",
-                        "V46__envelope_entries_follow_their_transaction_date.sql");
+                        "V46__envelope_entries_follow_their_transaction_date.sql",
+                        "V47__net_worth_history.sql");
 
         Integer failures =
                 jdbc.queryForObject(

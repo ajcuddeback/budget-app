@@ -1,6 +1,7 @@
 package com.budgetowl.transaction.domain;
 
 import com.budgetowl.account.domain.Account;
+import com.budgetowl.common.CalendarRange;
 import com.budgetowl.common.HouseholdOwned;
 import com.budgetowl.common.Money;
 import jakarta.persistence.Column;
@@ -242,8 +243,15 @@ public class Transaction implements HouseholdOwned {
         return version;
     }
 
+    /**
+     * @throws com.budgetowl.common.InvalidRequestException {@code 400 validation-failed} naming
+     *     {@code date}, for a year outside 1900–9999 ({@link CalendarRange}): a date that parses
+     *     and means nothing, which every path that writes a transaction — the ledger, transfers,
+     *     card charges, a bill paid from an account, an envelope's spending — would otherwise carry
+     *     into the history.
+     */
     public void on(LocalDate newDate) {
-        this.date = Objects.requireNonNull(newDate, "date");
+        this.date = CalendarRange.within(Objects.requireNonNull(newDate, "date"), "date");
     }
 
     /**

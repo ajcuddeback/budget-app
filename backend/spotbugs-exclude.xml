@@ -41,6 +41,19 @@
   </Match>
 
   <!--
+    EI_EXPOSE_REP2 on the net worth history repositories: the same injected JdbcTemplate as
+    ImportPayees, named by class for the same reason.
+  -->
+  <Match>
+    <Class name="~com\.budgetowl\.networth\.persistence\.NetWorth(Dirty|Point)Repository"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="com.budgetowl.debt.persistence.DebtAnchorRepository"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!--
     CT_CONSTRUCTOR_THROW on exception types.
 
     The warning is about a partially constructed object being reachable through a finalizer. It is

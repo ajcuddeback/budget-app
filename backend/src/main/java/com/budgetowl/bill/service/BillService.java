@@ -475,6 +475,8 @@ public class BillService {
             Money actual,
             LocalDate paidOn,
             UUID paidFromAccountId) {
+        // Named for the request field it came from; the transaction would say "date".
+        CalendarRange.within(paidOn, "paidDate");
         UUID transactionId = occurrence.transactionId().orElse(null);
         boolean recordedHere = ownsTransaction(household.id(), occurrence);
         boolean nowInTransfer = occurrence.recordedTransaction() && !recordedHere;

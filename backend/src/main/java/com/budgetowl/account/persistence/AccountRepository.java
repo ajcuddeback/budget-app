@@ -132,6 +132,18 @@ public interface AccountRepository extends Repository<Account, UUID> {
     Page<Account> findAllByHouseholdId(@Param("householdId") UUID householdId, Pageable pageable);
 
     /**
+     * Every account, archived and not, unpaged: the net worth history reads each account's whole
+     * life. Bounded by the household's own account count.
+     */
+    @Query(
+            """
+            select a from Account a
+            where a.householdId = :householdId
+            order by lower(a.name) asc, a.id asc
+            """)
+    List<Account> findEveryByHouseholdId(@Param("householdId") UUID householdId);
+
+    /**
      * The named accounts, as far as they belong to this household.
      *
      * <p>Batched for the transaction ledger, which needs each row's account name and would

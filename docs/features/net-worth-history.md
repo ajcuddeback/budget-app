@@ -1,7 +1,7 @@
 # Feature: Net worth history
 
 - **Issue:** #69 (0.6.0). Shares its engine and chart with #73 (debt plan actual progress).
-- **Status:** Building
+- **Status:** Building (backend done; web and phone pending)
 - **Owner:** Repository owner
 - **Last updated:** 2026-12-02
 - **Depends on:** assets and net worth (`assets.md`), accounts, transactions, debt plan
@@ -64,12 +64,13 @@ starts March 2025, when Mortgage's balance was first recorded."*
 - **Today is never served from the cache.** The history endpoint appends today's live point, so it
   always agrees with Home.
 - **A change marks the household dirty from a day.** Every write that can move a past balance
-  publishes `NetWorthHistoryChanged(householdId, fromDay)` after commit: a transaction
+  marks it, in the writing transaction and so committing or rolling back with it (*as built*, below):
+  a transaction
   created, edited, deleted or imported; an account's opening balance or currency; a debt payment, an
   anchor, a debt created, edited, archived or deleted; an asset value, an asset added, edited or
   removed; a new metal price (all households holding that metal). `fromDay` is the earliest day the
-  change touches (for an edit, the earlier of the old and new dates). A listener records it in
-  `net_worth_dirty` (one row per household, keeping the earliest `from_day`).
+  change touches (for an edit, the earlier of the old and new dates). The mark is a row in
+  `net_worth_dirty` (one per household, keeping the earliest `from_day`).
 - **The job** runs every few minutes (instance time zone), takes each dirty household, and rebuilds
   its points from `from_day` to yesterday in one transaction (delete the range, insert the new
   rows), then clears the mark if no newer change arrived meanwhile. **A full rebuild of every household
@@ -93,6 +94,88 @@ household from the session, never from the request.
   (ADR-0006).
 - A day with no point (before the start) is absent, not zero.
 - `/api/net-worth`'s `trend` stays as it is (the API only grows); the clients stop drawing it.
+
+### How the backend does it (as built)
+
+- **Engine.** `NetWorthSweep` is a pure sweep over series loaded once by `NetWorthHistoryEngine`: an
+  account is its opening balance plus a running total of its transactions by day; a debt is read by
+  `DebtBalanceService.balanceOn`, which is the debt page's own derivation with "today" set to the day
+  and the payments after it left out; an asset by `AssetValuer.valueOn`, the function the assets
+  trend already used. The household-level rules (counted once, linked debt through its open account,
+  base currency only) are `NetWorthRules`, which `NetWorthService` runs too.
+- **Marks.** `NetWorthHistoryWatch` listens to Hibernate's flush and upserts the dirty row for a
+  transaction, debt payment, debt, account, asset, asset value or the household's base currency
+  written by any path (ledger, transfers, cards, import, check-ins, bills), and for every household
+  holding the metal of a stored price. A bulk statement bypasses the session, so import **undo**
+  publishes `NetWorthHistoryChanged` for itself, which `NetWorthDirtyMarker` writes before commit.
+  `fromDay` is rounded down to the first of the month (earlier is always safe) so a ten-thousand-row
+  import marks a handful of times; an edit that can touch the whole history (opening balance,
+  currency, an account archived, an asset's facts, the base currency) marks everything.
+- **When the mark is taken.** Marks are collected while the writes flush and upserted in
+  `beforeCommit`, after the session is flushed (so an entity Hibernate would only flush at commit has
+  raised its event), one upsert per household, earliest day, "everything" winning, in household
+  order, on the writing transaction's own connection. They roll back with the write and cannot be
+  lost to a crash. Two earlier designs were wrong. After commit on a second connection: every request
+  held one connection and asked the pool for another, and `DebtLockingIT` starved it. Upsert as each
+  write flushes: the household's one dirty row is then locked mid-transaction, which deadlocks
+  against a writer holding a debt row and makes every write wait for the longest import. The dirty
+  row is now the last lock a transaction takes. `NetWorthHistoryIT` has a test for each.
+- **Job.** `NetWorthHistoryJob.runDueWork` every `budgetowl.net-worth-history.check-interval` (3 m,
+  first run a minute after start-up), switched off by `...scheduler-enabled=false`. The first run on
+  each calendar day in the instance zone, and the first after a start-up, marks every household for a
+  full rebuild. A rebuild removes days before the start, reaches back to the start when it has moved
+  earlier than anything cached, then replaces `[from_day, yesterday]`.
+- **Bounded.** A rebuild is linear in days plus rows: debts, assets and accounts are read with
+  moving cursors, not a scan of every payment, value and price per day. It is written a year at a
+  time and never held whole. History never starts before 1900-01-01, the same floor as every date
+  this API accepts; a transaction dated earlier is refused (`400 validation-failed`, field `date`)
+  wherever it is written, because the rule is in `Transaction` itself: the ledger, transfers, card
+  charges, a bill paid from an account (`paidDate`) and an envelope's spending. Import already
+  refuses it row by row.
+- **A household that keeps failing is backed off.** The job catches `Exception` per household
+  (never `Error`) and logs its id, the exception's type and the count. After a failure that household
+  waits 3 minutes, then twice as long after each further one, up to an hour; a success starts it
+  again, and so does the daily full rebuild. The job has a scheduler thread of its own, so it never
+  holds up the metal price check.
+- **Where history starts is stored.** The rebuild writes `net_worth_starts` (start day, the item's
+  part and id) beside the points, so reading the history does not load the household's data. The
+  item's name is looked up when asked for, in the household, so a rename shows at once; if the item
+  is gone, `startsWith` is null until the next rebuild.
+- **Marks, in detail.** A debt is marked from its earliest kept anchor when it is deleted (read
+  before the delete, as its anchors cascade). A bill's schedule edit or deletion marks everything
+  when a debt takes its schedule from it. A `REQUIRES_NEW` transaction keeps its own marks, because
+  the marks are a synchronization of the transaction and Spring sets those aside on suspension. The
+  marks are written in `beforeCommit` at the lowest precedence: the dirty row must be the last lock
+  taken.
+- **What is held.** A part that today's rules do not count (a metal with no price, so worth nothing
+  today, an item in another currency) does not set the start. "Worth something today" is read at
+  today's date.
+- **Debt anchors are kept.** `debts` holds one anchor, and confirming a statement overwrites it.
+  `debt_anchors` (V47) is append-only: a row for every anchor a debt has had, written wherever the
+  anchor is set (`DebtAnchorLog` watches the flush of `Debt`, so `Debt.anchorAt` and any later writer
+  are covered). A past day D reads **the anchor written most recently** among those dated on or
+  before D, then the payments after it and estimation as today. That is what the debts table holds
+  (the last one written), so a statement confirmed for an earlier date than a guess replaces the
+  guess from its own date and yesterday's cached figure agrees with `/api/debts`; a debt's first known day is its earliest kept anchor. `debts` stays the
+  source of truth for today, and `/api/debts` and `/api/net-worth` are unchanged. Confirming a
+  statement therefore adds an anchor and never moves the start or an earlier day (tested).
+- **Items that set the start** are only those a point counts: not archived, not settled, in the base
+  currency, and not a debt an open account already carries.
+
+### Known gaps
+
+**Archived items count on every day.**
+
+No archive date is stored, so an account or debt archived later counts on every day since it
+started, and today's live point (which leaves it out, as `/api/net-worth` does) is where it drops.
+A debt settled by its payments is not affected: it counts until the day it was settled.
+
+**A mistyped earlier anchor cannot be discarded.** Anchors are append-only, so a wrong one stays in
+force on the days before a later-written one replaces it, and the only way to remove it is to delete
+the debt. Filed as a follow-up.
+
+**The API gives no staleness signal.** A change reaches the line when the job next runs (minutes), or
+at the daily rebuild; until then a past day can be out of date and the response does not say so.
 
 ## UI (web and phone, both viewports, light and dark)
 
@@ -134,6 +217,14 @@ rebuilds every household's history from its data, so an existing install sees a 
 the start rule above, without doing anything. Nothing existing changes meaning; `/api/net-worth`
 is unchanged. A phone a release behind keeps the old assets trend (the field stays). Upgrade the
 server first: the new phone needs `/api/net-worth/history` and, without it, hides the chart.
+
+**Dates on an existing install.** The 1900 rule applies to new writes only. A transaction already
+stored before 1900 stays as it is, and the history simply starts at 1900-01-01.
+
+**Anchors on an existing install.** The migration writes one `debt_anchors` row per debt from its
+current anchor, because earlier anchors were never kept. History therefore starts at the latest
+anchor of the debts held today, and reaches further back as statements are confirmed from now on.
+Nothing is lost that was ever stored.
 
 ## Testing notes
 

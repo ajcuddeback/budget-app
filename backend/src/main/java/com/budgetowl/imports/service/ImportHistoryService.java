@@ -9,6 +9,7 @@ import com.budgetowl.household.service.MembershipService;
 import com.budgetowl.imports.domain.ImportBatch;
 import com.budgetowl.imports.persistence.ImportBatchRepository;
 import com.budgetowl.imports.persistence.ImportLedgerRepository;
+import com.budgetowl.networth.service.NetWorthHistoryChanged;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -37,16 +39,19 @@ public class ImportHistoryService {
     private final ImportLedgerRepository ledger;
     private final AccountRepository accounts;
     private final MembershipService memberships;
+    private final ApplicationEventPublisher events;
 
     public ImportHistoryService(
             ImportBatchRepository batches,
             ImportLedgerRepository ledger,
             AccountRepository accounts,
-            MembershipService memberships) {
+            MembershipService memberships,
+            ApplicationEventPublisher events) {
         this.batches = batches;
         this.ledger = ledger;
         this.accounts = accounts;
         this.memberships = memberships;
+        this.events = events;
     }
 
     /** A page of history, newest first. */
@@ -114,6 +119,12 @@ public class ImportHistoryService {
         UUID householdId = membership.household().id();
         ImportBatch batch = requireBatch(batchId, householdId);
         int removed = ledger.deleteRemovable(householdId, batch.id());
+        // A bulk delete never reaches the session, so nothing watching the flush sees it
+        // (NetWorthHistoryWatch): the days those rows were dated on are rebuilt because this says
+        // so.
+        if (removed > 0) {
+            events.publishEvent(NetWorthHistoryChanged.everything(householdId));
+        }
         // The bulk delete cleared the persistence context, so the batch is read again before it is
         // removed rather than removed as a detached copy.
         batches.delete(requireBatch(batchId, householdId));

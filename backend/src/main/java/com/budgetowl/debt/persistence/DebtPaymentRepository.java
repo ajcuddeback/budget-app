@@ -198,6 +198,21 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("from") java.time.LocalDate from,
             @Param("to") java.time.LocalDate to);
 
+    /**
+     * Every payment of every debt in the household, oldest first: what the net worth history reads
+     * once to evaluate each debt on each day. Bounded by {@code
+     * DebtService.MAXIMUM_PAYMENTS_PER_DEBT} per debt.
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.PaymentFact(
+                       p.id, p.debtId, p.paidDate, p.amount, p.interest, p.principal, p.provenance)
+            from DebtPayment p
+            where p.householdId = :householdId
+            order by p.paidDate asc, p.createdAt asc, p.id asc
+            """)
+    List<PaymentFact> paymentFacts(@Param("householdId") UUID householdId);
+
     /** When each debt was last paid, and how many times, for every debt at once. */
     @Query(
             """

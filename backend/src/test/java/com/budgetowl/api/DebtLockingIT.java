@@ -67,6 +67,10 @@ class DebtLockingIT extends CheckInTestBase {
                 debt(owner, "Store card", "CREDIT_CARD", "400.00", "9.90", "25.00", storeBill);
         UUID storeDebt = UUID.fromString("ffffffff" + created.toString().substring(8));
         if (!storeDebt.equals(created)) {
+            // Its kept anchor (debt_anchors) points at the old id, and the table is append-only
+            // with no ON UPDATE CASCADE, so the setup removes it: the debt is re-keyed before
+            // anything references it, and a debt with none kept reads its current anchor.
+            jdbc.update("DELETE FROM debt_anchors WHERE debt_id = ?", created);
             jdbc.update("UPDATE debts SET id = ? WHERE id = ?", storeDebt, created);
         }
         assertThat(storeDebt.toString())
