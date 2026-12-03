@@ -233,6 +233,107 @@ debt-balance-from-account`, and the weekly check-in does not offer it. Deleting 
 debt takes the card out of the plan. A card not in the plan is never counted as debt. Debts linked
 to an account before this keep the balance they had (`balance_from_account` false).
 
+## Pay a card (#66, 0.6.0)
+
+Paying a card already exists on the card's page (**Pay from**, one transfer, above). #66 makes it a
+thing the app knows about everywhere: it can be started from Transactions, can cover more than one
+card at once, and tells the debt plan, the bill and the check-in. It stays a **transfer**: never
+spending, never categorised, and no new kind of money movement (ADR-0058).
+
+### What a person sees
+
+- **Transactions** gets **Pay a card** beside **Move money** (web header; phone top bar), shown to
+  an `OWNER`/`MEMBER` when the household has an open card. It opens the **Pay a card** sheet:
+  - **Card** (open cards, those owing first), **Paid from** (open non-card accounts in the card's
+    currency), **Date** (today), and **Amount** with quick choices **Balance** (what the card owes
+    now), **Minimum** (the card's debt's minimum in force, only when the card is in the debt plan
+    or linked to a debt) and **Other amount**.
+  - **Add another card** adds a row (card + amount, same quick choices), up to **5** cards, all
+    paid from the one account on the one date: a **lump sum**. The sheet shows the total.
+  - The sheet does not tick items: each card's amount pays its unpaid items oldest first, exactly
+    as an untouched **Pay from** would. The card page keeps **Pay from** with its ticks.
+  - After saving, the toast says what else happened: *"Paid Amex $300.00. Counted in your debt
+    plan. Amex payment bill marked paid."*
+- **The card's page** adds, under what it owes: **Paid this month** and **Paid last month** (the
+  card's incoming transfer legs dated in each calendar month), and, when known, its **minimum**
+  and **next due date** (from the card's due day). **Pay from** stays.
+- **Debt plan:**
+  - A card-ledger debt (`balance_from_account`) already counts every payment into the card; that
+    is unchanged.
+  - A **manually tracked debt linked to the card** (`account_id` = the card,
+    `balance_from_account` false, not archived, not paid off) gets a **debt payment logged for
+    it** with the same amount and date, linked to the card payment. Its payments list says
+    *"From a card payment · SoFi Checking"* and has no **Edit** or **Delete** of its own: undo the
+    card payment instead. If the debt refuses the payment (a date before its first known balance,
+    say), the card payment still records and the toast says the plan was not updated and why.
+- **Bills:** a bill that pays off the card's debt (the debt above, either kind, with the bill
+  linked) is **marked paid automatically** for its occurrence in the payment's month, when that
+  occurrence is not already paid or skipped. It shows *"Paid by a card payment · Nov 3"*, marked
+  as auto-matched. Undoing the card payment returns it to unpaid. Marking it by hand still works
+  and is never overwritten. A card-ledger debt may now **link a bill** (previously refused with
+  `409 debt-balance-from-account`): the bill is then paid by card payments, as above.
+- **Weekly check-in**, step **Bills**: *"Did you pay Amex?"* for each open card that owes money,
+  has a **due day**, whose due date fell in the **last 7 days or falls in the next 7**, and has
+  had **no payment since its last statement day** (since the start of the month before the due
+  date when no statement day is set). It shows what is owed and the minimum, with **Pay it now**
+  (opens **Pay a card** for that card) and **Not yet**. Nothing is stored for **Not yet**; the
+  question comes back next week if it still applies. A card with no due day is never asked about.
+- **Undo** is unchanged: deleting the card's payment transfer. It also deletes the linked debt
+  payment and returns an auto-matched bill to unpaid, in the same database transaction. Undoing
+  one card of a lump sum leaves the others.
+- A `VIEWER` sees all of it and none of the actions.
+
+### Data model (`V51`, additive)
+
+- `card_payment_groups`: `id`, `household_id`, `from_account_id`, `date`, `total numeric(19,4) > 0`,
+  `currency`, `created_at`. One row per lump sum (2+ cards); a single-card payment has none.
+  Composite foreign keys on `(id, household_id)`.
+- `transactions.card_payment_group_id uuid NULL` on both legs of each transfer in the group,
+  composite foreign key to the group, `ON DELETE SET NULL (card_payment_group_id)`. The group row
+  is deleted when its last transfer is undone, and its `total` follows what is left. For #65:
+  the one bank line is matched to the group.
+- `debt_payments.card_payment_transfer_group_id uuid NULL`, unique where not null: the auto-logged
+  debt payment points at the card payment's `transfer_group_id`. Deleting that transfer deletes
+  it (service, same database transaction; a trigger on the card leg's delete is the backstop).
+- Bill occurrence status gains the card payment that auto-matched it (`transfer_group_id`,
+  `status_source = AUTO_MATCHED`). Undo clears it only when the status is still that auto match.
+- Nothing existing changes meaning. Existing transfers have no group, existing debt payments no
+  link, existing bill statuses no transfer.
+
+### API (only grows)
+
+| Method | Path | |
+| ------ | ---- | - |
+| `POST` | `/api/card-payments` | `{fromAccountId, date, note?, cards: [{accountId, amount}] (1–5, distinct)}` → `201 {groupId \| null, total, payments: [{accountId, transferGroupId, amount, debtPaymentId \| null, debtNotUpdated: reason \| null, billPaid: {billId, name} \| null}]}`. All or nothing in one database transaction |
+| `POST` | `/api/accounts/{id}/card-payments` | unchanged request; the response adds `debtPaymentId`, `debtNotUpdated`, `billPaid`. It runs the same side effects |
+| `GET` | `/api/accounts/{id}/card` | adds `paidThisMonth`, `paidLastMonth`, `minimumPayment` (or null), `nextDueDate` (or null), and on each payment `groupId` |
+| `GET` | check-in | the Bills step adds `cardsDue: [{accountId, name, dueDate, owed, minimumPayment, currency}]` |
+| `DELETE` | `/api/transfers/{id}` | unchanged; on a card payment it also undoes the linked debt payment and auto-matched bill |
+
+Debt payments add `fromCardPayment` (`transferGroupId`, `fromAccountName`); `PATCH`/`DELETE` of
+such a payment is `409 debt-payment-from-card` (undo the card payment). Bill occurrences add
+`paidByCardPayment` (`transferGroupId`, `date`).
+
+Refusals: `404` for any account not this household's (an id is never evidence of ownership);
+`400 validation-failed` for 0 or more than 5 cards, a repeated card, a non-card, a card as the
+source, `same-account`, or `currency-mismatch` (every card and the source share one currency:
+no rate is invented, as for **Pay from**); `409 account-archived`.
+
+### Security and integrity
+
+- Every account is resolved through the caller's membership; `VIEWER` is `403` on every write,
+  under session and bearer, and CSRF applies to the session.
+- Card rows are locked in **id order** before any allocation, so two lump sums sharing cards
+  can't deadlock, and the existing per-card lock keeps items from being paid twice.
+- The debt payment is logged under the debt's lock, after the card locks (cards → debts → bills),
+  the same order everywhere.
+- Amounts are `BigDecimal` and strings over the wire; logs carry ids only.
+
+### Upgrade
+
+Nothing changes until someone pays a card. Older phones keep using **Pay from**, which now also
+updates the plan and the bill; the response only gains fields. Server first.
+
 ## Planned and unplanned spending
 
 - A spending transaction is **planned** when it is linked to an envelope entry, a bill occurrence,
