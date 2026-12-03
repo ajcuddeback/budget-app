@@ -290,16 +290,29 @@ jobs:
       # on anyone's behalf (ADR-0016). Job-wide, so it covers the install check as well as verify.sh.
       FLUTTER_SUPPRESS_ANALYTICS: 'true'
       DART_SUPPRESS_ANALYTICS: 'true'
+      # Maven Central answers runners with 429 Too Many Requests at busy times. Gradle retries a
+      # failed download, but by default only three times 125 ms apart; back off for longer.
+      GRADLE_OPTS: >-
+        -Dorg.gradle.internal.repository.max.retries=8
+        -Dorg.gradle.internal.repository.initial.backoff=2000
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
-      # The Android Gradle build runs on a JDK; the same one the backend uses.
+      # The Android Gradle build runs on a JDK; the same one the backend uses. Gradle's downloads
+      # are cached by the build files' hash, so most runs never ask Maven Central at all.
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
+          cache: gradle
+          cache-dependency-path: |
+            mobile/android/*.gradle.kts
+            mobile/android/app/*.gradle.kts
+            mobile/android/gradle/wrapper/gradle-wrapper.properties
+            mobile/android/gradle/verification-metadata.xml
+            mobile/android/gradle.properties
 
       - name: Install Flutter
         # Flutter's own release archive, checked against a pinned hash, rather than a third-party
