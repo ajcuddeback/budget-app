@@ -209,7 +209,7 @@ sha256sum --check budget-owl-0.5.0.apk.sha256
 apksigner verify --print-certs budget-owl-0.5.0.apk
 ```
 
-The first says `OK`. The second prints `Signer #1 certificate SHA-256 digest:`, which must be the
+The first says `OK`. The second prints `Signer #1 certificate SHA-256 digest:` (build-tools 37 and later: `V2 Signer: certificate SHA-256 digest:`), which must be the
 fingerprint in the [Release certificate](#release-certificate) table. After the first install,
 Android itself refuses any update signed by another key.
 
