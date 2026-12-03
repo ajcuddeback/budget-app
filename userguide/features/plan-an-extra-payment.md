@@ -158,7 +158,7 @@ payment**, with the amount empty and the planned extra already counted.
 
    You can also select **Pay extra** on the debt's row in the **Debt plan** list.
 
-   ![The Visa row of the Debt plan list, with the Pay extra link circled between Open and Edit terms.](../images/plan-an-extra-payment--plan-pay-extra.png)
+   ![The Visa row of the Debt plan list, with the Pay extra button circled between Open and Edit terms.](../images/plan-an-extra-payment--plan-pay-extra.png)
 
    A window opens, titled **Pay extra on Visa**.
 

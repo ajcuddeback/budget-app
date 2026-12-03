@@ -526,7 +526,7 @@
                         </a>
                         @if (canWrite() && row.canPayExtra) {
                           <a
-                            class="btn btn-ghost btn-small"
+                            class="btn btn-secondary btn-small"
                             [routerLink]="['/debt-plan', row.id]"
                             [queryParams]="{ payExtra: 1 }"
                             [attr.aria-label]="'debt.payExtra.named' | t: { name: row.name }"
@@ -618,7 +618,7 @@
                   <a class="link" [routerLink]="['/debt-plan', row.id]">{{ 'debt.open' | t }}</a>
                   @if (canWrite() && row.canPayExtra) {
                     <a
-                      class="btn btn-ghost btn-small"
+                      class="btn btn-secondary btn-small"
                       [routerLink]="['/debt-plan', row.id]"
                       [queryParams]="{ payExtra: 1 }"
                       [attr.aria-label]="'debt.payExtra.named' | t: { name: row.name }"

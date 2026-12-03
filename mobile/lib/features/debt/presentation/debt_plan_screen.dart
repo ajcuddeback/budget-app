@@ -1223,10 +1223,10 @@ class _RungCard extends StatelessWidget {
                   child: Text(l.debt_open),
                 ),
               ),
-              if (canWrite) TextButton(onPressed: onEdit, child: Text(l.debt_editTerms)),
               // Money on top of the plan, titled for the debt. Not for a card read from its ledger.
+              // A button, not a text link, so it is not missed among the row's links.
               if (canWrite && !debt.balanceFromAccount)
-                TextButton(
+                OutlinedButton(
                   onPressed: onPayExtra,
                   child: Semantics(
                     label: l.debt_payExtra_named(debt.name),
@@ -1234,6 +1234,7 @@ class _RungCard extends StatelessWidget {
                     child: Text(l.debt_payExtra_action),
                   ),
                 ),
+              if (canWrite) TextButton(onPressed: onEdit, child: Text(l.debt_editTerms)),
               // Buttons, not drag and drop: reachable without a gesture, and named for the debt.
               if (arranging && row.canMoveUp)
                 OutlinedButton(

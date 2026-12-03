@@ -2231,7 +2231,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Log a payment to Visa window with a checkbox, Counts toward August 2026's planned extra, left unticked.",
     "capturedAt": "2026-12-03",
-    "commit": "f62a904",
+    "commit": "eef63b7",
     "viewport": "1280x720"
   },
   {
@@ -2240,7 +2240,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Pay extra on Visa window: the amount is filled with 300, what is left of the planned extra, and the box that counts it toward the planned extra is ticked.",
     "capturedAt": "2026-12-03",
-    "commit": "f62a904",
+    "commit": "eef63b7",
     "viewport": "1280x720"
   },
   {
@@ -2249,7 +2249,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The top of the Visa page with two buttons, Log a payment and Pay extra.",
     "capturedAt": "2026-12-03",
-    "commit": "f62a904",
+    "commit": "eef63b7",
     "viewport": "1280x720"
   },
   {
@@ -2276,7 +2276,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Visa row of the Debt plan page with a Pay extra on Visa link.",
     "capturedAt": "2026-12-03",
-    "commit": "f62a904",
+    "commit": "eef63b7",
     "viewport": "1280x720"
   },
   {
@@ -2285,7 +2285,7 @@
     "guide": "plan-an-extra-payment",
     "caption": "The Debt plan page with an Upcoming planned extras list: August 2026, November 2026 (Let the plan decide, Visa now) and December 2026.",
     "capturedAt": "2026-12-03",
-    "commit": "f62a904",
+    "commit": "eef63b7",
     "viewport": "1280x720"
   },
   {
