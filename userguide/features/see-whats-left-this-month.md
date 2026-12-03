@@ -250,4 +250,5 @@ ticked off. A yearly bill in a month it doesn't fall in says **Nothing due this 
 - [Set up an envelope](set-up-an-envelope.md)
 - [Add a debt](add-a-debt.md)
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
+- [Plan an extra payment](plan-an-extra-payment.md)
 - [Save towards a goal](save-towards-a-goal.md)

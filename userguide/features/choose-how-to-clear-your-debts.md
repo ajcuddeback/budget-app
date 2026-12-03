@@ -334,5 +334,6 @@ They only appear while **Your own order** is chosen, and only for an **Owner** o
 - [Add a debt](add-a-debt.md)
 - [Log a payment against a debt](log-a-debt-payment.md)
 - [Add an old statement](add-an-old-statement.md)
+- [Plan an extra payment](plan-an-extra-payment.md)
 - [Confirm what you owe](confirm-what-you-owe.md)
 - [See what's left this month](see-whats-left-this-month.md)

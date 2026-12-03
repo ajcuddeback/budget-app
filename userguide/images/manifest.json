@@ -2190,6 +2190,114 @@
     "viewport": "1280x720"
   },
   {
+    "name": "plan-an-extra-payment--add-on-debt",
+    "file": "userguide/images/plan-an-extra-payment--add-on-debt.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Add a planned extra payment window for the Visa, with the month January 2027, an amount of 1000.00 and the note Bonus.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--budget-add",
+    "file": "userguide/images/plan-an-extra-payment--budget-add.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Add a planned extra payment window opened from the Budget page: Which debt is set to Let the plan decide (Visa now), with an amount of 250.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--budget-list",
+    "file": "userguide/images/plan-an-extra-payment--budget-list.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Debt payments line of What is left on the Budget page opened out, with a Planned extra: Visa row and an add button.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--delete-confirm",
+    "file": "userguide/images/plan-an-extra-payment--delete-confirm.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Delete this planned extra? window, with Delete and Cancel buttons.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--log-payment",
+    "file": "userguide/images/plan-an-extra-payment--log-payment.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Log a payment to Visa window with a checkbox, Counts toward August 2026's planned extra, left unticked.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--pay-extra",
+    "file": "userguide/images/plan-an-extra-payment--pay-extra.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Pay extra on Visa window: the amount is filled with 300, what is left of the planned extra, and the box that counts it toward the planned extra is ticked.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--pay-extra-button",
+    "file": "userguide/images/plan-an-extra-payment--pay-extra-button.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The top of the Visa page with two buttons, Log a payment and Pay extra.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--payments-tab",
+    "file": "userguide/images/plan-an-extra-payment--payments-tab.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Payments tab of the Visa: a Planned extra payments card lists August 2026, December 2026 and June 2026, each with its amount and how much is paid.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--pinned-edit",
+    "file": "userguide/images/plan-an-extra-payment--pinned-edit.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Change a planned extra payment window for August 2026: the month is fixed, a note says $200.00 is already paid, and a message says the amount can not be less than what is paid.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--plan-pay-extra",
+    "file": "userguide/images/plan-an-extra-payment--plan-pay-extra.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Visa row of the Debt plan page with a Pay extra on Visa link.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--plan-upcoming",
+    "file": "userguide/images/plan-an-extra-payment--plan-upcoming.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Debt plan page with an Upcoming planned extras list: August 2026, November 2026 (Let the plan decide, Visa now) and December 2026.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "plan-an-extra-payment--viewer",
+    "file": "userguide/images/plan-an-extra-payment--viewer.png",
+    "guide": "plan-an-extra-payment",
+    "caption": "The Planned extra payments card as a viewer sees it: the same rows, with no Add, Edit or Delete buttons.",
+    "capturedAt": "2026-12-03",
+    "commit": "f62a904",
+    "viewport": "1280x720"
+  },
+  {
     "name": "record-a-transaction--chips",
     "file": "userguide/images/record-a-transaction--chips.png",
     "guide": "record-a-transaction",
