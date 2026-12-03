@@ -1,6 +1,7 @@
 import { sameAmount, trimAmount } from '../../../core/money';
 import {
   ConfirmBalanceRequest,
+  CorrectPaymentRequest,
   CreateDebtRequest,
   Debt,
   DebtType,
@@ -421,7 +422,34 @@ export function buildLogPayment(form: PaymentFormValue): LogPaymentRequest {
   if (note !== '') {
     request.note = note;
   }
+  // Only when the household linked it, and a part never without its id (that is a 400). A link
+  // with no part is what is left of the planned extra, capped at the payment, by the server.
+  const link = form.plannedExtraId ?? '';
+  if (link !== '') {
+    request.plannedExtraId = link;
+    const part = (form.plannedExtraPart ?? '').trim();
+    if (part !== '') {
+      request.plannedExtraPart = part;
+    }
+  }
   return request;
+}
+
+/**
+ * The link fields of a payment correction. A correction **mentions the link only when the
+ * household touched it**: the server keeps an unmentioned link (capping the part at a lowered
+ * amount) and refuses one that has stopped fitting only when the client sets it.
+ */
+export function buildCorrectionLink(
+  touched: boolean,
+  link: { plannedExtraId: string; plannedExtraPart: string } | null,
+): Pick<CorrectPaymentRequest, 'plannedExtraId' | 'plannedExtraPart'> {
+  if (!touched) {
+    return {};
+  }
+  return link === null
+    ? { plannedExtraId: null, plannedExtraPart: null }
+    : { plannedExtraId: link.plannedExtraId, plannedExtraPart: link.plannedExtraPart.trim() };
 }
 
 /** What the "log a payment" sheet holds. */
@@ -434,6 +462,10 @@ export interface PaymentFormValue {
   /** Reserved for the ledger picker, which arrives with import or matching. */
   transactionId: string;
   note: string;
+  /** The planned extra this payment counts toward, `''` or absent for none (ADR-0057). */
+  plannedExtraId?: string;
+  /** How much of the payment counts toward it, as typed. Sent only with `plannedExtraId`. */
+  plannedExtraPart?: string;
 }
 
 /** What the confirm-or-correct sheet holds. */

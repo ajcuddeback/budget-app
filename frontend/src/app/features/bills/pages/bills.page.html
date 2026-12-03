@@ -65,6 +65,14 @@
             [currency]="sums.currency"
             [period]="sums.period"
           />
+          <!-- #68: money known in advance for this month, for a debt or for the plan to place. -->
+          @if (canPlanExtra()) {
+            <div>
+              <button type="button" class="btn btn-secondary btn-small" (click)="openAddExtra()">
+                {{ 'plannedExtra.budget.add' | t }}
+              </button>
+            </div>
+          }
         } @else {
           <!-- The terms, from a server older than 0.5.0, so a plan counted twice — rent as a bill
              *and* an envelope — is visible rather than hidden. -->
@@ -1007,5 +1015,21 @@
     [busy]="busyId() !== null"
     (confirmed)="confirmPending()"
     (cancelled)="cancelPending()"
+  />
+}
+
+@if (extraDialog(); as target) {
+  <app-planned-extra-dialog
+    [debtId]="''"
+    [choices]="debtChoices()"
+    [planTarget]="target.planTarget"
+    [month]="period()"
+    [monthLocked]="true"
+    [minMonth]="period()"
+    [currency]="currency()"
+    [busy]="dialogBusy()"
+    [error]="dialogError()"
+    (submitted)="submitExtra($event)"
+    (closed)="closeAddExtra()"
   />
 }

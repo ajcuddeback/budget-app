@@ -172,4 +172,66 @@ describe('CommittedPartsComponent', () => {
     expect(detail?.textContent).toContain('Not counted this month:');
     expect(detail?.querySelector('a')?.getAttribute('href')).toBe('/bills#bill-bil-2');
   });
+
+  it('lists each planned extra as its own row, counted whether or not it is paid', async () => {
+    const { root, detect } = await render({
+      ...BREAKDOWN,
+      debtPayments: {
+        ...BREAKDOWN.debtPayments,
+        amount: '1027.0000',
+        plannedExtras: [
+          {
+            id: 'pe-1',
+            debtId: 'deb-2',
+            debtName: 'Visa',
+            target: { debtId: 'deb-2', name: 'Visa', reason: null },
+            amount: '500.0000',
+            counted: '500.0000',
+          },
+          {
+            id: 'pe-2',
+            debtId: null,
+            debtName: null,
+            target: { debtId: 'deb-1', name: 'Car loan', reason: null },
+            amount: '300.0000',
+            counted: '300.0000',
+          },
+          {
+            id: 'pe-3',
+            debtId: null,
+            debtName: null,
+            target: { debtId: null, name: null, reason: 'no-rung' },
+            amount: '100.0000',
+            counted: '0.0000',
+          },
+        ],
+      },
+    });
+
+    toggle(root, 'Debt payments').click();
+    detect();
+
+    const rows = Array.from(root.querySelectorAll('#committed-debtPayments .item')).map((row) =>
+      row.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(rows).toContain('Planned extra: Visa $500.00');
+    expect(rows).toContain('Planned extra: let the plan decide (Car loan now) $300.00');
+    // Said, not hidden: nothing can take it, so it counts nothing.
+    const uncounted = rows.find((row) => row?.includes('No debt can take it'));
+    expect(uncounted).toContain('Planned extra: let the plan decide');
+    expect(uncounted).toContain('$0.00');
+    // The two items the part already had are still there.
+    expect(rows).toHaveLength(5);
+  });
+
+  it('draws no planned-extra rows from a server a release behind', async () => {
+    const { root, detect } = await render();
+
+    toggle(root, 'Debt payments').click();
+    detect();
+
+    expect(root.querySelector('#committed-debtPayments')?.textContent).not.toContain(
+      'Planned extra',
+    );
+  });
 });

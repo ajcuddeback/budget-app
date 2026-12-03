@@ -216,6 +216,42 @@
           @if (group.returned; as said) {
             <p class="card-note">{{ said.key | t: said.params }}</p>
           }
+          <!-- Planned extras (#68, ADR-0057): money known in advance for one month. The chart dips
+               in those months because the server's projection counts them. -->
+          @if (group.upcomingExtras.length > 0) {
+            <h3 class="paid-title" [id]="'debt-upcoming-' + group.currency + '-heading'">
+              {{ 'plannedExtra.upcoming.heading' | t }}
+            </h3>
+            <ul
+              class="upcoming"
+              [attr.aria-labelledby]="'debt-upcoming-' + group.currency + '-heading'"
+            >
+              @for (extra of group.upcomingExtras; track extra.id) {
+                <li class="upcoming-row">
+                  <span class="upcoming-main">
+                    <span class="row-title">{{ extra.month | period }}</span>
+                    <span class="row-sub">{{ extra.name.key | t: extra.name.params }}</span>
+                    <span class="row-sub">{{ extra.progress.key | t: extra.progress.params }}</span>
+                    @if (extra.rollsOn; as said) {
+                      <span class="row-sub">{{ said.key | t: said.params }}</span>
+                    }
+                    @if (extra.note) {
+                      <span class="row-sub">{{ extra.note }}</span>
+                    }
+                    @if (extra.notNeeded) {
+                      <span class="row-sub">{{ 'plannedExtra.notNeededNote' | t }}</span>
+                    }
+                  </span>
+                  <span class="upcoming-figure">
+                    <span class="figure-main">{{ extra.amount | money: extra.currency }}</span>
+                    @if (extra.notNeeded) {
+                      <span class="tag tag-neutral">{{ 'plannedExtra.notNeeded' | t }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          }
           @if (group.history; as past) {
             @if (past.note; as said) {
               <p class="card-note">{{ said.key | t: said.params }}</p>
@@ -241,7 +277,16 @@
                   @for (row of past.paid; track row.month) {
                     <tr>
                       <th scope="row">{{ row.month | period }}</th>
-                      <td class="numeric">{{ row.paid | money: group.currency }}</td>
+                      <td class="numeric">
+                        {{ row.paid | money: group.currency }}
+                        @if (row.plannedExtra; as extra) {
+                          <!-- #68: the part of that month's money that fulfilled a planned extra. -->
+                          <span class="row-sub">{{
+                            'debt.history.paidPlannedExtra'
+                              | t: { amount: extra | money: group.currency }
+                          }}</span>
+                        }
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -479,6 +524,15 @@
                         <a class="link" [routerLink]="['/debt-plan', row.id]">
                           {{ 'debt.open' | t }}
                         </a>
+                        @if (canWrite() && row.canPayExtra) {
+                          <a
+                            class="btn btn-ghost btn-small"
+                            [routerLink]="['/debt-plan', row.id]"
+                            [queryParams]="{ payExtra: 1 }"
+                            [attr.aria-label]="'debt.payExtra.named' | t: { name: row.name }"
+                            >{{ 'debt.payExtra.action' | t }}</a
+                          >
+                        }
                         @if (canWrite()) {
                           <button
                             type="button"
@@ -562,6 +616,15 @@
                 }
                 <p class="row-actions">
                   <a class="link" [routerLink]="['/debt-plan', row.id]">{{ 'debt.open' | t }}</a>
+                  @if (canWrite() && row.canPayExtra) {
+                    <a
+                      class="btn btn-ghost btn-small"
+                      [routerLink]="['/debt-plan', row.id]"
+                      [queryParams]="{ payExtra: 1 }"
+                      [attr.aria-label]="'debt.payExtra.named' | t: { name: row.name }"
+                      >{{ 'debt.payExtra.action' | t }}</a
+                    >
+                  }
                   @if (canWrite()) {
                     <button
                       type="button"

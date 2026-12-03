@@ -904,6 +904,29 @@ the server upgrades first.
   the release before this one on the same data. The committed fixtures were regenerated: only the
   new optional fields were added.
 
+#### As built (web, #68)
+
+- **Payments tab:** a *Planned extra payments* card beside Kept balances, from `GET
+  /api/debt-plan/planned-extras?debtId=`. Rows this month and later come first, then past months
+  as history. A past row is deletable and never editable. A row with payments linked has its month
+  and debt locked in the sheet, and the server's `planned-extra-has-payments` reason is shown. A
+  VIEWER sees the rows and no control. A server a release behind (404) draws no card.
+- **Budget page:** *Add a planned extra debt payment* for the viewed month (this month or later,
+  members only, only when the breakdown carries `plannedExtras`). The picker lists *Let the plan
+  decide (Visa now)* first; the name is the first base-currency rung that takes roll-over, read
+  from the plan. Each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt
+  payments, at its `counted`.
+- **Plan page:** an *Upcoming planned extras* list under the chart, per currency, with *Not needed*
+  where `notNeeded`. *Paid each month* says *of which planned extra* when non-zero. The planned-extra
+  column is on the debt's Schedule tab (the only schedule there is), shown only when a month has one.
+- **Log a payment / Pay extra:** the link *Counts toward {Month}'s planned extra* appears when the
+  debt has an unpaid row in the payment's month (own, or *Let the plan decide* targeting it). A plain
+  payment leaves it off; Pay extra turns it on. The part is pre-filled with what is left, capped at
+  the payment, and follows the amount until edited. `plannedExtraId` and `plannedExtraPart` are sent
+  only when linked. Pay extra on the plan opens the debt page with `?payExtra`. The web has no
+  payment-edit screen; the correction request types carry the link fields for it.
+- **Not built:** the *"Visa is paid off with $X to spare"* warning, as no API field carries it.
+
 ### Payments
 
 **A `DebtPayment` is a plan record, not a transaction.** ADR-0025's reasoning carries over

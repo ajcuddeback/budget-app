@@ -57,6 +57,16 @@ import {
   DEMO_REPORT_STATES,
 } from '../fixtures/demo-data.js';
 import { DEBT_API } from '../fixtures/debt-api.generated.js';
+import {
+  type PlannedExtraRow,
+  breakdownPlannedExtras,
+  demoPlannedExtras,
+  historyWithPlannedExtras,
+  paymentsWithLinks,
+  plannedExtraView,
+  scheduleWithPlannedExtras,
+  upcomingPlannedExtras,
+} from '../fixtures/planned-extras.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
@@ -378,6 +388,14 @@ export type MockOptions = {
    * the user guide is captured from say nothing about a change that is not there.
    */
   scheduledTerms?: boolean;
+  /**
+   * Planned extra payments (#68, ADR-0057). `unsupported` (default) answers 404 and sends none of
+   * the new fields, as a server a release behind does, so the captures the user guide is made from
+   * never see one; `empty` has the feature and no rows; `demo` has four (see
+   * `fixtures/planned-extras.ts`), kept per page so an add, a change or a delete shows when the
+   * screen reads it back.
+   */
+  plannedExtras?: 'demo' | 'empty' | 'unsupported';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -538,6 +556,49 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         }
       : detail;
   };
+
+  // Planned extras, as this run's adds, changes and deletes leave them (#68). Per page.
+  const extrasMode = options.plannedExtras ?? 'unsupported';
+  const extraRows: PlannedExtraRow[] = extrasMode === 'demo' ? demoPlannedExtras() : [];
+  let extraCount = extraRows.length;
+  /** A summary with the month's planned extras in it: each its own row, all counted in `left`. */
+  const summaryWithExtras = <
+    T extends {
+      left: string;
+      committed: string;
+      debtPayments: string;
+      breakdown: { debtPayments: { amount: string } };
+    },
+  >(
+    summary: T,
+    period: string,
+  ): T => {
+    if (extrasMode === 'unsupported') {
+      return summary;
+    }
+    const listed = breakdownPlannedExtras(extraRows, period);
+    const added = listed.reduce((sum, row) => sum + (minorUnits(row.counted) ?? 0n), 0n);
+    const moved = (amount: string, by: bigint) => decimalString((minorUnits(amount) ?? 0n) + by);
+    return {
+      ...summary,
+      left: moved(summary.left, -added),
+      committed: moved(summary.committed, added),
+      debtPayments: moved(summary.debtPayments, added),
+      breakdown: {
+        ...summary.breakdown,
+        debtPayments: {
+          ...summary.breakdown.debtPayments,
+          amount: moved(summary.breakdown.debtPayments.amount, added),
+          plannedExtras: listed,
+        },
+      },
+    };
+  };
+  /** The plan with its upcoming planned extras. */
+  const planWithExtras = (plan: unknown): unknown =>
+    extrasMode === 'unsupported'
+      ? plan
+      : { ...(plan as object), plannedExtras: upcomingPlannedExtras(extraRows) };
 
   // The Visa's kept balances, as this run's adds and removes leave them. Per page, never shared.
   const keptBalances: Record<string, unknown>[] = demoKeptBalances();
@@ -1439,7 +1500,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // says when the repeat starts. Its committed figure and what is left move by exactly that.
       if (summaryRoute[1] === '2026-07') {
         const allocated = Number(DEMO_PERIOD_SUMMARY.envelopesAllocated);
-        return json(route, 200, {
+        return json(route, 200, summaryWithExtras({
           ...DEMO_PERIOD_SUMMARY,
           period: '2026-07',
           envelopesAllocated: '0.0000',
@@ -1460,9 +1521,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
               ],
             },
           },
-        });
+        }, '2026-07'));
       }
-      return json(route, 200, { ...DEMO_PERIOD_SUMMARY, period: summaryRoute[1] });
+      return json(
+        route,
+        200,
+        summaryWithExtras({ ...DEMO_PERIOD_SUMMARY, period: summaryRoute[1] }, summaryRoute[1]),
+      );
     }
 
     if (at === 'GET /api/income') {
@@ -1782,19 +1847,139 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return json(route, 200, { ...found, role: field('role') });
     }
+    // ---- planned extra payments (#68, ADR-0057) ---------------------------------------------
+    // Registered ahead of the catch-alls, so a write changes what the screen reads back.
+    const extrasRoute = /^\/api\/debt-plan\/planned-extras(?:\/([^/]+))?$/.exec(url.pathname);
+    if (extrasRoute) {
+      if (extrasMode === 'unsupported') {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const thisMonth = DEMO_TERMS_TODAY.slice(0, 7);
+      const row = extraRows.find((one) => one.id === extrasRoute[1]);
+      if (method === 'GET' && extrasRoute[1] === undefined) {
+        const debtId = url.searchParams.get('debtId');
+        const from = url.searchParams.get('from');
+        const month = url.searchParams.get('month');
+        const content = extraRows
+          .filter(
+            (one) =>
+              (debtId === null || one.debtId === debtId) &&
+              (from === null || one.month >= from) &&
+              (month === null || one.month === month),
+          )
+          .sort((a, b) => a.month.localeCompare(b.month))
+          .map(plannedExtraView);
+        return json(route, 200, {
+          content,
+          page: 0,
+          size: 100,
+          totalElements: content.length,
+          totalPages: 1,
+        });
+      }
+      if (method === 'POST') {
+        const month = String(field('month') ?? '');
+        if (month < thisMonth) {
+          return json(
+            route,
+            422,
+            { title: 'Unprocessable', status: 422, code: 'planned-extra-month-past' },
+            'application/problem+json',
+          );
+        }
+        const debtId = (field('debtId') as string | undefined) ?? null;
+        const debt = debtId === null ? null : debtDetailOf(debtId)?.debt;
+        if (debtId !== null && !debt) {
+          return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+        }
+        extraCount += 1;
+        const created: PlannedExtraRow = {
+          id: `pe-${String(extraCount).padStart(4, '0')}`,
+          debtId,
+          debtName: debt ? String(debt['name']) : null,
+          month,
+          currency: 'USD',
+          amount: canonicalAmount(String(field('amount') ?? '0')),
+          note: (field('note') as string | undefined) ?? null,
+          paid: '0.0000',
+          version: 0,
+        };
+        extraRows.push(created);
+        return json(route, 201, plannedExtraView(created));
+      }
+      if (!row) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      if (method === 'PATCH') {
+        const sent =
+          typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+        const pinned = row.paid !== '0.0000';
+        const moves =
+          ('month' in sent && sent['month'] !== row.month) ||
+          ('debtId' in sent && sent['debtId'] !== row.debtId);
+        if (row.month < thisMonth) {
+          return json(
+            route,
+            422,
+            { title: 'Unprocessable', status: 422, code: 'planned-extra-month-past' },
+            'application/problem+json',
+          );
+        }
+        if (pinned && moves) {
+          return json(
+            route,
+            422,
+            {
+              title: 'Unprocessable',
+              status: 422,
+              code: 'planned-extra-has-payments',
+              params: { reason: 'has-payments' },
+            },
+            'application/problem+json',
+          );
+        }
+        const amount = 'amount' in sent ? canonicalAmount(String(field('amount'))) : null;
+        if (pinned && amount !== null && (minorUnits(amount) ?? 0n) < (minorUnits(row.paid) ?? 0n)) {
+          return json(
+            route,
+            422,
+            {
+              title: 'Unprocessable',
+              status: 422,
+              code: 'planned-extra-has-payments',
+              params: { reason: 'below-paid' },
+            },
+            'application/problem+json',
+          );
+        }
+        if (amount !== null) {
+          row.amount = amount;
+        }
+        if ('month' in sent) {
+          row.month = String(field('month'));
+        }
+        if ('note' in sent) {
+          row.note = (field('note') as string | null) ?? null;
+        }
+        row.version += 1;
+        return json(route, 200, plannedExtraView(row));
+      }
+      if (method === 'DELETE') {
+        extraRows.splice(extraRows.indexOf(row), 1);
+        return route.fulfill({ status: 204 });
+      }
+    }
     // ---- the plan's history and a debt's kept balances (#73) --------------------------------
     // Registered ahead of the catch-all DELETE below, so a remove changes what the list reads back.
     if (at === 'GET /api/debt-plan/history') {
       if (options.debtPlanHistory === 'unsupported') {
         return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
       }
-      return json(
-        route,
-        200,
+      const history =
         options.debtPlanHistory === 'empty'
           ? emptyPlanHistory()
-          : demoPlanHistory(url.searchParams.get('range')),
-      );
+          : demoPlanHistory(url.searchParams.get('range'));
+      return json(route, 200, extrasMode === 'demo' ? historyWithPlannedExtras(history) : history);
     }
     const keptList = /^\/api\/debts\/([^/]+)\/balances$/.exec(url.pathname);
     if (method === 'GET' && keptList) {
@@ -1877,7 +2062,9 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       return json(
         route,
         200,
-        customOrder ? generated(`PUT /api/debt-plan CUSTOM ${customOrder}`) : DEMO_DEBT_PLAN,
+        planWithExtras(
+          customOrder ? generated(`PUT /api/debt-plan CUSTOM ${customOrder}`) : DEMO_DEBT_PLAN,
+        ),
       );
     }
     if (at === 'PUT /api/debt-plan' && field('strategy') === 'CUSTOM') {
@@ -1914,6 +2101,11 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       // split is a screenshot of arithmetic the application never did.
       const amount = canonicalAmount(String(field('amount') ?? ''));
       const answer = generated(`POST /api/debts/${preview[1]}/payments/preview ${amount}`);
+      if (answer === undefined && extrasMode === 'demo') {
+        // Pay extra opens on what is left of a planned extra, an amount nobody generated a split
+        // for. The sheet treats a refused preview as a convenience that failed, which is the point.
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
       return answer === undefined
         ? json(
             route,
@@ -1962,7 +2154,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return json(route, 200, DEMO_DEBT_WHAT_IF);
       }
       if (extraAmount === null || extraAmount === DEMO_DEBT_PLAN.extraAmount) {
-        return json(route, 200, DEMO_DEBT_PLAN);
+        return json(route, 200, planWithExtras(DEMO_DEBT_PLAN));
       }
       return json(
         route,
@@ -1980,14 +2172,24 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const schedule = DEMO_DEBT_SCHEDULES[debtSchedule[1] as keyof typeof DEMO_DEBT_SCHEDULES];
       return schedule === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
-        : json(route, 200, schedule);
+        : json(
+            route,
+            200,
+            extrasMode === 'demo' && debtSchedule[1] === 'deb-0001'
+              ? scheduleWithPlannedExtras(schedule)
+              : schedule,
+          );
     }
     const debtPayments = url.pathname.match(/^\/api\/debts\/([^/]+)\/payments$/);
     if (method === 'GET' && debtPayments) {
       const page = DEMO_DEBT_PAYMENTS[debtPayments[1] as keyof typeof DEMO_DEBT_PAYMENTS];
       return page === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
-        : json(route, 200, page);
+        : json(
+            route,
+            200,
+            extrasMode === 'demo' && debtPayments[1] === 'deb-0001' ? paymentsWithLinks(page) : page,
+          );
     }
     const debtId = url.pathname.match(/^\/api\/debts\/([^/]+)$/);
     if (method === 'GET' && debtId) {

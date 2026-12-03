@@ -17,6 +17,9 @@ import {
 } from '../../../testing/helpers';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { DebtsService } from '../../debt/data/debts.service';
+import { DebtPlanService } from '../../debt/data/debt-plan.service';
+import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
+import { currentPeriod } from '../../../core/period';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import {
@@ -229,6 +232,8 @@ describe('BillsPage', () => {
     undo: vi.fn(),
   };
   const summaries = { get: vi.fn() };
+  const debtPlan = { get: vi.fn(() => throwError(() => ({ status: 404 }))) };
+  const plannedExtras = { create: vi.fn() };
   const categoriesService = { list: vi.fn() };
   const accountsService = { list: vi.fn() };
   const debtsService = {
@@ -299,6 +304,8 @@ describe('BillsPage', () => {
         { provide: CategoriesService, useValue: categoriesService },
         { provide: AccountsService, useValue: accountsService },
         { provide: DebtsService, useValue: debtsService },
+        { provide: DebtPlanService, useValue: debtPlan },
+        { provide: PlannedExtrasService, useValue: plannedExtras },
       ],
     });
     await TestBed.inject(I18nService).use('en-GB');
@@ -1367,5 +1374,133 @@ describe('BillsPage', () => {
     expect(dialog.querySelector('button.btn-small')).toBeNull();
     expect(field(fixture, '#bill-amount')).toBeNull();
     expect(buttonNamedOrNull(root(fixture), /Edit/)).toBeNull();
+  });
+
+  describe('planned extra debt payments (#68)', () => {
+    /** A month's summary that reaches the breakdown, as a server that has planned extras sends it. */
+    const withBreakdown = (plannedExtras?: unknown[]): PeriodSummary =>
+      ({
+        ...SHORT,
+        period: currentPeriod(),
+        committed: '2380.0000',
+        breakdown: {
+          bills: { amount: '2000.0000', items: [], notCounted: [] },
+          envelopes: { amount: '380.0000', items: [], notCounted: [] },
+          debtPayments: {
+            amount: '0.0000',
+            items: [],
+            notCounted: [],
+            ...(plannedExtras === undefined ? {} : { plannedExtras }),
+          },
+          goals: { amount: '0.0000', items: [], notCounted: [] },
+        },
+      }) as unknown as PeriodSummary;
+
+    const addButton = (fixture: ComponentFixture<BillsPageComponent>) =>
+      buttonNamedOrNull(root(fixture), /Add a planned extra debt payment/);
+
+    it('offers to add one for the month on screen, to a member', async () => {
+      const fixture = await render({ summary: withBreakdown([]) });
+
+      expect(addButton(fixture)).not.toBeNull();
+    });
+
+    it('offers it to nobody who cannot write, and not for a month that has passed', async () => {
+      const viewer = await render({ role: 'VIEWER', summary: withBreakdown([]) });
+      expect(addButton(viewer)).toBeNull();
+
+      const fixture = await render({ summary: withBreakdown([]) });
+      buttonNamedOrNull(root(fixture), /Previous month/)!.click();
+      await settle(fixture);
+      expect(addButton(fixture)).toBeNull();
+    });
+
+    it('offers it only to a server that has them', async () => {
+      const fixture = await render({ summary: withBreakdown() });
+
+      expect(addButton(fixture)).toBeNull();
+    });
+
+    it('lists the month’s planned extras as their own rows under Debt payments', async () => {
+      const fixture = await render({
+        summary: withBreakdown([
+          {
+            id: 'pe-1',
+            debtId: 'd1',
+            debtName: 'Visa',
+            target: { debtId: 'd1', name: 'Visa', reason: null },
+            amount: '500.0000',
+            counted: '500.0000',
+          },
+          {
+            id: 'pe-2',
+            debtId: null,
+            debtName: null,
+            target: { debtId: 'd2', name: 'Car loan', reason: null },
+            amount: '300.0000',
+            counted: '300.0000',
+          },
+        ]),
+      });
+
+      buttonNamedOrNull(root(fixture), /Debt payments/)!.click();
+      await settle(fixture);
+
+      const detail = root(fixture).querySelector('#committed-debtPayments')!;
+      const rows = Array.from(detail.querySelectorAll('.item')).map((row) =>
+        row.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+      expect(rows).toEqual([
+        'Planned extra: Visa £500.00',
+        'Planned extra: let the plan decide (Car loan now) £300.00',
+      ]);
+    });
+
+    it('adds one for the viewed month, with the amount as typed and Let the plan decide chosen', async () => {
+      const fixture = await render({ summary: withBreakdown([]) });
+      plannedExtras.create.mockReturnValue(of({}));
+
+      addButton(fixture)!.click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      expect(dialog.textContent).toContain('Let the plan decide');
+      expect(dialog.querySelector('#planned-extra-month')).toBeNull();
+
+      const amount = dialog.querySelector<HTMLInputElement>('#planned-extra-amount')!;
+      amount.value = '2000.00';
+      amount.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle(fixture);
+      buttonNamedOrNull(dialog as HTMLElement, /^\s*Save\s*$/)!.click();
+      await settle(fixture);
+
+      expect(plannedExtras.create).toHaveBeenCalledWith({
+        month: currentPeriod(),
+        amount: '2000.00',
+      });
+      expect(root(fixture).querySelector('dialog')).toBeNull();
+      expect(text(fixture)).toContain('Planned extra added.');
+      expect(summaries.get).toHaveBeenCalledTimes(2);
+    });
+
+    it('says why a past month was refused, in the sheet', async () => {
+      const fixture = await render({ summary: withBreakdown([]) });
+      plannedExtras.create.mockReturnValue(
+        throwError(() => apiError(422, 'planned-extra-month-past')),
+      );
+
+      addButton(fixture)!.click();
+      await settle(fixture);
+      const dialog = root(fixture).querySelector('dialog')!;
+      const amount = dialog.querySelector<HTMLInputElement>('#planned-extra-amount')!;
+      amount.value = '50';
+      amount.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle(fixture);
+      buttonNamedOrNull(dialog as HTMLElement, /^\s*Save\s*$/)!.click();
+      await settle(fixture);
+
+      expect(root(fixture).querySelector('dialog [role="alert"]')?.textContent).toContain(
+        'this month or a later one',
+      );
+    });
   });
 });

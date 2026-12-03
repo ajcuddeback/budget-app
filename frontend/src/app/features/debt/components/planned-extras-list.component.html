@@ -1,0 +1,47 @@
+<ul class="rows" [attr.aria-label]="label()">
+  @for (view of views(); track view.row.id) {
+    <li class="row" [class.is-past]="view.past">
+      <span class="row-main">
+        <span class="row-title">{{ view.row.month | period }}</span>
+        <span class="row-sub">{{ view.progress.key | t: view.progress.params }}</span>
+        @if (view.past) {
+          <span class="row-sub">{{ 'plannedExtra.history' | t }}</span>
+        }
+        @if (view.row.note; as note) {
+          <span class="row-sub">{{ note }}</span>
+        }
+      </span>
+      <span class="figures">
+        <span class="figure-main">{{ view.row.amount | money: view.row.currency }}</span>
+        @if (canWrite()) {
+          <span class="row-buttons">
+            @if (view.editable) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-small"
+                [disabled]="busy()"
+                [attr.aria-label]="
+                  'plannedExtra.editLabel' | t: { month: monthLabel(view.row.month) }
+                "
+                (click)="edited.emit(view.row)"
+              >
+                {{ 'common.edit' | t }}
+              </button>
+            }
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                'plannedExtra.deleteLabel' | t: { month: monthLabel(view.row.month) }
+              "
+              (click)="removed.emit(view.row)"
+            >
+              {{ 'common.delete' | t }}
+            </button>
+          </span>
+        }
+      </span>
+    </li>
+  }
+</ul>

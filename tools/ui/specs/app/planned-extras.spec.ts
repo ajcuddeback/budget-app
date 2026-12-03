@@ -1,0 +1,456 @@
+import type { Page } from '@playwright/test';
+import { mockApi } from '../../helpers/mock-api.js';
+import { expect, test } from '../../helpers/ui-test.js';
+
+/**
+ * Planned extra payments and Pay extra: `docs/features/debt-plan.md`, "Planned extra payments and
+ * Pay extra" (#68, ADR-0057).
+ *
+ * What these hold in place, so a later redesign cannot quietly drop it:
+ *
+ * - **The Payments tab lists a debt's rows** as month, amount and Not paid yet / Paid $x of $y,
+ *   with a month that has passed shown as history and still deletable.
+ * - **A row with payments counted toward it stays put**: month and debt are fixed, and the
+ *   server's reason for refusing a lower amount is said in the sheet.
+ * - **The link is optional and offered only when the payment's month has an unpaid planned extra.**
+ *   A plain payment leaves it off; Pay extra turns it on. Nothing is sent unless it is linked.
+ * - **A VIEWER reads every row and has no control at all**, absent rather than disabled-looking.
+ * - **The Budget page lists the month's rows under Debt payments** and adds one for the month on
+ *   screen, with Let the plan decide first and the debt it goes to now.
+ * - **The plan lists the upcoming ones** and says what part of a month went to one.
+ *
+ * Everything runs on the frozen demo day, 20 August 2026, so "this month" is August. The figures
+ * come from `fixtures/planned-extras.ts`, a shape fixture; nothing here pins the application's
+ * arithmetic.
+ */
+
+const FROZEN = new Date('2026-08-20T12:00:00Z');
+
+async function open(page: Page, path: string): Promise<void> {
+  await page.clock.setFixedTime(FROZEN);
+  await page.goto(path);
+}
+
+const card = (page: Page) => page.getByRole('region', { name: 'Planned extra payments' });
+const dialog = (page: Page) => page.getByRole('dialog');
+
+test.describe('a debt’s planned extras, as an owner', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+  });
+
+  test('lists the rows with how much of each is paid, and a past month as history', async ({
+    page,
+    ui,
+  }) => {
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    const rows = card(page).getByRole('listitem');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText('August 2026');
+    await expect(rows.nth(0)).toContainText('Paid $200.00 of $500.00');
+    await expect(rows.nth(1)).toContainText('December 2026');
+    await expect(rows.nth(1)).toContainText('Not paid yet');
+    await expect(rows.nth(1)).toContainText('Third paycheck');
+    await expect(rows.nth(1)).toContainText('$2,000.00');
+    await expect(rows.nth(2)).toContainText('June 2026');
+    await expect(rows.nth(2)).toContainText('A month that has passed');
+    // A month that has passed is deleted and never changed.
+    await expect(rows.nth(2).getByRole('button', { name: /^Edit/ })).toHaveCount(0);
+    await expect(rows.nth(2).getByRole('button', { name: /^Delete/ })).toHaveCount(1);
+
+    // The payment that counts toward August's row says so in the history.
+    await expect(
+      page.locator("text=/Counts \\$200\\.00 toward August 2026's planned extra/ >> visible=true").first(),
+    ).toBeVisible();
+
+    await ui.shot('planned-extras-payments-tab');
+    expect(await ui.a11y('the Payments tab, planned extras')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('adds a row for this debt, with the amount as typed', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    await card(page).getByRole('button', { name: 'Add a planned extra' }).click();
+    await expect(dialog(page)).toContainText('Add a planned extra payment');
+    await expect(dialog(page)).toContainText('Extra money for Visa in one month');
+    await dialog(page).getByLabel('Which month').fill('2027-01');
+    await dialog(page).getByLabel('Amount').fill('1000.00');
+    await dialog(page).getByLabel('Note').fill('Bonus');
+    await ui.shot('planned-extras-add-dialog');
+    expect(await ui.a11y('the add sheet')).toBe(0);
+    await ui.noOverflow();
+
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => calls.some((call) => call.method === 'POST' && call.path.endsWith('planned-extras'))).toBe(true);
+    const post = calls.find((call) => call.method === 'POST' && call.path.endsWith('planned-extras'))!;
+    expect(post.body).toEqual({
+      debtId: 'deb-0001',
+      month: '2027-01',
+      amount: '1000.00',
+      note: 'Bonus',
+    });
+    await expect(page.getByText('Planned extra added.')).toBeVisible();
+    await expect(card(page).getByRole('listitem')).toHaveCount(4);
+    ui.noErrors();
+  });
+
+  test('refuses a month in the past in the sheet, in the server’s words', async ({ page, ui }) => {
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    await card(page).getByRole('button', { name: 'Add a planned extra' }).click();
+    await dialog(page).getByLabel('Which month').fill('2026-05');
+    await dialog(page).getByLabel('Amount').fill('50');
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+
+    await expect(dialog(page).getByRole('alert')).toContainText('this month or a later one');
+    await ui.shot('planned-extras-month-past');
+    expect(await ui.a11y('the add sheet, refused')).toBe(0);
+    ui.noErrors();
+  });
+
+  test('keeps a row with payments on its month and says why it cannot go lower', async ({
+    page,
+    ui,
+  }) => {
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    await card(page)
+      .getByRole('button', { name: 'Edit the planned extra for August 2026' })
+      .click();
+    await expect(dialog(page)).toContainText('Change a planned extra payment');
+    await expect(dialog(page).getByLabel('Which month')).toBeDisabled();
+    await expect(dialog(page)).toContainText('it stays on its month and its debt');
+    await expect(dialog(page)).toContainText('$200.00 is already paid toward this');
+
+    await dialog(page).getByLabel('Amount').fill('100');
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect(dialog(page).getByRole('alert')).toContainText(
+      "can't be less than what is paid",
+    );
+
+    await ui.shot('planned-extras-pinned-edit');
+    expect(await ui.a11y('the change sheet, a row with payments')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('changes the amount of a row with only what changed', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    await card(page)
+      .getByRole('button', { name: 'Edit the planned extra for December 2026' })
+      .click();
+    await dialog(page).getByLabel('Amount').fill('2500');
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+
+    await expect.poll(() => calls.some((call) => call.method === 'PATCH')).toBe(true);
+    const patch = calls.find((call) => call.method === 'PATCH')!;
+    expect(patch.path).toBe('/api/debt-plan/planned-extras/pe-0002');
+    expect(patch.body).toEqual({ version: 0, amount: '2500' });
+    await expect(card(page).getByRole('listitem').nth(1)).toContainText('$2,500.00');
+    ui.noErrors();
+  });
+
+  test('deletes a row after asking, a month that has passed too', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    await card(page)
+      .getByRole('button', { name: 'Delete the planned extra for June 2026' })
+      .click();
+    await expect(dialog(page)).toContainText('Delete this planned extra?');
+    await ui.shot('planned-extras-delete-confirm');
+    await dialog(page).getByRole('button', { name: 'Delete' }).click();
+
+    await expect.poll(() => calls.some((call) => call.method === 'DELETE')).toBe(true);
+    expect(calls.find((call) => call.method === 'DELETE')?.path).toBe(
+      '/api/debt-plan/planned-extras/pe-0003',
+    );
+    await expect(card(page).getByRole('listitem')).toHaveCount(2);
+    await expect(page.getByText(/Planned extra deleted/)).toBeVisible();
+    ui.noErrors();
+  });
+});
+
+test.describe('logging a payment and Pay extra', () => {
+  test('offers the link on a plain payment and leaves it off, sending nothing unlinked', async ({
+    page,
+    ui,
+  }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001');
+
+    await page.getByRole('button', { name: 'Log a payment' }).first().click();
+    await expect(dialog(page)).toContainText('Log a payment to Visa');
+    const link = dialog(page).getByLabel("Counts toward August 2026's planned extra");
+    await expect(link).not.toBeChecked();
+    await expect(dialog(page)).toContainText('$300.00 of the $500.00 planned is still unpaid');
+    await expect(dialog(page).getByLabel('How much of this payment counts toward it')).toHaveCount(0);
+
+    await ui.shot('planned-extras-log-payment');
+    expect(await ui.a11y('the log sheet, link offered')).toBe(0);
+    await ui.noOverflow();
+
+    await dialog(page).getByRole('button', { name: 'Record it' }).click();
+    await expect
+      .poll(() => calls.some((call) => call.method === 'POST' && call.path.endsWith('/payments')))
+      .toBe(true);
+    const post = calls.find((call) => call.method === 'POST' && call.path.endsWith('/payments'))!;
+    expect(post.body).not.toHaveProperty('plannedExtraId');
+    expect(post.body).not.toHaveProperty('plannedExtraPart');
+    ui.noErrors();
+  });
+
+  test('Pay extra opens the same form, linked and pre-filled, and sends the part', async ({
+    page,
+    ui,
+  }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001');
+
+    await page.getByRole('button', { name: 'Pay extra' }).click();
+    await expect(dialog(page)).toContainText('Pay extra on Visa');
+    // What is left of the planned extra, never the regular $445.
+    await expect(dialog(page).getByLabel('Amount paid')).toHaveValue('300');
+    const link = dialog(page).getByLabel("Counts toward August 2026's planned extra");
+    await expect(link).toBeChecked();
+
+    const part = dialog(page).getByLabel('How much of this payment counts toward it');
+    // What is left of the planned extra ($300.00), capped at the payment ($300).
+    await expect(part).toHaveValue('300');
+
+    await ui.shot('planned-extras-pay-extra');
+    expect(await ui.a11y('Pay extra, linked')).toBe(0);
+    await ui.noOverflow();
+
+    await dialog(page).getByRole('button', { name: 'Record it' }).click();
+    await expect
+      .poll(() => calls.some((call) => call.method === 'POST' && call.path.endsWith('/payments')))
+      .toBe(true);
+    const post = calls.find((call) => call.method === 'POST' && call.path.endsWith('/payments'))!;
+    expect(post.body).toMatchObject({
+      amount: '300',
+      plannedExtraId: 'pe-0001',
+      plannedExtraPart: '300',
+    });
+    ui.noErrors();
+  });
+
+  test('sends no link when it is turned off', async ({ page }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001');
+
+    await page.getByRole('button', { name: 'Pay extra' }).click();
+    await dialog(page).getByLabel('Amount paid').fill('445');
+    await dialog(page).getByLabel("Counts toward August 2026's planned extra").uncheck();
+    await dialog(page).getByRole('button', { name: 'Record it' }).click();
+
+    await expect
+      .poll(() => calls.some((call) => call.method === 'POST' && call.path.endsWith('/payments')))
+      .toBe(true);
+    const post = calls.find((call) => call.method === 'POST' && call.path.endsWith('/payments'))!;
+    expect(post.body).not.toHaveProperty('plannedExtraId');
+  });
+
+  test('the schedule has a planned-extra column when a month carries one', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001?tab=schedule');
+
+    await page.locator('details.schedule-year').first().locator('summary').click();
+    const table = page.locator('.schedule-table').first();
+    await expect(table.getByRole('columnheader', { name: 'Planned extra' })).toBeVisible();
+    await expect(table.locator('tbody tr', { hasText: 'December 2026' })).toContainText('$200.00');
+
+    await ui.shot('planned-extras-schedule');
+    expect(await ui.a11y('the schedule, planned extra column')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});
+
+test.describe('a debt’s planned extras, as a viewer', () => {
+  test('reads every row and has no control at all', async ({ page, ui }) => {
+    await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    await expect(card(page).getByRole('listitem')).toHaveCount(3);
+    await expect(card(page).getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Pay extra' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Log a payment' })).toHaveCount(0);
+
+    await ui.shot('planned-extras-viewer');
+    expect(await ui.a11y('the Payments tab, as a viewer')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});
+
+test.describe('a server a release behind', () => {
+  test('draws no card and no error', async ({ page, ui }) => {
+    await mockApi(page, { session: 'owner' });
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Visa' })).toBeVisible();
+    await expect(card(page)).toHaveCount(0);
+    ui.noErrors();
+  });
+});
+
+test.describe('the Budget page', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+  });
+
+  test('lists the month’s planned extras under Debt payments', async ({ page, ui }) => {
+    await open(page, '/bills');
+
+    const left = page.getByRole('region', { name: /What's left/ });
+    await left.getByRole('button', { name: /Debt payments/ }).click();
+    const detail = left.locator('#committed-debtPayments');
+    await expect(detail).toContainText('Planned extra: Visa');
+    await expect(detail).toContainText('$500.00');
+    await expect(left.getByRole('button', { name: 'Add a planned extra debt payment' })).toBeVisible();
+
+    await ui.shot('planned-extras-budget');
+    expect(await ui.a11y('the Budget page, planned extras')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('adds one for the month on screen, with Let the plan decide first', async ({ page, ui }) => {
+    const calls = await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+    await open(page, '/bills');
+
+    await page.getByRole('button', { name: 'Add a planned extra debt payment' }).click();
+    await expect(dialog(page)).toContainText('For August 2026.');
+    const debt = dialog(page).getByLabel('Which debt');
+    await expect(debt.locator('option').first()).toHaveText('Let the plan decide (Visa now)');
+    await expect(debt).toHaveValue('');
+    await dialog(page).getByLabel('Amount').fill('250');
+
+    await ui.shot('planned-extras-budget-add');
+    expect(await ui.a11y('the Budget add sheet')).toBe(0);
+    await ui.noOverflow();
+
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect
+      .poll(() => calls.some((call) => call.method === 'POST' && call.path.endsWith('planned-extras')))
+      .toBe(true);
+    const post = calls.find((call) => call.method === 'POST' && call.path.endsWith('planned-extras'))!;
+    expect(post.body).toEqual({ month: '2026-08', amount: '250' });
+    await expect(page.getByText('Planned extra added.')).toBeVisible();
+    ui.noErrors();
+  });
+
+  test('offers no add for a viewer, nor for a month that has passed', async ({ page }) => {
+    await open(page, '/bills');
+    await page.getByRole('button', { name: /Previous month/ }).click();
+    await expect(page.getByRole('button', { name: 'Add a planned extra debt payment' })).toHaveCount(0);
+
+    await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Add a planned extra debt payment' })).toHaveCount(0);
+  });
+});
+
+test.describe('the debt plan', () => {
+  test.beforeEach(async ({ page }) => {
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+  });
+
+  test('lists the upcoming planned extras and what part of a month went to one', async ({
+    page,
+    ui,
+  }) => {
+    await open(page, '/debt-plan');
+
+    const list = page.getByRole('list', { name: 'Upcoming planned extras' });
+    const rows = list.getByRole('listitem');
+    // This month and later: the month that has passed is history on the debt's own page.
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText('August 2026');
+    await expect(rows.nth(0)).toContainText('Paid $200.00 of $500.00');
+    await expect(rows.nth(1)).toContainText('November 2026');
+    await expect(rows.nth(1)).toContainText('Let the plan decide (Visa now)');
+    await expect(rows.nth(2)).toContainText('December 2026');
+    await expect(rows.nth(2)).toContainText('$2,000.00');
+    await expect(page.locator('.paid-table')).toContainText('of which planned extra $200.00');
+
+    await ui.shot('planned-extras-plan');
+    expect(await ui.a11y('the debt plan, planned extras')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('Pay extra on a debt opens the debt page’s form', async ({ page, ui }) => {
+    await open(page, '/debt-plan');
+
+    await page.getByRole('link', { name: 'Pay extra on Visa' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Visa' })).toBeVisible();
+    await expect(dialog(page)).toContainText('Pay extra on Visa');
+    await expect(page).not.toHaveURL(/payExtra/);
+    await ui.shot('planned-extras-plan-pay-extra');
+    ui.noErrors();
+  });
+
+  test('offers no Pay extra to a viewer', async ({ page }) => {
+    await mockApi(page, { session: 'viewer', plannedExtras: 'demo' });
+    await open(page, '/debt-plan');
+
+    await expect(page.getByRole('list', { name: 'Upcoming planned extras' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Pay extra on/ })).toHaveCount(0);
+  });
+});
+
+test.describe('planned extras, in the dark theme', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('budget-owl.theme', 'dark'));
+    await mockApi(page, { session: 'owner', plannedExtras: 'demo' });
+  });
+
+  test('the Payments tab reads correctly in the dark', async ({ page, ui }) => {
+    await open(page, '/debt-plan/deb-0001?tab=payments');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(card(page).getByRole('listitem')).toHaveCount(3);
+
+    await ui.shot('planned-extras-payments-tab-dark');
+    expect(await ui.a11y('the Payments tab, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('Pay extra reads correctly in the dark', async ({ page, ui }) => {
+    await open(page, '/debt-plan/deb-0001');
+    await page.getByRole('button', { name: 'Pay extra' }).click();
+    await dialog(page).getByLabel('Amount paid').fill('445');
+
+    await ui.shot('planned-extras-pay-extra-dark');
+    expect(await ui.a11y('Pay extra, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+
+  test('the plan and the Budget page read correctly in the dark', async ({ page, ui }) => {
+    await open(page, '/debt-plan');
+    await expect(page.getByRole('list', { name: 'Upcoming planned extras' })).toBeVisible();
+    await ui.shot('planned-extras-plan-dark');
+    expect(await ui.a11y('the debt plan, dark')).toBe(0);
+    await ui.noOverflow();
+
+    await page.goto('/bills');
+    await page
+      .getByRole('region', { name: /What's left/ })
+      .getByRole('button', { name: /Debt payments/ })
+      .click();
+    await ui.shot('planned-extras-budget-dark');
+    expect(await ui.a11y('the Budget page, dark')).toBe(0);
+    await ui.noOverflow();
+    ui.noErrors();
+  });
+});

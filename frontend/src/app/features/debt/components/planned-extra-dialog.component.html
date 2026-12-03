@@ -1,0 +1,110 @@
+<dialog appModal class="dialog" aria-labelledby="planned-extra-title" (dismissed)="closed.emit()">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
+    <h2 class="card-title" id="planned-extra-title">
+      {{ (editing() ? 'plannedExtra.dialog.editTitle' : 'plannedExtra.dialog.addTitle') | t }}
+    </h2>
+
+    <app-error-alert [error]="error()" />
+
+    <p class="card-note">
+      @if (debtName(); as name) {
+        {{ 'plannedExtra.dialog.ledeDebt' | t: { name: name } }}
+      } @else {
+        {{ 'plannedExtra.dialog.lede' | t }}
+      }
+    </p>
+
+    @if (pinned()) {
+      <p class="card-note" role="note">{{ 'plannedExtra.dialog.pinned' | t }}</p>
+    }
+
+    @if (choices(); as debts) {
+      <div class="field">
+        <label for="planned-extra-debt">{{ 'plannedExtra.dialog.debt' | t }}</label>
+        <select id="planned-extra-debt" class="input" formControlName="debtId">
+          <option value="">
+            @if (planTarget(); as target) {
+              {{ 'plannedExtra.letThePlanDecideNow' | t: { name: target } }}
+            } @else {
+              {{ 'plannedExtra.letThePlanDecide' | t }}
+            }
+          </option>
+          @for (debt of debts; track debt.id) {
+            <option [value]="debt.id">{{ debt.name }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <div class="field">
+      @if (monthLocked()) {
+        <p class="card-note">
+          {{ 'plannedExtra.dialog.forMonth' | t: { month: (form.controls.month.value | period) } }}
+        </p>
+      } @else {
+        <label for="planned-extra-month">{{ 'plannedExtra.dialog.month' | t }}</label>
+        <input
+          id="planned-extra-month"
+          class="input"
+          type="month"
+          formControlName="month"
+          [attr.min]="pinned() ? null : minMonth()"
+          aria-describedby="planned-extra-month-error"
+          [attr.aria-invalid]="
+            form.controls.month.invalid && form.controls.month.touched ? 'true' : null
+          "
+        />
+        <app-field-error [control]="form.controls.month" errorId="planned-extra-month-error" />
+      }
+    </div>
+
+    <div class="field">
+      <label for="planned-extra-amount">{{ 'plannedExtra.dialog.amount' | t }}</label>
+      <!-- type="text" with inputmode="decimal", never type="number" (ADR-0006). -->
+      <input
+        id="planned-extra-amount"
+        class="input"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        formControlName="amount"
+        aria-describedby="planned-extra-amount-hint planned-extra-amount-error"
+        [attr.aria-invalid]="
+          form.controls.amount.invalid && form.controls.amount.touched ? 'true' : null
+        "
+      />
+      <p class="field-hint" id="planned-extra-amount-hint">
+        @if (pinned()) {
+          {{
+            'plannedExtra.dialog.amountHintPaid'
+              | t: { paid: row()?.paid ?? '0' | money: currency() }
+          }}
+        } @else {
+          {{ 'plannedExtra.dialog.amountHint' | t }}
+        }
+      </p>
+      <app-field-error [control]="form.controls.amount" errorId="planned-extra-amount-error" />
+    </div>
+
+    <div class="field">
+      <label for="planned-extra-note">{{ 'plannedExtra.dialog.note' | t }}</label>
+      <input
+        id="planned-extra-note"
+        class="input"
+        type="text"
+        maxlength="500"
+        autocomplete="off"
+        formControlName="note"
+      />
+    </div>
+
+    <div class="cluster dialog-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">
+        {{ (busy() ? 'common.saving' : 'plannedExtra.dialog.save') | t }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="closed.emit()">
+        {{ 'common.cancel' | t }}
+      </button>
+    </div>
+  </form>
+</dialog>

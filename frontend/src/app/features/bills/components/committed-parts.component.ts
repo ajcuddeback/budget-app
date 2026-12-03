@@ -15,6 +15,14 @@ import {
 
 type PartKey = keyof CommittedBreakdown;
 
+interface PlannedExtraRow {
+  readonly id: string;
+  readonly counted: string;
+  /** The plan can spend none of it: no debt can take the money. */
+  readonly uncounted: boolean;
+  readonly label: string;
+}
+
 interface Part {
   readonly key: PartKey;
   readonly label: MessageKey;
@@ -83,7 +91,11 @@ const REASONS: Record<string, MessageKey> = {
           }
           @if (open() === part.key) {
             <div class="detail" [id]="'committed-' + part.key">
-              @if (part.line.items.length === 0 && !planExtra(part.key)) {
+              @if (
+                part.line.items.length === 0 &&
+                !planExtra(part.key) &&
+                plannedExtras(part.key).length === 0
+              ) {
                 <p class="card-note">{{ 'bills.committed.none' | t }}</p>
               } @else {
                 <ul class="items">
@@ -101,6 +113,21 @@ const REASONS: Record<string, MessageKey> = {
                     <li class="item">
                       <span>{{ 'bills.committed.planExtra' | t }}</span>
                       <span class="item-amount">{{ extra | money: currency() }}</span>
+                    </li>
+                  }
+                  <!-- #68: each planned extra in this month is its own row, counted whether or not
+                       it is paid yet. What the plan cannot spend is said, not hidden. -->
+                  @for (planned of plannedExtras(part.key); track planned.id) {
+                    <li class="item">
+                      <span>
+                        {{ planned.label }}
+                        @if (planned.uncounted) {
+                          <span class="reason">{{
+                            'bills.committed.plannedExtraNotCounted' | t
+                          }}</span>
+                        }
+                      </span>
+                      <span class="item-amount">{{ planned.counted | money: currency() }}</span>
                     </li>
                   }
                 </ul>
@@ -247,6 +274,24 @@ export class CommittedPartsComponent {
   /** The payoff plan's monthly extra, shown as its own row of the debt payments (ADR-0052). */
   protected planExtra(key: PartKey): string | null {
     return key === 'debtPayments' ? (this.breakdown().debtPayments.planExtra ?? null) : null;
+  }
+
+  /** This month's planned extras (#68), each worded; empty for any other part or an older server. */
+  protected plannedExtras(key: PartKey): readonly PlannedExtraRow[] {
+    if (key !== 'debtPayments') {
+      return [];
+    }
+    return (this.breakdown().debtPayments.plannedExtras ?? []).map((extra) => ({
+      id: extra.id,
+      counted: extra.counted,
+      uncounted: sameAmount(extra.counted, '0'),
+      label:
+        extra.debtId !== null
+          ? this.i18n.t('bills.committed.plannedExtraFor', { name: extra.debtName ?? '' })
+          : extra.target?.debtId && extra.target.name
+            ? this.i18n.t('bills.committed.plannedExtraPlanNow', { name: extra.target.name })
+            : this.i18n.t('bills.committed.plannedExtraPlan'),
+    }));
   }
 
   /** The bill a debt payment is made by, for a debt payment that has one. */

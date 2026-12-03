@@ -1,3 +1,4 @@
+import { PlannedExtra } from './planned-extra.models';
 import { MessageKey } from '../../../core/i18n/messages';
 
 /**
@@ -389,6 +390,8 @@ export interface ScheduleMonth {
   interest: string;
   principal: string;
   closingBalance: string;
+  /** Of `paid`, what a planned extra added (ADR-0057). Absent or `null` in a month with none. */
+  plannedExtra?: string | null;
 }
 
 /**
@@ -466,6 +469,9 @@ export interface DebtPayment {
    */
   paidFromAccountId: string | null;
   note: string | null;
+  /** The planned extra this payment counts toward, and how much of it does (ADR-0057). */
+  plannedExtraId?: string | null;
+  plannedExtraPart?: string | null;
   version: number;
 }
 
@@ -631,6 +637,8 @@ export interface Plan {
   version: number;
   /** One per debt type, soonest cleared first. Absent from an older server. */
   groups?: TypeGroup[];
+  /** Planned extras for this month and later, nearest first. Absent from an older server. */
+  plannedExtras?: PlannedExtra[];
 }
 
 /** A solved term set, with the one field that was derived named. */
@@ -758,6 +766,9 @@ export interface LogPaymentRequest {
   /** Where a matching charge will be looked for later. Writes nothing to that account. */
   paidFromAccountId?: string;
   note?: string;
+  /** Both or neither, and only when the household linked the payment (ADR-0057). */
+  plannedExtraId?: string;
+  plannedExtraPart?: string;
 }
 
 /** A correction to a payment. `transactionId` and `note` are three-way. */
@@ -771,6 +782,12 @@ export interface CorrectPaymentRequest {
   paidFromAccountId?: string | null;
   /** Three-way. */
   note?: string | null;
+  /**
+   * The link to a planned extra, set **only when the household touched it**: a correction that does
+   * not mention it keeps it, and the server refuses a link that no longer fits (ADR-0057).
+   */
+  plannedExtraId?: string | null;
+  plannedExtraPart?: string | null;
 }
 
 /** What a statement says is owed, and when that was true. A statement wins. */

@@ -40,6 +40,8 @@ export interface PlanMonthPaid {
   /** `YYYY-MM`. */
   month: string;
   paid: string;
+  /** Of `paid`, the parts of payments linked to planned extras (#68). `null` or absent with none. */
+  plannedExtra?: string | null;
 }
 
 export interface PlanHistory {

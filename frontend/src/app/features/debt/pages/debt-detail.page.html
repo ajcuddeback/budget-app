@@ -79,6 +79,11 @@
             {{ 'debt.detail.logPayment' | t }}
           </button>
         }
+        @if (canPayExtra()) {
+          <button type="button" class="btn btn-secondary" (click)="openPayExtra()">
+            {{ 'debt.payExtra.action' | t }}
+          </button>
+        }
         <button type="button" class="btn btn-secondary" (click)="openEdit()">
           {{ 'debt.editTerms' | t }}
         </button>
@@ -231,6 +236,9 @@
                               'debt.history.paidFrom' | t: { account: account }
                             }}</span>
                           }
+                          @if (row.plannedExtra; as said) {
+                            <span class="row-sub">{{ said.key | t: said.params }}</span>
+                          }
                           @if (row.payment.note; as note) {
                             <span class="row-sub">{{ note }}</span>
                           }
@@ -265,6 +273,9 @@
                           'debt.history.paidFrom' | t: { account: account }
                         }}</span>
                       }
+                      @if (row.plannedExtra; as said) {
+                        <span class="row-sub">{{ said.key | t: said.params }}</span>
+                      }
                     </span>
                     <span class="figures">
                       <span class="figure-main">{{
@@ -283,6 +294,41 @@
             <!-- The compounding rule in plain words, where somebody reading the splits will meet it. -->
             <p class="card-note">{{ 'debt.history.compounding' | t }}</p>
           </section>
+          <!-- Planned extra payments (#68, ADR-0057): money known in advance for one month. Absent
+               from a server a release behind. A VIEWER reads the rows and has no control. -->
+          @if (plannedExtraRows(); as extras) {
+            <section class="card" aria-labelledby="planned-extras-heading">
+              <div class="cluster section-head">
+                <h2 class="card-title" id="planned-extras-heading">
+                  {{ 'plannedExtra.heading' | t }}
+                </h2>
+                @if (canWrite() && !paidOff()) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    (click)="openAddExtra()"
+                  >
+                    {{ 'plannedExtra.add' | t }}
+                  </button>
+                }
+              </div>
+              <p class="card-note">{{ 'plannedExtra.lede' | t }}</p>
+              <app-error-alert [error]="extrasError()" />
+              @if (extras.length === 0) {
+                <p class="card-note">{{ 'plannedExtra.empty' | t }}</p>
+              } @else {
+                <app-planned-extras-list
+                  [rows]="extras"
+                  [currentMonth]="currentMonth()"
+                  [canWrite]="canWrite()"
+                  [busy]="dialogBusy()"
+                  [label]="'plannedExtra.caption' | t: { name: one.name }"
+                  (edited)="openEditExtra($event)"
+                  (removed)="askRemoveExtra($event)"
+                />
+              }
+            </section>
+          }
           <!-- Kept balances (#73): what the history is built from, and the way to push it back
                with an old statement. Absent from a server a release behind. -->
           @if (hasKept()) {
@@ -365,6 +411,11 @@
                         <tr>
                           <th scope="col">{{ 'debt.schedule.col.month' | t }}</th>
                           <th scope="col" class="numeric">{{ 'debt.schedule.col.paid' | t }}</th>
+                          @if (schedulePlannedExtras()) {
+                            <th scope="col" class="numeric">
+                              {{ 'debt.schedule.col.plannedExtra' | t }}
+                            </th>
+                          }
                           <th scope="col" class="numeric">
                             {{ 'debt.schedule.col.interest' | t }}
                           </th>
@@ -379,6 +430,16 @@
                           <tr>
                             <th scope="row">{{ row.month }}</th>
                             <td class="numeric">{{ row.paid }}</td>
+                            @if (schedulePlannedExtras()) {
+                              <td class="numeric">
+                                @if (row.plannedExtra; as extra) {
+                                  {{ extra }}
+                                } @else {
+                                  <span aria-hidden="true">—</span>
+                                  <span class="visually-hidden">{{ 'plannedExtra.none' | t }}</span>
+                                }
+                              </td>
+                            }
                             <td class="numeric">{{ row.interest }}</td>
                             <td class="numeric">{{ row.principal }}</td>
                             <td class="numeric">{{ row.owed }}</td>
@@ -557,6 +618,8 @@
 @if (logging() && debt(); as one) {
   <app-log-payment
     [debt]="one"
+    [mode]="payingExtra() ? 'extra' : 'log'"
+    [plannedExtras]="extrasOpen()"
     [accounts]="accounts()"
     [today]="today()"
     [busy]="dialogBusy()"
@@ -613,5 +676,34 @@
     (submitted)="submitBalance($event)"
     (logInstead)="logInstead()"
     (closed)="closeDialogs()"
+  />
+}
+
+@if (extraDialog(); as target) {
+  @if (debt(); as one) {
+    <app-planned-extra-dialog
+      [row]="target.row"
+      [debtId]="one.id"
+      [debtName]="one.name"
+      [month]="currentMonth()"
+      [minMonth]="currentMonth()"
+      [currency]="one.currency"
+      [busy]="dialogBusy()"
+      [error]="dialogError()"
+      (submitted)="submitExtra($event)"
+      (closed)="closeDialogs()"
+    />
+  }
+}
+
+@if (removingExtra()) {
+  <app-confirm-dialog
+    [heading]="'plannedExtra.removeTitle' | t"
+    [message]="'plannedExtra.removeBody' | t"
+    [confirmLabel]="'common.delete' | t"
+    tone="destructive"
+    [busy]="dialogBusy()"
+    (confirmed)="removeExtra()"
+    (cancelled)="closeDialogs()"
   />
 }

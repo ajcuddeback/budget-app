@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { ApiError } from '../../core/api-error';
-import { isAmount } from '../../core/money';
+import { compareAmounts, isAmount } from '../../core/money';
 
 /**
  * The server's password ceiling is BCrypt's 72 *bytes*, not characters — an emoji is four. The
@@ -61,6 +61,20 @@ export function positiveAmount(control: AbstractControl): ValidationErrors | nul
     return null;
   }
   return /^[0-9]{1,15}(\.[0-9]{1,4})?$/.test(value.trim()) ? null : { positiveAmount: true };
+}
+
+/**
+ * An amount above zero: a payment or a plan of nothing is a mistake. Compares, never parses
+ * (ADR-0006). An empty field is `required`'s to refuse, and a malformed one is
+ * {@link positiveAmount}'s.
+ */
+export function aboveZero(control: AbstractControl): ValidationErrors | null {
+  const value: unknown = control.value;
+  if (typeof value !== 'string' || value.trim() === '') {
+    return null;
+  }
+  const order = compareAmounts(value.trim(), '0');
+  return order === null || order === 1 ? null : { positiveAmount: true };
 }
 
 /**

@@ -20,6 +20,14 @@ import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
 import { DebtsService } from '../../debt/data/debts.service';
+import { DebtPlanService } from '../../debt/data/debt-plan.service';
+import { PlannedExtrasService } from '../../debt/data/planned-extras.service';
+import { buildCreatePlannedExtra, planTopRungName } from '../../debt/data/planned-extra';
+import { PlannedExtraFormValue } from '../../debt/data/planned-extra.models';
+import {
+  DebtChoice,
+  PlannedExtraDialogComponent,
+} from '../../debt/components/planned-extra-dialog.component';
 import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
@@ -129,6 +137,7 @@ type PendingAction =
     BillDialogComponent,
     BillHistoryDialogComponent,
     CommittedPartsComponent,
+    PlannedExtraDialogComponent,
     IncomeDialogComponent,
     PaycheckDialogComponent,
     RecordPaymentComponent,
@@ -146,6 +155,8 @@ export class BillsPage {
   private readonly categoriesService = inject(CategoriesService);
   private readonly accountsService = inject(AccountsService);
   private readonly debtsService = inject(DebtsService);
+  private readonly debtPlan = inject(DebtPlanService);
+  private readonly plannedExtras = inject(PlannedExtrasService);
   private readonly auth = inject(AuthService);
   private readonly i18n = inject(I18nService);
   private readonly checkIns = inject(CheckInService);
@@ -222,6 +233,26 @@ export class BillsPage {
   protected readonly paymentDialog = signal<PaymentTarget | null>(null);
   protected readonly paycheckDialog = signal<PaycheckTarget | null>(null);
   protected readonly retireDialog = signal<IncomeSource | null>(null);
+  /**
+   * The *Add a planned extra debt payment* sheet (#68, ADR-0057), with the name *Let the plan
+   * decide* would go to now. `null` when closed.
+   */
+  protected readonly extraDialog = signal<{ readonly planTarget: string | null } | null>(null);
+
+  /** The debts a planned extra can be for. */
+  protected readonly debtChoices = computed<readonly DebtChoice[]>(() =>
+    this.debts().map((debt) => ({ id: debt.id, name: debt.name })),
+  );
+
+  /**
+   * A planned extra is for this month or a later one, and a member writes it. Absent from a server
+   * a release behind, which sends no `plannedExtras` on the breakdown.
+   */
+  protected readonly canPlanExtra = computed(() => {
+    const planned = this.summary()?.breakdown?.debtPayments.plannedExtras;
+    return this.canWrite() && planned !== undefined && this.period() >= currentPeriod();
+  });
+
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
 
@@ -381,6 +412,40 @@ export class BillsPage {
     this.period.set(shiftPeriod(this.period(), step));
     this.resetDialogState();
     await this.reload();
+  }
+
+  // --------------------------------------------------------------------------- planned extras
+
+  /**
+   * Opens the sheet for the month on screen. The name *Let the plan decide* goes to is read from
+   * the plan; it is a convenience, so a plan that cannot be read just leaves the name off.
+   */
+  protected async openAddExtra(): Promise<void> {
+    this.resetDialogState();
+    const plan = await firstValueFrom(this.debtPlan.get()).catch(() => null);
+    this.extraDialog.set({ planTarget: planTopRungName(plan) });
+  }
+
+  protected closeAddExtra(): void {
+    this.extraDialog.set(null);
+    this.resetDialogState();
+  }
+
+  protected async submitExtra(form: PlannedExtraFormValue): Promise<void> {
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(
+        this.plannedExtras.create(buildCreatePlannedExtra({ ...form, month: this.period() })),
+      );
+      this.extraDialog.set(null);
+      this.notice.set('plannedExtra.added');
+      await this.reload();
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
   }
 
   // --------------------------------------------------------------------------------- the bills

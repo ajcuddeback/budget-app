@@ -22,6 +22,7 @@ import { CurrencyGroup, Debt, DebtList, Plan, Rung, StrategyProjection } from '.
 import { PlanHistory } from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
 import { DebtsService } from '../data/debts.service';
+import { extra } from '../../../testing/planned-extras';
 import { DebtPlanPage } from './debt-plan.page';
 
 /**
@@ -1542,6 +1543,133 @@ describe('DebtPlanPage', () => {
       const root = await roots({ history: { ...HISTORY, currency: 'EUR' } });
 
       expect(legend(root)).not.toContain('Actual');
+    });
+  });
+
+  describe('planned extra payments (#68)', () => {
+    const planned = (over: Parameters<typeof extra>[0] = {}) =>
+      extra({ currency: 'GBP', debtId: 'd1', debtName: 'Visa', ...over });
+    const withExtras = (...rows: ReturnType<typeof extra>[]) => planOf({ plannedExtras: rows });
+    const root = (fixture: ComponentFixture<DebtPlanPage>) => fixture.nativeElement as HTMLElement;
+    const upcoming = (fixture: ComponentFixture<DebtPlanPage>) =>
+      Array.from(root(fixture).querySelectorAll('.upcoming li')).map(
+        (row) => row.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      );
+
+    it('lists the upcoming planned extras under the chart, each with what it is for', async () => {
+      const fixture = await render({
+        plan: withExtras(
+          planned({ paid: '500.0000', remaining: '1500.0000', note: 'bonus' }),
+          planned({
+            id: 'pe-2',
+            month: '2027-01',
+            debtId: null,
+            debtName: null,
+            amount: '300.0000',
+            remaining: '300.0000',
+            target: { debtId: 'd1', name: 'Visa', reason: null },
+          }),
+        ),
+      });
+
+      expect(root(fixture).textContent).toContain('Upcoming planned extras');
+      const rows = upcoming(fixture);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toContain('December 2026');
+      expect(rows[0]).toContain('Visa');
+      expect(rows[0]).toContain('Paid £500.00 of £2,000.00');
+      expect(rows[0]).toContain('bonus');
+      expect(rows[0]).toContain('£2,000.00');
+      expect(rows[1]).toContain('Let the plan decide (Visa now)');
+      expect(rows[1]).toContain('Not paid yet');
+    });
+
+    it('says a row no debt can take is not needed, and why', async () => {
+      const fixture = await render({
+        plan: withExtras(
+          planned({
+            debtId: null,
+            debtName: null,
+            notNeeded: true,
+            counted: '0.0000',
+            target: { debtId: null, name: null, reason: 'no-rung' },
+          }),
+        ),
+      });
+
+      expect(upcoming(fixture)[0]).toContain('Let the plan decide');
+      expect(upcoming(fixture)[0]).toContain('Not needed');
+      expect(upcoming(fixture)[0]).toContain('does not count it');
+    });
+
+    it('says where a paid-off debt’s row goes instead', async () => {
+      const fixture = await render({
+        plan: withExtras(
+          planned({ target: { debtId: 'd2', name: 'Car loan', reason: 'paid-off' } }),
+        ),
+      });
+
+      expect(upcoming(fixture)[0]).toContain('Visa is paid off by then, so this goes to Car loan.');
+    });
+
+    it('draws no list with no rows, and none from a server a release behind', async () => {
+      const none = await render({ plan: withExtras() });
+      expect(root(none).textContent).not.toContain('Upcoming planned extras');
+
+      const older = await render();
+      expect(root(older).textContent).not.toContain('Upcoming planned extras');
+    });
+
+    it('shows what part of each month went to a planned extra, only when there was one', async () => {
+      const fixture = await render({
+        history: {
+          currency: 'GBP',
+          startsOn: '2026-08-01',
+          startsWith: { part: 'DEBT', name: 'Visa' },
+          points: [{ day: '2026-08-01', balance: '6180.0000' }],
+          milestones: [],
+          paidByMonth: [
+            { month: '2026-09', paid: '900.0000', plannedExtra: null },
+            { month: '2026-10', paid: '905.0000', plannedExtra: '200.0000' },
+            { month: '2026-11', paid: '905.0000', plannedExtra: '0.0000' },
+            { month: '2026-12', paid: '905.0000' },
+          ],
+        },
+      });
+
+      const rows = Array.from(root(fixture).querySelectorAll('.paid-table tbody tr')).map((row) =>
+        row.textContent?.replace(/\s+/g, ' ').trim(),
+      );
+      expect(rows).toEqual([
+        'December 2026 £905.00',
+        'November 2026 £905.00',
+        'October 2026 £905.00 of which planned extra £200.00',
+        'September 2026 £900.00',
+      ]);
+    });
+
+    it('offers Pay extra on each debt, opening the debt page’s form, to a member only', async () => {
+      const owner = await render();
+      const links = Array.from(
+        root(owner).querySelectorAll<HTMLAnchorElement>('a[aria-label^="Pay extra on"]'),
+      );
+      // The table and the ladder each carry one per debt; only one structure is shown at a time.
+      expect(links.map((link) => link.getAttribute('aria-label'))).toContain('Pay extra on Visa');
+      expect(links[0].getAttribute('href')).toBe('/debt-plan/d1?payExtra=1');
+
+      const viewer = await render({ role: 'VIEWER' });
+      expect(root(viewer).querySelector('a[aria-label^="Pay extra on"]')).toBeNull();
+    });
+
+    it('offers no Pay extra on a debt whose balance is its card’s ledger', async () => {
+      const fromCard: Debt = { ...CARD, balanceFromAccount: true, accountId: 'acct-1' };
+      const fixture = await render({ debts: [fromCard, CAR, STUDENT] });
+
+      const names = Array.from(root(fixture).querySelectorAll('a[aria-label^="Pay extra on"]')).map(
+        (link) => link.getAttribute('aria-label'),
+      );
+      expect(names).not.toContain('Pay extra on Visa');
+      expect(names).toContain('Pay extra on Car loan');
     });
   });
 });

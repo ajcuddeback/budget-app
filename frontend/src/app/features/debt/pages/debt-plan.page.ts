@@ -71,6 +71,8 @@ import {
   todayMarker,
 } from '../data/debt-history.models';
 import { DebtPlanService } from '../data/debt-plan.service';
+import { plannedExtraProgress } from '../data/planned-extra';
+import { PlannedExtra } from '../data/planned-extra.models';
 import { DebtsService } from '../data/debts.service';
 
 /** A translated sentence waiting for its parameters — the template does no logic (style guide). */
@@ -111,6 +113,8 @@ interface DebtRowView {
   readonly balanceNote: Said;
   readonly balanceEstimated: boolean;
   readonly debt: Debt;
+  /** *Pay extra* is offered: not for a debt whose balance is its card's ledger (ADR-0035). */
+  readonly canPayExtra: boolean;
   /** When the plan's money starts rolling onto it, or that it takes none. */
   readonly rollOver?: Said | null;
 }
@@ -142,6 +146,31 @@ interface StrategyCardView {
   readonly totalInterest: string | null;
 }
 
+/** One month of *Paid each month*, with what part of it went to a planned extra (#68). */
+interface PaidMonthView {
+  readonly month: string;
+  readonly paid: string;
+  /** The parts of payments linked to planned extras that month, or `null` when none or zero. */
+  readonly plannedExtra: string | null;
+}
+
+/** One line of *Upcoming planned extras*. */
+interface UpcomingExtraView {
+  readonly id: string;
+  /** `YYYY-MM`, for the period pipe. */
+  readonly month: string;
+  readonly amount: string;
+  readonly currency: string;
+  /** *"Let the plan decide (Visa now)"* or the debt's name. */
+  readonly name: Said;
+  readonly progress: Said;
+  /** Where the money goes instead, when the debt it was planned for no longer takes it. */
+  readonly rollsOn: Said | null;
+  readonly note: string | null;
+  /** No rung can take it, so the plan does not count it. */
+  readonly notNeeded: boolean;
+}
+
 /** What *Balance to zero* says about the past: its note, its range switch and what was paid. */
 interface HistoryView {
   /** A sentence under the chart: where the line starts, or why there is none yet. */
@@ -149,7 +178,7 @@ interface HistoryView {
   /** The range switch is offered once there is a line to range over. */
   readonly ranges: boolean;
   /** Passed months, most recent first, capped unless the household asked for all of them. */
-  readonly paid: readonly { readonly month: string; readonly paid: string }[];
+  readonly paid: readonly PaidMonthView[];
   readonly paidTotal: number;
   readonly paidCapped: boolean;
 }
@@ -184,6 +213,8 @@ interface GroupView {
   /** From when the plan no longer needs part of its money. */
   readonly returned: Said | null;
   readonly saved: SavedView | null;
+  /** Planned extras for this month and later in this currency, soonest first. */
+  readonly upcomingExtras: readonly UpcomingExtraView[];
 }
 
 /**
@@ -937,6 +968,48 @@ export class DebtPlanPage {
           }
         : null,
       saved: this.savedOf(group.interestSaved ?? null, group.beforeAfter ?? null, group.currency),
+      upcomingExtras: (plan.plannedExtras ?? [])
+        .filter((extra) => extra.currency === group.currency)
+        .map((extra) => this.upcomingExtraOf(extra)),
+    };
+  }
+
+  /** One planned extra, worded. The server's `target` is read, never worked out here. */
+  private upcomingExtraOf(extra: PlannedExtra): UpcomingExtraView {
+    const money = (amount: string) => this.money(amount, extra.currency);
+    const progress = plannedExtraProgress(extra);
+    const target = extra.target;
+    const name: Said =
+      extra.debtId !== null
+        ? { key: 'plannedExtra.forDebt', params: { name: extra.debtName ?? '' } }
+        : target?.debtId
+          ? { key: 'plannedExtra.letThePlanDecideNow', params: { name: target.name ?? '' } }
+          : { key: 'plannedExtra.letThePlanDecide' };
+    return {
+      id: extra.id,
+      month: extra.month,
+      amount: extra.amount,
+      currency: extra.currency,
+      name,
+      progress:
+        progress === 'paid'
+          ? { key: 'plannedExtra.paid' }
+          : progress === 'unpaid'
+            ? { key: 'plannedExtra.unpaid' }
+            : {
+                key: 'plannedExtra.partlyPaid',
+                params: { paid: money(extra.paid), amount: money(extra.amount) },
+              },
+      // A debt's row for a debt that has cleared rolls on to the plan's top rung.
+      rollsOn:
+        extra.debtId !== null && target?.reason === 'paid-off' && target.name
+          ? {
+              key: 'plannedExtra.rollsOn',
+              params: { name: extra.debtName ?? '', target: target.name },
+            }
+          : null,
+      note: extra.note,
+      notNeeded: extra.notNeeded === true,
     };
   }
 
@@ -984,7 +1057,14 @@ export class DebtPlanPage {
     return {
       note,
       ranges: history.startsOn !== null,
-      paid: this.paidAll() ? all : all.slice(0, PAID_MONTHS_SHOWN),
+      paid: (this.paidAll() ? all : all.slice(0, PAID_MONTHS_SHOWN)).map((row) => ({
+        month: row.month,
+        paid: row.paid,
+        // Absent from a server a release behind, and zero where nothing was linked: neither says
+        // anything, so neither is shown.
+        plannedExtra:
+          row.plannedExtra && !sameAmount(row.plannedExtra, '0') ? row.plannedExtra : null,
+      })),
       paidTotal: all.length,
       paidCapped: capped,
     };
@@ -1470,6 +1550,7 @@ export class DebtPlanPage {
       balanceNote: this.balanceNoteOf(debt),
       balanceEstimated: debt.balanceSource === 'ESTIMATED' || debt.balanceStale,
       debt,
+      canPayExtra: !debt.balanceFromAccount,
     };
   }
 

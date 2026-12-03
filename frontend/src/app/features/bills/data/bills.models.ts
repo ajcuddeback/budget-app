@@ -485,6 +485,21 @@ export interface DebtPaymentItem extends CommittedItem {
   billName: string | null;
 }
 
+/**
+ * One planned extra debt payment in the viewed month (ADR-0057). `counted` is the part the budget
+ * counts, whether or not it is paid yet; a payment never moves What's left. Base currency only.
+ */
+export interface BreakdownPlannedExtra {
+  id: string;
+  /** `null` is *Let the plan decide*. */
+  debtId: string | null;
+  debtName: string | null;
+  /** Where the money goes now: a debt, or none with a `reason`. */
+  target: { debtId: string | null; name: string | null; reason: string | null } | null;
+  amount: string;
+  counted: string;
+}
+
 export interface CommittedBreakdown {
   bills: CommittedLine;
   envelopes: CommittedLine;
@@ -492,6 +507,8 @@ export interface CommittedBreakdown {
     items: DebtPaymentItem[];
     /** The payoff plan's monthly extra, counted in `amount` as its own row; absent or `null`. */
     planExtra?: string | null;
+    /** This month's planned extras, each its own row. Absent from a server a release behind. */
+    plannedExtras?: BreakdownPlannedExtra[];
   };
   goals: CommittedLine;
 }
