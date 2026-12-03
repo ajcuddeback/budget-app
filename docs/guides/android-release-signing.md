@@ -22,8 +22,8 @@ The certificate every Budget Owl APK on GitHub Releases is signed with. Compare 
 | | |
 | --- | --- |
 | Package | `app.budgetowl.budget_owl` |
-| Certificate SHA-256 | **Not generated yet.** After step 6, replace this cell with the fingerprint, in a pull request. |
-| First signed release | 0.5.0 |
+| Certificate SHA-256 | `87:3B:E8:DB:F7:61:50:A3:A7:4C:85:23:68:79:73:4B:3F:AF:CD:D6:99:39:FE:37:B5:FD:C1:99:59:58:CB:D3` |
+| First signed release | 0.5.3 |
 
 ## 1. Generate the key
 
@@ -209,7 +209,7 @@ sha256sum --check budget-owl-0.5.0.apk.sha256
 apksigner verify --print-certs budget-owl-0.5.0.apk
 ```
 
-The first says `OK`. The second prints `Signer #1 certificate SHA-256 digest:`, which must be the
+The first says `OK`. The second prints `Signer #1 certificate SHA-256 digest:` (build-tools 37 and later: `V2 Signer: certificate SHA-256 digest:`), which must be the
 fingerprint in the [Release certificate](#release-certificate) table. After the first install,
 Android itself refuses any update signed by another key.
 
