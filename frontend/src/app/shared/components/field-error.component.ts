@@ -64,6 +64,12 @@ export class FieldErrorComponent {
     if (errors['issuerUrl']) {
       return message('validation.issuerUrl');
     }
+    if (errors['fromDate']) {
+      return message('terms.bill.fromInvalid');
+    }
+    if (errors['fromMonth']) {
+      return message('terms.debt.fromInvalid');
+    }
     if (errors['payUrl']) {
       return message('bills.payUrlInvalid');
     }

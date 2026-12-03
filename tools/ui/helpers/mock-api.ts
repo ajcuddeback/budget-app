@@ -30,6 +30,7 @@ import {
   DEMO_DEBT_WHAT_IF_PLUS_FIFTY,
   DEMO_DEBT_DETAIL,
   DEMO_DEBT_STATE_DETAIL,
+  DEMO_DEBT_SPLIT_ANSWERED,
   DEMO_DEBT_PAYMENTS,
   DEMO_DEBT_SCHEDULES,
   DEMO_GOALS,
@@ -63,6 +64,16 @@ import {
   demoPlanHistory,
   emptyPlanHistory,
 } from '../fixtures/debt-plan-history.js';
+import {
+  BillTermsFixture,
+  DEMO_TERMS_TODAY,
+  DebtTermsFixture,
+  billRowInForce,
+  demoBillTerms,
+  demoMortgageTerms,
+  nextBillChange,
+  nextDebtChange,
+} from '../fixtures/terms-history.js';
 import { GOAL_API } from '../fixtures/goal-api.generated.js';
 import { CHECK_IN_API } from '../fixtures/check-in-api.generated.js';
 
@@ -81,6 +92,43 @@ function fromCents(value: bigint): string {
   const magnitude = value < 0n ? -value : value;
   const fraction = (magnitude % 100n).toString().padStart(2, '0');
   return `${value < 0n ? '-' : ''}${magnitude / 100n}.${fraction}`;
+}
+
+/** The debt fields a debt dates (#61): a `PATCH` naming none of them has nothing for a month to date. */
+const DEBT_DATED_FIELDS = [
+  'apr',
+  'minimumPayment',
+  'payment',
+  'monthsLeft',
+  'payoffMonth',
+  'originalTermMonths',
+  'escrowPerPayment',
+  'insurancePerPayment',
+  'feesPerPayment',
+  'extraPerMonth',
+] as const;
+
+/** A debt's one starting row, read from what its detail says today. */
+function startingDebtRow(id: string, debt: Record<string, unknown>): DebtTermsFixture {
+  const text = (key: string): string | null =>
+    typeof debt[key] === 'string' ? (debt[key] as string) : null;
+  const whole = (key: string): number | null =>
+    typeof debt[key] === 'number' ? (debt[key] as number) : null;
+  return {
+    id: `dt-${id}-0`,
+    effectiveMonth: null,
+    apr: text('apr'),
+    minimumPayment: text('minimumPayment') ?? '0.0000',
+    payment: text('payment'),
+    monthsLeft: whole('monthsLeft'),
+    payoffMonth: text('payoffMonth'),
+    originalTermMonths: whole('originalTermMonths'),
+    escrowPerPayment: text('escrowPerPayment'),
+    insurancePerPayment: text('insurancePerPayment'),
+    feesPerPayment: text('feesPerPayment'),
+    extraPerMonth: text('extraPerMonth'),
+    currency: text('currency') ?? 'USD',
+  };
 }
 
 /** A generated check-in response by its key, or undefined. */
@@ -318,6 +366,18 @@ export type MockOptions = {
    * server a release behind does (the chart is then what it always was).
    */
   debtPlanHistory?: 'demo' | 'empty' | 'unsupported';
+  /**
+   * `GET /api/bills/{id}/terms` and `GET /api/debts/{id}/terms` (#61). `demo` has history, kept
+   * per page so a remove or a dated edit shows when the screen reads it back; `unsupported`
+   * answers 404, as a server a release behind does (the history sections are then not drawn).
+   */
+  termsHistory?: 'demo' | 'unsupported';
+  /**
+   * Gives Rent an amount change scheduled for 1 January 2027, and serves the mortgage (`deb-9003`)
+   * with its escrow answered and a rise scheduled for January 2027. Off by default, so the lists
+   * the user guide is captured from say nothing about a change that is not there.
+   */
+  scheduledTerms?: boolean;
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -424,6 +484,60 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
   // A member's own display preferences are the one write the mock remembers, so that saving a
   // language and reading the profile back shows the language applying. Per page, never shared.
   let ownPreferences: { displayCurrency: unknown; locale: unknown } | null = null;
+
+  // Each bill's amount history and each debt's terms history, oldest first, as this run's dated
+  // edits and removes leave them (#61). Per page, never shared. A bill or debt with no entry has
+  // had no change, and `GET .../terms` then answers its one starting row.
+  const termsOn = options.termsHistory !== 'unsupported';
+  const billTerms = new Map<string, BillTermsFixture[]>();
+  const debtTerms = new Map<string, DebtTermsFixture[]>();
+  if (termsOn) {
+    for (const bill of DEMO_BILLS) {
+      const rows = demoBillTerms(bill.id, options.scheduledTerms === true);
+      if (rows) {
+        billTerms.set(bill.id, rows);
+      }
+    }
+    if (options.scheduledTerms) {
+      debtTerms.set('deb-9003', demoMortgageTerms(true));
+    }
+  }
+  /** A debt's detail by id; the scheduled mortgage is the answered one, escrow and all. */
+  const debtDetailOf = (id: string): { debt: Record<string, unknown> } | undefined =>
+    (id === 'deb-9003' && options.scheduledTerms
+      ? DEMO_DEBT_SPLIT_ANSWERED
+      : (DEMO_DEBT_DETAIL[id as keyof typeof DEMO_DEBT_DETAIL] ??
+        DEMO_DEBT_STATE_DETAIL[id as keyof typeof DEMO_DEBT_STATE_DETAIL])) as
+      | { debt: Record<string, unknown> }
+      | undefined;
+  /** A bill as the list reads it: today's row in force, and the next change already scheduled. */
+  const billAsOfToday = <T extends { id: string }>(bill: T): T => {
+    const rows = billTerms.get(bill.id);
+    if (!rows) {
+      return termsOn ? { ...bill, nextTermsChange: null } : bill;
+    }
+    const now = billRowInForce(rows, DEMO_TERMS_TODAY);
+    return {
+      ...bill,
+      expectedAmount: now.expectedAmount,
+      amountVaries: now.amountVaries,
+      tolerance: now.tolerance,
+      nextTermsChange: nextBillChange(rows, DEMO_TERMS_TODAY),
+    };
+  };
+  /** A debt detail as it reads once its terms have a history: the next change, said. */
+  const debtWithNextChange = (detail: { debt: Record<string, unknown> }, id: string) => {
+    const rows = debtTerms.get(id);
+    return rows
+      ? {
+          ...detail,
+          debt: {
+            ...detail.debt,
+            nextTermsChange: nextDebtChange(rows, DEMO_TERMS_TODAY.slice(0, 7)),
+          },
+        }
+      : detail;
+  };
 
   // The Visa's kept balances, as this run's adds and removes leave them. Per page, never shared.
   const keptBalances: Record<string, unknown>[] = demoKeptBalances();
@@ -1160,7 +1274,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const all = url.searchParams.get('includeInactive') === 'true';
       const period = url.searchParams.get('period') ?? '2026-08';
       const rows = (all ? DEMO_BILLS : DEMO_BILLS_ACTIVE).map((bill) => ({
-        ...bill,
+        ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
       return json(route, 200, {
@@ -1227,6 +1341,41 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       recordedOccurrences.set(`${billId}|${dueDate}`, written);
       return json(route, 200, written);
     }
+    // ---- a bill's amount history (#61, ADR-0056) -------------------------------------------
+    const billTermsList = /^\/api\/bills\/([^/]+)\/terms$/.exec(url.pathname);
+    if (billTermsList && method === 'GET') {
+      const bill = DEMO_BILLS.find((one) => one.id === billTermsList[1]);
+      if (!termsOn || !bill) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      return json(
+        route,
+        200,
+        billTerms.get(bill.id) ?? [
+          {
+            id: `bt-${bill.id}-0`,
+            effectiveFrom: null,
+            expectedAmount: bill.expectedAmount,
+            currency: bill.currency,
+            amountVaries: bill.amountVaries,
+            tolerance: bill.tolerance,
+          },
+        ],
+      );
+    }
+    const billTermsRow = /^\/api\/bills\/([^/]+)\/terms\/([^/]+)$/.exec(url.pathname);
+    if (billTermsRow && method === 'DELETE') {
+      const rows = billTerms.get(billTermsRow[1]);
+      const at = rows?.findIndex((row) => row.id === billTermsRow[2]) ?? -1;
+      if (!termsOn || !rows || at < 0) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (at === 0) {
+        return problem(route, DEMO_PROBLEMS.termsFirstRowRequired);
+      }
+      rows.splice(at, 1);
+      return route.fulfill({ status: 204 });
+    }
     const billRoute = /^\/api\/bills\/([^/]+)$/.exec(url.pathname);
     if (billRoute) {
       const found = DEMO_BILLS.find((one) => one.id === billRoute[1]) ?? DEMO_BILLS[0];
@@ -1239,9 +1388,46 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         const changes = { ...sent };
         delete changes['version'];
         delete changes['schedule'];
-        return json(route, 200, { ...found, ...changes, version: found.version + 1 });
+        delete changes['effectiveFrom'];
+        const dated = ['expectedAmount', 'amountVaries', 'tolerance'].some((key) => key in sent);
+        // The server's rule: a date with nothing to date is a 400, not something to ignore.
+        if ('effectiveFrom' in sent && !dated) {
+          return problem(route, DEMO_PROBLEMS.validationFailed);
+        }
+        if (dated && termsOn) {
+          const rows = billTerms.get(found.id) ?? [
+            {
+              id: `bt-${found.id}-0`,
+              effectiveFrom: null,
+              expectedAmount: found.expectedAmount,
+              currency: found.currency,
+              amountVaries: found.amountVaries,
+              tolerance: found.tolerance,
+            },
+          ];
+          const from = String(sent['effectiveFrom'] ?? DEMO_TERMS_TODAY);
+          const before = billRowInForce(rows, from);
+          // A change from a date replaces every row that starts on or after it.
+          const kept = rows.filter((row) => row.effectiveFrom === null || row.effectiveFrom < from);
+          kept.push({
+            id: `bt-${found.id}-${rows.length}-${from}`,
+            effectiveFrom: from,
+            currency: found.currency,
+            expectedAmount: String(sent['expectedAmount'] ?? before.expectedAmount),
+            amountVaries: Boolean(sent['amountVaries'] ?? before.amountVaries),
+            tolerance:
+              String(sent['amountVaries']) === 'false'
+                ? null
+                : ((sent['tolerance'] as string | undefined) ?? before.tolerance),
+          });
+          billTerms.set(found.id, kept);
+        }
+        return json(route, 200, {
+          ...billAsOfToday({ ...found, ...changes }),
+          version: found.version + 1,
+        });
       }
-      return json(route, 200, found);
+      return json(route, 200, billAsOfToday(found));
     }
 
     // Any month, answered with August's figures. The screen opens on the CURRENT month — right
@@ -1644,6 +1830,33 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       }
       return route.fulfill({ status: 204 });
     }
+    // ---- a debt's history of terms (#61, ADR-0056) ----------------------------------------
+    const debtTermsList = /^\/api\/debts\/([^/]+)\/terms$/.exec(url.pathname);
+    if (debtTermsList && method === 'GET') {
+      const id = debtTermsList[1];
+      const known = debtDetailOf(id);
+      if (!termsOn || !known) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      return json(route, 200, debtTerms.get(id) ?? [startingDebtRow(id, known.debt)]);
+    }
+    const debtTermsRow = /^\/api\/debts\/([^/]+)\/terms\/([^/]+)$/.exec(url.pathname);
+    if (debtTermsRow && method === 'DELETE') {
+      const id = debtTermsRow[1];
+      const rows = debtTerms.get(id);
+      const at = rows?.findIndex((row) => row.id === debtTermsRow[2]) ?? -1;
+      if (!termsOn || !rows || at < 0) {
+        return problem(route, DEMO_PROBLEMS.notFound);
+      }
+      if (debtDetailOf(id)?.debt['paidOffAt']) {
+        return problem(route, DEMO_PROBLEMS.debtPaidOff);
+      }
+      if (at === 0) {
+        return problem(route, DEMO_PROBLEMS.termsFirstRowRequired);
+      }
+      rows.splice(at, 1);
+      return route.fulfill({ status: 204 });
+    }
     if (method === 'DELETE') {
       return route.fulfill({ status: 204 });
     }
@@ -1778,12 +1991,43 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     }
     const debtId = url.pathname.match(/^\/api\/debts\/([^/]+)$/);
     if (method === 'GET' && debtId) {
-      const detail =
-        DEMO_DEBT_DETAIL[debtId[1] as keyof typeof DEMO_DEBT_DETAIL] ??
-        DEMO_DEBT_STATE_DETAIL[debtId[1] as keyof typeof DEMO_DEBT_STATE_DETAIL];
+      const detail = debtDetailOf(debtId[1]);
       return detail === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
-        : json(route, 200, detail);
+        : json(route, 200, termsOn ? debtWithNextChange(detail, debtId[1]) : detail);
+    }
+    if (method === 'PATCH' && debtId) {
+      const detail = debtDetailOf(debtId[1]);
+      if (detail === undefined) {
+        return json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json');
+      }
+      const sent =
+        typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+      const dated = DEBT_DATED_FIELDS.filter((key) => key in sent);
+      // The server's rule: a month with nothing to date is a 400, not something to ignore.
+      if ('effectiveMonth' in sent && dated.length === 0) {
+        return problem(route, DEMO_PROBLEMS.validationFailed);
+      }
+      if (dated.length > 0 && termsOn) {
+        const rows = debtTerms.get(debtId[1]) ?? [startingDebtRow(debtId[1], detail.debt)];
+        const from = String(sent['effectiveMonth'] ?? DEMO_TERMS_TODAY.slice(0, 7));
+        const before = [...rows]
+          .reverse()
+          .find((row) => row.effectiveMonth === null || row.effectiveMonth <= from)!;
+        const next: DebtTermsFixture = {
+          ...before,
+          id: `dt-${debtId[1]}-${rows.length}-${from}`,
+          effectiveMonth: from,
+        };
+        for (const key of dated) {
+          (next as unknown as Record<string, unknown>)[key] = sent[key];
+        }
+        // A change from a month replaces every row that starts on or after it.
+        const kept = rows.filter((row) => row.effectiveMonth === null || row.effectiveMonth < from);
+        kept.push(next);
+        debtTerms.set(debtId[1], kept);
+      }
+      return json(route, 200, termsOn ? debtWithNextChange(detail, debtId[1]) : detail);
     }
 
     // ---- reports (Insights) -----------------------------------------------------------------

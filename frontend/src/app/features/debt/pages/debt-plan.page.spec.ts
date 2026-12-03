@@ -865,7 +865,12 @@ describe('DebtPlanPage', () => {
     buttonNamed(root, 'Save').click();
     await settle(fixture);
 
-    expect(debtsService.update).toHaveBeenCalledWith('d1', { version: 3, apr: null });
+    // A change to the rate is dated: with no answer given it goes from this month.
+    expect(debtsService.update).toHaveBeenCalledWith('d1', {
+      version: 3,
+      apr: null,
+      effectiveMonth: expect.stringMatching(/^\d{4}-\d{2}$/),
+    });
     expect(text(fixture)).toContain('now worked out from your other figures');
   });
 

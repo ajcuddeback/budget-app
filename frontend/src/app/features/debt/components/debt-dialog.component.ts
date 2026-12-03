@@ -13,6 +13,7 @@ import {
   AbstractControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { looksLikePayUrl } from '../../bills/data/bill-patch';
@@ -28,7 +29,9 @@ import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { Account } from '../../accounts/data/account.models';
 import { Bill } from '../../bills/data/bills.models';
 import { DEBT_TYPES, Debt, DebtType, debtTypeKey } from '../data/debt.models';
-import { DebtFormValue, debtFormFrom, newDebtForm } from '../data/debt-patch';
+import { currentPeriod } from '../../../core/period';
+import { DebtFormValue, buildDebtPatch, debtFormFrom, newDebtForm } from '../data/debt-patch';
+import { debtPatchChangesTerms } from '../data/debt-terms-history';
 
 const NAME_MAX_LENGTH = 60;
 const SERVICER_MAX_LENGTH = 80;
@@ -38,6 +41,12 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 
 /** A percentage as a statement prints it, to three places. Mirrors `DebtRequests.RATE`. */
 const RATE = /^\d{1,3}(\.\d{1,3})?$/;
+
+/** A month from 1900 on, as a month input gives it back. The server bounds the years too. */
+const MONTH = /^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/;
+
+const monthValidator: ValidatorFn = (control) =>
+  MONTH.test(String(control.value ?? '')) ? null : { fromMonth: true };
 
 /**
  * Add a debt, or change its terms.
@@ -129,6 +138,21 @@ export class DebtDialogComponent {
     extraPerMonth: ['', [Validators.pattern(AMOUNT)]],
     originalTermMonths: ['', [Validators.pattern(/^([1-9]\d{0,1}|[1-5]\d{2}|600)$/)]],
     noRollOver: [false],
+    // "From which month?" (ADR-0056): this month unless somebody says otherwise. Required, and a
+    // real month, only while a dated field has changed; see `applyFrom`.
+    effectiveMonth: [currentPeriod()],
+  });
+
+  private readonly formNow = signal<DebtFormValue>(this.form.getRawValue());
+
+  /**
+   * Whether the form changes a field a debt dates — the terms, the minimum, the parts, the extra.
+   * Worked out from the patch the form would send, so the question is asked exactly when the answer
+   * would be sent. Never on a new debt: its first terms have no earlier month to leave alone.
+   */
+  protected readonly asksFromWhen = computed(() => {
+    const debt = this.debt();
+    return debt !== null && debtPatchChangesTerms(buildDebtPatch(debt, this.formNow()));
   });
 
   /** A bill is named, so what each of its payments carries can be said. */
@@ -182,6 +206,10 @@ export class DebtDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((solved) => this.applyRelease(solved));
 
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.formNow.set(this.form.getRawValue()));
+
     this.form.controls.accountId.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((accountId) => this.applyAccount(accountId));
@@ -197,7 +225,11 @@ export class DebtDialogComponent {
       this.applyRelease(value.aprSolved);
       this.applyAccount(value.accountId);
       this.billNamed.set(value.billId !== '');
+      this.form.controls.effectiveMonth.setValue(currentPeriod(), { emitEvent: false });
+      this.formNow.set(this.form.getRawValue());
     });
+
+    effect(() => this.applyFrom(this.asksFromWhen()));
 
     effect(() => {
       const failure = this.error();
@@ -242,6 +274,13 @@ export class DebtDialogComponent {
       apr.setValidators([Validators.required, Validators.pattern(RATE)]);
     }
     apr.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /** The month is required, and a real one, only while the question is on screen. */
+  private applyFrom(asked: boolean): void {
+    const control = this.form.controls.effectiveMonth;
+    control.setValidators(asked ? [Validators.required, monthValidator] : []);
+    control.updateValueAndValidity({ emitEvent: false });
   }
 
   /** Naming an account hands it the currency: the account owns that fact, not the debt. */

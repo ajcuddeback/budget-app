@@ -163,6 +163,11 @@ export function projectionReasonKey(reason: string): MessageKey {
  */
 export interface Debt {
   id: string;
+  /**
+   * `YYYY-MM`: the month of the next change of terms already scheduled, or `null`. Absent from a
+   * server a release behind, which reads as none (ADR-0056).
+   */
+  nextTermsChange?: string | null;
   name: string;
   kind: DebtKind;
   type: DebtType;
@@ -726,6 +731,12 @@ export interface UpdateDebtRequest {
   billSplitConfirmed?: boolean;
   originalTermMonths?: number | null;
   noRollOver?: boolean;
+  /**
+   * `YYYY-MM`: the first month a change to the dated terms applies to (ADR-0056). Sent only with
+   * a dated change beside it — the server answers `400` to a month with nothing to date. Absent is
+   * the current month. Earlier months are allowed.
+   */
+  effectiveMonth?: string;
 }
 
 /** The amount a sheet is about to record, asked about before it is. */

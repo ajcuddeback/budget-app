@@ -8,6 +8,7 @@ import {
   UpdateDebtRequest,
   kindOfType,
 } from './debt.models';
+import { debtPatchChangesTerms } from './debt-terms-history';
 
 /**
  * Building the debt requests — and in particular **the three-way `PATCH`**.
@@ -139,6 +140,12 @@ export interface DebtFormValue {
   /** `''` means no original term. */
   originalTermMonths: string;
   noRollOver: boolean;
+  /**
+   * "From which month?", `YYYY-MM`: the first month changed terms apply to (ADR-0056). Only sent
+   * beside a change to a dated field, because the server refuses a month with nothing to date.
+   * `''` or absent sends nothing, which the server reads as the current month.
+   */
+  effectiveMonth?: string;
 }
 
 /** A blank form for a debt that does not exist yet. */
@@ -345,6 +352,12 @@ export function buildDebtPatch(original: Debt, form: DebtFormValue): UpdateDebtR
   }
   if (form.noRollOver !== (original.noRollOver ?? false)) {
     patch.noRollOver = form.noRollOver;
+  }
+
+  // A stale month left in a hidden control must never reach the body: the server answers `400` to
+  // a month with no dated change beside it.
+  if (debtPatchChangesTerms(patch) && (form.effectiveMonth ?? '') !== '') {
+    patch.effectiveMonth = form.effectiveMonth;
   }
 
   return patch;

@@ -23,12 +23,20 @@ import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { FieldErrorComponent } from '../../../shared/components/field-error.component';
 import { ModalDirective } from '../../../shared/components/modal.directive';
+import { TermsHistoryComponent } from '../../../shared/components/terms-history.component';
+import { TermsHistoryRow } from '../../../shared/terms-history';
 import { applyServerFieldErrors } from '../../../shared/forms/validators';
 import { pickableCategories } from '../../categories/data/category-tree';
 import { Category } from '../../categories/data/category.models';
 import { Account } from '../../accounts/data/account.models';
 import { DEBT_TYPES, Debt, debtTypeKey } from '../../debt/data/debt.models';
-import { BillDebtFormValue, BillFormValue, looksLikePayUrl } from '../data/bill-patch';
+import {
+  BillDebtFormValue,
+  BillFormValue,
+  buildBillPatch,
+  looksLikePayUrl,
+} from '../data/bill-patch';
+import { billPatchChangesAmount } from '../data/bill-terms';
 import { Bill } from '../data/bills.models';
 import {
   applyScheduleKind,
@@ -48,6 +56,17 @@ const AMOUNT = /^\d{1,15}(\.\d{1,4})?$/;
 /** A pay address the server could accept; it has the last word. */
 const payUrlValidator: ValidatorFn = (control) =>
   looksLikePayUrl(String(control.value ?? '')) ? null : { payUrl: true };
+
+/** A date from 1900 on, as a date input gives it back. The server bounds the years too. */
+const DATE = /^(19\d{2}|[2-9]\d{3})-\d{2}-\d{2}$/;
+
+const fromDateValidator: ValidatorFn = (control) =>
+  DATE.test(String(control.value ?? '')) ? null : { fromDate: true };
+
+/** The device's own today, `YYYY-MM-DD`: "from today" is a calendar question. */
+function localToday(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${`${now.getMonth() + 1}`.padStart(2, '0')}-${`${now.getDate()}`.padStart(2, '0')}`;
+}
 
 /** A percentage as a statement prints it, as the debt form takes it. */
 const RATE = /^\d{1,3}(\.\d{1,3})?$/;
@@ -75,6 +94,7 @@ const RATE = /^\d{1,3}(\.\d{1,3})?$/;
     ErrorAlertComponent,
     ScheduleFieldsComponent,
     RouterLink,
+    TermsHistoryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bill-dialog.component.html',
@@ -93,9 +113,16 @@ export class BillDialogComponent {
   readonly today = input('');
   readonly busy = input(false);
   readonly error = input<ApiError | null>(null);
+  /**
+   * The bill's amount history, newest first and already in words, or `null` when there is none to
+   * show: a new bill, or a server a release behind (ADR-0056). Only an edit lists it.
+   */
+  readonly terms = input<readonly TermsHistoryRow[] | null>(null);
 
   readonly submitted = output<BillFormValue>();
   readonly closed = output<void>();
+  /** The id of the history row somebody asked to remove; the page confirms and removes it. */
+  readonly termsRemoved = output<string>();
 
   protected readonly editing = computed(() => this.bill() !== null);
   protected readonly titleKey = computed<MessageKey>(() =>
@@ -120,6 +147,8 @@ export class BillDialogComponent {
     startDate: [''],
     paidFromAccountId: [''],
     payUrl: ['', [Validators.maxLength(2048), payUrlValidator]],
+    // "From when?" (ADR-0056): required, and a real date, only while a dated field has changed.
+    effectiveFrom: [''],
     debt: this.fb.group({
       mode: this.fb.control<BillDebtFormValue['mode']>('none'),
       debtId: [''],
@@ -130,6 +159,21 @@ export class BillDialogComponent {
       apr: [''],
     }),
   });
+
+  private readonly formNow = signal<BillFormValue>(this.form.getRawValue());
+
+  /**
+   * Whether the form changes a field a bill dates — the amount, or whether and by how much it
+   * varies. Worked out from the patch the form would send, so the question is asked exactly when
+   * its answer would be sent. Never on a new bill, whose first amount has no earlier date to keep.
+   */
+  protected readonly asksFromWhen = computed(() => {
+    const bill = this.bill();
+    return bill !== null && billPatchChangesAmount(buildBillPatch(bill, this.formNow()));
+  });
+
+  /** The history is worth a section once there is more than the starting amount to say. */
+  protected readonly showsHistory = computed(() => (this.terms()?.length ?? 0) > 1);
 
   /** Debts a bill may newly pay off: not paid off, not a card's ledger, and not paid by a bill. */
   protected readonly linkableDebts = computed(() =>
@@ -178,6 +222,10 @@ export class BillDialogComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((varies) => this.applyVaries(varies));
 
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.formNow.set(this.form.getRawValue()));
+
     this.form.controls.debt.controls.mode.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((mode) => this.applyDebtMode(mode));
@@ -194,6 +242,7 @@ export class BillDialogComponent {
           startDate: bill?.startDate ?? '',
           paidFromAccountId: bill?.paidFromAccountId ?? '',
           payUrl: bill?.payUrl ?? '',
+          effectiveFrom: untracked(this.today) || localToday(),
         },
         { emitEvent: false },
       );
@@ -213,7 +262,10 @@ export class BillDialogComponent {
         { emitEvent: false },
       );
       this.applyDebtMode('none');
+      this.formNow.set(this.form.getRawValue());
     });
+
+    effect(() => this.applyFrom(this.asksFromWhen()));
 
     effect(() => {
       const failure = this.error();
@@ -261,6 +313,13 @@ export class BillDialogComponent {
     for (const control of Object.values(debt)) {
       control.updateValueAndValidity({ emitEvent: false });
     }
+  }
+
+  /** The date is required, and a real one, only while the question is on screen. */
+  private applyFrom(asked: boolean): void {
+    const control = this.form.controls.effectiveFrom;
+    control.setValidators(asked ? [Validators.required, fromDateValidator] : []);
+    control.updateValueAndValidity({ emitEvent: false });
   }
 
   /** A tolerance is required exactly when the amount varies, and cleared when it does not. */

@@ -15,7 +15,12 @@ import {
   Schedule,
   UpdateDebtRequest,
 } from './debt.models';
-import { KeptBalance, KeptBalancePage, PastBalanceRequest } from './debt-history.models';
+import {
+  DebtTermsRow,
+  KeptBalance,
+  KeptBalancePage,
+  PastBalanceRequest,
+} from './debt-history.models';
 
 const BASE = '/api/debts';
 
@@ -159,6 +164,25 @@ export class DebtsService {
   removePastBalance(id: string, anchorId: string): Observable<void> {
     return this.http.delete<void>(
       `${BASE}/${encodeURIComponent(id)}/past-balances/${encodeURIComponent(anchorId)}`,
+    );
+  }
+
+  /**
+   * The rows this debt's terms have had, **oldest first** (ADR-0056). Any member may read. A server
+   * a release behind answers `404`, and the caller shows no history rather than an error.
+   */
+  termsHistory(id: string): Observable<DebtTermsRow[]> {
+    return this.http.get<DebtTermsRow[]>(`${BASE}/${encodeURIComponent(id)}/terms`);
+  }
+
+  /**
+   * Removes a row; the terms fall back to the row before it. The first row stays
+   * (`409 terms-first-row-required`) and a paid-off debt's terms are left alone
+   * (`409 debt-paid-off`).
+   */
+  removeTerms(id: string, termsId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${BASE}/${encodeURIComponent(id)}/terms/${encodeURIComponent(termsId)}`,
     );
   }
 }

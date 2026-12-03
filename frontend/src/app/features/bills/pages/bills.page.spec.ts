@@ -23,6 +23,7 @@ import {
   Bill,
   BillOccurrence,
   BillsPage,
+  BillTermsRow,
   IncomeList,
   IncomeSource,
   Paycheck,
@@ -189,6 +190,22 @@ const SHORT: PeriodSummary = {
   currency: 'GBP',
 };
 
+/** The amount history of RENT: £1,200 from the start, £1,250 from 1 January 2027. */
+const START: BillTermsRow = {
+  id: 't0',
+  effectiveFrom: null,
+  expectedAmount: '1200.0000',
+  currency: 'GBP',
+  amountVaries: false,
+  tolerance: null,
+};
+const RAISE: BillTermsRow = {
+  ...START,
+  id: 't1',
+  effectiveFrom: '2027-01-01',
+  expectedAmount: '1250.0000',
+};
+
 describe('BillsPage', () => {
   let auth: FakeAuth;
   const bills = {
@@ -199,6 +216,8 @@ describe('BillsPage', () => {
     remove: vi.fn(),
     record: vi.fn(),
     forget: vi.fn(),
+    termsHistory: vi.fn(),
+    removeTerms: vi.fn(),
   };
   const income = {
     list: vi.fn(),
@@ -231,6 +250,8 @@ describe('BillsPage', () => {
       bills?: readonly Bill[];
       income?: readonly IncomeSource[];
       summary?: PeriodSummary;
+      /** What `GET /api/bills/{id}/terms` answers; `null` is a server a release behind (404). */
+      terms?: readonly BillTermsRow[] | null;
       /** Open the folded Paid line, for tests about a bill whose rows are all settled. */
       paidOpen?: boolean;
     } = {},
@@ -250,6 +271,11 @@ describe('BillsPage', () => {
     }
 
     bills.list.mockReturnValue(of(billsPage(options.bills ?? [RENT])));
+    bills.termsHistory.mockReturnValue(
+      options.terms === null
+        ? throwError(() => apiError(404, 'not-found'))
+        : of(options.terms ?? [START]),
+    );
     income.list.mockReturnValue(of(incomeList(options.income ?? [SALARY])));
     summaries.get.mockReturnValue(of(options.summary ?? SHORT));
     categoriesService.list.mockReturnValue(
@@ -1148,5 +1174,198 @@ describe('BillsPage', () => {
 
     expect(text(fixture)).toContain('Mapped');
     expect(buttonNamedOrNull(root(fixture), /Unmap/)).toBeNull();
+  });
+
+  // ---- effective-dated amounts (#61, ADR-0056) ---------------------------------------------------
+
+  async function openEdit(fixture: ComponentFixture<BillsPageComponent>): Promise<void> {
+    const section = root(fixture).querySelector<HTMLElement>(
+      'section[aria-labelledby="bills-heading"]',
+    )!;
+    buttonNamed(section, /Edit/).click();
+    await settle(fixture);
+  }
+
+  const field = (fixture: ComponentFixture<BillsPageComponent>, selector: string) =>
+    root(fixture).querySelector<HTMLInputElement>(selector);
+
+  function enter(
+    fixture: ComponentFixture<BillsPageComponent>,
+    selector: string,
+    value: string,
+  ): void {
+    const input = field(fixture, selector)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  it('asks "From when?" only once the amount has changed, and puts the date in the patch', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 2, 9, 0));
+    try {
+      const fixture = await render();
+      bills.update.mockReturnValue(of({ ...RENT, version: 2 }));
+      await openEdit(fixture);
+
+      // Nothing dated has changed, so there is nothing to ask.
+      expect(field(fixture, '#bill-effective-from')).toBeNull();
+
+      enter(fixture, '#bill-amount', '1250');
+      await settle(fixture);
+      const from = field(fixture, '#bill-effective-from');
+      expect(from).not.toBeNull();
+      // Defaults to today, which an earlier date may replace.
+      expect(from?.value).toBe('2026-12-02');
+      expect(text(fixture)).toContain('From when?');
+
+      // Changing it back takes the question away again.
+      enter(fixture, '#bill-amount', '1200');
+      await settle(fixture);
+      expect(field(fixture, '#bill-effective-from')).toBeNull();
+
+      enter(fixture, '#bill-amount', '1250');
+      await settle(fixture);
+      enter(fixture, '#bill-effective-from', '2026-06-01');
+      await settle(fixture);
+      buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+      await settle(fixture);
+
+      expect(bills.update).toHaveBeenCalledWith('b1', {
+        version: 1,
+        expectedAmount: '1250',
+        effectiveFrom: '2026-06-01',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sends no date for an edit that changes nothing a bill dates', async () => {
+    const fixture = await render();
+    bills.update.mockReturnValue(of({ ...RENT, name: 'Flat rent', version: 2 }));
+    await openEdit(fixture);
+
+    enter(fixture, '#bill-name', 'Flat rent');
+    await settle(fixture);
+    buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+    await settle(fixture);
+
+    expect(bills.update).toHaveBeenCalledWith('b1', { version: 1, name: 'Flat rent' });
+  });
+
+  it('refuses a date before 1900 rather than sending it', async () => {
+    const fixture = await render();
+    await openEdit(fixture);
+
+    enter(fixture, '#bill-amount', '1250');
+    await settle(fixture);
+    enter(fixture, '#bill-effective-from', '1899-12-31');
+    await settle(fixture);
+    buttonNamed(root(fixture), /^\s*Save\s*$/).click();
+    await settle(fixture);
+
+    expect(bills.update).not.toHaveBeenCalled();
+    expect(text(fixture)).toContain('Choose a date from 1900 on.');
+  });
+
+  it('lists the amount history newest first, each row saying only what changed', async () => {
+    const later: BillTermsRow = {
+      ...RAISE,
+      id: 't2',
+      effectiveFrom: '2028-01-01',
+      expectedAmount: '1300.0000',
+    };
+    const fixture = await render({ terms: [START, RAISE, later] });
+    await openEdit(fixture);
+
+    const rows = Array.from(root(fixture).querySelectorAll('app-terms-history .row'));
+    expect(rows.map((row) => row.querySelector('.row-title')?.textContent?.trim())).toEqual([
+      'From 1 Jan 2028',
+      'From 1 Jan 2027',
+      'From the start',
+    ]);
+    expect(rows[0].textContent).toContain('£1,250.00 → £1,300.00');
+    expect(rows[1].textContent).toContain('£1,200.00 → £1,250.00');
+    expect(rows[2].textContent).toContain('£1,200.00');
+    // The first row has always applied: nothing to remove.
+    expect(rows[2].querySelector('button')).toBeNull();
+    expect(rows[0].querySelector('button')).not.toBeNull();
+  });
+
+  it('removes a change only after a confirmation, then re-reads the bill and its history', async () => {
+    const fixture = await render({ terms: [START, RAISE] });
+    bills.removeTerms.mockReturnValue(of(undefined));
+    await openEdit(fixture);
+    bills.termsHistory.mockReturnValue(of([START]));
+
+    buttonNamed(root(fixture), /^\s*Remove\s*$/).click();
+    await settle(fixture);
+    expect(bills.removeTerms).not.toHaveBeenCalled();
+    expect(text(fixture)).toContain('Remove this change?');
+
+    const confirm = Array.from(root(fixture).querySelectorAll('app-confirm-dialog button')).find(
+      (button) => /Remove/.test(button.textContent ?? ''),
+    ) as HTMLButtonElement;
+    confirm.click();
+    await settle(fixture);
+
+    expect(bills.removeTerms).toHaveBeenCalledWith('b1', 't1');
+    // The list is read again, and with one row left the section goes.
+    expect(bills.termsHistory).toHaveBeenCalledTimes(2);
+    expect(root(fixture).querySelector('app-terms-history')).toBeNull();
+  });
+
+  it('says a refused removal inside the dialog', async () => {
+    const fixture = await render({ terms: [START, RAISE] });
+    bills.removeTerms.mockReturnValue(throwError(() => apiError(409, 'terms-first-row-required')));
+    await openEdit(fixture);
+
+    buttonNamed(root(fixture), /^\s*Remove\s*$/).click();
+    await settle(fixture);
+    (
+      Array.from(root(fixture).querySelectorAll('app-confirm-dialog button')).find((button) =>
+        /Remove/.test(button.textContent ?? ''),
+      ) as HTMLButtonElement
+    ).click();
+    await settle(fixture);
+
+    expect(text(fixture)).toContain('The first terms have always applied');
+  });
+
+  it('shows no history when the server is a release behind (404)', async () => {
+    const fixture = await render({ terms: null });
+    await openEdit(fixture);
+
+    expect(root(fixture).querySelector('app-terms-history')).toBeNull();
+    expect(text(fixture)).not.toContain('Amount history');
+    // The form itself is untouched by the missing history.
+    expect(field(fixture, '#bill-amount')?.value).toBe('1200');
+  });
+
+  it('says when a change of amount is already scheduled, and says nothing without one', async () => {
+    const fixture = await render({
+      bills: [
+        { ...RENT, nextTermsChange: '2027-01-01' },
+        { ...CLEANER, nextTermsChange: null },
+      ],
+    });
+    expect(text(fixture)).toContain('Changes from 1 Jan 2027');
+    expect(text(fixture).match(/Changes from/g)?.length).toBe(1);
+
+    const older = await render({ bills: [RENT] });
+    expect(text(older)).not.toContain('Changes from');
+  });
+
+  it('gives a viewer the history to read, with no form and no Remove', async () => {
+    const fixture = await render({ role: 'VIEWER', terms: [START, RAISE] });
+
+    buttonNamed(root(fixture), /Amount history/).click();
+    await settle(fixture);
+
+    const dialog = root(fixture).querySelector('app-bill-history-dialog')!;
+    expect(dialog.textContent).toContain('£1,200.00 → £1,250.00');
+    expect(dialog.querySelector('button.btn-small')).toBeNull();
+    expect(field(fixture, '#bill-amount')).toBeNull();
+    expect(buttonNamedOrNull(root(fixture), /Edit/)).toBeNull();
   });
 });

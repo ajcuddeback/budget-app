@@ -521,6 +521,9 @@
                     {{ bill.tolerance | money: bill.currency }}
                   </p>
                 }
+                @if (nextChange(bill); as change) {
+                  <p class="row-sub">{{ change }}</p>
+                }
                 @for (mapping of bill.mappings ?? []; track mapping.ruleId) {
                   <p class="row-sub mapping">
                     <span class="tag tag-neutral">{{ 'checkIn.mapping.label' | t }}</span>
@@ -565,6 +568,19 @@
                 <span class="figure-note">{{ 'bills.expectedLabel' | t }}</span>
               </p>
 
+              @if (!canWrite()) {
+                <!-- A VIEWER reads the history and has nothing to edit (ADR-0056). -->
+                <span class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-small"
+                    (click)="openHistory(bill)"
+                  >
+                    {{ 'terms.bill.open' | t }}
+                    <span class="visually-hidden" dir="auto">{{ bill.name }}</span>
+                  </button>
+                </span>
+              }
               @if (canWrite()) {
                 <span class="row-actions">
                   <button
@@ -922,9 +938,15 @@
     [currency]="currency()"
     [busy]="dialogBusy()"
     [error]="dialogError()"
+    [terms]="billTermsRows()"
     (submitted)="submitBill($event)"
+    (termsRemoved)="askToRemoveTerms($event)"
     (closed)="closeBillDialog()"
   />
+}
+
+@if (historyDialog(); as bill) {
+  <app-bill-history-dialog [name]="bill.name" [terms]="billTermsRows()" (closed)="closeHistory()" />
 }
 
 @if (incomeDialog(); as target) {

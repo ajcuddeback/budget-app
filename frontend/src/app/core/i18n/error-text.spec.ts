@@ -21,6 +21,16 @@ describe('errorMessage', () => {
     );
   });
 
+  it('words the two refusals of #61 and never shows their codes', () => {
+    const first = errorMessage(i18n, apiError(409, 'terms-first-row-required'));
+    expect(first).toContain('The first terms have always applied');
+    expect(first).not.toContain('terms-first-row-required');
+
+    const paidOff = errorMessage(i18n, apiError(409, 'debt-paid-off'));
+    expect(paidOff).toContain('paid off');
+    expect(paidOff).not.toContain('debt-paid-off');
+  });
+
   it('prefers the more specific code-and-reason sentence, and fills its numbers', () => {
     const error = apiError(400, 'password-unacceptable', {
       reason: 'too-short',

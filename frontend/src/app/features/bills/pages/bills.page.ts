@@ -15,6 +15,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
+import { TermsHistoryRow } from '../../../shared/terms-history';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Account } from '../../accounts/data/account.models';
 import { Debt } from '../../debt/data/debt.models';
@@ -23,6 +24,7 @@ import { CheckInService } from '../../check-in/data/check-in.service';
 import { CategoriesService } from '../../categories/data/categories.service';
 import { Category } from '../../categories/data/category.models';
 import { BillDialogComponent } from '../components/bill-dialog.component';
+import { BillHistoryDialogComponent } from '../components/bill-history-dialog.component';
 import { CommittedPartsComponent } from '../components/committed-parts.component';
 import { IncomeDialogComponent } from '../components/income-dialog.component';
 import { PaycheckDialogComponent } from '../components/paycheck-dialog.component';
@@ -45,6 +47,7 @@ import {
   AccountBills,
   Bill,
   BillOccurrence,
+  BillTermsRow,
   IncomeSource,
   Paycheck,
   PeriodSummary,
@@ -53,6 +56,7 @@ import {
   sourceOfTruthKey,
   statusSourceKey,
 } from '../data/bills.models';
+import { billTermsHistory } from '../data/bill-terms';
 import { BillsService } from '../data/bills.service';
 import { IncomeService } from '../data/income.service';
 import { scheduleSaid } from '../data/schedule-text';
@@ -82,6 +86,7 @@ interface PaymentTarget {
 type PendingAction =
   | { kind: 'retireBill' | 'deleteBill'; bill: Bill }
   | { kind: 'forget'; bill: Bill; occurrence: BillOccurrence }
+  | { kind: 'removeTerms'; bill: Bill; termsId: string }
   | { kind: 'deleteIncome'; source: IncomeSource };
 
 /**
@@ -122,6 +127,7 @@ type PendingAction =
     NoHouseholdComponent,
     ConfirmDialogComponent,
     BillDialogComponent,
+    BillHistoryDialogComponent,
     CommittedPartsComponent,
     IncomeDialogComponent,
     PaycheckDialogComponent,
@@ -194,6 +200,24 @@ export class BillsPage {
   protected readonly sourceKey = statusSourceKey;
 
   protected readonly billDialog = signal<BillTarget | null>(null);
+  /** A bill whose amount history a `VIEWER` is reading (ADR-0056). */
+  protected readonly historyDialog = signal<Bill | null>(null);
+  /**
+   * The open bill's amount history, oldest first, or `null` when there is none to show: not read
+   * yet, or a server a release behind answered `404`. The section is simply not drawn then.
+   */
+  private readonly billTerms = signal<readonly BillTermsRow[] | null>(null);
+  /** Newest first, each row saying only what changed against the one before it. */
+  protected readonly billTermsRows = computed<readonly TermsHistoryRow[] | null>(() => {
+    const rows = this.billTerms();
+    return rows === null ? null : billTermsHistory(rows, this.i18n);
+  });
+  /** *"Changes from Jan 1, 2027"* for a bill with a change already scheduled; else `null`. */
+  protected nextChange(bill: Bill): string | null {
+    return bill.nextTermsChange
+      ? this.i18n.t('terms.bill.changesFrom', { date: this.i18n.formatDate(bill.nextTermsChange) })
+      : null;
+  }
   protected readonly incomeDialog = signal<IncomeTarget | null>(null);
   protected readonly paymentDialog = signal<PaymentTarget | null>(null);
   protected readonly paycheckDialog = signal<PaycheckTarget | null>(null);
@@ -258,6 +282,13 @@ export class BillsPage {
                 })
               : this.i18n.t('bills.forgetMessage'),
           action: this.i18n.t('bills.forget'),
+          tone: 'destructive' as const,
+        };
+      case 'removeTerms':
+        return {
+          heading: this.i18n.t('terms.bill.removeTitle'),
+          message: this.i18n.t('terms.bill.removeBody'),
+          action: this.i18n.t('terms.remove'),
           tone: 'destructive' as const,
         };
       case 'deleteIncome':
@@ -362,11 +393,69 @@ export class BillsPage {
   protected openEditBill(bill: Bill): void {
     this.resetDialogState();
     this.billDialog.set({ bill });
+    void this.readBillTerms(bill.id);
   }
 
   protected closeBillDialog(): void {
     this.billDialog.set(null);
+    this.billTerms.set(null);
     this.resetDialogState();
+  }
+
+  protected openHistory(bill: Bill): void {
+    this.resetDialogState();
+    this.historyDialog.set(bill);
+    void this.readBillTerms(bill.id);
+  }
+
+  protected closeHistory(): void {
+    this.historyDialog.set(null);
+    this.billTerms.set(null);
+  }
+
+  /**
+   * Reads one bill's amount history. Its own request, and never a reason to fail the page: a server
+   * a release behind answers `404` and the history is simply not shown (ADR-0056).
+   */
+  private async readBillTerms(id: string): Promise<void> {
+    this.billTerms.set(null);
+    const rows = await firstValueFrom(this.bills.termsHistory(id)).catch(
+      (): BillTermsRow[] | null => null,
+    );
+    // An answer for a bill whose dialog has since closed, or moved on, is not this dialog's.
+    const open = this.billDialog()?.bill?.id ?? this.historyDialog()?.id;
+    if (open === id) {
+      this.billTerms.set(rows);
+    }
+  }
+
+  protected askToRemoveTerms(termsId: string): void {
+    const bill = this.billDialog()?.bill;
+    if (bill) {
+      this.pending.set({ kind: 'removeTerms', bill, termsId });
+    }
+  }
+
+  /**
+   * Removes a change of amount from the open dialog, then re-reads the bill and its history so the
+   * dialog shows the amount that applies now. A refusal is said inside the dialog.
+   */
+  private async removeBillTerms(bill: Bill, termsId: string): Promise<void> {
+    this.dialogBusy.set(true);
+    this.dialogError.set(null);
+    try {
+      await firstValueFrom(this.bills.removeTerms(bill.id, termsId));
+      await this.reload();
+      const fresh = this.allBills().find((candidate) => candidate.id === bill.id);
+      if (fresh && this.billDialog()?.bill?.id === bill.id) {
+        this.billDialog.set({ bill: fresh });
+      }
+      await this.readBillTerms(bill.id);
+    } catch (thrown) {
+      this.dialogError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
   }
 
   protected async submitBill(form: BillFormValue): Promise<void> {
@@ -714,6 +803,9 @@ export class BillsPage {
           () => this.bills.forget(action.bill.id, action.occurrence.dueDate),
           'bills.forgotten',
         );
+        break;
+      case 'removeTerms':
+        await this.removeBillTerms(action.bill, action.termsId);
         break;
       case 'deleteIncome':
         await this.run(

@@ -135,6 +135,11 @@ export interface Bill {
    * Optional so a fixture written before slice 14 still type-checks; absent reads as none.
    */
   mappings?: BillMapping[];
+  /**
+   * `YYYY-MM-DD`: the date of the next change of amount already scheduled, or `null`. Absent from
+   * a server a release behind, which reads as none (ADR-0056). The amount above is today's.
+   */
+  nextTermsChange?: string | null;
   createdAt: string;
   updatedAt: string;
   version: number;
@@ -222,6 +227,26 @@ export interface UpdateBillRequest {
   paysOffDebt?: PaysOffDebtRequest;
   /** Three-way, as `categoryId` is. */
   payUrl?: string | null;
+  /**
+   * `YYYY-MM-DD`: the first due date a change to the amount applies to (ADR-0056). Sent only with
+   * an amount change beside it — the server answers `400` to a date with nothing to date. Absent
+   * is today. Earlier dates are allowed, from 1900.
+   */
+  effectiveFrom?: string;
+}
+
+/**
+ * One row of a bill's amount history, oldest first from the server (ADR-0056).
+ *
+ * `effectiveFrom` is `null` for the first row, which has always applied and cannot be removed.
+ */
+export interface BillTermsRow {
+  id: string;
+  effectiveFrom: string | null;
+  expectedAmount: string;
+  currency: string;
+  amountVaries: boolean;
+  tolerance: string | null;
 }
 
 /**

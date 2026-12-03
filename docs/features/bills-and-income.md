@@ -467,6 +467,28 @@ that ignores everything below keeps working, because every addition is optional 
   would stay at their old amount in the committed fixtures. Every response fixture gained
   `nextTermsChange: null`.
 
+**As built (web)**
+
+- **Bill edit dialog.** *From when?* (date, default today, 1900+) appears only while the amount,
+  *amount varies* or the tolerance differs from the bill; it is sent as `effectiveFrom` only then
+  (`buildBillPatch`). **Amount history** lists rows newest first, each with only what changed
+  (*"From Jan 1, 2027 · $45.00 → $48.00"*), the first as *From the start*, Remove (confirmed) on
+  the others; shown from two rows up. A VIEWER gets an **Amount history** button on each bill that
+  opens a read-only dialog (no form, no Remove).
+- **Debt dialog** (detail page and plan page share it). *From which month?* (month input, default
+  this month) appears while any of rate, minimum, parts, extra or original term changed; sent as
+  `effectiveMonth` only then. The Terms tab gains **Changes over time**, same shape, Remove
+  confirmed; no Remove (and a note) on a paid-off debt. The unconfirmed-split answer on the Terms
+  tab still sends no month, so it applies from the current month.
+- **Lists** say *Changes from Jan 1, 2027* (bills), *Changes from January 2027* (debt plan rows and
+  the detail header) when `nextTermsChange` is set; nothing when absent.
+- **Older server:** a failed `GET .../terms` hides the history sections; absent `nextTermsChange`
+  shows nothing. `terms-first-row-required` and `debt-paid-off` have their own sentences.
+- Shared pieces: `shared/components/terms-history.component.ts`, `shared/terms-history.ts`,
+  `bills/data/bill-terms.ts`, `debt/data/debt-terms-history.ts`. UI harness: mock `/terms` routes
+  (stateful remove, dated PATCH), options `termsHistory` and `scheduledTerms`,
+  `tools/ui/fixtures/terms-history.ts`, `tools/ui/specs/app/terms-history.spec.ts`.
+
 ## Data model
 
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).

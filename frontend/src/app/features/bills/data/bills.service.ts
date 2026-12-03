@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   Bill,
+  BillTermsRow,
   BillOccurrence,
   BillsPage,
   CreateBillRequest,
@@ -76,6 +77,21 @@ export class BillsService {
   forget(id: string, dueDate: string): Observable<void> {
     return this.http.delete<void>(
       `${BASE}/${encodeURIComponent(id)}/occurrences/${encodeURIComponent(dueDate)}`,
+    );
+  }
+
+  /**
+   * The rows this bill's amount has had, **oldest first** (ADR-0056). Any member may read. A server
+   * a release behind answers `404`, and the caller shows no history rather than an error.
+   */
+  termsHistory(id: string): Observable<BillTermsRow[]> {
+    return this.http.get<BillTermsRow[]>(`${BASE}/${encodeURIComponent(id)}/terms`);
+  }
+
+  /** Removes a row; the amount falls back to the row before it. The first row stays (`409`). */
+  removeTerms(id: string, termsId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${BASE}/${encodeURIComponent(id)}/terms/${encodeURIComponent(termsId)}`,
     );
   }
 }

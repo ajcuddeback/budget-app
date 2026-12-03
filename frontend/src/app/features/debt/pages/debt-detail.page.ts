@@ -28,6 +28,7 @@ import {
 } from '../../../shared/components/line-chart.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
+import { TermsHistoryComponent } from '../../../shared/components/terms-history.component';
 import { Account } from '../../accounts/data/account.models';
 import { AccountsService } from '../../accounts/data/accounts.service';
 import { Asset } from '../../assets/data/asset.models';
@@ -68,7 +69,13 @@ import {
   heldFlat,
   savedReasonKey,
 } from '../data/debt.models';
-import { KeptBalance, KeptBalancePage, PastBalanceRequest } from '../data/debt-history.models';
+import {
+  DebtTermsRow,
+  KeptBalance,
+  KeptBalancePage,
+  PastBalanceRequest,
+} from '../data/debt-history.models';
+import { debtTermsHistory } from '../data/debt-terms-history';
 import { DEBT_TABS, DebtTab, DebtTabService, isDebtTab } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
 
@@ -152,6 +159,7 @@ interface PaymentRow {
     OldStatementComponent,
     ConfirmDialogComponent,
     PayLinkComponent,
+    TermsHistoryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debt-detail.page.html',
@@ -215,6 +223,14 @@ export class DebtDetailPage {
   private readonly kept = signal<KeptBalancePage | null>(null);
   /** A refused remove, shown beside the list: the confirm sheet has no room for a sentence. */
   protected readonly keptError = signal<ApiError | null>(null);
+  /**
+   * The rows this debt's terms have had, oldest first, or `null` from a server that predates them
+   * or a refused read — in which case the *Changes over time* card is not drawn (ADR-0056).
+   */
+  private readonly termsRows = signal<readonly DebtTermsRow[] | null>(null);
+  /** The row waiting on *Remove this change?*, and a refusal said beside the list. */
+  protected readonly removingTerms = signal<string | null>(null);
+  protected readonly termsError = signal<ApiError | null>(null);
   protected readonly preview = signal<PaymentPreview | null>(null);
   protected readonly previewUnavailable = signal(false);
 
@@ -242,6 +258,23 @@ export class DebtDetailPage {
   protected readonly keptBalances = computed<readonly KeptBalance[]>(
     () => this.kept()?.content ?? [],
   );
+
+  /** Newest first, each row saying only what changed; `null` when the server keeps no history. */
+  protected readonly termsHistory = computed(() => {
+    const rows = this.termsRows();
+    return rows === null ? null : debtTermsHistory(rows, this.i18n);
+  });
+
+  /** *"January 2027"*: the month of the next change already scheduled; `null` for none. */
+  protected readonly nextChange = computed(() => {
+    const month = this.debt()?.nextTermsChange;
+    return month ? this.i18n.formatMonth(month) : null;
+  });
+
+  /** A paid-off debt's terms are left as they are: the server refuses with `debt-paid-off`. */
+  protected readonly paidOff = computed(() => this.debt()?.paidOffAt != null);
+
+  protected readonly canRemoveTerms = computed(() => this.canWrite() && !this.paidOff());
 
   /** The section exists once the server has answered; a release behind has none to show. */
   protected readonly hasKept = computed(() => this.kept() !== null);
@@ -1058,6 +1091,12 @@ export class DebtDetailPage {
         (): KeptBalancePage | null => null,
       ),
     );
+    // Its own request, and never a reason to fail the page: a server a release behind answers 404.
+    this.termsRows.set(
+      await firstValueFrom(this.debtsService.termsHistory(id)).catch(
+        (): DebtTermsRow[] | null => null,
+      ),
+    );
     this.payments.set(payments.content);
     this.paymentTotal.set(payments.totalElements);
     this.siblings.set(debts.debts);
@@ -1094,6 +1133,34 @@ export class DebtDetailPage {
     this.resetDialogs();
     this.keptError.set(null);
     this.removingStatement.set(balance);
+  }
+
+  protected askRemoveTerms(termsId: string): void {
+    this.resetDialogs();
+    this.termsError.set(null);
+    this.removingTerms.set(termsId);
+  }
+
+  /** Removes the change the household confirmed. A refusal is said beside the list. */
+  protected async removeTerms(): Promise<void> {
+    const debt = this.debt();
+    const target = this.removingTerms();
+    if (!debt || !target || this.dialogBusy()) {
+      return;
+    }
+    this.dialogBusy.set(true);
+    this.termsError.set(null);
+    try {
+      await firstValueFrom(this.debtsService.removeTerms(debt.id, target));
+      this.resetDialogs();
+      this.notice.set({ key: 'terms.removed' });
+      await this.reload();
+    } catch (thrown) {
+      this.removingTerms.set(null);
+      this.termsError.set(asApiError(thrown));
+    } finally {
+      this.dialogBusy.set(false);
+    }
   }
 
   protected async submitStatement(request: PastBalanceRequest): Promise<void> {
@@ -1272,6 +1339,7 @@ export class DebtDetailPage {
     this.confirming.set(false);
     this.addingStatement.set(false);
     this.removingStatement.set(null);
+    this.removingTerms.set(null);
     this.dialogBusy.set(false);
     this.dialogError.set(null);
     // A preview belongs to the sheet that asked for it. Leaving it behind would show the next

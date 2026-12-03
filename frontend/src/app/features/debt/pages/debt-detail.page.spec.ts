@@ -28,7 +28,7 @@ import { Asset } from '../../assets/data/asset.models';
 import { AssetsService } from '../../assets/data/assets.service';
 import { BillsService } from '../../bills/data/bills.service';
 import { Debt, DebtDetail, DebtPayment, Schedule, SeriesPoint } from '../data/debt.models';
-import { KeptBalance } from '../data/debt-history.models';
+import { DebtTermsRow, KeptBalance } from '../data/debt-history.models';
 import { DebtTabService } from '../data/debt-tab.service';
 import { DebtsService } from '../data/debts.service';
 import { DebtDetailPage } from './debt-detail.page';
@@ -104,6 +104,29 @@ function detailOf(debt: Debt, over: Partial<DebtDetail> = {}): DebtDetail {
   };
 }
 
+/** A mortgage's escrow from the start, and a rise scheduled for January 2027. */
+const FIRST_TERMS: DebtTermsRow = {
+  id: 'tr0',
+  effectiveMonth: null,
+  apr: '22.900',
+  minimumPayment: '185.0000',
+  payment: null,
+  monthsLeft: null,
+  payoffMonth: null,
+  originalTermMonths: null,
+  escrowPerPayment: '600.0000',
+  insurancePerPayment: null,
+  feesPerPayment: null,
+  extraPerMonth: null,
+  currency: 'GBP',
+};
+const ESCROW_RISE: DebtTermsRow = {
+  ...FIRST_TERMS,
+  id: 'tr1',
+  effectiveMonth: '2027-01',
+  escrowPerPayment: '650.0000',
+};
+
 const LOGGED: DebtPayment = {
   id: 'pay-1',
   debtId: 'deb-0001',
@@ -178,6 +201,8 @@ describe('DebtDetailPage', () => {
     keptBalances: vi.fn(),
     addPastBalance: vi.fn(),
     removePastBalance: vi.fn(),
+    termsHistory: vi.fn(),
+    removeTerms: vi.fn(),
   };
   const accountsService = { list: vi.fn() };
   const billsService = { list: vi.fn() };
@@ -195,6 +220,8 @@ describe('DebtDetailPage', () => {
       tab?: string;
       /** The kept balances; absent is a server a release behind, which answers 404. */
       kept?: readonly KeptBalance[];
+      /** The terms history, oldest first; absent is a server a release behind, which answers 404. */
+      terms?: readonly DebtTermsRow[];
     } = {},
   ): Promise<ComponentFixture<DebtDetailPage>> {
     auth = fakeAuth({
@@ -217,6 +244,9 @@ describe('DebtDetailPage', () => {
             totalPages: 1,
           })
         : throwError(() => ({ status: 404 })),
+    );
+    debtsService.termsHistory.mockReturnValue(
+      options.terms ? of([...options.terms]) : throwError(() => ({ status: 404 })),
     );
     debtsService.schedule.mockReturnValue(of(options.schedule ?? null));
     debtsService.get.mockReturnValue(of(options.detail ?? detailOf(VISA)));
@@ -1637,6 +1667,174 @@ describe('DebtDetailPage', () => {
 
       expect(root.querySelector('dialog')).toBeNull();
       expect(root.querySelector('[role="alert"]')).not.toBeNull();
+    });
+  });
+
+  // ---- terms change from a month (#61, ADR-0056) -------------------------------------------------
+
+  describe('changes over time', () => {
+    const historyRows = (root: HTMLElement) =>
+      Array.from(root.querySelectorAll('app-terms-history .row'));
+
+    it('lists the changes newest first, saying only the field that moved', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS, ESCROW_RISE] });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.textContent).toContain('Changes over time');
+      const rows = historyRows(root);
+      expect(rows.map((row) => row.querySelector('.row-title')?.textContent?.trim())).toEqual([
+        'From January 2027',
+        'From the start',
+      ]);
+      expect(rows[0].textContent).toContain('escrow £600.00 → £650.00');
+      // Only what moved: the rate and the minimum did not.
+      expect(rows[0].textContent).not.toContain('rate');
+      expect(rows[1].textContent).toContain('rate 22.9%');
+      // The first row has always applied.
+      expect(rows[1].querySelector('button')).toBeNull();
+      expect(rows[0].querySelector('button')).not.toBeNull();
+    });
+
+    it('asks before removing, then removes by id and reads the debt again', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS, ESCROW_RISE] });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removeTerms.mockReturnValue(of(undefined));
+
+      buttonNamed(root.querySelector('app-terms-history') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+      expect(debtsService.removeTerms).not.toHaveBeenCalled();
+      expect(root.querySelector('dialog')?.textContent).toContain('Remove this change?');
+
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      expect(debtsService.removeTerms).toHaveBeenCalledWith('deb-0001', 'tr1');
+      expect(debtsService.termsHistory).toHaveBeenCalledTimes(2);
+      expect(root.textContent).toContain('Change removed.');
+    });
+
+    it('says a refusal beside the list in words, never as a code', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS, ESCROW_RISE] });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.removeTerms.mockReturnValue(
+        throwError(() => apiError(409, 'terms-first-row-required')),
+      );
+
+      buttonNamed(root.querySelector('app-terms-history') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Remove').click();
+      await settle(fixture);
+
+      const alert = root.querySelector(
+        '#changes-heading + * + app-error-alert [role="alert"], [role="alert"]',
+      );
+      expect(alert?.textContent).toContain('The first terms have always applied');
+      expect(alert?.textContent).not.toContain('terms-first-row-required');
+    });
+
+    it('offers no Remove on a paid-off debt, and says why', async () => {
+      const paidOff = { ...VISA, paidOffAt: '2026-11-01T00:00:00Z' };
+      const fixture = await render({
+        tab: 'terms',
+        terms: [FIRST_TERMS, ESCROW_RISE],
+        detail: detailOf(paidOff),
+      });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(historyRows(root)).toHaveLength(2);
+      expect(root.querySelector('app-terms-history button')).toBeNull();
+      expect(root.textContent).toContain('This debt is paid off, so its history is kept as it is.');
+    });
+
+    it('gives a viewer the history with no Remove', async () => {
+      const fixture = await render({
+        tab: 'terms',
+        role: 'VIEWER',
+        terms: [FIRST_TERMS, ESCROW_RISE],
+      });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(historyRows(root)).toHaveLength(2);
+      expect(root.querySelector('app-terms-history button')).toBeNull();
+    });
+
+    it('draws no section from a server a release behind (404)', async () => {
+      const fixture = await render({ tab: 'terms' });
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(root.querySelector('app-terms-history')).toBeNull();
+      expect(root.textContent).not.toContain('Changes over time');
+      // And the rest of the tab is untouched.
+      expect(root.textContent).toContain('Annual rate');
+    });
+
+    it('says when a change is already scheduled, and nothing without one', async () => {
+      const scheduled = await render({
+        tab: 'terms',
+        terms: [FIRST_TERMS, ESCROW_RISE],
+        detail: detailOf({ ...VISA, nextTermsChange: '2027-01' }),
+      });
+      expect(scheduled.nativeElement.textContent).toContain('Changes from January 2027');
+
+      const none = await render({ tab: 'terms' });
+      expect(none.nativeElement.textContent).not.toContain('Changes from');
+    });
+
+    it('asks "From which month?" only once a dated field has changed, and sends it with the patch', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 11, 2, 9, 0));
+      try {
+        const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS] });
+        const root = fixture.nativeElement as HTMLElement;
+        debtsService.update.mockReturnValue(of(detailOf(VISA)));
+        buttonNamed(root, 'Edit terms').click();
+        await settle(fixture);
+
+        expect(root.querySelector('#debt-effective-month')).toBeNull();
+
+        // A name is not dated.
+        type(root, '#debt-name', 'Visa Platinum');
+        await settle(fixture);
+        expect(root.querySelector('#debt-effective-month')).toBeNull();
+
+        type(root, '#debt-minimum', '200');
+        await settle(fixture);
+        const month = root.querySelector<HTMLInputElement>('#debt-effective-month');
+        expect(month?.value).toBe('2026-12');
+        expect(root.textContent).toContain('From which month?');
+
+        type(root, '#debt-effective-month', '2027-01');
+        await settle(fixture);
+        buttonNamed(root.querySelector('dialog') as HTMLElement, 'Save').click();
+        await settle(fixture);
+
+        expect(debtsService.update).toHaveBeenCalledWith('deb-0001', {
+          version: VISA.version,
+          name: 'Visa Platinum',
+          minimumPayment: '200',
+          effectiveMonth: '2027-01',
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('sends no month for an edit that changes nothing a debt dates', async () => {
+      const fixture = await render({ tab: 'terms', terms: [FIRST_TERMS] });
+      const root = fixture.nativeElement as HTMLElement;
+      debtsService.update.mockReturnValue(of(detailOf(VISA)));
+      buttonNamed(root, 'Edit terms').click();
+      await settle(fixture);
+
+      type(root, '#debt-name', 'Visa Platinum');
+      await settle(fixture);
+      buttonNamed(root.querySelector('dialog') as HTMLElement, 'Save').click();
+      await settle(fixture);
+
+      expect(debtsService.update).toHaveBeenCalledWith('deb-0001', {
+        version: VISA.version,
+        name: 'Visa Platinum',
+      });
     });
   });
 });

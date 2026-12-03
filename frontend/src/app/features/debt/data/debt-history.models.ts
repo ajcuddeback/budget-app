@@ -224,3 +224,25 @@ export const PAID_MONTHS_SHOWN = 12;
 export function paidMostRecentFirst(rows: readonly PlanMonthPaid[]): PlanMonthPaid[] {
   return [...rows].reverse();
 }
+
+/**
+ * One row of a debt's history of terms, oldest first from the server (ADR-0056).
+ *
+ * `effectiveMonth` is `YYYY-MM`, or `null` for the first row, which has always applied and cannot
+ * be removed. `apr` is `null` when the rate is solved; the other nullable figures are absent.
+ */
+export interface DebtTermsRow {
+  id: string;
+  effectiveMonth: string | null;
+  apr: string | null;
+  minimumPayment: string;
+  payment: string | null;
+  monthsLeft: number | null;
+  payoffMonth: string | null;
+  originalTermMonths: number | null;
+  escrowPerPayment: string | null;
+  insurancePerPayment: string | null;
+  feesPerPayment: string | null;
+  extraPerMonth: string | null;
+  currency: string;
+}

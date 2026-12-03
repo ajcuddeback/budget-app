@@ -24,6 +24,10 @@
       @if (summary(); as line) {
         <p class="summary">{{ line.key | t: line.params }}</p>
       }
+      @if (nextChange(); as month) {
+        <!-- A change already scheduled (ADR-0056); absent from a server a release behind. -->
+        <p class="small">{{ 'terms.debt.changesFrom' | t: { month: month } }}</p>
+      }
     </div>
 
     <!-- The rung switcher on desktop, the stepper on a phone. Only one is in the accessibility
@@ -510,6 +514,27 @@
               }
             </section>
           }
+          <!-- Changes over time (ADR-0056). Absent from a server a release behind. -->
+          @if (termsHistory(); as history) {
+            <section class="card" aria-labelledby="changes-heading">
+              <h2 class="card-title" id="changes-heading">{{ 'terms.debt.heading' | t }}</h2>
+              <p class="card-note">{{ 'terms.debt.lede' | t }}</p>
+              <app-error-alert [error]="termsError()" />
+              @if (paidOff() && canWrite()) {
+                <p class="card-note">{{ 'terms.debt.paidOff' | t }}</p>
+              }
+              <app-terms-history
+                [rows]="history"
+                [label]="'terms.debt.heading' | t"
+                [canRemove]="canRemoveTerms()"
+                [busy]="dialogBusy()"
+                (removed)="askRemoveTerms($event)"
+              />
+              @if (history.length < 2) {
+                <p class="card-note">{{ 'terms.none.yet' | t }}</p>
+              }
+            </section>
+          }
         }
       }
     </div>
@@ -563,6 +588,18 @@
     tone="destructive"
     [busy]="dialogBusy()"
     (confirmed)="removeStatement()"
+    (cancelled)="closeDialogs()"
+  />
+}
+
+@if (removingTerms() !== null) {
+  <app-confirm-dialog
+    [heading]="'terms.debt.removeTitle' | t"
+    [message]="'terms.debt.removeBody' | t"
+    [confirmLabel]="'terms.remove' | t"
+    tone="destructive"
+    [busy]="dialogBusy()"
+    (confirmed)="removeTerms()"
     (cancelled)="closeDialogs()"
   />
 }

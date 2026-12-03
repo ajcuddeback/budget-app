@@ -89,6 +89,8 @@ interface DebtRowView {
   readonly currency: string;
   readonly balance: string;
   readonly naming: Said;
+  /** *"Changes from January 2027"* when terms are already scheduled to change; else `null`. */
+  readonly nextChange: string | null;
   readonly rung: number | null;
   readonly rate: Said;
   readonly rateSolved: boolean;
@@ -1436,6 +1438,11 @@ export class DebtPlanPage {
             params: { type: this.i18n.t(debtTypeKey(debt.type)), servicer: debt.servicer },
           }
         : { key: debtTypeKey(debt.type) },
+      nextChange: debt.nextTermsChange
+        ? this.i18n.t('terms.debt.changesFrom', {
+            month: this.i18n.formatMonth(debt.nextTermsChange),
+          })
+        : null,
       rung: debt.rung,
       rate: this.rateOf(debt.apr, debt.aprDerivable),
       // Only beside a rate there actually is. "Rate not available — Solved" is a contradiction:

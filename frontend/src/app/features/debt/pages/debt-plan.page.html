@@ -426,6 +426,9 @@
                     <th scope="row" class="debt-name">
                       <span class="row-title">{{ row.name }}</span>
                       <span class="row-sub">{{ row.naming.key | t: row.naming.params }}</span>
+                      @if (row.nextChange; as change) {
+                        <span class="row-sub">{{ change }}</span>
+                      }
                     </th>
                     <td class="numeric balance">
                       <span class="figure-main">{{ row.balance | money: row.currency }}</span>
@@ -529,6 +532,9 @@
                 }
                 <h3 class="rung-name">{{ row.name }}</h3>
                 <p class="row-sub">{{ row.naming.key | t: row.naming.params }}</p>
+                @if (row.nextChange; as change) {
+                  <p class="row-sub">{{ change }}</p>
+                }
                 <p class="rung-balance">
                   <span class="figure-main">{{ row.balance | money: row.currency }}</span>
                   <span class="row-sub" [class.is-estimated]="row.balanceEstimated">{{
