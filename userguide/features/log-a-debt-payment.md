@@ -229,6 +229,7 @@ Your role is **Viewer**. You can read every payment, and an owner or member reco
 
 - [Confirm what you owe](confirm-what-you-owe.md)
 - [Add an old statement](add-an-old-statement.md) — push your history further back
+- [Pay a card](pay-a-card.md) — a card payment logs the debt payment for you
 - [Plan an extra payment](plan-an-extra-payment.md) — count a payment toward money you planned, or use Pay extra
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
 - [Add a debt](add-a-debt.md)

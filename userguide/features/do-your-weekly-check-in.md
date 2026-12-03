@@ -125,6 +125,7 @@ A bill Budget Owl remembers a payee for shows **Mapped** under its name on **Bud
 
 - [Give a transaction a category](give-a-transaction-a-category.md)
 - [Mark a bill paid](mark-a-bill-paid.md)
+- [Pay a card](pay-a-card.md) — the **Did you pay …?** question
 - [Save towards a goal](save-towards-a-goal.md)
 - [Log a payment against a debt](log-a-debt-payment.md)
 - [See what's left this month](see-whats-left-this-month.md)

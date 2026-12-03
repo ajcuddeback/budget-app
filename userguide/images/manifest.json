@@ -2127,6 +2127,96 @@
     "viewport": "1280x720"
   },
   {
+    "name": "pay-a-card--bill-row",
+    "file": "userguide/images/pay-a-card--bill-row.png",
+    "guide": "pay-a-card",
+    "caption": "A bill row tagged Paid by a card payment.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--button",
+    "file": "userguide/images/pay-a-card--button.png",
+    "guide": "pay-a-card",
+    "caption": "The top of Transactions with Pay a card beside Move money.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--card-page",
+    "file": "userguide/images/pay-a-card--card-page.png",
+    "guide": "pay-a-card",
+    "caption": "The Travel Card page: Paid this month, Paid last month, Minimum payment and Next due.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--check-in",
+    "file": "userguide/images/pay-a-card--check-in.png",
+    "guide": "pay-a-card",
+    "caption": "The check-in asking Did you pay Travel Card?, with Pay it now and Not yet.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--debt-payment",
+    "file": "userguide/images/pay-a-card--debt-payment.png",
+    "guide": "pay-a-card",
+    "caption": "The Visa's payment history with a payment marked From a card payment.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--lump-sum",
+    "file": "userguide/images/pay-a-card--lump-sum.png",
+    "guide": "pay-a-card",
+    "caption": "The Pay a card window with two cards, Travel Card and Amex Gold, and a total of $568.44.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--lump-sum-payment",
+    "file": "userguide/images/pay-a-card--lump-sum-payment.png",
+    "guide": "pay-a-card",
+    "caption": "The Travel Card payments list with one payment marked Part of a lump sum, and its Undo button.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--sheet",
+    "file": "userguide/images/pay-a-card--sheet.png",
+    "guide": "pay-a-card",
+    "caption": "The Pay a card window for the Travel Card: Paid from Everyday Checking, Date, and an amount with Balance, Minimum and Other amount.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--toast",
+    "file": "userguide/images/pay-a-card--toast.png",
+    "guide": "pay-a-card",
+    "caption": "The message after paying two cards, saying what else happened for each.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "pay-a-card--viewer",
+    "file": "userguide/images/pay-a-card--viewer.png",
+    "guide": "pay-a-card",
+    "caption": "Transactions as a viewer sees it: no Pay a card or Move money button.",
+    "capturedAt": "2026-12-03",
+    "commit": "b7df533",
+    "viewport": "1280x720"
+  },
+  {
     "name": "pay-a-credit-card--accounts",
     "file": "userguide/images/pay-a-credit-card--accounts.png",
     "guide": "pay-a-credit-card",
