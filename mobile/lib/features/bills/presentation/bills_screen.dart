@@ -1302,6 +1302,16 @@ class _OccurrenceRow extends StatelessWidget {
                 style: text.bodySmall?.copyWith(color: c.muted),
               ),
             ),
+          if (o.paidByCardPayment case final byCard?)
+            // The card payment that paid it, found by the app and not by hand; its "Matched
+            // automatically" tag is the row's status source above (#66).
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s1),
+              child: Text(
+                l.bills_paidByCardPayment(context.date(byCard.date)),
+                style: text.bodySmall?.copyWith(color: c.muted),
+              ),
+            ),
           if (o.transactionId != null && o.paidFromAccountName != null)
             PaidFromLink(account: o.paidFromAccountName!, transactionId: o.transactionId!),
           if (canWrite)

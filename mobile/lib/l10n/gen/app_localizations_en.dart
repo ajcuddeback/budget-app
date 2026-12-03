@@ -1354,6 +1354,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_owed_total => 'Owed in all';
 
   @override
+  String bills_paidByCardPayment(String date) {
+    return 'Paid by a card payment · $date';
+  }
+
+  @override
   String get bills_paidDate => 'Date paid';
 
   @override
@@ -1701,10 +1706,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get card_logInterest => 'Log interest';
 
   @override
+  String get card_lumpSum => 'Part of a lump sum';
+
+  @override
+  String get card_minimum => 'Minimum payment';
+
+  @override
   String get card_minimumPayment => 'Minimum payment';
 
   @override
   String get card_minimumPaymentHint => 'The monthly minimum on your statement.';
+
+  @override
+  String card_nextDue(String date) {
+    return 'Next due $date';
+  }
 
   @override
   String get card_noLimit =>
@@ -1742,12 +1758,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get card_paidLastMonth => 'Paid last month';
+
+  @override
   String card_paidNotice(String amount) {
     return 'Payment of $amount recorded.';
   }
 
   @override
   String get card_paidOneItem => 'paid 1 item';
+
+  @override
+  String get card_paidThisMonth => 'Paid this month';
 
   @override
   String card_partPaid(String amount) {
@@ -1854,6 +1876,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get card_unpaidToday => 'Unpaid since today';
+
+  @override
+  String get cardPay_action => 'Pay a card';
+
+  @override
+  String get cardPay_addAnother => 'Add another card';
+
+  @override
+  String get cardPay_amount => 'Amount';
+
+  @override
+  String get cardPay_balance => 'Balance';
+
+  @override
+  String cardPay_billPaid(String bill) {
+    return '$bill bill marked paid.';
+  }
+
+  @override
+  String get cardPay_card => 'Card';
+
+  @override
+  String cardPay_cardN(String number) {
+    return 'Card $number';
+  }
+
+  @override
+  String get cardPay_counted => 'Counted in your debt plan.';
+
+  @override
+  String get cardPay_debtNotUpdated_conflict =>
+      'Your debt plan wasn\'t updated: that debt has as many payments as it can hold.';
+
+  @override
+  String get cardPay_debtNotUpdated_currency_mismatch =>
+      'Your debt plan wasn\'t updated: the debt is in a different currency from the card.';
+
+  @override
+  String get cardPay_debtNotUpdated_invalid_date =>
+      'Your debt plan wasn\'t updated: that date isn\'t one it can take.';
+
+  @override
+  String get cardPay_debtNotUpdated_unknown => 'Your debt plan wasn\'t updated.';
+
+  @override
+  String cardPay_forCard(String card, String what) {
+    return '$card: $what';
+  }
+
+  @override
+  String get cardPay_from => 'Paid from';
+
+  @override
+  String get cardPay_fromHint =>
+      'The money leaves this account and arrives on each card, as one transfer a card. It isn\'t spending.';
+
+  @override
+  String get cardPay_minimum => 'Minimum';
+
+  @override
+  String get cardPay_other => 'Other amount';
+
+  @override
+  String get cardPay_otherAmount => 'Amount to pay';
+
+  @override
+  String cardPay_owes(String owed) {
+    return 'Owes $owed';
+  }
+
+  @override
+  String get cardPay_owesNothing => 'Nothing owed right now.';
+
+  @override
+  String cardPay_paidMany(String count, String total) {
+    return 'Paid $count cards, $total in all.';
+  }
+
+  @override
+  String cardPay_paidOne(String card, String amount) {
+    return 'Paid $card $amount.';
+  }
+
+  @override
+  String get cardPay_remove => 'Remove';
+
+  @override
+  String get cardPay_save => 'Record payment';
+
+  @override
+  String get cardPay_title => 'Pay a card';
+
+  @override
+  String cardPay_total(String total) {
+    return 'Total: $total';
+  }
+
+  @override
+  String get cardPay_totalPending => 'Enter an amount for every card to see the total.';
 
   @override
   String get categories_add => 'Add a category';
@@ -2025,7 +2146,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_bills_bill => 'Bill';
 
   @override
+  String checkIn_bills_cardMinimum(String minimum) {
+    return 'The minimum is $minimum.';
+  }
+
+  @override
+  String checkIn_bills_cardOwes(String owed, String date) {
+    return 'It owes $owed, due $date.';
+  }
+
+  @override
   String get checkIn_bills_date => 'Date';
+
+  @override
+  String checkIn_bills_didYouPay(String name) {
+    return 'Did you pay $name?';
+  }
 
   @override
   String checkIn_bills_due(String date) {
@@ -2039,10 +2175,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkIn_bills_mapHeading => 'One to map';
 
   @override
+  String get checkIn_bills_notYet => 'Not yet';
+
+  @override
   String get checkIn_bills_overdue => 'Overdue';
 
   @override
   String get checkIn_bills_paid => 'Paid';
+
+  @override
+  String get checkIn_bills_payItNow => 'Pay it now';
 
   @override
   String get checkIn_bills_skipped => 'Skipped';
@@ -3715,6 +3857,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing recorded against this one yet. The balance is the figure you confirmed, carried forward.';
 
   @override
+  String debt_history_fromCard(String account) {
+    return 'From a card payment · $account';
+  }
+
+  @override
+  String get debt_history_fromCardLink => 'Open the card';
+
+  @override
+  String get debt_history_fromCardUndo =>
+      'It belongs to that payment. To undo it, undo the payment on the card\'s page.';
+
+  @override
   String get debt_history_heading => 'Payment history';
 
   @override
@@ -4950,6 +5104,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This payment is linked to a transaction that isn\'t only the bill\'s — a check-in\'s charge, or one half of a transfer — so it can\'t be moved or changed from here. Mark the bill due first, then record the payment again.';
 
   @override
+  String get error_card_has_debt =>
+      'This card\'s balance is already tracked by a debt in your plan, and a second one would count its payments twice. Remove the other debt first.';
+
+  @override
   String get error_card_in_debt_plan => 'This card is already in your debt plan.';
 
   @override
@@ -4959,6 +5117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_card_payment_allocated =>
       'This payment has paid items on a card. Undo it on the card\'s page instead.';
+
+  @override
+  String get error_card_payment_has_effects =>
+      'This card payment has already updated your debt plan or marked a bill paid, so its amount and date can\'t change. Undo it on the card\'s page and pay again.';
 
   @override
   String get error_charge_rule_limit_reached =>
@@ -5001,6 +5163,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_debt_paid_off => 'This debt is paid off, so its terms can\'t be changed.';
+
+  @override
+  String get error_debt_payment_from_card =>
+      'This payment was logged by a card payment. Undo the card payment on the card\'s page instead.';
 
   @override
   String get error_envelope_limit_reached =>
@@ -5347,8 +5513,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some of what you entered is not valid. Check the highlighted fields.';
 
   @override
+  String get error_validation_failed_card_count => 'A card payment covers one to five cards.';
+
+  @override
   String get error_validation_failed_currency_mismatch =>
-      'That account is in a different currency. Choose one in your household\'s currency.';
+      'Those accounts are in different currencies. Choose an account in the same currency; no exchange rate is guessed.';
+
+  @override
+  String get error_validation_failed_duplicate_card =>
+      'Each card can only be in a payment once. Remove the repeat, or add its amounts together.';
 
   @override
   String get error_validation_failed_goal_not_kept_in_an_account =>
@@ -5360,13 +5533,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_validation_failed_not_a_card =>
-      'Only a credit card has a limit, a statement day, a due day and an APR.';
+      'That account isn\'t a credit card. Only a card has a limit, a statement day, a due day and an APR, and only a card can be paid this way.';
 
   @override
   String get error_validation_failed_not_a_card_item => 'That isn\'t spending on this card.';
 
   @override
+  String get error_validation_failed_pay_the_card =>
+      'This bill pays off a credit card, so it is paid by paying the card. Use Pay a card on the Transactions page.';
+
+  @override
   String get error_validation_failed_same_account => 'A card can\'t be paid from itself.';
+
+  @override
+  String get error_validation_failed_source_is_card =>
+      'A card can\'t be paid from a card. Choose a bank or cash account.';
 
   @override
   String get error_validation_failed_withdrawal =>

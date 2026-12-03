@@ -717,6 +717,19 @@ final class DebtDetail {
   final bool atMinimumIsTheSameLine;
 }
 
+/// The card payment that logged a debt payment. The name is null once its account is gone.
+final class FromCardPayment {
+  const FromCardPayment({required this.transferGroupId, required this.fromAccountName});
+
+  factory FromCardPayment.fromJson(JsonMap json) => FromCardPayment(
+    transferGroupId: json.string('transferGroupId'),
+    fromAccountName: json.stringOrNull('fromAccountName'),
+  );
+
+  final String transferGroupId;
+  final String? fromAccountName;
+}
+
 /// One payment, with the split as it was recorded and how the row got here.
 final class DebtPayment {
   const DebtPayment({
@@ -732,6 +745,7 @@ final class DebtPayment {
     this.note,
     this.plannedExtraId,
     this.plannedExtraPart,
+    this.fromCardPayment,
   });
 
   factory DebtPayment.fromJson(JsonMap json) => DebtPayment(
@@ -747,7 +761,15 @@ final class DebtPayment {
     note: json.stringOrNull('note'),
     plannedExtraId: json.stringOrNull('plannedExtraId'),
     plannedExtraPart: json.amountOrNull('plannedExtraPart'),
+    fromCardPayment: json.objectOrNull('fromCardPayment') == null
+        ? null
+        : FromCardPayment.fromJson(json.object('fromCardPayment')),
   );
+
+  /// Set when a card payment logged this one (#66, ADR-0058): it is the card payment's, so it is
+  /// undone there and the server refuses to edit or delete it (`409 debt-payment-from-card`).
+  /// Absent from a server a release behind.
+  final FromCardPayment? fromCardPayment;
 
   /// The planned extra this payment counts toward, and how much of it does (ADR-0057). Both or
   /// neither; absent from a server a release behind.

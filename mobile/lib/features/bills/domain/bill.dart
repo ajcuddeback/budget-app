@@ -120,6 +120,19 @@ enum OccurrenceStatus {
   String get messageKey => 'bills.status.${this == other ? 'unknown' : wire}';
 }
 
+/// The card payment that paid an occurrence: its transfer and its date.
+final class PaidByCardPayment {
+  const PaidByCardPayment({required this.transferGroupId, required this.date});
+
+  factory PaidByCardPayment.fromJson(JsonMap json) => PaidByCardPayment(
+    transferGroupId: json.string('transferGroupId'),
+    date: CalendarDate.parse(json.string('date')),
+  );
+
+  final String transferGroupId;
+  final CalendarDate date;
+}
+
 /// One occurrence of a bill, on one date. Addressed by its **due date**: for most of its life it
 /// has no row at all (ADR-0032). Every amount is the server's string.
 final class BillOccurrence {
@@ -139,10 +152,12 @@ final class BillOccurrence {
     this.paidFromAccountName,
     this.recordedTransaction = false,
     this.beforeStart = false,
+    this.paidByCardPayment,
   });
 
   factory BillOccurrence.fromJson(JsonMap json) {
     final paid = json.stringOrNull('paidDate');
+    final byCard = json.objectOrNull('paidByCardPayment');
     return BillOccurrence(
       billId: json.string('billId'),
       dueDate: CalendarDate.parse(json.string('dueDate')),
@@ -160,8 +175,13 @@ final class BillOccurrence {
       paidFromAccountName: json.stringOrNull('paidFromAccountName'),
       recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
       beforeStart: json.booleanOr('beforeStart', fallback: false),
+      paidByCardPayment: byCard == null ? null : PaidByCardPayment.fromJson(byCard),
     );
   }
+
+  /// Set while a card payment's automatic match is what marks this paid (#66, ADR-0058). Absent
+  /// from a server a release behind; marking it by hand clears it.
+  final PaidByCardPayment? paidByCardPayment;
 
   /// Recorded before the bill's start date, and kept: a start date never removes a record.
   final bool beforeStart;

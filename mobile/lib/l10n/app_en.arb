@@ -1876,6 +1876,15 @@
   "@bills_owed_total": {
     "description": "Web en.json \"bills.owed.total\"."
   },
+  "bills_paidByCardPayment": "Paid by a card payment · {date}",
+  "@bills_paidByCardPayment": {
+    "description": "Web en.json \"bills.paidByCardPayment\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bills_paidDate": "Date paid",
   "@bills_paidDate": {
     "description": "Web en.json \"bills.paidDate\"."
@@ -2399,6 +2408,14 @@
   "@card_logInterest": {
     "description": "Web en.json \"card.logInterest\"."
   },
+  "card_lumpSum": "Part of a lump sum",
+  "@card_lumpSum": {
+    "description": "Web en.json \"card.lumpSum\"."
+  },
+  "card_minimum": "Minimum payment",
+  "@card_minimum": {
+    "description": "Web en.json \"card.minimum\"."
+  },
   "card_minimumPayment": "Minimum payment",
   "@card_minimumPayment": {
     "description": "Web en.json \"card.minimumPayment\"."
@@ -2406,6 +2423,15 @@
   "card_minimumPaymentHint": "The monthly minimum on your statement.",
   "@card_minimumPaymentHint": {
     "description": "Web en.json \"card.minimumPaymentHint\"."
+  },
+  "card_nextDue": "Next due {date}",
+  "@card_nextDue": {
+    "description": "Web en.json \"card.nextDue\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "card_noLimit": "Add a credit limit with Edit on the accounts page to see how much of it you're using.",
   "@card_noLimit": {
@@ -2464,6 +2490,10 @@
       }
     }
   },
+  "card_paidLastMonth": "Paid last month",
+  "@card_paidLastMonth": {
+    "description": "Web en.json \"card.paidLastMonth\"."
+  },
   "card_paidNotice": "Payment of {amount} recorded.",
   "@card_paidNotice": {
     "description": "Web en.json \"card.paidNotice\".",
@@ -2476,6 +2506,10 @@
   "card_paidOneItem": "paid 1 item",
   "@card_paidOneItem": {
     "description": "Web en.json \"card.paidOneItem\"."
+  },
+  "card_paidThisMonth": "Paid this month",
+  "@card_paidThisMonth": {
+    "description": "Web en.json \"card.paidThisMonth\"."
   },
   "card_partPaid": "of {amount}",
   "@card_partPaid": {
@@ -2641,6 +2675,158 @@
   "card_unpaidToday": "Unpaid since today",
   "@card_unpaidToday": {
     "description": "Web en.json \"card.unpaidToday\"."
+  },
+  "cardPay_action": "Pay a card",
+  "@cardPay_action": {
+    "description": "Web en.json \"cardPay.action\"."
+  },
+  "cardPay_addAnother": "Add another card",
+  "@cardPay_addAnother": {
+    "description": "Web en.json \"cardPay.addAnother\"."
+  },
+  "cardPay_amount": "Amount",
+  "@cardPay_amount": {
+    "description": "Web en.json \"cardPay.amount\"."
+  },
+  "cardPay_balance": "Balance",
+  "@cardPay_balance": {
+    "description": "Web en.json \"cardPay.balance\"."
+  },
+  "cardPay_billPaid": "{bill} bill marked paid.",
+  "@cardPay_billPaid": {
+    "description": "Web en.json \"cardPay.billPaid\".",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPay_card": "Card",
+  "@cardPay_card": {
+    "description": "Web en.json \"cardPay.card\"."
+  },
+  "cardPay_cardN": "Card {number}",
+  "@cardPay_cardN": {
+    "description": "Web en.json \"cardPay.cardN\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPay_counted": "Counted in your debt plan.",
+  "@cardPay_counted": {
+    "description": "Web en.json \"cardPay.counted\"."
+  },
+  "cardPay_debtNotUpdated_conflict": "Your debt plan wasn't updated: that debt has as many payments as it can hold.",
+  "@cardPay_debtNotUpdated_conflict": {
+    "description": "Web en.json \"cardPay.debtNotUpdated.conflict\"."
+  },
+  "cardPay_debtNotUpdated_currency_mismatch": "Your debt plan wasn't updated: the debt is in a different currency from the card.",
+  "@cardPay_debtNotUpdated_currency_mismatch": {
+    "description": "Web en.json \"cardPay.debtNotUpdated.currency-mismatch\"."
+  },
+  "cardPay_debtNotUpdated_invalid_date": "Your debt plan wasn't updated: that date isn't one it can take.",
+  "@cardPay_debtNotUpdated_invalid_date": {
+    "description": "Web en.json \"cardPay.debtNotUpdated.invalid-date\"."
+  },
+  "cardPay_debtNotUpdated_unknown": "Your debt plan wasn't updated.",
+  "@cardPay_debtNotUpdated_unknown": {
+    "description": "Web en.json \"cardPay.debtNotUpdated.unknown\"."
+  },
+  "cardPay_forCard": "{card}: {what}",
+  "@cardPay_forCard": {
+    "description": "Web en.json \"cardPay.forCard\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPay_from": "Paid from",
+  "@cardPay_from": {
+    "description": "Web en.json \"cardPay.from\"."
+  },
+  "cardPay_fromHint": "The money leaves this account and arrives on each card, as one transfer a card. It isn't spending.",
+  "@cardPay_fromHint": {
+    "description": "Web en.json \"cardPay.fromHint\"."
+  },
+  "cardPay_minimum": "Minimum",
+  "@cardPay_minimum": {
+    "description": "Web en.json \"cardPay.minimum\"."
+  },
+  "cardPay_other": "Other amount",
+  "@cardPay_other": {
+    "description": "Web en.json \"cardPay.other\"."
+  },
+  "cardPay_otherAmount": "Amount to pay",
+  "@cardPay_otherAmount": {
+    "description": "Web en.json \"cardPay.otherAmount\"."
+  },
+  "cardPay_owes": "Owes {owed}",
+  "@cardPay_owes": {
+    "description": "Web en.json \"cardPay.owes\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPay_owesNothing": "Nothing owed right now.",
+  "@cardPay_owesNothing": {
+    "description": "Web en.json \"cardPay.owesNothing\"."
+  },
+  "cardPay_paidMany": "Paid {count} cards, {total} in all.",
+  "@cardPay_paidMany": {
+    "description": "Web en.json \"cardPay.paidMany\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPay_paidOne": "Paid {card} {amount}.",
+  "@cardPay_paidOne": {
+    "description": "Web en.json \"cardPay.paidOne\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPay_remove": "Remove",
+  "@cardPay_remove": {
+    "description": "Web en.json \"cardPay.remove\"."
+  },
+  "cardPay_save": "Record payment",
+  "@cardPay_save": {
+    "description": "Web en.json \"cardPay.save\"."
+  },
+  "cardPay_title": "Pay a card",
+  "@cardPay_title": {
+    "description": "Web en.json \"cardPay.title\"."
+  },
+  "cardPay_total": "Total: {total}",
+  "@cardPay_total": {
+    "description": "Web en.json \"cardPay.total\".",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPay_totalPending": "Enter an amount for every card to see the total.",
+  "@cardPay_totalPending": {
+    "description": "Web en.json \"cardPay.totalPending\"."
   },
   "categories_add": "Add a category",
   "@categories_add": {
@@ -2881,9 +3067,39 @@
   "@checkIn_bills_bill": {
     "description": "Web en.json \"checkIn.bills.bill\"."
   },
+  "checkIn_bills_cardMinimum": "The minimum is {minimum}.",
+  "@checkIn_bills_cardMinimum": {
+    "description": "Web en.json \"checkIn.bills.cardMinimum\".",
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "checkIn_bills_cardOwes": "It owes {owed}, due {date}.",
+  "@checkIn_bills_cardOwes": {
+    "description": "Web en.json \"checkIn.bills.cardOwes\".",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "checkIn_bills_date": "Date",
   "@checkIn_bills_date": {
     "description": "Web en.json \"checkIn.bills.date\"."
+  },
+  "checkIn_bills_didYouPay": "Did you pay {name}?",
+  "@checkIn_bills_didYouPay": {
+    "description": "Web en.json \"checkIn.bills.didYouPay\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "checkIn_bills_due": "Due {date}",
   "@checkIn_bills_due": {
@@ -2902,6 +3118,10 @@
   "@checkIn_bills_mapHeading": {
     "description": "Web en.json \"checkIn.bills.mapHeading\"."
   },
+  "checkIn_bills_notYet": "Not yet",
+  "@checkIn_bills_notYet": {
+    "description": "Web en.json \"checkIn.bills.notYet\"."
+  },
   "checkIn_bills_overdue": "Overdue",
   "@checkIn_bills_overdue": {
     "description": "Web en.json \"checkIn.bills.overdue\"."
@@ -2909,6 +3129,10 @@
   "checkIn_bills_paid": "Paid",
   "@checkIn_bills_paid": {
     "description": "Web en.json \"checkIn.bills.paid\"."
+  },
+  "checkIn_bills_payItNow": "Pay it now",
+  "@checkIn_bills_payItNow": {
+    "description": "Web en.json \"checkIn.bills.payItNow\"."
   },
   "checkIn_bills_skipped": "Skipped",
   "@checkIn_bills_skipped": {
@@ -5689,6 +5913,23 @@
   "@debt_history_empty": {
     "description": "Web en.json \"debt.history.empty\"."
   },
+  "debt_history_fromCard": "From a card payment · {account}",
+  "@debt_history_fromCard": {
+    "description": "Web en.json \"debt.history.fromCard\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_history_fromCardLink": "Open the card",
+  "@debt_history_fromCardLink": {
+    "description": "Web en.json \"debt.history.fromCardLink\"."
+  },
+  "debt_history_fromCardUndo": "It belongs to that payment. To undo it, undo the payment on the card's page.",
+  "@debt_history_fromCardUndo": {
+    "description": "Web en.json \"debt.history.fromCardUndo\"."
+  },
   "debt_history_heading": "Payment history",
   "@debt_history_heading": {
     "description": "Web en.json \"debt.history.heading\"."
@@ -7656,6 +7897,10 @@
   "@error_bill_payment_linked": {
     "description": "Web en.json \"error.bill-payment-linked\"."
   },
+  "error_card_has_debt": "This card's balance is already tracked by a debt in your plan, and a second one would count its payments twice. Remove the other debt first.",
+  "@error_card_has_debt": {
+    "description": "Web en.json \"error.card-has-debt\"."
+  },
   "error_card_in_debt_plan": "This card is already in your debt plan.",
   "@error_card_in_debt_plan": {
     "description": "Web en.json \"error.card-in-debt-plan\"."
@@ -7667,6 +7912,10 @@
   "error_card_payment_allocated": "This payment has paid items on a card. Undo it on the card's page instead.",
   "@error_card_payment_allocated": {
     "description": "Web en.json \"error.card-payment-allocated\"."
+  },
+  "error_card_payment_has_effects": "This card payment has already updated your debt plan or marked a bill paid, so its amount and date can't change. Undo it on the card's page and pay again.",
+  "@error_card_payment_has_effects": {
+    "description": "Web en.json \"error.card-payment-has-effects\"."
   },
   "error_charge_rule_limit_reached": "This household has as many bill mappings as it can hold. Unmap one on Budget first.",
   "@error_charge_rule_limit_reached": {
@@ -7711,6 +7960,10 @@
   "error_debt_paid_off": "This debt is paid off, so its terms can't be changed.",
   "@error_debt_paid_off": {
     "description": "Web en.json \"error.debt-paid-off\"."
+  },
+  "error_debt_payment_from_card": "This payment was logged by a card payment. Undo the card payment on the card's page instead.",
+  "@error_debt_payment_from_card": {
+    "description": "Web en.json \"error.debt-payment-from-card\"."
   },
   "error_envelope_limit_reached": "As many envelopes repeat every month as a household can hold. Stop one repeating first.",
   "@error_envelope_limit_reached": {
@@ -8097,9 +8350,17 @@
   "@error_validation_failed": {
     "description": "Web en.json \"error.validation-failed\"."
   },
-  "error_validation_failed_currency_mismatch": "That account is in a different currency. Choose one in your household's currency.",
+  "error_validation_failed_card_count": "A card payment covers one to five cards.",
+  "@error_validation_failed_card_count": {
+    "description": "Web en.json \"error.validation-failed.card-count\"."
+  },
+  "error_validation_failed_currency_mismatch": "Those accounts are in different currencies. Choose an account in the same currency; no exchange rate is guessed.",
   "@error_validation_failed_currency_mismatch": {
     "description": "Web en.json \"error.validation-failed.currency-mismatch\"."
+  },
+  "error_validation_failed_duplicate_card": "Each card can only be in a payment once. Remove the repeat, or add its amounts together.",
+  "@error_validation_failed_duplicate_card": {
+    "description": "Web en.json \"error.validation-failed.duplicate-card\"."
   },
   "error_validation_failed_goal_not_kept_in_an_account": "This goal isn't kept in an account, so there is nowhere to move the money to. Choose the account it is kept in on the goal first.",
   "@error_validation_failed_goal_not_kept_in_an_account": {
@@ -8109,7 +8370,7 @@
   "@error_validation_failed_items_exceed_amount": {
     "description": "Web en.json \"error.validation-failed.items-exceed-amount\"."
   },
-  "error_validation_failed_not_a_card": "Only a credit card has a limit, a statement day, a due day and an APR.",
+  "error_validation_failed_not_a_card": "That account isn't a credit card. Only a card has a limit, a statement day, a due day and an APR, and only a card can be paid this way.",
   "@error_validation_failed_not_a_card": {
     "description": "Web en.json \"error.validation-failed.not-a-card\"."
   },
@@ -8117,9 +8378,17 @@
   "@error_validation_failed_not_a_card_item": {
     "description": "Web en.json \"error.validation-failed.not-a-card-item\"."
   },
+  "error_validation_failed_pay_the_card": "This bill pays off a credit card, so it is paid by paying the card. Use Pay a card on the Transactions page.",
+  "@error_validation_failed_pay_the_card": {
+    "description": "Web en.json \"error.validation-failed.pay-the-card\"."
+  },
   "error_validation_failed_same_account": "A card can't be paid from itself.",
   "@error_validation_failed_same_account": {
     "description": "Web en.json \"error.validation-failed.same-account\"."
+  },
+  "error_validation_failed_source_is_card": "A card can't be paid from a card. Choose a bank or cash account.",
+  "@error_validation_failed_source_is_card": {
+    "description": "Web en.json \"error.validation-failed.source-is-card\"."
   },
   "error_validation_failed_withdrawal": "Money taken out of a goal isn't recorded from an account.",
   "@error_validation_failed_withdrawal": {

@@ -11,6 +11,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/presentation/card_screen.dart' show openCard;
 import 'package:budget_owl/features/assets/presentation/secured_equity_line.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
@@ -1464,7 +1465,20 @@ class _HistoryCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(context.date(p.paidDate), style: text.titleSmall),
-                        Text(context.message(provenanceKey(p.provenance)), style: muted),
+                        if (p.fromCardPayment case final card?) ...[
+                          // Logged by a card payment (#66): it is undone there, not here.
+                          Text(l.debt_history_fromCard(card.fromAccountName ?? ''), style: muted),
+                          Sentence(l.debt_history_fromCardUndo, style: muted),
+                          if (debt.accountId case final cardId?)
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton(
+                                onPressed: () => openCard(context, cardId),
+                                child: Text(l.debt_history_fromCardLink),
+                              ),
+                            ),
+                        ] else
+                          Text(context.message(provenanceKey(p.provenance)), style: muted),
                         Sentence(
                           l.debt_history_split(
                             context.money(p.money(p.interest)),

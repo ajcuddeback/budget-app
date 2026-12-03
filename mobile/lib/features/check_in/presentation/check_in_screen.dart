@@ -7,6 +7,7 @@ import 'package:budget_owl/core/l10n/l10n.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
+import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
@@ -235,6 +236,33 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
 
   /// Bills & Income's sheet, opened on the plan figure. It writes at once, outside the draft, and
   /// the week is read again for the figures it moves.
+  @override
+  bool get canPayCards => _canWrite && _online && !_busy;
+
+  final Set<String> _notYet = {};
+
+  @override
+  Set<String> get notYet => _notYet;
+
+  @override
+  void dismissCard(CardDue due) => setState(() => _notYet.add(due.accountId));
+
+  /// **Pay it now**: the Pay a card sheet on that card. Paying is not an answer, so it writes at
+  /// once, outside the draft; the week is read again so the card drops out of the question and a
+  /// bill it paid out of what is still to pay.
+  @override
+  Future<void> payCard(CardDue due) async {
+    if (!canPayCards) return;
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await showPayACardSheet(context, cardId: due.accountId);
+    if (said == null || !mounted) return;
+    setState(() => _notice = said);
+    await _reread();
+  }
+
   @override
   Future<void> receive(IncomeLine line) async {
     final planned = line.expectedWire;

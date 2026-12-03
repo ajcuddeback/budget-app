@@ -462,6 +462,55 @@ server grew, and each is optional, so a server a release behind draws none of it
 - **Checks.** Unit specs for the models, the sheet and each page; `tools/ui/specs/app/pay-a-card.spec.ts`
   runs on the mock's `payACard` option (`demo`, default `unsupported`; `fixtures/pay-a-card.ts`).
 
+#### As built (phone, #66)
+
+The Flutter half is in, so the ticket is done on server, web and phone. It reads only fields the server
+grew, each optional, so a phone talking to a server a release behind draws none of it. A phone with
+this build relies on the new fields and on `POST /api/card-payments` only once the server has them
+(server first).
+
+- **One sheet, two doors.** `PayACardSheet` (`features/accounts/presentation/pay_a_card_sheet.dart`)
+  is opened from Transactions (top bar, beside **Move money**, for an owner or member when an open
+  card exists) and from the check-in's **Pay it now** on that card. It reads the accounts when it
+  opens, takes each card's minimum from the card page's own cached read (`cardProvider`), posts
+  `POST /api/card-payments` and pops with the toast's sentences, joined by newlines.
+- **The same rules as the web's sheet.** The first row sets the currency, and the other rows and
+  **Paid from** offer only that currency; choosing another first card drops rows in a different one.
+  Quick choices are **Balance** (only while the card owes), **Minimum** (only when the page reports
+  one) and **Other amount**; up to 5 cards; the total shown is for the person to read. Amounts are
+  `Decimal` or the wire string, never `double`; the body carries them as strings. **Paid from**
+  remembers the last account used, per person on this phone (`AccountAction.cardPayment`).
+- **The toast** is `lumpSumNotice` / `payFromNotice` (`features/accounts/domain/card_payment.dart`),
+  the same lines in the same order as the web's `card-payment.models.ts`, from the shared
+  `en.json` keys. **Pay from** on the card's page says them too. Errors map through the generated
+  `error.<code>[.<reason>]` lookup, which already carries `card-count`, `duplicate-card`,
+  `source-is-card`, `not-a-card`, `currency-mismatch`, `pay-the-card`, `card-payment-has-effects`,
+  `card-has-debt` and `debt-payment-from-card`.
+- **An older server.** The route does not exist there, so a `404` from `POST /api/card-payments`
+  is taken to mean it. The sheet says the general not-found sentence and stays open (as the web's
+  does), and **Pay a card** is hidden from Transactions for the rest of that sign-in
+  (`cardPaymentsUnsupportedProvider`, never persisted). A `404` for a card that was removed in the
+  meantime hides it too, until the next sign-in; the card's own **Pay from** is unaffected.
+- **Card page** adds, in its figures, **Next due** (under the due day), **Minimum payment**, **Paid
+  this month** and **Paid last month**, and **Part of a lump sum** under a payment with a `groupId`.
+  **Debt payments** with `fromCardPayment` read *From a card payment · account*, say to undo it on
+  the card's page and offer **Open the card** (the history has never had Edit or Delete on the
+  phone). **Bills** show *Paid by a card payment · date* beside the *Matched automatically* tag.
+- **Check-in**, Bills step: each `cardsDue` is a card with *Did you pay X?*, what it owes and the
+  minimum, **Pay it now** and **Not yet**. *Not yet* is screen state only. The buttons need a role
+  that may write and a reachable server; they are not tied to the draft, because paying a card is
+  not an answer. After paying, the week is read again, so the card drops out of the question.
+- **A viewer** sees all of it and none of the actions. The server refuses the writes regardless.
+- **Layout.** `Screen`'s top-bar actions are a `Wrap`, so two text buttons and the filter wrap
+  beneath the title at large text instead of overflowing.
+- **Checks.** `card_payment_test.dart` (models and toast builder),
+  `pay_a_card_screens_test.dart` (the sheet with one card and a lump sum, currency, refusal,
+  large type, a viewer, an older server, the card's page, **Pay from**'s extras) and
+  `pay_a_card_markers_test.dart` (check-in question, debt payment, bill). Goldens:
+  `pay_a_card_golden_test.dart`, and the Transactions goldens whose top bar gained the action.
+  `POST /api/card-payments` is hand-written in `test/support/pay_a_card_shape.dart` (the backend's
+  fixture generator has not been taught it), so a test reads the body the phone sent.
+
 ## Planned and unplanned spending
 
 - A spending transaction is **planned** when it is linked to an envelope entry, a bill occurrence,

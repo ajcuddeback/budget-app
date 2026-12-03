@@ -36,6 +36,19 @@ abstract interface class CheckInActions {
 
   void allocate(Choice choice);
 
+  /// Whether **Pay it now** and **Not yet** are offered: a role that may write, online, and
+  /// nothing else being saved. Not tied to the draft: paying a card is not an answer (#66).
+  bool get canPayCards;
+
+  /// The cards the person said *Not yet* to, for as long as this screen is open. Nothing is
+  /// stored: the question comes back next week if it still applies.
+  Set<String> get notYet;
+
+  /// Opens **Pay a card** on [due]'s card.
+  void payCard(CardDue due);
+
+  void dismissCard(CardDue due);
+
   void finish();
 
   void discard();
@@ -330,9 +343,52 @@ class StepSection extends StatelessWidget {
             ),
           ),
         ),
+      for (final due in step.cardsDue ?? const <CardDue>[])
+        if (!actions.notYet.contains(due.accountId)) _cardQuestion(context, due),
       if (step.stillToPay case final still?)
         InfoCard(title: l.checkIn_bills_stillToPay, amount: still),
     ];
+  }
+
+  /// *"Did you pay Amex?"* (#66): a question to pay, never one the week waits on.
+  Widget _cardQuestion(BuildContext context, CardDue due) {
+    final l = context.l10n;
+    final minimum = due.minimumPayment;
+    return InfoCard(
+      title: l.checkIn_bills_didYouPay(due.name),
+      lines: [
+        [
+          l.checkIn_bills_cardOwes(context.money(due.owed), context.date(due.dueDate)),
+          if (minimum != null) l.checkIn_bills_cardMinimum(context.money(minimum)),
+        ].join(' '),
+      ],
+      action: actions.canPayCards
+          ? Wrap(
+              spacing: SpaceTokens.s2,
+              runSpacing: SpaceTokens.s1,
+              children: [
+                Semantics(
+                  label: '${l.checkIn_bills_payItNow} ${due.name}',
+                  excludeSemantics: true,
+                  button: true,
+                  child: FilledButton(
+                    onPressed: () => actions.payCard(due),
+                    child: Text(l.checkIn_bills_payItNow),
+                  ),
+                ),
+                Semantics(
+                  label: '${l.checkIn_bills_notYet} ${due.name}',
+                  excludeSemantics: true,
+                  button: true,
+                  child: OutlinedButton(
+                    onPressed: () => actions.dismissCard(due),
+                    child: Text(l.checkIn_bills_notYet),
+                  ),
+                ),
+              ],
+            )
+          : null,
+    );
   }
 
   // -------------------------------------------------------------------------- 4 · next week

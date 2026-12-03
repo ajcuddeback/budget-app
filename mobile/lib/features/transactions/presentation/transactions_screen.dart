@@ -11,6 +11,9 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/data/accounts.dart';
+import 'package:budget_owl/features/accounts/data/cards.dart' show cardPaymentsUnsupportedProvider;
+import 'package:budget_owl/features/accounts/domain/card_payment.dart' show isOpenCard;
+import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/transactions/data/transactions_repository.dart';
 import 'package:budget_owl/features/transactions/domain/transaction.dart';
@@ -275,6 +278,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 : () => setState(() => _actionError = writesOffNow(context, ref)),
             style: online ? null : TextButton.styleFrom(foregroundColor: c.muted),
             child: Text(l.transfers_move),
+          ),
+        // One account's money into one to five cards: still a transfer, never spending (#66). Not
+        // offered on a server that has no such route; the server authorizes either way.
+        if (canWrite && accounts.any(isOpenCard) && !ref.watch(cardPaymentsUnsupportedProvider))
+          TextButton(
+            onPressed: online
+                ? () async => _said(await showPayACardSheet(context))
+                : () => setState(() => _actionError = writesOffNow(context, ref)),
+            style: online ? null : TextButton.styleFrom(foregroundColor: c.muted),
+            child: Text(l.cardPay_action),
           ),
         IconButton(
           tooltip: l.transactions_filterButton,
