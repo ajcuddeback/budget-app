@@ -7593,6 +7593,10 @@
   "@error_debt_balance_from_account": {
     "description": "Web en.json \"error.debt-balance-from-account\"."
   },
+  "error_debt_paid_off": "This debt is paid off, so its terms can't be changed.",
+  "@error_debt_paid_off": {
+    "description": "Web en.json \"error.debt-paid-off\"."
+  },
   "error_envelope_limit_reached": "As many envelopes repeat every month as a household can hold. Stop one repeating first.",
   "@error_envelope_limit_reached": {
     "description": "Web en.json \"error.envelope-limit-reached\"."
@@ -7889,6 +7893,10 @@
   "error_stale_version": "Somebody else changed this while you were editing it. Nothing has been saved.",
   "@error_stale_version": {
     "description": "Web en.json \"error.stale-version\"."
+  },
+  "error_terms_first_row_required": "The first terms have always applied, so they stay. Remove a later change instead.",
+  "@error_terms_first_row_required": {
+    "description": "Web en.json \"error.terms-first-row-required\"."
   },
   "error_transaction_recorded_by_bill": "A bill payment recorded this transaction, so it already counts as that bill. It can't go in an envelope as well.",
   "@error_transaction_recorded_by_bill": {
@@ -11310,6 +11318,242 @@
   "signOut_incomplete": "This phone couldn't finish signing out. Try again, or remove Budget Owl from the phone.",
   "@signOut_incomplete": {
     "description": "Mobile only (l10n/mobile.en.json \"signOut.incomplete\")."
+  },
+  "terms_bill_changesFrom": "Changes from {date}",
+  "@terms_bill_changesFrom": {
+    "description": "Web en.json \"terms.bill.changesFrom\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_bill_fixed": "no longer varies",
+  "@terms_bill_fixed": {
+    "description": "Web en.json \"terms.bill.fixed\"."
+  },
+  "terms_bill_fromInvalid": "Choose a date from 1900 on.",
+  "@terms_bill_fromInvalid": {
+    "description": "Web en.json \"terms.bill.fromInvalid\"."
+  },
+  "terms_bill_fromWhen": "From when?",
+  "@terms_bill_fromWhen": {
+    "description": "Web en.json \"terms.bill.fromWhen\"."
+  },
+  "terms_bill_fromWhenHint": "Due dates before this keep the amount they had. An earlier date is fine.",
+  "@terms_bill_fromWhenHint": {
+    "description": "Web en.json \"terms.bill.fromWhenHint\"."
+  },
+  "terms_bill_heading": "Amount history",
+  "@terms_bill_heading": {
+    "description": "Web en.json \"terms.bill.heading\"."
+  },
+  "terms_bill_lede": "Each change applies from its date. Due dates before it keep the amount they had.",
+  "@terms_bill_lede": {
+    "description": "Web en.json \"terms.bill.lede\"."
+  },
+  "terms_bill_open": "Amount history",
+  "@terms_bill_open": {
+    "description": "Web en.json \"terms.bill.open\"."
+  },
+  "terms_bill_removeBody": "The amount goes back to what the row before it said. Payments you have already recorded are not touched.",
+  "@terms_bill_removeBody": {
+    "description": "Web en.json \"terms.bill.removeBody\"."
+  },
+  "terms_bill_removeTitle": "Remove this change?",
+  "@terms_bill_removeTitle": {
+    "description": "Web en.json \"terms.bill.removeTitle\"."
+  },
+  "terms_bill_toleranceChange": "varies by {from} → {to}",
+  "@terms_bill_toleranceChange": {
+    "description": "Web en.json \"terms.bill.toleranceChange\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_bill_varies": "varies by {tolerance}",
+  "@terms_bill_varies": {
+    "description": "Web en.json \"terms.bill.varies\".",
+    "placeholders": {
+      "tolerance": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_change": "{from} → {to}",
+  "@terms_change": {
+    "description": "Web en.json \"terms.change\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_debt_changesFrom": "Changes from {month}",
+  "@terms_debt_changesFrom": {
+    "description": "Web en.json \"terms.debt.changesFrom\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_debt_fromInvalid": "Choose a month from 1900 on.",
+  "@terms_debt_fromInvalid": {
+    "description": "Web en.json \"terms.debt.fromInvalid\"."
+  },
+  "terms_debt_fromWhich": "From which month?",
+  "@terms_debt_fromWhich": {
+    "description": "Web en.json \"terms.debt.fromWhich\"."
+  },
+  "terms_debt_fromWhichHint": "Months before this keep the terms they had. An earlier month is fine.",
+  "@terms_debt_fromWhichHint": {
+    "description": "Web en.json \"terms.debt.fromWhichHint\"."
+  },
+  "terms_debt_heading": "Changes over time",
+  "@terms_debt_heading": {
+    "description": "Web en.json \"terms.debt.heading\"."
+  },
+  "terms_debt_lede": "Each change applies from its month. Earlier months keep the terms they had.",
+  "@terms_debt_lede": {
+    "description": "Web en.json \"terms.debt.lede\"."
+  },
+  "terms_debt_paidOff": "This debt is paid off, so its history is kept as it is.",
+  "@terms_debt_paidOff": {
+    "description": "Web en.json \"terms.debt.paidOff\"."
+  },
+  "terms_debt_removeBody": "The terms go back to what the row before it said. Payments you have already logged are not touched.",
+  "@terms_debt_removeBody": {
+    "description": "Web en.json \"terms.debt.removeBody\"."
+  },
+  "terms_debt_removeTitle": "Remove this change?",
+  "@terms_debt_removeTitle": {
+    "description": "Web en.json \"terms.debt.removeTitle\"."
+  },
+  "terms_field_apr": "rate",
+  "@terms_field_apr": {
+    "description": "Web en.json \"terms.field.apr\"."
+  },
+  "terms_field_escrow": "escrow",
+  "@terms_field_escrow": {
+    "description": "Web en.json \"terms.field.escrow\"."
+  },
+  "terms_field_extra": "extra a month",
+  "@terms_field_extra": {
+    "description": "Web en.json \"terms.field.extra\"."
+  },
+  "terms_field_fees": "fees",
+  "@terms_field_fees": {
+    "description": "Web en.json \"terms.field.fees\"."
+  },
+  "terms_field_insurance": "insurance",
+  "@terms_field_insurance": {
+    "description": "Web en.json \"terms.field.insurance\"."
+  },
+  "terms_field_minimum": "minimum",
+  "@terms_field_minimum": {
+    "description": "Web en.json \"terms.field.minimum\"."
+  },
+  "terms_field_monthsLeft": "months left",
+  "@terms_field_monthsLeft": {
+    "description": "Web en.json \"terms.field.monthsLeft\"."
+  },
+  "terms_field_originalTerm": "original term",
+  "@terms_field_originalTerm": {
+    "description": "Web en.json \"terms.field.originalTerm\"."
+  },
+  "terms_field_payment": "payment",
+  "@terms_field_payment": {
+    "description": "Web en.json \"terms.field.payment\"."
+  },
+  "terms_field_payoffMonth": "payoff month",
+  "@terms_field_payoffMonth": {
+    "description": "Web en.json \"terms.field.payoffMonth\"."
+  },
+  "terms_fromDate": "From {date}",
+  "@terms_fromDate": {
+    "description": "Web en.json \"terms.fromDate\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_fromStart": "From the start",
+  "@terms_fromStart": {
+    "description": "Web en.json \"terms.fromStart\"."
+  },
+  "terms_historyOpen": "Amount history for {name}",
+  "@terms_historyOpen": {
+    "description": "Mobile only (l10n/mobile.en.json \"terms.historyOpen\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_none": "none",
+  "@terms_none": {
+    "description": "Web en.json \"terms.none\"."
+  },
+  "terms_none_yet": "Nothing has changed yet.",
+  "@terms_none_yet": {
+    "description": "Web en.json \"terms.none.yet\"."
+  },
+  "terms_remove": "Remove",
+  "@terms_remove": {
+    "description": "Web en.json \"terms.remove\"."
+  },
+  "terms_removeLabel": "Remove the change — {from}",
+  "@terms_removeLabel": {
+    "description": "Web en.json \"terms.removeLabel\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_removed": "Change removed.",
+  "@terms_removed": {
+    "description": "Web en.json \"terms.removed\"."
+  },
+  "terms_solved": "worked out",
+  "@terms_solved": {
+    "description": "Web en.json \"terms.solved\"."
+  },
+  "terms_unavailable": "This server does not keep a history of changes.",
+  "@terms_unavailable": {
+    "description": "Web en.json \"terms.unavailable\"."
+  },
+  "terms_value_months": "{count} months",
+  "@terms_value_months": {
+    "description": "Web en.json \"terms.value.months\".",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_value_rate": "{rate}%",
+  "@terms_value_rate": {
+    "description": "Web en.json \"terms.value.rate\".",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "terms_year": "Year",
+  "@terms_year": {
+    "description": "Mobile only (l10n/mobile.en.json \"terms.year\")."
   },
   "theme_toDark": "Switch to dark theme",
   "@theme_toDark": {

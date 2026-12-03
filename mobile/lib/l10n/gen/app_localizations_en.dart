@@ -4932,6 +4932,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.';
 
   @override
+  String get error_debt_paid_off => 'This debt is paid off, so its terms can\'t be changed.';
+
+  @override
   String get error_envelope_limit_reached =>
       'As many envelopes repeat every month as a household can hold. Stop one repeating first.';
 
@@ -5187,6 +5190,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_stale_version =>
       'Somebody else changed this while you were editing it. Nothing has been saved.';
+
+  @override
+  String get error_terms_first_row_required =>
+      'The first terms have always applied, so they stay. Remove a later change instead.';
 
   @override
   String get error_transaction_recorded_by_bill =>
@@ -7446,6 +7453,167 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signOut_incomplete =>
       'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.';
+
+  @override
+  String terms_bill_changesFrom(String date) {
+    return 'Changes from $date';
+  }
+
+  @override
+  String get terms_bill_fixed => 'no longer varies';
+
+  @override
+  String get terms_bill_fromInvalid => 'Choose a date from 1900 on.';
+
+  @override
+  String get terms_bill_fromWhen => 'From when?';
+
+  @override
+  String get terms_bill_fromWhenHint =>
+      'Due dates before this keep the amount they had. An earlier date is fine.';
+
+  @override
+  String get terms_bill_heading => 'Amount history';
+
+  @override
+  String get terms_bill_lede =>
+      'Each change applies from its date. Due dates before it keep the amount they had.';
+
+  @override
+  String get terms_bill_open => 'Amount history';
+
+  @override
+  String get terms_bill_removeBody =>
+      'The amount goes back to what the row before it said. Payments you have already recorded are not touched.';
+
+  @override
+  String get terms_bill_removeTitle => 'Remove this change?';
+
+  @override
+  String terms_bill_toleranceChange(String from, String to) {
+    return 'varies by $from → $to';
+  }
+
+  @override
+  String terms_bill_varies(String tolerance) {
+    return 'varies by $tolerance';
+  }
+
+  @override
+  String terms_change(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String terms_debt_changesFrom(String month) {
+    return 'Changes from $month';
+  }
+
+  @override
+  String get terms_debt_fromInvalid => 'Choose a month from 1900 on.';
+
+  @override
+  String get terms_debt_fromWhich => 'From which month?';
+
+  @override
+  String get terms_debt_fromWhichHint =>
+      'Months before this keep the terms they had. An earlier month is fine.';
+
+  @override
+  String get terms_debt_heading => 'Changes over time';
+
+  @override
+  String get terms_debt_lede =>
+      'Each change applies from its month. Earlier months keep the terms they had.';
+
+  @override
+  String get terms_debt_paidOff => 'This debt is paid off, so its history is kept as it is.';
+
+  @override
+  String get terms_debt_removeBody =>
+      'The terms go back to what the row before it said. Payments you have already logged are not touched.';
+
+  @override
+  String get terms_debt_removeTitle => 'Remove this change?';
+
+  @override
+  String get terms_field_apr => 'rate';
+
+  @override
+  String get terms_field_escrow => 'escrow';
+
+  @override
+  String get terms_field_extra => 'extra a month';
+
+  @override
+  String get terms_field_fees => 'fees';
+
+  @override
+  String get terms_field_insurance => 'insurance';
+
+  @override
+  String get terms_field_minimum => 'minimum';
+
+  @override
+  String get terms_field_monthsLeft => 'months left';
+
+  @override
+  String get terms_field_originalTerm => 'original term';
+
+  @override
+  String get terms_field_payment => 'payment';
+
+  @override
+  String get terms_field_payoffMonth => 'payoff month';
+
+  @override
+  String terms_fromDate(String date) {
+    return 'From $date';
+  }
+
+  @override
+  String get terms_fromStart => 'From the start';
+
+  @override
+  String terms_historyOpen(String name) {
+    return 'Amount history for $name';
+  }
+
+  @override
+  String get terms_none => 'none';
+
+  @override
+  String get terms_none_yet => 'Nothing has changed yet.';
+
+  @override
+  String get terms_remove => 'Remove';
+
+  @override
+  String terms_removeLabel(String from) {
+    return 'Remove the change — $from';
+  }
+
+  @override
+  String get terms_removed => 'Change removed.';
+
+  @override
+  String get terms_solved => 'worked out';
+
+  @override
+  String get terms_unavailable => 'This server does not keep a history of changes.';
+
+  @override
+  String terms_value_months(String count) {
+    return '$count months';
+  }
+
+  @override
+  String terms_value_rate(String rate) {
+    return '$rate%';
+  }
+
+  @override
+  String get terms_year => 'Year';
 
   @override
   String get theme_toDark => 'Switch to dark theme';

@@ -10,12 +10,15 @@ import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/detail_view.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
+import 'package:budget_owl/features/debt/domain/terms.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/shared/figures.dart';
+import 'package:budget_owl/shared/widgets/month_picker.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/validation.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,6 +31,8 @@ import 'package:material_ui/material_ui.dart';
 /// - **The rate can be handed back to the solver**, on an edit only: an explicit `null` when it was
 ///   entered, nothing at all when it is already solved.
 /// - **A new debt must name its rate**, and an account-linked debt takes the account's currency.
+/// - **Changed terms ask "From which month?"** (ADR-0056), defaulting to this month, and the month
+///   travels only beside a change to a dated field. Earlier months keep the terms they had.
 class DebtSheet extends ConsumerStatefulWidget {
   const DebtSheet({
     required this.accounts,
@@ -80,6 +85,25 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
   AppError? _error;
   bool _busy = false;
 
+  /// "From which month?": this month unless somebody says otherwise (ADR-0056).
+  late YearMonth _effectiveMonth = _thisMonth;
+  Set<String> _refused = const {};
+
+  YearMonth get _thisMonth => YearMonth.of(CalendarDate.of(ref.read(clockProvider)()));
+
+  @override
+  void initState() {
+    super.initState();
+    // The question appears as soon as a typed figure differs from the debt's own.
+    for (final c in [_apr, _minimum, _extra, _term]) {
+      c.addListener(_typed);
+    }
+  }
+
+  void _typed() {
+    if (mounted && _editing) setState(() {});
+  }
+
   bool get _editing => widget.debt != null;
 
   /// A card or a line of credit: a balance that can go up again, with no term to check.
@@ -114,33 +138,97 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
     if (picked != null) setState(() => _balanceDate = CalendarDate.of(picked));
   }
 
+  DebtForm _current() => DebtForm(
+    name: _name.text,
+    type: _type,
+    servicer: _servicer.text,
+    currency: _accountId == null ? _currency.text : '',
+    balance: _balance.text,
+    balanceDate: _balanceDate,
+    apr: _aprSolved ? '' : _apr.text,
+    aprSolved: _aprSolved,
+    minimumPayment: _minimum.text,
+    originalBalance: _original.text,
+    accountId: _accountId,
+    billId: _billId,
+    payUrl: _payUrl.text,
+    extraPerMonth: _extra.text,
+    // A revolving balance has no original term: the field is not offered, and nothing is sent.
+    originalTermMonths: _revolving ? _initial.originalTermMonths : _term.text,
+    noRollOver: _noRollOver,
+    effectiveMonth: _effectiveMonth,
+  );
+
+  /// Whether the form changes a field a debt dates — the rate, the minimum, the extra, the term.
+  /// Worked out from the patch the form would send, so the question is asked exactly when its
+  /// answer would be sent. Never on a new debt: its first terms have no earlier month to keep.
+  bool get _asksFromWhich {
+    final debt = widget.debt;
+    return debt != null && debtPatchChangesTerms(debtPatch(debt, _current()));
+  }
+
+  Future<void> _pickMonth() async {
+    final picked = await pickTermsMonth(
+      context,
+      initial: _effectiveMonth,
+      now: _thisMonth,
+      title: context.l10n.terms_debt_fromWhich,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _effectiveMonth = picked;
+        _refused = _refused.difference({'effectiveMonth'});
+      });
+      _form.currentState?.validate();
+    }
+  }
+
+  String? _monthProblem() {
+    if (!_asksFromWhich) return null;
+    if (_refused.contains('effectiveMonth') || _effectiveMonth < earliestTermsMonth) {
+      return context.l10n.terms_debt_fromInvalid;
+    }
+    return null;
+  }
+
+  Widget _monthField(BuildContext context) {
+    final l = context.l10n;
+    return FormField<YearMonth>(
+      // Keyed, as the bill's date is: the error banner can be inserted above the fields.
+      key: const ValueKey('debt-effective-month'),
+      validator: (_) => _monthProblem(),
+      builder: (field) => Semantics(
+        button: true,
+        label: l.terms_debt_fromWhich,
+        child: InkWell(
+          onTap: _busy ? null : _pickMonth,
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: l.terms_debt_fromWhich,
+              helperText: l.terms_debt_fromWhichHint,
+              helperMaxLines: 3,
+              // Also read from the state: a field scrolled out of a long sheet loses its own error.
+              errorText:
+                  field.errorText ?? (_refused.contains('effectiveMonth') ? _monthProblem() : null),
+              suffixIcon: const Icon(Icons.calendar_month_outlined),
+            ),
+            child: Text(_effectiveMonth.long(context.localeName)),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _save() async {
     // Trimmed before it is checked, so a name of nothing but spaces is caught here.
     _name.text = _name.text.trim();
     if (!(_form.currentState?.validate() ?? false)) return;
     final l = context.l10n;
-    final form = DebtForm(
-      name: _name.text,
-      type: _type,
-      servicer: _servicer.text,
-      currency: _accountId == null ? _currency.text : '',
-      balance: _balance.text,
-      balanceDate: _balanceDate,
-      apr: _aprSolved ? '' : _apr.text,
-      aprSolved: _aprSolved,
-      minimumPayment: _minimum.text,
-      originalBalance: _original.text,
-      accountId: _accountId,
-      billId: _billId,
-      payUrl: _payUrl.text,
-      extraPerMonth: _extra.text,
-      // A revolving balance has no original term: the field is not offered, and nothing is sent.
-      originalTermMonths: _revolving ? _initial.originalTermMonths : _term.text,
-      noRollOver: _noRollOver,
-    );
+    final form = _current();
     setState(() {
       _busy = true;
       _error = null;
+      _refused = const {};
     });
     try {
       final writer = ref.read(debtWriterProvider);
@@ -160,7 +248,13 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
       }
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() {
+          _error = error;
+          _refused = error.fields.toSet();
+        });
+        _form.currentState?.validate();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -443,6 +537,7 @@ class _DebtSheetState extends ConsumerState<DebtSheet> {
           onChanged: (on) => setState(() => _noRollOver = on ?? false),
         ),
         fieldGap,
+        if (_asksFromWhich) ...[_monthField(context), fieldGap],
         FilledButton(
           onPressed: _busy || !online ? null : _save,
           child: Text(_busy ? l.common_saving : l.common_save),

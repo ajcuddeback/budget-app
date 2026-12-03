@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/bills/domain/terms.dart' show billPatchChangesAmount;
 
 /// The request bodies Bills & income sends, built exactly as the web's `bill-patch.ts` builds them.
 ///
@@ -110,7 +111,13 @@ final class BillForm {
     this.paidFromAccountId,
     this.debt,
     this.payUrl = '',
+    this.effectiveFrom,
   });
+
+  /// "From when?": the first due date a changed amount applies to (ADR-0056). Sent only beside a
+  /// change to a dated field, because the server refuses a date with nothing to date; null sends
+  /// nothing, which the server reads as today.
+  final CalendarDate? effectiveFrom;
 
   /// "Where to pay", `''` for none.
   final String payUrl;
@@ -218,6 +225,11 @@ Map<String, Object?> billPatch(Bill original, BillForm form) {
   if (payUrl != original.payUrl) patch['payUrl'] = payUrl;
   // Only for a bill that pays off no debt yet: a linked one names its debt instead.
   if (form.debt != null && original.debtId == null) patch['paysOffDebt'] = form.debt!.body;
+  // "From when?" travels only with a change to a dated field: a stale date left in a hidden
+  // control must never reach the body, because the server answers 400 to one with nothing to date.
+  if (billPatchChangesAmount(patch) && form.effectiveFrom != null) {
+    patch['effectiveFrom'] = form.effectiveFrom!.iso;
+  }
   return patch;
 }
 

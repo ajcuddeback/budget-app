@@ -19,6 +19,7 @@ import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/detail_view.dart';
 import 'package:budget_owl/features/debt/domain/history.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
+import 'package:budget_owl/features/debt/domain/terms.dart';
 import 'package:budget_owl/features/debt/presentation/confirm_estimate_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/features/debt/presentation/debt_plan_screen.dart' show beforeAfterCharts;
@@ -34,6 +35,7 @@ import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/terms_history_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,6 +67,9 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
 
   /// A refused remove, said beside the list: the confirm dialog has no room for a sentence.
   AppError? _keptError;
+
+  /// A refused removal of a change of terms, said beside the list (ADR-0056).
+  AppError? _termsError;
 
   bool _offline() {
     if (canWriteNowFrom(ref)) return false;
@@ -124,6 +129,32 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
       if (mounted) setState(() => _keptError = error);
+    }
+  }
+
+  /// Asks first, then removes one change of terms by its own id. The terms fall back to the row
+  /// before it. A refusal (the first row, a paid-off debt) is said beside the list.
+  Future<void> _removeTerms(Debt debt, String termsId) async {
+    if (_offline()) return;
+    final l = context.l10n;
+    final sure = await confirmAction(
+      context,
+      heading: l.terms_debt_removeTitle,
+      message: l.terms_debt_removeBody,
+      action: l.terms_remove,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
+    setState(() {
+      _termsError = null;
+      _notice = null;
+    });
+    try {
+      await ref.read(debtWriterProvider).removeTerms(debt, termsId);
+      _said(l.terms_removed);
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _termsError = error);
     }
   }
 
@@ -207,6 +238,10 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
           onConfirm: () => _confirm(data.detail.debt),
           onAddStatement: () => _addStatement(data.detail.debt),
           onRemoveStatement: (kept) => _removeStatement(data.detail.debt, kept),
+          onRemoveTerms: (id) => _removeTerms(data.detail.debt, id),
+          termsErrorText: _termsError == null
+              ? null
+              : writeErrorText(context, ref.watch(reachabilityProvider), _termsError!),
           keptErrorText: _keptError == null
               ? null
               : writeErrorText(context, ref.watch(reachabilityProvider), _keptError!),
@@ -235,7 +270,9 @@ class _DetailBody extends ConsumerWidget {
     required this.onConfirm,
     required this.onAddStatement,
     required this.onRemoveStatement,
+    required this.onRemoveTerms,
     required this.keptErrorText,
+    required this.termsErrorText,
   });
 
   final DebtDetail detail;
@@ -252,7 +289,9 @@ class _DetailBody extends ConsumerWidget {
   final VoidCallback onConfirm;
   final VoidCallback onAddStatement;
   final void Function(KeptBalance kept) onRemoveStatement;
+  final void Function(String termsId) onRemoveTerms;
   final String? keptErrorText;
+  final String? termsErrorText;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -336,6 +375,14 @@ class _DetailBody extends ConsumerWidget {
             textDirection: context.amountDirection,
           ),
         ),
+        // A change already scheduled (ADR-0056); the terms below are today's.
+        if (debt.nextTermsChange != null)
+          Gutter(
+            child: Text(
+              l.terms_debt_changesFrom(f.month(debt.nextTermsChange)),
+              style: text.bodySmall?.copyWith(color: c.muted),
+            ),
+          ),
         _DebtTabBar(
           tabs: tabs,
           selected: selected,
@@ -411,6 +458,17 @@ class _DetailBody extends ConsumerWidget {
           DebtTab.terms => [
             _TermsCard(debt: debt, f: f),
             if (debt.billPayment != null) _SplitCard(debt: debt, canWrite: canWrite, f: f),
+            // Its own read, and never a reason to fail the page: a server a release behind has
+            // none, and then the card is simply absent.
+            if (_termsOf(ref.watch(debtTermsProvider(debt.id))) case final List<DebtTermsRow> rows)
+              _ChangesOverTimeCard(
+                debt: debt,
+                rows: rows,
+                canWrite: canWrite,
+                errorText: termsErrorText,
+                f: f,
+                onRemove: onRemoveTerms,
+              ),
           ],
         },
       ],
@@ -421,6 +479,11 @@ class _DetailBody extends ConsumerWidget {
 /// The kept balances to show, or null: a release behind (404), or a read that failed with nothing
 /// cached. A stale copy is still shown — the debt page above it is labelled when its own is.
 KeptBalancePage? _keptOf(Snapshot<KeptBalancePage> snapshot) =>
+    snapshot.error?.status == 404 ? null : snapshot.data;
+
+/// The history of terms to show, or null: a release behind (404), or a read that failed with
+/// nothing cached. A stale copy is still shown.
+List<DebtTermsRow>? _termsOf(Snapshot<List<DebtTermsRow>> snapshot) =>
     snapshot.error?.status == 404 ? null : snapshot.data;
 
 /// The sections of one debt (#59). The name is what `?tab=` carries.
@@ -928,6 +991,52 @@ class _OverTimeCard extends StatelessWidget {
         ],
         // Kinder than reality — said only where that line was drawn.
         if (drawn > 1) CardNote(l.debt_chart_atMinimumNote),
+      ],
+    );
+  }
+}
+
+/// *Changes over time* (ADR-0056): each change of terms, newest first, saying only what moved.
+/// **Remove** is for a household member who can write, and not on a paid-off debt, whose terms the
+/// server leaves alone (`debt-paid-off`) — the card says so instead. The server enforces both.
+class _ChangesOverTimeCard extends StatelessWidget {
+  const _ChangesOverTimeCard({
+    required this.debt,
+    required this.rows,
+    required this.canWrite,
+    required this.errorText,
+    required this.f,
+    required this.onRemove,
+  });
+
+  final Debt debt;
+  final List<DebtTermsRow> rows;
+  final bool canWrite;
+  final String? errorText;
+  final Formats f;
+  final void Function(String termsId) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final failure = errorText;
+    return PlanCard(
+      title: l.terms_debt_heading,
+      children: [
+        CardNote(l.terms_debt_lede),
+        if (failure != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: failure),
+          ),
+        if (debt.paidOff && canWrite) CardNote(l.terms_debt_paidOff),
+        TermsHistoryList(
+          rows: debtTermsHistory(rows, f),
+          label: l.terms_debt_heading,
+          canRemove: canWrite && !debt.paidOff,
+          onRemove: onRemove,
+        ),
+        if (rows.length < 2) CardNote(l.terms_none_yet),
       ],
     );
   }

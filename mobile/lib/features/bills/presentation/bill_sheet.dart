@@ -1,4 +1,5 @@
 import 'package:budget_owl/core/cache/cached_resource.dart';
+import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
 import 'package:budget_owl/core/l10n/l10n.dart';
@@ -7,14 +8,17 @@ import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/domain/terms.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
 import 'package:budget_owl/features/debt/data/debt_repository.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/widgets/pay_link.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/widgets/terms_history_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +28,9 @@ import 'package:material_ui/material_ui.dart';
 /// - **Changing the schedule's kind clears the parameters that stopped applying.**
 /// - **A tolerance appears only when the amount varies**, and the two are sent together.
 /// - **An edit sends only what changed**; an untouched sheet sends nothing.
+/// - **A changed amount asks "From when?"** (ADR-0056), defaulting to today, and the date travels
+///   only beside that change. **Amount history** lists what the amount has been, newest first, and
+///   removes a later change after a confirm — the server keeps the first row.
 class BillSheet extends ConsumerStatefulWidget {
   const BillSheet({
     required this.categories,
@@ -73,6 +80,10 @@ class _BillSheetState extends ConsumerState<BillSheet> {
   AppError? _error;
   bool _busy = false;
 
+  /// "From when?": today unless somebody says otherwise (ADR-0056).
+  late CalendarDate _effectiveFrom = CalendarDate.of(ref.read(clockProvider)());
+  Set<String> _refused = const {};
+
   @override
   void dispose() {
     _name.dispose();
@@ -97,24 +108,149 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     false => BillDebtForm.link(_debtId!),
   };
 
-  Future<void> _save() async {
-    if (!(_form.currentState?.validate() ?? false)) return;
-    final l = context.l10n;
-    final form = BillForm(
-      name: _name.text,
-      expectedAmount: _amount.text,
-      schedule: _schedule,
-      categoryId: _categoryId,
-      amountVaries: _varies,
-      tolerance: _varies ? _tolerance.text : '',
-      startDate: _startDate,
-      paidFromAccountId: _paidFrom,
-      debt: _debt,
-      payUrl: _payUrl.text,
+  BillForm _current({required bool withDebt}) => BillForm(
+    name: _name.text,
+    expectedAmount: _amount.text,
+    schedule: _schedule,
+    categoryId: _categoryId,
+    amountVaries: _varies,
+    tolerance: _varies ? _tolerance.text : '',
+    startDate: _startDate,
+    paidFromAccountId: _paidFrom,
+    debt: withDebt ? _debt : null,
+    payUrl: _payUrl.text,
+    effectiveFrom: _effectiveFrom,
+  );
+
+  /// Whether the form changes a field a bill dates — the amount, or whether and by how much it
+  /// varies. Worked out from the patch the form would send, so the question is asked exactly when
+  /// its answer would be sent. Never on a new bill, whose first amount has no earlier date to keep.
+  bool get _asksFromWhen {
+    final bill = widget.bill;
+    return bill != null && billPatchChangesAmount(billPatch(bill, _current(withDebt: false)));
+  }
+
+  Future<void> _pickFrom() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _effectiveFrom.forPicker,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100, 12, 31),
     );
+    if (picked != null) {
+      setState(() {
+        _effectiveFrom = CalendarDate.of(picked);
+        _refused = _refused.difference({'effectiveFrom'});
+      });
+      _form.currentState?.validate();
+    }
+  }
+
+  String? _fromProblem() {
+    if (!_asksFromWhen) return null;
+    if (_refused.contains('effectiveFrom') || _effectiveFrom.year < 1900) {
+      return context.l10n.terms_bill_fromInvalid;
+    }
+    return null;
+  }
+
+  /// Asks, then removes one change of amount by its own id. The amount falls back to the row before
+  /// it, so the sheet closes and the screen re-reads rather than showing a form for an amount that
+  /// is no longer the bill's. A refusal is said at the top of the sheet.
+  Future<void> _removeTerms(String termsId) async {
+    final bill = widget.bill;
+    if (bill == null || _busy) return;
+    final l = context.l10n;
+    if (!canWriteNow(ref)) {
+      setState(() => _error = const AppError.offline());
+      return;
+    }
+    final sure = await confirmAction(
+      context,
+      heading: l.terms_bill_removeTitle,
+      message: l.terms_bill_removeBody,
+      action: l.terms_remove,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
     setState(() {
       _busy = true;
       _error = null;
+    });
+    try {
+      await ref.read(billsWriterProvider).removeTerms(bill.id, termsId);
+      if (mounted) Navigator.of(context).pop(l.terms_removed);
+    } on AppError catch (error) {
+      if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// *Amount history*, once there is more than the starting amount to say. Absent for a new bill
+  /// and for a server a release behind (404), which is no error.
+  List<Widget> _history(BuildContext context) {
+    final bill = widget.bill;
+    if (bill == null) return const [];
+    final snapshot = ref.watch(billTermsProvider(bill.id));
+    final rows = snapshot.error?.status == 404 ? null : snapshot.data;
+    if (rows == null || rows.length < 2) return const [];
+    final l = context.l10n;
+    return [
+      fieldGap,
+      Semantics(
+        header: true,
+        child: Text(l.terms_bill_heading, style: Theme.of(context).textTheme.titleSmall),
+      ),
+      CardNote(l.terms_bill_lede),
+      TermsHistoryList(
+        rows: billTermsHistory(rows, formatsOf(context)),
+        label: l.terms_bill_heading,
+        canRemove: true,
+        busy: _busy,
+        onRemove: _removeTerms,
+      ),
+    ];
+  }
+
+  Widget _fromField(BuildContext context) {
+    final l = context.l10n;
+    return FormField<CalendarDate>(
+      // Keyed: an error banner can be inserted above the fields, and a field that moved down the
+      // list would be rebuilt without the sentence the server just earned it.
+      key: const ValueKey('bill-effective-from'),
+      validator: (_) => _fromProblem(),
+      builder: (field) => Semantics(
+        button: true,
+        label: l.terms_bill_fromWhen,
+        child: InkWell(
+          onTap: _busy ? null : _pickFrom,
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: l.terms_bill_fromWhen,
+              helperText: l.terms_bill_fromWhenHint,
+              helperMaxLines: 3,
+              // Also read from the state: a field scrolled out of a long sheet loses its own error.
+              errorText:
+                  field.errorText ?? (_refused.contains('effectiveFrom') ? _fromProblem() : null),
+              suffixIcon: const Icon(Icons.calendar_today_outlined),
+            ),
+            child: Text(context.date(_effectiveFrom)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final l = context.l10n;
+    final form = _current(withDebt: true);
+    setState(() {
+      _busy = true;
+      _error = null;
+      _refused = const {};
     });
     try {
       final writer = ref.read(billsWriterProvider);
@@ -128,7 +264,13 @@ class _BillSheetState extends ConsumerState<BillSheet> {
       }
     } on AppError catch (error) {
       if (error.status == 409) ref.read(dataRevisionProvider.notifier).bump();
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() {
+          _error = error;
+          _refused = error.fields.toSet();
+        });
+        _form.currentState?.validate();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -332,6 +474,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           autocorrect: false,
           enableSuggestions: false,
+          // "From when?" appears as soon as the amount differs from the bill's.
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: l.bills_expectedAmount,
             helperText: l.bills_expectedAmountHint(widget.currency),
@@ -396,6 +540,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             autocorrect: false,
             enableSuggestions: false,
+            onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.bills_tolerance,
               helperText: l.bills_toleranceHint(widget.currency),
@@ -404,6 +549,8 @@ class _BillSheetState extends ConsumerState<BillSheet> {
             validator: (value) => amountProblem(context, value),
           ),
         ],
+        if (_asksFromWhen) ...[fieldGap, _fromField(context)],
+        ..._history(context),
         fieldGap,
         FilledButton(
           onPressed: _busy || !online ? null : _save,

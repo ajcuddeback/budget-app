@@ -151,6 +151,8 @@ final class Debt {
     this.noRollOver = false,
     this.planPayoffMonth,
     this.rollOver,
+    this.nextTermsChange,
+    this.paidOffAt,
   });
 
   factory Debt.fromJson(JsonMap json) => Debt(
@@ -218,6 +220,9 @@ final class Debt {
       final JsonMap rollOver => RollOver.fromJson(rollOver),
       null => null,
     },
+    // Absent from a server a release behind (ADR-0056): read as none.
+    nextTermsChange: json.monthOrNull('nextTermsChange'),
+    paidOffAt: json.stringOrNull('paidOffAt'),
   );
 
   final String id;
@@ -246,6 +251,15 @@ final class Debt {
 
   /// When the plan's money starts rolling onto it.
   final RollOver? rollOver;
+
+  /// `YYYY-MM`: the month of the next change of terms already scheduled, or null (ADR-0056). The
+  /// terms above are today's.
+  final String? nextTermsChange;
+
+  /// When the debt was paid off, or null. A paid-off debt's terms are left as they are.
+  final String? paidOffAt;
+
+  bool get paidOff => paidOffAt != null;
 
   /// The wire kind: a newer server's kind is still a debt.
   final String kind;

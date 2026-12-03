@@ -489,6 +489,32 @@ that ignores everything below keeps working, because every addition is optional 
   (stateful remove, dated PATCH), options `termsHistory` and `scheduledTerms`,
   `tools/ui/fixtures/terms-history.ts`, `tools/ui/specs/app/terms-history.spec.ts`.
 
+**As built (phone)**
+
+Same behaviour and wording as the web, from the same keys. A phone build that reads
+`nextTermsChange` and the `/terms` routes needs the server upgraded first; against an older server
+every new part is simply absent.
+
+- **Bill sheet.** *From when?* (date picker, default today, 1900+) is asked only while the amount,
+  *amount varies* or the tolerance differs from the bill, and `effectiveFrom` is sent only then
+  (`billPatch`). **Amount history** (newest first, changed fields only, *From the start*) shows from
+  two rows up; Remove asks first and, once done, closes the sheet with *Change removed.* rather than
+  leaving a form open on an amount that has just changed. A VIEWER gets an **Amount history**
+  button on each bill that opens a read-only sheet, which also opens offline from the cache.
+- **Debt sheet.** *From which month?* (month and year pickers from 1900, default this month) is
+  asked while rate, minimum, extra or original term changed; `effectiveMonth` is sent only then. The
+  Terms tab gains **Changes over time**; Remove is confirmed, and absent (with the web's note) on a
+  paid-off debt (`paidOffAt`).
+- **Lists.** *Changes from …* under a bill, and under a debt on the plan and its detail header.
+- **Errors.** A refused date or month is said under its field (the server's `effectiveFrom` /
+  `effectiveMonth` field error); `terms-first-row-required` and `debt-paid-off` have their sentences.
+  A 404 on `/terms` hides the sections. A sheet now scrolls to its banner when a save is refused.
+- Code: `bills/domain/terms.dart`, `debt/domain/terms.dart`, `shared/terms_history.dart`,
+  `shared/widgets/terms_history_list.dart`, `shared/widgets/month_picker.dart`. The terms lists are
+  bare JSON arrays, so `CachedResource` gained a `decodeBody` hook. Tests: `terms_history_test.dart`,
+  `terms_screens_test.dart`, `goldens/terms_golden_test.dart`; the terms routes are hand-written in
+  `test/support/terms_shape.dart` until the fixture generator records them.
+
 ## Data model
 
 `bills`, `bill_occurrences` and `income_sources` (`V14__bills_and_income.sql`).

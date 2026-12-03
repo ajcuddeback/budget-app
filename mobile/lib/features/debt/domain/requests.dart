@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
+import 'package:budget_owl/features/debt/domain/terms.dart' show debtPatchChangesTerms;
 import 'package:budget_owl/shared/figures.dart';
 import 'package:budget_owl/shared/year_month.dart';
 
@@ -83,6 +84,7 @@ final class DebtForm {
     this.extraPerMonth = '',
     this.originalTermMonths = '',
     this.noRollOver = false,
+    this.effectiveMonth,
   });
 
   /// The server's debt, for an edit. A solved rate opens empty with the box ticked, so the field
@@ -106,6 +108,11 @@ final class DebtForm {
     originalTermMonths: debt.originalTermMonths?.toString() ?? '',
     noRollOver: debt.noRollOver,
   );
+
+  /// "From which month?": the first month changed terms apply to (ADR-0056). Sent only beside a
+  /// change to a dated field, because the server refuses a month with nothing to date; null sends
+  /// nothing, which the server reads as the current month.
+  final YearMonth? effectiveMonth;
 
   /// The household's own regular extra on this debt; empty means none.
   final String extraPerMonth;
@@ -225,6 +232,11 @@ Map<String, Object?> debtPatch(Debt original, DebtForm form) {
   final term = int.tryParse(form.originalTermMonths.trim());
   if (term != original.originalTermMonths) patch['originalTermMonths'] = term;
   if (form.noRollOver != original.noRollOver) patch['noRollOver'] = form.noRollOver;
+  // A stale month left in a hidden control must never reach the body: the server answers 400 to a
+  // month with no dated change beside it.
+  if (debtPatchChangesTerms(patch) && form.effectiveMonth != null) {
+    patch['effectiveMonth'] = form.effectiveMonth!.wire;
+  }
   return patch;
 }
 

@@ -7,6 +7,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/domain/terms.dart';
 import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
@@ -89,6 +90,28 @@ final class PeriodSummaryResource extends CachedResource<PeriodSummary> {
 final periodSummaryProvider = NotifierProvider.autoDispose
     .family<PeriodSummaryResource, Snapshot<PeriodSummary>, YearMonth>(PeriodSummaryResource.new);
 
+/// `GET /api/bills/{id}/terms` — the bill's amount history, oldest first, as a bare array
+/// (ADR-0056). Any member may read it, and it is cached, so a `VIEWER` on a train can still read
+/// it. Failure-tolerant by design: a server a release behind answers 404 and the section is simply
+/// absent — the screen never fails for want of it.
+final class BillTermsResource extends CachedResource<List<BillTermsRow>> {
+  BillTermsResource(this.id);
+
+  final String id;
+
+  @override
+  String get path => '/api/bills/${Uri.encodeComponent(id)}/terms';
+
+  @override
+  List<BillTermsRow> decode(JsonMap json) => throw const UnexpectedJson('terms are a list');
+
+  @override
+  List<BillTermsRow> decodeBody(String body) => decodeBillTerms(body);
+}
+
+final billTermsProvider = NotifierProvider.autoDispose
+    .family<BillTermsResource, Snapshot<List<BillTermsRow>>, String>(BillTermsResource.new);
+
 /// The month the phone's own calendar is in — a calendar question (the web's `currentPeriod`).
 YearMonth currentPeriod(DateTime now) => YearMonth.of(CalendarDate.of(now));
 
@@ -152,6 +175,11 @@ final class BillsWriter {
     await _write('PATCH', _bill(original.id), patch);
     return true;
   }
+
+  /// Removes one change of amount; the amount falls back to the row before it. The first row stays
+  /// (`409 terms-first-row-required`). No transaction or recorded payment is touched.
+  Future<void> removeTerms(String billId, String termsId) =>
+      _write('DELETE', '${_bill(billId)}/terms/${Uri.encodeComponent(termsId)}');
 
   Future<void> setBillActive(Bill bill, {required bool active}) =>
       _write('PATCH', _bill(bill.id), activePatch(bill.version, active: active));

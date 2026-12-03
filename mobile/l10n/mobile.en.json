@@ -128,5 +128,7 @@
   "home.debt.owedAmount": "{owed} owed",
   "debt.schedule.show": "Show the schedule",
   "admin.timeZone.search": "Search time zones",
-  "admin.timeZone.noMatch": "No time zone matches."
+  "admin.timeZone.noMatch": "No time zone matches.",
+  "terms.year": "Year",
+  "terms.historyOpen": "Amount history for {name}"
 }

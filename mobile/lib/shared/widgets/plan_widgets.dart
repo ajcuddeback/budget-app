@@ -213,7 +213,10 @@ Future<String?> openSheet(BuildContext context, Widget sheet) => Navigator.of(
 
 /// The frame every plans sheet uses: a title that may take two lines, a close button, the error a
 /// save met at the top, the fields, and the offline note under the save button.
-class SheetFrame extends ConsumerWidget {
+///
+/// A new [error] scrolls the sheet back to its top, where the banner is: a long form is saved from
+/// its bottom, and a refusal drawn out of sight would look like a button that does nothing.
+class SheetFrame extends ConsumerStatefulWidget {
   const SheetFrame({
     required this.title,
     required this.children,
@@ -230,23 +233,49 @@ class SheetFrame extends ConsumerWidget {
   final AppError? error;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SheetFrame> createState() => _SheetFrameState();
+}
+
+class _SheetFrameState extends ConsumerState<SheetFrame> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(SheetFrame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.error != null && !identical(widget.error, oldWidget.error)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scroll.hasClients) {
+          _scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final failure = error;
+    final failure = widget.error;
     final reachability = ref.watch(reachabilityProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(title, maxLines: 2),
+        title: Text(widget.title, maxLines: 2),
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: l.common_cancel,
-          onPressed: busy ? null : () => Navigator.of(context).pop(),
+          onPressed: widget.busy ? null : () => Navigator.of(context).pop(),
         ),
       ),
       body: SafeArea(
         child: Form(
-          key: formKey,
+          key: widget.formKey,
           child: ListView(
+            controller: _scroll,
             padding: const EdgeInsetsDirectional.all(SpaceTokens.s4),
             children: [
               if (failure != null) ...[
@@ -256,7 +285,7 @@ class SheetFrame extends ConsumerWidget {
                 ),
                 const SizedBox(height: SpaceTokens.s4),
               ],
-              ...children,
+              ...widget.children,
             ],
           ),
         ),

@@ -13,6 +13,7 @@ import 'package:budget_owl/features/accounts/presentation/account_choice.dart';
 import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/domain/requests.dart';
+import 'package:budget_owl/features/bills/presentation/bill_history_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/bill_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/committed_parts.dart';
 import 'package:budget_owl/features/bills/presentation/income_sheet.dart';
@@ -140,6 +141,12 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     _said(await openSheet(context, sheet));
   }
 
+  /// A `VIEWER`'s read-only *Amount history*. Not through [_openSheet]: it writes nothing, so it
+  /// opens offline too, from the cached copy.
+  Future<void> _openHistory(Bill bill) async {
+    await openSheet(context, BillHistorySheet(bill: bill));
+  }
+
   /// The account one-tap Mark paid records the payment in: the one this person last paid a bill
   /// from, while it is still open and in the bill's currency; else none.
   String _lastPaidFrom(Bill bill) =>
@@ -258,6 +265,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                     ),
                   ),
                   onBillActions: (bill) => _billActions(bill, categories, accounts),
+                  onHistory: _openHistory,
                   onMarkPaid: _markPaid,
                   onCorrect: _correct,
                   onUnmap: (bill, mapping) => _run(
@@ -786,6 +794,7 @@ class _BillsCard extends StatelessWidget {
     required this.busy,
     required this.onAdd,
     required this.onBillActions,
+    required this.onHistory,
     required this.onMarkPaid,
     required this.onCorrect,
     required this.onUnmap,
@@ -800,6 +809,7 @@ class _BillsCard extends StatelessWidget {
   final String? busy;
   final VoidCallback onAdd;
   final void Function(Bill bill) onBillActions;
+  final void Function(Bill bill) onHistory;
   final void Function(Bill bill, BillOccurrence occurrence) onMarkPaid;
   final void Function(Bill bill, BillOccurrence occurrence) onCorrect;
   final void Function(Bill bill, BillMapping mapping) onUnmap;
@@ -832,6 +842,7 @@ class _BillsCard extends StatelessWidget {
       busy: busy,
       locale: locale,
       onActions: () => onBillActions(bill),
+      onHistory: () => onHistory(bill),
       onMarkPaid: (o) => onMarkPaid(bill, o),
       onCorrect: (o) => onCorrect(bill, o),
       onUnmap: (m) => onUnmap(bill, m),
@@ -1010,6 +1021,7 @@ class _BillBlock extends StatelessWidget {
     required this.busy,
     required this.locale,
     required this.onActions,
+    required this.onHistory,
     required this.onMarkPaid,
     required this.onCorrect,
     required this.onUnmap,
@@ -1020,6 +1032,7 @@ class _BillBlock extends StatelessWidget {
   final String? busy;
   final String locale;
   final VoidCallback onActions;
+  final VoidCallback onHistory;
   final void Function(BillOccurrence occurrence) onMarkPaid;
   final void Function(BillOccurrence occurrence) onCorrect;
   final void Function(BillMapping mapping) onUnmap;
@@ -1054,9 +1067,23 @@ class _BillBlock extends StatelessWidget {
                 l.transactions_categoryTrail(bill.categoryParentName!, bill.categoryName!),
               if (bill.amountVaries && bill.tolerance != null)
                 '${l.bills_variesBy} ${context.money(bill.money(bill.tolerance!))}',
+              // A change already scheduled (ADR-0056); the amount above is today's.
+              if (bill.nextTermsChange != null)
+                l.terms_bill_changesFrom(context.date(bill.nextTermsChange!)),
             ],
             figure: AmountText(bill.money(bill.expectedAmount)),
             note: l.bills_expectedLabel,
+            // A VIEWER reads the history and has nothing to edit; the server refuses a write anyway.
+            trailing: canWrite
+                ? const []
+                : [
+                    Semantics(
+                      button: true,
+                      excludeSemantics: true,
+                      label: l.terms_historyOpen(bill.name),
+                      child: OutlinedButton(onPressed: onHistory, child: Text(l.terms_bill_open)),
+                    ),
+                  ],
             onActions: canWrite ? onActions : null,
             actionsLabel: l.transactions_actionsFor(bill.name),
           ),

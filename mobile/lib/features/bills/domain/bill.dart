@@ -267,6 +267,7 @@ final class Bill {
     this.payUrl,
     this.payAtUrl,
     this.payAtHost,
+    this.nextTermsChange,
   });
 
   factory Bill.fromJson(JsonMap json) {
@@ -285,6 +286,11 @@ final class Bill {
       payUrl: json.stringOrNull('payUrl'),
       payAtUrl: json.stringOrNull('payAtUrl'),
       payAtHost: json.stringOrNull('payAtHost'),
+      // Absent from a server a release behind (ADR-0056): read as none.
+      nextTermsChange: switch (json.stringOrNull('nextTermsChange')) {
+        final String date => CalendarDate.parse(date),
+        null => null,
+      },
       id: json.string('id'),
       name: json.string('name'),
       categoryId: json.stringOrNull('categoryId'),
@@ -342,6 +348,10 @@ final class Bill {
   final String? payUrl;
   final String? payAtUrl;
   final String? payAtHost;
+
+  /// The date of the next change of amount already scheduled, or null (ADR-0056). The amount above
+  /// is today's.
+  final CalendarDate? nextTermsChange;
 
   /// The account Mark paid uses: the bill's own, else [lastUsed]. Null when the bill's own is
   /// archived, so the payment sheet asks for another rather than guessing.

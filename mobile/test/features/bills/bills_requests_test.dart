@@ -19,7 +19,8 @@ void main() {
   IncomeSource income(String state, String id) =>
       IncomeList.fromJson(recorded.answer(state, incomePath)).content.firstWhere((s) => s.id == id);
 
-  BillForm formOf(Bill b, {String? expectedAmount, String? name}) => BillForm(
+  BillForm formOf(Bill b, {String? expectedAmount, String? name, CalendarDate? from}) => BillForm(
+    effectiveFrom: from,
     name: name ?? b.name,
     expectedAmount: expectedAmount ?? b.expectedAmount,
     schedule: ScheduleForm.of(b.schedule),
@@ -117,7 +118,10 @@ void main() {
     test('an edit sends the version and only what changed', () {
       final phone = bill('bill-added', 'bil-0002');
       expect(
-        billPatch(phone, formOf(phone, expectedAmount: '48')),
+        billPatch(
+          phone,
+          formOf(phone, expectedAmount: '48', from: CalendarDate.parse('2026-07-01')),
+        ),
         recorded.sent('bill-added', 'PATCH', '/api/bills/bil-0002'),
       );
     });

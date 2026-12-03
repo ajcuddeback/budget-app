@@ -108,6 +108,19 @@ final class FixtureServer implements HttpClientAdapter {
   HistoryAnswer Function(String method, String debtId, String? anchorId, Object? body)?
   pastBalanceWrite;
 
+  /// `GET /api/bills/{id}/terms`, `GET /api/debts/{id}/terms` and their two removals (#61,
+  /// ADR-0056), **written by hand** for the same reason: the recordings predate them. Called with
+  /// the method, the bill's or debt's id, the terms id of a removal (else null) and its body. Unset,
+  /// each answers 404 as a release-behind server does, and is not counted as a miss.
+  HistoryAnswer Function(String method, String id, String? termsId)? billTerms;
+  HistoryAnswer Function(String method, String id, String? termsId)? debtTerms;
+
+  /// A test's own answer to any one request, taken before the recordings: for a body the backend's
+  /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
+  /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
+  /// body in [handBodies] like any hand-written route.
+  HistoryAnswer? Function(String method, Uri uri, Object? body)? intercept;
+
   /// Rewrites a recorded answer before it is served — a debt flipped to read its card's ledger, say,
   /// where the recording has none. Returns null to leave the body as recorded. A test of a state
   /// the demo does not reach, never a substitute for a recording of one that it does.
@@ -172,6 +185,20 @@ final class FixtureServer implements HttpClientAdapter {
     if (options.method == 'GET' && uri.path == '/api/net-worth/history') {
       return _history(uri, auth);
     }
+    final taken = auth == null ? null : intercept?.call(options.method, uri, body);
+    if (taken != null) {
+      served.add('${options.method} ${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}');
+      if (options.method != 'GET') handBodies.add(body);
+      return ResponseBody.fromString(
+        taken.body == null ? '' : jsonEncode(taken.body),
+        taken.status,
+        headers: {
+          Headers.contentTypeHeader: [
+            if (taken.status >= 400) 'application/problem+json' else 'application/json',
+          ],
+        },
+      );
+    }
     final hand = _handWritten(options.method, uri, body, auth);
     if (hand != null) return hand;
     final match = _find(options, uri, body, auth);
@@ -229,7 +256,21 @@ final class FixtureServer implements HttpClientAdapter {
   ResponseBody? _handWritten(String method, Uri uri, Object? body, String? auth) {
     final segments = uri.pathSegments;
     HistoryAnswer? Function() serve = () => null;
-    if (method == 'GET' && uri.path == '/api/debt-plan/history') {
+    final termsOf = switch (segments.length >= 4 && segments[0] == 'api' ? segments[1] : '') {
+      'bills' => billTerms,
+      'debts' => debtTerms,
+      _ => null,
+    };
+    final isTerms =
+        segments.length >= 4 &&
+        segments[0] == 'api' &&
+        (segments[1] == 'bills' || segments[1] == 'debts') &&
+        segments[3] == 'terms';
+    if (isTerms &&
+        ((segments.length == 4 && method == 'GET') ||
+            (segments.length == 5 && method == 'DELETE'))) {
+      serve = () => termsOf?.call(method, segments[2], segments.length == 5 ? segments[4] : null);
+    } else if (method == 'GET' && uri.path == '/api/debt-plan/history') {
       final shape = planHistory;
       serve = () => shape?.call(uri.queryParameters['range'] ?? 'all');
     } else if (segments.length == 4 && (segments[0] == 'api' && segments[1] == 'debts')) {

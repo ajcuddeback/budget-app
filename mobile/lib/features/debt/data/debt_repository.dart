@@ -7,6 +7,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/history.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
+import 'package:budget_owl/features/debt/domain/terms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// `GET /api/debts?includeArchived=false` — every debt, with its derived balance, rung, payment and
@@ -156,6 +157,27 @@ final class KeptBalancesResource extends CachedResource<KeptBalancePage> {
 final keptBalancesProvider = NotifierProvider.autoDispose
     .family<KeptBalancesResource, Snapshot<KeptBalancePage>, String>(KeptBalancesResource.new);
 
+/// `GET /api/debts/{id}/terms` — the debt's history of terms, oldest first, as a bare array
+/// (ADR-0056). Failure-tolerant by design: a server a release behind answers 404 and the card is
+/// simply absent.
+final class DebtTermsResource extends CachedResource<List<DebtTermsRow>> {
+  DebtTermsResource(this.id);
+
+  final String id;
+
+  @override
+  String get path => '/api/debts/${Uri.encodeComponent(id)}/terms';
+
+  @override
+  List<DebtTermsRow> decode(JsonMap json) => throw const UnexpectedJson('terms are a list');
+
+  @override
+  List<DebtTermsRow> decodeBody(String body) => decodeDebtTerms(body);
+}
+
+final debtTermsProvider = NotifierProvider.autoDispose
+    .family<DebtTermsResource, Snapshot<List<DebtTermsRow>>, String>(DebtTermsResource.new);
+
 /// Every write the debt screens make, each sent only when the last request reached the server.
 /// **Nothing is queued**; after a success every screen re-reads. Each body is the web's.
 final class DebtWriter {
@@ -253,6 +275,12 @@ final class DebtWriter {
     null,
     bump: true,
   );
+
+  /// Removes one change of terms; the terms fall back to the row before it. The first row stays
+  /// (`409 terms-first-row-required`) and a paid-off debt's terms are left alone (`409
+  /// debt-paid-off`).
+  Future<void> removeTerms(Debt debt, String termsId) =>
+      _send('DELETE', '${_debt(debt.id)}/terms/${Uri.encodeComponent(termsId)}', null, bump: true);
 
   /// The plan: a strategy, the whole custom order, or the monthly amount — with its version, so
   /// two members editing it collide rather than one silently winning.

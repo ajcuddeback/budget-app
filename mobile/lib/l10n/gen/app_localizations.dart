@@ -8168,6 +8168,12 @@ abstract class AppLocalizations {
   /// **'This card\'s balance comes from its transactions. Pay it, or log interest, from the card\'s page.'**
   String get error_debt_balance_from_account;
 
+  /// Web en.json "error.debt-paid-off".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt is paid off, so its terms can\'t be changed.'**
+  String get error_debt_paid_off;
+
   /// Web en.json "error.envelope-limit-reached".
   ///
   /// In en, this message translates to:
@@ -8563,6 +8569,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Somebody else changed this while you were editing it. Nothing has been saved.'**
   String get error_stale_version;
+
+  /// Web en.json "error.terms-first-row-required".
+  ///
+  /// In en, this message translates to:
+  /// **'The first terms have always applied, so they stay. Remove a later change instead.'**
+  String get error_terms_first_row_required;
 
   /// Web en.json "error.transaction-recorded-by-bill".
   ///
@@ -12336,6 +12348,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone couldn\'t finish signing out. Try again, or remove Budget Owl from the phone.'**
   String get signOut_incomplete;
+
+  /// Web en.json "terms.bill.changesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes from {date}'**
+  String terms_bill_changesFrom(String date);
+
+  /// Web en.json "terms.bill.fixed".
+  ///
+  /// In en, this message translates to:
+  /// **'no longer varies'**
+  String get terms_bill_fixed;
+
+  /// Web en.json "terms.bill.fromInvalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date from 1900 on.'**
+  String get terms_bill_fromInvalid;
+
+  /// Web en.json "terms.bill.fromWhen".
+  ///
+  /// In en, this message translates to:
+  /// **'From when?'**
+  String get terms_bill_fromWhen;
+
+  /// Web en.json "terms.bill.fromWhenHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Due dates before this keep the amount they had. An earlier date is fine.'**
+  String get terms_bill_fromWhenHint;
+
+  /// Web en.json "terms.bill.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount history'**
+  String get terms_bill_heading;
+
+  /// Web en.json "terms.bill.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Each change applies from its date. Due dates before it keep the amount they had.'**
+  String get terms_bill_lede;
+
+  /// Web en.json "terms.bill.open".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount history'**
+  String get terms_bill_open;
+
+  /// Web en.json "terms.bill.removeBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The amount goes back to what the row before it said. Payments you have already recorded are not touched.'**
+  String get terms_bill_removeBody;
+
+  /// Web en.json "terms.bill.removeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this change?'**
+  String get terms_bill_removeTitle;
+
+  /// Web en.json "terms.bill.toleranceChange".
+  ///
+  /// In en, this message translates to:
+  /// **'varies by {from} → {to}'**
+  String terms_bill_toleranceChange(String from, String to);
+
+  /// Web en.json "terms.bill.varies".
+  ///
+  /// In en, this message translates to:
+  /// **'varies by {tolerance}'**
+  String terms_bill_varies(String tolerance);
+
+  /// Web en.json "terms.change".
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String terms_change(String from, String to);
+
+  /// Web en.json "terms.debt.changesFrom".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes from {month}'**
+  String terms_debt_changesFrom(String month);
+
+  /// Web en.json "terms.debt.fromInvalid".
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a month from 1900 on.'**
+  String get terms_debt_fromInvalid;
+
+  /// Web en.json "terms.debt.fromWhich".
+  ///
+  /// In en, this message translates to:
+  /// **'From which month?'**
+  String get terms_debt_fromWhich;
+
+  /// Web en.json "terms.debt.fromWhichHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Months before this keep the terms they had. An earlier month is fine.'**
+  String get terms_debt_fromWhichHint;
+
+  /// Web en.json "terms.debt.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Changes over time'**
+  String get terms_debt_heading;
+
+  /// Web en.json "terms.debt.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Each change applies from its month. Earlier months keep the terms they had.'**
+  String get terms_debt_lede;
+
+  /// Web en.json "terms.debt.paidOff".
+  ///
+  /// In en, this message translates to:
+  /// **'This debt is paid off, so its history is kept as it is.'**
+  String get terms_debt_paidOff;
+
+  /// Web en.json "terms.debt.removeBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The terms go back to what the row before it said. Payments you have already logged are not touched.'**
+  String get terms_debt_removeBody;
+
+  /// Web en.json "terms.debt.removeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this change?'**
+  String get terms_debt_removeTitle;
+
+  /// Web en.json "terms.field.apr".
+  ///
+  /// In en, this message translates to:
+  /// **'rate'**
+  String get terms_field_apr;
+
+  /// Web en.json "terms.field.escrow".
+  ///
+  /// In en, this message translates to:
+  /// **'escrow'**
+  String get terms_field_escrow;
+
+  /// Web en.json "terms.field.extra".
+  ///
+  /// In en, this message translates to:
+  /// **'extra a month'**
+  String get terms_field_extra;
+
+  /// Web en.json "terms.field.fees".
+  ///
+  /// In en, this message translates to:
+  /// **'fees'**
+  String get terms_field_fees;
+
+  /// Web en.json "terms.field.insurance".
+  ///
+  /// In en, this message translates to:
+  /// **'insurance'**
+  String get terms_field_insurance;
+
+  /// Web en.json "terms.field.minimum".
+  ///
+  /// In en, this message translates to:
+  /// **'minimum'**
+  String get terms_field_minimum;
+
+  /// Web en.json "terms.field.monthsLeft".
+  ///
+  /// In en, this message translates to:
+  /// **'months left'**
+  String get terms_field_monthsLeft;
+
+  /// Web en.json "terms.field.originalTerm".
+  ///
+  /// In en, this message translates to:
+  /// **'original term'**
+  String get terms_field_originalTerm;
+
+  /// Web en.json "terms.field.payment".
+  ///
+  /// In en, this message translates to:
+  /// **'payment'**
+  String get terms_field_payment;
+
+  /// Web en.json "terms.field.payoffMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'payoff month'**
+  String get terms_field_payoffMonth;
+
+  /// Web en.json "terms.fromDate".
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}'**
+  String terms_fromDate(String date);
+
+  /// Web en.json "terms.fromStart".
+  ///
+  /// In en, this message translates to:
+  /// **'From the start'**
+  String get terms_fromStart;
+
+  /// Mobile only (l10n/mobile.en.json "terms.historyOpen").
+  ///
+  /// In en, this message translates to:
+  /// **'Amount history for {name}'**
+  String terms_historyOpen(String name);
+
+  /// Web en.json "terms.none".
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get terms_none;
+
+  /// Web en.json "terms.none.yet".
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has changed yet.'**
+  String get terms_none_yet;
+
+  /// Web en.json "terms.remove".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get terms_remove;
+
+  /// Web en.json "terms.removeLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the change — {from}'**
+  String terms_removeLabel(String from);
+
+  /// Web en.json "terms.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Change removed.'**
+  String get terms_removed;
+
+  /// Web en.json "terms.solved".
+  ///
+  /// In en, this message translates to:
+  /// **'worked out'**
+  String get terms_solved;
+
+  /// Web en.json "terms.unavailable".
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not keep a history of changes.'**
+  String get terms_unavailable;
+
+  /// Web en.json "terms.value.months".
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String terms_value_months(String count);
+
+  /// Web en.json "terms.value.rate".
+  ///
+  /// In en, this message translates to:
+  /// **'{rate}%'**
+  String terms_value_rate(String rate);
+
+  /// Mobile only (l10n/mobile.en.json "terms.year").
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get terms_year;
 
   /// Web en.json "theme.toDark".
   ///

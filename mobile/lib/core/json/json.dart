@@ -27,6 +27,18 @@ JsonMap decodeObject(String text) {
   return asObject(decoded, 'body');
 }
 
+/// Decodes [text] as a JSON array of objects — the shape of a few list endpoints with no wrapper.
+List<JsonMap> decodeObjectList(String text) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(text);
+  } on FormatException {
+    throw const UnexpectedJson('body is not JSON');
+  }
+  if (decoded is! List<Object?>) throw const UnexpectedJson('body is not a list');
+  return [for (final item in decoded) asObject(item, 'body[]')];
+}
+
 JsonMap asObject(Object? value, String what) {
   if (value is Map<String, Object?>) return value;
   throw UnexpectedJson('$what is not an object');

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../goldens/plans_golden_helpers.dart' show below;
+import '../../support/fixture_server.dart';
 import '../../support/harness.dart';
 import '../plans_harness.dart';
 
@@ -18,11 +19,13 @@ void main() {
     String state = 'plans',
     String who = 'owner',
     bool paid = false,
+    void Function(FixtureServer server)? prepare,
   }) => Plans.open(
     tester,
     file: 'bills',
     state: state,
     who: who,
+    prepare: prepare,
     on: (p) async {
       await p.tap('Budget');
       if (paid) await tapVisible(tester, find.textContaining('Paid ('));
@@ -34,6 +37,25 @@ void main() {
     await revealIn(tester, find.text(item));
     await tester.tap(find.text(item).last);
     await settle(tester);
+  }
+
+  /// Answers "From when?" with 1 July 2026, the date the recorded edit was made from.
+  Future<void> fromJuly(WidgetTester tester) async {
+    final field = find.text('From when?');
+    await tester.scrollUntilVisible(
+      field,
+      200,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+          .last,
+    );
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '07/01/2026');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
   }
 
   Future<void> correct(WidgetTester tester, String anchor) =>
@@ -202,6 +224,7 @@ void main() {
       await p.tapTooltip('Actions for Phone');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '48');
+      await fromJuly(tester);
       await p.tap('Save');
 
       expect(p.writes, ['PATCH /api/bills/bil-0002']);
@@ -212,12 +235,20 @@ void main() {
     testWidgets('an edit somebody beat is a 409, said plainly, and the month re-reads', (
       tester,
     ) async {
-      final p = await bills(tester, paid: true);
+      // The recording of this refusal predates the dated edit, so the same 409 is served by hand.
+      final p = await bills(
+        tester,
+        paid: true,
+        prepare: (s) =>
+            s.intercept = (method, uri, body) =>
+                method == 'PATCH' ? (status: 409, body: {'code': 'stale-version'}) : null,
+      );
       final reads = p.server.served.where((s) => s.startsWith('GET /api/bills?')).length;
 
       await p.tapTooltip('Actions for Phone');
       await p.tap('Edit');
       await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '48');
+      await fromJuly(tester);
       await p.tap('Save');
 
       expect(

@@ -1080,6 +1080,9 @@ class _RungCard extends StatelessWidget {
             ),
           Text(debt.name, style: text.titleMedium),
           Text(context.said(row.naming), style: muted),
+          // A change already scheduled (ADR-0056); the rate and minimum here are today's.
+          if (debt.nextTermsChange != null)
+            Text(l.terms_debt_changesFrom(f.month(debt.nextTermsChange)), style: muted),
           const SizedBox(height: SpaceTokens.s2),
           AmountText(debt.money(debt.balance), style: text.titleLarge),
           Text(
