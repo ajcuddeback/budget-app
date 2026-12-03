@@ -1,0 +1,143 @@
+# Keeps the owner's "Budget Owl" project board in step with the issue status labels.
+#
+# Agents can set labels on this repository but cannot reach a user-owned project, so this copies
+# each issue's status label into the board's Status column:
+#   status: to do -> Todo · status: in progress -> In Progress · status: built -> In Review
+#   closed -> Done
+#
+# Needs the repository secret PROJECT_TOKEN: a fine-grained personal access token owned by the
+# repository owner with account permission "Projects: read and write" and nothing else. Without
+# it the job skips. Optional repository variable PROJECT_TITLE (default "Budget Owl").
+#
+# Safety: triggered only by issue events, never checks out or runs repository code, interpolates
+# no issue text into the script (values arrive as environment variables), and the workflow's own
+# GITHUB_TOKEN can only read issues. Only an issue carrying a status label (which only people with
+# triage rights can set) ever touches the board, so an outsider closing their own issue does nothing.
+name: Project status
+
+on:
+  issues:
+    types: [labeled, unlabeled, closed, reopened]
+
+permissions:
+  issues: read
+
+concurrency:
+  group: project-status-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set the board's Status from the issue
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          PROJECT_TITLE: ${{ vars.PROJECT_TITLE || 'Budget Owl' }}
+          ISSUES_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "PROJECT_TOKEN is not set; skipping."
+            exit 0
+          fi
+
+          # Read the issue now rather than trusting the event, which may be stale by the time it runs.
+          issue=$(GH_TOKEN="${ISSUES_TOKEN}" gh api "repos/${REPO}/issues/${ISSUE_NUMBER}")
+          ISSUE_NODE_ID=$(jq -r '.node_id' <<<"${issue}")
+          ISSUE_STATE=$(jq -r '.state' <<<"${issue}")
+          ISSUE_LABELS=$(jq -c '[.labels[].name]' <<<"${issue}")
+
+          # Only issues with a status label are on the board's workflow at all.
+          if ! jq -e 'map(startswith("status: ")) | any' <<<"${ISSUE_LABELS}" >/dev/null; then
+            echo "No status label; nothing to do."
+            exit 0
+          fi
+
+          # Which column the issue belongs in. Closed wins; otherwise the status label.
+          if [ "${ISSUE_STATE}" = "closed" ]; then
+            target="done"
+          elif jq -e 'index("status: built")' <<<"${ISSUE_LABELS}" >/dev/null; then
+            target="review"
+          elif jq -e 'index("status: in progress")' <<<"${ISSUE_LABELS}" >/dev/null; then
+            target="progress"
+          elif jq -e 'index("status: to do")' <<<"${ISSUE_LABELS}" >/dev/null; then
+            target="todo"
+          else
+            echo "No status label; nothing to do."
+            exit 0
+          fi
+
+          # The owner's project with this title, and its Status field.
+          project_id=$(gh api graphql -f owner="${OWNER}" -f query='
+            query($owner: String!) {
+              user(login: $owner) { projectsV2(first: 50) { nodes { id title } } }
+            }' | jq -r --arg t "${PROJECT_TITLE}" \
+              '.data.user.projectsV2.nodes[] | select(.title == $t) | .id' | head -n 1)
+          if [ -z "${project_id}" ]; then
+            echo "::error::No project titled '${PROJECT_TITLE}' for ${OWNER}."
+            exit 1
+          fi
+
+          field=$(gh api graphql -f project="${project_id}" -f query='
+            query($project: ID!) {
+              node(id: $project) {
+                ... on ProjectV2 {
+                  field(name: "Status") {
+                    ... on ProjectV2SingleSelectField { id options { id name } }
+                  }
+                }
+              }
+            }' | jq -c '.data.node.field')
+          field_id=$(jq -r '.id // empty' <<<"${field}")
+          if [ -z "${field_id}" ]; then
+            echo "::error::The project has no single-select Status field."
+            exit 1
+          fi
+
+          # Match the column by name, forgiving case and spacing ("In review", "To do", ...).
+          case "${target}" in
+            done)     pattern='^done$' ;;
+            review)   pattern='^in ?review$' ;;
+            progress) pattern='^in ?progress$' ;;
+            todo)     pattern='^to ?do$' ;;
+          esac
+          option_id=$(jq -r --arg p "${pattern}" \
+            '[.options[] | select(.name | ascii_downcase | test($p))][0].id // empty' <<<"${field}")
+          if [ -z "${option_id}" ]; then
+            echo "::error::No Status column matches '${target}'. Expected Todo, In Progress, In Review and Done."
+            exit 1
+          fi
+
+          # The issue's card on that board, added if it is not there yet.
+          item_id=$(gh api graphql -f issue="${ISSUE_NODE_ID}" -f query='
+            query($issue: ID!) {
+              node(id: $issue) {
+                ... on Issue { projectItems(first: 50) { nodes { id project { id } } } }
+              }
+            }' | jq -r --arg p "${project_id}" \
+              '.data.node.projectItems.nodes[] | select(.project.id == $p) | .id' | head -n 1)
+          if [ -z "${item_id}" ]; then
+            item_id=$(gh api graphql -f project="${project_id}" -f issue="${ISSUE_NODE_ID}" -f query='
+              mutation($project: ID!, $issue: ID!) {
+                addProjectV2ItemById(input: { projectId: $project, contentId: $issue }) { item { id } }
+              }' | jq -r '.data.addProjectV2ItemById.item.id // empty')
+            if [ -z "${item_id}" ]; then
+              echo "::error::Could not add the issue to the project."
+              exit 1
+            fi
+          fi
+
+          gh api graphql -f project="${project_id}" -f item="${item_id}" -f field="${field_id}" \
+            -f option="${option_id}" -f query='
+            mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+              updateProjectV2ItemFieldValue(input: {
+                projectId: $project, itemId: $item, fieldId: $field,
+                value: { singleSelectOptionId: $option }
+              }) { projectV2Item { id } }
+            }' >/dev/null
+          echo "Moved to ${target}."
