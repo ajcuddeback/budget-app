@@ -1610,3 +1610,11 @@ sessions are created at real time. Re-record with `-Dfixtures.write=true`: `git 
 empty.
 
 _Added 2026-11-30 — the fixture recorders that broke CI the day after they were recorded._
+
+- **CI downloads Java dependencies from Google's Maven Central mirror** (2026-12-03). Maven Central
+  answers GitHub runners with 429 at busy times, so `tools/ci/use-central-mirror.sh` points Maven and
+  Gradle at `maven-central.storage-download.googleapis.com` first. Gradle artifacts are still checked
+  against `mobile/android/gradle/verification-metadata.xml`, whatever host served them. Maven's
+  `--strict-checksums` only catches corruption: the `.sha1` comes from the same host, so for the
+  backend the mirror is a trusted party, as Central was. Accepted for CI only. Release builds and
+  the owner's server (`MAVEN_MIRROR_URL` unset) still fetch from Central.
