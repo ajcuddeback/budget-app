@@ -92,20 +92,25 @@ fun RepositoryHandler.mirrorFirst() {
     addFirst(mirror)
 }
 
-beforeSettings {
-    // An empty list means "Gradle's default": the plugin portal. Adding the mirror alone would
-    // replace that default, and plugin marker artifacts exist only on the portal, so keep it.
-    val keepPortal = pluginManagement.repositories.isEmpty()
-    pluginManagement.repositories.mirrorFirst()
-    if (keepPortal) pluginManagement.repositories.gradlePluginPortal()
-}
-
 // A settings file (or a settings plugin: Flutter's does this) can centralise repositories with
 // dependencyResolutionManagement. Then Gradle rejects repositories added to a project, so the
 // mirror goes there instead. Only PREFER_PROJECT, the default, still reads project repositories.
 var projectRepositoriesAllowed = true
 
+// Plugin repositories. The mirror goes in front before the settings file runs (beforeSettings),
+// because the settings file's own plugins {} block resolves before settingsEvaluated; the file's
+// pluginManagement { repositories { ... } } then appends after it, so ITS order is kept
+// (google(), mavenCentral(), the portal ...). Nothing of ours is added in between. Only when the
+// file declared none, which means "Gradle's default" (the plugin portal; Flutter's included build
+// does this), is the portal added back afterwards: the mirror alone would replace the default, and
+// plugin marker artifacts exist only on the portal.
+beforeSettings {
+    pluginManagement.repositories.mirrorFirst()
+}
+
 settingsEvaluated {
+    if (pluginManagement.repositories.size == 1) pluginManagement.repositories.gradlePluginPortal()
+
     dependencyResolutionManagement.repositories.mirrorFirst()
     projectRepositoriesAllowed =
         dependencyResolutionManagement.repositoriesMode.get() == RepositoriesMode.PREFER_PROJECT
