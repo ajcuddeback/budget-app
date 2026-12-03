@@ -63,8 +63,19 @@ public record DebtPlanHistoryView(
             String previousStrategy,
             BigDecimal previousMonthlyAmount) {}
 
-    /** What was paid toward the plan's debts in one calendar month. */
-    public record MonthPaid(YearMonth month, BigDecimal paid) {}
+    /**
+     * What was paid toward the plan's debts in one calendar month.
+     *
+     * @param plannedExtra of {@code paid}, the parts of payments that fulfilled a planned extra
+     *     (ADR-0057); null when there were none. Payments logged before planned extras carry no
+     *     link, so their months show the total only
+     */
+    public record MonthPaid(YearMonth month, BigDecimal paid, BigDecimal plannedExtra) {
+
+        public MonthPaid(YearMonth month, BigDecimal paid) {
+            this(month, paid, null);
+        }
+    }
 
     /** Names and amounts are the household's and are never logged. */
     @Override

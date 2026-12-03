@@ -55,7 +55,12 @@ public final class DebtPlanHistoryResponses {
                                                     milestone.previousMonthlyAmount()))
                             .toList(),
                     view.paidByMonth().stream()
-                            .map(row -> new MonthPaidResponse(row.month().toString(), row.paid()))
+                            .map(
+                                    row ->
+                                            new MonthPaidResponse(
+                                                    row.month().toString(),
+                                                    row.paid(),
+                                                    row.plannedExtra()))
                             .toList());
         }
 
@@ -102,7 +107,11 @@ public final class DebtPlanHistoryResponses {
         }
     }
 
-    public record MonthPaidResponse(String month, BigDecimal paid) {
+    /**
+     * @param plannedExtra of {@code paid}, the parts that fulfilled a planned extra, or null when
+     *     none did (ADR-0057). New and optional
+     */
+    public record MonthPaidResponse(String month, BigDecimal paid, BigDecimal plannedExtra) {
 
         @Override
         public String toString() {

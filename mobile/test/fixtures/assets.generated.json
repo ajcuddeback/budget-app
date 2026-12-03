@@ -414,7 +414,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -505,7 +506,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "empty",
@@ -1481,7 +1483,8 @@
             "billName" : null
           } ],
           "notCounted" : [ ],
-          "planExtra" : "260.0000"
+          "planExtra" : "260.0000",
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "310.0000",
@@ -4082,7 +4085,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "plans",
@@ -5937,7 +5941,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "plans",
@@ -6701,7 +6706,8 @@
             "billName" : null
           } ],
           "notCounted" : [ ],
-          "planExtra" : "260.0000"
+          "planExtra" : "260.0000",
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "310.0000",
@@ -8131,7 +8137,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "plans",
@@ -9792,7 +9799,8 @@
             "billName" : null
           } ],
           "notCounted" : [ ],
-          "planExtra" : "260.0000"
+          "planExtra" : "260.0000",
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "310.0000",
@@ -12393,7 +12401,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "viewer",
@@ -13775,7 +13784,8 @@
             "billName" : null
           } ],
           "notCounted" : [ ],
-          "planExtra" : "260.0000"
+          "planExtra" : "260.0000",
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "310.0000",
@@ -16376,7 +16386,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "asset-added",
@@ -17721,7 +17732,8 @@
             "billName" : null
           } ],
           "notCounted" : [ ],
-          "planExtra" : "260.0000"
+          "planExtra" : "260.0000",
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "310.0000",
@@ -20322,7 +20334,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "asset-added",
@@ -21721,7 +21734,8 @@
             "billName" : null
           } ],
           "notCounted" : [ ],
-          "planExtra" : "260.0000"
+          "planExtra" : "260.0000",
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "310.0000",
@@ -24322,7 +24336,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "value-updated",
@@ -25698,7 +25713,8 @@
             "billName" : null
           } ],
           "notCounted" : [ ],
-          "planExtra" : "260.0000"
+          "planExtra" : "260.0000",
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "310.0000",
@@ -28299,7 +28315,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "deleted",

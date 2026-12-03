@@ -17,6 +17,8 @@ import java.util.UUID;
  * @param transactionId the real movement, when the household has named one. Null is the ordinary
  *     case, and a null that <em>appeared</em> means the ledger row was deleted — the payment stands
  *     and the balance has not moved
+ * @param plannedExtraId the planned extra this payment fulfils, or null (ADR-0057)
+ * @param plannedExtraPart how much of the payment counts toward it, or null with no link
  * @param paidFromAccountId which account the household says paid this, or null. A figure the screen
  *     shows as a name; nothing was written to that account
  */
@@ -33,6 +35,8 @@ public record DebtPaymentView(
         UUID billOccurrenceId,
         UUID paidFromAccountId,
         String note,
+        UUID plannedExtraId,
+        Money plannedExtraPart,
         long version) {
 
     /** Redacted: a payment history is a behavioural record, and these are amounts. */

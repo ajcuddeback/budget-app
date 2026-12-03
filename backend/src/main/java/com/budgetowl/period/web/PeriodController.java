@@ -202,12 +202,15 @@ public class PeriodController {
     /**
      * @param planExtra the payoff plan's monthly extra, counted in {@code amount} as its own row,
      *     or null. New and optional (ADR-0052)
+     * @param plannedExtras the month's planned extras, each counted in {@code amount} by its {@code
+     *     counted}. New and optional (ADR-0057)
      */
     public record DebtPaymentsResponse(
             BigDecimal amount,
             List<DebtPaymentResponse> items,
             List<NotCountedResponse> notCounted,
-            BigDecimal planExtra) {
+            BigDecimal planExtra,
+            List<PlannedExtraRowResponse> plannedExtras) {
 
         @Override
         public String toString() {
@@ -228,7 +231,54 @@ public class PeriodController {
                                                     item.billName()))
                             .toList(),
                     NotCountedResponse.of(line.notCounted()),
-                    line.planExtra() == null ? null : line.planExtra().amount());
+                    line.planExtra() == null ? null : line.planExtra().amount(),
+                    line.plannedExtras().stream()
+                            .map(
+                                    row ->
+                                            new PlannedExtraRowResponse(
+                                                    row.id(),
+                                                    row.debtId(),
+                                                    row.debtName(),
+                                                    row.target() == null
+                                                            ? null
+                                                            : new PlannedExtraTargetResponse(
+                                                                    row.target().debtId(),
+                                                                    row.target().name(),
+                                                                    row.target().reason()),
+                                                    row.amount().amount(),
+                                                    row.counted().amount()))
+                            .toList());
+        }
+    }
+
+    /**
+     * A planned extra in the month (ADR-0057).
+     *
+     * @param debtId the debt it was planned for, or null for Let the plan decide
+     * @param target where the money goes now
+     * @param amount what was planned
+     * @param counted the part the plan can spend: the only part counted in the month
+     */
+    public record PlannedExtraRowResponse(
+            UUID id,
+            UUID debtId,
+            String debtName,
+            PlannedExtraTargetResponse target,
+            BigDecimal amount,
+            BigDecimal counted) {
+
+        @Override
+        public String toString() {
+            return "PlannedExtraRowResponse[id=" + id + "]";
+        }
+    }
+
+    /** Where a planned extra's money goes; {@code reason} null when {@code debtId} takes it. */
+    public record PlannedExtraTargetResponse(UUID debtId, String name, String reason) {
+
+        @Override
+        public String toString() {
+            return "PlannedExtraTargetResponse[debtId=" + debtId + "]";
         }
     }
 

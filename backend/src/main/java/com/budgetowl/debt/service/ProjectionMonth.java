@@ -33,6 +33,9 @@ import java.util.Objects;
  *     interest, which is what a balance that grows looks like in a row
  * @param balanceAfter {@code balance − principal}. Negative on the last row of a projection that
  *     overshoots, because overpaying is not clamped
+ * @param plannedExtra how much of {@code amount} a planned extra added (ADR-0057): the payment with
+ *     the household's planned extras less the payment without them. Zero in every month with none,
+ *     and never more than {@code amount}
  */
 public record ProjectionMonth(
         int monthNumber,
@@ -41,7 +44,8 @@ public record ProjectionMonth(
         Money amount,
         Money interest,
         Money principal,
-        Money balanceAfter) {
+        Money balanceAfter,
+        Money plannedExtra) {
 
     public ProjectionMonth {
         Objects.requireNonNull(month, "month");
@@ -50,6 +54,7 @@ public record ProjectionMonth(
         Objects.requireNonNull(interest, "interest");
         Objects.requireNonNull(principal, "principal");
         Objects.requireNonNull(balanceAfter, "balanceAfter");
+        Objects.requireNonNull(plannedExtra, "plannedExtra");
         if (monthNumber < 1) {
             throw new IllegalArgumentException(
                     "A projection starts at month 1, not " + monthNumber);
@@ -60,14 +65,35 @@ public record ProjectionMonth(
         if (!balance.minus(principal).equals(balanceAfter)) {
             throw new IllegalArgumentException("balanceAfter must equal balance - principal");
         }
+        if (plannedExtra.isNegative() || plannedExtra.compareTo(amount) > 0) {
+            throw new IllegalArgumentException("a planned extra is some of the amount paid");
+        }
     }
 
     /** The only way these rows are built: the two identities are arithmetic, not assertions. */
     public static ProjectionMonth of(
             int monthNumber, YearMonth month, Money balance, Money amount, Money interest) {
+        return of(monthNumber, month, balance, amount, interest, Money.zero(amount.currency()));
+    }
+
+    /** The same, with the part of the payment a planned extra added. */
+    public static ProjectionMonth of(
+            int monthNumber,
+            YearMonth month,
+            Money balance,
+            Money amount,
+            Money interest,
+            Money plannedExtra) {
         Money principal = amount.minus(interest);
         return new ProjectionMonth(
-                monthNumber, month, balance, amount, interest, principal, balance.minus(principal));
+                monthNumber,
+                month,
+                balance,
+                amount,
+                interest,
+                principal,
+                balance.minus(principal),
+                plannedExtra);
     }
 
     /** True on the row where the debt reaches zero or goes past it. */

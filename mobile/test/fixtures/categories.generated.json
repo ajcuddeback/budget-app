@@ -513,7 +513,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -604,7 +605,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "categories",
@@ -1176,7 +1178,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1267,7 +1270,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "categories-viewer",
@@ -1887,7 +1891,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1978,7 +1983,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "category-added",
@@ -2573,7 +2579,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -2664,7 +2671,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "subcategory-added",
@@ -3259,7 +3267,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -3350,7 +3359,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "category-edited",
@@ -3942,7 +3952,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -4033,7 +4044,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "category-archived",
@@ -4625,7 +4637,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -4716,7 +4729,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "category-unarchived",
@@ -5344,7 +5358,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -5435,7 +5450,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "category-deleted",
@@ -6049,7 +6065,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -6140,7 +6157,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "rule-removed",

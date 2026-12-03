@@ -1822,7 +1822,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -1913,7 +1914,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "demo",
@@ -4378,7 +4380,8 @@
           "amount" : "0.0000",
           "items" : [ ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "0.0000",
@@ -4469,7 +4472,8 @@
       "mixedCurrency" : false,
       "currencies" : [ ],
       "version" : 0,
-      "groups" : [ ]
+      "groups" : [ ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "viewer",

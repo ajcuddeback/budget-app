@@ -789,6 +789,121 @@ says.
 - Link refusals.
 - Isolation, VIEWER, CSRF, and an upgrade IT on demo data proving nothing moves.
 
+#### As built (backend, #68)
+
+The server half is in; the web and phone halves land later in the same ticket. A client that
+ignores everything below keeps working: every addition is a new route or a new optional field, and
+the server upgrades first.
+
+- **Storage (V50).** Additive. `debt_planned_extras` (`household_id`, nullable `debt_id`, `month`,
+  `amount`, `note`, `version`) with composite foreign keys, cascade from the debt, `amount > 0`, the
+  first of a month between 1900 and 9999, and indexes on `(household_id, month)` and
+  `(household_id, debt_id)` (plus one led by `debt_id`, which the foreign key needs). `debt_payments`
+  gains `planned_extra_id` and `planned_extra_part` with the column-list `ON DELETE SET NULL
+  (planned_extra_id)`, a check that the part is positive and at most the amount, and a check that
+  both are set or neither is. Those two checks forbid the state a bare `SET NULL` would leave (an id
+  cleared, a part kept), so a `BEFORE DELETE` trigger on the planned extras clears both, and bumps
+  the payment's `version`; the foreign key's own action is the backstop that then finds nothing.
+  `payoff_plan_snapshots.cause` (`PLAN` default, or `PLANNED_EXTRA`) is the one new column on an
+  existing table. **A household holds at most 600 rows**, past ones included (`409
+  planned-extra-limit-reached`).
+- **Where the projection reads them.** `PlannedExtraLedger` reads the household's rows and what has
+  been paid against them once per request (one query with no rows) into a `PlannedExtraBook`, and
+  `PlannedExtras` hands one currency's ladder a month-indexed map: one hash probe per projected
+  month, never a scan. Past months are dropped, an archived debt's rows are dropped, a row for a
+  debt that has cleared joins the pool (it rolls on), and a *Let the plan decide* row is in the
+  base currency only. `PayoffLadder.project(…, plannedExtras)` runs the one allocation it always
+  did and, in a month with rows, a second with the planned money added, so each rung's row says how
+  much of its payment a planned extra added (`ProjectionMonth.plannedExtra`, the schedule's new
+  column). A debt's row is given to that debt first, up to what it owes, and what it cannot take
+  rolls down with the pool; a debt that takes no roll-over still takes a row that names it. What no
+  rung can take stays unspent, which is the plan's *not needed*, and is never handed back as
+  `returned`. The regular extra, the standing allocation and `rollOver` are computed without
+  planned extras, so none of them moves.
+- **The early exit stays a bound.** `clearsNothingEver` adds the fullest month of planned extras
+  inside the 600 months to the most a month can pay, rather than switching off when any row exists,
+  so a row beyond the window changes nothing and scheduling rows cannot make a plan unbounded.
+- **The current month, and the double count.** A current-month row counts `max(0, amount − Σ linked
+  parts)`, as specified. The payments that carry those parts are also taken out of what month 1
+  treats as already spent from the regular month (`firstMonthOf` in `PayoffPlanService`): they are
+  the row's money, and leaving them in would charge the month's regular amount for a payment the
+  row already accounts for. A $2,000 row with $1,500 linked adds $500 and the month keeps its whole
+  regular amount; deleting the payment returns the month to the regular amount plus $2,000.
+- **Two readings of "counted".** `counted` on a planned extra (the CRUD list, the plan's upcoming
+  list) is the plan's: what is left in the current month. What the budget counts is the whole
+  `amount` for the current month or a later one, paid or not, because logging a payment never
+  moves What's left; it is `breakdown.debtPayments.plannedExtras[].counted`. Both are nothing for a
+  past month, for an archived debt, and where no base-currency debt in the plan can take the money
+  (a *Let the plan decide* row, or a row for a debt that has cleared). The budget does not run a
+  projection to find how much of a row the ladder can absorb, as `extraFor` does not: a row is
+  counted whole, and a row bigger than everything the plan still owes is therefore counted whole.
+- **Budget.** `breakdown.debtPayments.plannedExtras[]` is `{ id, debtId, debtName, target, amount,
+  counted }` for the viewed month, base currency only, always present (empty with none). It is
+  counted in `debtPayments.amount`, `debtPayments`, `committed` and `left`, from the same objects
+  that are listed, so a row and a total cannot disagree. The weekly check-in's figure is derived
+  from `left` (ADR-0040), so it falls by the same amount in that month and in no other.
+- **`target`** is `{ debtId, name, reason }`: the debt that takes the money now (a debt's own row,
+  or the top rung that takes roll-over for a *Let the plan decide* row), or no `debtId` with
+  `reason` `no-rung`; a debt's row carries `archived` or `paid-off` (it rolls on to the top rung).
+  Never stored.
+- **Routes.** `GET /api/debt-plan/planned-extras` (`debtId`, `month`, `from`, `page`, `size`; the
+  usual page envelope, the read bounded by the 600-row cap), `POST`, `PATCH /{id}` (with `version`;
+  `debtId` and `note` may be set to null), `DELETE /{id}`. Each row: `id`, `debtId`, `debtName`,
+  `month`, `currency`, `amount`, `note`, `paid`, `remaining`, `counted`, `target`, `notNeeded`
+  (only on the plan's upcoming list), `version`. A past month on create or move is `422
+  planned-extra-month-past`; a row already past is history: listed, not editable, deletable; a row
+  with payments linked to it cannot move month or debt or go below what is paid (`422
+  planned-extra-has-payments`, `params.reason` `has-payments` or `below-paid`); an archived debt
+  is `409 conflict`.
+- **Payments.** `plannedExtraId` and `plannedExtraPart` are optional on the log and on the edit
+  request, and on the response. With an id and no part the part is what is left of the row, capped
+  at the payment. A refusal is `422 planned-extra-link-invalid` with `params.reason`: `month-differs`,
+  `other-debt`, `currency-differs` (a *Let the plan decide* row is in the base currency),
+  `part-exceeds-payment` or `exceeds-planned-extra`; a part with no id is `400`; an id that is not
+  this household's is `404`. The check runs with the debt's row lock held and then the planned
+  extra's (`DebtLocks.lockPlannedExtra`, always in that order, so two writers wait and never
+  deadlock): a *Let the plan decide* row takes payments to any debt, so the debt's lock alone would
+  let two payments to two debts both fit. An edit releases the old link before it moves anything and
+  sets the new one last, because deciding it runs a query and a query flushes the lowered amount
+  against a part still recorded.
+- **Snapshots and the history (#73).** Every write writes a `PLANNED_EXTRA` snapshot (one per
+  currency per instant). The history reads plan snapshots only: a planned extra neither starts a
+  plan's history, nor adds a `PLAN_CHANGED` marker (even under `CUSTOM`, where every plan snapshot
+  is one), nor marks the history dirty, because nothing a rebuilt history reads changed (past
+  balances do not move). `paidByMonth[].plannedExtra` is the sum of linked parts in the month, or
+  null with none.
+- **The plan response** gains `plannedExtras[]` (this month and later, for debts still in the plan
+  and for *Let the plan decide*), and a schedule month gains `plannedExtra`. Nothing else moves:
+  with no rows, `GET /api/debt-plan`, the schedule and the summary differ from the previous release
+  by those empty or null fields only.
+- **Decisions made building it.**
+  1. Linked parts leave month 1's already-paid, so a payment and its row are not counted twice.
+  2. A `BEFORE DELETE` trigger clears a payment's link and part together (bumping `version`), so the
+     both-or-neither check holds on a row or debt delete.
+  3. `payoff_plan_snapshots.cause`: planned-extra snapshots neither start a plan's history, nor mark
+     it, nor add a milestone; the history query filters `Cause.PLAN` in SQL.
+  4. The plan's `counted` is what is left of the current month; the budget's is the whole amount.
+  5. The link is validated under the debt's lock, then the planned extra's `FOR UPDATE` lock.
+  6. The 600-row cap is now race-free: create locks the household row (`FOR NO KEY UPDATE`) first.
+  7. Past rows are read-only and deletable; a row with payments cannot move, retarget or drop
+     below what is paid; an archived debt takes no new row.
+  8. New fields are always present (`plannedExtras: []`, `plannedExtra: null`).
+- **Review fixes.**
+  - A note-only or no-change `PATCH` saves the row but takes no snapshot.
+  - A retarget into another currency without an `amount` is `422 planned-extra-amount-required`.
+  - A payment edit that does not mention the link keeps it (part capped at a lowered amount) or
+    drops it (payment moved to another month); only a client that sets the link is refused.
+  - `PageResponse.of` computes the offset in `long`: a huge `?page=` is an empty page, not a 500.
+  - Isolation tests: another household's debt or row, on create, retarget and payment edit, is a
+    `404` identical to an id that is nobody's; `?debtId=theirs` is an empty page.
+- **Tests.** `PayoffLadderPlannedExtrasTest` (the ladder, and a seeded property that no rows
+  computes what it did), `PlannedExtrasIT` (the December example with every other month identical,
+  the current month and no double count, overflow, both strategies, the budget, every link
+  refusal, concurrency, archived and deleted rows, isolation, VIEWER, CSRF and the bearer
+  transport, the history) and `PlannedExtrasUpgradeIT`, whose expected figures were recorded from
+  the release before this one on the same data. The committed fixtures were regenerated: only the
+  new optional fields were added.
+
 ### Payments
 
 **A `DebtPayment` is a plan record, not a transaction.** ADR-0025's reasoning carries over

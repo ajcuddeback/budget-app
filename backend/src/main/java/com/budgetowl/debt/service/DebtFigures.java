@@ -34,6 +34,8 @@ import java.util.UUID;
  *     words when this exceeds what is left (docs/features/goals.md)
  * @param shares each base-currency debt in the plan, by name, summed into {@code minimums}
  * @param notCounted the debts that add nothing this month, and why (ADR-0049)
+ * @param plannedExtras the planned extras for the month asked about, in the base currency, each
+ *     with what the plan counts of it (ADR-0057). Empty for a household with none
  */
 public record DebtFigures(
         Money owed,
@@ -42,11 +44,25 @@ public record DebtFigures(
         Money minimumsNotInBills,
         Money planExtra,
         List<Share> shares,
-        List<MonthTerm.NotCounted> notCounted) {
+        List<MonthTerm.NotCounted> notCounted,
+        List<PlannedExtraView> plannedExtras) {
 
     public DebtFigures {
         shares = List.copyOf(shares);
         notCounted = List.copyOf(notCounted);
+        plannedExtras = List.copyOf(plannedExtras);
+    }
+
+    /** The figures of a household with no planned extras. */
+    public DebtFigures(
+            Money owed,
+            int count,
+            Money minimums,
+            Money minimumsNotInBills,
+            Money planExtra,
+            List<Share> shares,
+            List<MonthTerm.NotCounted> notCounted) {
+        this(owed, count, minimums, minimumsNotInBills, planExtra, shares, notCounted, List.of());
     }
 
     /** Redacted: four amounts, and one of them is everything the household owes. */

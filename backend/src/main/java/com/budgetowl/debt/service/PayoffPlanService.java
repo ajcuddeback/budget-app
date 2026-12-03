@@ -91,6 +91,7 @@ public class PayoffPlanService {
     private final DebtBalanceService balances;
     private final PayoffLadder ladder;
     private final DebtLocks locks;
+    private final PlannedExtraLedger ledger;
 
     public PayoffPlanService(
             MembershipService memberships,
@@ -99,7 +100,8 @@ public class PayoffPlanService {
             DebtRepository debts,
             DebtBalanceService balances,
             PayoffLadder ladder,
-            DebtLocks locks) {
+            DebtLocks locks,
+            PlannedExtraLedger ledger) {
         this.memberships = memberships;
         this.plans = plans;
         this.snapshots = snapshots;
@@ -107,6 +109,7 @@ public class PayoffPlanService {
         this.balances = balances;
         this.ladder = ladder;
         this.locks = locks;
+        this.ledger = ledger;
     }
 
     /** The plan as it stands. A {@code VIEWER} may read this, as it may read everything. */
@@ -120,7 +123,8 @@ public class PayoffPlanService {
                 plan,
                 strategyOf(plan),
                 extraOf(plan, household.baseCurrency()),
-                balances.factsFor(household.id(), false));
+                balances.factsFor(household.id(), false),
+                ledger.book(household.id(), firstMonth()));
     }
 
     /**
@@ -155,7 +159,8 @@ public class PayoffPlanService {
                 plan,
                 strategy == null ? strategyOf(plan) : strategyNamed(strategy),
                 extra,
-                facts);
+                facts,
+                ledger.book(household.id(), firstMonth()));
     }
 
     /**
@@ -215,13 +220,14 @@ public class PayoffPlanService {
                         saved,
                         strategyNamed(saved.strategy()),
                         saved.extraAmount(currency),
-                        facts);
+                        facts,
+                        ledger.book(household.id(), firstMonth()));
 
         if (changed) {
             // Only on a real change. A snapshot per no-op PUT would fill the table with rows that
             // compare a plan to itself — and ux_payoff_plan_snapshots_household_taken_at_currency
             // exists to stop a retry writing two answers to "what did the plan say last time".
-            takeSnapshot(household, saved, view);
+            takeSnapshot(household, saved.strategy(), view, PayoffPlanSnapshot.Cause.PLAN);
         }
         log.info(
                 "debt plan updated householdId={} byUserId={} strategy={} changed={}",
@@ -246,6 +252,7 @@ public class PayoffPlanService {
         PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
         PayoffStrategy strategy = strategyOf(plan);
         Currency base = household.baseCurrency();
+        PlannedExtraBook book = ledger.book(household.id(), firstMonth());
         Map<UUID, PlanAllocation> allocations = new HashMap<>();
         for (Map.Entry<Currency, List<DebtFacts>> group : groupByCurrency(facts).entrySet()) {
             Money amount = groupAmount(plan, base, group.getKey(), group.getValue(), facts);
@@ -253,9 +260,10 @@ public class PayoffPlanService {
                     ladder.project(
                             strategy,
                             amount,
-                            ladderDebts(group.getValue()),
+                            ladderDebts(group.getValue(), book),
                             firstMonth(),
-                            paidOutsideTheLadder(facts, group.getKey()));
+                            paidOutsideTheLadder(facts, group.getKey(), book),
+                            plannedFor(book, base, group.getKey(), facts, group.getValue()));
             if (projection instanceof PayoffProjection.Ranked ranked) {
                 for (PayoffProjection.Rung rung : ranked.rungs()) {
                     allocations.put(
@@ -371,7 +379,8 @@ public class PayoffPlanService {
         if (now.isEmpty()) {
             return new OneOffPayoff(null, null, null, null);
         }
-        Money outside = paidOutsideTheLadder(all, base);
+        PlannedExtraBook book = ledger.book(household.id(), firstMonth());
+        Money outside = paidOutsideTheLadder(all, base, book);
         Money outsideWith = outside;
         List<DebtFacts> with = new ArrayList<>(now.size());
         for (DebtFacts facts : now) {
@@ -382,17 +391,28 @@ public class PayoffPlanService {
             } else {
                 // Cleared by the payment, so it leaves the ladder — but what was already paid
                 // towards it this month was still spent this month.
-                outsideWith = outsideWith.plus(facts.firstMonthAt(firstMonth()).alreadyPaid());
+                outsideWith = outsideWith.plus(firstMonthOf(facts, book).alreadyPaid());
             }
         }
         Money amount = groupAmount(plan, base, base, now, all);
         PayoffProjection before =
-                ladder.project(strategy, amount, ladderDebts(now), firstMonth(), outside);
+                ladder.project(
+                        strategy,
+                        amount,
+                        ladderDebts(now, book),
+                        firstMonth(),
+                        outside,
+                        plannedFor(book, base, base, all, now));
         PayoffProjection after =
                 with.isEmpty()
                         ? null
                         : ladder.project(
-                                strategy, amount, ladderDebts(with), firstMonth(), outsideWith);
+                                strategy,
+                                amount,
+                                ladderDebts(with, book),
+                                firstMonth(),
+                                outsideWith,
+                                plannedFor(book, base, base, all, with));
         boolean clearedByIt = with.size() < now.size();
         return new OneOffPayoff(
                 payoffMonthOf(before, debtId),
@@ -436,9 +456,11 @@ public class PayoffPlanService {
             PayoffPlan plan,
             PayoffStrategy strategy,
             Money extra,
-            List<DebtFacts> facts) {
+            List<DebtFacts> facts,
+            PlannedExtraBook book) {
         Currency base = household.baseCurrency();
         Map<Currency, List<DebtFacts>> grouped = groupByCurrency(facts);
+        Map<Currency, Map<YearMonth, Money>> plannedSpent = new HashMap<>();
 
         List<PlanView.CurrencyGroup> groups = new ArrayList<>(grouped.size());
         Money minimumsInBase = Money.zero(base);
@@ -466,13 +488,17 @@ public class PayoffPlanService {
             groups.add(
                     group(
                             strategy,
+                            base,
                             currency,
                             planCurrency,
                             freed.plus(planCurrency ? extra : Money.zero(currency)),
                             minimums,
                             inCurrency,
-                            paidOutsideTheLadder(facts, currency),
-                            typeGroups));
+                            facts,
+                            book,
+                            paidOutsideTheLadder(facts, currency, book),
+                            typeGroups,
+                            plannedSpent));
         }
         Set<String> rankedTypes = new HashSet<>();
         for (PlanView.TypeGroup group : typeGroups) {
@@ -489,7 +515,8 @@ public class PayoffPlanService {
                 ranked,
                 List.copyOf(groups),
                 plan == null ? 0L : plan.version(),
-                sorted(typeGroups));
+                sorted(typeGroups),
+                upcomingPlannedExtras(household, strategy, facts, book, plannedSpent));
     }
 
     /**
@@ -498,15 +525,20 @@ public class PayoffPlanService {
      */
     private PlanView.CurrencyGroup group(
             PayoffStrategy strategy,
+            Currency base,
             Currency currency,
             boolean planCurrency,
             Money surplus,
             Money minimums,
             List<DebtFacts> inCurrency,
+            List<DebtFacts> allDebts,
+            PlannedExtraBook book,
             Money paidOutside,
-            List<PlanView.TypeGroup> typeGroupsOut) {
+            List<PlanView.TypeGroup> typeGroupsOut,
+            Map<Currency, Map<YearMonth, Money>> plannedSpentOut) {
         Money amount = minimums.plus(surplus);
-        List<LadderDebt> ladderDebts = ladderDebts(inCurrency);
+        List<LadderDebt> ladderDebts = ladderDebts(inCurrency, book);
+        PlannedExtras planned = plannedFor(book, base, currency, allDebts, inCurrency);
         Map<UUID, DebtFacts> byId = new HashMap<>();
         for (DebtFacts facts : inCurrency) {
             byId.put(facts.id(), facts);
@@ -517,7 +549,14 @@ public class PayoffPlanService {
                 List.of(PayoffStrategy.AVALANCHE, PayoffStrategy.SNOWBALL, strategy)) {
             runs.computeIfAbsent(
                     candidate,
-                    named -> ladder.project(named, amount, ladderDebts, firstMonth(), paidOutside));
+                    named ->
+                            ladder.project(
+                                    named,
+                                    amount,
+                                    ladderDebts,
+                                    firstMonth(),
+                                    paidOutside,
+                                    planned));
         }
 
         Money owed = Money.zero(currency);
@@ -577,6 +616,9 @@ public class PayoffPlanService {
                         ? beforeAfter(first, baselineRows, planRows, currency)
                         : null;
         typeGroupsOut.addAll(typeGroups(runs.get(strategy), inCurrency, currency, saved));
+        if (!planned.isEmpty() && runs.get(strategy) instanceof PayoffProjection.Ranked chosen) {
+            plannedSpentOut.put(currency, plannedSpent(chosen));
+        }
 
         // The chart's comparison line, "No extra": the same order at the minimums alone, with no
         // plan extra and nothing a debt pays of its own; freed minimums still roll down. Only where
@@ -600,7 +642,7 @@ public class PayoffPlanService {
         PlanView.StrategyProjection selected =
                 projection(strategy, runs.get(strategy), byId, currency, saved);
         PlanView.StrategyProjection minimumsOnly =
-                surplus.isPositive() || ownPayments
+                surplus.isPositive() || ownPayments || !planned.isEmpty()
                         ? projection(
                                 strategy,
                                 ladder.project(
@@ -928,18 +970,27 @@ public class PayoffPlanService {
      * currencies correctly get two rows, and a double-call cannot get two rows for the same
      * currency at the same instant.
      */
-    private void takeSnapshot(Household household, PayoffPlan plan, PlanView view) {
+    private void takeSnapshot(
+            Household household, String strategy, PlanView view, PayoffPlanSnapshot.Cause cause) {
         Instant takenAt = balances.now();
         for (PlanView.CurrencyGroup group : view.groups()) {
             PlanView.StrategyProjection selected = group.selected();
+            if (cause == PayoffPlanSnapshot.Cause.PLANNED_EXTRA
+                    && snapshots.existsByHouseholdIdAndTakenAtAndCurrency(
+                            household.id(), takenAt, group.currency())) {
+                // One snapshot per currency per instant: what is there already says what the plan
+                // became, and a second would break the unique index.
+                continue;
+            }
             snapshots.save(
                     PayoffPlanSnapshot.of(
                             household,
                             takenAt,
-                            plan.strategy(),
+                            strategy,
                             group.monthlyAmount(),
                             selected.debtFreeMonth(),
-                            selected.debtFreeMonth() == null ? null : selected.totalInterest()));
+                            selected.debtFreeMonth() == null ? null : selected.totalInterest(),
+                            cause));
         }
     }
 
@@ -1010,8 +1061,7 @@ public class PayoffPlanService {
      * feature doc rather than hidden: the debt keeps its minimum and its place rather than
      * disappearing from the plan.
      */
-    private List<LadderDebt> ladderDebts(List<DebtFacts> facts) {
-        YearMonth first = firstMonth();
+    private List<LadderDebt> ladderDebts(List<DebtFacts> facts, PlannedExtraBook book) {
         List<LadderDebt> ladderDebts = new ArrayList<>(facts.size());
         for (DebtFacts debt : facts) {
             ladderDebts.add(
@@ -1025,7 +1075,7 @@ public class PayoffPlanService {
                             // The plan's month 1 is this month. A payment already recorded in it
                             // carried its interest, so the plan does not charge it twice
                             // (ADR-0043).
-                            debt.firstMonthAt(first),
+                            firstMonthOf(debt, book),
                             debt.own(),
                             !debt.debt().noRollOver(),
                             // Each month of the plan reads the row in force in it (ADR-0056).
@@ -1085,17 +1135,157 @@ public class PayoffPlanService {
      * month 1 counts it as paid (debt-plan.md decision 10). Archived debts are left out: the
      * household took them out of the plan.
      */
-    private Money paidOutsideTheLadder(List<DebtFacts> facts, Currency currency) {
-        YearMonth first = firstMonth();
+    private Money paidOutsideTheLadder(
+            List<DebtFacts> facts, Currency currency, PlannedExtraBook book) {
         Money paid = Money.zero(currency);
         for (DebtFacts debt : facts) {
             if (!debt.isInThePlan()
                     && !debt.debt().isArchived()
                     && debt.debt().currency().equals(currency)) {
-                paid = paid.plus(debt.firstMonthAt(first).alreadyPaid());
+                paid = paid.plus(firstMonthOf(debt, book).alreadyPaid());
             }
         }
         return paid;
+    }
+
+    /**
+     * What is already true of the plan's month 1 for one debt, <b>less what a planned extra
+     * accounts for</b> (ADR-0057). A payment that fulfils a planned extra is that row's money,
+     * which the book counts as what is left of it; counting it as spent from the regular month as
+     * well would take it twice.
+     */
+    private FirstMonth firstMonthOf(DebtFacts debt, PlannedExtraBook book) {
+        FirstMonth first = debt.firstMonthAt(firstMonth());
+        Money linked = book.linkedThisMonth(debt.id(), first.alreadyPaid().currency());
+        if (!linked.isPositive()) {
+            return first;
+        }
+        Money rest = first.alreadyPaid().minus(linked);
+        return new FirstMonth(
+                first.interestBooked(), rest.isPositive() ? rest : Money.zero(rest.currency()));
+    }
+
+    /** The planned extras one currency's ladder reads. */
+    private PlannedExtras plannedFor(
+            PlannedExtraBook book,
+            Currency base,
+            Currency currency,
+            List<DebtFacts> every,
+            List<DebtFacts> ranked) {
+        if (book.isEmpty()) {
+            return PlannedExtras.NONE;
+        }
+        Map<UUID, DebtFacts> byId = new HashMap<>();
+        for (DebtFacts debt : every) {
+            byId.put(debt.id(), debt);
+        }
+        Set<UUID> ids = new HashSet<>();
+        for (DebtFacts debt : ranked) {
+            ids.add(debt.id());
+        }
+        return book.forLadder(currency, currency.equals(base), byId, ids);
+    }
+
+    /** What the projection spent of planned extras in each month: the rungs' added payments. */
+    private static Map<YearMonth, Money> plannedSpent(PayoffProjection.Ranked ranked) {
+        Map<YearMonth, Money> spent = new HashMap<>();
+        for (PayoffProjection.Rung rung : ranked.rungs()) {
+            for (ProjectionMonth row : rung.months()) {
+                if (row.plannedExtra().isPositive()) {
+                    spent.merge(row.month(), row.plannedExtra(), Money::plus);
+                }
+            }
+        }
+        return spent;
+    }
+
+    /**
+     * The planned extras for this month and later, as the plan page's upcoming list reads them.
+     * Rows whose debt is archived are not in {@code facts} and are not listed.
+     */
+    private List<PlannedExtraView> upcomingPlannedExtras(
+            Household household,
+            PayoffStrategy strategy,
+            List<DebtFacts> facts,
+            PlannedExtraBook book,
+            Map<Currency, Map<YearMonth, Money>> plannedSpent) {
+        if (book.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, DebtFacts> byId = new HashMap<>();
+        for (DebtFacts debt : facts) {
+            byId.put(debt.id(), debt);
+        }
+        return PlannedExtraViews.of(
+                book,
+                household.baseCurrency(),
+                byId,
+                topRung(strategy, household.baseCurrency(), facts, book).orElse(null),
+                plannedSpent,
+                true);
+    }
+
+    /**
+     * Where <b>Let the plan decide</b> pays now: the top rung of the base-currency ladder that
+     * takes roll-over, under the selected strategy. Derived on every read and never stored, so a
+     * change of strategy retargets it.
+     *
+     * @param facts the household's debts, as the caller derived them
+     * @return empty when no base-currency debt in the plan takes roll-over
+     */
+    @Transactional(readOnly = true)
+    public Optional<PlannedExtraView.Target> topRungNow(
+            Household household, List<DebtFacts> facts) {
+        PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
+        return topRung(
+                strategyOf(plan),
+                household.baseCurrency(),
+                facts,
+                PlannedExtraBook.empty(firstMonth()));
+    }
+
+    private Optional<PlannedExtraView.Target> topRung(
+            PayoffStrategy strategy, Currency base, List<DebtFacts> facts, PlannedExtraBook book) {
+        List<DebtFacts> ranked = new ArrayList<>();
+        for (DebtFacts debt : facts) {
+            if (debt.isInThePlan() && debt.debt().currency().equals(base)) {
+                ranked.add(debt);
+            }
+        }
+        if (ranked.isEmpty()) {
+            return Optional.empty();
+        }
+        for (LadderDebt rung : PayoffLadder.rank(strategy, ladderDebts(ranked, book))) {
+            if (rung.takesRollOver()) {
+                return Optional.of(new PlannedExtraView.Target(rung.id(), rung.name(), null));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Writes the plan snapshot a change to the planned extras owes (ADR-0057): the plan as it now
+     * reads, so the next comparison has something to start from. Marked {@code PLANNED_EXTRA}, so
+     * it is neither the plan's start nor a change of strategy or total on the history's timeline,
+     * and it moves nothing a rebuilt history reads.
+     *
+     * <p>One snapshot per currency per instant, as a plan change writes. A second change in the
+     * same instant writes none: the one already there already says what the plan became.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void snapshotAfterPlannedExtraChange(Household household) {
+        PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
+        List<DebtFacts> facts = balances.factsFor(household.id(), false);
+        PayoffStrategy strategy = strategyOf(plan);
+        PlanView view =
+                view(
+                        household,
+                        plan,
+                        strategy,
+                        extraOf(plan, household.baseCurrency()),
+                        facts,
+                        ledger.book(household.id(), firstMonth()));
+        takeSnapshot(household, strategy.name(), view, PayoffPlanSnapshot.Cause.PLANNED_EXTRA);
     }
 
     private static Money totalMinimums(List<DebtFacts> facts) {

@@ -2,6 +2,7 @@ package com.budgetowl.period.service;
 
 import com.budgetowl.common.Money;
 import com.budgetowl.common.MonthTerm;
+import com.budgetowl.debt.service.PlannedExtraView;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,16 +24,29 @@ public record Breakdown(
      *
      * @param planExtra the plan's monthly extra beyond its minimums, counted in {@code amount} but
      *     not one of {@code items}; null when the plan has none
+     * @param plannedExtras the month's planned extras (ADR-0057), each counted in {@code amount} by
+     *     its {@code counted}, and not one of {@code items}. Empty when the month has none
      */
     public record DebtPayments(
             Money amount,
             List<DebtPayment> items,
             List<MonthTerm.NotCounted> notCounted,
-            Money planExtra) {
+            Money planExtra,
+            List<PlannedExtra> plannedExtras) {
 
         public DebtPayments {
             items = List.copyOf(items);
             notCounted = List.copyOf(notCounted);
+            plannedExtras = List.copyOf(plannedExtras);
+        }
+
+        /** A month with no planned extras. */
+        public DebtPayments(
+                Money amount,
+                List<DebtPayment> items,
+                List<MonthTerm.NotCounted> notCounted,
+                Money planExtra) {
+            this(amount, items, notCounted, planExtra, List.of());
         }
 
         @Override
@@ -50,6 +64,31 @@ public record Breakdown(
         @Override
         public String toString() {
             return "DebtPayment[debtId=" + debtId + "]";
+        }
+    }
+
+    /**
+     * A planned extra in the month (ADR-0057).
+     *
+     * @param debtId the debt it was planned for, or null for Let the plan decide
+     * @param debtName that debt's name, or null
+     * @param target where the money goes now: the debt, or for Let the plan decide the top rung
+     * @param amount what was planned
+     * @param counted the part the plan can spend, and the only part counted in the month's debt
+     *     payments, committed and left: whether it has been paid yet or not, because logging a
+     *     payment never moves What's left
+     */
+    public record PlannedExtra(
+            UUID id,
+            UUID debtId,
+            String debtName,
+            PlannedExtraView.Target target,
+            Money amount,
+            Money counted) {
+
+        @Override
+        public String toString() {
+            return "PlannedExtra[id=" + id + "]";
         }
     }
 }

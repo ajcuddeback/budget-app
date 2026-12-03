@@ -9,6 +9,7 @@ import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
 import com.budgetowl.debt.domain.Debt;
 import com.budgetowl.debt.domain.DebtPayment;
+import com.budgetowl.debt.domain.DebtPlannedExtra;
 import com.budgetowl.debt.domain.PaymentProvenance;
 import com.budgetowl.debt.persistence.DebtPaymentRepository;
 import com.budgetowl.debt.persistence.DebtRepository;
@@ -16,12 +17,14 @@ import com.budgetowl.debt.persistence.MonthInterestRow;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
 import com.budgetowl.household.service.MembershipService;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Currency;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -204,6 +207,30 @@ public class DebtPaymentService {
             payment.paidFrom(
                     links.requireAccount(requested.paidFromAccountId(), household.id()).id());
         }
+        if (requested.plannedExtraPart() != null && requested.plannedExtraId() == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a planned extra part needs the planned extra it counts toward",
+                    Map.of("field", "plannedExtraId"));
+        }
+        if (requested.plannedExtraId() != null) {
+            // Under the debt's lock, taken above, and the planned extra's: the sum of the parts
+            // linked to one row is checked against its amount while nobody else can link to it.
+            DebtPlannedExtra extra =
+                    locks.lockPlannedExtra(requested.plannedExtraId(), household.id());
+            Money part =
+                    requireLinkable(
+                            household,
+                            debt,
+                            extra,
+                            Money.of(payment.amount(), currency),
+                            payment.paidDate(),
+                            requested.plannedExtraPart(),
+                            Money.of(
+                                    othersLinkedTo(extra.id(), household.id(), new UUID(0L, 0L)),
+                                    currency));
+            payment.fulfils(extra.id(), part);
+        }
 
         DebtPayment saved = save(payment);
         settleOrReopen(debt);
@@ -284,7 +311,7 @@ public class DebtPaymentService {
     public Money checkInPaymentsIn(UUID actorId, YearMonth period) {
         Household household = memberships.requireMembership(actorId).household();
         Currency base = household.baseCurrency();
-        java.math.BigDecimal total =
+        BigDecimal total =
                 payments.checkInPaymentsBetween(
                         household.id(),
                         base.getCurrencyCode(),
@@ -317,6 +344,46 @@ public class DebtPaymentService {
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
+
+        // The planned extra link is decided first and written last (ADR-0057). Deciding it needs a
+        // query, and a query flushes whatever this method has changed so far: with the amount
+        // lowered below a part still recorded, the flush would meet the table's check and answer
+        // 500 rather than 422. So the old link is released before anything moves, and the one the
+        // payment ends with is set after everything has.
+        UUID linkedTo = linkAfter(changes, payment);
+        // A client that predates planned extras does not mention the link, and an edit of the date
+        // or the amount must keep working for it: the link follows the payment where it can (the
+        // part is capped at a lowered amount) and is dropped where it cannot (the payment moved
+        // to another month). Only a client that sets the link is refused.
+        boolean linkMentioned =
+                !(changes.plannedExtraId() instanceof Change.Unchanged<UUID>)
+                        || !(changes.plannedExtraPart() instanceof Change.Unchanged<String>);
+        DebtPlannedExtra extra = null;
+        BigDecimal othersLinked = BigDecimal.ZERO;
+        if (linkedTo != null) {
+            extra = locks.lockPlannedExtra(linkedTo, household.id());
+            if (!linkMentioned
+                    && changes.paidDate() != null
+                    && !extra.month().equals(YearMonth.from(changes.paidDate()))) {
+                extra = null;
+                linkedTo = null;
+            } else {
+                othersLinked = othersLinkedTo(linkedTo, household.id(), payment.id());
+            }
+        }
+        String partText = partAfter(changes, payment, linkedTo);
+        if (!linkMentioned && linkedTo != null && changes.amount() != null) {
+            Money lowered =
+                    AmountText.parse(
+                            changes.amount(), currency, AmountText.Sign.POSITIVE, "amount");
+            if (payment.plannedExtraPart().isPresent()
+                    && payment.plannedExtraPart().get().compareTo(lowered.amount()) > 0) {
+                partText = lowered.amount().toPlainString();
+            }
+        }
+        if (payment.plannedExtraId().isPresent()) {
+            payment.fulfils(null, null);
+        }
 
         if (changes.paidDate() != null) {
             LocalDate moved = requireNotInTheFuture(changes.paidDate(), "paidDate");
@@ -360,6 +427,19 @@ public class DebtPaymentService {
             }
             case Change.Cleared<String> ignored -> payment.annotate(null);
             case Change.SetTo<String> written -> payment.annotate(written.value());
+        }
+
+        if (extra != null) {
+            payment.fulfils(
+                    extra.id(),
+                    requireLinkable(
+                            household,
+                            debt,
+                            extra,
+                            Money.of(payment.amount(), currency),
+                            payment.paidDate(),
+                            partText,
+                            Money.of(othersLinked, currency)));
         }
 
         DebtPayment saved = save(payment);
@@ -600,6 +680,8 @@ public class DebtPaymentService {
                 payment.billOccurrenceId().orElse(null),
                 payment.paidFromAccountId().orElse(null),
                 payment.note().orElse(null),
+                payment.plannedExtraId().orElse(null),
+                payment.plannedExtraPart().map(part -> Money.of(part, currency)).orElse(null),
                 payment.version());
     }
 
@@ -681,6 +763,113 @@ public class DebtPaymentService {
             }
             throw violation;
         }
+    }
+
+    /**
+     * The planned extra a corrected payment ends up fulfilling, or null for none: its own when the
+     * request does not mention the link, the one it names, or none when it clears the link or its
+     * part (a part with no row, and a row with no part, are not a link).
+     */
+    private static UUID linkAfter(PaymentChanges changes, DebtPayment payment) {
+        UUID current = payment.plannedExtraId().orElse(null);
+        UUID wanted =
+                switch (changes.plannedExtraId()) {
+                    case Change.Unchanged<UUID> ignored -> current;
+                    case Change.Cleared<UUID> ignored -> null;
+                    case Change.SetTo<UUID> set -> set.value();
+                };
+        if (changes.plannedExtraPart() instanceof Change.SetTo<String> && wanted == null) {
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "a planned extra part needs the planned extra it counts toward",
+                    Map.of("field", "plannedExtraId"));
+        }
+        if (changes.plannedExtraPart() instanceof Change.Cleared<String>
+                && changes.plannedExtraId() instanceof Change.Unchanged<UUID>) {
+            return null;
+        }
+        return wanted;
+    }
+
+    /**
+     * The part to link: the one the request names; else the payment's own, while it still fulfils
+     * the same row; else null, which {@link #requireLinkable} reads as what is left of the row.
+     */
+    private static String partAfter(PaymentChanges changes, DebtPayment payment, UUID linkedTo) {
+        if (changes.plannedExtraPart() instanceof Change.SetTo<String> set) {
+            return set.value();
+        }
+        boolean sameRow =
+                linkedTo != null && linkedTo.equals(payment.plannedExtraId().orElse(null));
+        if (sameRow && !(changes.plannedExtraPart() instanceof Change.Cleared<String>)) {
+            return payment.plannedExtraPart().map(BigDecimal::toPlainString).orElse(null);
+        }
+        return null;
+    }
+
+    /**
+     * The part of a payment that fulfils {@code extra}, or the refusal (ADR-0057).
+     *
+     * <p>Refused with {@code 422 planned-extra-link-invalid} when the payment's month is not the
+     * row's, when the row names a different debt, when a Let-the-plan-decide row (base currency)
+     * meets a debt in another currency, when the part is more than the payment, and when the parts
+     * linked to the row would sum above its amount. Called with the row locked, so the sum is
+     * checked while nobody can add to it.
+     *
+     * @param part the part as the caller wrote it; null for what is left of the row, capped at the
+     *     payment
+     * @param others what the row's other payments already carry, read while the row is locked
+     */
+    private Money requireLinkable(
+            Household household,
+            Debt debt,
+            DebtPlannedExtra extra,
+            Money amount,
+            LocalDate paidDate,
+            String part,
+            Money others) {
+        Currency currency = debt.currency();
+        if (!extra.month().equals(YearMonth.from(paidDate))) {
+            throw refused("month-differs");
+        }
+        if (extra.debtId().isPresent()) {
+            if (!extra.debtId().get().equals(debt.id())) {
+                throw refused("other-debt");
+            }
+        } else if (!currency.equals(household.baseCurrency())) {
+            throw refused("currency-differs");
+        }
+        Money left = Money.of(extra.amount(), currency).minus(others);
+        if (part == null) {
+            Money capped = left.compareTo(amount) < 0 ? left : amount;
+            if (!capped.isPositive()) {
+                throw refused("exceeds-planned-extra");
+            }
+            return capped;
+        }
+        Money wanted =
+                AmountText.parse(part, currency, AmountText.Sign.POSITIVE, "plannedExtraPart");
+        if (wanted.compareTo(amount) > 0) {
+            throw refused("part-exceeds-payment");
+        }
+        if (wanted.compareTo(left) > 0) {
+            throw refused("exceeds-planned-extra");
+        }
+        return wanted;
+    }
+
+    /** What the other payments linked to a planned extra carry; call with the row locked. */
+    private BigDecimal othersLinkedTo(UUID plannedExtraId, UUID householdId, UUID exceptPaymentId) {
+        BigDecimal paid =
+                payments.plannedExtraPaidExcept(householdId, plannedExtraId, exceptPaymentId);
+        return paid == null ? BigDecimal.ZERO : paid;
+    }
+
+    private static InvalidRequestException refused(String reason) {
+        return new InvalidRequestException(
+                ErrorCode.PLANNED_EXTRA_LINK_INVALID,
+                "this payment cannot fulfil that planned extra",
+                Map.of("field", "plannedExtraId", "reason", reason));
     }
 
     /** See {@code BillService.mentions} — matched on our own constraint name, not on text. */

@@ -20,8 +20,20 @@ public interface PayoffPlanSnapshotRepository extends Repository<PayoffPlanSnaps
 
     PayoffPlanSnapshot save(PayoffPlanSnapshot snapshot);
 
-    /** The household's earliest snapshot in any currency: the day its plan began. */
-    Optional<PayoffPlanSnapshot> findFirstByHouseholdIdOrderByTakenAtAscIdAsc(UUID householdId);
+    /**
+     * The household's earliest plan snapshot in any currency: the day its plan began. A snapshot a
+     * planned extra wrote (ADR-0057) is not a plan, so it does not start one.
+     */
+    Optional<PayoffPlanSnapshot> findFirstByHouseholdIdAndCauseOrderByTakenAtAscIdAsc(
+            UUID householdId, PayoffPlanSnapshot.Cause cause);
+
+    /** Whether a snapshot in this currency was already written at this instant. */
+    boolean existsByHouseholdIdAndTakenAtAndCurrency(
+            UUID householdId, java.time.Instant takenAt, String currency);
+
+    /** One currency's snapshots of one cause, oldest first. */
+    List<PayoffPlanSnapshot> findByHouseholdIdAndCurrencyAndCauseOrderByTakenAtAscIdAsc(
+            UUID householdId, String currency, PayoffPlanSnapshot.Cause cause);
 
     /** One currency's snapshots, oldest first. A plan change writes one row per currency. */
     List<PayoffPlanSnapshot> findByHouseholdIdAndCurrencyOrderByTakenAtAscIdAsc(

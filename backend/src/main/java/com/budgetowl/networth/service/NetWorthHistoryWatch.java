@@ -215,10 +215,15 @@ public class NetWorthHistoryWatch
             case MetalPrice price -> priceStored(price);
             // The first snapshot is the day the debt plan's history starts (#73); it moves no
             // balance, but the start is stored beside the points and is rebuilt from here.
-            case PayoffPlanSnapshot snapshot ->
+            case PayoffPlanSnapshot snapshot -> {
+                // A snapshot a planned extra wrote (ADR-0057) is not the plan's start and moves
+                // nothing a rebuilt history reads, so it marks nothing.
+                if (snapshot.cause() == PayoffPlanSnapshot.Cause.PLAN) {
                     changed(
                             snapshot.householdId(),
                             LocalDate.ofInstant(snapshot.takenAt(), clock.getZone()));
+                }
+            }
             default -> {
                 // Not a figure a net worth is made of.
             }

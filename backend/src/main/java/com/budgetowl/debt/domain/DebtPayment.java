@@ -93,6 +93,14 @@ public class DebtPayment implements HouseholdOwned {
     @Column(name = "note")
     private String note;
 
+    /** The planned extra this payment fulfils (ADR-0057), with {@link #plannedExtraPart}. */
+    @Column(name = "planned_extra_id")
+    private UUID plannedExtraId;
+
+    /** How much of the payment counts toward {@link #plannedExtraId}: at most its amount. */
+    @Column(name = "planned_extra_part")
+    private BigDecimal plannedExtraPart;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -194,6 +202,14 @@ public class DebtPayment implements HouseholdOwned {
         return Optional.ofNullable(note);
     }
 
+    public Optional<UUID> plannedExtraId() {
+        return Optional.ofNullable(plannedExtraId);
+    }
+
+    public Optional<BigDecimal> plannedExtraPart() {
+        return Optional.ofNullable(plannedExtraPart);
+    }
+
     public Instant createdAt() {
         return createdAt;
     }
@@ -264,6 +280,21 @@ public class DebtPayment implements HouseholdOwned {
      */
     public void paidFrom(UUID newPaidFromAccountId) {
         this.paidFromAccountId = newPaidFromAccountId;
+    }
+
+    /**
+     * Says which planned extra this payment fulfils and how much of it, or clears both with nulls.
+     *
+     * <p>Whether the link is allowed is the service's decision, taken under the planned extra's
+     * lock; the table's checks are the backstop for the part being positive and at most the amount.
+     */
+    public void fulfils(UUID newPlannedExtraId, Money part) {
+        if ((newPlannedExtraId == null) != (part == null)) {
+            throw new IllegalArgumentException(
+                    "a planned extra link has an id and a part, or neither");
+        }
+        this.plannedExtraId = newPlannedExtraId;
+        this.plannedExtraPart = part == null ? null : part.amount();
     }
 
     /** A blank note is cleared rather than stored: {@code ck_debt_payments_note} refuses one. */

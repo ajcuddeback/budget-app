@@ -433,6 +433,8 @@ public final class DebtResponses {
             UUID billOccurrenceId,
             UUID paidFromAccountId,
             String note,
+            UUID plannedExtraId,
+            BigDecimal plannedExtraPart,
             long version) {
 
         static PaymentResponse of(DebtPaymentView payment) {
@@ -450,6 +452,8 @@ public final class DebtResponses {
                     payment.billOccurrenceId(),
                     payment.paidFromAccountId(),
                     payment.note(),
+                    payment.plannedExtraId(),
+                    plainAmount(payment.plannedExtraPart()),
                     payment.version());
         }
 
@@ -587,7 +591,8 @@ public final class DebtResponses {
             boolean mixedCurrency,
             List<CurrencyGroupResponse> currencies,
             long version,
-            List<TypeGroupResponse> groups) {
+            List<TypeGroupResponse> groups,
+            List<PlannedExtraResponses.PlannedExtraResponse> plannedExtras) {
 
         static PlanResponse of(PlanView plan) {
             List<TypeGroupResponse> types = new ArrayList<>(plan.typeGroups().size());
@@ -616,7 +621,10 @@ public final class DebtResponses {
                     plan.isMixedCurrency(),
                     List.copyOf(groups),
                     plan.version(),
-                    List.copyOf(types));
+                    List.copyOf(types),
+                    plan.plannedExtras().stream()
+                            .map(PlannedExtraResponses.PlannedExtraResponse::of)
+                            .toList());
         }
 
         /** Redacted — the plan is a statement of disposable income. */
@@ -761,7 +769,10 @@ public final class DebtResponses {
                                     plainAmount(row.amount()),
                                     plainAmount(row.interest()),
                                     plainAmount(row.principal()),
-                                    plainAmount(row.balanceAfter())));
+                                    plainAmount(row.balanceAfter()),
+                                    row.plannedExtra().isPositive()
+                                            ? plainAmount(row.plannedExtra())
+                                            : null));
                 }
                 years.add(
                         new ScheduleYearResponse(
@@ -804,14 +815,20 @@ public final class DebtResponses {
         }
     }
 
-    /** One month of a schedule: owed at its start, paid, the split, and owed after. */
+    /**
+     * One month of a schedule: owed at its start, paid, the split, and owed after.
+     *
+     * @param plannedExtra of {@code paid}, what a planned extra added (ADR-0057), or null in a
+     *     month with none
+     */
     public record ScheduleMonthResponse(
             String month,
             BigDecimal openingBalance,
             BigDecimal paid,
             BigDecimal interest,
             BigDecimal principal,
-            BigDecimal closingBalance) {
+            BigDecimal closingBalance,
+            BigDecimal plannedExtra) {
 
         @Override
         public String toString() {

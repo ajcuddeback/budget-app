@@ -242,4 +242,66 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
             @Param("householdId") UUID householdId,
             @Param("transactionId") UUID transactionId,
             @Param("exceptPaymentId") UUID exceptPaymentId);
+
+    /**
+     * How much of each planned extra has been paid: the parts of the payments linked to it, for
+     * every planned extra of the household at once (ADR-0057).
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.PlannedExtraPaid(
+                       p.plannedExtraId, sum(p.plannedExtraPart))
+            from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId is not null
+            group by p.plannedExtraId
+            """)
+    List<PlannedExtraPaid> plannedExtraPaid(@Param("householdId") UUID householdId);
+
+    /**
+     * What the other payments linked to one planned extra already carry: the sum a new link is
+     * checked against, taken while the planned extra's row is locked. Null for none.
+     */
+    @Query(
+            """
+            select sum(p.plannedExtraPart) from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId = :plannedExtraId
+              and p.id <> :exceptPaymentId
+            """)
+    java.math.BigDecimal plannedExtraPaidExcept(
+            @Param("householdId") UUID householdId,
+            @Param("plannedExtraId") UUID plannedExtraId,
+            @Param("exceptPaymentId") UUID exceptPaymentId);
+
+    /** How many payments are linked to a planned extra: a row with any cannot move or retarget. */
+    @Query(
+            """
+            select count(p) from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId = :plannedExtraId
+            """)
+    long countLinkedToPlannedExtra(
+            @Param("householdId") UUID householdId, @Param("plannedExtraId") UUID plannedExtraId);
+
+    /**
+     * What payments dated in a range carry of planned extras, per debt: the current month's already
+     * paid, which the projection takes out of what the plan treats as spent from the regular month,
+     * because the planned extra accounts for it (ADR-0057).
+     */
+    @Query(
+            """
+            select new com.budgetowl.debt.persistence.DebtPlannedPart(
+                       p.debtId, sum(p.plannedExtraPart))
+            from DebtPayment p
+            where p.householdId = :householdId
+              and p.plannedExtraId is not null
+              and p.paidDate >= :from
+              and p.paidDate <= :to
+            group by p.debtId
+            """)
+    List<DebtPlannedPart> plannedPartsByDebt(
+            @Param("householdId") UUID householdId,
+            @Param("from") java.time.LocalDate from,
+            @Param("to") java.time.LocalDate to);
 }

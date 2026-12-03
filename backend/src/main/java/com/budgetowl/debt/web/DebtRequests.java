@@ -472,14 +472,23 @@ public final class DebtRequests {
         }
     }
 
-    /** A payment to log. {@code transactionId} is evidence of a real movement, not authority. */
+    /**
+     * A payment to log. {@code transactionId} is evidence of a real movement, not authority.
+     *
+     * @param plannedExtraId the planned extra this payment fulfils, or absent (ADR-0057)
+     * @param plannedExtraPart how much of the payment counts toward it. Absent with a {@code
+     *     plannedExtraId}, it is what is left of the planned extra, capped at the payment; without
+     *     a {@code plannedExtraId} it is refused
+     */
     public record LogPaymentRequest(
             @NotNull LocalDate paidDate,
             @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount,
             UUID transactionId,
             UUID billOccurrenceId,
             UUID paidFromAccountId,
-            @Size(max = DebtPayment.NOTE_MAX_LENGTH) String note) {
+            @Size(max = DebtPayment.NOTE_MAX_LENGTH) String note,
+            UUID plannedExtraId,
+            @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String plannedExtraPart) {
 
         /** Redacted — the amount is a payment somebody made. */
         @Override
@@ -514,7 +523,34 @@ public final class DebtRequests {
 
         private boolean noteMentioned;
 
+        private UUID plannedExtraId;
+
+        private boolean plannedExtraIdMentioned;
+
+        @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE)
+        private String plannedExtraPart;
+
+        private boolean plannedExtraPartMentioned;
+
         @NotNull private Long version;
+
+        public void setPlannedExtraId(UUID plannedExtraId) {
+            this.plannedExtraId = plannedExtraId;
+            this.plannedExtraIdMentioned = true;
+        }
+
+        public void setPlannedExtraPart(String plannedExtraPart) {
+            this.plannedExtraPart = plannedExtraPart;
+            this.plannedExtraPartMentioned = true;
+        }
+
+        public Change<UUID> plannedExtraIdChange() {
+            return Change.of(plannedExtraId, plannedExtraIdMentioned);
+        }
+
+        public Change<String> plannedExtraPartChange() {
+            return Change.of(plannedExtraPart, plannedExtraPartMentioned);
+        }
 
         public void setPaidDate(LocalDate paidDate) {
             this.paidDate = paidDate;

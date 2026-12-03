@@ -30,6 +30,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -112,6 +113,7 @@ public class DebtService {
     private final DebtLinks links;
     private final DebtLocks locks;
     private final DebtTermsHistoryService termHistory;
+    private final PlannedExtraLedger plannedExtras;
 
     public DebtService(
             MembershipService memberships,
@@ -121,7 +123,8 @@ public class DebtService {
             PayoffPlanService plans,
             DebtLinks links,
             DebtLocks locks,
-            DebtTermsHistoryService termHistory) {
+            DebtTermsHistoryService termHistory,
+            PlannedExtraLedger plannedExtras) {
         this.memberships = memberships;
         this.debts = debts;
         this.payments = payments;
@@ -130,6 +133,7 @@ public class DebtService {
         this.links = links;
         this.locks = locks;
         this.termHistory = termHistory;
+        this.plannedExtras = plannedExtras;
     }
 
     // ----------------------------------------------------------------------------------- debts
@@ -204,13 +208,56 @@ public class DebtService {
                                 debt.id(), debt.name(), MonthTerm.Reason.ARCHIVED));
             }
         }
-        return figures(
-                facts,
-                household.baseCurrency(),
-                month,
-                billsAlreadyCounted,
-                plans.extraFor(household, facts, month).orElse(null),
-                archived);
+        DebtFigures figures =
+                figures(
+                        facts,
+                        household.baseCurrency(),
+                        month,
+                        billsAlreadyCounted,
+                        plans.extraFor(household, facts, month).orElse(null),
+                        archived);
+        return new DebtFigures(
+                figures.owed(),
+                figures.count(),
+                figures.minimums(),
+                figures.minimumsNotInBills(),
+                figures.planExtra(),
+                figures.shares(),
+                figures.notCounted(),
+                plannedExtrasIn(household, facts, month));
+    }
+
+    /**
+     * The planned extras for {@code month} that the budget shows, in the base currency (ADR-0057):
+     * each with what the plan counts of it. Only that month's, so another month is unaffected; a
+     * past month counts nothing, because its logged payments already moved the balance.
+     */
+    private List<PlannedExtraView> plannedExtrasIn(
+            Household household, List<DebtFacts> facts, YearMonth month) {
+        PlannedExtraBook book =
+                plannedExtras.book(household.id(), YearMonth.from(balances.today()));
+        if (book.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, DebtFacts> byId = new HashMap<>();
+        for (DebtFacts debt : facts) {
+            byId.put(debt.id(), debt);
+        }
+        Currency base = household.baseCurrency();
+        List<PlannedExtraView> shown = new ArrayList<>();
+        for (PlannedExtraView view :
+                PlannedExtraViews.of(
+                        book,
+                        base,
+                        byId,
+                        plans.topRungNow(household, facts).orElse(null),
+                        null,
+                        false)) {
+            if (view.month().equals(month) && view.amount().currency().equals(base)) {
+                shown.add(view);
+            }
+        }
+        return List.copyOf(shown);
     }
 
     /**

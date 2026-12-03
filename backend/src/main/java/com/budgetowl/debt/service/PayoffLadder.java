@@ -90,7 +90,37 @@ public final class PayoffLadder {
             List<LadderDebt> debts,
             YearMonth firstMonth,
             Money paidOutsideTheRungs) {
+        return project(
+                strategy,
+                monthlyAmount,
+                debts,
+                firstMonth,
+                paidOutsideTheRungs,
+                PlannedExtras.NONE);
+    }
+
+    /**
+     * The same, with what the household has planned to pay on top (ADR-0057). Each month's {@link
+     * PlannedExtras} adds to what the ladder may spend that month: a debt's row to that debt, its
+     * excess rolling down like freed money, and the pool to the top rung that takes roll-over, with
+     * the plan's own extra. Money no rung can take stays unspent, which is how a planned extra the
+     * plan does not need shows. {@link PlannedExtras#NONE} computes exactly what this class did
+     * before planned extras existed.
+     *
+     * <p>The month-1 row of {@code plannedExtras} is the current month's: it carries what is left
+     * of each row after the payments linked to it, and the debts' {@code
+     * firstMonth().alreadyPaid()} no longer carries the linked parts, so a payment and the row it
+     * fulfils are not counted twice.
+     */
+    public PayoffProjection project(
+            PayoffStrategy strategy,
+            Money monthlyAmount,
+            List<LadderDebt> debts,
+            YearMonth firstMonth,
+            Money paidOutsideTheRungs,
+            PlannedExtras plannedExtras) {
         Objects.requireNonNull(paidOutsideTheRungs, "paidOutsideTheRungs");
+        Objects.requireNonNull(plannedExtras, "plannedExtras");
         Objects.requireNonNull(strategy, "strategy");
         Objects.requireNonNull(monthlyAmount, "monthlyAmount");
         Objects.requireNonNull(firstMonth, "firstMonth");
@@ -112,7 +142,7 @@ public final class PayoffLadder {
         if (monthlyAmount.compareTo(minimums) < 0) {
             throw new IllegalArgumentException("a plan always pays its minimums");
         }
-        if (clearsNothingEver(order, monthlyAmount, firstMonth)) {
+        if (clearsNothingEver(order, monthlyAmount, firstMonth, plannedExtras)) {
             // Every rung is paid nothing, or less than a minor unit that every balance's interest
             // outgrows: no balance ever falls, nothing ever clears, and all 600 months would be
             // iterated and RETAINED for every rung. Fifty debts at the cap, four projections per
@@ -120,7 +150,7 @@ public final class PayoffLadder {
             return new PayoffProjection.None(Projection.Reason.NEVER_CLEARS);
         }
 
-        return run(order, monthlyAmount, firstMonth, paidOutsideTheRungs);
+        return run(order, monthlyAmount, firstMonth, paidOutsideTheRungs, plannedExtras);
     }
 
     /**
@@ -140,7 +170,10 @@ public final class PayoffLadder {
      * numbers do not work).
      */
     private boolean clearsNothingEver(
-            List<LadderDebt> order, Money monthlyAmount, YearMonth firstMonth) {
+            List<LadderDebt> order,
+            Money monthlyAmount,
+            YearMonth firstMonth,
+            PlannedExtras plannedExtras) {
         for (LadderDebt debt : order) {
             if (debt.monthly().changesWithin(firstMonth, MAX_MONTHS)
                     || debt.own().laterBillChange() != null) {
@@ -152,7 +185,11 @@ public final class PayoffLadder {
             }
         }
         Currency currency = monthlyAmount.currency();
-        Money most = monthlyAmount;
+        // A planned extra can add to a month, so the bound counts the fullest one inside the months
+        // this projects. It stays a bound rather than being switched off: a household cannot make
+        // the projection unbounded by planning, and a row past the window adds nothing.
+        Money most =
+                monthlyAmount.plus(plannedExtras.mostInAMonth(firstMonth, MAX_MONTHS, currency));
         for (LadderDebt debt : order) {
             Money above = debt.own().mostInAMonth().minus(debt.minimumPayment());
             if (above.isPositive()) {
@@ -239,7 +276,8 @@ public final class PayoffLadder {
             List<LadderDebt> order,
             Money monthlyAmount,
             YearMonth firstMonth,
-            Money paidOutsideTheRungs) {
+            Money paidOutsideTheRungs,
+            PlannedExtras plannedExtras) {
         int count = order.size();
         Currency currency = monthlyAmount.currency();
         List<Money> owed = new ArrayList<>(count);
@@ -304,11 +342,26 @@ public final class PayoffLadder {
                 budget = budget.plus(own.minus(debt.minimumPayment()));
             }
 
+            // What planned extras add to this month, found by month, once. Null in the ordinary
+            // month, which then runs the one allocation it always did.
+            PlannedExtras.Month planned = plannedExtras.in(month);
+            List<Money> targeted = null;
+            if (planned != null) {
+                targeted = new ArrayList<>(count);
+                for (LadderDebt debt : order) {
+                    targeted.add(planned.byDebt().getOrDefault(debt.id(), Money.zero(currency)));
+                }
+            }
+
             List<Money> paid;
+            List<Money> plannedPaid = null;
+            // What the month's own money (the plan's, and not the household's planned extras)
+            // could not spend, for `returned`.
+            Money unspent;
             if (monthNumber == 1) {
                 // The plan's standing allocation, as if nothing were paid yet: what the page says
-                // each debt is paying every month.
-                standing = allocate(order, owed, due, floors, budget, null);
+                // each debt is paying every month. Planned extras are one month's, so not in it.
+                standing = allocate(order, owed, due, floors, budget, null, null);
                 standingFloors = floors;
                 // Count it as paid (ADR-0043): month 1 is the current month, so only what is
                 // still to come of it is planned. The month's amount loses everything already
@@ -317,21 +370,39 @@ public final class PayoffLadder {
                 // the strategies still compare like for like. Overpaying the month plans nothing
                 // more and is never carried forward: the balance already reflects it.
                 Money stillToCome = budget.minus(paidThisMonth);
-                paid =
-                        allocate(
-                                order,
-                                owed,
-                                due,
-                                floors,
-                                stillToCome.isPositive() ? stillToCome : Money.zero(currency),
-                                deductions);
+                Money regular = stillToCome.isPositive() ? stillToCome : Money.zero(currency);
+                paid = allocate(order, owed, due, floors, regular, deductions, null);
+                if (planned != null) {
+                    plannedPaid =
+                            allocate(
+                                    order,
+                                    owed,
+                                    due,
+                                    floors,
+                                    regular.plus(planned.total()),
+                                    deductions,
+                                    targeted);
+                }
+                unspent = regular;
             } else {
-                paid = allocate(order, owed, due, floors, budget, null);
+                paid = allocate(order, owed, due, floors, budget, null, null);
+                if (planned != null) {
+                    plannedPaid =
+                            allocate(
+                                    order,
+                                    owed,
+                                    due,
+                                    floors,
+                                    budget.plus(planned.total()),
+                                    null,
+                                    targeted);
+                }
+                unspent = budget;
             }
 
             // What the plan did not spend, while a rung is still left after this month: only
-            // possible when every rung left refuses roll-over.
-            Money unspent = budget;
+            // possible when every rung left refuses roll-over. Measured on the month's own money,
+            // so a planned extra nobody can take is "not needed", not money handed back.
             for (Money given : paid) {
                 unspent = unspent.minus(given);
             }
@@ -340,13 +411,16 @@ public final class PayoffLadder {
                 if (!owed.get(rung).isPositive()) {
                     continue;
                 }
+                Money pays = plannedPaid == null ? paid.get(rung) : plannedPaid.get(rung);
+                Money added = pays.minus(paid.get(rung));
                 ProjectionMonth row =
                         ProjectionMonth.of(
                                 monthNumber,
                                 month,
                                 owed.get(rung),
-                                paid.get(rung),
-                                interest.get(rung));
+                                pays,
+                                interest.get(rung),
+                                added.isPositive() ? added : Money.zero(currency));
                 rows.get(rung).add(row);
                 interestPaid.set(rung, interestPaid.get(rung).plus(interest.get(rung)));
                 owed.set(rung, row.balanceAfter());
@@ -394,6 +468,7 @@ public final class PayoffLadder {
      * @param floors each rung's own payment this month: its minimum, or what its bill pays, plus
      *     its own extra
      * @param deductions what each rung has already had this month, off its floor; null for none
+     * @param targeted what each rung's own planned extras add to it, or null for none (ADR-0057)
      *     <p>A rung that takes no roll-over is paid its floor and nothing more: what is left skips
      *     it to the next rung, and is left unspent when no rung takes it.
      */
@@ -403,7 +478,8 @@ public final class PayoffLadder {
             List<Money> due,
             List<Money> floors,
             Money budget,
-            List<Money> deductions) {
+            List<Money> deductions,
+            List<Money> targeted) {
         int count = owed.size();
         Currency currency = budget.currency();
         List<Money> paid = new ArrayList<>(count);
@@ -420,6 +496,24 @@ public final class PayoffLadder {
             Money floor = smaller(atLeastZero(minimum), due.get(rung));
             paid.add(floor);
             left = left.minus(floor);
+        }
+        if (targeted != null) {
+            // A debt's planned extra is added to that debt's own payment, up to what it still
+            // owes. What it cannot take, and the whole of a row whose debt has cleared, stays in
+            // `left` and rolls down below like freed money. Such a debt may refuse roll-over: the
+            // household named it.
+            for (int rung = 0; rung < count && left.isPositive(); rung++) {
+                if (!owed.get(rung).isPositive() || !targeted.get(rung).isPositive()) {
+                    continue;
+                }
+                Money room = due.get(rung).minus(paid.get(rung));
+                if (!room.isPositive()) {
+                    continue;
+                }
+                Money given = smaller(smaller(room, targeted.get(rung)), left);
+                paid.set(rung, paid.get(rung).plus(given));
+                left = left.minus(given);
+            }
         }
         for (int rung = 0; rung < count && left.isPositive(); rung++) {
             if (!owed.get(rung).isPositive() || !order.get(rung).takesRollOver()) {
@@ -545,12 +639,14 @@ public final class PayoffLadder {
             return null;
         }
         Money ownPayment = debt.ownIn(row.month()).paymentIn(row.month());
-        Money rolledIn = row.amount().minus(ownPayment);
+        // A planned extra is one month's money, not the roll-over the sentence describes.
+        Money regular = row.amount().minus(row.plannedExtra());
+        Money rolledIn = regular.minus(ownPayment);
         return new PayoffProjection.RollOver(
                 from,
                 order.get(lastAbove).id(),
                 order.get(lastAbove).name(),
-                row.amount(),
+                regular,
                 ownPayment,
                 rolledIn.isNegative() ? Money.zero(rolledIn.currency()) : rolledIn);
     }

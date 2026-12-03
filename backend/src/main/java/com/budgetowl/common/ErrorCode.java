@@ -206,6 +206,48 @@ public enum ErrorCode {
     PASSWORD_LOGIN_LOCKED("password-login-locked", 409, "Password login cannot be turned off yet"),
 
     /**
+     * A planned extra can only be set for the current month or a later one (ADR-0057). A past month
+     * is history: its logged payments already moved the balance, so a row there would count for
+     * nothing.
+     */
+    PLANNED_EXTRA_MONTH_PAST(
+            "planned-extra-month-past", 422, "A planned extra needs this month or a later one"),
+
+    /**
+     * A payment's link to a planned extra is refused (ADR-0057). {@code params.reason} says why:
+     * {@code month-differs} (the payment is dated in another month than the row), {@code
+     * other-debt} (the row is for a different debt), {@code currency-differs} (a
+     * Let-the-plan-decide row is in the base currency and the debt is not), {@code
+     * part-exceeds-payment} or {@code exceeds-planned-extra} (the parts linked to the row would be
+     * more than its amount).
+     */
+    PLANNED_EXTRA_LINK_INVALID(
+            "planned-extra-link-invalid", 422, "This payment cannot fulfil that planned extra"),
+
+    /**
+     * A planned extra with payments linked to it cannot move to another month or debt, and cannot
+     * be lowered below what is already paid against it (ADR-0057). {@code params.reason} is {@code
+     * has-payments} or {@code below-paid}.
+     */
+    PLANNED_EXTRA_HAS_PAYMENTS(
+            "planned-extra-has-payments", 422, "Payments are already linked to this planned extra"),
+
+    /**
+     * Pointing a planned extra at a debt in another currency needs the amount said again: the old
+     * figure was in the old currency and is never silently reread in the new one.
+     */
+    PLANNED_EXTRA_AMOUNT_REQUIRED(
+            "planned-extra-amount-required", 422, "Say the amount again in the new currency"),
+
+    /**
+     * A household is capped at {@code PlannedExtraService.MAXIMUM_PER_HOUSEHOLD} planned extras.
+     * Not tidiness: the plan reads them on every projection, so an unbounded number turns a loop of
+     * cheap writes into an expensive read.
+     */
+    PLANNED_EXTRA_LIMIT_REACHED(
+            "planned-extra-limit-reached", 409, "This household has too many planned extras"),
+
+    /**
      * A household is capped at {@code DebtService.MAXIMUM_PER_HOUSEHOLD} debts.
      *
      * <p>Not a tidiness rule: {@code GET /api/debt-plan} projects <b>both</b> strategies over every

@@ -175,8 +175,12 @@ public class DebtPlanHistoryService {
         }
         PayoffPlanSnapshot previous = null;
         for (PayoffPlanSnapshot snapshot :
-                snapshots.findByHouseholdIdAndCurrencyOrderByTakenAtAscIdAsc(
-                        householdId, currency)) {
+                // Plan snapshots only: a planned extra writes one too (ADR-0057), and changes
+                // neither the strategy nor the total, so it is not a moment worth marking. Left
+                // out of the comparison, so the next real change is compared with the last real
+                // one.
+                snapshots.findByHouseholdIdAndCurrencyAndCauseOrderByTakenAtAscIdAsc(
+                        householdId, currency, PayoffPlanSnapshot.Cause.PLAN)) {
             if (previous != null) {
                 boolean strategyMoved = !previous.strategy().equals(snapshot.strategy());
                 boolean amountMoved =
@@ -223,9 +227,19 @@ public class DebtPlanHistoryService {
                 points.paidByMonth(householdId, currency, first.atDay(1), last.atEndOfMonth())) {
             paid.put(row.month(), row.paid());
         }
+        Map<YearMonth, BigDecimal> planned = new HashMap<>();
+        for (DebtPlanPointRepository.MonthPaid row :
+                points.plannedExtraByMonth(
+                        householdId, currency, first.atDay(1), last.atEndOfMonth())) {
+            planned.put(row.month(), row.paid());
+        }
         List<MonthPaid> months = new ArrayList<>();
         for (YearMonth month = first; !month.isAfter(last); month = month.plusMonths(1)) {
-            months.add(new MonthPaid(month, paid.getOrDefault(month, new BigDecimal("0.0000"))));
+            months.add(
+                    new MonthPaid(
+                            month,
+                            paid.getOrDefault(month, new BigDecimal("0.0000")),
+                            planned.get(month)));
         }
         return months;
     }

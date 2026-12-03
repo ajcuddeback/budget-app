@@ -1275,7 +1275,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -3331,7 +3332,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "not-started",
@@ -5042,7 +5044,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -7098,7 +7101,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "viewer-not-started",
@@ -9263,7 +9267,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -11319,7 +11324,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "draft",
@@ -13042,7 +13048,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -15098,7 +15105,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "discarded",
@@ -17247,7 +17255,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -19303,7 +19312,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "started",
@@ -21493,7 +21503,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -23549,7 +23560,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "prepaid",
@@ -25324,7 +25336,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -27380,7 +27393,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "received",
@@ -29629,7 +29643,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -31685,7 +31700,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "filed-blue",
@@ -33950,7 +33966,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -36006,7 +36023,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "remembered",
@@ -38474,7 +38492,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -40530,7 +40549,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "filed-whole",
@@ -43136,7 +43156,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -45192,7 +45213,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "filed-ride",
@@ -47854,7 +47876,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -49910,7 +49933,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "mapped",
@@ -52016,7 +52040,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -54072,7 +54097,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "rolled",
@@ -56814,7 +56840,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -58870,7 +58897,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "allocated",
@@ -60977,7 +61005,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -63033,7 +63062,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "viewer-draft",
@@ -64947,7 +64977,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -67003,7 +67034,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "next-week",
@@ -69575,7 +69607,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -71631,7 +71664,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "stale",
@@ -74373,7 +74407,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "200.0000",
@@ -76429,7 +76464,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "reanswered",
@@ -78240,7 +78276,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "263.0000",
@@ -80308,7 +80345,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "completed",
@@ -81485,7 +81523,8 @@
             "billName" : "Visa"
           } ],
           "notCounted" : [ ],
-          "planExtra" : null
+          "planExtra" : null,
+          "plannedExtras" : [ ]
         },
         "goals" : {
           "amount" : "263.0000",
@@ -83553,7 +83592,8 @@
           "reason" : null,
           "excludedNoRate" : 0
         }
-      } ]
+      } ],
+      "plannedExtras" : [ ]
     }
   }, {
     "state" : "viewer-completed",

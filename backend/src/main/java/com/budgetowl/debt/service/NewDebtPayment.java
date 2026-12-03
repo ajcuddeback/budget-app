@@ -20,6 +20,10 @@ import java.util.UUID;
  *     account. It is where a real charge will be looked for in slice 16, which is only useful if it
  *     is collected from the first payment onwards
  * @param note optional, and never a log line
+ * @param plannedExtraId the planned extra this payment fulfils, or null (ADR-0057). Without {@code
+ *     plannedExtraPart} the part is what is left of the planned extra, capped at the payment
+ * @param plannedExtraPart how much of the payment counts toward it, a decimal string; with no
+ *     {@code plannedExtraId} it is refused
  */
 public record NewDebtPayment(
         LocalDate paidDate,
@@ -27,7 +31,28 @@ public record NewDebtPayment(
         UUID transactionId,
         UUID billOccurrenceId,
         UUID paidFromAccountId,
-        String note) {
+        String note,
+        UUID plannedExtraId,
+        String plannedExtraPart) {
+
+    /** A payment that fulfils no planned extra: every caller before planned extras. */
+    public NewDebtPayment(
+            LocalDate paidDate,
+            String amount,
+            UUID transactionId,
+            UUID billOccurrenceId,
+            UUID paidFromAccountId,
+            String note) {
+        this(
+                paidDate,
+                amount,
+                transactionId,
+                billOccurrenceId,
+                paidFromAccountId,
+                note,
+                null,
+                null);
+    }
 
     /** Redacted: the amount is a payment somebody made. */
     @Override

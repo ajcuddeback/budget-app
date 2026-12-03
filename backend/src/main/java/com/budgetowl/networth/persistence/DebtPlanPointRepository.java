@@ -193,4 +193,37 @@ public class DebtPlanPointRepository {
                 Date.valueOf(to));
         return List.copyOf(found);
     }
+
+    /**
+     * Of what {@link #paidByMonth} counts, how much was the part of a payment that fulfils a
+     * planned extra (ADR-0057), per calendar month; months with none left out. The same household,
+     * debt, currency and date predicates, so it is always a part of that month's total.
+     */
+    public List<MonthPaid> plannedExtraByMonth(
+            UUID householdId, String currency, LocalDate from, LocalDate to) {
+        List<MonthPaid> found = new ArrayList<>();
+        jdbc.query(
+                "SELECT date_trunc('month', p.paid_date)::date AS month,"
+                        + " sum(p.planned_extra_part) AS paid"
+                        + " FROM debt_payments p"
+                        + " JOIN debts d ON d.id = p.debt_id AND d.household_id = p.household_id"
+                        + " WHERE p.household_id = ? AND d.household_id = ?"
+                        + " AND d.archived = false AND d.currency = ?"
+                        + " AND p.provenance <> 'STATEMENT_CORRECTION'"
+                        + " AND p.planned_extra_part IS NOT NULL"
+                        + " AND p.paid_date >= ? AND p.paid_date <= ?"
+                        + " GROUP BY 1 ORDER BY 1 ASC",
+                (row) -> {
+                    found.add(
+                            new MonthPaid(
+                                    YearMonth.from(row.getObject("month", LocalDate.class)),
+                                    row.getBigDecimal("paid")));
+                },
+                householdId,
+                householdId,
+                currency,
+                Date.valueOf(from),
+                Date.valueOf(to));
+        return List.copyOf(found);
+    }
 }

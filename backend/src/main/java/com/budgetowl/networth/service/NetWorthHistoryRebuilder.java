@@ -1,5 +1,6 @@
 package com.budgetowl.networth.service;
 
+import com.budgetowl.debt.domain.PayoffPlanSnapshot;
 import com.budgetowl.debt.persistence.PayoffPlanSnapshotRepository;
 import com.budgetowl.networth.persistence.DebtPlanPointRepository;
 import com.budgetowl.networth.persistence.NetWorthDirtyRepository;
@@ -170,11 +171,13 @@ public class NetWorthHistoryRebuilder {
     }
 
     /**
-     * The day, in the instance's zone, the household's plan was first saved: its first snapshot.
+     * The day, in the instance's zone, the household's plan was first saved: its first snapshot. A
+     * snapshot a planned extra wrote is not the plan being saved (ADR-0057).
      */
     private Optional<LocalDate> planStartedOn(UUID household) {
         return snapshots
-                .findFirstByHouseholdIdOrderByTakenAtAscIdAsc(household)
+                .findFirstByHouseholdIdAndCauseOrderByTakenAtAscIdAsc(
+                        household, PayoffPlanSnapshot.Cause.PLAN)
                 .map(snapshot -> LocalDate.ofInstant(snapshot.takenAt(), clock.getZone()));
     }
 
