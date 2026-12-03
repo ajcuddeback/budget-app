@@ -1,5 +1,6 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
+import 'package:budget_owl/core/money/money.dart' show sameAmount;
 import 'package:budget_owl/shared/figures.dart';
 
 /// The shapes `GET /api/debt-plan/history` and a debt's kept balances send (debt-plan.md, "Actual
@@ -79,14 +80,23 @@ final class PlanMilestone {
 
 /// What was paid towards the plan's debts in one month that has passed.
 final class PlanMonthPaid {
-  const PlanMonthPaid({required this.month, required this.paid});
+  const PlanMonthPaid({required this.month, required this.paid, this.plannedExtra});
 
-  factory PlanMonthPaid.fromJson(JsonMap json) =>
-      PlanMonthPaid(month: json.month('month'), paid: json.amount('paid'));
+  factory PlanMonthPaid.fromJson(JsonMap json) => PlanMonthPaid(
+    month: json.month('month'),
+    paid: json.amount('paid'),
+    plannedExtra: json.amountOrNull('plannedExtra'),
+  );
 
   /// `YYYY-MM`.
   final String month;
   final String paid;
+
+  /// Of [paid], the parts of payments linked to planned extras (#68). Null with none.
+  final String? plannedExtra;
+
+  /// *"of which planned extra"* is said only when it is there and not zero.
+  bool get hasPlannedExtra => plannedExtra != null && !sameAmount(plannedExtra!, '0');
 }
 
 /// What sets where the line starts: the plan's first save, or a debt's first known balance.

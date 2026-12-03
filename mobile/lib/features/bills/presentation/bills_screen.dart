@@ -21,6 +21,7 @@ import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/record_payment_sheet.dart';
 import 'package:budget_owl/features/bills/presentation/schedule_fields.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/ledger_focus.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
@@ -141,6 +142,24 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
     _said(await openSheet(context, sheet));
   }
 
+  /// *Add a planned extra debt payment* for the month on screen: a debt or *Let the plan decide*, and
+  /// an amount (#68, ADR-0057). The month is the one shown, so it is stated and not chosen.
+  Future<void> _addPlannedExtra(PeriodSummary summary) async {
+    if (_offline()) return;
+    setState(() => _notice = null);
+    _said(
+      await openSheet(
+        context,
+        PlannedExtraSheet(
+          month: _period.wire,
+          monthLocked: true,
+          pickDebt: true,
+          currency: summary.currency,
+        ),
+      ),
+    );
+  }
+
   /// A `VIEWER`'s read-only *Amount history*. Not through [_openSheet]: it writes nothing, so it
   /// opens offline too, from the cached copy.
   Future<void> _openHistory(Bill bill) async {
@@ -225,7 +244,17 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (stale != null) Gutter(child: stale),
-                _LeftCard(summary: data.summary),
+                _LeftCard(
+                  summary: data.summary,
+                  // #68: this month or a later one, members only, and only from a server that sends
+                  // the planned extras (a release behind sends none, and there is nothing to add to).
+                  onAddExtra:
+                      canWrite &&
+                          data.summary.breakdown?.debtPayments.plannedExtras != null &&
+                          _period.compareTo(currentPeriod(ref.read(clockProvider)())) >= 0
+                      ? () => _addPlannedExtra(data.summary)
+                      : null,
+                ),
                 _IncomeCard(
                   income: data.income,
                   canWrite: canWrite,
@@ -509,9 +538,12 @@ class _PeriodBar extends StatelessWidget {
 
 /// 1. What's left — the one figure the page is for, what it is made of, and what it means.
 class _LeftCard extends StatelessWidget {
-  const _LeftCard({required this.summary});
+  const _LeftCard({required this.summary, this.onAddExtra});
 
   final PeriodSummary summary;
+
+  /// *Add a planned extra debt payment* for the month on screen; null offers nothing.
+  final VoidCallback? onAddExtra;
 
   @override
   Widget build(BuildContext context) {
@@ -545,6 +577,11 @@ class _LeftCard extends StatelessWidget {
           // ADR-0049: income less one committed figure, whose four parts open their items.
           FigureLine(label: l.bills_committed, figure: AmountText(s.money(s.committed!))),
           CommittedParts(summary: s),
+          if (onAddExtra != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(onPressed: onAddExtra, child: Text(l.plannedExtra_budget_add)),
+            ),
         ] else ...[
           // A server older than 0.5.0: the terms beside the figure, so a plan counted twice is
           // visible, not hidden.

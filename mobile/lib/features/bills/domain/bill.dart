@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
 import 'package:budget_owl/shared/figures.dart';
 
 /// How often something recurs: a small closed set, not a recurrence rule (ADR-0032). Bills and
@@ -694,11 +695,15 @@ final class CommittedLine {
     required this.items,
     required this.notCounted,
     this.planExtra,
+    this.plannedExtras,
   });
 
   factory CommittedLine.fromJson(JsonMap json) => CommittedLine(
     amount: json.amount('amount'),
     planExtra: json.amountOrNull('planExtra'),
+    plannedExtras: json['plannedExtras'] == null
+        ? null
+        : [for (final row in json.objects('plannedExtras')) BreakdownPlannedExtra.fromJson(row)],
     items: [for (final item in json.objects('items')) CommittedItem.fromJson(item)],
     notCounted: [for (final item in json.objects('notCounted')) NotCountedItem.fromJson(item)],
   );
@@ -710,6 +715,11 @@ final class CommittedLine {
   /// The debt payments' own row for the payoff plan's monthly extra (ADR-0052), counted in
   /// [amount] and not one of [items]; null on any other part, and when the plan has no extra.
   final String? planExtra;
+
+  /// The viewed month's planned extras, each its own row, counted whether or not it is paid yet
+  /// (#68). Debt payments only; **null from a server a release behind**, which is how the screen
+  /// knows not to offer *Add a planned extra*.
+  final List<BreakdownPlannedExtra>? plannedExtras;
 }
 
 /// One thing a part adds up. A debt payment made by a bill names the bill.

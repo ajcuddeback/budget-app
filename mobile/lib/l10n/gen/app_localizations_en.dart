@@ -863,6 +863,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_committed_planExtra => 'Debt plan extra';
 
   @override
+  String bills_committed_plannedExtraFor(String name) {
+    return 'Planned extra: $name';
+  }
+
+  @override
+  String get bills_committed_plannedExtraNotCounted => 'No debt can take it, so it is not counted.';
+
+  @override
+  String get bills_committed_plannedExtraPlan => 'Planned extra: let the plan decide';
+
+  @override
+  String bills_committed_plannedExtraPlanNow(String name) {
+    return 'Planned extra: let the plan decide ($name now)';
+  }
+
+  @override
   String get bills_committed_reason_ARCHIVED => 'archived';
 
   @override
@@ -3749,6 +3765,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String debt_history_paidPlannedExtra(String amount) {
+    return 'of which planned extra $amount';
+  }
+
+  @override
   String debt_history_paidShowAll(String count) {
     return 'Show all $count months';
   }
@@ -3758,6 +3779,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debt_history_planChanged => 'Plan changed';
+
+  @override
+  String debt_history_plannedExtra(String partValue, String month) {
+    return 'Counts $partValue toward $month\'s planned extra';
+  }
 
   @override
   String get debt_history_principal => 'Principal';
@@ -3931,6 +3957,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing is put towards these debts each month, so each debt is dated on its own payment.';
 
   @override
+  String get debt_payExtra_action => 'Pay extra';
+
+  @override
+  String get debt_payExtra_lede =>
+      'Money on top of what your plan already pays towards this one. Enter what you paid.';
+
+  @override
+  String debt_payExtra_named(String name) {
+    return 'Pay extra on $name';
+  }
+
+  @override
+  String debt_payExtra_title(String name) {
+    return 'Pay extra on $name';
+  }
+
+  @override
   String debt_paying_clearsIt(String amount) {
     return '$amount — all that is left to clear it';
   }
@@ -3965,6 +4008,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String debt_payment_carriesMonthInterest(String month, String interest) {
     return 'This includes $month\'s interest of $interest. Interest is charged once a month, on the first payment dated in that month — any further payment in $month comes off the balance in full.';
   }
+
+  @override
+  String debt_payment_countsToward(String month) {
+    return 'Counts toward $month\'s planned extra';
+  }
+
+  @override
+  String debt_payment_countsTowardHint(String remaining, String amount) {
+    return '$remaining of the $amount planned is still unpaid. Counting this payment toward it keeps the plan from counting the same money twice.';
+  }
+
+  @override
+  String get debt_payment_extraPart => 'How much of this payment counts toward it';
+
+  @override
+  String get debt_payment_extraPartHint =>
+      'Filled in with what is left of the planned extra, up to the payment. Change it if only part of this payment is the planned money.';
 
   @override
   String get debt_payment_lede =>
@@ -4194,6 +4254,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debt_schedule_col_paid => 'Paid';
 
   @override
+  String get debt_schedule_col_plannedExtra => 'Planned extra';
+
+  @override
   String get debt_schedule_col_principal => 'Principal';
 
   @override
@@ -4211,6 +4274,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debt_schedule_notePlan =>
       'Month by month in your plan, by year. An estimate on the once-a-month interest rule.';
+
+  @override
+  String debt_schedule_plannedExtraLine(String amount) {
+    return 'Planned extra: $amount';
+  }
 
   @override
   String get debt_schedule_show => 'Show the schedule';
@@ -5156,6 +5224,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_payee_rule_limit_reached =>
       'This household has as many payee rules as it can hold. Remove one on the categories page first.';
+
+  @override
+  String get error_planned_extra_amount_required =>
+      'Enter an amount: the debt you chose is in a different currency.';
+
+  @override
+  String get error_planned_extra_has_payments =>
+      'Payments are counted toward this planned extra, so it can\'t be changed that way.';
+
+  @override
+  String get error_planned_extra_has_payments_below_paid =>
+      'Payments are counted toward this planned extra, so it can\'t be less than what is paid.';
+
+  @override
+  String get error_planned_extra_has_payments_has_payments =>
+      'Payments are counted toward this planned extra, so it can\'t move to another month or another debt.';
+
+  @override
+  String get error_planned_extra_limit_reached =>
+      'You have as many planned extras as Budget Owl keeps (600). Delete some old ones to add more.';
+
+  @override
+  String get error_planned_extra_link_invalid =>
+      'That payment can\'t count toward that planned extra.';
+
+  @override
+  String get error_planned_extra_link_invalid_currency_differs =>
+      'That planned extra is in a different currency from this debt.';
+
+  @override
+  String get error_planned_extra_link_invalid_exceeds_planned_extra =>
+      'That is more than is left of the planned extra.';
+
+  @override
+  String get error_planned_extra_link_invalid_month_differs =>
+      'A payment can only count toward a planned extra for the month it is dated in.';
+
+  @override
+  String get error_planned_extra_link_invalid_other_debt =>
+      'That planned extra is for a different debt.';
+
+  @override
+  String get error_planned_extra_link_invalid_part_exceeds_payment =>
+      'The part that counts toward the planned extra can\'t be more than the payment.';
+
+  @override
+  String get error_planned_extra_month_past =>
+      'A planned extra has to be for this month or a later one.';
 
   @override
   String error_rate_limited(String minutes) {
@@ -7326,6 +7442,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairing_title => 'Pair this with the other half of a transfer';
+
+  @override
+  String get plannedExtra_add => 'Add a planned extra';
+
+  @override
+  String get plannedExtra_added => 'Planned extra added. The plan now counts it for that month.';
+
+  @override
+  String get plannedExtra_budget_add => 'Add a planned extra debt payment';
+
+  @override
+  String plannedExtra_caption(String name) {
+    return 'Planned extra payments for $name, one row for each month.';
+  }
+
+  @override
+  String plannedExtra_deleteLabel(String month) {
+    return 'Delete the planned extra for $month';
+  }
+
+  @override
+  String get plannedExtra_dialog_addTitle => 'Add a planned extra payment';
+
+  @override
+  String get plannedExtra_dialog_amount => 'Amount';
+
+  @override
+  String get plannedExtra_dialog_amountHint => 'Digits and a dot, like 2000.00.';
+
+  @override
+  String plannedExtra_dialog_amountHintPaid(String paid) {
+    return 'Digits and a dot. $paid is already paid toward this, so it cannot be less.';
+  }
+
+  @override
+  String get plannedExtra_dialog_debt => 'Which debt';
+
+  @override
+  String get plannedExtra_dialog_editTitle => 'Change a planned extra payment';
+
+  @override
+  String plannedExtra_dialog_forMonth(String month) {
+    return 'For $month.';
+  }
+
+  @override
+  String get plannedExtra_dialog_lede =>
+      'Extra money you know is coming this month, for a debt or for the plan to place. It goes on top of your minimums and your regular extra, for that month only.';
+
+  @override
+  String plannedExtra_dialog_ledeDebt(String name) {
+    return 'Extra money for $name in one month, on top of your minimums and your regular extra. It counts for that month only.';
+  }
+
+  @override
+  String get plannedExtra_dialog_month => 'Which month';
+
+  @override
+  String get plannedExtra_dialog_note => 'Note';
+
+  @override
+  String get plannedExtra_dialog_pinned =>
+      'Payments are already counted toward this one, so it stays on its month and its debt, and it cannot go below what is paid.';
+
+  @override
+  String get plannedExtra_dialog_save => 'Save';
+
+  @override
+  String plannedExtra_editLabel(String month) {
+    return 'Edit the planned extra for $month';
+  }
+
+  @override
+  String get plannedExtra_empty =>
+      'None planned. Add one when you know extra money is coming for a month.';
+
+  @override
+  String plannedExtra_forDebt(String name) {
+    return '$name';
+  }
+
+  @override
+  String get plannedExtra_heading => 'Planned extra payments';
+
+  @override
+  String get plannedExtra_history => 'A month that has passed';
+
+  @override
+  String get plannedExtra_lede =>
+      'Extra money you know is coming for one month, such as a third paycheck or a bonus. It goes on top of your minimums and your regular extra, for that month only.';
+
+  @override
+  String get plannedExtra_letThePlanDecide => 'Let the plan decide';
+
+  @override
+  String plannedExtra_letThePlanDecideNow(String name) {
+    return 'Let the plan decide ($name now)';
+  }
+
+  @override
+  String get plannedExtra_none => 'No planned extra';
+
+  @override
+  String get plannedExtra_notNeeded => 'Not needed';
+
+  @override
+  String get plannedExtra_notNeededNote =>
+      'No debt is left to take it, so the plan does not count it.';
+
+  @override
+  String get plannedExtra_paid => 'Paid';
+
+  @override
+  String plannedExtra_partlyPaid(String paid, String amount) {
+    return 'Paid $paid of $amount';
+  }
+
+  @override
+  String get plannedExtra_removeBody =>
+      'The plan stops counting it. Payments you have already logged toward it are not touched; they just stop counting toward it.';
+
+  @override
+  String get plannedExtra_removeTitle => 'Delete this planned extra?';
+
+  @override
+  String get plannedExtra_removed =>
+      'Planned extra deleted. Payments counted toward it stay, unlinked.';
+
+  @override
+  String plannedExtra_rollsOn(String name, String target) {
+    return '$name is paid off by then, so this goes to $target.';
+  }
+
+  @override
+  String get plannedExtra_saved => 'Planned extra saved.';
+
+  @override
+  String get plannedExtra_unpaid => 'Not paid yet';
+
+  @override
+  String get plannedExtra_upcoming_heading => 'Upcoming planned extras';
 
   @override
   String get preferences_currency => 'Show amounts in';

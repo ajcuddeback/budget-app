@@ -17,9 +17,11 @@ import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/history.dart';
 import 'package:budget_owl/features/debt/domain/history_view.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra_view.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
+import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
 import 'package:budget_owl/shared/figures.dart';
@@ -168,6 +170,22 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
     if (said != null && mounted) setState(() => _notice = said);
   }
 
+  /// *Pay extra on {name}* from the plan: the debt page's own form, opened here rather than a screen
+  /// away (#68). The server refuses a `VIEWER` and a card's ledger; the row offers neither.
+  Future<void> _payExtra(Debt debt) async {
+    if (_offline()) return;
+    final accounts = ref.read(accountsProvider).data ?? const <Account>[];
+    setState(() {
+      _notice = null;
+      _actionError = null;
+    });
+    final said = await openSheet(
+      context,
+      LogPaymentSheet(debt: debt, accounts: accounts, payExtra: true),
+    );
+    if (said != null && mounted) setState(() => _notice = said);
+  }
+
   /// What the history read has to show. **Failure-tolerant**: a server a release behind (404) and a
   /// read that fails both leave the chart as it was, with no range switch and no error.
   PlanHistory? _historyOf(Snapshot<PlanHistory> snapshot) {
@@ -258,6 +276,7 @@ class _DebtPlanScreenState extends ConsumerState<DebtPlanScreen> {
               onMove: (currency, row, by) => _move(data.plan, data.debts, currency, row, by),
               onAdd: () => _openSheet(currency: data.debts.currency),
               onEdit: (debt) => _openSheet(debt: debt, currency: debt.currency),
+              onPayExtra: _payExtra,
             ),
           ),
         ],
@@ -294,6 +313,7 @@ class _PlanBody extends StatelessWidget {
     required this.onMove,
     required this.onAdd,
     required this.onEdit,
+    required this.onPayExtra,
   });
 
   final Plan plan;
@@ -318,6 +338,7 @@ class _PlanBody extends StatelessWidget {
   final void Function(String currency, LadderRow row, int by) onMove;
   final VoidCallback onAdd;
   final void Function(Debt debt) onEdit;
+  final void Function(Debt debt) onPayExtra;
 
   @override
   Widget build(BuildContext context) {
@@ -501,6 +522,7 @@ class _PlanBody extends StatelessWidget {
                   arranging: arranging,
                   saving: saving,
                   onEdit: () => onEdit(row.debt),
+                  onPayExtra: () => onPayExtra(row.debt),
                   onMove: (by) => onMove(g.currency, row, by),
                 ),
             ],
@@ -517,6 +539,7 @@ class _PlanBody extends StatelessWidget {
                   arranging: false,
                   saving: saving,
                   onEdit: () {},
+                  onPayExtra: () {},
                   onMove: (_) {},
                 ),
             ],
@@ -758,6 +781,7 @@ class _ChartCard extends StatelessWidget {
         if (snowballSameOf(plan, group)) CardNote(l.debt_chart_snowballSame),
         if (saves != null) CardNote(context.said(saves)),
         if (returnedOf(group, f) case final said?) CardNote(context.said(said)),
+        ..._upcomingExtras(context),
         if (past != null) ...[
           if (past.note case final said?) CardNote(context.said(said)),
           // What was paid in each month that has passed, most recent first.
@@ -765,6 +789,74 @@ class _ChartCard extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  /// *Upcoming planned extras* (#68): this month and later, in this currency, soonest first. The
+  /// chart dips in those months because the server's projection counts them; *Not needed* says
+  /// the plan has no debt left to take one.
+  List<Widget> _upcomingExtras(BuildContext context) {
+    final rows = [
+      for (final extra in plan.plannedExtras)
+        if (extra.currency == group.currency) extra,
+    ];
+    if (rows.isEmpty) return const [];
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final locale = context.localeName;
+    return [
+      const SizedBox(height: SpaceTokens.s4),
+      Semantics(header: true, child: Text(l.plannedExtra_upcoming_heading, style: text.titleSmall)),
+      const SizedBox(height: SpaceTokens.s1),
+      Semantics(
+        container: true,
+        label: l.plannedExtra_upcoming_heading,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final extra in rows)
+              Container(
+                padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.divider)),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: SpaceTokens.s2,
+                  runSpacing: SpaceTokens.s1,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(monthText(extra.month, locale), style: text.titleSmall),
+                        Text(context.said(upcomingNameOf(extra)), style: muted),
+                        Text(context.said(plannedExtraProgressSaid(extra, f)), style: muted),
+                        if (rollsOnOf(extra) case final said?)
+                          Text(context.said(said), style: muted),
+                        if (extra.note != null && extra.note!.isNotEmpty)
+                          Text(extra.note!, style: muted),
+                        if (extra.notNeeded) Text(l.plannedExtra_notNeededNote, style: muted),
+                      ],
+                    ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: SpaceTokens.s2,
+                      runSpacing: SpaceTokens.s1,
+                      children: [
+                        AmountText(Money.fromWire(extra.amount, extra.currency)),
+                        if (extra.notNeeded) Tag(l.plannedExtra_notNeeded),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
   }
 
   /// *Paid each month*: two columns, so it is the same table on a phone and a tablet. Capped at
@@ -805,9 +897,20 @@ class _ChartCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.divider)),
                 ),
-                child: FigureLine(
-                  label: monthText(row.month, locale),
-                  figure: AmountText(Money.fromWire(row.paid, currency)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FigureLine(
+                      label: monthText(row.month, locale),
+                      figure: AmountText(Money.fromWire(row.paid, currency)),
+                    ),
+                    // #68: the part of that month's money that fulfilled a planned extra.
+                    if (paidPlannedExtraSaid(row, currency, f) case final said?)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(bottom: SpaceTokens.s1),
+                        child: Text(context.said(said), style: muted),
+                      ),
+                  ],
                 ),
               ),
           ],
@@ -1045,6 +1148,7 @@ class _RungCard extends StatelessWidget {
     required this.arranging,
     required this.saving,
     required this.onEdit,
+    required this.onPayExtra,
     required this.onMove,
   });
 
@@ -1053,6 +1157,7 @@ class _RungCard extends StatelessWidget {
   final bool arranging;
   final bool saving;
   final VoidCallback onEdit;
+  final VoidCallback onPayExtra;
   final void Function(int by) onMove;
 
   @override
@@ -1119,6 +1224,16 @@ class _RungCard extends StatelessWidget {
                 ),
               ),
               if (canWrite) TextButton(onPressed: onEdit, child: Text(l.debt_editTerms)),
+              // Money on top of the plan, titled for the debt. Not for a card read from its ledger.
+              if (canWrite && !debt.balanceFromAccount)
+                TextButton(
+                  onPressed: onPayExtra,
+                  child: Semantics(
+                    label: l.debt_payExtra_named(debt.name),
+                    excludeSemantics: true,
+                    child: Text(l.debt_payExtra_action),
+                  ),
+                ),
               // Buttons, not drag and drop: reachable without a gesture, and named for the debt.
               if (arranging && row.canMoveUp)
                 OutlinedButton(

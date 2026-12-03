@@ -260,10 +260,18 @@ final class PaymentForm {
     required this.amount,
     this.paidFromAccountId,
     this.note = '',
+    this.plannedExtraId,
+    this.plannedExtraPart = '',
   });
 
   final CalendarDate paidDate;
   final String amount;
+
+  /// The planned extra this payment counts toward, and how much of it does, as typed (ADR-0057).
+  /// Null or empty is not linked. A link with no part is what is left of the row, capped at the
+  /// payment, by the server.
+  final String? plannedExtraId;
+  final String plannedExtraPart;
 
   /// Where the money left — **not** a transaction, and not where the debt is held.
   final String? paidFromAccountId;
@@ -277,6 +285,11 @@ Map<String, Object?> logPaymentBody(PaymentForm form) => {
   'amount': form.amount.trim(),
   if (form.paidFromAccountId != null) 'paidFromAccountId': form.paidFromAccountId,
   if (form.note.trim().isNotEmpty) 'note': form.note.trim(),
+  // Only when the household linked it, and a part never without its id (that is a 400).
+  if (form.plannedExtraId != null && form.plannedExtraId!.isNotEmpty) ...{
+    'plannedExtraId': form.plannedExtraId,
+    if (form.plannedExtraPart.trim().isNotEmpty) 'plannedExtraPart': form.plannedExtraPart.trim(),
+  },
 };
 
 /// `POST /api/debts/{id}/payments/preview`: the amount in a body, never a URL, and the date the

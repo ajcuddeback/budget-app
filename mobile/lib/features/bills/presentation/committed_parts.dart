@@ -3,7 +3,10 @@ import 'package:budget_owl/core/money/money.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart' show BreakdownPlannedExtra;
+import 'package:budget_owl/features/debt/domain/planned_extra_view.dart';
 import 'package:budget_owl/features/envelopes/domain/envelope.dart' show periodName;
+import 'package:budget_owl/shared/said.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,7 +83,10 @@ class _CommittedPartsState extends State<CommittedParts> {
             ..._notCounted(context, key, line),
           ],
           if (open) ...[
-            if (line.items.isEmpty && line.planExtra == null) CardNote(l.bills_committed_none),
+            if (line.items.isEmpty &&
+                line.planExtra == null &&
+                (line.plannedExtras?.isEmpty ?? true))
+              CardNote(l.bills_committed_none),
             for (final item in line.items)
               _row(
                 Text(
@@ -92,6 +98,23 @@ class _CommittedPartsState extends State<CommittedParts> {
               ),
             if (line.planExtra case final String extra)
               _row(Text(l.bills_committed_planExtra), Text(context.money(s.money(extra)))),
+            // #68: each planned extra in this month is its own row, counted whether or not it is
+            // paid yet. What the plan cannot spend is said, not hidden.
+            for (final planned in line.plannedExtras ?? const <BreakdownPlannedExtra>[])
+              _row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.said(committedExtraLabel(planned))),
+                    if (committedExtraUncounted(planned))
+                      Text(
+                        l.bills_committed_plannedExtraNotCounted,
+                        style: TextStyle(color: context.colors.muted),
+                      ),
+                  ],
+                ),
+                Text(context.money(s.money(planned.counted))),
+              ),
             if (!zero && line.notCounted.isNotEmpty) ...[
               CardNote(l.bills_committed_notCounted),
               ..._notCounted(context, key, line),

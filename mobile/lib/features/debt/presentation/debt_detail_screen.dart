@@ -19,6 +19,8 @@ import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/detail_view.dart';
 import 'package:budget_owl/features/debt/domain/history.dart';
 import 'package:budget_owl/features/debt/domain/plan_view.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra_view.dart';
 import 'package:budget_owl/features/debt/domain/terms.dart';
 import 'package:budget_owl/features/debt/presentation/confirm_estimate_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/debt_formats.dart';
@@ -26,6 +28,7 @@ import 'package:budget_owl/features/debt/presentation/debt_plan_screen.dart' sho
 import 'package:budget_owl/features/debt/presentation/debt_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/log_payment_sheet.dart';
 import 'package:budget_owl/features/debt/presentation/old_statement_sheet.dart';
+import 'package:budget_owl/features/debt/presentation/planned_extra_sheet.dart';
 import 'package:budget_owl/features/transactions/presentation/transactions_screen.dart'
     show canWriteNowFrom;
 import 'package:budget_owl/shared/said.dart';
@@ -36,6 +39,7 @@ import 'package:budget_owl/shared/widgets/plan_widgets.dart';
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
 import 'package:budget_owl/shared/widgets/terms_history_list.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,6 +75,9 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   /// A refused removal of a change of terms, said beside the list (ADR-0056).
   AppError? _termsError;
 
+  /// A refused delete of a planned extra, said beside the list (#68).
+  AppError? _extrasError;
+
   bool _offline() {
     if (canWriteNowFrom(ref)) return false;
     setState(() {
@@ -96,6 +103,76 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
   Future<void> _log(Debt debt) async {
     if (_offline()) return;
     _said(await openSheet(context, LogPaymentSheet(debt: debt, accounts: _accounts)));
+  }
+
+  /// *Pay extra on {name}*: the same sheet, framed as money on top of the plan (#68).
+  Future<void> _payExtra(Debt debt) async {
+    if (_offline()) return;
+    _said(
+      await openSheet(context, LogPaymentSheet(debt: debt, accounts: _accounts, payExtra: true)),
+    );
+  }
+
+  String get _currentMonth => CalendarDate.of(ref.read(clockProvider)()).iso.substring(0, 7);
+
+  Future<void> _addExtra(Debt debt) async {
+    if (_offline()) return;
+    setState(() => _extrasError = null);
+    _said(
+      await openSheet(
+        context,
+        PlannedExtraSheet(
+          debtId: debt.id,
+          debtName: debt.name,
+          month: _currentMonth,
+          currency: debt.currency,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editExtra(Debt debt, PlannedExtra row) async {
+    if (_offline()) return;
+    setState(() => _extrasError = null);
+    _said(
+      await openSheet(
+        context,
+        PlannedExtraSheet(
+          row: row,
+          debtId: debt.id,
+          debtName: debt.name,
+          month: _currentMonth,
+          currency: debt.currency,
+        ),
+      ),
+    );
+  }
+
+  /// Asks first, then deletes the row, a past one too. Payments counted toward it stay, unlinked.
+  Future<void> _removeExtra(PlannedExtra row) async {
+    if (_offline()) return;
+    final l = context.l10n;
+    final sure = await confirmAction(
+      context,
+      heading: l.plannedExtra_removeTitle,
+      message: l.plannedExtra_removeBody,
+      action: l.common_delete,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
+    setState(() {
+      _extrasError = null;
+      _notice = null;
+    });
+    try {
+      await ref.read(debtWriterProvider).deletePlannedExtra(row);
+      _said(l.plannedExtra_removed);
+    } on AppError catch (error) {
+      if (error.status == 409 || error.status == 404) {
+        ref.read(dataRevisionProvider.notifier).bump();
+      }
+      if (mounted) setState(() => _extrasError = error);
+    }
   }
 
   Future<void> _addStatement(Debt debt) async {
@@ -234,6 +311,13 @@ class _DebtDetailScreenState extends ConsumerState<DebtDetailScreen> {
               ? null
               : writeErrorText(context, ref.watch(reachabilityProvider), error),
           onLog: () => _log(data.detail.debt),
+          onPayExtra: () => _payExtra(data.detail.debt),
+          onAddExtra: () => _addExtra(data.detail.debt),
+          onEditExtra: (row) => _editExtra(data.detail.debt, row),
+          onRemoveExtra: _removeExtra,
+          extrasErrorText: _extrasError == null
+              ? null
+              : writeErrorText(context, ref.watch(reachabilityProvider), _extrasError!),
           onEdit: () => _edit(data.detail.debt),
           onConfirm: () => _confirm(data.detail.debt),
           onAddStatement: () => _addStatement(data.detail.debt),
@@ -266,6 +350,11 @@ class _DetailBody extends ConsumerWidget {
     required this.tab,
     required this.errorText,
     required this.onLog,
+    required this.onPayExtra,
+    required this.onAddExtra,
+    required this.onEditExtra,
+    required this.onRemoveExtra,
+    required this.extrasErrorText,
     required this.onEdit,
     required this.onConfirm,
     required this.onAddStatement,
@@ -285,6 +374,11 @@ class _DetailBody extends ConsumerWidget {
   final String? tab;
   final String? errorText;
   final VoidCallback onLog;
+  final VoidCallback onPayExtra;
+  final VoidCallback onAddExtra;
+  final void Function(PlannedExtra row) onEditExtra;
+  final void Function(PlannedExtra row) onRemoveExtra;
+  final String? extrasErrorText;
   final VoidCallback onEdit;
   final VoidCallback onConfirm;
   final VoidCallback onAddStatement;
@@ -356,6 +450,18 @@ class _DetailBody extends ConsumerWidget {
               children: [
                 if (!debt.balanceFromAccount)
                   FilledButton(onPressed: onLog, child: Text(l.debt_detail_logPayment)),
+                // Money on top of the plan: not for a card read from its ledger, and not for a debt
+                // that is paid off and takes no more (the server refuses either).
+                if (!debt.balanceFromAccount && !debt.paidOff)
+                  Semantics(
+                    button: true,
+                    label: l.debt_payExtra_named(debt.name),
+                    excludeSemantics: true,
+                    child: OutlinedButton(
+                      onPressed: onPayExtra,
+                      child: Text(l.debt_payExtra_action),
+                    ),
+                  ),
                 OutlinedButton(onPressed: onEdit, child: Text(l.debt_editTerms)),
                 if (debt.estimated)
                   OutlinedButton(onPressed: onConfirm, child: Text(l.debt_detail_confirmBalance)),
@@ -438,6 +544,21 @@ class _DetailBody extends ConsumerWidget {
               f: f,
               onLog: onLog,
             ),
+            // Planned extra payments (#68): its own read, and never a reason to fail the page. A
+            // server a release behind answers 404 and the card is simply absent.
+            if (_extrasOf(ref.watch(plannedExtrasProvider(debt.id)))
+                case final List<PlannedExtra> rows)
+              _PlannedExtrasCard(
+                debt: debt,
+                rows: rows,
+                currentMonth: CalendarDate.of(ref.watch(clockProvider)()).iso.substring(0, 7),
+                canWrite: canWrite,
+                errorText: extrasErrorText,
+                f: f,
+                onAdd: onAddExtra,
+                onEdit: onEditExtra,
+                onRemove: onRemoveExtra,
+              ),
             // Its own read, and never a reason to fail the page: a server a release behind has
             // none, and then the card is simply absent.
             if (_keptOf(ref.watch(keptBalancesProvider(debt.id))) case final KeptBalancePage kept)
@@ -480,6 +601,11 @@ class _DetailBody extends ConsumerWidget {
 /// cached. A stale copy is still shown — the debt page above it is labelled when its own is.
 KeptBalancePage? _keptOf(Snapshot<KeptBalancePage> snapshot) =>
     snapshot.error?.status == 404 ? null : snapshot.data;
+
+/// The planned extras to show, or null: a release behind (404), or a read that failed with nothing
+/// cached. A stale copy is still shown.
+List<PlannedExtra>? _extrasOf(Snapshot<PlannedExtraPage> snapshot) =>
+    snapshot.error?.status == 404 ? null : snapshot.data?.content;
 
 /// The history of terms to show, or null: a release behind (404), or a read that failed with
 /// nothing cached. A stale copy is still shown.
@@ -905,6 +1031,14 @@ class _ScheduleBody extends ConsumerWidget {
                                 ),
                                 style: muted,
                               ),
+                              // Only in a month that has one: the schedule's planned-extra column.
+                              if (month.hasPlannedExtra)
+                                Text(
+                                  context.l10n.debt_schedule_plannedExtraLine(
+                                    f.money(month.plannedExtra!, schedule.currency),
+                                  ),
+                                  style: muted,
+                                ),
                             ],
                           ),
                         ),
@@ -1038,6 +1172,132 @@ class _ChangesOverTimeCard extends StatelessWidget {
         ),
         if (rows.length < 2) CardNote(l.terms_none_yet),
       ],
+    );
+  }
+}
+
+/// *Planned extra payments* (#68, ADR-0057): money known in advance for one month, on top of the
+/// minimums and the regular extra. Rows this month and later come first, then the months that have
+/// passed as history. A past row is deletable and never editable; a row with payments counted
+/// toward it keeps its month and debt (the sheet says so). A `VIEWER` reads the rows and has no
+/// control; the server enforces both.
+class _PlannedExtrasCard extends StatelessWidget {
+  const _PlannedExtrasCard({
+    required this.debt,
+    required this.rows,
+    required this.currentMonth,
+    required this.canWrite,
+    required this.errorText,
+    required this.f,
+    required this.onAdd,
+    required this.onEdit,
+    required this.onRemove,
+  });
+
+  final Debt debt;
+  final List<PlannedExtra> rows;
+
+  /// `YYYY-MM`: earlier rows are history.
+  final String currentMonth;
+  final bool canWrite;
+  final String? errorText;
+  final Formats f;
+  final VoidCallback onAdd;
+  final void Function(PlannedExtra row) onEdit;
+  final void Function(PlannedExtra row) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: c.muted);
+    final failure = errorText;
+    final locale = context.localeName;
+    return PlanCard(
+      title: l.plannedExtra_heading,
+      // A paid-off debt takes no more money, so there is nothing to plan for it.
+      action: canWrite && !debt.paidOff
+          ? OutlinedButton(onPressed: onAdd, child: Text(l.plannedExtra_add))
+          : null,
+      children: [
+        CardNote(l.plannedExtra_lede),
+        if (failure != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: SpaceTokens.s2),
+            child: NoticeBanner(icon: Icons.error_outline, text: failure),
+          ),
+        if (rows.isEmpty)
+          CardNote(l.plannedExtra_empty)
+        else
+          Semantics(
+            container: true,
+            label: l.plannedExtra_caption(debt.name),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final row in plannedExtrasForList(rows, currentMonth))
+                  _plannedExtraRow(context, row, muted, locale),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _plannedExtraRow(BuildContext context, PlannedExtra row, TextStyle? muted, String locale) {
+    final l = context.l10n;
+    final c = context.colors;
+    final past = isPastMonth(row.month, currentMonth);
+    final month = monthText(row.month, locale);
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: SpaceTokens.s2),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.divider)),
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: SpaceTokens.s2,
+        runSpacing: SpaceTokens.s1,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(month, style: Theme.of(context).textTheme.titleSmall),
+              Text(context.said(plannedExtraProgressSaid(row, f)), style: muted),
+              if (past) Text(l.plannedExtra_history, style: muted),
+              if (row.note != null && row.note!.isNotEmpty) Text(row.note!, style: muted),
+            ],
+          ),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: SpaceTokens.s2,
+            runSpacing: SpaceTokens.s1,
+            children: [
+              AmountText(Money.fromWire(row.amount, row.currency)),
+              if (canWrite && !past)
+                Semantics(
+                  label: l.plannedExtra_editLabel(month),
+                  button: true,
+                  excludeSemantics: true,
+                  child: OutlinedButton(onPressed: () => onEdit(row), child: Text(l.common_edit)),
+                ),
+              if (canWrite)
+                Semantics(
+                  label: l.plannedExtra_deleteLabel(month),
+                  button: true,
+                  excludeSemantics: true,
+                  child: OutlinedButton(
+                    onPressed: () => onRemove(row),
+                    child: Text(l.common_delete),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1218,6 +1478,8 @@ class _HistoryCard extends StatelessWidget {
                         ),
                         if (p.paidFromAccountId != null && names[p.paidFromAccountId] != null)
                           Text(l.debt_history_paidFrom(names[p.paidFromAccountId]!), style: muted),
+                        if (linkedPaymentSaid(p, f) case final said?)
+                          Sentence(context.said(said), style: muted),
                         if (p.note != null) Text(p.note!, style: muted),
                       ],
                     ),

@@ -6,6 +6,7 @@ import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/features/debt/domain/debt.dart';
 import 'package:budget_owl/features/debt/domain/history.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/features/debt/domain/requests.dart';
 import 'package:budget_owl/features/debt/domain/terms.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -178,6 +179,50 @@ final class DebtTermsResource extends CachedResource<List<DebtTermsRow>> {
 final debtTermsProvider = NotifierProvider.autoDispose
     .family<DebtTermsResource, Snapshot<List<DebtTermsRow>>, String>(DebtTermsResource.new);
 
+/// `GET /api/debt-plan/planned-extras?debtId=` — one debt's own planned extras, past months too
+/// (#68, ADR-0057). Failure-tolerant by design: a server a release behind answers 404 and the card
+/// is simply absent.
+final class PlannedExtrasResource extends CachedResource<PlannedExtraPage> {
+  PlannedExtrasResource(this.debtId);
+
+  final String debtId;
+
+  @override
+  String get path => '/api/debt-plan/planned-extras';
+
+  @override
+  Map<String, String> get query => {'debtId': debtId, 'size': '100'};
+
+  @override
+  PlannedExtraPage decode(JsonMap json) => PlannedExtraPage.fromJson(json);
+}
+
+final plannedExtrasProvider = NotifierProvider.autoDispose
+    .family<PlannedExtrasResource, Snapshot<PlannedExtraPage>, String>(PlannedExtrasResource.new);
+
+/// `GET /api/debt-plan/planned-extras?from=YYYY-MM` — everything planned from this month on, any
+/// debt: what a payment dated in one of those months could count toward.
+final class OpenPlannedExtrasResource extends CachedResource<PlannedExtraPage> {
+  OpenPlannedExtrasResource(this.from);
+
+  /// The current month, `YYYY-MM`.
+  final String from;
+
+  @override
+  String get path => '/api/debt-plan/planned-extras';
+
+  @override
+  Map<String, String> get query => {'from': from, 'size': '100'};
+
+  @override
+  PlannedExtraPage decode(JsonMap json) => PlannedExtraPage.fromJson(json);
+}
+
+final openPlannedExtrasProvider = NotifierProvider.autoDispose
+    .family<OpenPlannedExtrasResource, Snapshot<PlannedExtraPage>, String>(
+      OpenPlannedExtrasResource.new,
+    );
+
 /// Every write the debt screens make, each sent only when the last request reached the server.
 /// **Nothing is queued**; after a success every screen re-reads. Each body is the web's.
 final class DebtWriter {
@@ -281,6 +326,32 @@ final class DebtWriter {
   /// debt-paid-off`).
   Future<void> removeTerms(Debt debt, String termsId) =>
       _send('DELETE', '${_debt(debt.id)}/terms/${Uri.encodeComponent(termsId)}', null, bump: true);
+
+  /// Adds a planned extra: this month or later (`422 planned-extra-month-past`), for a debt or, with
+  /// no debt id, for *Let the plan decide*. Members write; the server refuses a `VIEWER`.
+  Future<void> createPlannedExtra(PlannedExtraForm form) =>
+      _send('POST', '/api/debt-plan/planned-extras', createPlannedExtraBody(form), bump: true);
+
+  /// Sends the patch, or nothing when nothing changed. Returns whether anything was sent.
+  Future<bool> updatePlannedExtra(PlannedExtra row, PlannedExtraForm form) async {
+    final patch = updatePlannedExtraBody(row, form);
+    if (patchIsEmpty(patch)) return false;
+    await _send(
+      'PATCH',
+      '/api/debt-plan/planned-extras/${Uri.encodeComponent(row.id)}',
+      patch,
+      bump: true,
+    );
+    return true;
+  }
+
+  /// Deletes a planned extra, a past one too. Payments counted toward it stay, unlinked.
+  Future<void> deletePlannedExtra(PlannedExtra row) => _send(
+    'DELETE',
+    '/api/debt-plan/planned-extras/${Uri.encodeComponent(row.id)}',
+    null,
+    bump: true,
+  );
 
   /// The plan: a strategy, the whole custom order, or the monthly amount — with its version, so
   /// two members editing it collide rather than one silently winning.

@@ -127,6 +127,7 @@
   "home.goals.all": "All goals ({count})",
   "home.debt.owedAmount": "{owed} owed",
   "debt.schedule.show": "Show the schedule",
+  "debt.schedule.plannedExtraLine": "Planned extra: {amount}",
   "admin.timeZone.search": "Search time zones",
   "admin.timeZone.noMatch": "No time zone matches.",
   "terms.year": "Year",

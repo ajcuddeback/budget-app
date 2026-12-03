@@ -1580,6 +1580,30 @@ abstract class AppLocalizations {
   /// **'Debt plan extra'**
   String get bills_committed_planExtra;
 
+  /// Web en.json "bills.committed.plannedExtraFor".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra: {name}'**
+  String bills_committed_plannedExtraFor(String name);
+
+  /// Web en.json "bills.committed.plannedExtraNotCounted".
+  ///
+  /// In en, this message translates to:
+  /// **'No debt can take it, so it is not counted.'**
+  String get bills_committed_plannedExtraNotCounted;
+
+  /// Web en.json "bills.committed.plannedExtraPlan".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra: let the plan decide'**
+  String get bills_committed_plannedExtraPlan;
+
+  /// Web en.json "bills.committed.plannedExtraPlanNow".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra: let the plan decide ({name} now)'**
+  String bills_committed_plannedExtraPlanNow(String name);
+
   /// Web en.json "bills.committed.reason.ARCHIVED".
   ///
   /// In en, this message translates to:
@@ -6266,6 +6290,12 @@ abstract class AppLocalizations {
   /// **'{name} paid off · {date}'**
   String debt_history_paidOffOn(String name, String date);
 
+  /// Web en.json "debt.history.paidPlannedExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'of which planned extra {amount}'**
+  String debt_history_paidPlannedExtra(String amount);
+
   /// Web en.json "debt.history.paidShowAll".
   ///
   /// In en, this message translates to:
@@ -6283,6 +6313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan changed'**
   String get debt_history_planChanged;
+
+  /// Web en.json "debt.history.plannedExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Counts {partValue} toward {month}\'s planned extra'**
+  String debt_history_plannedExtra(String partValue, String month);
 
   /// Web en.json "debt.history.principal".
   ///
@@ -6548,6 +6584,30 @@ abstract class AppLocalizations {
   /// **'Nothing is put towards these debts each month, so each debt is dated on its own payment.'**
   String get debt_ownDatesNoteNothingPaidReadOnly;
 
+  /// Web en.json "debt.payExtra.action".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay extra'**
+  String get debt_payExtra_action;
+
+  /// Web en.json "debt.payExtra.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Money on top of what your plan already pays towards this one. Enter what you paid.'**
+  String get debt_payExtra_lede;
+
+  /// Web en.json "debt.payExtra.named".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay extra on {name}'**
+  String debt_payExtra_named(String name);
+
+  /// Web en.json "debt.payExtra.title".
+  ///
+  /// In en, this message translates to:
+  /// **'Pay extra on {name}'**
+  String debt_payExtra_title(String name);
+
   /// Web en.json "debt.paying.clearsIt".
   ///
   /// In en, this message translates to:
@@ -6595,6 +6655,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This includes {month}\'s interest of {interest}. Interest is charged once a month, on the first payment dated in that month — any further payment in {month} comes off the balance in full.'**
   String debt_payment_carriesMonthInterest(String month, String interest);
+
+  /// Web en.json "debt.payment.countsToward".
+  ///
+  /// In en, this message translates to:
+  /// **'Counts toward {month}\'s planned extra'**
+  String debt_payment_countsToward(String month);
+
+  /// Web en.json "debt.payment.countsTowardHint".
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of the {amount} planned is still unpaid. Counting this payment toward it keeps the plan from counting the same money twice.'**
+  String debt_payment_countsTowardHint(String remaining, String amount);
+
+  /// Web en.json "debt.payment.extraPart".
+  ///
+  /// In en, this message translates to:
+  /// **'How much of this payment counts toward it'**
+  String get debt_payment_extraPart;
+
+  /// Web en.json "debt.payment.extraPartHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in with what is left of the planned extra, up to the payment. Change it if only part of this payment is the planned money.'**
+  String get debt_payment_extraPartHint;
 
   /// Web en.json "debt.payment.lede".
   ///
@@ -6938,6 +7022,12 @@ abstract class AppLocalizations {
   /// **'Paid'**
   String get debt_schedule_col_paid;
 
+  /// Web en.json "debt.schedule.col.plannedExtra".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra'**
+  String get debt_schedule_col_plannedExtra;
+
   /// Web en.json "debt.schedule.col.principal".
   ///
   /// In en, this message translates to:
@@ -6967,6 +7057,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Month by month in your plan, by year. An estimate on the once-a-month interest rule.'**
   String get debt_schedule_notePlan;
+
+  /// Mobile only (l10n/mobile.en.json "debt.schedule.plannedExtraLine").
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra: {amount}'**
+  String debt_schedule_plannedExtraLine(String amount);
 
   /// Mobile only (l10n/mobile.en.json "debt.schedule.show").
   ///
@@ -8521,6 +8617,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This household has as many payee rules as it can hold. Remove one on the categories page first.'**
   String get error_payee_rule_limit_reached;
+
+  /// Web en.json "error.planned-extra-amount-required".
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount: the debt you chose is in a different currency.'**
+  String get error_planned_extra_amount_required;
+
+  /// Web en.json "error.planned-extra-has-payments".
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are counted toward this planned extra, so it can\'t be changed that way.'**
+  String get error_planned_extra_has_payments;
+
+  /// Web en.json "error.planned-extra-has-payments.below-paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are counted toward this planned extra, so it can\'t be less than what is paid.'**
+  String get error_planned_extra_has_payments_below_paid;
+
+  /// Web en.json "error.planned-extra-has-payments.has-payments".
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are counted toward this planned extra, so it can\'t move to another month or another debt.'**
+  String get error_planned_extra_has_payments_has_payments;
+
+  /// Web en.json "error.planned-extra-limit-reached".
+  ///
+  /// In en, this message translates to:
+  /// **'You have as many planned extras as Budget Owl keeps (600). Delete some old ones to add more.'**
+  String get error_planned_extra_limit_reached;
+
+  /// Web en.json "error.planned-extra-link-invalid".
+  ///
+  /// In en, this message translates to:
+  /// **'That payment can\'t count toward that planned extra.'**
+  String get error_planned_extra_link_invalid;
+
+  /// Web en.json "error.planned-extra-link-invalid.currency-differs".
+  ///
+  /// In en, this message translates to:
+  /// **'That planned extra is in a different currency from this debt.'**
+  String get error_planned_extra_link_invalid_currency_differs;
+
+  /// Web en.json "error.planned-extra-link-invalid.exceeds-planned-extra".
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than is left of the planned extra.'**
+  String get error_planned_extra_link_invalid_exceeds_planned_extra;
+
+  /// Web en.json "error.planned-extra-link-invalid.month-differs".
+  ///
+  /// In en, this message translates to:
+  /// **'A payment can only count toward a planned extra for the month it is dated in.'**
+  String get error_planned_extra_link_invalid_month_differs;
+
+  /// Web en.json "error.planned-extra-link-invalid.other-debt".
+  ///
+  /// In en, this message translates to:
+  /// **'That planned extra is for a different debt.'**
+  String get error_planned_extra_link_invalid_other_debt;
+
+  /// Web en.json "error.planned-extra-link-invalid.part-exceeds-payment".
+  ///
+  /// In en, this message translates to:
+  /// **'The part that counts toward the planned extra can\'t be more than the payment.'**
+  String get error_planned_extra_link_invalid_part_exceeds_payment;
+
+  /// Web en.json "error.planned-extra-month-past".
+  ///
+  /// In en, this message translates to:
+  /// **'A planned extra has to be for this month or a later one.'**
+  String get error_planned_extra_month_past;
 
   /// Web en.json "error.rate-limited".
   ///
@@ -12120,6 +12288,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pair this with the other half of a transfer'**
   String get pairing_title;
+
+  /// Web en.json "plannedExtra.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a planned extra'**
+  String get plannedExtra_add;
+
+  /// Web en.json "plannedExtra.added".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra added. The plan now counts it for that month.'**
+  String get plannedExtra_added;
+
+  /// Web en.json "plannedExtra.budget.add".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a planned extra debt payment'**
+  String get plannedExtra_budget_add;
+
+  /// Web en.json "plannedExtra.caption".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra payments for {name}, one row for each month.'**
+  String plannedExtra_caption(String name);
+
+  /// Web en.json "plannedExtra.deleteLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the planned extra for {month}'**
+  String plannedExtra_deleteLabel(String month);
+
+  /// Web en.json "plannedExtra.dialog.addTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Add a planned extra payment'**
+  String get plannedExtra_dialog_addTitle;
+
+  /// Web en.json "plannedExtra.dialog.amount".
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get plannedExtra_dialog_amount;
+
+  /// Web en.json "plannedExtra.dialog.amountHint".
+  ///
+  /// In en, this message translates to:
+  /// **'Digits and a dot, like 2000.00.'**
+  String get plannedExtra_dialog_amountHint;
+
+  /// Web en.json "plannedExtra.dialog.amountHintPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Digits and a dot. {paid} is already paid toward this, so it cannot be less.'**
+  String plannedExtra_dialog_amountHintPaid(String paid);
+
+  /// Web en.json "plannedExtra.dialog.debt".
+  ///
+  /// In en, this message translates to:
+  /// **'Which debt'**
+  String get plannedExtra_dialog_debt;
+
+  /// Web en.json "plannedExtra.dialog.editTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Change a planned extra payment'**
+  String get plannedExtra_dialog_editTitle;
+
+  /// Web en.json "plannedExtra.dialog.forMonth".
+  ///
+  /// In en, this message translates to:
+  /// **'For {month}.'**
+  String plannedExtra_dialog_forMonth(String month);
+
+  /// Web en.json "plannedExtra.dialog.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra money you know is coming this month, for a debt or for the plan to place. It goes on top of your minimums and your regular extra, for that month only.'**
+  String get plannedExtra_dialog_lede;
+
+  /// Web en.json "plannedExtra.dialog.ledeDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra money for {name} in one month, on top of your minimums and your regular extra. It counts for that month only.'**
+  String plannedExtra_dialog_ledeDebt(String name);
+
+  /// Web en.json "plannedExtra.dialog.month".
+  ///
+  /// In en, this message translates to:
+  /// **'Which month'**
+  String get plannedExtra_dialog_month;
+
+  /// Web en.json "plannedExtra.dialog.note".
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get plannedExtra_dialog_note;
+
+  /// Web en.json "plannedExtra.dialog.pinned".
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are already counted toward this one, so it stays on its month and its debt, and it cannot go below what is paid.'**
+  String get plannedExtra_dialog_pinned;
+
+  /// Web en.json "plannedExtra.dialog.save".
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get plannedExtra_dialog_save;
+
+  /// Web en.json "plannedExtra.editLabel".
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the planned extra for {month}'**
+  String plannedExtra_editLabel(String month);
+
+  /// Web en.json "plannedExtra.empty".
+  ///
+  /// In en, this message translates to:
+  /// **'None planned. Add one when you know extra money is coming for a month.'**
+  String get plannedExtra_empty;
+
+  /// Web en.json "plannedExtra.forDebt".
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String plannedExtra_forDebt(String name);
+
+  /// Web en.json "plannedExtra.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra payments'**
+  String get plannedExtra_heading;
+
+  /// Web en.json "plannedExtra.history".
+  ///
+  /// In en, this message translates to:
+  /// **'A month that has passed'**
+  String get plannedExtra_history;
+
+  /// Web en.json "plannedExtra.lede".
+  ///
+  /// In en, this message translates to:
+  /// **'Extra money you know is coming for one month, such as a third paycheck or a bonus. It goes on top of your minimums and your regular extra, for that month only.'**
+  String get plannedExtra_lede;
+
+  /// Web en.json "plannedExtra.letThePlanDecide".
+  ///
+  /// In en, this message translates to:
+  /// **'Let the plan decide'**
+  String get plannedExtra_letThePlanDecide;
+
+  /// Web en.json "plannedExtra.letThePlanDecideNow".
+  ///
+  /// In en, this message translates to:
+  /// **'Let the plan decide ({name} now)'**
+  String plannedExtra_letThePlanDecideNow(String name);
+
+  /// Web en.json "plannedExtra.none".
+  ///
+  /// In en, this message translates to:
+  /// **'No planned extra'**
+  String get plannedExtra_none;
+
+  /// Web en.json "plannedExtra.notNeeded".
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed'**
+  String get plannedExtra_notNeeded;
+
+  /// Web en.json "plannedExtra.notNeededNote".
+  ///
+  /// In en, this message translates to:
+  /// **'No debt is left to take it, so the plan does not count it.'**
+  String get plannedExtra_notNeededNote;
+
+  /// Web en.json "plannedExtra.paid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get plannedExtra_paid;
+
+  /// Web en.json "plannedExtra.partlyPaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {paid} of {amount}'**
+  String plannedExtra_partlyPaid(String paid, String amount);
+
+  /// Web en.json "plannedExtra.removeBody".
+  ///
+  /// In en, this message translates to:
+  /// **'The plan stops counting it. Payments you have already logged toward it are not touched; they just stop counting toward it.'**
+  String get plannedExtra_removeBody;
+
+  /// Web en.json "plannedExtra.removeTitle".
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this planned extra?'**
+  String get plannedExtra_removeTitle;
+
+  /// Web en.json "plannedExtra.removed".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra deleted. Payments counted toward it stay, unlinked.'**
+  String get plannedExtra_removed;
+
+  /// Web en.json "plannedExtra.rollsOn".
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is paid off by then, so this goes to {target}.'**
+  String plannedExtra_rollsOn(String name, String target);
+
+  /// Web en.json "plannedExtra.saved".
+  ///
+  /// In en, this message translates to:
+  /// **'Planned extra saved.'**
+  String get plannedExtra_saved;
+
+  /// Web en.json "plannedExtra.unpaid".
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid yet'**
+  String get plannedExtra_unpaid;
+
+  /// Web en.json "plannedExtra.upcoming.heading".
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming planned extras'**
+  String get plannedExtra_upcoming_heading;
 
   /// Web en.json "preferences.currency".
   ///

@@ -1,6 +1,7 @@
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/money/money.dart';
+import 'package:budget_owl/features/debt/domain/planned_extra.dart';
 import 'package:budget_owl/shared/figures.dart';
 
 /// The wire shapes of the debt API, as `DebtResponses.java` sends them (debt-plan.md).
@@ -606,9 +607,11 @@ final class ScheduleMonth {
     required this.interest,
     required this.principal,
     required this.closingBalance,
+    this.plannedExtra,
   });
 
   factory ScheduleMonth.fromJson(JsonMap json) => ScheduleMonth(
+    plannedExtra: json.amountOrNull('plannedExtra'),
     month: json.month('month'),
     paid: json.amount('paid'),
     interest: json.amount('interest'),
@@ -621,6 +624,12 @@ final class ScheduleMonth {
   final String interest;
   final String principal;
   final String closingBalance;
+
+  /// Of [paid], what a planned extra added (ADR-0057). Null in a month with none.
+  final String? plannedExtra;
+
+  /// Whether a planned extra added anything: absent and zero say nothing.
+  bool get hasPlannedExtra => plannedExtra != null && !sameAmount(plannedExtra!, '0');
 }
 
 /// Every debt, with the totals Bills & income shares. Not a page: the plan ranks every debt, and
@@ -721,6 +730,8 @@ final class DebtPayment {
     required this.provenance,
     this.paidFromAccountId,
     this.note,
+    this.plannedExtraId,
+    this.plannedExtraPart,
   });
 
   factory DebtPayment.fromJson(JsonMap json) => DebtPayment(
@@ -734,7 +745,14 @@ final class DebtPayment {
     provenance: json.string('provenance'),
     paidFromAccountId: json.stringOrNull('paidFromAccountId'),
     note: json.stringOrNull('note'),
+    plannedExtraId: json.stringOrNull('plannedExtraId'),
+    plannedExtraPart: json.amountOrNull('plannedExtraPart'),
   );
+
+  /// The planned extra this payment counts toward, and how much of it does (ADR-0057). Both or
+  /// neither; absent from a server a release behind.
+  final String? plannedExtraId;
+  final String? plannedExtraPart;
 
   final String id;
   final CalendarDate paidDate;
@@ -997,6 +1015,7 @@ final class Plan {
     this.freedFrom = const [],
     this.knowsExtra = true,
     this.groups = const [],
+    this.plannedExtras = const [],
   });
 
   /// Lenient about the extra: a server a release behind sends none, and its `monthlyAmount` is the
@@ -1024,8 +1043,15 @@ final class Plan {
         if (json['groups'] != null)
           for (final g in json.objects('groups')) TypeGroup.fromJson(g),
       ],
+      plannedExtras: [
+        if (json['plannedExtras'] != null)
+          for (final row in json.objects('plannedExtras')) PlannedExtra.fromJson(row),
+      ],
     );
   }
+
+  /// Planned extras for this month and later, nearest first (ADR-0057). Empty from an older server.
+  final List<PlannedExtra> plannedExtras;
 
   /// One per debt type, soonest cleared first. Empty from an older server.
   final List<TypeGroup> groups;

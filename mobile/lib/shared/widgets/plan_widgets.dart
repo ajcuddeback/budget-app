@@ -305,6 +305,14 @@ String? amountProblem(BuildContext context, String? typed, {bool required = true
   return isTypedAmount(text) ? null : context.l10n.validation_positiveAmount;
 }
 
+/// [amountProblem], and a figure of zero too: for an amount that must be more than nothing, such as
+/// a planned extra or the part of a payment that counts toward one.
+String? aboveZeroProblem(BuildContext context, String? typed, {bool required = true}) {
+  final problem = amountProblem(context, typed, required: required);
+  if (problem != null || (typed ?? '').trim().isEmpty) return problem;
+  return (signOf(typed!.trim()) ?? 1) > 0 ? null : context.l10n.validation_positiveAmount;
+}
+
 /// The sentence for a write that failed or was refused before it was sent: why writes are off —
 /// offline, or this server's version not confirmed yet this launch — or the problem's own words.
 String writeErrorText(BuildContext context, Reachability reachability, AppError error) =>

@@ -927,6 +927,38 @@ the server upgrades first.
   payment-edit screen; the correction request types carry the link fields for it.
 - **Not built:** the *"Visa is paid off with $X to spare"* warning, as no API field carries it.
 
+#### As built (phone, #68)
+
+The same screens as the web, in `mobile/lib/features/debt/` (`domain/planned_extra*.dart`,
+`presentation/planned_extra_sheet.dart`) with the web's strings. Needs a server with the #68 routes;
+against a release behind (404) every part below is simply absent.
+
+- **Payments tab:** a *Planned extra payments* card from `GET /api/debt-plan/planned-extras?debtId=`,
+  rows this month and later first, then past months as history. A past row has Delete and no Edit. A
+  row with payments linked has its month and debt locked in the sheet. The server's `422` reasons
+  (`planned-extra-has-payments`, `planned-extra-month-past`, the link reasons) are shown through the
+  usual `error.<code>.<reason>` lookup. A VIEWER sees the rows and no control. The sheet's month is
+  a drop-down of this month and the next sixty (the row's own month is added if it lies outside).
+- **Budget:** each `breakdown.debtPayments.plannedExtras[]` row is its own line under Debt payments
+  at its `counted`, with *"No debt can take it, so it is not counted."* at zero. *Add a planned
+  extra debt payment* is offered to members for this month or a later one, only when the breakdown
+  carries `plannedExtras`. The sheet names the month; the picker lists *Let the plan decide (Visa
+  now)* first.
+- **Plan and schedule:** *Upcoming planned extras* per currency under the chart (*Not needed* where
+  `notNeeded`), *of which planned extra* under a month of Paid each month, and on the debt's
+  Schedule tab a *Planned extra: $X* line in the months that have one (the phone's rows stand in
+  for the web's column).
+- **Log a payment / Pay extra:** one sheet, `LogPaymentSheet(payExtra:)`. The link *Counts toward
+  {Month}'s planned extra* is off in a plain payment and on in Pay extra; the part is pre-filled
+  with what is left, capped at the payment, and follows the amount until edited. Pay extra starts
+  from what is left of the month's open row, else blank, never the regular payment, and offers
+  neither one-tap amount. `plannedExtraId` and `plannedExtraPart` are sent only when linked.
+- **Pay extra** is on the debt page and on each plan row (titled *"Pay extra on Visa"*); hidden for
+  a VIEWER and for a card-ledger debt, and on the debt page for a paid-off one. From the plan it
+  opens the sheet in place, where the web navigates to the debt page with `?payExtra`.
+- **Not built:** the *"paid off with $X to spare"* warning (no API field), and a payment-edit screen
+  (the phone has none; the web has none either).
+
 ### Payments
 
 **A `DebtPayment` is a plan record, not a transaction.** ADR-0025's reasoning carries over

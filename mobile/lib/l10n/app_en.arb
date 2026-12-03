@@ -1184,6 +1184,32 @@
   "@bills_committed_planExtra": {
     "description": "Web en.json \"bills.committed.planExtra\"."
   },
+  "bills_committed_plannedExtraFor": "Planned extra: {name}",
+  "@bills_committed_plannedExtraFor": {
+    "description": "Web en.json \"bills.committed.plannedExtraFor\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bills_committed_plannedExtraNotCounted": "No debt can take it, so it is not counted.",
+  "@bills_committed_plannedExtraNotCounted": {
+    "description": "Web en.json \"bills.committed.plannedExtraNotCounted\"."
+  },
+  "bills_committed_plannedExtraPlan": "Planned extra: let the plan decide",
+  "@bills_committed_plannedExtraPlan": {
+    "description": "Web en.json \"bills.committed.plannedExtraPlan\"."
+  },
+  "bills_committed_plannedExtraPlanNow": "Planned extra: let the plan decide ({name} now)",
+  "@bills_committed_plannedExtraPlanNow": {
+    "description": "Web en.json \"bills.committed.plannedExtraPlanNow\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "bills_committed_reason_ARCHIVED": "archived",
   "@bills_committed_reason_ARCHIVED": {
     "description": "Web en.json \"bills.committed.reason.ARCHIVED\"."
@@ -5740,6 +5766,15 @@
       }
     }
   },
+  "debt_history_paidPlannedExtra": "of which planned extra {amount}",
+  "@debt_history_paidPlannedExtra": {
+    "description": "Web en.json \"debt.history.paidPlannedExtra\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "debt_history_paidShowAll": "Show all {count} months",
   "@debt_history_paidShowAll": {
     "description": "Web en.json \"debt.history.paidShowAll\".",
@@ -5756,6 +5791,18 @@
   "debt_history_planChanged": "Plan changed",
   "@debt_history_planChanged": {
     "description": "Web en.json \"debt.history.planChanged\"."
+  },
+  "debt_history_plannedExtra": "Counts {partValue} toward {month}'s planned extra",
+  "@debt_history_plannedExtra": {
+    "description": "Web en.json \"debt.history.plannedExtra\".",
+    "placeholders": {
+      "partValue": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "debt_history_principal": "Principal",
   "@debt_history_principal": {
@@ -6037,6 +6084,32 @@
   "@debt_ownDatesNoteNothingPaidReadOnly": {
     "description": "Web en.json \"debt.ownDatesNoteNothingPaidReadOnly\"."
   },
+  "debt_payExtra_action": "Pay extra",
+  "@debt_payExtra_action": {
+    "description": "Web en.json \"debt.payExtra.action\"."
+  },
+  "debt_payExtra_lede": "Money on top of what your plan already pays towards this one. Enter what you paid.",
+  "@debt_payExtra_lede": {
+    "description": "Web en.json \"debt.payExtra.lede\"."
+  },
+  "debt_payExtra_named": "Pay extra on {name}",
+  "@debt_payExtra_named": {
+    "description": "Web en.json \"debt.payExtra.named\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payExtra_title": "Pay extra on {name}",
+  "@debt_payExtra_title": {
+    "description": "Web en.json \"debt.payExtra.title\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "debt_paying_clearsIt": "{amount} — all that is left to clear it",
   "@debt_paying_clearsIt": {
     "description": "Web en.json \"debt.paying.clearsIt\".",
@@ -6104,6 +6177,35 @@
         "type": "String"
       }
     }
+  },
+  "debt_payment_countsToward": "Counts toward {month}'s planned extra",
+  "@debt_payment_countsToward": {
+    "description": "Web en.json \"debt.payment.countsToward\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payment_countsTowardHint": "{remaining} of the {amount} planned is still unpaid. Counting this payment toward it keeps the plan from counting the same money twice.",
+  "@debt_payment_countsTowardHint": {
+    "description": "Web en.json \"debt.payment.countsTowardHint\".",
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debt_payment_extraPart": "How much of this payment counts toward it",
+  "@debt_payment_extraPart": {
+    "description": "Web en.json \"debt.payment.extraPart\"."
+  },
+  "debt_payment_extraPartHint": "Filled in with what is left of the planned extra, up to the payment. Change it if only part of this payment is the planned money.",
+  "@debt_payment_extraPartHint": {
+    "description": "Web en.json \"debt.payment.extraPartHint\"."
   },
   "debt_payment_lede": "Filled in with what your plan puts against this one. Change the amount if you paid something else.",
   "@debt_payment_lede": {
@@ -6509,6 +6611,10 @@
   "@debt_schedule_col_paid": {
     "description": "Web en.json \"debt.schedule.col.paid\"."
   },
+  "debt_schedule_col_plannedExtra": "Planned extra",
+  "@debt_schedule_col_plannedExtra": {
+    "description": "Web en.json \"debt.schedule.col.plannedExtra\"."
+  },
   "debt_schedule_col_principal": "Principal",
   "@debt_schedule_col_principal": {
     "description": "Web en.json \"debt.schedule.col.principal\"."
@@ -6533,6 +6639,15 @@
   "debt_schedule_notePlan": "Month by month in your plan, by year. An estimate on the once-a-month interest rule.",
   "@debt_schedule_notePlan": {
     "description": "Web en.json \"debt.schedule.notePlan\"."
+  },
+  "debt_schedule_plannedExtraLine": "Planned extra: {amount}",
+  "@debt_schedule_plannedExtraLine": {
+    "description": "Mobile only (l10n/mobile.en.json \"debt.schedule.plannedExtraLine\").",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "debt_schedule_show": "Show the schedule",
   "@debt_schedule_show": {
@@ -7846,6 +7961,54 @@
   "error_payee_rule_limit_reached": "This household has as many payee rules as it can hold. Remove one on the categories page first.",
   "@error_payee_rule_limit_reached": {
     "description": "Web en.json \"error.payee-rule-limit-reached\"."
+  },
+  "error_planned_extra_amount_required": "Enter an amount: the debt you chose is in a different currency.",
+  "@error_planned_extra_amount_required": {
+    "description": "Web en.json \"error.planned-extra-amount-required\"."
+  },
+  "error_planned_extra_has_payments": "Payments are counted toward this planned extra, so it can't be changed that way.",
+  "@error_planned_extra_has_payments": {
+    "description": "Web en.json \"error.planned-extra-has-payments\"."
+  },
+  "error_planned_extra_has_payments_below_paid": "Payments are counted toward this planned extra, so it can't be less than what is paid.",
+  "@error_planned_extra_has_payments_below_paid": {
+    "description": "Web en.json \"error.planned-extra-has-payments.below-paid\"."
+  },
+  "error_planned_extra_has_payments_has_payments": "Payments are counted toward this planned extra, so it can't move to another month or another debt.",
+  "@error_planned_extra_has_payments_has_payments": {
+    "description": "Web en.json \"error.planned-extra-has-payments.has-payments\"."
+  },
+  "error_planned_extra_limit_reached": "You have as many planned extras as Budget Owl keeps (600). Delete some old ones to add more.",
+  "@error_planned_extra_limit_reached": {
+    "description": "Web en.json \"error.planned-extra-limit-reached\"."
+  },
+  "error_planned_extra_link_invalid": "That payment can't count toward that planned extra.",
+  "@error_planned_extra_link_invalid": {
+    "description": "Web en.json \"error.planned-extra-link-invalid\"."
+  },
+  "error_planned_extra_link_invalid_currency_differs": "That planned extra is in a different currency from this debt.",
+  "@error_planned_extra_link_invalid_currency_differs": {
+    "description": "Web en.json \"error.planned-extra-link-invalid.currency-differs\"."
+  },
+  "error_planned_extra_link_invalid_exceeds_planned_extra": "That is more than is left of the planned extra.",
+  "@error_planned_extra_link_invalid_exceeds_planned_extra": {
+    "description": "Web en.json \"error.planned-extra-link-invalid.exceeds-planned-extra\"."
+  },
+  "error_planned_extra_link_invalid_month_differs": "A payment can only count toward a planned extra for the month it is dated in.",
+  "@error_planned_extra_link_invalid_month_differs": {
+    "description": "Web en.json \"error.planned-extra-link-invalid.month-differs\"."
+  },
+  "error_planned_extra_link_invalid_other_debt": "That planned extra is for a different debt.",
+  "@error_planned_extra_link_invalid_other_debt": {
+    "description": "Web en.json \"error.planned-extra-link-invalid.other-debt\"."
+  },
+  "error_planned_extra_link_invalid_part_exceeds_payment": "The part that counts toward the planned extra can't be more than the payment.",
+  "@error_planned_extra_link_invalid_part_exceeds_payment": {
+    "description": "Web en.json \"error.planned-extra-link-invalid.part-exceeds-payment\"."
+  },
+  "error_planned_extra_month_past": "A planned extra has to be for this month or a later one.",
+  "@error_planned_extra_month_past": {
+    "description": "Web en.json \"error.planned-extra-month-past\"."
   },
   "error_rate_limited": "Too many attempts. Wait {minutes} and try again.",
   "@error_rate_limited": {
@@ -11156,6 +11319,214 @@
   "pairing_title": "Pair this with the other half of a transfer",
   "@pairing_title": {
     "description": "Web en.json \"pairing.title\"."
+  },
+  "plannedExtra_add": "Add a planned extra",
+  "@plannedExtra_add": {
+    "description": "Web en.json \"plannedExtra.add\"."
+  },
+  "plannedExtra_added": "Planned extra added. The plan now counts it for that month.",
+  "@plannedExtra_added": {
+    "description": "Web en.json \"plannedExtra.added\"."
+  },
+  "plannedExtra_budget_add": "Add a planned extra debt payment",
+  "@plannedExtra_budget_add": {
+    "description": "Web en.json \"plannedExtra.budget.add\"."
+  },
+  "plannedExtra_caption": "Planned extra payments for {name}, one row for each month.",
+  "@plannedExtra_caption": {
+    "description": "Web en.json \"plannedExtra.caption\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_deleteLabel": "Delete the planned extra for {month}",
+  "@plannedExtra_deleteLabel": {
+    "description": "Web en.json \"plannedExtra.deleteLabel\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_dialog_addTitle": "Add a planned extra payment",
+  "@plannedExtra_dialog_addTitle": {
+    "description": "Web en.json \"plannedExtra.dialog.addTitle\"."
+  },
+  "plannedExtra_dialog_amount": "Amount",
+  "@plannedExtra_dialog_amount": {
+    "description": "Web en.json \"plannedExtra.dialog.amount\"."
+  },
+  "plannedExtra_dialog_amountHint": "Digits and a dot, like 2000.00.",
+  "@plannedExtra_dialog_amountHint": {
+    "description": "Web en.json \"plannedExtra.dialog.amountHint\"."
+  },
+  "plannedExtra_dialog_amountHintPaid": "Digits and a dot. {paid} is already paid toward this, so it cannot be less.",
+  "@plannedExtra_dialog_amountHintPaid": {
+    "description": "Web en.json \"plannedExtra.dialog.amountHintPaid\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_dialog_debt": "Which debt",
+  "@plannedExtra_dialog_debt": {
+    "description": "Web en.json \"plannedExtra.dialog.debt\"."
+  },
+  "plannedExtra_dialog_editTitle": "Change a planned extra payment",
+  "@plannedExtra_dialog_editTitle": {
+    "description": "Web en.json \"plannedExtra.dialog.editTitle\"."
+  },
+  "plannedExtra_dialog_forMonth": "For {month}.",
+  "@plannedExtra_dialog_forMonth": {
+    "description": "Web en.json \"plannedExtra.dialog.forMonth\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_dialog_lede": "Extra money you know is coming this month, for a debt or for the plan to place. It goes on top of your minimums and your regular extra, for that month only.",
+  "@plannedExtra_dialog_lede": {
+    "description": "Web en.json \"plannedExtra.dialog.lede\"."
+  },
+  "plannedExtra_dialog_ledeDebt": "Extra money for {name} in one month, on top of your minimums and your regular extra. It counts for that month only.",
+  "@plannedExtra_dialog_ledeDebt": {
+    "description": "Web en.json \"plannedExtra.dialog.ledeDebt\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_dialog_month": "Which month",
+  "@plannedExtra_dialog_month": {
+    "description": "Web en.json \"plannedExtra.dialog.month\"."
+  },
+  "plannedExtra_dialog_note": "Note",
+  "@plannedExtra_dialog_note": {
+    "description": "Web en.json \"plannedExtra.dialog.note\"."
+  },
+  "plannedExtra_dialog_pinned": "Payments are already counted toward this one, so it stays on its month and its debt, and it cannot go below what is paid.",
+  "@plannedExtra_dialog_pinned": {
+    "description": "Web en.json \"plannedExtra.dialog.pinned\"."
+  },
+  "plannedExtra_dialog_save": "Save",
+  "@plannedExtra_dialog_save": {
+    "description": "Web en.json \"plannedExtra.dialog.save\"."
+  },
+  "plannedExtra_editLabel": "Edit the planned extra for {month}",
+  "@plannedExtra_editLabel": {
+    "description": "Web en.json \"plannedExtra.editLabel\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_empty": "None planned. Add one when you know extra money is coming for a month.",
+  "@plannedExtra_empty": {
+    "description": "Web en.json \"plannedExtra.empty\"."
+  },
+  "plannedExtra_forDebt": "{name}",
+  "@plannedExtra_forDebt": {
+    "description": "Web en.json \"plannedExtra.forDebt\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_heading": "Planned extra payments",
+  "@plannedExtra_heading": {
+    "description": "Web en.json \"plannedExtra.heading\"."
+  },
+  "plannedExtra_history": "A month that has passed",
+  "@plannedExtra_history": {
+    "description": "Web en.json \"plannedExtra.history\"."
+  },
+  "plannedExtra_lede": "Extra money you know is coming for one month, such as a third paycheck or a bonus. It goes on top of your minimums and your regular extra, for that month only.",
+  "@plannedExtra_lede": {
+    "description": "Web en.json \"plannedExtra.lede\"."
+  },
+  "plannedExtra_letThePlanDecide": "Let the plan decide",
+  "@plannedExtra_letThePlanDecide": {
+    "description": "Web en.json \"plannedExtra.letThePlanDecide\"."
+  },
+  "plannedExtra_letThePlanDecideNow": "Let the plan decide ({name} now)",
+  "@plannedExtra_letThePlanDecideNow": {
+    "description": "Web en.json \"plannedExtra.letThePlanDecideNow\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_none": "No planned extra",
+  "@plannedExtra_none": {
+    "description": "Web en.json \"plannedExtra.none\"."
+  },
+  "plannedExtra_notNeeded": "Not needed",
+  "@plannedExtra_notNeeded": {
+    "description": "Web en.json \"plannedExtra.notNeeded\"."
+  },
+  "plannedExtra_notNeededNote": "No debt is left to take it, so the plan does not count it.",
+  "@plannedExtra_notNeededNote": {
+    "description": "Web en.json \"plannedExtra.notNeededNote\"."
+  },
+  "plannedExtra_paid": "Paid",
+  "@plannedExtra_paid": {
+    "description": "Web en.json \"plannedExtra.paid\"."
+  },
+  "plannedExtra_partlyPaid": "Paid {paid} of {amount}",
+  "@plannedExtra_partlyPaid": {
+    "description": "Web en.json \"plannedExtra.partlyPaid\".",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_removeBody": "The plan stops counting it. Payments you have already logged toward it are not touched; they just stop counting toward it.",
+  "@plannedExtra_removeBody": {
+    "description": "Web en.json \"plannedExtra.removeBody\"."
+  },
+  "plannedExtra_removeTitle": "Delete this planned extra?",
+  "@plannedExtra_removeTitle": {
+    "description": "Web en.json \"plannedExtra.removeTitle\"."
+  },
+  "plannedExtra_removed": "Planned extra deleted. Payments counted toward it stay, unlinked.",
+  "@plannedExtra_removed": {
+    "description": "Web en.json \"plannedExtra.removed\"."
+  },
+  "plannedExtra_rollsOn": "{name} is paid off by then, so this goes to {target}.",
+  "@plannedExtra_rollsOn": {
+    "description": "Web en.json \"plannedExtra.rollsOn\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "plannedExtra_saved": "Planned extra saved.",
+  "@plannedExtra_saved": {
+    "description": "Web en.json \"plannedExtra.saved\"."
+  },
+  "plannedExtra_unpaid": "Not paid yet",
+  "@plannedExtra_unpaid": {
+    "description": "Web en.json \"plannedExtra.unpaid\"."
+  },
+  "plannedExtra_upcoming_heading": "Upcoming planned extras",
+  "@plannedExtra_upcoming_heading": {
+    "description": "Web en.json \"plannedExtra.upcoming.heading\"."
   },
   "preferences_currency": "Show amounts in",
   "@preferences_currency": {

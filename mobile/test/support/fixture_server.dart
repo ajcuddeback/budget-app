@@ -115,6 +115,12 @@ final class FixtureServer implements HttpClientAdapter {
   HistoryAnswer Function(String method, String id, String? termsId)? billTerms;
   HistoryAnswer Function(String method, String id, String? termsId)? debtTerms;
 
+  /// `/api/debt-plan/planned-extras` (#68, ADR-0057), **written by hand** for the same reason: the
+  /// recordings predate it. Called with the method, the row's id (null on the collection), the
+  /// request's URI and its body. Unset, it answers 404 as a release-behind server does, which is
+  /// how every other screen's test stays what it was, and is not counted as a miss.
+  HistoryAnswer Function(String method, String? id, Uri uri, Object? body)? plannedExtras;
+
   /// A test's own answer to any one request, taken before the recordings: for a body the backend's
   /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
   /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
@@ -261,12 +267,20 @@ final class FixtureServer implements HttpClientAdapter {
       'debts' => debtTerms,
       _ => null,
     };
+    final isPlannedExtras =
+        (segments.length == 3 || segments.length == 4) &&
+        segments[0] == 'api' &&
+        segments[1] == 'debt-plan' &&
+        segments[2] == 'planned-extras';
     final isTerms =
         segments.length >= 4 &&
         segments[0] == 'api' &&
         (segments[1] == 'bills' || segments[1] == 'debts') &&
         segments[3] == 'terms';
-    if (isTerms &&
+    if (isPlannedExtras) {
+      final shape = plannedExtras;
+      serve = () => shape?.call(method, segments.length == 4 ? segments[3] : null, uri, body);
+    } else if (isTerms &&
         ((segments.length == 4 && method == 'GET') ||
             (segments.length == 5 && method == 'DELETE'))) {
       serve = () => termsOf?.call(method, segments[2], segments.length == 5 ? segments[4] : null);
