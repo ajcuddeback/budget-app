@@ -5,9 +5,10 @@
 #   status: to do -> Todo · status: in progress -> In Progress · status: built -> In Review
 #   closed -> Done
 #
-# Needs the repository secret PROJECT_TOKEN: a fine-grained personal access token owned by the
-# repository owner with account permission "Projects: read and write" and nothing else. Without
-# it the job skips. Optional repository variable PROJECT_TITLE (default "Budget Owl").
+# Needs the repository secret PROJECT_TOKEN: a classic personal access token owned by the
+# repository owner with only the "project" scope (fine-grained tokens cannot reach a project owned
+# by a user account). It never needs repo scope: the issue is read with GITHUB_TOKEN. Without it
+# the job skips. Optional repository variable PROJECT_TITLE (default "Budget Owl").
 #
 # Safety: triggered only by issue events, never checks out or runs repository code, interpolates
 # no issue text into the script (values arrive as environment variables), and the workflow's own
