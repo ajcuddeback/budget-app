@@ -132,6 +132,8 @@ interface PaymentRow {
   readonly payment: DebtPayment;
   readonly provenance: MessageKey;
   readonly paidFrom: string | null;
+  /** The account a card payment came from, when one logged this payment: it is undone on the card. */
+  readonly cardPayment: { readonly account: string } | null;
   /** *"Counts $1,500.00 toward December 2026's planned extra"*, for a linked payment. */
   readonly plannedExtra: Said | null;
 }
@@ -742,6 +744,12 @@ export class DebtDetailPage {
     return debt?.balanceFromAccount ? debt.accountId : null;
   });
 
+  /** Where a card payment that logged a payment here is undone: the card this debt is held at. */
+  protected readonly cardPageLink = computed(() => {
+    const accountId = this.debt()?.accountId;
+    return accountId ? ['/accounts', accountId, 'card'] : null;
+  });
+
   /** Today as `YYYY-MM-DD`, in the viewer's own calendar — a date is a calendar question. */
   protected readonly today = computed(() => {
     const now = new Date();
@@ -1071,6 +1079,9 @@ export class DebtDetailPage {
       provenance: provenanceKey(payment.provenance),
       paidFrom:
         payment.paidFromAccountId === null ? null : (names.get(payment.paidFromAccountId) ?? null),
+      cardPayment: payment.fromCardPayment
+        ? { account: payment.fromCardPayment.fromAccountName ?? '' }
+        : null,
       plannedExtra:
         payment.plannedExtraId && payment.plannedExtraPart
           ? said('debt.history.plannedExtra', {

@@ -24,6 +24,8 @@ import { PutInEnvelopeComponent } from '../components/put-in-envelope.component'
 import { TransactionDialogComponent } from '../components/transaction-dialog.component';
 import { TransactionListComponent } from '../components/transaction-list.component';
 import { PairDialogComponent, PairFilter } from '../components/pair-dialog.component';
+import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
+import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import { GoalChoice, TransferDialogComponent } from '../components/transfer-dialog.component';
 import {
   TransactionFormValue,
@@ -40,6 +42,7 @@ import {
   isCrossCurrency,
   transferPatchIsEmpty,
 } from '../data/transfer-patch';
+import { isOpenCard } from '../../accounts/data/card-payment.models';
 import { Transfer } from '../data/transfer.models';
 import { TransfersService } from '../data/transfers.service';
 
@@ -97,6 +100,8 @@ interface PendingTransferDelete {
     TransactionListComponent,
     TransactionDialogComponent,
     TransferDialogComponent,
+    PayACardSheetComponent,
+    CardPaymentNoticeComponent,
     PairDialogComponent,
     ConfirmDialogComponent,
     PutInEnvelopeComponent,
@@ -241,6 +246,36 @@ export class TransactionsPage {
    * transaction. With one, the sheet could only offer an account to itself, which is refused.
    */
   protected readonly canTransfer = computed(() => this.openAccounts().length >= 2);
+
+  // ----------------------------------------------------------------------------- Pay a card
+
+  /** **Pay a card** is open (#66). Its own sheet, and its own words afterwards. */
+  protected readonly payingCards = signal(false);
+  /** What the last card payment did: the money, the debt plan, the bill. */
+  protected readonly cardNotice = signal<readonly string[]>([]);
+  /** It needs an open card to pay and, in the card's currency, an account to pay it from. */
+  protected readonly hasOpenCard = computed(() =>
+    this.accounts().some((account) => isOpenCard(account)),
+  );
+
+  protected openPayCards(): void {
+    this.resetTransferState();
+    this.dialog.set(null);
+    this.transferDialog.set(null);
+    this.payingCards.set(true);
+  }
+
+  protected closePayCards(): void {
+    this.payingCards.set(false);
+  }
+
+  protected async cardsPaid(lines: readonly string[]): Promise<void> {
+    this.payingCards.set(false);
+    this.cardNotice.set(lines);
+    await this.reloadLedger();
+    // Every card and the source moved.
+    await this.refreshAccounts();
+  }
 
   protected readonly transferConfirmText = computed(() => {
     if (!this.pendingTransferDelete()) {
@@ -851,6 +886,7 @@ export class TransactionsPage {
   }
 
   private resetTransferState(): void {
+    this.cardNotice.set([]);
     this.transferBusy.set(false);
     this.transferError.set(null);
     this.notice.set(null);
@@ -864,6 +900,7 @@ export class TransactionsPage {
     said: MessageKey,
   ): Promise<void> {
     this.busyId.set(transaction.id);
+    this.cardNotice.set([]);
     this.actionError.set(null);
     this.actionErrorSubject.set(null);
     this.notice.set(null);
@@ -892,6 +929,7 @@ export class TransactionsPage {
   protected readonly pageSize = LEDGER_PAGE_SIZE;
 
   private resetDialogState(): void {
+    this.cardNotice.set([]);
     this.dialogBusy.set(false);
     this.dialogError.set(null);
     this.notice.set(null);

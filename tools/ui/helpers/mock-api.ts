@@ -67,6 +67,18 @@ import {
   scheduleWithPlannedExtras,
   upcomingPlannedExtras,
 } from '../fixtures/planned-extras.js';
+import {
+  AMEX_ACCOUNT,
+  AMEX_CARD,
+  CARDS_DUE,
+  FROM_CARD_PAYMENT,
+  LUMP_SUM_PAYMENT,
+  PAY_A_CARD_TODAY,
+  TRAVEL_CARD_EFFECTS,
+  TRAVEL_CARD_FIGURES,
+  lumpSumResponse,
+  travelCardBill,
+} from '../fixtures/pay-a-card.js';
 import { ASSET_API } from '../fixtures/asset-api.generated.js';
 import { demoNetWorthHistory } from '../fixtures/net-worth-history.js';
 import {
@@ -396,6 +408,14 @@ export type MockOptions = {
    * screen reads it back.
    */
   plannedExtras?: 'demo' | 'empty' | 'unsupported';
+  /**
+   * Pay a card (#66, ADR-0058). `unsupported` (default) sends none of the new fields and answers
+   * `POST /api/card-payments` with 404, as a server a release behind does, so the captures the user
+   * guide is made from never see any of it; `demo` has a second card, the card page's new figures,
+   * a debt payment and a bill that a card payment made, and the check-in's *Did you pay …?* (see
+   * `fixtures/pay-a-card.ts`).
+   */
+  payACard?: 'demo' | 'unsupported';
   /** Where the admin console's settings start. Merged over `DEMO_INSTANCE_SETTINGS`. */
   adminSettings?: Partial<AdminSettingsState>;
   /**
@@ -646,6 +666,39 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
 
   /** The Travel Card's page, moved by Pay from, a logged charge and Add to debt plan. */
   const card = structuredClone(DEMO_CARD);
+  const payACard = options.payACard ?? 'unsupported';
+  /** Pay a card, once the Travel Card's page has been moved by a payment in this run. */
+  const amexCard = structuredClone(AMEX_CARD);
+  /** What this run paid into each card, so the card page's *Paid this month* follows it. */
+  let paidNow = 0n;
+  /** Cards the check-in no longer asks about, because this run paid them. */
+  const cardsPaid = new Set<string>();
+  if (payACard === 'demo') {
+    (card.payments as unknown[]).unshift({ ...LUMP_SUM_PAYMENT });
+  }
+  const travelPage = () =>
+    payACard === 'demo'
+      ? {
+          ...card,
+          ...TRAVEL_CARD_FIGURES,
+          paidThisMonth: fromCents(cents(TRAVEL_CARD_FIGURES.paidThisMonth) + paidNow),
+        }
+      : card;
+  /** The Bills step with the cards still to ask about; every other step as it was. */
+  const withCardQuestions = (week: unknown): unknown => {
+    if (payACard !== 'demo' || typeof week !== 'object' || week === null) {
+      return week;
+    }
+    const steps = (week as { steps?: { step: string }[] }).steps ?? [];
+    return {
+      ...week,
+      steps: steps.map((one) =>
+        one.step === 'BILLS'
+          ? { ...one, cardsDue: CARDS_DUE.filter((due) => !cardsPaid.has(due.accountId)) }
+          : one,
+      ),
+    };
+  };
 
   /** The server's rule, not a setting: nothing may hide password login until a provider works. */
   const passwordLoginLocked = (): boolean =>
@@ -867,7 +920,8 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // so the screen's own re-render is exercised instead of being skipped.
     if (at === 'GET /api/accounts') {
       const all = url.searchParams.get('includeArchived') === 'true';
-      const rows = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
+      const listed = all ? DEMO_ACCOUNTS : DEMO_ACCOUNTS_ACTIVE;
+      const rows = payACard === 'demo' ? [...listed, AMEX_ACCOUNT] : listed;
       return json(route, 200, {
         content: rows,
         page: 0,
@@ -920,6 +974,52 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     // The Travel Card's items and payments (docs/features/money-flow.md, "Card items"). Pay from
     // pays the ticked items in full and the rest to the oldest, as the server does, so the page's
     // reload after a write shows what the write did. Any other account is not a card: 404.
+    if (payACard === 'unsupported' && at === 'POST /api/card-payments') {
+      // A server a release behind has no such route.
+      return problem(route, DEMO_PROBLEMS.notFound);
+    }
+    if (payACard === 'demo') {
+      if (at === `GET /api/accounts/${AMEX_ACCOUNT.id}/card`) {
+        return json(route, 200, amexCard);
+      }
+      if (at === 'POST /api/card-payments') {
+        const asked = ((field('cards') as { accountId: string; amount: string }[]) ?? []).map(
+          (one) => ({ accountId: String(one.accountId), amount: String(one.amount) }),
+        );
+        const total = asked.reduce((sum, one) => sum + cents(one.amount), 0n);
+        const from = DEMO_ACCOUNTS.find((one) => one.id === field('fromAccountId'));
+        if (asked.length === 0 || asked.length > 5 || from === undefined) {
+          return json(
+            route,
+            asked.length === 0 || asked.length > 5 ? 400 : 404,
+            asked.length === 0 || asked.length > 5
+              ? {
+                  title: 'Invalid',
+                  status: 400,
+                  code: 'validation-failed',
+                  params: { field: 'cards', reason: 'card-count' },
+                }
+              : DEMO_PROBLEMS.notFound,
+            'application/problem+json',
+          );
+        }
+        for (const one of asked) {
+          if (one.accountId === card.accountId) {
+            paidNow += cents(one.amount);
+            card.owed = fromCents(cents(card.owed) - cents(one.amount));
+            (card.payments as unknown[]).unshift({
+              ...LUMP_SUM_PAYMENT,
+              transferGroupId: 'tg-card-new-1',
+              date: String(field('date') ?? PAY_A_CARD_TODAY),
+              amount: one.amount,
+              groupId: asked.length > 1 ? 'grp-new-0001' : null,
+            });
+          }
+          cardsPaid.add(one.accountId);
+        }
+        return json(route, 201, lumpSumResponse(asked, fromCents(total)));
+      }
+    }
     const cardPath = /^\/api\/accounts\/([^/]+)\/(card|card-payments|card-charges|debt)$/.exec(
       url.pathname,
     );
@@ -928,7 +1028,7 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         return problem(route, DEMO_PROBLEMS.notFound);
       }
       if (method === 'GET' && cardPath[2] === 'card') {
-        return json(route, 200, card);
+        return json(route, 200, travelPage());
       }
       if (method === 'POST' && cardPath[2] === 'card-payments') {
         const amount = cents(String(field('amount') ?? '0'));
@@ -962,6 +1062,10 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
           itemsPaid: paid,
         };
         card.payments = [payment, ...card.payments];
+        if (payACard === 'demo') {
+          paidNow += amount;
+          return json(route, 201, { ...payment, groupId: null, ...TRAVEL_CARD_EFFECTS });
+        }
         return json(route, 201, payment);
       }
       if (method === 'POST' && cardPath[2] === 'card-charges') {
@@ -1334,7 +1438,13 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
     if (at === 'GET /api/bills') {
       const all = url.searchParams.get('includeInactive') === 'true';
       const period = url.searchParams.get('period') ?? '2026-08';
-      const rows = (all ? DEMO_BILLS : DEMO_BILLS_ACTIVE).map((bill) => ({
+      const phone = DEMO_BILLS.find((bill) => bill.id === 'bil-0003');
+      const listed = all ? DEMO_BILLS : DEMO_BILLS_ACTIVE;
+      const withCardBill =
+        payACard === 'demo' && phone
+          ? [...listed, travelCardBill(phone) as unknown as (typeof DEMO_BILLS)[number]]
+          : listed;
+      const rows = withCardBill.map((bill) => ({
         ...billAsOfToday(bill),
         occurrences: occurrencesIn(bill, period, recordedOccurrences, options.today),
       }));
@@ -1778,10 +1888,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         }
         const key = `${at} VIEWER`;
         const answer = generatedCheckIn(key) ?? generatedCheckIn(at);
-        return answer === undefined ? notGenerated(key) : json(route, 200, answer);
+        return answer === undefined
+          ? notGenerated(key)
+          : json(route, 200, withCardQuestions(answer));
       }
       if (at === 'GET /api/check-ins/current' || at === 'GET /api/check-ins/2026-W34') {
-        return json(route, 200, checkInWeek ?? generatedCheckIn('GET /api/check-ins/current'));
+        return json(
+          route,
+          200,
+          withCardQuestions(checkInWeek ?? generatedCheckIn('GET /api/check-ins/current')),
+        );
       }
       if (at === 'PUT /api/check-ins/2026-W34') {
         const created = checkInWeek === null;
@@ -2188,7 +2304,23 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
         : json(
             route,
             200,
-            extrasMode === 'demo' && debtPayments[1] === 'deb-0001' ? paymentsWithLinks(page) : page,
+            payACard === 'demo' && debtPayments[1] === 'deb-0001'
+              ? {
+                  ...page,
+                  content: (extrasMode === 'demo' ? paymentsWithLinks(page) : page).content.map(
+                    (payment) =>
+                      payment.id === 'gen-0002'
+                        ? {
+                            ...payment,
+                            paidFromAccountId: 'acc-0001',
+                            fromCardPayment: { ...FROM_CARD_PAYMENT },
+                          }
+                        : payment,
+                  ),
+                }
+              : extrasMode === 'demo' && debtPayments[1] === 'deb-0001'
+                ? paymentsWithLinks(page)
+                : page,
           );
     }
     const debtId = url.pathname.match(/^\/api\/debts\/([^/]+)$/);
@@ -2196,7 +2328,16 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<Ap
       const detail = debtDetailOf(debtId[1]);
       return detail === undefined
         ? json(route, 404, DEMO_PROBLEMS.notFound, 'application/problem+json')
-        : json(route, 200, termsOn ? debtWithNextChange(detail, debtId[1]) : detail);
+        : json(
+            route,
+            200,
+            payACard === 'demo' && debtId[1] === 'deb-0001'
+              ? // Held at the Travel Card: a manually tracked debt linked to it (ADR-0058).
+                { ...detail, debt: { ...detail.debt, accountId: card.accountId } }
+              : termsOn
+                ? debtWithNextChange(detail, debtId[1])
+                : detail,
+          );
     }
     if (method === 'PATCH' && debtId) {
       const detail = debtDetailOf(debtId[1]);

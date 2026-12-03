@@ -87,6 +87,12 @@ export interface BillOccurrence {
    * Optional so a response from an older server still type-checks.
    */
   beforeStart?: boolean;
+  /**
+   * Set while a card payment's automatic match is what marks this paid (#66, ADR-0058): the
+   * payment's transfer and its date. Absent from a server a release behind; marking it by hand
+   * clears it.
+   */
+  paidByCardPayment?: { transferGroupId: string; date: string } | null;
   /** `null` for a projected occurrence, which has no row to be stale against. */
   version: number | null;
 }

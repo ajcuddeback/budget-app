@@ -736,4 +736,68 @@ describe('CheckInPage', () => {
     expect(text(fixture)).toContain('Finished by Ada');
     expect(text(fixture)).toContain('Next week: $480.00.');
   });
+
+  describe('Did you pay a card?', () => {
+    const WITH_CARD: Week = {
+      ...DRAFT,
+      steps: [
+        step('BILLS', {
+          answered: true,
+          cardsDue: [
+            {
+              accountId: 'amex',
+              name: 'Amex',
+              dueDate: '2026-08-22',
+              owed: usd('250.0000'),
+              minimumPayment: usd('35.0000'),
+              currency: 'USD',
+            },
+          ],
+        }),
+        NEXT_WEEK,
+      ],
+    };
+
+    it('asks about the card with what it owes and its minimum', async () => {
+      const fixture = await render({ week: WITH_CARD });
+      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+      expect(text).toContain('Did you pay Amex?');
+      expect(text).toContain('$250.00');
+      expect(text).toContain('The minimum is $35.00.');
+    });
+
+    it('lets Not yet put the question away for this visit and stores nothing', async () => {
+      const fixture = await render({ week: WITH_CARD });
+      const root = fixture.nativeElement as HTMLElement;
+      buttonNamed(root, /Not yet/).click();
+      await settle(fixture);
+
+      expect(root.textContent).not.toContain('Did you pay Amex?');
+      expect(service.answer).not.toHaveBeenCalled();
+    });
+
+    it('opens Pay a card from Pay it now', async () => {
+      const fixture = await render({ week: WITH_CARD });
+      const root = fixture.nativeElement as HTMLElement;
+      buttonNamed(root, /Pay it now/).click();
+      await settle(fixture);
+
+      expect(root.querySelector('app-pay-a-card-sheet')).not.toBeNull();
+    });
+
+    it('shows a viewer the question and neither button', async () => {
+      const fixture = await render({ week: WITH_CARD, role: 'VIEWER' });
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.textContent).toContain('Did you pay Amex?');
+      expect(() => buttonNamed(root, /Pay it now/)).toThrow();
+      expect(() => buttonNamed(root, /Not yet/)).toThrow();
+    });
+
+    it('draws nothing for a server that sends no cardsDue', async () => {
+      const fixture = await render({
+        week: { ...WITH_CARD, steps: [step('BILLS', { answered: true }), NEXT_WEEK] },
+      });
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Did you pay');
+    });
+  });
 });

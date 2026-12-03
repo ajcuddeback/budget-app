@@ -3,13 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Debt } from '../../debt/data/debt.models';
 import { Transaction } from '../../transactions/data/transaction.models';
-import {
-  AddCardToPlanRequest,
-  Card,
-  CardChargeRequest,
-  CardPayment,
-  PayCardRequest,
-} from './card.models';
+import { CardPaymentsRequest, CardPaymentsResponse, PaidCard } from './card-payment.models';
+import { AddCardToPlanRequest, Card, CardChargeRequest, PayCardRequest } from './card.models';
 
 const BASE = '/api/accounts';
 
@@ -27,11 +22,19 @@ export class CardsService {
   }
 
   /** **Pay from**: one transfer into the card, paying the ticked items. */
-  pay(accountId: string, request: PayCardRequest): Observable<CardPayment> {
-    return this.http.post<CardPayment>(
+  pay(accountId: string, request: PayCardRequest): Observable<PaidCard> {
+    return this.http.post<PaidCard>(
       `${BASE}/${encodeURIComponent(accountId)}/card-payments`,
       request,
     );
+  }
+
+  /**
+   * **Pay a card** (#66): one account's money into one to five cards, all or nothing. Nothing is
+   * ticked: each card's amount pays its unpaid items oldest first.
+   */
+  payCards(request: CardPaymentsRequest): Observable<CardPaymentsResponse> {
+    return this.http.post<CardPaymentsResponse>('/api/card-payments', request);
   }
 
   /** **Log interest** or **Log the annual fee**. */

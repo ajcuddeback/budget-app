@@ -28,6 +28,7 @@ import { BillsService } from '../../bills/data/bills.service';
 import { currentPeriod } from '../../../core/period';
 import { AddCardToPlanComponent } from '../components/add-card-to-plan.component';
 import { CardChargeComponent } from '../components/card-charge.component';
+import { CardPaymentNoticeComponent } from '../components/card-payment-notice.component';
 import { PayCardComponent } from '../components/pay-card.component';
 import { Account } from '../data/account.models';
 import { AccountsService } from '../data/accounts.service';
@@ -43,6 +44,7 @@ import {
   unpaidAge,
 } from '../data/card.models';
 import { CardsService } from '../data/cards.service';
+import { NoticeTools, payFromNotice } from '../data/card-payment.models';
 
 interface Said {
   readonly key: MessageKey;
@@ -66,6 +68,7 @@ interface Said {
     NoHouseholdComponent,
     ConfirmDialogComponent,
     PayCardComponent,
+    CardPaymentNoticeComponent,
     CardChargeComponent,
     AddCardToPlanComponent,
   ],
@@ -102,7 +105,7 @@ export class CardPage {
   protected readonly undoing = signal<CardPayment | null>(null);
   protected readonly dialogBusy = signal(false);
   protected readonly dialogError = signal<ApiError | null>(null);
-  protected readonly notice = signal<Said | null>(null);
+  protected readonly notice = signal<readonly string[]>([]);
   /** A refused undo: the confirmation has nowhere to say it, so the page does. */
   protected readonly pageError = signal<ApiError | null>(null);
 
@@ -235,13 +238,11 @@ export class CardPage {
     if (!card) {
       return;
     }
-    await this.run(
-      async () => {
-        await firstValueFrom(this.cards.pay(card.accountId, request));
-        this.lastAccount.remember('card-payment', request.fromAccountId);
-      },
-      { key: 'card.paidNotice', params: { amount: this.money(request.amount) } },
-    );
+    await this.run(async () => {
+      const paid = await firstValueFrom(this.cards.pay(card.accountId, request));
+      this.lastAccount.remember('card-payment', request.fromAccountId);
+      return payFromNotice(paid, this.tools());
+    });
   }
 
   protected async charge(request: CardChargeRequest): Promise<void> {
@@ -249,9 +250,13 @@ export class CardPage {
     if (!card) {
       return;
     }
-    await this.run(() => firstValueFrom(this.cards.charge(card.accountId, request)), {
-      key: request.kind === 'INTEREST' ? 'card.interestLogged' : 'card.feeLogged',
-      params: { amount: this.money(request.amount) },
+    await this.run(async () => {
+      await firstValueFrom(this.cards.charge(card.accountId, request));
+      return [
+        this.i18n.t(request.kind === 'INTEREST' ? 'card.interestLogged' : 'card.feeLogged', {
+          amount: this.money(request.amount),
+        }),
+      ];
     });
   }
 
@@ -260,8 +265,9 @@ export class CardPage {
     if (!card) {
       return;
     }
-    await this.run(() => firstValueFrom(this.cards.addToPlan(card.accountId, request)), {
-      key: 'card.addedToPlan',
+    await this.run(async () => {
+      await firstValueFrom(this.cards.addToPlan(card.accountId, request));
+      return [this.i18n.t('card.addedToPlan')];
     });
   }
 
@@ -270,9 +276,9 @@ export class CardPage {
     if (!payment) {
       return;
     }
-    await this.run(() => firstValueFrom(this.transfers.remove(payment.transferGroupId)), {
-      key: 'card.undone',
-      params: { amount: this.money(payment.amount) },
+    await this.run(async () => {
+      await firstValueFrom(this.transfers.remove(payment.transferGroupId));
+      return [this.i18n.t('card.undone', { amount: this.money(payment.amount) })];
     });
     const refused = this.dialogError();
     if (refused) {
@@ -293,11 +299,11 @@ export class CardPage {
   }
 
   /** One write; its failure stays beside the sheet that caused it, and success reloads. */
-  private async run(request: () => Promise<unknown>, said: Said): Promise<void> {
+  private async run(request: () => Promise<readonly string[]>): Promise<void> {
     this.dialogBusy.set(true);
     this.dialogError.set(null);
     try {
-      await request();
+      const said = await request();
       this.reset();
       this.notice.set(said);
       await this.read(this.id());
@@ -315,6 +321,13 @@ export class CardPage {
     this.planning.set(false);
     this.undoing.set(null);
     this.dialogError.set(null);
+  }
+
+  private tools(): NoticeTools {
+    return {
+      t: (key, params) => this.i18n.t(key, params),
+      money: (amount, currency) => this.i18n.formatMoney(amount, currency),
+    };
   }
 
   private money(amount: string | null | undefined): string {

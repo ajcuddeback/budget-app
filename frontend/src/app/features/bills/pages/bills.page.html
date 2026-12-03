@@ -706,6 +706,13 @@
                         <span>{{ occurrence.paidDate | dateOnly }}</span>
                       </span>
                     }
+                    @if (occurrence.paidByCardPayment; as byCard) {
+                      <!-- The card payment that paid it, found by the app and not by hand. -->
+                      <!-- Its "Matched automatically" tag is the row's status source above. -->
+                      <span>{{
+                        'bills.paidByCardPayment' | t: { date: (byCard.date | dateOnly) }
+                      }}</span>
+                    }
                     @if (occurrence.transactionId && occurrence.paidFromAccountName) {
                       <!-- Opens the transaction that paid it, in its account. -->
                       <a

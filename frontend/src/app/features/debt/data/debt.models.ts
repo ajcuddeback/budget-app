@@ -472,7 +472,19 @@ export interface DebtPayment {
   /** The planned extra this payment counts toward, and how much of it does (ADR-0057). */
   plannedExtraId?: string | null;
   plannedExtraPart?: string | null;
+  /**
+   * Set when a card payment logged this one (#66, ADR-0058): it is the card payment's, so it has no
+   * Edit and no Delete of its own and the server refuses both (`409 debt-payment-from-card`). Undo
+   * the card payment instead. Absent from a server a release behind.
+   */
+  fromCardPayment?: FromCardPayment | null;
   version: number;
+}
+
+/** The card payment that logged a debt payment. The name is `null` once its account is gone. */
+export interface FromCardPayment {
+  transferGroupId: string;
+  fromAccountName: string | null;
 }
 
 /**

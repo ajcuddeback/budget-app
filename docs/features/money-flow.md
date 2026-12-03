@@ -431,6 +431,37 @@ working, and the server upgrades first.
 - **Tests.** `CardsDueTest`, `CardPaymentIT`, `CardPaymentCheckInIT`, `PayACardUpgradeIT`.
 - **Not logged:** no amount, name or note; log lines carry ids.
 
+#### As built (web, #66)
+
+The Angular half is in; the phone half lands later in the same ticket. It only reads fields the
+server grew, and each is optional, so a server a release behind draws none of it.
+
+- **One sheet, two doors.** `PayACardComponent` (presentational) is wrapped by
+  `PayACardSheetComponent`, which reads the accounts when it opens (so "owes" is as of now), asks
+  each shown card's page for its `minimumPayment` once, posts `POST /api/card-payments` and returns
+  the toast sentences. Transactions opens it (owner or member, with an open card) and the check-in
+  opens it for the card in the question.
+- **The first row sets the currency.** Other rows and **Paid from** offer only that currency; picking
+  another first card drops rows in a different one. Quick choices are **Balance** (the account's
+  balance the other way up, only while it owes), **Minimum** (only when the page reports one) and
+  **Other amount**. Amounts are strings throughout; the total shown is display only.
+- **The toast is built from the response** (`card-payment.models.ts`): the money, then *Counted in
+  your debt plan*, *`<bill>` bill marked paid* and the `debtNotUpdated` reason in words (`invalid-date`,
+  `conflict`, `currency-mismatch`, else a general line). A lump sum names the card on each extra.
+  **Pay from** uses the same builder.
+- **Errors** map through `en.json`: `card-count`, `duplicate-card`, `source-is-card`, `not-a-card`,
+  `currency-mismatch`, `pay-the-card`, `card-payment-has-effects` (shown in the transfer sheet),
+  `card-has-debt`, `debt-payment-from-card`. `not-a-card` and `currency-mismatch` share keys with
+  older uses, so their sentences were made general.
+- **Card page** adds Paid this month, Paid last month, Minimum, Next due, and a *Part of a lump sum*
+  tag from `groupId`. **Debt payments** with `fromCardPayment` read *From a card payment · account*
+  with a pointer to undo it on the card (the history has no Edit or Delete). **Bills** show
+  `paidByCardPayment` beside the existing *Matched automatically* tag. **Check-in** shows `cardsDue`
+  with **Pay it now** and **Not yet**; *Not yet* is page state only. A viewer sees all of it and
+  none of the buttons.
+- **Checks.** Unit specs for the models, the sheet and each page; `tools/ui/specs/app/pay-a-card.spec.ts`
+  runs on the mock's `payACard` option (`demo`, default `unsupported`; `fixtures/pay-a-card.ts`).
+
 ## Planned and unplanned spending
 
 - A spending transaction is **planned** when it is linked to an envelope entry, a bill occurrence,

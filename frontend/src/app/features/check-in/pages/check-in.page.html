@@ -34,6 +34,7 @@
     </header>
 
     <app-error-alert [error]="actionError()" />
+    <app-card-payment-notice [lines]="cardNotice()" />
     @if (notice(); as said) {
       <div class="alert alert-success" role="status">
         <p>{{ said.key | t: said.params }}</p>
@@ -671,6 +672,51 @@
                   </tbody>
                 </table>
               }
+              @for (due of cardQuestions(); track due.accountId) {
+                <!-- "Did you pay Amex?" (#66): a question to pay, never one the week waits on. -->
+                <section class="info-card" [attr.aria-labelledby]="'card-due-' + $index">
+                  <p class="info-title" [id]="'card-due-' + $index">
+                    {{ 'checkIn.bills.didYouPay' | t: { name: due.name } }}
+                  </p>
+                  <p class="row-sub">
+                    {{
+                      'checkIn.bills.cardOwes'
+                        | t
+                          : {
+                              owed: (due.owed.amount | money: due.owed.currency),
+                              date: (due.dueDate | dateOnly),
+                            }
+                    }}
+                    @if (due.minimumPayment; as minimum) {
+                      {{
+                        'checkIn.bills.cardMinimum'
+                          | t: { minimum: (minimum.amount | money: minimum.currency) }
+                      }}
+                    }
+                  </p>
+                  @if (canWrite()) {
+                    <div class="cluster">
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-small"
+                        [disabled]="busy() !== null"
+                        (click)="openPayCard(due)"
+                      >
+                        {{ 'checkIn.bills.payItNow' | t }}
+                        <span class="visually-hidden">{{ due.name }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-small"
+                        (click)="dismissCard(due)"
+                      >
+                        {{ 'checkIn.bills.notYet' | t }}
+                        <span class="visually-hidden">{{ due.name }}</span>
+                      </button>
+                    </div>
+                  }
+                </section>
+              }
               @if (step.stillToPay; as still) {
                 <div class="info-card cluster still-to-pay">
                   <span class="info-title">{{ 'checkIn.bills.stillToPay' | t }}</span>
@@ -803,6 +849,10 @@
     (confirmed)="discard()"
     (cancelled)="cancelDiscard()"
   />
+}
+
+@if (payingCard(); as cardId) {
+  <app-pay-a-card-sheet [cardId]="cardId" (paid)="cardPaid($event)" (closed)="closePayCard()" />
 }
 
 @if (receiving(); as target) {

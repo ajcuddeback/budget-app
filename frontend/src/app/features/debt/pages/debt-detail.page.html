@@ -230,7 +230,20 @@
                           {{ row.payment.balanceAfter | money: row.payment.currency }}
                         </td>
                         <td>
-                          {{ row.provenance | t }}
+                          @if (row.cardPayment; as card) {
+                            <!-- Logged by a card payment (#66): no Edit, no Delete. Undo that. -->
+                            {{ 'debt.history.fromCard' | t: { account: card.account } }}
+                            <span class="row-sub">
+                              {{ 'debt.history.fromCardUndo' | t }}
+                              @if (cardPageLink(); as link) {
+                                <a class="link" [routerLink]="link">{{
+                                  'debt.history.fromCardLink' | t
+                                }}</a>
+                              }
+                            </span>
+                          } @else {
+                            {{ row.provenance | t }}
+                          }
                           @if (row.paidFrom; as account) {
                             <span class="row-sub">{{
                               'debt.history.paidFrom' | t: { account: account }
@@ -255,7 +268,21 @@
                   <li class="row">
                     <span class="row-main">
                       <span class="row-title">{{ row.payment.paidDate | dateOnly }}</span>
-                      <span class="row-sub">{{ row.provenance | t }}</span>
+                      @if (row.cardPayment; as card) {
+                        <span class="row-sub">{{
+                          'debt.history.fromCard' | t: { account: card.account }
+                        }}</span>
+                        <span class="row-sub">
+                          {{ 'debt.history.fromCardUndo' | t }}
+                          @if (cardPageLink(); as link) {
+                            <a class="link" [routerLink]="link">{{
+                              'debt.history.fromCardLink' | t
+                            }}</a>
+                          }
+                        </span>
+                      } @else {
+                        <span class="row-sub">{{ row.provenance | t }}</span>
+                      }
                       <span class="row-sub">{{
                         'debt.history.split'
                           | t

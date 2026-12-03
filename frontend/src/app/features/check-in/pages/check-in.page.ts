@@ -19,6 +19,8 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { ErrorAlertComponent } from '../../../shared/components/error-alert.component';
 import { NoHouseholdComponent } from '../../../shared/components/no-household.component';
 import { PayLinkComponent } from '../../../shared/components/pay-link.component';
+import { CardPaymentNoticeComponent } from '../../accounts/components/card-payment-notice.component';
+import { PayACardSheetComponent } from '../../accounts/pages/pay-a-card-sheet.component';
 import { PaycheckDialogComponent } from '../../bills/components/paycheck-dialog.component';
 import { Paycheck } from '../../bills/data/bills.models';
 import { IncomeService } from '../../bills/data/income.service';
@@ -29,6 +31,7 @@ import {
   AnswerChoice,
   CheckInStatus,
   BillChoice,
+  CardDue,
   Choice,
   IncomeLine,
   Item,
@@ -134,6 +137,8 @@ interface BillPick {
     ConfirmDialogComponent,
     PaycheckDialogComponent,
     PayLinkComponent,
+    PayACardSheetComponent,
+    CardPaymentNoticeComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-in.page.html',
@@ -164,6 +169,22 @@ export class CheckInPage {
   /** The paycheck the "Mark received" dialog is about, with its source's name. */
   protected readonly receiving = signal<{ name: string; paycheck: Paycheck } | null>(null);
   protected readonly receiveError = signal<ApiError | null>(null);
+
+  /**
+   * Cards the person said *Not yet* to, for as long as this page is open. Nothing is stored: the
+   * question comes back next week if it still applies (docs/features/money-flow.md, "Pay a card").
+   */
+  private readonly notYet = signal<ReadonlySet<string>>(new Set());
+  /** The card **Pay it now** opened the Pay a card sheet for. */
+  protected readonly payingCard = signal<string | null>(null);
+  protected readonly cardNotice = signal<readonly string[]>([]);
+
+  /** *"Did you pay Amex?"*: the Bills step's cards, less those dismissed. */
+  protected readonly cardQuestions = computed<readonly CardDue[]>(() => {
+    const bills = this.week()?.steps.find((step) => step.step === 'BILLS');
+    const dismissed = this.notYet();
+    return (bills?.cardsDue ?? []).filter((due) => !dismissed.has(due.accountId));
+  });
 
   /** Which step a phone shows. A desktop shows them all and ignores it. */
   protected readonly screen = signal(0);
@@ -291,6 +312,26 @@ export class CheckInPage {
     return firstValueFrom(
       this.requested === null ? this.service.current() : this.service.get(this.requested),
     );
+  }
+
+  protected dismissCard(due: CardDue): void {
+    this.notYet.update((set) => new Set([...set, due.accountId]));
+  }
+
+  protected openPayCard(due: CardDue): void {
+    this.cardNotice.set([]);
+    this.payingCard.set(due.accountId);
+  }
+
+  protected closePayCard(): void {
+    this.payingCard.set(null);
+  }
+
+  protected async cardPaid(lines: readonly string[]): Promise<void> {
+    this.payingCard.set(null);
+    this.cardNotice.set(lines);
+    // The card drops out of the question, and a bill it paid out of what is still to pay.
+    await this.reread();
   }
 
   private async reread(): Promise<void> {

@@ -217,6 +217,91 @@ describe('CardPage', () => {
     expect(text).toContain('$15.00 this month');
   });
 
+  it('shows what was paid this and last month, the minimum and the next due date', async () => {
+    const fixture = await render({
+      card: {
+        ...TRAVEL,
+        paidThisMonth: '200.0000',
+        paidLastMonth: '350.5000',
+        minimumPayment: '35.0000',
+        nextDueDate: '2026-08-28',
+      },
+    });
+    const text = root(fixture).textContent ?? '';
+    expect(text).toContain('Paid this month');
+    expect(text).toContain('$200.00');
+    expect(text).toContain('Paid last month');
+    expect(text).toContain('$350.50');
+    expect(text).toContain('Minimum payment');
+    expect(text).toContain('$35.00');
+    expect(text).toContain('Next due');
+  });
+
+  it('draws none of those for a server that does not send them', async () => {
+    const fixture = await render();
+    const text = root(fixture).textContent ?? '';
+    expect(text).not.toContain('Paid this month');
+    expect(text).not.toContain('Minimum payment');
+    expect(text).not.toContain('Next due');
+  });
+
+  it('marks a payment that was part of a lump sum', async () => {
+    const payment = TRAVEL.payments[0]!;
+    const fixture = await render({
+      card: {
+        ...TRAVEL,
+        payments: [
+          { ...payment, groupId: 'grp-1' },
+          { ...payment, transferGroupId: 'tg-2' },
+        ],
+      },
+    });
+    expect(root(fixture).querySelectorAll('.tag').length).toBe(1);
+    expect(root(fixture).textContent).toContain('Part of a lump sum');
+  });
+
+  it('says what Pay from did besides: the plan, and the bill', async () => {
+    const fixture = await render();
+    cards.pay.mockReturnValue(
+      of({
+        ...TRAVEL.payments[0],
+        debtPaymentId: 'dp-1',
+        debtNotUpdated: null,
+        billPaid: { billId: 'b1', name: 'Travel Card payment' },
+      }),
+    );
+    buttonNamed(root(fixture), 'Pay from…').click();
+    await settle(fixture);
+    const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+    choose(dialog, '#pay-card-from', 'acc-0001');
+    type(dialog, '#pay-card-amount', '70');
+    buttonNamed(dialog, 'Record payment').click();
+    await settle(fixture);
+
+    const status = root(fixture).querySelector('[role="status"].alert-success');
+    expect(status?.textContent).toContain('Payment of $200.00 recorded.');
+    expect(status?.textContent).toContain('Counted in your debt plan.');
+    expect(status?.textContent).toContain('Travel Card payment bill marked paid.');
+  });
+
+  it('says why the plan was not updated, in words', async () => {
+    const fixture = await render();
+    cards.pay.mockReturnValue(
+      of({ ...TRAVEL.payments[0], debtPaymentId: null, debtNotUpdated: 'invalid-date' }),
+    );
+    buttonNamed(root(fixture), 'Pay from…').click();
+    await settle(fixture);
+    const dialog = root(fixture).querySelector('app-pay-card') as HTMLElement;
+    choose(dialog, '#pay-card-from', 'acc-0001');
+    type(dialog, '#pay-card-amount', '70');
+    buttonNamed(dialog, 'Record payment').click();
+    await settle(fixture);
+
+    expect(root(fixture).querySelector('.alert-success')?.textContent).toContain(
+      "Your debt plan wasn't updated",
+    );
+  });
+
   it('offers a viewer every figure and no action', async () => {
     const fixture = await render({ role: 'VIEWER' });
 
