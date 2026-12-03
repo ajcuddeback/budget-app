@@ -23,6 +23,9 @@ import java.util.UUID;
  * @param beforeStart a recorded occurrence dated before the bill's start date: kept and counted,
  *     because a start date never removes what somebody recorded
  * @param version null for a projected occurrence, which has no row to be stale against
+ * @param paidByCardPayment set while a card payment's auto match is what marks it paid (ADR-0058);
+ *     undoing that payment returns it to unpaid. Null for everything else, and once anyone has set
+ *     the status by hand
  */
 public record OccurrenceView(
         UUID billId,
@@ -40,7 +43,11 @@ public record OccurrenceView(
         boolean overdue,
         boolean surprising,
         boolean beforeStart,
-        Long version) {
+        Long version,
+        PaidByCardPayment paidByCardPayment) {
+
+    /** The card payment that marked an occurrence paid: its transfer, and the day it was paid. */
+    public record PaidByCardPayment(UUID transferGroupId, LocalDate date) {}
 
     /** Redacted — see {@code BillView}. */
     @Override

@@ -418,7 +418,13 @@ public final class DebtResponses {
         }
     }
 
-    /** One payment, with the split as it was recorded and how the row got here. */
+    /**
+     * One payment, with the split as it was recorded and how the row got here.
+     *
+     * @param fromCardPayment {@code {transferGroupId, fromAccountName}} when a card payment logged
+     *     it (ADR-0058): it is changed only by undoing that payment, and {@code PATCH} and {@code
+     *     DELETE} are {@code 409 debt-payment-from-card}. Null for every other payment
+     */
     public record PaymentResponse(
             UUID id,
             UUID debtId,
@@ -435,7 +441,8 @@ public final class DebtResponses {
             String note,
             UUID plannedExtraId,
             BigDecimal plannedExtraPart,
-            long version) {
+            long version,
+            DebtPaymentView.FromCard fromCardPayment) {
 
         static PaymentResponse of(DebtPaymentView payment) {
             return new PaymentResponse(
@@ -454,7 +461,8 @@ public final class DebtResponses {
                     payment.note(),
                     payment.plannedExtraId(),
                     plainAmount(payment.plannedExtraPart()),
-                    payment.version());
+                    payment.version(),
+                    payment.fromCardPayment());
         }
 
         /** Redacted: a payment history is a behavioural record. */

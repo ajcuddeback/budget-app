@@ -868,7 +868,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -977,7 +978,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -1139,7 +1141,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -1200,7 +1203,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -1341,7 +1345,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1392,7 +1397,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -1449,7 +1455,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1500,7 +1507,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1551,7 +1559,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1617,7 +1626,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1668,7 +1678,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -1725,7 +1736,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1776,7 +1788,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1827,7 +1840,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3447,7 +3461,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -3556,7 +3571,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -3718,7 +3734,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -3779,7 +3796,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -4637,7 +4655,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -4746,7 +4765,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -4908,7 +4928,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -4969,7 +4990,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -5110,7 +5132,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5161,7 +5184,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -5218,7 +5242,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5269,7 +5294,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5320,7 +5346,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5386,7 +5413,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5437,7 +5465,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -5494,7 +5523,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5545,7 +5575,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5596,7 +5627,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -7216,7 +7248,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -7325,7 +7358,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -7487,7 +7521,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -7548,7 +7583,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -7666,7 +7702,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -7775,7 +7812,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -7937,7 +7975,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -7998,7 +8037,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -8860,7 +8900,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -8969,7 +9010,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -9131,7 +9173,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -9192,7 +9235,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -9333,7 +9377,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9384,7 +9429,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -9441,7 +9487,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9492,7 +9539,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9543,7 +9591,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9609,7 +9658,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9660,7 +9710,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -9717,7 +9768,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9768,7 +9820,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -9819,7 +9872,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -11442,7 +11496,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -11551,7 +11606,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -11713,7 +11769,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -11774,7 +11831,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -12641,7 +12699,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -12750,7 +12809,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -12912,7 +12972,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -12973,7 +13034,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -13114,7 +13176,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13165,7 +13228,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -13222,7 +13286,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13273,7 +13338,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13324,7 +13390,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13390,7 +13457,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13441,7 +13509,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -13498,7 +13567,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13549,7 +13619,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -13600,7 +13671,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -15220,7 +15292,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -15329,7 +15402,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -15491,7 +15565,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -15552,7 +15627,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -15654,7 +15730,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -15763,7 +15840,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -15925,7 +16003,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -15986,7 +16065,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -16848,7 +16928,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -16957,7 +17038,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -17119,7 +17201,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -17180,7 +17263,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -17321,7 +17405,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17372,7 +17457,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -17429,7 +17515,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17480,7 +17567,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17531,7 +17619,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17597,7 +17686,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17648,7 +17738,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -17705,7 +17796,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17756,7 +17848,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -17807,7 +17900,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -19430,7 +19524,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -19539,7 +19634,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -19701,7 +19797,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -19762,7 +19859,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -19884,7 +19982,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -19993,7 +20092,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -20155,7 +20255,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -20216,7 +20317,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -21096,7 +21198,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -21205,7 +21308,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -21367,7 +21471,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -21428,7 +21533,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -21569,7 +21675,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21620,7 +21727,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -21677,7 +21785,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21728,7 +21837,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21779,7 +21889,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21845,7 +21956,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -21896,7 +22008,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -21953,7 +22066,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22004,7 +22118,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -22055,7 +22170,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -23696,7 +23812,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -23805,7 +23922,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -23967,7 +24085,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -24028,7 +24147,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -24929,7 +25049,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -25038,7 +25159,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -25200,7 +25322,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -25261,7 +25384,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -25402,7 +25526,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25453,7 +25578,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -25510,7 +25636,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25561,7 +25688,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25612,7 +25740,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25678,7 +25807,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25729,7 +25859,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -25786,7 +25917,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25837,7 +25969,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -25888,7 +26021,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -27532,7 +27666,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -27641,7 +27776,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -27803,7 +27939,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -27864,7 +28001,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -27988,7 +28126,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -28115,7 +28254,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -28277,7 +28417,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -28338,7 +28479,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -29218,7 +29360,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -29345,7 +29488,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -29507,7 +29651,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -29568,7 +29713,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -29709,7 +29855,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -29760,7 +29907,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -29817,7 +29965,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -29868,7 +30017,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -29919,7 +30069,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -29985,7 +30136,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30036,7 +30188,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -30093,7 +30246,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30144,7 +30298,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -30195,7 +30350,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -31836,7 +31992,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -31963,7 +32120,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -32125,7 +32283,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -32186,7 +32345,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -32311,7 +32471,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -32438,7 +32599,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -32600,7 +32762,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -32661,7 +32824,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -33541,7 +33705,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -33668,7 +33833,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -33830,7 +33996,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -33891,7 +34058,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -34032,7 +34200,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34083,7 +34252,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -34140,7 +34310,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34191,7 +34362,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34242,7 +34414,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34308,7 +34481,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34359,7 +34533,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -34416,7 +34591,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34467,7 +34643,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -34518,7 +34695,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -36159,7 +36337,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -36286,7 +36465,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -36448,7 +36628,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -36509,7 +36690,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -36633,7 +36815,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -36778,7 +36961,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -36940,7 +37124,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -37085,7 +37270,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -37965,7 +38151,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -38110,7 +38297,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -38272,7 +38460,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -38417,7 +38606,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -38558,7 +38748,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38609,7 +38800,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -38666,7 +38858,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38717,7 +38910,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38768,7 +38962,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38834,7 +39029,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38885,7 +39081,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -38942,7 +39139,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -38993,7 +39191,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -39044,7 +39243,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -40685,7 +40885,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -40830,7 +41031,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -40992,7 +41194,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -41137,7 +41340,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -41261,7 +41465,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -41424,7 +41629,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -41586,7 +41792,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -41731,7 +41938,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -42611,7 +42819,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -42774,7 +42983,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -42936,7 +43146,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -43081,7 +43292,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -43222,7 +43434,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43273,7 +43486,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -43330,7 +43544,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43381,7 +43596,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43432,7 +43648,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43498,7 +43715,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43549,7 +43767,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -43606,7 +43825,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43657,7 +43877,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -43708,7 +43929,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -45349,7 +45571,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -45512,7 +45735,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -45674,7 +45898,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -45819,7 +46044,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -45945,7 +46171,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -46108,7 +46335,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -46288,7 +46516,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -46433,7 +46662,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -47313,7 +47543,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -47476,7 +47707,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -47656,7 +47888,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -47801,7 +48034,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -47942,7 +48176,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -47993,7 +48228,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -48050,7 +48286,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48101,7 +48338,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48152,7 +48390,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48218,7 +48457,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48269,7 +48509,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -48326,7 +48567,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48377,7 +48619,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -48428,7 +48671,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -50069,7 +50313,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -50232,7 +50477,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -50412,7 +50658,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : false,
@@ -50557,7 +50804,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -51456,7 +51704,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -51619,7 +51868,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -51799,7 +52049,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -51965,7 +52216,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -52106,7 +52358,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52157,7 +52410,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -52214,7 +52468,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52265,7 +52520,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52316,7 +52572,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52382,7 +52639,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52433,7 +52691,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -52490,7 +52749,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52541,7 +52801,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -52592,7 +52853,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -54233,7 +54495,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -54396,7 +54659,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -54576,7 +54840,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -54742,7 +55007,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -54867,7 +55133,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -55030,7 +55297,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -55210,7 +55478,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -55376,7 +55645,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -56256,7 +56526,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -56419,7 +56690,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -56599,7 +56871,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -56765,7 +57038,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -56906,7 +57180,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -56957,7 +57232,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -57014,7 +57290,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -57065,7 +57342,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -57116,7 +57394,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -57182,7 +57461,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -57233,7 +57513,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -57290,7 +57571,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -57341,7 +57623,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -57392,7 +57675,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -59033,7 +59317,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -59196,7 +59481,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -59376,7 +59662,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -59542,7 +59829,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -60421,7 +60709,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -60584,7 +60873,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -60764,7 +61054,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -60930,7 +61221,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -61071,7 +61363,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61122,7 +61415,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -61179,7 +61473,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61230,7 +61525,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61281,7 +61577,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61347,7 +61644,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61398,7 +61696,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -61455,7 +61754,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61506,7 +61806,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -61557,7 +61858,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -63198,7 +63500,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -63361,7 +63664,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -63541,7 +63845,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -63707,7 +64012,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -64584,7 +64890,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -64693,7 +65000,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -64855,7 +65163,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -64902,7 +65211,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -65043,7 +65353,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65094,7 +65405,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -65151,7 +65463,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65202,7 +65515,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65253,7 +65567,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65319,7 +65634,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65370,7 +65686,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -65427,7 +65744,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65478,7 +65796,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -65529,7 +65848,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -67149,7 +67469,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : false,
@@ -67258,7 +67579,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : false,
@@ -67420,7 +67742,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -67467,7 +67790,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -67606,7 +67930,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -67769,7 +68094,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -67949,7 +68275,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -68115,7 +68442,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -69023,7 +69351,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -69186,7 +69515,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -69366,7 +69696,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -69532,7 +69863,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -69673,7 +70005,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -69724,7 +70057,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -69781,7 +70115,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -69832,7 +70167,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -69883,7 +70219,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -69949,7 +70286,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70000,7 +70338,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -70057,7 +70396,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70108,7 +70448,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -70159,7 +70500,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -71800,7 +72142,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -71963,7 +72306,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -72143,7 +72487,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -72309,7 +72654,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -72434,7 +72780,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -72597,7 +72944,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -72777,7 +73125,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -72943,7 +73292,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -73823,7 +74173,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -73986,7 +74337,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -74166,7 +74518,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -74332,7 +74685,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -74473,7 +74827,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74524,7 +74879,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -74581,7 +74937,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74632,7 +74989,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74683,7 +75041,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74749,7 +75108,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74800,7 +75160,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -74857,7 +75218,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74908,7 +75270,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -74959,7 +75322,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -76600,7 +76964,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "CATEGORIZE",
         "answered" : true,
@@ -76763,7 +77128,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "BILLS",
         "answered" : true,
@@ -76943,7 +77309,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : [ ]
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -77109,7 +77476,8 @@
           "weeks" : 1,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -78342,7 +78710,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -78393,7 +78762,8 @@
           "overdue" : false,
           "surprising" : true,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -78450,7 +78820,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -78501,7 +78872,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0005",
@@ -78558,7 +78930,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -78624,7 +78997,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -78675,7 +79049,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -78732,7 +79107,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -78783,7 +79159,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0005",
@@ -78840,7 +79217,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -81589,7 +81967,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -81640,7 +82019,8 @@
           "overdue" : false,
           "surprising" : true,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -81697,7 +82077,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -81748,7 +82129,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0005",
@@ -81805,7 +82187,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -81871,7 +82254,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -81922,7 +82306,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : 0
+          "version" : 0,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0003",
@@ -81979,7 +82364,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -82030,7 +82416,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ {
           "ruleId" : "gen-0005",
@@ -82087,7 +82474,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",

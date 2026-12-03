@@ -1363,7 +1363,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -1406,7 +1407,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -3688,7 +3690,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -3731,7 +3734,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -5332,7 +5336,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -5375,7 +5380,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -6863,7 +6869,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -6906,7 +6913,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -8396,7 +8404,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -9905,7 +9914,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -11465,7 +11475,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -13049,7 +13060,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -14512,7 +14524,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -16072,7 +16085,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -17749,7 +17763,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -17792,7 +17807,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -19350,7 +19366,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]

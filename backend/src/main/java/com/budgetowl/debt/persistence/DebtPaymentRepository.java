@@ -78,6 +78,45 @@ public interface DebtPaymentRepository extends Repository<DebtPayment, UUID> {
 
     long countByHouseholdIdAndDebtId(UUID householdId, UUID debtId);
 
+    /** The debt a card payment logged a payment for, if it did: the key for its undo. */
+    @Query(
+            """
+            select p.debtId from DebtPayment p
+            where p.householdId = :householdId
+              and p.cardPaymentTransferGroupId = :transferGroupId
+            """)
+    Optional<UUID> findDebtIdLoggedByCardPayment(
+            @Param("householdId") UUID householdId, @Param("transferGroupId") UUID transferGroupId);
+
+    /**
+     * Deletes the payment a card payment logged. A statement rather than a loaded entity, so it
+     * runs now, before the transfer's own rows go, and is no failure when the trigger got there
+     * first.
+     */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @Query(
+            """
+            delete from DebtPayment p
+            where p.householdId = :householdId
+              and p.debtId = :debtId
+              and p.cardPaymentTransferGroupId = :transferGroupId
+            """)
+    int deleteLoggedByCardPayment(
+            @Param("householdId") UUID householdId,
+            @Param("debtId") UUID debtId,
+            @Param("transferGroupId") UUID transferGroupId);
+
+    /** The payments a card payment logged, with the card they were paid from, for the history. */
+    @Query(
+            """
+            select p from DebtPayment p
+            where p.householdId = :householdId
+              and p.cardPaymentTransferGroupId in :transferGroupIds
+            """)
+    List<DebtPayment> findLoggedByCardPayments(
+            @Param("householdId") UUID householdId,
+            @Param("transferGroupIds") java.util.Collection<UUID> transferGroupIds);
+
     /**
      * Rolls every anchor in the household forward in <b>one</b> query, rather than one query per
      * debt on the two screens that list them all.

@@ -103,6 +103,13 @@ public class Transaction implements HouseholdOwned {
     private UUID transferGroupId;
 
     /**
+     * The lump sum this transfer leg is part of (V51, "Pay a card"), or null. Only a transfer leg
+     * has one, and splitting the transfer clears it.
+     */
+    @Column(name = "card_payment_group_id")
+    private UUID cardPaymentGroupId;
+
+    /**
      * The import that wrote this row, or {@code null} for a typed one (slice 12). Set once, at
      * creation, and never by an update: the database clears it ({@code ON DELETE SET NULL}) when
      * the batch is undone, which is the only way it changes.
@@ -205,6 +212,10 @@ public class Transaction implements HouseholdOwned {
         return Optional.ofNullable(transferGroupId);
     }
 
+    public Optional<UUID> cardPaymentGroupId() {
+        return Optional.ofNullable(cardPaymentGroupId);
+    }
+
     /** The import that wrote this row, if one did. Provenance, and the handle for undo. */
     public Optional<UUID> importBatchId() {
         return Optional.ofNullable(importBatchId);
@@ -300,6 +311,19 @@ public class Transaction implements HouseholdOwned {
     /** Set when the two halves of a transfer are linked (slice 8). */
     public void linkToTransfer(UUID groupId) {
         this.transferGroupId = groupId;
+        if (groupId == null) {
+            // Only a transfer leg belongs to a lump sum
+            // (ck_transactions_card_payment_group_is_transfer).
+            this.cardPaymentGroupId = null;
+        }
+    }
+
+    /** Puts this transfer leg in the lump sum {@code groupId}, or takes it out with null. */
+    public void inCardPaymentGroup(UUID groupId) {
+        if (groupId != null && transferGroupId == null) {
+            throw new IllegalStateException("only a transfer leg belongs to a card payment group");
+        }
+        this.cardPaymentGroupId = groupId;
     }
 
     /** Set by an importer so re-importing a file cannot duplicate rows (slice 12). */

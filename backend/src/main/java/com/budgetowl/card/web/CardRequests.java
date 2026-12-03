@@ -1,6 +1,8 @@
 package com.budgetowl.card.web;
 
+import com.budgetowl.card.service.CardPaymentService;
 import com.budgetowl.card.service.CardService;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -34,6 +36,35 @@ public final class CardRequests {
         @Override
         public String toString() {
             return "PayCardRequest[redacted]";
+        }
+    }
+
+    /**
+     * <b>Pay a card</b>: one account's money into one to five cards on one date.
+     *
+     * @param cards each distinct card and what it is paid; the service refuses a repeat
+     */
+    public record PayCardsRequest(
+            @NotNull UUID fromAccountId,
+            @NotNull LocalDate date,
+            @Size(max = 500) String note,
+            @NotNull @Size(min = 1, max = CardPaymentService.MAXIMUM_CARDS)
+                    List<@NotNull @Valid CardAmountRequest> cards) {
+
+        @Override
+        public String toString() {
+            return "PayCardsRequest[redacted]";
+        }
+    }
+
+    /** One card's share of a lump sum. */
+    public record CardAmountRequest(
+            @NotNull UUID accountId,
+            @NotBlank @Pattern(regexp = AMOUNT, message = AMOUNT_MESSAGE) String amount) {
+
+        @Override
+        public String toString() {
+            return "CardAmountRequest[accountId=" + accountId + "]";
         }
     }
 

@@ -6,6 +6,7 @@ import com.budgetowl.account.service.AccountService;
 import com.budgetowl.account.service.AccountView;
 import com.budgetowl.card.domain.CardItemPayment;
 import com.budgetowl.card.domain.CardItems;
+import com.budgetowl.card.domain.CardsDue;
 import com.budgetowl.card.persistence.CardItemPaymentRepository;
 import com.budgetowl.card.persistence.CardItemRow;
 import com.budgetowl.card.persistence.CardPaymentRow;
@@ -37,7 +38,9 @@ import com.budgetowl.transfer.service.TransferService;
 import com.budgetowl.transfer.service.TransferView;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -52,6 +55,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -89,6 +93,9 @@ public class CardService {
     private final CategoryRepository categories;
     private final PayeeRepository payees;
     private final DebtRepository debts;
+    private final CardPaymentEffects effects;
+    private final CardDebtLinks debtLinks;
+    private final Clock clock;
 
     public CardService(
             MembershipService memberships,
@@ -100,7 +107,10 @@ public class CardService {
             TransactionService ledger,
             CategoryRepository categories,
             PayeeRepository payees,
-            DebtRepository debts) {
+            DebtRepository debts,
+            CardPaymentEffects effects,
+            CardDebtLinks debtLinks,
+            Clock clock) {
         this.memberships = memberships;
         this.accountService = accountService;
         this.accounts = accounts;
@@ -111,6 +121,9 @@ public class CardService {
         this.categories = categories;
         this.payees = payees;
         this.debts = debts;
+        this.effects = effects;
+        this.debtLinks = debtLinks;
+        this.clock = clock;
     }
 
     /** The card's page. Any member may read it. */
@@ -158,6 +171,10 @@ public class CardService {
         BigDecimal paidOfItems = orZero(cardItems.paidOfItems(householdId, card.id()));
         Money unpaidTotal = Money.of(itemsTotal.negate().subtract(paidOfItems), currency);
 
+        LocalDate today = LocalDate.now(clock);
+        YearMonth thisMonth = YearMonth.from(today);
+        Integer dueDay = card.cardTerms().dueDay();
+
         return new CardView(
                 card.id(),
                 card.name(),
@@ -176,7 +193,68 @@ public class CardService {
                 payments(householdId, card),
                 debts.findByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(householdId, card.id())
                         .map(Debt::id)
-                        .orElse(null));
+                        .orElse(null),
+                paidIn(householdId, card, thisMonth),
+                paidIn(householdId, card, thisMonth.minusMonths(1)),
+                debtLinks.minimumPayment(householdId, card.id(), thisMonth).orElse(null),
+                dueDay == null ? null : CardsDue.nextDueDate(today, dueDay));
+    }
+
+    /**
+     * The open cards whose payment is due within a week either way and not yet paid, for the weekly
+     * check-in's Bills step ("Did you pay Amex?"). Any member may read it.
+     *
+     * <p>A card is asked about when it is open, owes money, has a due day, that due date fell in
+     * the last {@link CardsDue#WINDOW_DAYS} days or falls in the next, and nothing has arrived on
+     * it since {@link CardsDue#paidSince}. A card with no due day is never asked about. Nothing is
+     * stored: the question comes back next week if it still applies.
+     *
+     * @param today the household's today
+     */
+    @Transactional(readOnly = true)
+    public List<CardDue> cardsDue(UUID actorId, LocalDate today) {
+        UUID householdId = memberships.requireMembership(actorId).household().id();
+        List<CardDue> due = new ArrayList<>();
+        for (Account card : accounts.findEveryByHouseholdId(householdId)) {
+            if (!card.isCard() || card.isArchived()) {
+                continue;
+            }
+            Integer dueDay = card.cardTerms().dueDay();
+            if (dueDay == null) {
+                continue;
+            }
+            LocalDate dueDate = CardsDue.dueDateNear(today, dueDay).orElse(null);
+            if (dueDate == null) {
+                continue;
+            }
+            Money owed = accountService.get(actorId, card.id()).balance().negated();
+            if (!owed.isPositive()) {
+                continue;
+            }
+            LocalDate since = CardsDue.paidSince(dueDate, today, card.cardTerms().statementDay());
+            if (cardItems.paidSince(householdId, card.id(), since)) {
+                continue;
+            }
+            due.add(
+                    new CardDue(
+                            card.id(),
+                            card.name(),
+                            dueDate,
+                            owed,
+                            debtLinks
+                                    .minimumPayment(householdId, card.id(), YearMonth.from(today))
+                                    .orElse(null)));
+        }
+        due.sort(Comparator.comparing(CardDue::dueDate).thenComparing(CardDue::accountId));
+        return List.copyOf(due);
+    }
+
+    private Money paidIn(UUID householdId, Account card, YearMonth month) {
+        return Money.of(
+                orZero(
+                        cardItems.paidBetween(
+                                householdId, card.id(), month.atDay(1), month.atEndOfMonth())),
+                card.currency());
     }
 
     /**
@@ -196,7 +274,7 @@ public class CardService {
      *     items-exceed-amount}
      */
     @Transactional
-    public CardPaymentView pay(UUID actorId, UUID cardId, NewCardPayment requested) {
+    public CardPaymentResult pay(UUID actorId, UUID cardId, NewCardPayment requested) {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
         Account card =
@@ -219,7 +297,55 @@ public class CardService {
                 AmountText.parse(
                         requested.amount(), card.currency(), AmountText.Sign.POSITIVE, "amount");
 
-        List<CardItemRow> ticked = ticked(householdId, card, requested.itemIds());
+        CardPaymentView payment =
+                recordPayment(
+                        actorId,
+                        householdId,
+                        card,
+                        from,
+                        amount,
+                        requested.date(),
+                        requested.itemIds(),
+                        requested.note());
+        CardPaymentEffects.Effects done =
+                effects.apply(
+                                actorId,
+                                householdId,
+                                List.of(
+                                        new CardPaymentEffects.Paid(
+                                                card,
+                                                payment.transferGroupId(),
+                                                payment.amount(),
+                                                payment.date(),
+                                                from.id())))
+                        .getFirst();
+        return new CardPaymentResult(
+                payment, done.debtPaymentId(), done.debtNotUpdated(), done.billPaid());
+    }
+
+    /**
+     * The transfer into one card and the items it pays: what <b>Pay from</b> and each card of a
+     * lump sum have in common, so the two allocate exactly alike (ticked items in full, then the
+     * oldest unpaid ones in turn).
+     *
+     * <p>The caller has resolved the household from the caller's membership, <b>locked the card's
+     * row</b> ({@code findByIdAndHouseholdIdForUpdate}), checked both accounts are open and in the
+     * same currency, and parsed the amount. Writes no debt payment and marks no bill: that is
+     * {@link CardPaymentEffects}, once for all the cards.
+     *
+     * @param itemIds the ticked items; none for a payment that ticks nothing
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CardPaymentView recordPayment(
+            UUID actorId,
+            UUID householdId,
+            Account card,
+            Account from,
+            Money amount,
+            LocalDate date,
+            List<UUID> itemIds,
+            String note) {
+        List<CardItemRow> ticked = ticked(householdId, card, itemIds);
         BigDecimal tickedOwed = BigDecimal.ZERO;
         for (CardItemRow row : ticked) {
             tickedOwed = tickedOwed.add(row.owed());
@@ -234,10 +360,10 @@ public class CardService {
                         new NewTransfer(
                                 from.id(),
                                 card.id(),
-                                requested.date(),
+                                date,
                                 amount.amount().toPlainString(),
                                 null,
-                                requested.note()));
+                                note));
         Transaction leg = cardLeg(householdId, transfer.id(), card.id());
 
         long itemsPaid = 0;
@@ -278,7 +404,8 @@ public class CardService {
                 Money.of(leg.amount(), card.currency()),
                 from.id(),
                 from.name(),
-                itemsPaid);
+                itemsPaid,
+                null);
     }
 
     /**
@@ -384,7 +511,8 @@ public class CardService {
                             Money.of(row.amount(), card.currency()),
                             row.fromAccountId(),
                             names.get(row.fromAccountId()),
-                            row.itemsPaid() == null ? 0 : row.itemsPaid()));
+                            row.itemsPaid() == null ? 0 : row.itemsPaid(),
+                            row.groupId()));
         }
         return List.copyOf(views);
     }

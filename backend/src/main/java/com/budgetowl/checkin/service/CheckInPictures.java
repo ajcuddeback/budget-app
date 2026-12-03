@@ -26,6 +26,7 @@ import com.budgetowl.checkin.persistence.PayeeRuleRepository;
 import com.budgetowl.checkin.persistence.SpendingGroup;
 import com.budgetowl.checkin.service.CheckInViews.AnswerView;
 import com.budgetowl.checkin.service.CheckInViews.BillChoice;
+import com.budgetowl.checkin.service.CheckInViews.CardDue;
 import com.budgetowl.checkin.service.CheckInViews.ChargeReason;
 import com.budgetowl.checkin.service.CheckInViews.ChoiceView;
 import com.budgetowl.checkin.service.CheckInViews.DebtPrompt;
@@ -281,8 +282,11 @@ public class CheckInPictures {
                 steps.add(
                         step(Step.CATEGORIZE, categorize, names, null, more, figures.weekSpending));
             }
-            if (hasQuestion(charges)) {
-                steps.add(billsStep(names));
+            // Not part of the basis and not stored: a card to ask about is a question that comes
+            // back next week if it still applies, and answering it is paying the card elsewhere.
+            List<CardDue> cardsDue = sources.cardsDue(actorId, today);
+            if (hasQuestion(charges) || !cardsDue.isEmpty()) {
+                steps.add(billsStep(names, cardsDue));
             }
             steps.add(nextWeekStep(figures, names));
 
@@ -1218,10 +1222,11 @@ public class CheckInPictures {
                     null,
                     null,
                     null,
+                    null,
                     null);
         }
 
-        private StepView billsStep(Map<UUID, String> names) {
+        private StepView billsStep(Map<UUID, String> names, List<CardDue> cardsDue) {
             StepView items = step(Step.BILLS, charges, names, null, null, null);
             List<OccurrenceLine> table = new ArrayList<>();
             BillsForPeriod month = billsByMonth.get(endMonth);
@@ -1282,7 +1287,8 @@ public class CheckInPictures {
                     null,
                     null,
                     null,
-                    null);
+                    null,
+                    cardsDue);
         }
 
         private StepView nextWeekStep(Figures figures, Map<UUID, String> names) {
@@ -1342,7 +1348,8 @@ public class CheckInPictures {
                             figures.soFar),
                     figures.choices,
                     due,
-                    figures.streak);
+                    figures.streak,
+                    null);
         }
 
         private ItemView itemView(Item item, CheckInAnswer answer, Map<UUID, String> names) {

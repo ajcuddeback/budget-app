@@ -101,6 +101,14 @@ public class DebtPayment implements HouseholdOwned {
     @Column(name = "planned_extra_part")
     private BigDecimal plannedExtraPart;
 
+    /**
+     * The {@code transfer_group_id} of the card payment that logged this payment (V51, "Pay a
+     * card"), or null for every payment a person or a check-in recorded. Set once, when it is
+     * written; such a payment is changed only by undoing the card payment.
+     */
+    @Column(name = "card_payment_transfer_group_id", updatable = false)
+    private UUID cardPaymentTransferGroupId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -210,6 +218,11 @@ public class DebtPayment implements HouseholdOwned {
         return Optional.ofNullable(plannedExtraPart);
     }
 
+    /** The card payment that logged this one, by its transfer's group id; empty for any other. */
+    public Optional<UUID> cardPaymentTransferGroupId() {
+        return Optional.ofNullable(cardPaymentTransferGroupId);
+    }
+
     public Instant createdAt() {
         return createdAt;
     }
@@ -264,6 +277,14 @@ public class DebtPayment implements HouseholdOwned {
     /** Links the payment to the real movement, or clears the link. Evidence, not authority. */
     public void settledBy(UUID newTransactionId) {
         this.transactionId = newTransactionId;
+    }
+
+    /**
+     * Marks the payment as logged by the card payment whose transfer is {@code transferGroupId}.
+     */
+    public void loggedByCardPayment(UUID transferGroupId) {
+        this.cardPaymentTransferGroupId =
+                Objects.requireNonNull(transferGroupId, "transferGroupId");
     }
 
     /** Links the payment to the bill occurrence that wrote it, or clears the link. */

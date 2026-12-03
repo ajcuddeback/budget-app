@@ -38,6 +38,9 @@ public interface DebtRepository extends Repository<Debt, UUID> {
 
     Optional<Debt> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    /** The debt a bill pays off, if one does ({@code ux_debts_bill_id}). */
+    Optional<Debt> findByHouseholdIdAndBillId(UUID householdId, UUID billId);
+
     /**
      * One household's debts, archived ones included or not.
      *
@@ -71,4 +74,19 @@ public interface DebtRepository extends Repository<Debt, UUID> {
     /** The debt a card was added to the plan as, if it was. */
     Optional<Debt> findByHouseholdIdAndAccountIdAndBalanceFromAccountTrue(
             UUID householdId, UUID accountId);
+
+    /**
+     * The debts linked to an account, newest last: the card's ledger debt, if it is in the plan,
+     * and any manually tracked debt held at it. Archived ones included; the caller says which it
+     * wants.
+     */
+    @Query(
+            """
+            select d from Debt d
+            where d.householdId = :householdId
+              and d.accountId = :accountId
+            order by d.balanceFromAccount desc, d.createdAt asc, d.id asc
+            """)
+    List<Debt> findHeldAt(
+            @Param("householdId") UUID householdId, @Param("accountId") UUID accountId);
 }

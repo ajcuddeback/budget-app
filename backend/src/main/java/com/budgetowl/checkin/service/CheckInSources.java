@@ -4,6 +4,7 @@ import com.budgetowl.bill.service.BillService;
 import com.budgetowl.bill.service.BillTermsHistoryService;
 import com.budgetowl.bill.service.BillTermsTimeline;
 import com.budgetowl.bill.service.BillsForPeriod;
+import com.budgetowl.card.service.CardService;
 import com.budgetowl.common.Money;
 import com.budgetowl.debt.service.DebtPaymentService;
 import com.budgetowl.debt.service.DebtService;
@@ -19,6 +20,7 @@ import com.budgetowl.household.service.HouseholdService;
 import com.budgetowl.income.service.IncomeForPeriod;
 import com.budgetowl.income.service.IncomeService;
 import com.budgetowl.period.service.PeriodSummaryService;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
@@ -49,6 +51,7 @@ public class CheckInSources {
     private final PayoffPlanService plans;
     private final HouseholdService households;
     private final BillTermsHistoryService billTerms;
+    private final CardService cards;
 
     public CheckInSources(
             BillService bills,
@@ -59,7 +62,8 @@ public class CheckInSources {
             DebtPaymentService payments,
             PayoffPlanService plans,
             HouseholdService households,
-            BillTermsHistoryService billTerms) {
+            BillTermsHistoryService billTerms,
+            CardService cards) {
         this.bills = bills;
         this.income = income;
         this.summaries = summaries;
@@ -69,6 +73,26 @@ public class CheckInSources {
         this.plans = plans;
         this.households = households;
         this.billTerms = billTerms;
+        this.cards = cards;
+    }
+
+    /**
+     * The cards the Bills step asks <em>Did you pay it?</em> about, through the card's own rule
+     * ({@code CardService.cardsDue}) so there is one definition of "due and not yet paid".
+     */
+    @Transactional(readOnly = true)
+    public List<CheckInViews.CardDue> cardsDue(UUID actorId, LocalDate today) {
+        return cards.cardsDue(actorId, today).stream()
+                .map(
+                        card ->
+                                new CheckInViews.CardDue(
+                                        card.accountId(),
+                                        card.name(),
+                                        card.dueDate(),
+                                        card.owed(),
+                                        card.minimumPayment(),
+                                        card.owed().currency().getCurrencyCode()))
+                .toList();
     }
 
     /**

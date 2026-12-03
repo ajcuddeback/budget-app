@@ -119,8 +119,9 @@ public class DebtPaymentService {
         Page<DebtPayment> found =
                 payments.findForDebt(household.id(), debt.id(), pageable(page, size));
         List<DebtPaymentView> views = new ArrayList<>(found.getNumberOfElements());
+        Map<UUID, String> sources = sourceNames(household.id(), found.getContent());
         for (DebtPayment payment : found.getContent()) {
-            views.add(view(payment, debt.currency()));
+            views.add(view(payment, debt.currency(), sources));
         }
         return new DebtPaymentView.Page(
                 List.copyOf(views),
@@ -341,6 +342,7 @@ public class DebtPaymentService {
         Household household = membership.household();
         Debt debt = lock(debtId, household.id());
         DebtPayment payment = requirePayment(household.id(), debt.id(), paymentId);
+        requireNotFromACardPayment(payment);
         Currency currency = debt.currency();
 
         requireCurrentVersion(payment.version(), changes.version());
@@ -470,13 +472,118 @@ public class DebtPaymentService {
         HouseholdMember membership = memberships.requireWriteAccess(actorId);
         UUID householdId = membership.household().id();
         Debt debt = lock(debtId, householdId);
-        payments.delete(requirePayment(householdId, debt.id(), paymentId));
+        DebtPayment payment = requirePayment(householdId, debt.id(), paymentId);
+        requireNotFromACardPayment(payment);
+        payments.delete(payment);
         settleOrReopen(debt);
         log.info(
                 "debt payment deleted householdId={} debtId={} paymentId={} byUserId={}",
                 householdId,
                 debtId,
                 paymentId,
+                actorId);
+    }
+
+    /**
+     * What a card payment did for a debt: the payment it logged, or why it logged none.
+     *
+     * @param paymentId the debt payment, or null
+     * @param notUpdated why the debt refused the payment, or null: the card payment is recorded all
+     *     the same, and the person is told the plan was not updated
+     */
+    public record CardPaymentOutcome(UUID paymentId, String notUpdated) {
+
+        @Override
+        public String toString() {
+            return "CardPaymentOutcome[paymentId=" + paymentId + ", notUpdated=" + notUpdated + "]";
+        }
+    }
+
+    /**
+     * Logs the payment a card payment makes on a manually tracked debt linked to the card, in the
+     * card payment's own database transaction (ADR-0058): the same split and the same
+     * settle-or-reopen as {@link #log}, and linked to the transfer so that undoing it is the only
+     * way to change it.
+     *
+     * <p><b>A refusal here must not undo the card payment</b>, so the refusals this method knows of
+     * are answered, not thrown: an exception crossing a transactional proxy would mark the whole
+     * transaction rollback-only. The debt is locked without the exception-throwing lock, the rules
+     * are the ones {@link #log} applies and are caught where they are raised, and the answer is a
+     * reason string. A database failure is not caught and does roll the card payment back. A debt
+     * that is not a candidate (its balance comes from the card, it is archived, it is paid off, or
+     * it is not this household's) is not a refusal and gets no payment and no reason.
+     *
+     * <p>Locks the debt after the card, as the card → debt → bill order requires.
+     *
+     * @param amount the card payment's amount, in the card's currency
+     * @param paidFromAccountId the account the card was paid from
+     * @return null when the debt is not a candidate
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CardPaymentOutcome logFromCardPayment(
+            UUID actorId,
+            UUID debtId,
+            Money amount,
+            LocalDate paidDate,
+            UUID transferGroupId,
+            UUID paidFromAccountId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        locks.lockInOrder(householdId, List.of(debtId));
+        Debt debt = debts.findByIdAndHouseholdId(debtId, householdId).orElse(null);
+        if (debt == null || debt.isBalanceFromAccount() || debt.isArchived() || debt.isPaidOff()) {
+            return null;
+        }
+        if (!amount.currency().equals(debt.currency())) {
+            return new CardPaymentOutcome(null, "currency-mismatch");
+        }
+        try {
+            requireRoomForAPayment(payments, householdId, debt.id());
+            LocalDate date = requireNotInTheFuture(paidDate, "paidDate");
+            DebtPayment payment = draft(debt, date, amount, PaymentProvenance.USER_LOGGED).row();
+            payment.loggedByCardPayment(transferGroupId);
+            payment.paidFrom(paidFromAccountId);
+            DebtPayment saved = save(payment);
+            settleOrReopen(debt);
+            log.info(
+                    "debt payment logged by a card payment householdId={} debtId={} paymentId={}"
+                            + " transferGroupId={} byUserId={}",
+                    householdId,
+                    debt.id(),
+                    saved.id(),
+                    transferGroupId,
+                    actorId);
+            return new CardPaymentOutcome(saved.id(), null);
+        } catch (ConflictException refused) {
+            return new CardPaymentOutcome(null, refused.errorCode().code());
+        } catch (InvalidRequestException refused) {
+            return new CardPaymentOutcome(null, "invalid-date");
+        }
+    }
+
+    /**
+     * Undo: removes the payment a card payment logged, if it logged one, and keeps the debt's
+     * paid-off flag in step. Idempotent. Takes the debt's lock after the card's, which the caller
+     * holds.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void undoCardPayment(UUID actorId, UUID transferGroupId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        UUID householdId = membership.household().id();
+        UUID debtId =
+                payments.findDebtIdLoggedByCardPayment(householdId, transferGroupId).orElse(null);
+        if (debtId == null) {
+            return;
+        }
+        locks.lockInOrder(householdId, List.of(debtId));
+        payments.deleteLoggedByCardPayment(householdId, debtId, transferGroupId);
+        debts.findByIdAndHouseholdId(debtId, householdId).ifPresent(this::settleOrReopen);
+        log.info(
+                "debt payment removed with its card payment householdId={} debtId={}"
+                        + " transferGroupId={} byUserId={}",
+                householdId,
+                debtId,
+                transferGroupId,
                 actorId);
     }
 
@@ -666,7 +773,22 @@ public class DebtPaymentService {
         }
     }
 
-    private static DebtPaymentView view(DebtPayment payment, Currency currency) {
+    private DebtPaymentView view(DebtPayment payment, Currency currency) {
+        return view(payment, currency, sourceNames(payment.householdId(), List.of(payment)));
+    }
+
+    private static DebtPaymentView view(
+            DebtPayment payment, Currency currency, Map<UUID, String> sourceNames) {
+        DebtPaymentView.FromCard fromCard =
+                payment.cardPaymentTransferGroupId()
+                        .map(
+                                group ->
+                                        new DebtPaymentView.FromCard(
+                                                group,
+                                                payment.paidFromAccountId()
+                                                        .map(sourceNames::get)
+                                                        .orElse(null)))
+                        .orElse(null);
         return new DebtPaymentView(
                 payment.id(),
                 payment.debtId(),
@@ -682,7 +804,29 @@ public class DebtPaymentService {
                 payment.note().orElse(null),
                 payment.plannedExtraId().orElse(null),
                 payment.plannedExtraPart().map(part -> Money.of(part, currency)).orElse(null),
-                payment.version());
+                payment.version(),
+                fromCard);
+    }
+
+    /** The names of the accounts card payments paid from, for the payments they logged. */
+    private Map<UUID, String> sourceNames(UUID householdId, Collection<DebtPayment> rows) {
+        List<UUID> ids = new ArrayList<>();
+        for (DebtPayment row : rows) {
+            if (row.cardPaymentTransferGroupId().isPresent()
+                    && row.paidFromAccountId().isPresent()) {
+                ids.add(row.paidFromAccountId().get());
+            }
+        }
+        return links.accountNames(householdId, ids);
+    }
+
+    /** Such a payment is the card payment's, and is undone with it (ADR-0058). */
+    private static void requireNotFromACardPayment(DebtPayment payment) {
+        if (payment.cardPaymentTransferGroupId().isPresent()) {
+            throw new ConflictException(
+                    ErrorCode.DEBT_PAYMENT_FROM_CARD,
+                    "this payment was logged by a card payment; undo that payment instead");
+        }
     }
 
     private static Pageable pageable(int page, int size) {

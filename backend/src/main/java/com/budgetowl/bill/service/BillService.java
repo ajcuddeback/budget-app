@@ -52,6 +52,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -431,9 +432,21 @@ public class BillService {
         // still the 31st on the server, and a one-tap payment would land in the month before.
         HouseholdDay day = HouseholdDay.of(recorded.today(), clock.instant(), today());
         Household household = membership.household();
-        Bill bill = require(billId, household.id());
+        // Locked, so a hand-set status and a card payment's automatic match of the same bill queue.
+        Bill bill = requireLocked(billId, household.id());
         Currency currency = household.baseCurrency();
 
+        if (recorded.paidFromAccountId() != null
+                && debts.findByHouseholdIdAndBillId(household.id(), billId)
+                        .filter(Debt::isBalanceFromAccount)
+                        .isPresent()) {
+            // The card's ledger is the record of what it owes: Pay a card is how this bill is paid,
+            // and a spending row here would count the payment a second time.
+            throw new InvalidRequestException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "this bill is paid by paying the card",
+                    Map.of("field", "paidFromAccountId", "reason", "pay-the-card"));
+        }
         if (recorded.paidFromAccountId() != null && recorded.status() != OccurrenceStatus.PAID) {
             throw new InvalidRequestException(
                     ErrorCode.VALIDATION_FAILED,
@@ -662,6 +675,128 @@ public class BillService {
                 saved.statusSource(),
                 actorId);
         return saved.id();
+    }
+
+    /** A bill a card payment marked paid. */
+    public record AutoPaid(UUID billId, String name) {
+
+        @Override
+        public String toString() {
+            return "AutoPaid[billId=" + billId + "]";
+        }
+    }
+
+    /**
+     * A card payment paid the debt this bill pays: marks the bill's occurrence in the payment's
+     * month paid, as an auto match (ADR-0058), in the payment's own database transaction.
+     *
+     * <p>Only an occurrence that is not already paid or skipped is touched, so a hand-set status is
+     * never overwritten, and the earliest such occurrence in the month is the one (a weekly bill
+     * has several). Nothing is recorded where nothing applies: the bill is retired, in another
+     * currency from the household's, has no occurrence left in the month, or is at its occurrences
+     * cap, or the payment is dated in the future. Refusals are answered with an empty result rather
+     * than thrown, because an exception crossing this proxy would mark the card payment's
+     * transaction rollback-only; a database failure is still not caught.
+     *
+     * <p>Locks the bill's row {@code FOR UPDATE} before reading its occurrences, after the card and
+     * the debts (cards, debts, bills), so a status somebody sets by hand at the same moment either
+     * is seen here or waits for this.
+     *
+     * <p>Marks the status only: writes no transaction and no debt payment (a card payment already
+     * did both).
+     *
+     * @param actual what the card payment paid, in the card's currency
+     * @return the bill, or empty when nothing was marked
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<AutoPaid> markPaidByCardPayment(
+            UUID actorId, UUID billId, Money actual, LocalDate paidOn, UUID transferGroupId) {
+        HouseholdMember membership = memberships.requireWriteAccess(actorId);
+        Household household = membership.household();
+        Currency currency = household.baseCurrency();
+        if (paidOn.isAfter(HouseholdDay.latestToday(clock.instant()))) {
+            // A payment dated ahead has not happened, as the debt's payment is not logged for one.
+            return Optional.empty();
+        }
+        // After the debts and before the occurrences are read: a hand-mark racing this queues.
+        Bill bill = bills.findByIdAndHouseholdIdForUpdate(billId, household.id()).orElse(null);
+        if (bill == null || !bill.isActive() || !actual.currency().equals(currency)) {
+            return Optional.empty();
+        }
+        YearMonth month = YearMonth.from(paidOn);
+        List<BillOccurrence> recorded =
+                occurrences.findForBillInPeriod(household.id(), billId, month.atDay(1));
+        ProjectedOccurrence open = earliestOpen(bill, month, recorded);
+        if (open == null) {
+            return Optional.empty();
+        }
+        BillOccurrence row = open.recorded();
+        if (row == null
+                && occurrences.countForBill(household.id(), billId)
+                        >= MAXIMUM_OCCURRENCES_PER_BILL) {
+            return Optional.empty();
+        }
+        BillOccurrence occurrence =
+                row != null ? row : occurrenceToRecord(household, bill, open.dueDate());
+        occurrence.paidByCardPayment(actual, paidOn, transferGroupId, currency);
+        saveOccurrenceDistinctly(occurrence);
+        log.info(
+                "bill occurrence marked paid by a card payment householdId={} billId={}"
+                        + " dueDate={} transferGroupId={} byUserId={}",
+                household.id(),
+                billId,
+                occurrence.dueDate(),
+                transferGroupId,
+                actorId);
+        return Optional.of(new AutoPaid(bill.id(), bill.name()));
+    }
+
+    /** The earliest occurrence in the month that is neither paid nor skipped, or null. */
+    private static ProjectedOccurrence earliestOpen(
+            Bill bill, YearMonth month, List<BillOccurrence> recorded) {
+        for (ProjectedOccurrence candidate : occurrencesOf(bill, month, recorded)) {
+            BillOccurrence row = candidate.recorded();
+            if (row == null || row.status() == OccurrenceStatus.DUE) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /** A bill returned to unpaid by an undo, and the month of the occurrence. */
+    public record Reverted(UUID billId, YearMonth month) {}
+
+    /**
+     * Undo: returns the occurrence a card payment marked paid to unpaid, <b>only while it is still
+     * that auto match</b>. A status somebody set by hand has no card payment on it and is left
+     * alone. Idempotent. Locks the bill first.
+     *
+     * @return what was returned to unpaid, for a caller that looks for another payment to match
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<Reverted> undoCardPayment(UUID actorId, UUID transferGroupId) {
+        UUID householdId = memberships.requireWriteAccess(actorId).household().id();
+        BillOccurrence row =
+                occurrences.findByCardPayment(householdId, transferGroupId).orElse(null);
+        if (row == null) {
+            return Optional.empty();
+        }
+        bills.findByIdAndHouseholdIdForUpdate(row.billId(), householdId);
+        if (row.status() != OccurrenceStatus.PAID
+                || row.statusSource() != StatusSource.AUTO_MATCHED) {
+            return Optional.empty();
+        }
+        row.markDue();
+        occurrences.saveAndFlush(row);
+        log.info(
+                "bill occurrence returned to unpaid with its card payment householdId={}"
+                        + " billId={} dueDate={} transferGroupId={} byUserId={}",
+                householdId,
+                row.billId(),
+                row.dueDate(),
+                transferGroupId,
+                actorId);
+        return Optional.of(new Reverted(row.billId(), row.period()));
     }
 
     /**
@@ -933,6 +1068,7 @@ public class BillService {
                     occurrence.dueDate().isBefore(today()),
                     false,
                     false,
+                    null,
                     null);
         }
         Money expected = Money.of(row.expectedAmount(), currency);
@@ -954,7 +1090,13 @@ public class BillService {
                 row.isOverdue(today()),
                 surprising(terms.inForce(bill.id(), row.dueDate()), expected, actual),
                 beforeStart(bill, row.dueDate()),
-                row.version());
+                row.version(),
+                row.cardPaymentTransferGroupId()
+                        .map(
+                                group ->
+                                        new OccurrenceView.PaidByCardPayment(
+                                                group, row.paidDate().orElse(null)))
+                        .orElse(null));
     }
 
     /**
@@ -995,6 +1137,11 @@ public class BillService {
             }
         }
         return byId;
+    }
+
+    private Bill requireLocked(UUID billId, UUID householdId) {
+        return bills.findByIdAndHouseholdIdForUpdate(billId, householdId)
+                .orElseThrow(() -> new NotFoundException("no such bill"));
     }
 
     private Bill require(UUID billId, UUID householdId) {

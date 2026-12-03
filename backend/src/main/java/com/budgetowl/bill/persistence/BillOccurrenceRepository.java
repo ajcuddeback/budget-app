@@ -111,4 +111,28 @@ public interface BillOccurrenceRepository extends Repository<BillOccurrence, UUI
             """)
     Optional<BillOccurrence> findByTransaction(
             @Param("householdId") UUID householdId, @Param("transactionId") UUID transactionId);
+
+    /** The occurrence a card payment marked paid automatically, if it still stands. */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and o.cardPaymentTransferGroupId = :transferGroupId
+            """)
+    Optional<BillOccurrence> findByCardPayment(
+            @Param("householdId") UUID householdId, @Param("transferGroupId") UUID transferGroupId);
+
+    /** One bill's recorded rows in one month, for matching a card payment to an occurrence. */
+    @Query(
+            """
+            select o from BillOccurrence o
+            where o.householdId = :householdId
+              and o.billId = :billId
+              and o.period = :period
+            order by o.dueDate asc, o.id asc
+            """)
+    List<BillOccurrence> findForBillInPeriod(
+            @Param("householdId") UUID householdId,
+            @Param("billId") UUID billId,
+            @Param("period") LocalDate period);
 }

@@ -63,6 +63,8 @@ public final class BillResponses {
      *     is unremarkable
      * @param beforeStart recorded before the bill's start date, and kept
      * @param version null for a projected occurrence, which has no row to be stale against
+     * @param paidByCardPayment {@code {transferGroupId, date}} while a card payment's automatic
+     *     match is what marks it paid (ADR-0058); null otherwise
      */
     public record OccurrenceResponse(
             UUID billId,
@@ -80,7 +82,8 @@ public final class BillResponses {
             boolean overdue,
             boolean surprising,
             boolean beforeStart,
-            Long version) {
+            Long version,
+            OccurrenceView.PaidByCardPayment paidByCardPayment) {
 
         /** Redacted: a generated one would put what somebody pays for their home into a log. */
         @Override
@@ -105,7 +108,8 @@ public final class BillResponses {
                     view.overdue(),
                     view.surprising(),
                     view.beforeStart(),
-                    view.version());
+                    view.version(),
+                    view.paidByCardPayment());
         }
     }
 

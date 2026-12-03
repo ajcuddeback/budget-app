@@ -64,6 +64,18 @@ public class DebtLinks {
                 .orElseThrow(() -> new NotFoundException("no such account"));
     }
 
+    /** The names of these accounts, for the ones that are this household's. */
+    public java.util.Map<UUID, String> accountNames(
+            UUID householdId, java.util.Collection<UUID> accountIds) {
+        java.util.Map<UUID, String> names = new java.util.HashMap<>();
+        if (!accountIds.isEmpty()) {
+            for (Account account : accounts.findAllByHouseholdIdAndIdIn(householdId, accountIds)) {
+                names.put(account.id(), account.name());
+            }
+        }
+        return names;
+    }
+
     /**
      * The bill whose occurrence pays a debt's minimum.
      *

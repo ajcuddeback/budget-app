@@ -228,8 +228,8 @@ month (ADR-0043). The plan's projections work from that balance as for any debt.
 nothing is listed and not ranked, and returns to the plan when it owes again.
 
 It is paid from the card's page, not the debt's: logging, previewing or correcting a debt payment,
-confirming a balance, unlinking the account or linking a bill are refused with `409
-debt-balance-from-account`, and the weekly check-in does not offer it. Deleting or archiving the
+confirming a balance or unlinking the account are refused with `409
+debt-balance-from-account` (a bill may be linked, since #66: it is marked paid by card payments), and the weekly check-in does not offer it. Deleting or archiving the
 debt takes the card out of the plan. A card not in the plan is never counted as debt. Debts linked
 to an account before this keep the balance they had (`balance_from_account` false).
 
@@ -333,6 +333,103 @@ no rate is invented, as for **Pay from**); `409 account-archived`.
 
 Nothing changes until someone pays a card. Older phones keep using **Pay from**, which now also
 updates the plan and the bill; the response only gains fields. Server first.
+
+#### As built (backend, #66)
+
+The server half is in; the web and phone halves land later in the same ticket. Every addition is a
+new route, a new optional response field or a new column, so a client that ignores them keeps
+working, and the server upgrades first.
+
+- **Storage (`V51`).** As specified, plus: `card_payment_groups.from_account_id` is nullable with
+  the column-list `ON DELETE SET NULL` (an account's deletion keeps the payments it made); a check
+  that `transactions.card_payment_group_id` is set only on a transfer leg (splitting clears it in
+  the same update); a check that `bill_occurrences.card_payment_transfer_group_id` is set only on
+  a `PAID`, `AUTO_MATCHED` row; a unique index on each of the two `card_payment_transfer_group_id`
+  columns (one payment logs one debt payment and marks one occurrence). The backstop trigger runs
+  `AFTER DELETE` of a transfer row and `AFTER UPDATE OF transfer_group_id` that clears it (a split):
+  it deletes the debt payment and returns the occurrence to unpaid, only while it is still
+  `AUTO_MATCHED`. It is idempotent: the service has usually done both first. It does not recompute
+  a debt's `paid_off_at` or a group's total, which only the service does.
+- **One service for every way of paying.** `CardPaymentEffects` runs the debt payment and the bill
+  for `POST /api/card-payments` and for `POST /api/accounts/{id}/card-payments`, in the payment's
+  own database transaction (`Propagation.MANDATORY`). `Pay from` keeps its request and gains
+  `debtPaymentId`, `debtNotUpdated`, `billPaid` and `groupId` (null) in its `201`.
+- **Allocation is shared.** `CardService.recordPayment` is the transfer and the allocation (ticked
+  items in full, then the oldest unpaid in turn). `Pay from` calls it with its ticks, a lump sum
+  with none.
+- **A lump sum.** Validation is in this order: the card count (`card-count`: none or more than 5,
+  also a Bean Validation `400`) and a repeated card (`duplicate-card`); then every id through the
+  household (`404`: the source, then every card); then `same-account`, `source-is-card`,
+  `not-a-card`; then the cards are locked in id order; then `account-archived` (`409`) and
+  `currency-mismatch`. Nothing is written before all of it has passed. A group row is written for 2
+  or more cards, then each card's transfer, then both legs of each are pointed at it. The response
+  adds `currency`; `payments` are in the order asked.
+- **Which debt, which bill.** The debt payment goes on the first **manually tracked** debt held at
+  the card (`account_id` = the card, `balance_from_account` false, not archived, not paid off),
+  oldest first when there are several. The bill is the first, ledger debt before manual, of the
+  card's debts that is not archived and has a bill, whose occurrence in the payment's month is not
+  paid or skipped (the earliest such one, for a weekly bill). Only one bill is marked per payment.
+  A debt that is archived, paid off or the card's ledger debt is **not** a refusal: no payment and
+  `debtNotUpdated` null. A bill is skipped, silently, when it is retired, when the card is not in
+  the household's base currency (a bill is always in it), or when the bill is at its occurrences
+  cap. The occurrence's amount is what the card payment paid, its paid date the payment's date; it
+  records no transaction and writes no debt payment of its own.
+- **`debtNotUpdated` is a reason code.** `invalid-date` (a date the debt refuses: in the future
+  anywhere on Earth, or before 1900), `conflict` (the debt is at its payment limit) or
+  `currency-mismatch`. The refusals it knows of are answered rather than thrown, so they do not
+  mark the card payment's transaction rollback-only; a database failure still rolls it back.
+- **The debt payment** is `USER_LOGGED` with the normal interest split, `paid_from_account_id` set
+  to the source and `card_payment_transfer_group_id` set. Its `PATCH` and `DELETE` are `409
+  debt-payment-from-card`, checked before the version. `fromCardPayment` is `{transferGroupId,
+  fromAccountName}` on every payment response, null for the rest.
+- **Linking a bill to a card-ledger debt** is allowed (`POST/PATCH /api/bills` with `paysOffDebt`,
+  `PATCH /api/debts/{id}` with `billId`). Every other `debt-balance-from-account` refusal stands.
+- **Undo** is `TransferService.delete`. It locks the card first, then the debt, then the bill,
+  deletes the debt payment (a statement, so it runs before the transfer's rows go) and reopens the
+  debt if the payment had paid it off, returns an auto-matched occurrence to `DUE`, and then
+  shrinks the group (locked `FOR UPDATE` after the card) or deletes it with the last transfer.
+  **Splitting** a card payment back into two rows does the same: two ordinary rows are not a
+  payment. A status somebody set by hand has no card payment on it (every other way of marking an
+  occurrence clears the field), so undo cannot touch it.
+- **Editing a card payment's transfer** (`PATCH /api/transfers/{id}`) takes the card's lock first.
+  When the payment logged a debt payment or auto-marked a bill, a change of `amount`,
+  `amountReceived` or `date` is `409 card-payment-has-effects` (undo and pay again): those carry the
+  payment's amount and date. A note-only edit is allowed, and so is any edit of a payment that did
+  neither. The group's total is refreshed after an edit.
+- **Fixes after the security review (#66).**
+  - M1: the rule above, and the card lock on update.
+  - M2: a card tracked by its ledger debt gets no manual debt payment (`manualDebt` is empty when a
+    non-archived `balance_from_account` debt is held at it). New writes that would make both are
+    `409 card-has-debt`: creating or moving a manual debt onto a card in the plan, and *Add to debt
+    plan* on a card a non-archived manual debt is held at. Existing data is not touched.
+  - L1: the manual debts of a lump sum are collected, locked once in `DebtLocks.lockOrder`, then
+    logged in that order.
+  - L2: the bill row is locked `FOR UPDATE` after the debts and before its occurrences are read,
+    here, in undo, and when an occurrence is set by hand, so the two serialise.
+  - L3: after an undo returns a bill to due, the oldest remaining payment into the card in that
+    month, if any, matches it again (once the undone transfer's rows are gone).
+  - L4: a payment dated after the household's latest possible today (as the debt's) does not mark
+    the bill.
+  - L5: marking an occurrence paid with `paidFromAccountId` on a bill that pays a card-ledger debt
+    is `400 validation-failed`, reason `pay-the-card`.
+  - The group's remaining total sums the arriving legs, with no dependence on the account type.
+- **The card page.** `paidThisMonth` and `paidLastMonth` are sums of the card's incoming transfer
+  legs by their own date in each calendar month of the instance's clock; `minimumPayment` is the
+  minimum in force this month of the card's ledger debt, else of its first manual debt that is not
+  paid off (read through `DebtTermsTimeline`, never the debt's dated getters); `nextDueDate` is the
+  next date on or after today the due day falls on, with a due day past a month's end meaning its
+  last day. Each payment adds `groupId`.
+- **Bill occurrences** add `paidByCardPayment` (`{transferGroupId, date}`), null unless a card
+  payment's auto match is what marks it paid.
+- **The check-in.** `cardsDue` is on the Bills step and null on every other. It is `CardService.
+  cardsDue` through `CheckInSources`, computed from the date arithmetic in `CardsDue` (due date
+  within 7 days either way; since the last statement day before the due date, never one that has
+  not come yet, or the first of the month before the due date; owes more than zero; open; has a
+  due day). It adds `{accountId, name, dueDate, owed, minimumPayment, currency}` and is **not part
+  of the week's basis** and stores nothing. The Bills step is shown when there is a card to ask
+  about even with no charge to answer, and is then already answered.
+- **Tests.** `CardsDueTest`, `CardPaymentIT`, `CardPaymentCheckInIT`, `PayACardUpgradeIT`.
+- **Not logged:** no amount, name or note; log lines carry ids.
 
 ## Planned and unplanned spending
 

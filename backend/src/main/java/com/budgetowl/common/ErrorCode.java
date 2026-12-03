@@ -294,6 +294,24 @@ public enum ErrorCode {
     CARD_PAYMENT_ALLOCATED("card-payment-allocated", 409, "This payment has paid card items"),
 
     /**
+     * A debt payment that a card payment logged is changed only by undoing the card payment (the
+     * transfer): editing or deleting it alone would leave the two disagreeing (ADR-0058).
+     */
+    CARD_PAYMENT_HAS_EFFECTS(
+            "card-payment-has-effects",
+            409,
+            "This card payment logged a debt payment or marked a bill paid"),
+
+    /**
+     * A card is tracked by one debt at a time: its own ledger (Add to debt plan) or a manually
+     * tracked debt held at it, never both, or a payment would be counted twice (ADR-0058).
+     */
+    CARD_HAS_DEBT("card-has-debt", 409, "This card is already tracked by a debt"),
+
+    DEBT_PAYMENT_FROM_CARD(
+            "debt-payment-from-card", 409, "This payment was logged by a card payment"),
+
+    /**
      * A household is capped at {@code GoalService.MAXIMUM_PER_HOUSEHOLD} goals, and a goal at
      * {@code GoalService.MAXIMUM_CONTRIBUTIONS_PER_GOAL} contributions.
      *

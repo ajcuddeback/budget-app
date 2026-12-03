@@ -19,6 +19,8 @@ import java.util.UUID;
  *     and the balance has not moved
  * @param plannedExtraId the planned extra this payment fulfils, or null (ADR-0057)
  * @param plannedExtraPart how much of the payment counts toward it, or null with no link
+ * @param fromCardPayment set when a card payment logged this payment (ADR-0058): it is changed only
+ *     by undoing that payment, and {@code transferGroupId} names it. Null for every other
  * @param paidFromAccountId which account the household says paid this, or null. A figure the screen
  *     shows as a name; nothing was written to that account
  */
@@ -37,7 +39,17 @@ public record DebtPaymentView(
         String note,
         UUID plannedExtraId,
         Money plannedExtraPart,
-        long version) {
+        long version,
+        FromCard fromCardPayment) {
+
+    /** The card payment that logged a payment, and the account it was paid from. */
+    public record FromCard(UUID transferGroupId, String fromAccountName) {
+
+        @Override
+        public String toString() {
+            return "FromCard[transferGroupId=" + transferGroupId + "]";
+        }
+    }
 
     /** Redacted: a payment history is a behavioural record, and these are amounts. */
     @Override

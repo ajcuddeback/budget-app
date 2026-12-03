@@ -1,13 +1,13 @@
 package com.budgetowl.card.web;
 
 import com.budgetowl.auth.service.TransportAuthentication;
-import com.budgetowl.card.service.CardPaymentView;
+import com.budgetowl.card.service.CardPaymentResult;
 import com.budgetowl.card.service.CardService;
 import com.budgetowl.card.service.NewCardPayment;
 import com.budgetowl.card.web.CardRequests.CardChargeRequest;
 import com.budgetowl.card.web.CardRequests.PayCardRequest;
-import com.budgetowl.card.web.CardResponses.CardPaymentResponse;
 import com.budgetowl.card.web.CardResponses.CardResponse;
+import com.budgetowl.card.web.CardResponses.PaidCardResponse;
 import com.budgetowl.transaction.service.TransactionView;
 import com.budgetowl.transaction.web.TransactionResponses.TransactionResponse;
 import jakarta.validation.Valid;
@@ -45,11 +45,11 @@ public class CardController {
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */
     @PostMapping("/card-payments")
-    ResponseEntity<CardPaymentResponse> pay(
+    ResponseEntity<PaidCardResponse> pay(
             TransportAuthentication caller,
             @PathVariable UUID id,
             @Valid @RequestBody PayCardRequest body) {
-        CardPaymentView payment =
+        CardPaymentResult payment =
                 cards.pay(
                         caller.userId(),
                         id,
@@ -59,8 +59,9 @@ public class CardController {
                                 body.date(),
                                 body.itemIds(),
                                 body.note()));
-        return ResponseEntity.created(URI.create("/api/transfers/" + payment.transferGroupId()))
-                .body(CardPaymentResponse.of(payment));
+        return ResponseEntity.created(
+                        URI.create("/api/transfers/" + payment.payment().transferGroupId()))
+                .body(PaidCardResponse.of(payment));
     }
 
     /** {@code OWNER} or {@code MEMBER}, enforced in the service. */

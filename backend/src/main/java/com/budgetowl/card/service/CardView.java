@@ -16,6 +16,12 @@ import java.util.UUID;
  * @param items the unpaid items, oldest first, at most {@link CardService#MAXIMUM_ITEMS}
  * @param payments the latest payments into the card, newest first
  * @param debtId the debt this card was added to the plan as, or null
+ * @param paidThisMonth what arrived on the card by transfer this calendar month (the instance's
+ *     time zone)
+ * @param paidLastMonth the same, last month
+ * @param minimumPayment the minimum in force of the debt the card is linked to, or null
+ * @param nextDueDate the next date the card's due day falls on, today included, or null with no due
+ *     day
  */
 public record CardView(
         UUID accountId,
@@ -33,7 +39,11 @@ public record CardView(
         List<Item> items,
         boolean itemsTruncated,
         List<CardPaymentView> payments,
-        UUID debtId) {
+        UUID debtId,
+        Money paidThisMonth,
+        Money paidLastMonth,
+        Money minimumPayment,
+        LocalDate nextDueDate) {
 
     /**
      * @param amount the transaction's own, negative

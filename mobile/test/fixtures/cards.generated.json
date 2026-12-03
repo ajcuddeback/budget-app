@@ -496,7 +496,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -539,7 +540,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -652,7 +654,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -724,7 +727,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -857,7 +861,11 @@
       } ],
       "itemsTruncated" : false,
       "payments" : [ ],
-      "debtId" : null
+      "debtId" : null,
+      "paidThisMonth" : "0.0000",
+      "paidLastMonth" : "0.0000",
+      "minimumPayment" : null,
+      "nextDueDate" : "2026-08-28"
     }
   }, {
     "state" : "card",
@@ -911,7 +919,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1412,7 +1421,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -1455,7 +1465,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -1568,7 +1579,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1640,7 +1652,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1773,7 +1786,11 @@
       } ],
       "itemsTruncated" : false,
       "payments" : [ ],
-      "debtId" : null
+      "debtId" : null,
+      "paidThisMonth" : "0.0000",
+      "paidLastMonth" : "0.0000",
+      "minimumPayment" : null,
+      "nextDueDate" : "2026-08-28"
     }
   }, {
     "state" : "card-viewer",
@@ -1827,7 +1844,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -1888,7 +1906,11 @@
       "currency" : "USD",
       "fromAccountId" : "acc-everyday-checking",
       "fromAccountName" : "Everyday Checking",
-      "itemsPaid" : 2
+      "itemsPaid" : 2,
+      "groupId" : null,
+      "debtPaymentId" : null,
+      "debtNotUpdated" : null,
+      "billPaid" : null
     },
     "then" : "card-paid"
   }, {
@@ -2420,7 +2442,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -2463,7 +2486,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -2576,7 +2600,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2648,7 +2673,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -2780,9 +2806,14 @@
         "currency" : "USD",
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
-        "itemsPaid" : 2
+        "itemsPaid" : 2,
+        "groupId" : null
       } ],
-      "debtId" : null
+      "debtId" : null,
+      "paidThisMonth" : "80.0000",
+      "paidLastMonth" : "0.0000",
+      "minimumPayment" : null,
+      "nextDueDate" : "2026-08-28"
     }
   }, {
     "state" : "card-paid",
@@ -2836,7 +2867,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3470,7 +3502,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -3513,7 +3546,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -3626,7 +3660,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3698,7 +3733,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -3838,9 +3874,14 @@
         "currency" : "USD",
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
-        "itemsPaid" : 2
+        "itemsPaid" : 2,
+        "groupId" : null
       } ],
-      "debtId" : null
+      "debtId" : null,
+      "paidThisMonth" : "80.0000",
+      "paidLastMonth" : "0.0000",
+      "minimumPayment" : null,
+      "nextDueDate" : "2026-08-28"
     }
   }, {
     "state" : "card-interest",
@@ -3894,7 +3935,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -4753,7 +4795,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -4796,7 +4839,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -4915,7 +4959,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -4987,7 +5032,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -5475,9 +5521,14 @@
         "currency" : "USD",
         "fromAccountId" : "acc-everyday-checking",
         "fromAccountName" : "Everyday Checking",
-        "itemsPaid" : 2
+        "itemsPaid" : 2,
+        "groupId" : null
       } ],
-      "debtId" : "deb-travel-card"
+      "debtId" : "deb-travel-card",
+      "paidThisMonth" : "80.0000",
+      "paidLastMonth" : "0.0000",
+      "minimumPayment" : "35.0000",
+      "nextDueDate" : "2026-08-28"
     }
   }, {
     "state" : "card-in-plan",
@@ -5531,7 +5582,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6082,7 +6134,8 @@
         "figures" : null,
         "choices" : null,
         "dueNextWeek" : null,
-        "streak" : null
+        "streak" : null,
+        "cardsDue" : null
       }, {
         "step" : "NEXT_WEEK",
         "answered" : true,
@@ -6125,7 +6178,8 @@
           "weeks" : 0,
           "debtFreeFrom" : null,
           "debtFreeTo" : null
-        }
+        },
+        "cardsDue" : null
       } ],
       "snapshot" : null,
       "outcome" : [ ]
@@ -6244,7 +6298,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6316,7 +6371,8 @@
           "overdue" : false,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",
@@ -6853,7 +6909,11 @@
       } ],
       "itemsTruncated" : false,
       "payments" : [ ],
-      "debtId" : "deb-travel-card"
+      "debtId" : "deb-travel-card",
+      "paidThisMonth" : "0.0000",
+      "paidLastMonth" : "0.0000",
+      "minimumPayment" : "35.0000",
+      "nextDueDate" : "2026-08-28"
     }
   }, {
     "state" : "card-undone",
@@ -6907,7 +6967,8 @@
           "overdue" : true,
           "surprising" : false,
           "beforeStart" : false,
-          "version" : null
+          "version" : null,
+          "paidByCardPayment" : null
         } ],
         "mappings" : [ ],
         "createdAt" : "2026-08-20T12:00:00Z",

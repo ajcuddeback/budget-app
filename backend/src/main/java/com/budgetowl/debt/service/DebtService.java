@@ -284,6 +284,9 @@ public class DebtService {
                 requested.accountId() == null
                         ? null
                         : links.requireAccount(requested.accountId(), household.id());
+        if (account != null) {
+            requireCardNotInThePlan(household.id(), account);
+        }
         Currency currency = currencyFor(requested.currency(), account, household);
 
         Money balance =
@@ -403,6 +406,14 @@ public class DebtService {
             throw new ConflictException(
                     ErrorCode.DEBT_LIMIT_REACHED,
                     "a household is limited to " + MAXIMUM_PER_HOUSEHOLD + " debts");
+        }
+        if (debts.findHeldAt(household.id(), card.id()).stream()
+                .anyMatch(held -> !held.isArchived() && !held.isBalanceFromAccount())) {
+            // A manually tracked debt held at the card already counts its payments; the card's own
+            // ledger beside it would count each one twice (ADR-0058).
+            throw new ConflictException(
+                    ErrorCode.CARD_HAS_DEBT,
+                    "a debt is already tracked at this card; archive or delete it first");
         }
         Currency currency = card.currency();
         Money owed = balances.owedByCard(card);
@@ -529,10 +540,9 @@ public class DebtService {
         boolean termsTouched = applyTerms(draft, changes, currency);
 
         if (debt.isBalanceFromAccount()
-                && (!(changes.accountId() instanceof Change.Unchanged<UUID>)
-                        || changes.billId() instanceof Change.SetTo<UUID>)) {
-            // Its account is the record of what it owes, and a bill's payment would be a second
-            // record of a payment into the card.
+                && !(changes.accountId() instanceof Change.Unchanged<UUID>)) {
+            // Its account is the record of what it owes. A bill may be linked (ADR-0058): it is
+            // then marked paid by card payments, and writes no payment of its own.
             throw fromItsCard();
         }
         switch (changes.accountId()) {
@@ -550,6 +560,9 @@ public class DebtService {
                             ErrorCode.VALIDATION_FAILED,
                             "this account is in a different currency from this debt",
                             Map.of("field", "accountId"));
+                }
+                if (!account.id().equals(debt.accountId().orElse(null))) {
+                    requireCardNotInThePlan(household.id(), account);
                 }
                 debt.heldAt(account.id());
             }
@@ -604,8 +617,8 @@ public class DebtService {
     /**
      * Names the bill whose occurrence pays this debt, from the bill form ({@code BillDebts}).
      *
-     * @throws ConflictException {@code debt-paid-off}, {@code debt-balance-from-account}, or {@code
-     *     conflict} when the bill already pays another debt
+     * @throws ConflictException {@code debt-paid-off}, or {@code conflict} when the bill already
+     *     pays another debt. A card in the plan may link a bill (ADR-0058)
      */
     @Transactional
     public void linkToBill(UUID actorId, UUID debtId, UUID billId) {
@@ -613,9 +626,6 @@ public class DebtService {
         Household household = membership.household();
         Debt debt = require(debtId, household.id());
         requireNotSettled(debt);
-        if (debt.isBalanceFromAccount()) {
-            throw fromItsCard();
-        }
         debt.minimumPaidBy(links.requireBill(billId, household.id()));
         save(debt);
         log.info(
@@ -1611,6 +1621,21 @@ public class DebtService {
             throw new ConflictException(
                     ErrorCode.DEBT_PAID_OFF,
                     "this debt is paid off; confirm a balance to reopen it");
+        }
+    }
+
+    /**
+     * A manually tracked debt may not be held at a card that is in the plan: the plan counts every
+     * payment into the card, and the debt would count it again. New writes only; a debt held there
+     * before stays as it is.
+     */
+    private void requireCardNotInThePlan(UUID householdId, Account account) {
+        if (account.isCard()
+                && debts.findHeldAt(householdId, account.id()).stream()
+                        .anyMatch(held -> !held.isArchived() && held.isBalanceFromAccount())) {
+            throw new ConflictException(
+                    ErrorCode.CARD_HAS_DEBT,
+                    "this card is in the debt plan and is tracked by its own ledger");
         }
     }
 
