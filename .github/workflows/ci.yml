@@ -51,6 +51,11 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # Central rate-limits shared runners (429). Ask Google's Central mirror first; Gradle falls
+      # back to Central, and checksums are still enforced. See tools/ci/use-central-mirror.sh.
+      - name: Use the Maven Central mirror
+        run: tools/ci/use-central-mirror.sh
+
       - name: Require Docker for integration tests
         # Testcontainers runs the real PostgreSQL the integration tests and Flyway migrations
         # need (ADR-0009). Asserted explicitly so a runner without Docker fails HERE, with a
@@ -139,11 +144,17 @@ jobs:
           fi
 
       - name: Build images
+        # MAVEN_MIRROR_URL: Central rate-limits shared runners (429); the Dockerfile arg is empty
+        # by default, so only CI uses the mirror. docker compose reads the same variable below.
+        env:
+          MAVEN_MIRROR_URL: https://maven-central.storage-download.googleapis.com/maven2/
         run: |
-          docker build -t budget-owl-api:ci -f backend/Dockerfile .
+          docker build --build-arg MAVEN_MIRROR_URL -t budget-owl-api:ci -f backend/Dockerfile .
           docker build -t budget-owl-web:ci ./frontend
 
       - name: Backup, destroy the volume, restore
+        env:
+          MAVEN_MIRROR_URL: https://maven-central.storage-download.googleapis.com/maven2/
         # tools/deploy-check.sh builds the Compose images itself (the layers above are cached) and
         # runs as its own project with throwaway credentials. `age` makes it check the encrypted
         # round trip too, rather than skipping it.
@@ -186,6 +197,11 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
           cache: maven
+
+      # Central rate-limits shared runners (429). Ask Google's Central mirror first; Gradle falls
+      # back to Central, and checksums are still enforced. See tools/ci/use-central-mirror.sh.
+      - name: Use the Maven Central mirror
+        run: tools/ci/use-central-mirror.sh
 
       - name: Cache the NVD database
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -314,6 +330,11 @@ jobs:
             mobile/android/gradle/verification-metadata.xml
             mobile/android/gradle.properties
 
+      # Central rate-limits shared runners (429). Ask Google's Central mirror first; Gradle falls
+      # back to Central, and checksums are still enforced. See tools/ci/use-central-mirror.sh.
+      - name: Use the Maven Central mirror
+        run: tools/ci/use-central-mirror.sh
+
       - name: Install Flutter
         # Flutter's own release archive, checked against a pinned hash, rather than a third-party
         # setup action: one less party's code running in CI.
@@ -362,6 +383,11 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
           cache: maven
+
+      # Central rate-limits shared runners (429). Ask Google's Central mirror first; Gradle falls
+      # back to Central, and checksums are still enforced. See tools/ci/use-central-mirror.sh.
+      - name: Use the Maven Central mirror
+        run: tools/ci/use-central-mirror.sh
 
       - name: Backend mutation
         # PIT 1.20 removed the scmMutationCoverage goal, so the scoped-to-changed-classes run
@@ -425,6 +451,11 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: temurin
+      # Central rate-limits shared runners (429). Ask Google's Central mirror first; Gradle falls
+      # back to Central, and checksums are still enforced. See tools/ci/use-central-mirror.sh.
+      - name: Use the Maven Central mirror
+        if: matrix.language == 'java-kotlin'
+        run: tools/ci/use-central-mirror.sh
       - uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
         with:
           # NOT `language:` — that input does not exist, and CodeQL only emits a warning for
