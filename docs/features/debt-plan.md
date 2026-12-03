@@ -655,6 +655,140 @@ the plot, in two alternating rows, so no label covers a line. Under the headline
 force is not snowball and snowball's debt-free month is the same as the plan's, the page says
 *"Snowball gives the same date"*; under snowball there is nothing to compare it with.
 
+### Planned extra payments and Pay extra (#68, 0.6.0)
+
+ADR-0057. The issue #68 proposal, with the owner's answers, is the source. This section is the
+contract.
+
+**What a planned extra is**
+
+- A planned extra is an amount for one **month**, either for one debt or for
+  **Let the plan decide** (`debt_id` null). It sits on top of the minimums and the regular extra,
+  for that month only. For example: "December has a third paycheck: $2,000 more to debt".
+- Rows live in `debt_planned_extras`:
+  - `household_id`, `debt_id` (nullable), `month` (the first of the month), `amount` (positive,
+    `NUMERIC(19,4)`), `note` (optional), `version`;
+  - foreign keys are composite on `(id, household_id)`;
+  - deleting a debt deletes its rows (cascade);
+  - several rows may share a month, and they add up.
+- Currency: a debt's row is in that debt's currency. A *Let the plan decide* row is in the base
+  currency.
+- `debt_payments` gains two nullable columns:
+  - `planned_extra_id`, with `ON DELETE SET NULL (planned_extra_id)` in the column-list form;
+  - `planned_extra_part`: how much of the payment fulfils the planned extra. It is positive and no
+    more than the payment amount.
+- The server refuses a link (`422`) when:
+  - the payment's month is not the row's month;
+  - the row names a different debt (a *Let the plan decide* row accepts any debt in the plan in
+    its currency);
+  - the parts linked to one row would sum above its amount.
+- Creating a row for a month before the current one is `422`. Rows that are already past stay,
+  as history.
+
+**How the plan uses it**
+
+The projection keeps starting from today's balance.
+
+- **Past months** are ignored: the logged payments already moved the balance.
+- **The current month** counts `max(0, amount − Σ linked parts)`. That is what prevents counting
+  a planned extra and a logged payment twice.
+- **Future months** count the whole amount.
+- **A debt's row** is added to that debt's payment in its month. Anything beyond the balance rolls
+  to the next rung that takes roll-over, like freed money. If the debt has cleared by then, the
+  whole amount rolls on.
+- **A *Let the plan decide* row** joins the month's pool with the plan's extra and goes to the top
+  rung, with overflow rolling down. The target is derived on read, never stored, and is shown as
+  *"Let the plan decide (Visa now)"*.
+- **Archived debts** don't count their rows until they are unarchived.
+- **No rung left to take it:** the row is not committed, and the plan says *"not needed"*.
+- **Everything follows from that one projection:** payoff dates, interest saved, *Balance to zero*,
+  the schedule (a new planned-extra column) and the roll-over sentences.
+- Adding, changing or deleting a row writes a plan snapshot.
+  - #73's `PLAN_CHANGED` milestones stay limited to a change of strategy or monthly total.
+  - A snapshot that only reflects planned extras adds no marker.
+
+**Budget** (extends ADR-0052 and ADR-0049)
+
+- Each planned extra in the viewed month is its own row under Debt payments, in
+  `breakdown.debtPayments.plannedExtras[]`: `{ id, debtId|null, debtName|null, target, amount,
+  counted }`.
+- `counted` is the part the plan can spend, and it is the only part counted.
+  - It is counted in `debtPayments`, `committed` and `left`, whether paid yet or not, because
+    logging a payment never moves What's left.
+  - Base currency only, the same rule the plan's extra follows.
+  - Other months are unaffected.
+- An older phone shows the new totals without the new row.
+
+**Logging a payment, and Pay extra**
+
+- When the debt has an unpaid planned extra in the payment's month (its own, or a *Let the plan
+  decide* row whose derived target is this debt), the log form shows *"This includes December's
+  planned extra"*.
+  - The part is pre-filled with what's left of the planned extra, capped at the payment, and can
+    be edited.
+  - The request carries optional `plannedExtraId` and `plannedExtraPart`.
+- Deleting a payment returns its part to unpaid. Deleting a planned extra keeps its payments and
+  clears their link.
+- **Pay extra** is a quick action on the debt page and on each debt row of the plan, on the web and
+  the phone.
+  - It opens the same log-a-payment form, titled *"Pay extra on Visa"*, with the amount empty.
+  - It writes the same `DebtPayment`; no new table or column.
+  - With a planned extra in the month, the link is pre-filled as above.
+
+**#73's Paid each month**
+
+- Each row gains an optional `plannedExtra`: the sum of linked `planned_extra_part` in that month.
+- The table shows it as *"of which planned extra"* when it is non-zero.
+- This replaces the split between minimum and extra that #73 deferred.
+- Payments logged before this release have no link, so they show the total only.
+
+**Screens (web and phone)**
+
+1. **Debt page, Planned extra payments** card (on the Payments tab, beside Kept balances):
+   - each row is *"Dec 2026 · $2,000.00"*, then *Not paid yet*, *Paid $1,500.00 of $2,000.00* or
+     *Paid*; past rows are shown as history;
+   - add, edit and delete, with a month picker that starts at the current month;
+   - a warning when the amount is more than the debt will owe: *"Visa is paid off with $340.00 to
+     spare; that goes to Amex."*
+2. **Budget page:** *Add a planned extra debt payment* for the viewed month, when it is the current
+   month or a later one. It asks for a debt, with *Let the plan decide (Visa now)* listed first,
+   and an amount.
+3. **Debt plan page:**
+   - the chart dips in those months;
+   - the schedule has a planned-extra column;
+   - an *Upcoming planned extras* list sits under the chart.
+4. **Log a payment / Pay extra:** as described above.
+
+A VIEWER reads everything and writes nothing.
+
+**API (grows only)**
+
+- `GET` / `POST` `/api/debt-plan/planned-extras`, with `?debtId=&month=&from=` filters. `PATCH` and
+  `DELETE` `/api/debt-plan/planned-extras/{id}`.
+  - Household-scoped; members write.
+  - Each row carries its `paid` and `remaining` and the derived `target` (`{debtId, name}` or null
+    with a reason).
+- The payment request gains optional `plannedExtraId` and `plannedExtraPart`, and the payment
+  response gains the same two fields.
+- Plan, period summary and history responses gain only optional fields.
+- Upgrade: V50 is additive. No plan, date or What's left moves until somebody adds a planned extra.
+
+**Edge cases:** more than the remaining balance; a past month; an archived or deleted debt; a debt
+paid off before the month; several rows in one month for the same debt or for different debts; a
+payment deleted; a planned extra deleted; no rung left. Each behaves as the issue's edge-case table
+says.
+
+**Tests:**
+
+- The December $2,000 example moves the payoff date, interest saved and the chart in December
+  only, and every other month's figures stay identical to the cent.
+- Current month: a partly paid row counts only what's left, and a payment plus the planned extra
+  is never counted twice.
+- Overflow past payoff rolls to the next rung. *Let the plan decide* follows avalanche and snowball.
+- Budget row and totals: only the viewed month changes, and only the counted part counts.
+- Link refusals.
+- Isolation, VIEWER, CSRF, and an upgrade IT on demo data proving nothing moves.
+
 ### Payments
 
 **A `DebtPayment` is a plan record, not a transaction.** ADR-0025's reasoning carries over

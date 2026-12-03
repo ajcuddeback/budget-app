@@ -81,3 +81,4 @@ in `memory/gotchas.md`. Reach for an ADR when the _reasoning_ is what needs pres
 | [0054](0054-releases-are-tagged-by-ci-when-the-owner-merges-a-version-bump.md) | Releases are tagged by CI when the owner merges a version bump | Accepted      | 2026-12-01 |
 | [0055](0055-net-worth-history-is-rebuilt-from-the-data-and-stored-only-as-a-cache.md) | Net worth history is rebuilt from the data and stored only as a cache | Accepted      | 2026-12-02 |
 | [0056](0056-bill-amounts-and-debt-terms-are-effective-dated.md) | Bill amounts and debt terms are effective-dated | Accepted      | 2026-12-02 |
+| [0057](0057-planned-extra-payments-are-month-rows-the-projection-reads.md) | Planned extra payments are month rows the projection reads | Accepted      | 2026-12-03 |
