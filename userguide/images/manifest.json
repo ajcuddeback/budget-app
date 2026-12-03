@@ -569,6 +569,42 @@
     "viewport": "1280x720"
   },
   {
+    "name": "change-a-bill-or-debt-from-a-date--bill-amount-history",
+    "file": "userguide/images/change-a-bill-or-debt-from-a-date--bill-amount-history.png",
+    "guide": "change-a-bill-or-debt-from-a-date",
+    "caption": "The foot of the Edit bill window: Amount history lists a change from Jul 1, 2026 ($110.00 to $120.00) with a Remove button, and the start below it.",
+    "capturedAt": "2026-12-03",
+    "commit": "67feafb",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "change-a-bill-or-debt-from-a-date--bill-from-when",
+    "file": "userguide/images/change-a-bill-or-debt-from-a-date--bill-from-when.png",
+    "guide": "change-a-bill-or-debt-from-a-date",
+    "caption": "The Edit bill window after the amount was changed to 130: a From when? date box has appeared, set to 1 September 2026.",
+    "capturedAt": "2026-12-03",
+    "commit": "67feafb",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "change-a-bill-or-debt-from-a-date--debt-changes-over-time",
+    "file": "userguide/images/change-a-bill-or-debt-from-a-date--debt-changes-over-time.png",
+    "guide": "change-a-bill-or-debt-from-a-date",
+    "caption": "The Terms tab of the Mortgage: Changes over time lists an escrow change from January 2027 with a Remove button, and the start below it.",
+    "capturedAt": "2026-12-03",
+    "commit": "67feafb",
+    "viewport": "1280x720"
+  },
+  {
+    "name": "change-a-bill-or-debt-from-a-date--debt-from-which-month",
+    "file": "userguide/images/change-a-bill-or-debt-from-a-date--debt-from-which-month.png",
+    "guide": "change-a-bill-or-debt-from-a-date",
+    "caption": "The Edit terms window after the escrow was changed to 700: a From which month? box has appeared, set to February 2027.",
+    "capturedAt": "2026-12-03",
+    "commit": "67feafb",
+    "viewport": "1280x720"
+  },
+  {
     "name": "change-what-you-set-aside--change-button",
     "file": "userguide/images/change-what-you-set-aside--change-button.png",
     "guide": "change-what-you-set-aside",

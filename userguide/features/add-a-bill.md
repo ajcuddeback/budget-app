@@ -143,6 +143,9 @@ Anything you've already recorded against a date stays with that date — even a 
 now starts. That row is kept, still counts, and says **Recorded before it starts on** the date
 **· kept**.
 
+Change the amount and Budget Owl asks **From when?** Earlier dates keep the old amount. See
+[Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md).
+
 ## Retiring a bill you've stopped paying
 
 1. Select **Retire** on the bill.
@@ -188,5 +191,6 @@ Your role is **Viewer**. Ask an owner or a member of your household to add it.
 ## Related
 
 - [Mark a bill paid](mark-a-bill-paid.md)
+- [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md)
 - [See what's left this month](see-whats-left-this-month.md)
 - [Set up an envelope](set-up-an-envelope.md) — for spending with no fixed date

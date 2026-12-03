@@ -148,6 +148,10 @@ The same window has a few boxes you can leave empty:
 - **Don't roll money onto this debt**: the debt keeps its own payment, and money freed by other
   debts goes to the next one instead.
 
+Change the rate, the minimum, the escrow or your own extra, and the window asks **From which
+month?** Earlier months keep the terms they had, which is how you record a refinance or an escrow
+rise. See [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md).
+
 ## Things that can go wrong
 
 **"I don't know the rate."**
@@ -169,6 +173,7 @@ Your role is **Viewer**. You can read the whole plan, and an owner or member add
 ## Related
 
 - [Choose how to clear your debts](choose-how-to-clear-your-debts.md)
+- [Change a bill or debt from a date](change-a-bill-or-debt-from-a-date.md)
 - [Log a payment against a debt](log-a-debt-payment.md)
 - [Confirm what you owe](confirm-what-you-owe.md)
 - [See what's left this month](see-whats-left-this-month.md)
