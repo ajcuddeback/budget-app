@@ -27,7 +27,6 @@ a build from between two releases: version 0.2.0 plus the changes made since, up
 - **Net worth over time.** The Net worth page shows a line of your net worth by day (3 months, 1 year or All), and Home's net worth card a small one-year line. Past days are rebuilt from your data, so importing old statements or backdating a transaction corrects the line within minutes. An older server simply hides the chart. (#69)
 - A debt's page is now tabs: **Overview**, **Payments**, **Schedule** and **Terms**, under a header that always shows what you owe and when it's gone. The same on the web and the phone; the tab you pick is kept as you step between debts. (#59)
 - Much less text on the screens. Hints are one short line, and the explanations of how a figure is worked out sit behind a small ⓘ button ("How is this worked out?") on the web and the phone. "Solved" now reads "Estimated". (#60)
-- Developer rule: money that moves, moves an account. CLAUDE.md now requires every action that says money moved to record the matching transaction and to test the account balance (#87, #88, #89).
 
 ### Fixed
 
