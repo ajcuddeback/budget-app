@@ -26,14 +26,29 @@
     @if (lines().length === 0) {
       <p class="card-note">{{ 'assets.history.empty' | t }}</p>
     } @else {
-      <app-line-chart
-        [series]="lines()"
-        [label]="'assets.history.heading' | t"
-        chartId="metal-history"
-        scale="fit"
-        [yFormat]="yFormat"
-      />
-      <p class="card-note" data-testid="metal-history-meta">
+      <div class="panels">
+        @for (panel of panels(); track panel.line.id) {
+          <section [attr.aria-labelledby]="'metal-panel-' + panel.line.id">
+            <header class="panel-head">
+              <h3 class="panel-name" [id]="'metal-panel-' + panel.line.id">
+                {{ panel.line.name }}
+              </h3>
+              <span class="panel-now">{{ money(panel.now) }}</span>
+              @if (panel.change !== null) {
+                <span class="panel-change">{{ move(panel.change) }}</span>
+              }
+            </header>
+            <app-line-chart
+              [series]="panel.series"
+              [label]="'assets.history.chartLabel' | t: { metal: panel.line.name }"
+              [chartId]="'metal-history-' + panel.line.id"
+              scale="fit"
+              [yFormat]="yFormat"
+            />
+          </section>
+        }
+      </div>
+      <p class="card-note meta" data-testid="metal-history-meta">
         {{ resolutionKey()! | t }} · {{ 'assets.history.currency' | t: { currency: h.currency } }}
       </p>
       @if (!h.livePrices) {

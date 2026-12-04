@@ -31,7 +31,9 @@ test.describe('metals over time, as an owner', () => {
 
         await expect(page.getByRole('heading', { name: 'Metals over time' })).toBeVisible();
         await expect(page.getByRole('button', { name: '1 month' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(page.getByRole('img', { name: 'Metals over time' })).toBeVisible();
+        await expect(page.getByRole('img', { name: 'Gold value over time' })).toBeVisible();
+        await expect(page.getByRole('img', { name: 'Silver value over time' })).toBeVisible();
+        await expect(page.getByRole('region', { name: 'Gold', exact: true })).toBeVisible();
         await expect(page.locator('app-line-chart polyline')).toHaveCount(2);
         await expect(page.getByTestId('metal-history-meta')).toHaveText(/Every price update · Values in USD/);
         const table = page.getByRole('table', { name: 'Metals over time' });

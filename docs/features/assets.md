@@ -332,8 +332,8 @@ may rely on these routes only once the server has them. `deploy/upgrade.sh` back
 ### As built (web, #80)
 
 - **Metals over time** card at the foot of `/assets`, shown only when a metal is held (`app-metal-history`,
-  `MetalHistoryService`). One `app-line-chart` line per series, fitted scale, told apart by weight and dash as
-  well as colour. Range switch 1 week to All (default 1 month). Beneath: the resolution and currency in one
+  `MetalHistoryService`). Small multiples: one `app-line-chart` per metal held, each on its own fitted scale (one shared scale
+  flattened the cheaper metals), headed by the metal's name, value now and change over the range; stacked on a phone. Range switch 1 week to All (default 1 month). Beneath: the resolution and currency in one
   muted line, a one-line note when `livePrices` is false, and a table of each metal's value now and change over
   the range, with a total. The change is last point less first, and the total is the sum of the changes
   (display arithmetic on the server's strings). A metal with no stored price reads *No price yet*; no series at

@@ -53,6 +53,13 @@ describe('MetalHistoryComponent', () => {
     const { root } = await render(HISTORY);
 
     expect(root.querySelectorAll('polyline.chart-line')).toHaveLength(2);
+    // Small multiples: a chart each, on its own scale, headed by name, value now and change.
+    expect(root.querySelectorAll('app-line-chart')).toHaveLength(2);
+    const heads = Array.from(root.querySelectorAll('.panel-head')).map((head) =>
+      head.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(heads).toEqual(['Gold $5,511.58+$111.48', 'Silver $571.83-$8.17']);
+    expect(root.querySelector('svg')?.getAttribute('aria-label')).toBe('Gold value over time');
     const rows = Array.from(root.querySelectorAll('tbody tr')).map((row) => row.textContent);
     expect(rows[0]).toContain('Gold');
     expect(rows[0]).toContain('$5,511.58');

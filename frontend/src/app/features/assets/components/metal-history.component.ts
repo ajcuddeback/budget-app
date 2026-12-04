@@ -60,6 +60,35 @@ const LINE: Readonly<Record<Metal, { role: ChartSeries['role']; tone?: 'accent' 
       margin-block: var(--space-3);
     }
 
+    .panels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+      gap: var(--space-6);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-3);
+      margin-block-end: var(--space-2);
+    }
+
+    .panel-name {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+
+    .panel-now {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-change {
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     .history-table {
       inline-size: 100%;
       border-collapse: collapse;
@@ -144,6 +173,14 @@ export class MetalHistoryComponent {
         };
       });
   });
+
+  /** Small multiples: one chart per metal, each on its own scale, so none is flattened by another. */
+  protected readonly panels = computed(() =>
+    this.lines().map((line) => {
+      const row = this.figures().rows.find((candidate) => candidate.metal === line.id);
+      return { line, series: [line], now: row?.now ?? null, change: row?.change ?? null };
+    }),
+  );
 
   protected readonly yFormat = (amount: string): string =>
     this.i18n.formatMoney(amount, this.history()?.currency ?? '');
