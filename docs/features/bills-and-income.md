@@ -809,3 +809,29 @@ as **Retire** with **Restore** beside the retired list; deleting is separate, de
   messages in `en.json`; the shared `currency-mismatch` text was made neutral.
 - Checked by `paycheck-dialog.component.spec.ts`, the page specs, and
   `tools/ui/specs/app/paycheck-deposit.spec.ts` (both viewports, both themes).
+
+**As built (phone, #87)**
+
+Same behaviour and wording as the web, from the same keys (`bills.income.addToAccount`,
+`bills.income.inAccount`, the four new error keys). Needs the server upgraded first; against an
+older server every new field is simply absent and the request is as it was.
+
+- `Paycheck` reads `transactionId` and `recordedTransaction` leniently. `ReceivePaycheckSheet`
+  takes `accountName`; with one it shows an *Add to {account}* checkbox, ticked for a new receipt,
+  and sends `recordDeposit` true or false (`receiveBody`). With no account, or a received paycheck
+  linked to a transaction it did not record (`Paycheck.linkedElsewhere`), no box shows and the
+  field is left out. A received row has no *Received* button, so the sheet only opens on an
+  unreceived paycheck today; the linked rule is kept for parity and covered at the model.
+- The weekly check-in's *Mark received* reads the source (`GET /api/income/{id}?period=`,
+  `readIncomeSource`) for its own `accountName`: the line's account is the matched hint's. A failed
+  or 404 read means no box and no `recordDeposit`.
+- A received row with `recordedTransaction` reads *In {account}* under its date and figure.
+- Errors resolve by code through the generated lookup, so `no-account`, `one-or-the-other`,
+  `income-deposit-linked` and `transaction-recorded-by-income` need no screen code.
+- Checked by `bills_screen_test.dart` (ticked, unticked, no account, the note, no note when only
+  linked), `check_in_test.dart` (the source's account, none, older server),
+  `bills_requests_test.dart` (body, older-server parse), and the goldens
+  `bills-paycheck-receive-sheet` and `bills-paycheck-recorded`, light and dark. The recordings
+  predate `recordDeposit`, so those tests answer the PUT by hand (`intercept`) and the check-in's
+  source read through `FixtureServer.incomeSource`; regenerate with `DemoFixtureIT` when the
+  fixtures are next refreshed.

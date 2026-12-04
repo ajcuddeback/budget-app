@@ -213,8 +213,7 @@ void main() {
 
       expect(
         find.text(
-          'Those accounts are in different currencies. Choose an account in the same '
-          'currency; no exchange rate is guessed.',
+          "The currencies don't match, so nothing was saved. No exchange rate is guessed.",
           skipOffstage: false,
         ),
         findsOneWidget,

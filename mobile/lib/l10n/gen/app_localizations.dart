@@ -1880,6 +1880,12 @@ abstract class AppLocalizations {
   /// **'Add an income source'**
   String get bills_income_addTitle;
 
+  /// Web en.json "bills.income.addToAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {account}'**
+  String bills_income_addToAccount(String account);
+
   /// Web en.json "bills.income.amount".
   ///
   /// In en, this message translates to:
@@ -2023,6 +2029,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The plan counts the fewest hours until a paycheck arrives, then what really arrived.'**
   String get bills_income_hoursHint;
+
+  /// Web en.json "bills.income.inAccount".
+  ///
+  /// In en, this message translates to:
+  /// **'In {account}'**
+  String bills_income_inAccount(String account);
 
   /// Web en.json "bills.income.maxHours".
   ///
@@ -8774,6 +8786,12 @@ abstract class AppLocalizations {
   /// **'That file has more than 10,000 transactions, the most Budget Owl reads at once. Export a shorter date range and import it in parts.'**
   String get error_import_too_many_rows;
 
+  /// Web en.json "error.income-deposit-linked".
+  ///
+  /// In en, this message translates to:
+  /// **'This paycheck\'s deposit is linked elsewhere. Undo the paycheck, then mark it received again.'**
+  String get error_income_deposit_linked;
+
   /// Web en.json "error.income-name-taken".
   ///
   /// In en, this message translates to:
@@ -9050,6 +9068,12 @@ abstract class AppLocalizations {
   /// **'A bill payment recorded this transaction, so it already counts as that bill. It can\'t go in an envelope as well.'**
   String get error_transaction_recorded_by_bill;
 
+  /// Web en.json "error.transaction-recorded-by-income".
+  ///
+  /// In en, this message translates to:
+  /// **'A paycheck recorded this deposit, so it already counts as that paycheck. It can\'t be linked to anything else.'**
+  String get error_transaction_recorded_by_income;
+
   /// Web en.json "error.transfer-leg-in-envelope".
   ///
   /// In en, this message translates to:
@@ -9107,7 +9131,7 @@ abstract class AppLocalizations {
   /// Web en.json "error.validation-failed.currency-mismatch".
   ///
   /// In en, this message translates to:
-  /// **'Those accounts are in different currencies. Choose an account in the same currency; no exchange rate is guessed.'**
+  /// **'The currencies don\'t match, so nothing was saved. No exchange rate is guessed.'**
   String get error_validation_failed_currency_mismatch;
 
   /// Web en.json "error.validation-failed.duplicate-card".
@@ -9128,6 +9152,12 @@ abstract class AppLocalizations {
   /// **'The ticked items come to more than the amount.'**
   String get error_validation_failed_items_exceed_amount;
 
+  /// Web en.json "error.validation-failed.no-account".
+  ///
+  /// In en, this message translates to:
+  /// **'This income has no account to add the deposit to. Untick the box, or set an account first.'**
+  String get error_validation_failed_no_account;
+
   /// Web en.json "error.validation-failed.not-a-card".
   ///
   /// In en, this message translates to:
@@ -9139,6 +9169,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That isn\'t spending on this card.'**
   String get error_validation_failed_not_a_card_item;
+
+  /// Web en.json "error.validation-failed.one-or-the-other".
+  ///
+  /// In en, this message translates to:
+  /// **'Add the deposit or link a transaction, not both.'**
+  String get error_validation_failed_one_or_the_other;
 
   /// Web en.json "error.validation-failed.pay-the-card".
   ///

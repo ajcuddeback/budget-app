@@ -128,6 +128,11 @@ final class FixtureServer implements HttpClientAdapter {
   /// was, and is not counted as a miss.
   HistoryAnswer Function(String method, String accountId, String? ruleId, Object? body)? cardRules;
 
+  /// `GET /api/income/{id}?period=` (#87), **written by hand**: the check-in recordings predate the
+  /// phone reading a source to find its account. Called with the id. Unset, it answers 404 as a
+  /// release-behind server does, which is not counted as a miss, and the sheet offers no deposit.
+  HistoryAnswer Function(String id)? incomeSource;
+
   /// A test's own answer to any one request, taken before the recordings: for a body the backend's
   /// generator has never recorded (a dated change, #61), so the test can still read what was sent.
   /// Returns null to leave the request to the recordings. An answer is counted in [served] and its
@@ -289,7 +294,13 @@ final class FixtureServer implements HttpClientAdapter {
         segments[0] == 'api' &&
         (segments[1] == 'bills' || segments[1] == 'debts') &&
         segments[3] == 'terms';
-    if (isCardRules) {
+    if (method == 'GET' &&
+        segments.length == 3 &&
+        segments[0] == 'api' &&
+        segments[1] == 'income') {
+      final shape = incomeSource;
+      serve = () => shape?.call(segments[2]);
+    } else if (isCardRules) {
       final shape = cardRules;
       serve = () =>
           shape?.call(method, segments[2], segments.length == 5 ? segments[4] : null, body);

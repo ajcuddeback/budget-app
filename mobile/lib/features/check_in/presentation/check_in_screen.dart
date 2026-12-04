@@ -8,6 +8,7 @@ import 'package:budget_owl/core/session/session.dart';
 import 'package:budget_owl/core/theme/app_theme.dart';
 import 'package:budget_owl/core/theme/tokens.dart';
 import 'package:budget_owl/features/accounts/presentation/pay_a_card_sheet.dart';
+import 'package:budget_owl/features/bills/data/bills_repository.dart';
 import 'package:budget_owl/features/bills/domain/bill.dart';
 import 'package:budget_owl/features/bills/presentation/paycheck_sheet.dart';
 import 'package:budget_owl/features/categories/data/categories.dart';
@@ -20,6 +21,7 @@ import 'package:budget_owl/features/check_in/presentation/check_in_text.dart';
 import 'package:budget_owl/shared/widgets/plan_widgets.dart' show openSheet;
 import 'package:budget_owl/shared/widgets/screen.dart';
 import 'package:budget_owl/shared/widgets/status.dart';
+import 'package:budget_owl/shared/year_month.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -271,9 +273,17 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen> implements CheckI
       _notice = null;
       _actionError = null;
     });
+    // The source's own account, not the matched hint's; unreadable means no deposit is offered.
+    final source = await readIncomeSource(
+      ref.read(apiClientProvider),
+      line.incomeSourceId,
+      YearMonth.of(line.expectedDate),
+    );
+    if (!mounted) return;
     final said = await openSheet(
       context,
       ReceivePaycheckSheet(
+        accountName: source?.accountName,
         name: line.name,
         currency: line.expected.currency,
         paycheck: Paycheck(

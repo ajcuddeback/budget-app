@@ -377,6 +377,47 @@ void main() {
       );
     });
 
+    test('recordDeposit is sent as chosen and left out when no choice was offered (#87)', () {
+      expect(receiveBody('1812.40', recordDeposit: true), {
+        'receivedAmount': '1812.40',
+        'recordDeposit': true,
+      });
+      expect(receiveBody('1812.40', recordDeposit: false), {
+        'receivedAmount': '1812.40',
+        'recordDeposit': false,
+      });
+      expect(receiveBody('1812.40').containsKey('recordDeposit'), isFalse);
+    });
+
+    test('a paycheck from an older server reads as nothing recorded, nothing linked', () {
+      final old = Paycheck.fromJson({
+        'incomeSourceId': 'inc-0001',
+        'payDate': '2026-08-14',
+        'plannedAmount': '1850.0000',
+        'received': true,
+        'receivedAmount': '1850.0000',
+      });
+      expect(old.recordedTransaction, isFalse);
+      expect(old.transactionId, isNull);
+      expect(old.linkedElsewhere, isFalse);
+    });
+
+    test('a received paycheck linked to a deposit it did not record is linkedElsewhere', () {
+      Paycheck with_({required bool recorded, String? txn = 'txn-1', bool received = true}) =>
+          Paycheck.fromJson({
+            'incomeSourceId': 'inc-0001',
+            'payDate': '2026-08-14',
+            'plannedAmount': '1850.0000',
+            'received': received,
+            'transactionId': txn,
+            'recordedTransaction': recorded,
+          });
+      expect(with_(recorded: false).linkedElsewhere, isTrue);
+      expect(with_(recorded: true).linkedElsewhere, isFalse);
+      expect(with_(recorded: false, txn: null).linkedElsewhere, isFalse);
+      expect(with_(recorded: false, received: false).linkedElsewhere, isFalse);
+    });
+
     test('retiring with its last day, and restoring', () {
       expect(
         retireIncomePatch(income('income-edited', 'inc-0002').version, CalendarDate(2026, 8, 1)),

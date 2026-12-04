@@ -2,6 +2,7 @@ import 'package:budget_owl/core/cache/cached_resource.dart';
 import 'package:budget_owl/core/config/environment.dart';
 import 'package:budget_owl/core/dates/calendar_date.dart';
 import 'package:budget_owl/core/errors/app_error.dart';
+import 'package:budget_owl/core/http/api_client.dart';
 import 'package:budget_owl/core/http/reachability.dart';
 import 'package:budget_owl/core/json/json.dart';
 import 'package:budget_owl/core/session/session.dart';
@@ -72,6 +73,23 @@ final class IncomeResource extends CachedResource<IncomeList> {
 
 final incomeProvider = NotifierProvider.autoDispose
     .family<IncomeResource, Snapshot<IncomeList>, YearMonth>(IncomeResource.new);
+
+/// `GET /api/income/{id}?period=` — one source, for the account the weekly check-in's *Mark
+/// received* would deposit into: the check-in line's account is the matched hint's, not the
+/// source's (#87). Null when it cannot be read (offline, an older server): the sheet then offers no
+/// deposit choice and the request leaves `recordDeposit` out, as before.
+Future<IncomeSource?> readIncomeSource(ApiClient? api, String id, YearMonth period) async {
+  if (api == null) return null;
+  try {
+    final json = await api.getJson(
+      '/api/income/${Uri.encodeComponent(id)}',
+      query: {'period': period.wire},
+    );
+    return IncomeSource.fromJson(json);
+  } on Object {
+    return null;
+  }
+}
 
 /// `GET /api/periods/{period}/summary` — **one** request for the headline, so it cannot disagree
 /// with the blocks beneath it. The subtraction is the server's; this client only shows it.
@@ -206,8 +224,17 @@ final class BillsWriter {
   Future<void> deleteIncome(IncomeSource source) => _write('DELETE', _income(source.id));
 
   /// Marks one paycheck received with what arrived, addressed by its pay date (ADR-0044).
-  Future<void> receive(String sourceId, CalendarDate payDate, String receivedAmount) =>
-      _write('PUT', _paycheck(sourceId, payDate), receiveBody(receivedAmount));
+  /// [recordDeposit] null leaves the field out: no choice was offered (#87).
+  Future<void> receive(
+    String sourceId,
+    CalendarDate payDate,
+    String receivedAmount, {
+    bool? recordDeposit,
+  }) => _write(
+    'PUT',
+    _paycheck(sourceId, payDate),
+    receiveBody(receivedAmount, recordDeposit: recordDeposit),
+  );
 
   /// Undo: the paycheck counts its plan figure again.
   Future<void> undoReceipt(String sourceId, CalendarDate payDate) =>

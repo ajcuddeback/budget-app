@@ -320,9 +320,12 @@ Map<String, Object?> retireIncomePatch(int version, CalendarDate endDate) => {
 };
 
 /// Marking a paycheck received. **No version**, as for an occurrence: the same statement twice is
-/// the same statement.
-Map<String, Object?> receiveBody(String receivedAmount) => {
+/// the same statement. [recordDeposit] (#87) is sent as chosen, and left out (null) when the
+/// sheet offered no choice, so an older server and a source with no account see what they always
+/// did.
+Map<String, Object?> receiveBody(String receivedAmount, {bool? recordDeposit}) => {
   'receivedAmount': receivedAmount.trim(),
+  'recordDeposit': ?recordDeposit,
 };
 
 /// Retiring or restoring: the version and the flag, nothing else.

@@ -1037,6 +1037,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bills_income_addTitle => 'Add an income source';
 
   @override
+  String bills_income_addToAccount(String account) {
+    return 'Add to $account';
+  }
+
+  @override
   String get bills_income_amount => 'Amount each time';
 
   @override
@@ -1122,6 +1127,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bills_income_hoursHint =>
       'The plan counts the fewest hours until a paycheck arrives, then what really arrived.';
+
+  @override
+  String bills_income_inAccount(String account) {
+    return 'In $account';
+  }
 
   @override
   String get bills_income_maxHours => 'Most';
@@ -5324,6 +5334,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That file has more than 10,000 transactions, the most Budget Owl reads at once. Export a shorter date range and import it in parts.';
 
   @override
+  String get error_income_deposit_linked =>
+      'This paycheck\'s deposit is linked elsewhere. Undo the paycheck, then mark it received again.';
+
+  @override
   String get error_income_name_taken => 'You already have an income source with that name.';
 
   @override
@@ -5504,6 +5518,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A bill payment recorded this transaction, so it already counts as that bill. It can\'t go in an envelope as well.';
 
   @override
+  String get error_transaction_recorded_by_income =>
+      'A paycheck recorded this deposit, so it already counts as that paycheck. It can\'t be linked to anything else.';
+
+  @override
   String get error_transfer_leg_in_envelope =>
       'One of these rows is logged against an envelope. Moving money between your own accounts isn\'t spending, so take it out of the envelope first, then pair the rows.';
 
@@ -5539,7 +5557,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_validation_failed_currency_mismatch =>
-      'Those accounts are in different currencies. Choose an account in the same currency; no exchange rate is guessed.';
+      'The currencies don\'t match, so nothing was saved. No exchange rate is guessed.';
 
   @override
   String get error_validation_failed_duplicate_card =>
@@ -5554,11 +5572,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'The ticked items come to more than the amount.';
 
   @override
+  String get error_validation_failed_no_account =>
+      'This income has no account to add the deposit to. Untick the box, or set an account first.';
+
+  @override
   String get error_validation_failed_not_a_card =>
       'That account isn\'t a credit card. Only a card has a limit, a statement day, a due day and an APR, and only a card can be paid this way.';
 
   @override
   String get error_validation_failed_not_a_card_item => 'That isn\'t spending on this card.';
+
+  @override
+  String get error_validation_failed_one_or_the_other =>
+      'Add the deposit or link a transaction, not both.';
 
   @override
   String get error_validation_failed_pay_the_card =>

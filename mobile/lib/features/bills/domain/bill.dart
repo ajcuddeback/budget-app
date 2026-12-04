@@ -462,6 +462,8 @@ final class Paycheck {
     required this.plannedAmount,
     required this.received,
     this.receivedAmount,
+    this.transactionId,
+    this.recordedTransaction = false,
   });
 
   factory Paycheck.fromJson(JsonMap json) => Paycheck(
@@ -470,6 +472,9 @@ final class Paycheck {
     plannedAmount: json.amount('plannedAmount'),
     receivedAmount: json.amountOrNull('receivedAmount'),
     received: json.boolean('received'),
+    // Both absent from a server older than #87: read as none, so nothing new is offered or shown.
+    transactionId: json.stringOrNull('transactionId'),
+    recordedTransaction: json.booleanOr('recordedTransaction', fallback: false),
   );
 
   final String incomeSourceId;
@@ -481,6 +486,16 @@ final class Paycheck {
   final String plannedAmount;
   final String? receivedAmount;
   final bool received;
+
+  /// The deposit this paycheck is linked to, if any (#87).
+  final String? transactionId;
+
+  /// True when marking it received wrote that deposit: undoing it deletes it.
+  final bool recordedTransaction;
+
+  /// Received and linked to a transaction it did not record: not this paycheck's to move, so the
+  /// server would refuse a change (`income-deposit-linked`) and the sheet offers no choice.
+  bool get linkedElsewhere => received && transactionId != null && !recordedTransaction;
 
   /// Both figures are worth showing only when what arrived differs from the plan.
   bool get showsBothFigures =>

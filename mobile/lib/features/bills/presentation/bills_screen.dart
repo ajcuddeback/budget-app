@@ -267,6 +267,7 @@ class _BillsScreenState extends ConsumerState<BillsScreen> {
                       name: source.name,
                       currency: source.currency,
                       paycheck: paycheck,
+                      accountName: source.accountName,
                     ),
                   ),
                   onUndo: (source, paycheck) => _run(
@@ -797,6 +798,13 @@ class _PaycheckRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: SpaceTokens.s1),
+            if (p.recordedTransaction && source.accountName != null) ...[
+              Text(
+                l.bills_income_inAccount(source.accountName!),
+                style: text.bodySmall?.copyWith(color: c.muted),
+              ),
+              const SizedBox(height: SpaceTokens.s1),
+            ],
             Wrap(
               spacing: SpaceTokens.s2,
               runSpacing: SpaceTokens.s1,

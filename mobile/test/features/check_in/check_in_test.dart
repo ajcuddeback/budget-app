@@ -35,6 +35,18 @@ void main() {
     return server;
   }
 
+  /// [openCheckIn] for a server the test has already set up by hand.
+  Future<void> openCheckInOn(WidgetTester tester, FixtureServer server) async {
+    final phone = TestPhone(server: server)
+      ..signedIn('owner')
+      ..now = DateTime.utc(2026, 8, 21, 12);
+    await pumpApp(tester, phone);
+    await tester.tap(find.text('More'));
+    await settle(tester);
+    await tester.tap(find.text('Check-in'));
+    await settle(tester);
+  }
+
   Future<void> tapText(WidgetTester tester, String text) =>
       tapVisible(tester, find.text(text).last);
 
@@ -154,6 +166,67 @@ void main() {
       expect(server.served.last, 'GET /api/check-ins/current');
       expect(find.text('Paycheck received'), findsOneWidget);
       expect(find.text('Mark received'), findsNothing);
+    });
+
+    testWidgets("Mark received offers the source's own account, read from the source (#87)", (
+      tester,
+    ) async {
+      final server = FixtureServer.load('check-in', state: 'prepaid');
+      final asked = <String>[];
+      server.incomeSource = (id) {
+        asked.add(id);
+        return (status: 200, body: _northwind(accountName: 'Everyday Checking'));
+      };
+      server.intercept = (method, uri, body) {
+        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+        server.state = 'received';
+        return (status: 200, body: <String, Object?>{'sent': body});
+      };
+      await openCheckInOn(tester, server);
+
+      await tapText(tester, 'Mark received');
+      expect(asked, ['income-northwind-systems']);
+      expect(find.text('Add to Everyday Checking'), findsOneWidget);
+      expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value, isTrue);
+      await tester.tap(find.text('Add to Everyday Checking'));
+      await settle(tester);
+      await tapText(tester, 'Received');
+
+      expect(server.handBodies.last, {'receivedAmount': '2620', 'recordDeposit': false});
+    });
+
+    testWidgets('Mark received on a source with no account offers no box', (tester) async {
+      final server = FixtureServer.load('check-in', state: 'prepaid')
+        ..incomeSource = ((_) => (status: 200, body: _northwind(accountName: null)))
+        ..intercept = (method, uri, body) {
+          if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+          return (status: 200, body: <String, Object?>{});
+        };
+      await openCheckInOn(tester, server);
+
+      await tapText(tester, 'Mark received');
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tapText(tester, 'Received');
+
+      expect(server.handBodies.last, {'receivedAmount': '2620'});
+    });
+
+    testWidgets('an older server cannot be asked for the source: no box, same request', (
+      tester,
+    ) async {
+      final server = FixtureServer.load('check-in', state: 'prepaid');
+      server.intercept = (method, uri, body) {
+        if (method != 'PUT' || !uri.path.contains('/paychecks/')) return null;
+        server.state = 'received';
+        return (status: 200, body: <String, Object?>{});
+      };
+      await openCheckInOn(tester, server);
+
+      await tapText(tester, 'Mark received');
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tapText(tester, 'Received');
+
+      expect(server.handBodies.last, {'receivedAmount': '2620'});
     });
 
     testWidgets('a category from the sheet, then "always file" replaces it at its version', (
@@ -373,3 +446,18 @@ void main() {
     }
   });
 }
+
+/// `GET /api/income/{id}` as the server answers it: only what the phone reads is filled in.
+Map<String, Object?> _northwind({required String? accountName}) => {
+  'id': 'income-northwind-systems',
+  'name': 'Northwind Systems',
+  'amount': '2620.0000',
+  'currency': 'USD',
+  'schedule': {'kind': 'MONTHLY', 'dayOfMonth': 20},
+  'accountName': accountName,
+  'sourceOfTruth': 'MANUAL',
+  'active': true,
+  'dates': <String>[],
+  'expectedForPeriod': '2620.0000',
+  'version': 1,
+};
