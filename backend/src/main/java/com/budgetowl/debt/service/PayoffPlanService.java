@@ -299,7 +299,19 @@ public class PayoffPlanService {
      */
     @Transactional(readOnly = true)
     public Optional<Money> extraFor(Household household, List<DebtFacts> facts, YearMonth month) {
-        Currency base = household.baseCurrency();
+        return extraFor(
+                plans.findByHouseholdId(household.id()).orElse(null),
+                household.baseCurrency(),
+                facts,
+                month);
+    }
+
+    /**
+     * {@link #extraFor(Household, List, YearMonth)} over a plan row already loaded, the compute
+     * half the planner shares (ADR-0061). It reads no repository.
+     */
+    public Optional<Money> extraFor(
+            PayoffPlan plan, Currency base, List<DebtFacts> facts, YearMonth month) {
         Money own = ownExtras(facts, base, month);
         // With no ranked debt left that takes roll-over, the plan spends neither its extra nor
         // what was freed: that money is back in What's left.
@@ -312,11 +324,11 @@ public class PayoffPlanService {
         }
         Optional<Money> planned =
                 anyTakesIt || !anyRanked
-                        ? plans.findByHouseholdId(household.id())
+                        ? Optional.ofNullable(plan)
                                 .map(
-                                        plan ->
-                                                plan.extraAmount(base)
-                                                        .plus(freedIn(plan, facts, base, month)))
+                                        row ->
+                                                row.extraAmount(base)
+                                                        .plus(freedIn(row, facts, base, month)))
                         : Optional.empty();
         // A debt's own regular extra is paid outside any bill whether or not there is a plan row
         // (ADR-0047), so it is reported beside `left` as the plan's extra is.
@@ -336,6 +348,12 @@ public class PayoffPlanService {
     @Transactional(readOnly = true)
     public String selectedStrategyFor(UUID householdId) {
         return strategyOf(plans.findByHouseholdId(householdId).orElse(null)).name();
+    }
+
+    /** The household's plan row, for the load half of the debt term (ADR-0061). */
+    @Transactional(readOnly = true)
+    public Optional<PayoffPlan> planOf(UUID householdId) {
+        return plans.findByHouseholdId(householdId);
     }
 
     /** Whether the household has set a plan at all. A {@code VIEWER} may read this. */
@@ -1236,12 +1254,16 @@ public class PayoffPlanService {
     @Transactional(readOnly = true)
     public Optional<PlannedExtraView.Target> topRungNow(
             Household household, List<DebtFacts> facts) {
-        PayoffPlan plan = plans.findByHouseholdId(household.id()).orElse(null);
-        return topRung(
-                strategyOf(plan),
+        return topRungNow(
+                plans.findByHouseholdId(household.id()).orElse(null),
                 household.baseCurrency(),
-                facts,
-                PlannedExtraBook.empty(firstMonth()));
+                facts);
+    }
+
+    /** The same over a plan row already loaded (ADR-0061). */
+    public Optional<PlannedExtraView.Target> topRungNow(
+            PayoffPlan plan, Currency base, List<DebtFacts> facts) {
+        return topRung(strategyOf(plan), base, facts, PlannedExtraBook.empty(firstMonth()));
     }
 
     private Optional<PlannedExtraView.Target> topRung(

@@ -12,7 +12,6 @@ import com.budgetowl.common.HouseholdDay;
 import com.budgetowl.common.InvalidRequestException;
 import com.budgetowl.common.Money;
 import com.budgetowl.common.NotFoundException;
-import com.budgetowl.common.schedule.Projection;
 import com.budgetowl.common.schedule.Recurrence;
 import com.budgetowl.household.domain.Household;
 import com.budgetowl.household.domain.HouseholdMember;
@@ -125,19 +124,17 @@ public class IncomeService {
      */
     @Transactional(readOnly = true)
     public IncomeForPeriod list(UUID actorId, YearMonth period, boolean includeInactive) {
-        HouseholdMember membership = memberships.requireMembership(actorId);
-        Household household = membership.household();
+        return IncomePlan.forPeriod(inputsFor(actorId, period), includeInactive);
+    }
 
-        List<IncomeSource> found = sources.findAllForHousehold(household.id(), true);
-        List<IncomeView> views = new ArrayList<>();
-        Money total = Money.zero(household.baseCurrency());
-        for (IncomeView view : views(household, found, period)) {
-            if (view.active() || includeInactive || !view.paychecks().isEmpty()) {
-                views.add(view);
-            }
-            total = total.plus(view.expectedForPeriod());
-        }
-        return new IncomeForPeriod(List.copyOf(views), total);
+    /**
+     * Every source of the caller's household with the month's received paychecks: the one load the
+     * live list and the planner's overlay both compute from (ADR-0061).
+     */
+    @Transactional(readOnly = true)
+    public IncomeInputs inputsFor(UUID actorId, YearMonth period) {
+        Household household = memberships.requireMembership(actorId).household();
+        return loadInputs(household, sources.findAllForHousehold(household.id(), true), period);
     }
 
     @Transactional(readOnly = true)
@@ -419,7 +416,7 @@ public class IncomeService {
                 saved.transactionId().isPresent(),
                 saved.recordedTransaction(),
                 actorId);
-        return paycheck(source, payDate, planned, saved, currency);
+        return IncomePlan.paycheck(IncomeSourceRow.of(source), payDate, planned, saved, currency);
     }
 
     /** The deposit a receipt ends up pointing at, and whether it recorded it. */
@@ -581,16 +578,32 @@ public class IncomeService {
         if (found.isEmpty()) {
             return List.of();
         }
+        IncomeInputs inputs = loadInputs(household, found, period);
+        return IncomePlan.views(inputs, inputs.sources());
+    }
+
+    /** The load half of the income read: repositories in, one immutable record out. */
+    private IncomeInputs loadInputs(
+            Household household, List<IncomeSource> found, YearMonth period) {
         Currency currency = household.baseCurrency();
+        if (found.isEmpty()) {
+            return new IncomeInputs(currency, period, List.of(), Map.of(), Map.of(), Map.of());
+        }
         Map<UUID, String> accountNames = accountNamesFor(household.id(), found);
 
         Set<UUID> ids = new HashSet<>();
+        Map<UUID, Recurrence> schedules = new HashMap<>();
+        List<IncomeSourceRow> rows = new ArrayList<>(found.size());
         for (IncomeSource source : found) {
             ids.add(source.id());
+            schedules.put(source.id(), source.recurrence());
+            rows.add(IncomeSourceRow.of(source));
         }
-        Map<UUID, List<IncomeTerms>> termsBySource = new HashMap<>();
+        Map<UUID, List<IncomeTermRow>> termsBySource = new HashMap<>();
         for (IncomeTerms row : terms.findForSources(household.id(), ids)) {
-            termsBySource.computeIfAbsent(row.incomeSourceId(), id -> new ArrayList<>()).add(row);
+            termsBySource
+                    .computeIfAbsent(row.incomeSourceId(), id -> new ArrayList<>())
+                    .add(IncomeTermRow.of(row, schedules.get(row.incomeSourceId()), currency));
         }
         Map<UUID, List<IncomeReceipt>> receiptsBySource = new HashMap<>();
         if (period != null) {
@@ -601,85 +614,14 @@ public class IncomeService {
                         .add(row);
             }
         }
-
-        List<IncomeView> views = new ArrayList<>(found.size());
-        for (IncomeSource source : found) {
-            List<IncomeTerms> sourceTerms = termsBySource.getOrDefault(source.id(), List.of());
-            List<PaycheckView> paychecks = new ArrayList<>();
-            if (period != null) {
-                for (Projection.Slot<IncomeReceipt> slot :
-                        Projection.merge(
-                                source.payDatesIn(period),
-                                receiptsBySource.getOrDefault(source.id(), List.of()),
-                                IncomeReceipt::payDate)) {
-                    // A receipt paired with a moved pay date is reported at its own date: that is
-                    // the date the API addresses it at.
-                    LocalDate date =
-                            slot.recorded() == null ? slot.date() : slot.recorded().payDate();
-                    Money planned =
-                            IncomeTerms.inEffectOn(sourceTerms, date)
-                                    .paycheck(source.recurrence(), currency);
-                    paychecks.add(paycheck(source, date, planned, slot.recorded(), currency));
-                }
-            }
-            Money expected = Money.zero(currency);
-            List<LocalDate> dates = new ArrayList<>(paychecks.size());
-            for (PaycheckView paycheck : paychecks) {
-                expected = expected.plus(paycheck.counted());
-                dates.add(paycheck.payDate());
-            }
-
-            IncomeTerms shown =
-                    period == null
-                            ? IncomeTerms.latest(sourceTerms)
-                            : IncomeTerms.inEffectOn(sourceTerms, period.atEndOfMonth());
-            views.add(
-                    new IncomeView(
-                            source.id(),
-                            source.name(),
-                            shown.paycheck(source.recurrence(), currency),
-                            shown.maxPaycheck(source.recurrence(), currency).orElse(null),
-                            shown.payKind(),
-                            shown.hourlyRate().map(rate -> Money.of(rate, currency)).orElse(null),
-                            shown.minHours().orElse(null),
-                            shown.maxHours().orElse(null),
-                            source.recurrence(),
-                            source.accountId().orElse(null),
-                            source.accountId().map(accountNames::get).orElse(null),
-                            source.sourceOfTruth(),
-                            source.isActive(),
-                            source.startDate().orElse(null),
-                            source.endDate().orElse(null),
-                            List.copyOf(dates),
-                            List.copyOf(paychecks),
-                            expected,
-                            source.createdAt(),
-                            source.updatedAt(),
-                            source.version()));
-        }
-        return views;
+        return new IncomeInputs(
+                currency, period, List.copyOf(rows), termsBySource, receiptsBySource, accountNames);
     }
 
     private Money planned(IncomeSource source, LocalDate payDate, Currency currency) {
         return IncomeTerms.inEffectOn(
                         terms.findForSources(source.householdId(), List.of(source.id())), payDate)
                 .paycheck(source.recurrence(), currency);
-    }
-
-    private static PaycheckView paycheck(
-            IncomeSource source,
-            LocalDate payDate,
-            Money planned,
-            IncomeReceipt receipt,
-            Currency currency) {
-        return new PaycheckView(
-                source.id(),
-                payDate,
-                planned,
-                receipt == null ? null : Money.of(receipt.receivedAmount(), currency),
-                receipt == null ? null : receipt.transactionId().orElse(null),
-                receipt != null,
-                receipt != null && receipt.recordedTransaction());
     }
 
     private Map<UUID, String> accountNamesFor(UUID householdId, List<IncomeSource> found) {

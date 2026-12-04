@@ -197,6 +197,15 @@ public class DebtService {
      */
     @Transactional(readOnly = true)
     public DebtFigures figuresFor(UUID actorId, YearMonth month, Set<UUID> billsAlreadyCounted) {
+        return figuresFor(inputsFor(actorId), month, billsAlreadyCounted);
+    }
+
+    /**
+     * The load half of the debt term: every debt's facts, the archived ones, the plan row and the
+     * planned extras (ADR-0061). The live figures and the planner both compute from it.
+     */
+    @Transactional(readOnly = true)
+    public DebtInputs inputsFor(UUID actorId) {
         HouseholdMember membership = memberships.requireMembership(actorId);
         Household household = membership.household();
         List<DebtFacts> facts = balances.factsFor(household.id(), false);
@@ -208,14 +217,29 @@ public class DebtService {
                                 debt.id(), debt.name(), MonthTerm.Reason.ARCHIVED));
             }
         }
+        return new DebtInputs(
+                household.baseCurrency(),
+                List.copyOf(facts),
+                List.copyOf(archived),
+                plans.planOf(household.id()).orElse(null),
+                plannedExtras.book(household.id(), YearMonth.from(balances.today())));
+    }
+
+    /**
+     * The compute half: the month's debt figures from loaded inputs, with no repository read. The
+     * planner calls it on inputs carrying a scenario's plan.
+     */
+    public DebtFigures figuresFor(
+            DebtInputs inputs, YearMonth month, Set<UUID> billsAlreadyCounted) {
+        List<DebtFacts> facts = inputs.facts();
         DebtFigures figures =
                 figures(
                         facts,
-                        household.baseCurrency(),
+                        inputs.base(),
                         month,
                         billsAlreadyCounted,
-                        plans.extraFor(household, facts, month).orElse(null),
-                        archived);
+                        plans.extraFor(inputs.plan(), inputs.base(), facts, month).orElse(null),
+                        inputs.archived());
         return new DebtFigures(
                 figures.owed(),
                 figures.count(),
@@ -224,7 +248,7 @@ public class DebtService {
                 figures.planExtra(),
                 figures.shares(),
                 figures.notCounted(),
-                plannedExtrasIn(household, facts, month));
+                plannedExtrasIn(inputs, month));
     }
 
     /**
@@ -232,25 +256,23 @@ public class DebtService {
      * each with what the plan counts of it. Only that month's, so another month is unaffected; a
      * past month counts nothing, because its logged payments already moved the balance.
      */
-    private List<PlannedExtraView> plannedExtrasIn(
-            Household household, List<DebtFacts> facts, YearMonth month) {
-        PlannedExtraBook book =
-                plannedExtras.book(household.id(), YearMonth.from(balances.today()));
+    private List<PlannedExtraView> plannedExtrasIn(DebtInputs inputs, YearMonth month) {
+        PlannedExtraBook book = inputs.book();
         if (book.isEmpty()) {
             return List.of();
         }
         Map<UUID, DebtFacts> byId = new HashMap<>();
-        for (DebtFacts debt : facts) {
+        for (DebtFacts debt : inputs.facts()) {
             byId.put(debt.id(), debt);
         }
-        Currency base = household.baseCurrency();
+        Currency base = inputs.base();
         List<PlannedExtraView> shown = new ArrayList<>();
         for (PlannedExtraView view :
                 PlannedExtraViews.of(
                         book,
                         base,
                         byId,
-                        plans.topRungNow(household, facts).orElse(null),
+                        plans.topRungNow(inputs.plan(), base, inputs.facts()).orElse(null),
                         null,
                         false)) {
             if (view.month().equals(month) && view.amount().currency().equals(base)) {
